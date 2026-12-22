@@ -1,0 +1,599 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqAccessibility::AccessibilityCapability",
+  "sources": [
+    "logical/requirements/accessibility.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/requirements-webview.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "DiagramWebviewStructure::Gestures",
+      "x": 26,
+      "y": 997,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "DiagramWebviewStructure::PaletteAndProperties",
+      "x": 23,
+      "y": 160,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 30,
+      "y": 857,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditorPanel",
+      "x": 20,
+      "y": 297,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "ExtensionHostDiagramStructure::DiagramNavigation",
+      "x": 22,
+      "y": 577,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "ExtensionHostDiagramStructure::DiagramState",
+      "x": 20,
+      "y": 20,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "ExtensionHostDiagramStructure::DiagramViewModel",
+      "x": 24,
+      "y": 717,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "ExtensionHostStructure::SidebarViews",
+      "x": 22,
+      "y": 437,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n18",
+      "ref": "RequirementsWebviewStructure::RequirementsPage",
+      "x": 743,
+      "y": 160,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n19",
+      "ref": "RustCoreEditStructure::RenameMove",
+      "x": 735,
+      "y": 20,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqAccessibility::AccessibilityCapability::LinesInTheTabOrder",
+      "x": 472,
+      "y": 980,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqAccessibility::AccessibilityCapability::NamesOfLines",
+      "x": 472,
+      "y": 834,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqAccessibility::AccessibilityCapability::SelectionStaysInView",
+      "x": 472,
+      "y": 686,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqAccessibility::AccessibilityCapability::DiagramOutline",
+      "x": 472,
+      "y": 529,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqAccessibility::AccessibilityCapability::SelectFromTheOutline",
+      "x": 472,
+      "y": 389,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqAccessibility::AccessibilityCapability::RelationshipsInProperties",
+      "x": 472,
+      "y": 37,
+      "w": 243,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqAccessibility::AccessibilityCapability::NestRequirementsWithoutDragging",
+      "x": 1187,
+      "y": 42,
+      "w": 284,
+      "h": 84
+    },
+    {
+      "id": "n9",
+      "ref": "ReqAccessibility::AccessibilityCapability::FocusableDragHandle",
+      "x": 1187,
+      "y": 177,
+      "w": 257,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::LinesInTheTabOrder",
+          "DiagramWebviewStructure::Gestures"
+        ]
+      },
+      "source": "n10",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 1047
+        },
+        {
+          "x": 472,
+          "y": 1047
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::NamesOfLines",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n16",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 783
+        },
+        {
+          "x": 418,
+          "y": 783
+        },
+        {
+          "x": 418,
+          "y": 867
+        },
+        {
+          "x": 472,
+          "y": 867
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::NamesOfLines",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n12",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 907
+        },
+        {
+          "x": 296,
+          "y": 907
+        },
+        {
+          "x": 296,
+          "y": 901
+        },
+        {
+          "x": 472,
+          "y": 901
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::SelectionStaysInView",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n12",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 882
+        },
+        {
+          "x": 306,
+          "y": 882
+        },
+        {
+          "x": 306,
+          "y": 752
+        },
+        {
+          "x": 472,
+          "y": 752
+        }
+      ]
+    },
+    {
+      "id": "e25",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::SelectionStaysInView",
+          "ExtensionHostDiagramStructure::DiagramNavigation"
+        ]
+      },
+      "source": "n14",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 627
+        },
+        {
+          "x": 412,
+          "y": 627
+        },
+        {
+          "x": 412,
+          "y": 719
+        },
+        {
+          "x": 472,
+          "y": 719
+        }
+      ]
+    },
+    {
+      "id": "e26",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::DiagramOutline",
+          "ExtensionHostStructure::SidebarViews"
+        ]
+      },
+      "source": "n17",
+      "target": "n5",
+      "points": [
+        {
+          "x": 280,
+          "y": 503
+        },
+        {
+          "x": 418,
+          "y": 503
+        },
+        {
+          "x": 418,
+          "y": 562
+        },
+        {
+          "x": 472,
+          "y": 562
+        }
+      ]
+    },
+    {
+      "id": "e27",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::DiagramOutline",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n16",
+      "target": "n5",
+      "points": [
+        {
+          "x": 280,
+          "y": 750
+        },
+        {
+          "x": 296,
+          "y": 750
+        },
+        {
+          "x": 296,
+          "y": 596
+        },
+        {
+          "x": 472,
+          "y": 596
+        }
+      ]
+    },
+    {
+      "id": "e28",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::SelectFromTheOutline",
+          "ExtensionHostStructure::SidebarViews"
+        ]
+      },
+      "source": "n17",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 470
+        },
+        {
+          "x": 296,
+          "y": 470
+        },
+        {
+          "x": 296,
+          "y": 456
+        },
+        {
+          "x": 472,
+          "y": 456
+        }
+      ]
+    },
+    {
+      "id": "e29",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::SelectFromTheOutline",
+          "ExtensionHostDiagramStructure::DiagramEditorPanel"
+        ]
+      },
+      "source": "n13",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 347
+        },
+        {
+          "x": 412,
+          "y": 347
+        },
+        {
+          "x": 412,
+          "y": 422
+        },
+        {
+          "x": 472,
+          "y": 422
+        }
+      ]
+    },
+    {
+      "id": "e30",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::RelationshipsInProperties",
+          "DiagramWebviewStructure::PaletteAndProperties"
+        ]
+      },
+      "source": "n11",
+      "target": "n7",
+      "points": [
+        {
+          "x": 280,
+          "y": 210
+        },
+        {
+          "x": 412,
+          "y": 210
+        },
+        {
+          "x": 412,
+          "y": 103
+        },
+        {
+          "x": 472,
+          "y": 103
+        }
+      ]
+    },
+    {
+      "id": "e31",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::RelationshipsInProperties",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n15",
+      "target": "n7",
+      "points": [
+        {
+          "x": 280,
+          "y": 70
+        },
+        {
+          "x": 472,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e37",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::NestRequirementsWithoutDragging",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n18",
+      "target": "n8",
+      "points": [
+        {
+          "x": 995,
+          "y": 193
+        },
+        {
+          "x": 1127,
+          "y": 193
+        },
+        {
+          "x": 1127,
+          "y": 98
+        },
+        {
+          "x": 1187,
+          "y": 98
+        }
+      ]
+    },
+    {
+      "id": "e38",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::NestRequirementsWithoutDragging",
+          "RustCoreEditStructure::RenameMove"
+        ]
+      },
+      "source": "n19",
+      "target": "n8",
+      "points": [
+        {
+          "x": 995,
+          "y": 70
+        },
+        {
+          "x": 1187,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e39",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::FocusableDragHandle",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n18",
+      "target": "n9",
+      "points": [
+        {
+          "x": 995,
+          "y": 227
+        },
+        {
+          "x": 1187,
+          "y": 227
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::LinesInTheTabOrder",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n12",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 932
+        },
+        {
+          "x": 418,
+          "y": 932
+        },
+        {
+          "x": 418,
+          "y": 1013
+        },
+        {
+          "x": 472,
+          "y": 1013
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about lines, outline and selection (accessibility), and which parts do it?\nACC: The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.",
+    "title": "Accessibility: lines, outline and selection"
+  }
+}

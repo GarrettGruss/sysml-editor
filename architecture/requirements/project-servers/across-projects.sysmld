@@ -1,0 +1,669 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqProjectServers::ProjectServersCapability",
+  "sources": [
+    "logical/requirements/project-servers.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/language-server.sysml",
+    "logical/structure/rust-core-edit.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "ReqProjectServers::ProjectServersCapability::OtherEditsStayInOneProject",
+      "x": 1187,
+      "y": 20,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ReqProjectServers::ProjectServersCapability::UndoWithSeveralProjects",
+      "x": 1273,
+      "y": 840,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ExtensionHostDiagramStructure::DiagramState",
+      "x": 20,
+      "y": 420,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ExtensionHostStructure::ModelEditHost",
+      "x": 814,
+      "y": 616,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "LanguageServerStructure::FollowService",
+      "x": 812,
+      "y": 310,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "LanguageServerStructure::PlanService",
+      "x": 20,
+      "y": 20,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "LanguageServerStructure::ProjectState",
+      "x": 741,
+      "y": 37,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "RustCoreEditStructure::DiagramSync",
+      "x": 34,
+      "y": 560,
+      "w": 246,
+      "h": 100
+    },
+    {
+      "id": "n18",
+      "ref": "RustCoreEditStructure::RenameMove",
+      "x": 811,
+      "y": 462,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n19",
+      "ref": "RustCoreStructure::CheckReport",
+      "x": 23,
+      "y": 280,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqProjectServers::ProjectServersCapability::DependenciesBetweenOpenProjects",
+      "x": 1187,
+      "y": 160,
+      "w": 287,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqProjectServers::ProjectServersCapability::EditingAnOpenDependency",
+      "x": 471,
+      "y": 20,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqProjectServers::ProjectServersCapability::RenameAcrossOpenProjects",
+      "x": 1273,
+      "y": 420,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqProjectServers::ProjectServersCapability::FindAndReplaceAcrossOpenProjects",
+      "x": 1273,
+      "y": 560,
+      "w": 292,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqProjectServers::ProjectServersCapability::EqualNamesInAProjectAndItsDependency",
+      "x": 472,
+      "y": 297,
+      "w": 319,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqProjectServers::ProjectServersCapability::DependencyFilesInADiagram",
+      "x": 472,
+      "y": 453,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqProjectServers::ProjectServersCapability::DeleteAcrossOpenProjects",
+      "x": 1273,
+      "y": 700,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqProjectServers::ProjectServersCapability::DependentsThatAreNotOpen",
+      "x": 1273,
+      "y": 280,
+      "w": 259,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::DependenciesBetweenOpenProjects",
+          "LanguageServerStructure::ProjectState"
+        ]
+      },
+      "source": "n16",
+      "target": "n2",
+      "points": [
+        {
+          "x": 995,
+          "y": 103
+        },
+        {
+          "x": 1011,
+          "y": 103
+        },
+        {
+          "x": 1011,
+          "y": 210
+        },
+        {
+          "x": 1187,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::EditingAnOpenDependency",
+          "LanguageServerStructure::PlanService"
+        ]
+      },
+      "source": "n15",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 70
+        },
+        {
+          "x": 471,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::RenameAcrossOpenProjects",
+          "LanguageServerStructure::FollowService"
+        ]
+      },
+      "source": "n14",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1071,
+          "y": 350
+        },
+        {
+          "x": 1141,
+          "y": 350
+        },
+        {
+          "x": 1141,
+          "y": 453
+        },
+        {
+          "x": 1273,
+          "y": 453
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::RenameAcrossOpenProjects",
+          "RustCoreEditStructure::RenameMove"
+        ]
+      },
+      "source": "n18",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1071,
+          "y": 487
+        },
+        {
+          "x": 1273,
+          "y": 487
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::FindAndReplaceAcrossOpenProjects",
+          "LanguageServerStructure::FollowService"
+        ]
+      },
+      "source": "n14",
+      "target": "n5",
+      "points": [
+        {
+          "x": 1071,
+          "y": 370
+        },
+        {
+          "x": 1131,
+          "y": 370
+        },
+        {
+          "x": 1131,
+          "y": 518
+        },
+        {
+          "x": 1213,
+          "y": 518
+        },
+        {
+          "x": 1213,
+          "y": 585
+        },
+        {
+          "x": 1273,
+          "y": 585
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::FindAndReplaceAcrossOpenProjects",
+          "RustCoreEditStructure::RenameMove"
+        ]
+      },
+      "source": "n18",
+      "target": "n5",
+      "points": [
+        {
+          "x": 1071,
+          "y": 512
+        },
+        {
+          "x": 1113,
+          "y": 512
+        },
+        {
+          "x": 1113,
+          "y": 610
+        },
+        {
+          "x": 1273,
+          "y": 610
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::FindAndReplaceAcrossOpenProjects",
+          "ExtensionHostStructure::ModelEditHost"
+        ]
+      },
+      "source": "n13",
+      "target": "n5",
+      "points": [
+        {
+          "x": 1071,
+          "y": 641
+        },
+        {
+          "x": 1219,
+          "y": 641
+        },
+        {
+          "x": 1219,
+          "y": 635
+        },
+        {
+          "x": 1273,
+          "y": 635
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::EqualNamesInAProjectAndItsDependency",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n12",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 453
+        },
+        {
+          "x": 412,
+          "y": 453
+        },
+        {
+          "x": 412,
+          "y": 363
+        },
+        {
+          "x": 472,
+          "y": 363
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::EqualNamesInAProjectAndItsDependency",
+          "RustCoreStructure::CheckReport"
+        ]
+      },
+      "source": "n19",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 330
+        },
+        {
+          "x": 472,
+          "y": 330
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::DependencyFilesInADiagram",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n12",
+      "target": "n7",
+      "points": [
+        {
+          "x": 280,
+          "y": 487
+        },
+        {
+          "x": 472,
+          "y": 487
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::DependencyFilesInADiagram",
+          "RustCoreEditStructure::DiagramSync"
+        ]
+      },
+      "source": "n17",
+      "target": "n7",
+      "points": [
+        {
+          "x": 280,
+          "y": 610
+        },
+        {
+          "x": 412,
+          "y": 610
+        },
+        {
+          "x": 412,
+          "y": 520
+        },
+        {
+          "x": 472,
+          "y": 520
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::DeleteAcrossOpenProjects",
+          "LanguageServerStructure::FollowService"
+        ]
+      },
+      "source": "n14",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1071,
+          "y": 390
+        },
+        {
+          "x": 1121,
+          "y": 390
+        },
+        {
+          "x": 1121,
+          "y": 672
+        },
+        {
+          "x": 1213,
+          "y": 672
+        },
+        {
+          "x": 1213,
+          "y": 725
+        },
+        {
+          "x": 1273,
+          "y": 725
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::DeleteAcrossOpenProjects",
+          "RustCoreEditStructure::RenameMove"
+        ]
+      },
+      "source": "n18",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1071,
+          "y": 537
+        },
+        {
+          "x": 1105,
+          "y": 537
+        },
+        {
+          "x": 1105,
+          "y": 750
+        },
+        {
+          "x": 1273,
+          "y": 750
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::DeleteAcrossOpenProjects",
+          "ExtensionHostStructure::ModelEditHost"
+        ]
+      },
+      "source": "n13",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1071,
+          "y": 666
+        },
+        {
+          "x": 1097,
+          "y": 666
+        },
+        {
+          "x": 1097,
+          "y": 781
+        },
+        {
+          "x": 1213,
+          "y": 781
+        },
+        {
+          "x": 1213,
+          "y": 775
+        },
+        {
+          "x": 1273,
+          "y": 775
+        }
+      ]
+    },
+    {
+      "id": "e25",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::DependentsThatAreNotOpen",
+          "LanguageServerStructure::FollowService"
+        ]
+      },
+      "source": "n14",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1071,
+          "y": 330
+        },
+        {
+          "x": 1273,
+          "y": 330
+        }
+      ]
+    },
+    {
+      "id": "e26",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::OtherEditsStayInOneProject",
+          "LanguageServerStructure::ProjectState"
+        ]
+      },
+      "source": "n16",
+      "target": "n10",
+      "points": [
+        {
+          "x": 995,
+          "y": 70
+        },
+        {
+          "x": 1187,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e27",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::UndoWithSeveralProjects",
+          "ExtensionHostStructure::ModelEditHost"
+        ]
+      },
+      "source": "n13",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1071,
+          "y": 691
+        },
+        {
+          "x": 1087,
+          "y": 691
+        },
+        {
+          "x": 1087,
+          "y": 890
+        },
+        {
+          "x": 1273,
+          "y": 890
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about across projects (project servers), and which parts do it?\nPSV: Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs.\nLeft out because they only share the work: Diagram lint, Model service, Model tree view",
+    "title": "Project servers: across projects"
+  }
+}

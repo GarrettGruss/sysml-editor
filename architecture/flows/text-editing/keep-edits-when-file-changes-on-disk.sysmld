@@ -1,0 +1,543 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+  "sources": [
+    "logical/flows/text-editing.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1526,
+      "h": 1032
+    },
+    {
+      "id": "n10",
+      "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::server::takeFileEvent",
+      "x": 861,
+      "y": 155,
+      "w": 257,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::server::announceModel",
+      "x": 860,
+      "y": 324,
+      "w": 260,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::core::readFileAgain",
+      "x": 1219,
+      "y": 152,
+      "w": 238,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "locator": {
+        "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 208,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "locator": {
+        "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 366,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::unsavedEditsAndNewFile",
+      "x": 243,
+      "y": 359,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::userChoice",
+      "x": 610,
+      "y": 636,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::modeler::chooseAction",
+      "x": 506,
+      "y": 482,
+      "w": 248,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::checkConflict",
+      "x": 134,
+      "y": 168,
+      "w": 257,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::tellUser",
+      "x": 133,
+      "y": 474,
+      "w": 260,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::showDifference",
+      "x": 140,
+      "y": 614,
+      "w": 245,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::loadDiskText",
+      "x": 139,
+      "y": 738,
+      "w": 247,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::copyModel",
+      "x": 133,
+      "y": 878,
+      "w": 259,
+      "h": 110,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "host.checkConflict"
+        ]
+      },
+      "source": "n13",
+      "target": "n5",
+      "points": [
+        {
+          "x": 53,
+          "y": 228
+        },
+        {
+          "x": 53,
+          "y": 212
+        },
+        {
+          "x": 154,
+          "y": 212
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+        "kind": "succession",
+        "ends": [
+          "done"
+        ],
+        "index": 1
+      },
+      "source": "n3",
+      "target": "n14",
+      "points": [
+        {
+          "x": 650,
+          "y": 656
+        },
+        {
+          "x": 650,
+          "y": 612
+        },
+        {
+          "x": 84,
+          "y": 612
+        },
+        {
+          "x": 84,
+          "y": 399
+        },
+        {
+          "x": 66,
+          "y": 399
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::fileToRead",
+      "source": "n10",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1138,
+          "y": 238
+        },
+        {
+          "x": 1239,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::newFileText",
+      "source": "n12",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1239,
+          "y": 260
+        },
+        {
+          "x": 1156,
+          "y": 260
+        },
+        {
+          "x": 1156,
+          "y": 364
+        },
+        {
+          "x": 1140,
+          "y": 364
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::modelChanged",
+      "source": "n11",
+      "target": "n9",
+      "points": [
+        {
+          "x": 880,
+          "y": 436
+        },
+        {
+          "x": 788,
+          "y": 436
+        },
+        {
+          "x": 788,
+          "y": 916
+        },
+        {
+          "x": 412,
+          "y": 916
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+        "kind": "succession",
+        "ends": [
+          "host.showDifference",
+          "host.tellUser"
+        ]
+      },
+      "source": "n7",
+      "target": "n6",
+      "points": [
+        {
+          "x": 282.5,
+          "y": 634
+        },
+        {
+          "x": 282.5,
+          "y": 594
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+        "kind": "succession",
+        "ends": [
+          "host.copyModel",
+          "done"
+        ]
+      },
+      "source": "n9",
+      "target": "n14",
+      "points": [
+        {
+          "x": 153,
+          "y": 916
+        },
+        {
+          "x": 53,
+          "y": 916
+        },
+        {
+          "x": 53,
+          "y": 412
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "server.takeFileEvent"
+        ]
+      },
+      "source": "n13",
+      "target": "n10",
+      "points": [
+        {
+          "x": 63,
+          "y": 238
+        },
+        {
+          "x": 140,
+          "y": 238
+        },
+        {
+          "x": 140,
+          "y": 172
+        },
+        {
+          "x": 860,
+          "y": 172
+        },
+        {
+          "x": 860,
+          "y": 196
+        },
+        {
+          "x": 881,
+          "y": 196
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+        "kind": "succession",
+        "ends": [
+          "host.checkConflict",
+          "unsavedEditsAndNewFile"
+        ]
+      },
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 282.5,
+          "y": 288
+        },
+        {
+          "x": 282.5,
+          "y": 379
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+        "kind": "succession",
+        "ends": [
+          "host.tellUser"
+        ]
+      },
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 303,
+          "y": 399
+        },
+        {
+          "x": 324,
+          "y": 399
+        },
+        {
+          "x": 324,
+          "y": 494
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+        "kind": "succession",
+        "ends": [
+          "done"
+        ],
+        "index": 0
+      },
+      "source": "n2",
+      "target": "n14",
+      "points": [
+        {
+          "x": 263,
+          "y": 399
+        },
+        {
+          "x": 108,
+          "y": 399
+        },
+        {
+          "x": 108,
+          "y": 364
+        },
+        {
+          "x": 53,
+          "y": 364
+        },
+        {
+          "x": 53,
+          "y": 386
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::notice",
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 413,
+          "y": 544
+        },
+        {
+          "x": 526,
+          "y": 544
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.chooseAction",
+          "userChoice"
+        ]
+      },
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 692,
+          "y": 586
+        },
+        {
+          "x": 692,
+          "y": 676
+        },
+        {
+          "x": 670,
+          "y": 676
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+        "kind": "succession",
+        "ends": [
+          "host.showDifference"
+        ]
+      },
+      "source": "n3",
+      "target": "n7",
+      "points": [
+        {
+          "x": 630,
+          "y": 676
+        },
+        {
+          "x": 405,
+          "y": 676
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+        "kind": "succession",
+        "ends": [
+          "host.loadDiskText"
+        ]
+      },
+      "source": "n3",
+      "target": "n8",
+      "points": [
+        {
+          "x": 650,
+          "y": 696
+        },
+        {
+          "x": 650,
+          "y": 780
+        },
+        {
+          "x": 406,
+          "y": 780
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "Another program (git, an agent, a script) changes a model file on disk.  A file without unsaved edits is read again; a file with unsaved edits keeps them and the modeler chooses Compare, Keep Mine or Use the File on Disk.",
+    "title": "Flow: Keep edits when file changes on disk"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

@@ -1,0 +1,451 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDiagramFiles::DiagramFilesCapability",
+  "sources": [
+    "logical/requirements/diagram-files.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/rust-core-edit.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "ExtensionHostDiagramStructure::DiagramFileIo",
+      "x": 21,
+      "y": 800,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ExtensionHostDiagramStructure::DiagramState",
+      "x": 20,
+      "y": 1080,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ExtensionHostStructure::SharedFormat",
+      "x": 21,
+      "y": 540,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "RustCoreEditStructure::DiagramSync",
+      "x": 34,
+      "y": 280,
+      "w": 246,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "RustCoreEditStructure::DiagramTools",
+      "x": 20,
+      "y": 20,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "RustCoreEditStructure::RenameMove",
+      "x": 20,
+      "y": 140,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "RustCoreStructure::DiagramFile",
+      "x": 20,
+      "y": 400,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqDiagramFiles::DiagramFilesCapability::DiagramCreation",
+      "x": 472,
+      "y": 1063,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqDiagramFiles::DiagramFilesCapability::ReferenceMaintenanceOnRenameAndMove",
+      "x": 472,
+      "y": 157,
+      "w": 323,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqDiagramFiles::DiagramFilesCapability::NewDiagramStaysUnsaved",
+      "x": 472,
+      "y": 917,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqDiagramFiles::DiagramFilesCapability::AgentDiagramsAreWrittenAtOnce",
+      "x": 471,
+      "y": 28,
+      "w": 267,
+      "h": 84
+    },
+    {
+      "id": "n6",
+      "ref": "ReqDiagramFiles::DiagramFilesCapability::StyleDataForLegendCompartmentsAndAspects",
+      "x": 472,
+      "y": 417,
+      "w": 345,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqDiagramFiles::DiagramFilesCapability::SaveAndCopyDiagramAsImage",
+      "x": 472,
+      "y": 752,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 30,
+      "y": 660,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ExtensionHostDiagramStructure::DiagramCommands",
+      "x": 23,
+      "y": 940,
+      "w": 257,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqDiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramFilesCapability::DiagramCreation",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n11",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 1130
+        },
+        {
+          "x": 472,
+          "y": 1130
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqDiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramFilesCapability::DiagramCreation",
+          "ExtensionHostDiagramStructure::DiagramCommands"
+        ]
+      },
+      "source": "n9",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 1015
+        },
+        {
+          "x": 418,
+          "y": 1015
+        },
+        {
+          "x": 418,
+          "y": 1097
+        },
+        {
+          "x": 472,
+          "y": 1097
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqDiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramFilesCapability::ReferenceMaintenanceOnRenameAndMove",
+          "RustCoreEditStructure::DiagramSync"
+        ]
+      },
+      "source": "n13",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 330
+        },
+        {
+          "x": 412,
+          "y": 330
+        },
+        {
+          "x": 412,
+          "y": 223
+        },
+        {
+          "x": 472,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqDiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramFilesCapability::ReferenceMaintenanceOnRenameAndMove",
+          "RustCoreEditStructure::RenameMove"
+        ]
+      },
+      "source": "n15",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 190
+        },
+        {
+          "x": 472,
+          "y": 190
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqDiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramFilesCapability::NewDiagramStaysUnsaved",
+          "ExtensionHostDiagramStructure::DiagramCommands"
+        ]
+      },
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 990
+        },
+        {
+          "x": 296,
+          "y": 990
+        },
+        {
+          "x": 296,
+          "y": 984
+        },
+        {
+          "x": 472,
+          "y": 984
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqDiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramFilesCapability::NewDiagramStaysUnsaved",
+          "ExtensionHostDiagramStructure::DiagramFileIo"
+        ]
+      },
+      "source": "n10",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 850
+        },
+        {
+          "x": 412,
+          "y": 850
+        },
+        {
+          "x": 412,
+          "y": 951
+        },
+        {
+          "x": 472,
+          "y": 951
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "ReqDiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramFilesCapability::AgentDiagramsAreWrittenAtOnce",
+          "RustCoreEditStructure::DiagramTools"
+        ]
+      },
+      "source": "n14",
+      "target": "n5",
+      "points": [
+        {
+          "x": 279,
+          "y": 49
+        },
+        {
+          "x": 471,
+          "y": 49
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "ReqDiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramFilesCapability::StyleDataForLegendCompartmentsAndAspects",
+          "ExtensionHostStructure::SharedFormat"
+        ]
+      },
+      "source": "n12",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 590
+        },
+        {
+          "x": 412,
+          "y": 590
+        },
+        {
+          "x": 412,
+          "y": 483
+        },
+        {
+          "x": 472,
+          "y": 483
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "ReqDiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramFilesCapability::StyleDataForLegendCompartmentsAndAspects",
+          "RustCoreStructure::DiagramFile"
+        ]
+      },
+      "source": "n16",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 450
+        },
+        {
+          "x": 472,
+          "y": 450
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "ReqDiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramFilesCapability::SaveAndCopyDiagramAsImage",
+          "ExtensionHostDiagramStructure::DiagramCommands"
+        ]
+      },
+      "source": "n9",
+      "target": "n7",
+      "points": [
+        {
+          "x": 280,
+          "y": 965
+        },
+        {
+          "x": 296,
+          "y": 965
+        },
+        {
+          "x": 296,
+          "y": 819
+        },
+        {
+          "x": 472,
+          "y": 819
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "ReqDiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramFilesCapability::SaveAndCopyDiagramAsImage",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n8",
+      "target": "n7",
+      "points": [
+        {
+          "x": 280,
+          "y": 710
+        },
+        {
+          "x": 412,
+          "y": 710
+        },
+        {
+          "x": 412,
+          "y": 786
+        },
+        {
+          "x": 472,
+          "y": 786
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about creating and saving (diagram files), and which parts do it?\nDFI: The .sysmld diagram file format and how diagram files are stored, loaded, and saved.",
+    "title": "Diagram files: creating and saving"
+  }
+}

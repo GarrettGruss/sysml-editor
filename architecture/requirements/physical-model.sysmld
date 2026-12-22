@@ -1,0 +1,432 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqPhysicalModel::PhysicalModelCapability",
+  "sources": [
+    "logical/requirements/physical-model.sysml",
+    "logical/structure/cli.sysml",
+    "logical/structure/physical.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "SysmlPhysicalStructure::AllocationRecords",
+      "x": 20,
+      "y": 20,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "SysmlPhysicalStructure::DriftCheck",
+      "x": 30,
+      "y": 540,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "SysmlPhysicalStructure::PhysicalConfig",
+      "x": 32,
+      "y": 260,
+      "w": 248,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "SysmlPhysicalStructure::PhysicalIds",
+      "x": 20,
+      "y": 140,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "SysmlPhysicalStructure::PhysicalRun",
+      "x": 29,
+      "y": 843,
+      "w": 251,
+      "h": 84
+    },
+    {
+      "id": "n15",
+      "ref": "SysmlPhysicalStructure::SourceExtraction",
+      "x": 20,
+      "y": 967,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability::GeneratedPhysicalModel",
+      "x": 472,
+      "y": 940,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability::StableIDsAcrossMovesAndRenames",
+      "x": 468,
+      "y": 148,
+      "w": 291,
+      "h": 84
+    },
+    {
+      "id": "n4",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability::StructuralDriftCheck",
+      "x": 472,
+      "y": 800,
+      "w": 229,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability::AllocationLink",
+      "x": 457,
+      "y": 20,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability::DriftChecks",
+      "x": 472,
+      "y": 400,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability::RustImplementationOnly",
+      "x": 472,
+      "y": 660,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "CliStructure::Dispatch",
+      "x": 20,
+      "y": 400,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "CliStructure::PhysicalCommands",
+      "x": 34,
+      "y": 665,
+      "w": 246,
+      "h": 84
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::GeneratedPhysicalModel",
+          "SysmlPhysicalStructure::SourceExtraction"
+        ]
+      },
+      "source": "n15",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 1017
+        },
+        {
+          "x": 412,
+          "y": 1017
+        },
+        {
+          "x": 412,
+          "y": 1007
+        },
+        {
+          "x": 472,
+          "y": 1007
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::RustImplementationOnly",
+          "SysmlPhysicalStructure::PhysicalRun"
+        ]
+      },
+      "source": "n14",
+      "target": "n7",
+      "points": [
+        {
+          "x": 280,
+          "y": 859
+        },
+        {
+          "x": 418,
+          "y": 859
+        },
+        {
+          "x": 418,
+          "y": 727
+        },
+        {
+          "x": 472,
+          "y": 727
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::RustImplementationOnly",
+          "CliStructure::PhysicalCommands"
+        ]
+      },
+      "source": "n9",
+      "target": "n7",
+      "points": [
+        {
+          "x": 280,
+          "y": 693
+        },
+        {
+          "x": 472,
+          "y": 693
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::GeneratedPhysicalModel",
+          "SysmlPhysicalStructure::PhysicalRun"
+        ]
+      },
+      "source": "n14",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 911
+        },
+        {
+          "x": 296,
+          "y": 911
+        },
+        {
+          "x": 296,
+          "y": 973
+        },
+        {
+          "x": 472,
+          "y": 973
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::StableIDsAcrossMovesAndRenames",
+          "SysmlPhysicalStructure::PhysicalIds"
+        ]
+      },
+      "source": "n13",
+      "target": "n3",
+      "points": [
+        {
+          "x": 276,
+          "y": 169
+        },
+        {
+          "x": 468,
+          "y": 169
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::StructuralDriftCheck",
+          "SysmlPhysicalStructure::PhysicalRun"
+        ]
+      },
+      "source": "n14",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 880
+        },
+        {
+          "x": 472,
+          "y": 880
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::StructuralDriftCheck",
+          "CliStructure::PhysicalCommands"
+        ]
+      },
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 721
+        },
+        {
+          "x": 310,
+          "y": 721
+        },
+        {
+          "x": 310,
+          "y": 833
+        },
+        {
+          "x": 472,
+          "y": 833
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::AllocationLink",
+          "SysmlPhysicalStructure::AllocationRecords"
+        ]
+      },
+      "source": "n10",
+      "target": "n5",
+      "points": [
+        {
+          "x": 265,
+          "y": 70
+        },
+        {
+          "x": 457,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::DriftChecks",
+          "SysmlPhysicalStructure::DriftCheck"
+        ]
+      },
+      "source": "n11",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 590
+        },
+        {
+          "x": 412,
+          "y": 590
+        },
+        {
+          "x": 412,
+          "y": 475
+        },
+        {
+          "x": 472,
+          "y": 475
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::DriftChecks",
+          "CliStructure::Dispatch"
+        ]
+      },
+      "source": "n8",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 450
+        },
+        {
+          "x": 472,
+          "y": 450
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::DriftChecks",
+          "SysmlPhysicalStructure::PhysicalConfig"
+        ]
+      },
+      "source": "n12",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 310
+        },
+        {
+          "x": 412,
+          "y": 310
+        },
+        {
+          "x": 412,
+          "y": 425
+        },
+        {
+          "x": 472,
+          "y": 425
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about physical model, and which parts do it?\nPHM: The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model.",
+    "title": "Physical model"
+  }
+}

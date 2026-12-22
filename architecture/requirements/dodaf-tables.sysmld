@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDodafTables::DodafTablesCapability",
+  "sources": [
+    "logical/requirements/dodaf-tables.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqDodafTables::DodafTablesCapability::TableBuilders",
+      "x": 471,
+      "y": 191,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqDodafTables::DodafTablesCapability::DictionaryAndStandards",
+      "x": 471,
+      "y": 331,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqDodafTables::DodafTablesCapability::DecompositionAndAllocation",
+      "x": 471,
+      "y": 20,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ExtensionHostStructure::DodafGenerate",
+      "x": 20,
+      "y": 168,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "RustCoreEditStructure::DodafTools",
+      "x": 28,
+      "y": 28,
+      "w": 251,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqDodafTables",
+        "kind": "satisfy",
+        "ends": [
+          "DodafTablesCapability::TableBuilders",
+          "ExtensionHostStructure::DodafGenerate"
+        ]
+      },
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 218
+        },
+        {
+          "x": 301,
+          "y": 218
+        },
+        {
+          "x": 301,
+          "y": 255
+        },
+        {
+          "x": 411,
+          "y": 255
+        },
+        {
+          "x": 411,
+          "y": 258
+        },
+        {
+          "x": 471,
+          "y": 258
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqDodafTables",
+        "kind": "satisfy",
+        "ends": [
+          "DodafTablesCapability::TableBuilders",
+          "RustCoreEditStructure::DodafTools"
+        ]
+      },
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 78
+        },
+        {
+          "x": 319,
+          "y": 78
+        },
+        {
+          "x": 319,
+          "y": 224
+        },
+        {
+          "x": 471,
+          "y": 224
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqDodafTables",
+        "kind": "satisfy",
+        "ends": [
+          "DodafTablesCapability::DictionaryAndStandards",
+          "ExtensionHostStructure::DodafGenerate"
+        ]
+      },
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 243
+        },
+        {
+          "x": 295,
+          "y": 243
+        },
+        {
+          "x": 295,
+          "y": 395
+        },
+        {
+          "x": 411,
+          "y": 395
+        },
+        {
+          "x": 411,
+          "y": 398
+        },
+        {
+          "x": 471,
+          "y": 398
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqDodafTables",
+        "kind": "satisfy",
+        "ends": [
+          "DodafTablesCapability::DictionaryAndStandards",
+          "RustCoreEditStructure::DodafTools"
+        ]
+      },
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 103
+        },
+        {
+          "x": 309,
+          "y": 103
+        },
+        {
+          "x": 309,
+          "y": 364
+        },
+        {
+          "x": 471,
+          "y": 364
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqDodafTables",
+        "kind": "satisfy",
+        "ends": [
+          "DodafTablesCapability::DecompositionAndAllocation",
+          "ExtensionHostStructure::DodafGenerate"
+        ]
+      },
+      "source": "n5",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 193
+        },
+        {
+          "x": 417,
+          "y": 193
+        },
+        {
+          "x": 417,
+          "y": 87
+        },
+        {
+          "x": 471,
+          "y": 87
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqDodafTables",
+        "kind": "satisfy",
+        "ends": [
+          "DodafTablesCapability::DecompositionAndAllocation",
+          "RustCoreEditStructure::DodafTools"
+        ]
+      },
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 53
+        },
+        {
+          "x": 471,
+          "y": 53
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about dodaf tables, and which parts do it?\nDTB: The tabular DoDAF views derived from the tagged model.",
+    "title": "DoDAF tables"
+  }
+}

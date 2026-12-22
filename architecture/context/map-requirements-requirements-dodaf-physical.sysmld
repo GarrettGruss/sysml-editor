@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Context::EditorContext",
+  "sources": [
+    "logical/context.sysml",
+    "logical/requirements/dodaf-document.sysml",
+    "logical/requirements/dodaf-library.sysml",
+    "logical/requirements/dodaf-tables.sysml",
+    "logical/requirements/physical-model.sysml",
+    "logical/requirements/requirements-editor.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqDodafDocument::DodafDocumentCapability",
+      "x": 20,
+      "y": 20,
+      "w": 249,
+      "h": 84
+    },
+    {
+      "id": "n3",
+      "ref": "ReqDodafLibrary::DodafLibraryCapability",
+      "x": 309,
+      "y": 20,
+      "w": 247,
+      "h": 84
+    },
+    {
+      "id": "n4",
+      "ref": "ReqDodafTables::DodafTablesCapability",
+      "x": 20,
+      "y": 144,
+      "w": 247,
+      "h": 84
+    },
+    {
+      "id": "n5",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability",
+      "x": 307,
+      "y": 144,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability",
+      "x": 20,
+      "y": 284,
+      "w": 255,
+      "h": 84
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which capabilities does the editor need to have in the area requirements, dodaf and physical model?\nOpen a capability to see its requirements and the parts that satisfy them.",
+    "title": "Map: what is required, requirements, dodaf and physical model"
+  }
+}

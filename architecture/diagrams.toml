@@ -1,0 +1,1852 @@
+# Written by architecture/tools/gen_diagram_list.py from the model and architecture/tools/views.toml. Do not edit by hand.
+
+[defaults]
+max-elements = 20
+max-crossings = 10
+
+[[diagram]]
+path = "context/c0-what-it-is.sysmld"
+kind = "general"
+root = "Context"
+elements = ["Context::Modeler", "Context::AiAgent", "Context::CiPipeline", "Context::ReleaseInstaller", "Context::Maintainer", "SystemStructure::SysMLEditor", "Context::VsCode", "Context::WorkspaceFiles", "Context::GitHub", "Context::editorContext"]
+lines = []
+
+[[diagram]]
+path = "context/c1-people-and-vs-code.sysmld"
+kind = "interconnection"
+root = "Context::EditorContext"
+elements = ["Context::EditorContext::editor", "Context::EditorContext::modeler", "Context::EditorContext::releaseInstaller", "Context::EditorContext::maintainer", "Context::EditorContext::vsCode"]
+lines = ["interface Context::EditorContext::modeler -> Context::EditorContext::editor", "interface Context::EditorContext::modeler -> Context::EditorContext::vsCode", "interface Context::EditorContext::releaseInstaller -> Context::EditorContext::editor", "interface Context::EditorContext::maintainer -> Context::EditorContext::editor", "interface Context::EditorContext::editor -> Context::EditorContext::vsCode"]
+
+[[diagram]]
+path = "context/c2-agents-and-pipelines.sysmld"
+kind = "interconnection"
+root = "Context::EditorContext"
+elements = ["Context::EditorContext::editor", "Context::EditorContext::aiAgent", "Context::EditorContext::ciPipeline", "Context::EditorContext::vsCode"]
+lines = ["interface Context::EditorContext::aiAgent -> Context::EditorContext::editor", "interface Context::EditorContext::editor -> Context::EditorContext::vsCode", "interface Context::EditorContext::ciPipeline -> Context::EditorContext::editor"]
+
+[[diagram]]
+path = "context/c3-who-touches-the-files.sysmld"
+kind = "interconnection"
+root = "SystemStructure::SysMLEditor"
+elements = ["SystemStructure::SysMLEditor::extensionHost", "SystemStructure::SysMLEditor::languageServer", "SystemStructure::SysMLEditor::cli", "SystemStructure::SysMLEditor::rustCore", "SystemStructure::SysMLEditor::sysmlPhysical", "SystemStructure::SysMLEditor::mcpServer", "SystemStructure::SysMLEditor::markdownPreview", "SystemStructure::SysMLEditor::fileAccessExtensionHost", "SystemStructure::SysMLEditor::fileAccessLanguageServer", "SystemStructure::SysMLEditor::fileAccessCli", "SystemStructure::SysMLEditor::fileAccessRustCore", "SystemStructure::SysMLEditor::fileAccessSysmlPhysical", "SystemStructure::SysMLEditor::fileAccessMcpServer", "SystemStructure::SysMLEditor::fileReadingMarkdownPreview"]
+lines = ["binding"]
+
+[[diagram]]
+path = "context/c4-github.sysmld"
+kind = "interconnection"
+root = "Context::EditorContext"
+elements = ["Context::EditorContext::editor", "Context::EditorContext::gitHub", "Context::EditorContext::maintainer"]
+lines = ["interface Context::EditorContext::gitHub -> Context::EditorContext::editor", "interface Context::EditorContext::editor -> Context::EditorContext::gitHub", "interface Context::EditorContext::maintainer -> Context::EditorContext::gitHub"]
+
+[[diagram]]
+path = "system/s0-subsystems.sysmld"
+kind = "general"
+root = "SystemStructure::SysMLEditor"
+elements = ["SystemStructure::SysMLEditor::rustCore", "SystemStructure::SysMLEditor::languageServer", "SystemStructure::SysMLEditor::cli", "SystemStructure::SysMLEditor::sysmlPhysical", "McpServerStructure::SysmlMcpCommand", "SystemStructure::SysMLEditor::extensionHost", "SystemStructure::SysMLEditor::mcpServer", "MarkdownPreviewStructure::PreviewExtensionSide", "McpServerStructure::NodeBridge", "SystemStructure::SysMLEditor::diagramWebview", "SystemStructure::SysMLEditor::requirementsWebview", "SystemStructure::SysMLEditor::markdownPreview", "SystemStructure::SysMLEditor::webViewer", "SystemStructure::SysMLEditor::buildRelease", "WebViewerStructure::GalleryBuild"]
+lines = []
+
+[[diagram]]
+path = "system/s1-text-server-and-command-line.sysmld"
+kind = "interconnection"
+root = "SystemStructure::SysMLEditor"
+elements = ["SystemStructure::SysMLEditor::extensionHost", "SystemStructure::SysMLEditor::languageServer", "SystemStructure::SysMLEditor::cli", "SystemStructure::SysMLEditor::rustCore", "SystemStructure::SysMLEditor::sysmlPhysical"]
+
+[[diagram]]
+path = "system/s2-pages-that-draw.sysmld"
+kind = "interconnection"
+root = "SystemStructure::SysMLEditor"
+elements = ["SystemStructure::SysMLEditor::extensionHost", "SystemStructure::SysMLEditor::diagramWebview", "SystemStructure::SysMLEditor::requirementsWebview", "SystemStructure::SysMLEditor::markdownPreview", "SystemStructure::SysMLEditor::webViewer", "SystemStructure::SysMLEditor::cli"]
+
+[[diagram]]
+path = "system/s3-agent-tools-in-the-editor.sysmld"
+kind = "interconnection"
+root = "SystemStructure::SysMLEditor"
+elements = ["SystemStructure::SysMLEditor::mcpServer", "SystemStructure::SysMLEditor::extensionHost", "SystemStructure::SysMLEditor::languageServer", "SystemStructure::SysMLEditor::diagramWebview", "SystemStructure::SysMLEditor::requirementsWebview"]
+lines = ["interface SystemStructure::SysMLEditor::mcpServer -> SystemStructure::SysMLEditor::languageServer", "interface SystemStructure::SysMLEditor::mcpServer -> SystemStructure::SysMLEditor::extensionHost", "interface SystemStructure::SysMLEditor::mcpServer -> SystemStructure::SysMLEditor::diagramWebview", "interface SystemStructure::SysMLEditor::mcpServer -> SystemStructure::SysMLEditor::requirementsWebview", "interface SystemStructure::SysMLEditor::extensionHost -> SystemStructure::SysMLEditor::languageServer", "interface SystemStructure::SysMLEditor::extensionHost -> SystemStructure::SysMLEditor::diagramWebview", "interface SystemStructure::SysMLEditor::extensionHost -> SystemStructure::SysMLEditor::requirementsWebview", "interface SystemStructure::SysMLEditor::requirementsWebview -> SystemStructure::SysMLEditor::diagramWebview"]
+
+[[diagram]]
+path = "system/s4-agent-tools-and-the-core.sysmld"
+kind = "interconnection"
+root = "SystemStructure::SysMLEditor"
+elements = ["SystemStructure::SysMLEditor::mcpServer", "SystemStructure::SysMLEditor::cli", "SystemStructure::SysMLEditor::rustCore", "SystemStructure::SysMLEditor::sysmlPhysical"]
+
+[[diagram]]
+path = "system/s5-build-and-release.sysmld"
+kind = "interconnection"
+root = "SystemStructure::SysMLEditor"
+elements = ["SystemStructure::SysMLEditor::buildRelease", "SystemStructure::SysMLEditor::extensionHost", "SystemStructure::SysMLEditor::diagramWebview", "SystemStructure::SysMLEditor::requirementsWebview", "SystemStructure::SysMLEditor::markdownPreview", "SystemStructure::SysMLEditor::webViewer", "SystemStructure::SysMLEditor::cli", "SystemStructure::SysMLEditor::mcpServer"]
+lines = ["interface SystemStructure::SysMLEditor::buildRelease -> SystemStructure::SysMLEditor::extensionHost", "interface SystemStructure::SysMLEditor::buildRelease -> SystemStructure::SysMLEditor::diagramWebview", "interface SystemStructure::SysMLEditor::buildRelease -> SystemStructure::SysMLEditor::requirementsWebview", "interface SystemStructure::SysMLEditor::buildRelease -> SystemStructure::SysMLEditor::markdownPreview", "interface SystemStructure::SysMLEditor::buildRelease -> SystemStructure::SysMLEditor::webViewer", "interface SystemStructure::SysMLEditor::buildRelease -> SystemStructure::SysMLEditor::cli", "interface SystemStructure::SysMLEditor::buildRelease -> SystemStructure::SysMLEditor::mcpServer"]
+
+[[diagram]]
+path = "structure/build-release.sysmld"
+kind = "interconnection"
+root = "BuildReleaseStructure::BuildRelease"
+elements = ["BuildReleaseStructure::BuildRelease::bundling", "BuildReleaseStructure::BuildRelease::release", "BuildReleaseStructure::BuildRelease::parserGate"]
+
+[[diagram]]
+path = "structure/cli.sysmld"
+kind = "interconnection"
+root = "CliStructure::Cli"
+elements = ["CliStructure::Cli::'frame'", "CliStructure::Cli::modelCommands", "CliStructure::Cli::manifestCommands", "CliStructure::Cli::diagramListCommands", "CliStructure::Cli::toolingCommands"]
+
+[[diagram]]
+path = "structure/cli/tooling-commands.sysmld"
+kind = "interconnection"
+root = "CliStructure::ToolingCommands"
+elements = ["CliStructure::ToolingCommands::physicalCommands", "CliStructure::ToolingCommands::serverCommands", "CliStructure::ToolingCommands::skillsInstall"]
+
+[[diagram]]
+path = "structure/diagram-webview-drawing.sysmld"
+kind = "interconnection"
+root = "DiagramWebviewStructure::DiagramWebview"
+elements = ["DiagramWebviewStructure::DiagramWebview::shell", "DiagramWebviewStructure::DiagramWebview::autoLayout", "DiagramWebviewStructure::DiagramWebview::edgeRouting", "DiagramWebviewStructure::DiagramWebview::renderer"]
+lines = ["interface DiagramWebviewStructure::DiagramWebview::shell -> DiagramWebviewStructure::DiagramWebview::autoLayout", "interface DiagramWebviewStructure::DiagramWebview::renderer -> DiagramWebviewStructure::DiagramWebview::autoLayout", "interface DiagramWebviewStructure::DiagramWebview::autoLayout -> DiagramWebviewStructure::DiagramWebview::edgeRouting", "interface DiagramWebviewStructure::DiagramWebview::renderer -> DiagramWebviewStructure::DiagramWebview::edgeRouting", "interface DiagramWebviewStructure::DiagramWebview::shell -> DiagramWebviewStructure::DiagramWebview::edgeRouting", "interface DiagramWebviewStructure::DiagramWebview::renderer -> DiagramWebviewStructure::DiagramWebview::shell", "interface DiagramWebviewStructure::DiagramWebview::shell -> DiagramWebviewStructure::DiagramWebview::renderer"]
+
+[[diagram]]
+path = "structure/diagram-webview-gestures-and-keys.sysmld"
+kind = "interconnection"
+root = "DiagramWebviewStructure::DiagramWebview"
+elements = ["DiagramWebviewStructure::DiagramWebview::'interaction'", "DiagramWebviewStructure::DiagramWebview::renderer", "DiagramWebviewStructure::DiagramWebview::shell", "DiagramWebviewStructure::DiagramWebview::edgeRouting"]
+lines = ["interface DiagramWebviewStructure::DiagramWebview::interaction -> DiagramWebviewStructure::DiagramWebview::edgeRouting", "interface DiagramWebviewStructure::DiagramWebview::renderer -> DiagramWebviewStructure::DiagramWebview::interaction", "interface DiagramWebviewStructure::DiagramWebview::interaction -> DiagramWebviewStructure::DiagramWebview::shell", "interface DiagramWebviewStructure::DiagramWebview::shell -> DiagramWebviewStructure::DiagramWebview::interaction"]
+
+[[diagram]]
+path = "structure/diagram-webview-panels.sysmld"
+kind = "interconnection"
+root = "DiagramWebviewStructure::DiagramWebview"
+elements = ["DiagramWebviewStructure::DiagramWebview::paletteAndProperties", "DiagramWebviewStructure::DiagramWebview::shell", "DiagramWebviewStructure::DiagramWebview::renderer"]
+lines = ["interface DiagramWebviewStructure::DiagramWebview::renderer -> DiagramWebviewStructure::DiagramWebview::paletteAndProperties", "interface DiagramWebviewStructure::DiagramWebview::paletteAndProperties -> DiagramWebviewStructure::DiagramWebview::shell", "interface DiagramWebviewStructure::DiagramWebview::shell -> DiagramWebviewStructure::DiagramWebview::paletteAndProperties", "interface DiagramWebviewStructure::DiagramWebview::renderer -> DiagramWebviewStructure::DiagramWebview::shell", "interface DiagramWebviewStructure::DiagramWebview::shell -> DiagramWebviewStructure::DiagramWebview::renderer"]
+
+[[diagram]]
+path = "structure/extension-host/diagram-editor-panel-and-state.sysmld"
+kind = "interconnection"
+root = "ExtensionHostDiagramStructure::DiagramEditor"
+elements = ["ExtensionHostDiagramStructure::DiagramEditor::diagramEditorPanel", "ExtensionHostDiagramStructure::DiagramEditor::diagramState", "ExtensionHostDiagramStructure::DiagramEditor::diagramViewModel", "ExtensionHostDiagramStructure::DiagramEditor::diagramFileIo", "ExtensionHostDiagramStructure::DiagramEditor::diagramNavigation"]
+
+[[diagram]]
+path = "structure/extension-host/diagram-editor-commands.sysmld"
+kind = "interconnection"
+root = "ExtensionHostDiagramStructure::DiagramEditor"
+elements = ["ExtensionHostDiagramStructure::DiagramEditor::diagramCommands", "ExtensionHostDiagramStructure::DiagramEditor::diagramLayoutCommands", "ExtensionHostDiagramStructure::DiagramEditor::diagramEditorPanel", "ExtensionHostDiagramStructure::DiagramEditor::diagramState", "ExtensionHostDiagramStructure::DiagramEditor::diagramViewModel", "ExtensionHostDiagramStructure::DiagramEditor::diagramNavigation"]
+lines = ["interface ExtensionHostDiagramStructure::DiagramEditor::diagramCommands -> ExtensionHostDiagramStructure::DiagramEditor::diagramEditorPanel", "interface ExtensionHostDiagramStructure::DiagramEditor::diagramCommands -> ExtensionHostDiagramStructure::DiagramEditor::diagramState", "interface ExtensionHostDiagramStructure::DiagramEditor::diagramCommands -> ExtensionHostDiagramStructure::DiagramEditor::diagramViewModel", "interface ExtensionHostDiagramStructure::DiagramEditor::diagramCommands -> ExtensionHostDiagramStructure::DiagramEditor::diagramNavigation", "interface ExtensionHostDiagramStructure::DiagramEditor::diagramLayoutCommands -> ExtensionHostDiagramStructure::DiagramEditor::diagramState", "interface ExtensionHostDiagramStructure::DiagramEditor::diagramEditorPanel -> ExtensionHostDiagramStructure::DiagramEditor::diagramLayoutCommands", "interface ExtensionHostDiagramStructure::DiagramEditor::diagramLayoutCommands -> ExtensionHostDiagramStructure::DiagramEditor::diagramViewModel"]
+
+[[diagram]]
+path = "structure/extension-host/diagram-editor-agents-and-checks.sysmld"
+kind = "interconnection"
+root = "ExtensionHostDiagramStructure::DiagramEditor"
+elements = ["ExtensionHostDiagramStructure::DiagramEditor::diagramAgentService", "ExtensionHostDiagramStructure::DiagramEditor::diagramLint", "ExtensionHostDiagramStructure::DiagramEditor::diagramEditorPanel", "ExtensionHostDiagramStructure::DiagramEditor::diagramState", "ExtensionHostDiagramStructure::DiagramEditor::diagramViewModel", "ExtensionHostDiagramStructure::DiagramEditor::diagramFileIo", "ExtensionHostDiagramStructure::DiagramEditor::diagramCommands"]
+lines = ["interface ExtensionHostDiagramStructure::DiagramEditor::diagramAgentService -> ExtensionHostDiagramStructure::DiagramEditor::diagramEditorPanel", "interface ExtensionHostDiagramStructure::DiagramEditor::diagramAgentService -> ExtensionHostDiagramStructure::DiagramEditor::diagramState", "interface ExtensionHostDiagramStructure::DiagramEditor::diagramAgentService -> ExtensionHostDiagramStructure::DiagramEditor::diagramViewModel", "interface ExtensionHostDiagramStructure::DiagramEditor::diagramAgentService -> ExtensionHostDiagramStructure::DiagramEditor::diagramFileIo", "interface ExtensionHostDiagramStructure::DiagramEditor::diagramLint -> ExtensionHostDiagramStructure::DiagramEditor::diagramEditorPanel", "interface ExtensionHostDiagramStructure::DiagramEditor::diagramLint -> ExtensionHostDiagramStructure::DiagramEditor::diagramState", "interface ExtensionHostDiagramStructure::DiagramEditor::diagramLint -> ExtensionHostDiagramStructure::DiagramEditor::diagramViewModel", "interface ExtensionHostDiagramStructure::DiagramEditor::diagramCommands -> ExtensionHostDiagramStructure::DiagramEditor::diagramAgentService", "interface ExtensionHostDiagramStructure::DiagramEditor::diagramCommands -> ExtensionHostDiagramStructure::DiagramEditor::diagramFileIo"]
+
+[[diagram]]
+path = "structure/extension-host-runtime-and-shared-model.sysmld"
+kind = "interconnection"
+root = "ExtensionHostStructure::ExtensionHost"
+elements = ["ExtensionHostStructure::ExtensionHost::runtime", "ExtensionHostStructure::ExtensionHost::sharedModel", "ExtensionHostStructure::ExtensionHost::modelEditing", "ExtensionHostStructure::ExtensionHost::modelTree", "ExtensionHostStructure::ExtensionHost::requirementsEditor", "ExtensionHostStructure::ExtensionHost::dodafGenerator", "ExtensionHostStructure::ExtensionHost::diagramEditor"]
+lines = ["interface ExtensionHostStructure::ExtensionHost::runtime -> ExtensionHostStructure::ExtensionHost::modelEditing", "interface ExtensionHostStructure::ExtensionHost::runtime -> ExtensionHostStructure::ExtensionHost::modelTree", "interface ExtensionHostStructure::ExtensionHost::runtime -> ExtensionHostStructure::ExtensionHost::requirementsEditor", "interface ExtensionHostStructure::ExtensionHost::runtime -> ExtensionHostStructure::ExtensionHost::dodafGenerator", "interface ExtensionHostStructure::ExtensionHost::runtime -> ExtensionHostStructure::ExtensionHost::diagramEditor", "interface ExtensionHostStructure::ExtensionHost::runtime -> ExtensionHostStructure::ExtensionHost::sharedModel"]
+
+[[diagram]]
+path = "structure/extension-host-model-editing-and-the-tree.sysmld"
+kind = "interconnection"
+root = "ExtensionHostStructure::ExtensionHost"
+elements = ["ExtensionHostStructure::ExtensionHost::modelEditing", "ExtensionHostStructure::ExtensionHost::modelTree", "ExtensionHostStructure::ExtensionHost::requirementsEditor", "ExtensionHostStructure::ExtensionHost::diagramEditor", "ExtensionHostStructure::ExtensionHost::runtime"]
+lines = ["interface ExtensionHostStructure::ExtensionHost::modelTree -> ExtensionHostStructure::ExtensionHost::modelEditing", "interface ExtensionHostStructure::ExtensionHost::requirementsEditor -> ExtensionHostStructure::ExtensionHost::modelEditing", "interface ExtensionHostStructure::ExtensionHost::diagramEditor -> ExtensionHostStructure::ExtensionHost::modelEditing", "interface ExtensionHostStructure::ExtensionHost::modelEditing -> ExtensionHostStructure::ExtensionHost::modelTree", "interface ExtensionHostStructure::ExtensionHost::requirementsEditor -> ExtensionHostStructure::ExtensionHost::modelTree", "interface ExtensionHostStructure::ExtensionHost::diagramEditor -> ExtensionHostStructure::ExtensionHost::modelTree", "interface ExtensionHostStructure::ExtensionHost::modelEditing -> ExtensionHostStructure::ExtensionHost::runtime"]
+
+[[diagram]]
+path = "structure/extension-host-diagram-editor-links.sysmld"
+kind = "interconnection"
+root = "ExtensionHostStructure::ExtensionHost"
+elements = ["ExtensionHostStructure::ExtensionHost::diagramEditor", "ExtensionHostStructure::ExtensionHost::modelTree", "ExtensionHostStructure::ExtensionHost::modelEditing", "ExtensionHostStructure::ExtensionHost::requirementsEditor", "ExtensionHostStructure::ExtensionHost::dodafGenerator", "ExtensionHostStructure::ExtensionHost::runtime"]
+lines = ["interface ExtensionHostStructure::ExtensionHost::modelEditing -> ExtensionHostStructure::ExtensionHost::diagramEditor", "interface ExtensionHostStructure::ExtensionHost::modelTree -> ExtensionHostStructure::ExtensionHost::diagramEditor", "interface ExtensionHostStructure::ExtensionHost::requirementsEditor -> ExtensionHostStructure::ExtensionHost::diagramEditor", "interface ExtensionHostStructure::ExtensionHost::dodafGenerator -> ExtensionHostStructure::ExtensionHost::diagramEditor", "interface ExtensionHostStructure::ExtensionHost::modelTree -> ExtensionHostStructure::ExtensionHost::runtime", "interface ExtensionHostStructure::ExtensionHost::dodafGenerator -> ExtensionHostStructure::ExtensionHost::runtime"]
+
+[[diagram]]
+path = "structure/extension-host-shared-model-use.sysmld"
+kind = "interconnection"
+root = "ExtensionHostStructure::ExtensionHost"
+elements = ["ExtensionHostStructure::ExtensionHost::sharedModel", "ExtensionHostStructure::ExtensionHost::modelEditing", "ExtensionHostStructure::ExtensionHost::modelTree", "ExtensionHostStructure::ExtensionHost::requirementsEditor", "ExtensionHostStructure::ExtensionHost::dodafGenerator", "ExtensionHostStructure::ExtensionHost::diagramEditor"]
+lines = ["interface ExtensionHostStructure::ExtensionHost::modelEditing -> ExtensionHostStructure::ExtensionHost::sharedModel", "interface ExtensionHostStructure::ExtensionHost::modelTree -> ExtensionHostStructure::ExtensionHost::sharedModel", "interface ExtensionHostStructure::ExtensionHost::requirementsEditor -> ExtensionHostStructure::ExtensionHost::sharedModel", "interface ExtensionHostStructure::ExtensionHost::dodafGenerator -> ExtensionHostStructure::ExtensionHost::sharedModel", "interface ExtensionHostStructure::ExtensionHost::diagramEditor -> ExtensionHostStructure::ExtensionHost::sharedModel"]
+
+[[diagram]]
+path = "structure/extension-host/runtime.sysmld"
+kind = "interconnection"
+root = "ExtensionHostStructure::Runtime"
+elements = ["ExtensionHostStructure::Runtime::activation", "ExtensionHostStructure::Runtime::serverLink", "ExtensionHostStructure::Runtime::modelMirror", "ExtensionHostStructure::Runtime::editRequests"]
+
+[[diagram]]
+path = "structure/extension-host/model-editing.sysmld"
+kind = "interconnection"
+root = "ExtensionHostStructure::ModelEditing"
+elements = ["ExtensionHostStructure::ModelEditing::modelService", "ExtensionHostStructure::ModelEditing::modelEditHost", "ExtensionHostStructure::ModelEditing::propertiesState"]
+
+[[diagram]]
+path = "structure/extension-host/model-tree.sysmld"
+kind = "interconnection"
+root = "ExtensionHostStructure::ModelTree"
+elements = ["ExtensionHostStructure::ModelTree::modelTreeView", "ExtensionHostStructure::ModelTree::treeActions", "ExtensionHostStructure::ModelTree::sidebarViews"]
+
+[[diagram]]
+path = "structure/extension-host/shared-model.sysmld"
+kind = "interconnection"
+root = "ExtensionHostStructure::SharedModel"
+elements = ["ExtensionHostStructure::SharedModel::sharedFormat", "ExtensionHostStructure::SharedModel::modelReader", "ExtensionHostStructure::SharedModel::editSupport"]
+
+[[diagram]]
+path = "structure/language-server.sysmld"
+kind = "interconnection"
+root = "LanguageServerStructure::LanguageServer"
+elements = ["LanguageServerStructure::LanguageServer::requestServer", "LanguageServerStructure::LanguageServer::clients"]
+
+[[diagram]]
+path = "structure/language-server/request-server.sysmld"
+kind = "interconnection"
+root = "LanguageServerStructure::RequestServer"
+elements = ["LanguageServerStructure::RequestServer::serverLoop", "LanguageServerStructure::RequestServer::projectState", "LanguageServerStructure::RequestServer::planService", "LanguageServerStructure::RequestServer::formatService", "LanguageServerStructure::RequestServer::followService"]
+
+[[diagram]]
+path = "structure/markdown-preview.sysmld"
+kind = "interconnection"
+root = "MarkdownPreviewStructure::MarkdownPreview"
+elements = ["MarkdownPreviewStructure::MarkdownPreview::extensionSide", "MarkdownPreviewStructure::MarkdownPreview::previewScript"]
+
+[[diagram]]
+path = "structure/mcp-server.sysmld"
+kind = "interconnection"
+root = "McpServerStructure::McpServer"
+elements = ["McpServerStructure::McpServer::httpServer", "McpServerStructure::McpServer::nodeBridge", "McpServerStructure::McpServer::sysmlMcpCommand", "McpServerStructure::McpServer::agentTools", "McpServerStructure::McpServer::agentGuides", "McpServerStructure::McpServer::integration"]
+
+[[diagram]]
+path = "structure/mcp-server/integration.sysmld"
+kind = "interconnection"
+root = "McpServerStructure::Integration"
+elements = ["McpServerStructure::Integration::agentChannelHost", "McpServerStructure::Integration::toolCallRouter", "McpServerStructure::Integration::editorUiDriver"]
+
+[[diagram]]
+path = "structure/sysml-physical.sysmld"
+kind = "interconnection"
+root = "SysmlPhysicalStructure::SysmlPhysical"
+elements = ["SysmlPhysicalStructure::SysmlPhysical::extraction", "SysmlPhysicalStructure::SysmlPhysical::mapping", "SysmlPhysicalStructure::SysmlPhysical::operations"]
+
+[[diagram]]
+path = "structure/requirements-webview.sysmld"
+kind = "interconnection"
+root = "RequirementsWebviewStructure::RequirementsWebview"
+elements = ["RequirementsWebviewStructure::RequirementsWebview::requirementsUi"]
+
+[[diagram]]
+path = "structure/requirements-webview/requirements-ui.sysmld"
+kind = "interconnection"
+root = "RequirementsWebviewStructure::RequirementsUi"
+elements = ["RequirementsWebviewStructure::RequirementsUi::requirementsPage", "RequirementsWebviewStructure::RequirementsUi::matrixTables", "RequirementsWebviewStructure::RequirementsUi::requirementsProtocol"]
+
+[[diagram]]
+path = "structure/rust-core/edit-planner-base-and-simple-plans.sysmld"
+kind = "interconnection"
+root = "RustCoreEditStructure::EditPlanner"
+elements = ["RustCoreEditStructure::EditPlanner::planCore", "RustCoreEditStructure::EditPlanner::propertyEdits", "RustCoreEditStructure::EditPlanner::renameMove", "RustCoreEditStructure::EditPlanner::relationEdits", "RustCoreEditStructure::EditPlanner::diagramSync"]
+lines = ["interface RustCoreEditStructure::EditPlanner::renameMove -> RustCoreEditStructure::EditPlanner::planCore", "interface RustCoreEditStructure::EditPlanner::propertyEdits -> RustCoreEditStructure::EditPlanner::planCore", "interface RustCoreEditStructure::EditPlanner::relationEdits -> RustCoreEditStructure::EditPlanner::planCore", "interface RustCoreEditStructure::EditPlanner::diagramSync -> RustCoreEditStructure::EditPlanner::planCore", "interface RustCoreEditStructure::EditPlanner::relationEdits -> RustCoreEditStructure::EditPlanner::renameMove", "interface RustCoreEditStructure::EditPlanner::renameMove -> RustCoreEditStructure::EditPlanner::diagramSync"]
+
+[[diagram]]
+path = "structure/rust-core/edit-planner-plans-that-build-on-others.sysmld"
+kind = "interconnection"
+root = "RustCoreEditStructure::EditPlanner"
+elements = ["RustCoreEditStructure::EditPlanner::behaviourEdits", "RustCoreEditStructure::EditPlanner::requirementEdits", "RustCoreEditStructure::EditPlanner::relationEdits", "RustCoreEditStructure::EditPlanner::renameMove", "RustCoreEditStructure::EditPlanner::planCore"]
+lines = ["interface RustCoreEditStructure::EditPlanner::behaviourEdits -> RustCoreEditStructure::EditPlanner::planCore", "interface RustCoreEditStructure::EditPlanner::requirementEdits -> RustCoreEditStructure::EditPlanner::planCore", "interface RustCoreEditStructure::EditPlanner::behaviourEdits -> RustCoreEditStructure::EditPlanner::relationEdits", "interface RustCoreEditStructure::EditPlanner::requirementEdits -> RustCoreEditStructure::EditPlanner::relationEdits", "interface RustCoreEditStructure::EditPlanner::behaviourEdits -> RustCoreEditStructure::EditPlanner::renameMove", "interface RustCoreEditStructure::EditPlanner::requirementEdits -> RustCoreEditStructure::EditPlanner::renameMove"]
+
+[[diagram]]
+path = "structure/rust-core/tool-handlers.sysmld"
+kind = "interconnection"
+root = "RustCoreEditStructure::ToolHandlers"
+elements = ["RustCoreEditStructure::ToolHandlers::toolDispatch", "RustCoreEditStructure::ToolHandlers::diagramTools", "RustCoreEditStructure::ToolHandlers::modelEditTools", "RustCoreEditStructure::ToolHandlers::requirementsTools", "RustCoreEditStructure::ToolHandlers::dodafTools"]
+
+[[diagram]]
+path = "structure/rust-core/api.sysmld"
+kind = "interconnection"
+root = "RustCoreEditStructure::Api"
+elements = ["RustCoreEditStructure::Api::modelApi", "RustCoreEditStructure::Api::batchApply", "RustCoreEditStructure::Api::facade"]
+
+[[diagram]]
+path = "structure/rust-core-reading-and-answering.sysmld"
+kind = "interconnection"
+root = "RustCoreStructure::RustCore"
+elements = ["RustCoreStructure::RustCore::syntax", "RustCoreStructure::RustCore::model", "RustCoreStructure::RustCore::'analysis'", "RustCoreStructure::RustCore::project", "RustCoreStructure::RustCore::diagrams"]
+
+[[diagram]]
+path = "structure/rust-core-editing-and-tools.sysmld"
+kind = "interconnection"
+root = "RustCoreStructure::RustCore"
+elements = ["RustCoreStructure::RustCore::editPlanner", "RustCoreStructure::RustCore::toolHandlers", "RustCoreStructure::RustCore::api", "RustCoreStructure::RustCore::model", "RustCoreStructure::RustCore::syntax", "RustCoreStructure::RustCore::'analysis'", "RustCoreStructure::RustCore::diagrams", "RustCoreStructure::RustCore::project"]
+lines = ["interface RustCoreStructure::RustCore::editPlanner -> RustCoreStructure::RustCore::model", "interface RustCoreStructure::RustCore::editPlanner -> RustCoreStructure::RustCore::syntax", "interface RustCoreStructure::RustCore::analysis -> RustCoreStructure::RustCore::editPlanner", "interface RustCoreStructure::RustCore::editPlanner -> RustCoreStructure::RustCore::diagrams", "interface RustCoreStructure::RustCore::project -> RustCoreStructure::RustCore::editPlanner", "interface RustCoreStructure::RustCore::toolHandlers -> RustCoreStructure::RustCore::editPlanner", "interface RustCoreStructure::RustCore::api -> RustCoreStructure::RustCore::editPlanner", "interface RustCoreStructure::RustCore::toolHandlers -> RustCoreStructure::RustCore::api"]
+
+[[diagram]]
+path = "structure/rust-core-tools-and-api-reading.sysmld"
+kind = "interconnection"
+root = "RustCoreStructure::RustCore"
+elements = ["RustCoreStructure::RustCore::toolHandlers", "RustCoreStructure::RustCore::api", "RustCoreStructure::RustCore::model", "RustCoreStructure::RustCore::'analysis'", "RustCoreStructure::RustCore::diagrams", "RustCoreStructure::RustCore::project"]
+lines = ["interface RustCoreStructure::RustCore::toolHandlers -> RustCoreStructure::RustCore::analysis", "interface RustCoreStructure::RustCore::toolHandlers -> RustCoreStructure::RustCore::diagrams", "interface RustCoreStructure::RustCore::toolHandlers -> RustCoreStructure::RustCore::model", "interface RustCoreStructure::RustCore::api -> RustCoreStructure::RustCore::analysis", "interface RustCoreStructure::RustCore::api -> RustCoreStructure::RustCore::model", "interface RustCoreStructure::RustCore::project -> RustCoreStructure::RustCore::api", "interface RustCoreStructure::RustCore::toolHandlers -> RustCoreStructure::RustCore::api"]
+
+[[diagram]]
+path = "structure/rust-core/syntax.sysmld"
+kind = "interconnection"
+root = "RustCoreStructure::Syntax"
+elements = ["RustCoreStructure::Syntax::lexer", "RustCoreStructure::Syntax::parser", "RustCoreStructure::Syntax::formatter"]
+
+[[diagram]]
+path = "structure/rust-core/model.sysmld"
+kind = "interconnection"
+root = "RustCoreStructure::Model"
+elements = ["RustCoreStructure::Model::elementModel", "RustCoreStructure::Model::nameResolution", "RustCoreStructure::Model::workspaceIndex", "RustCoreStructure::Model::librarySnapshot", "RustCoreStructure::Model::elementIds"]
+
+[[diagram]]
+path = "structure/rust-core/analysis.sysmld"
+kind = "interconnection"
+root = "RustCoreStructure::Analysis"
+elements = ["RustCoreStructure::Analysis::validator", "RustCoreStructure::Analysis::checkReport", "RustCoreStructure::Analysis::navigation", "RustCoreStructure::Analysis::assist"]
+
+[[diagram]]
+path = "structure/rust-core/project.sysmld"
+kind = "interconnection"
+root = "RustCoreStructure::Project"
+elements = ["RustCoreStructure::Project::manifest", "RustCoreStructure::Project::scope", "RustCoreStructure::Project::kpar"]
+
+[[diagram]]
+path = "structure/rust-core/diagrams.sysmld"
+kind = "interconnection"
+root = "RustCoreStructure::Diagrams"
+elements = ["RustCoreStructure::Diagrams::diagramFile", "RustCoreStructure::Diagrams::diagramCheck", "RustCoreStructure::Diagrams::diagramList"]
+
+[[diagram]]
+path = "structure/web-viewer.sysmld"
+kind = "interconnection"
+root = "WebViewerStructure::WebViewer"
+elements = ["WebViewerStructure::WebViewer::viewerUi", "WebViewerStructure::WebViewer::galleryBuild"]
+
+[[diagram]]
+path = "surfaces/cli.sysmld"
+kind = "general"
+root = "SurfaceCli"
+elements = ["SurfaceCli::CliReadCommands", "SurfaceCli::CliEditCommands", "SurfaceCli::CliProjectCommands", "SurfaceCli::CliDiagramCommands", "SurfaceCli::CliServiceCommands"]
+lines = []
+
+[[diagram]]
+path = "surfaces/formats.sysmld"
+kind = "general"
+root = "SurfaceFormats"
+elements = ["SurfaceFormats::FormatSourceFiles", "SurfaceFormats::FormatDiagramFiles", "SurfaceFormats::FormatProjectFiles", "SurfaceFormats::FormatRecords", "SurfaceFormats::FormatPublishedFiles"]
+lines = []
+
+[[diagram]]
+path = "surfaces/lsp.sysmld"
+kind = "general"
+root = "SurfaceLsp"
+elements = ["SurfaceLsp::LspLifecycleMessages", "SurfaceLsp::LspDocumentSyncMessages", "SurfaceLsp::LspLanguageFeatureRequests", "SurfaceLsp::LspModelRequests", "SurfaceLsp::LspServerMessages"]
+lines = []
+
+[[diagram]]
+path = "surfaces/mcp.sysmld"
+kind = "general"
+root = "SurfaceMcp"
+elements = ["SurfaceMcp::McpReadTools", "SurfaceMcp::McpEditTools", "SurfaceMcp::McpBehaviourTools", "SurfaceMcp::McpRequirementsTools", "SurfaceMcp::McpDiagramTools", "SurfaceMcp::McpDodafAndPhysicalTools", "SurfaceMcp::McpEditorTools"]
+lines = []
+
+[[diagram]]
+path = "surfaces/vscode-commands.sysmld"
+kind = "general"
+root = "SurfaceVscode"
+elements = ["SurfaceVscode::VsCodeModelEditCommands", "SurfaceVscode::VsCodeTreeCommands", "SurfaceVscode::VsCodeDiagramFileCommands", "SurfaceVscode::VsCodeDiagramViewCommands", "SurfaceVscode::VsCodeDiagramVisibilityCommands", "SurfaceVscode::VsCodeDiagramGroupCommands", "SurfaceVscode::VsCodeDiagramAlignCommands", "SurfaceVscode::VsCodeDiagramAspectCommands", "SurfaceVscode::VsCodeProjectCommands", "SurfaceVscode::VsCodeRequirementsAndDodafCommands"]
+lines = []
+
+[[diagram]]
+path = "surfaces/vscode-settings.sysmld"
+kind = "general"
+root = "SurfaceVscode"
+elements = ["SurfaceVscode::VsCodeProjectSettings", "SurfaceVscode::VsCodeLanguageSettings", "SurfaceVscode::VsCodeDiagramSettings", "SurfaceVscode::VsCodeTreeSettings", "SurfaceVscode::VsCodeAgentSettings"]
+lines = []
+
+[[diagram]]
+path = "surfaces/vscode-views-menus-and-other-contributions.sysmld"
+kind = "general"
+root = "SurfaceVscode"
+elements = ["SurfaceVscode::VsCodeViews", "SurfaceVscode::VsCodeEditors", "SurfaceVscode::VsCodeMenuGroups", "SurfaceVscode::VsCodeKeybindings", "SurfaceVscode::VsCodeLanguages", "SurfaceVscode::VsCodeWalkthroughs", "SurfaceVscode::VsCodeOtherContributions"]
+lines = []
+
+[[diagram]]
+path = "surfaces/webview.sysmld"
+kind = "general"
+root = "SurfaceWebview"
+elements = ["SurfaceWebview::DiagramHostToPageDrawMessages", "SurfaceWebview::DiagramHostToPageReplyMessages", "SurfaceWebview::DiagramPageToHostReportMessages", "SurfaceWebview::DiagramPageToHostRequestMessages", "SurfaceWebview::DiagramEditKinds", "SurfaceWebview::DiagramModelIntentKinds", "SurfaceWebview::RequirementsHostToPageMessages", "SurfaceWebview::RequirementsPageToHostMessages", "SurfaceWebview::RequirementsDocumentIntentKinds", "SurfaceWebview::RequirementsTableIntentKinds", "SurfaceWebview::PropertiesAndSearchMessages", "SurfaceWebview::PagesWithoutMessages"]
+lines = []
+
+[[diagram]]
+path = "flows/activation/start-and-supervise-language-server.sysmld"
+kind = "actionFlow"
+root = "FlowActivation::StartAndSuperviseLanguageServerFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/activation/seq-start-and-supervise-language-server.sysmld"
+kind = "sequence"
+root = "FlowActivation::StartAndSuperviseLanguageServerSequence"
+
+[[diagram]]
+path = "flows/activation/discover-mcp-bridge.sysmld"
+kind = "actionFlow"
+root = "FlowActivation::DiscoverMcpBridgeFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/activation/seq-discover-mcp-bridge.sysmld"
+kind = "sequence"
+root = "FlowActivation::DiscoverMcpBridgeSequence"
+
+[[diagram]]
+path = "flows/agent-sessions/agent-refactors-with-tool.sysmld"
+kind = "actionFlow"
+root = "FlowAgentSessions::AgentRefactorsWithToolFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/agent-sessions/editor-applies-agent-plan.sysmld"
+kind = "actionFlow"
+root = "FlowAgentSessions::EditorAppliesAgentPlanFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/agent-sessions/seq-agent-refactors-with-tool.sysmld"
+kind = "sequence"
+root = "FlowAgentSessions::AgentRefactorsWithToolSequence"
+
+[[diagram]]
+path = "flows/agent-sessions/agent-reads-editor-context.sysmld"
+kind = "actionFlow"
+root = "FlowAgentSessions::AgentReadsEditorContextFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/agent-sessions/query-with-unsaved-editor-text.sysmld"
+kind = "actionFlow"
+root = "FlowAgentSessions::QueryWithUnsavedEditorTextFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/agent-sessions/seq-query-with-unsaved-editor-text.sysmld"
+kind = "sequence"
+root = "FlowAgentSessions::QueryWithUnsavedEditorTextSequence"
+
+[[diagram]]
+path = "flows/agent-sessions/editor-follows-agent-text-edits.sysmld"
+kind = "actionFlow"
+root = "FlowAgentSessions::EditorFollowsAgentTextEditsFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/agent-sessions/agent-drives-editor-ui.sysmld"
+kind = "actionFlow"
+root = "FlowAgentSessions::AgentDrivesEditorUiFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/agent-sessions/tutor-guides-user.sysmld"
+kind = "actionFlow"
+root = "FlowAgentSessions::TutorGuidesUserFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/requirements-and-behaviour/create-requirement-in-document.sysmld"
+kind = "actionFlow"
+root = "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/requirements-and-behaviour/seq-create-requirement-in-document.sysmld"
+kind = "sequence"
+root = "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence"
+
+[[diagram]]
+path = "flows/requirements-and-behaviour/trace-requirement.sysmld"
+kind = "actionFlow"
+root = "FlowRequirementsAndBehaviour::TraceRequirementFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/requirements-and-behaviour/read-verification-matrix.sysmld"
+kind = "actionFlow"
+root = "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/requirements-and-behaviour/export-requirements-markdown.sysmld"
+kind = "actionFlow"
+root = "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/requirements-and-behaviour/edit-state-machine-from-diagram.sysmld"
+kind = "actionFlow"
+root = "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/requirements-and-behaviour/edit-action-flow-with-swimlanes.sysmld"
+kind = "actionFlow"
+root = "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/requirements-and-behaviour/edit-sequence-diagram.sysmld"
+kind = "actionFlow"
+root = "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/ci-and-physical/check-model-in-ci.sysmld"
+kind = "actionFlow"
+root = "FlowCiAndPhysical::CheckModelInCiFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/ci-and-physical/update-physical-model.sysmld"
+kind = "actionFlow"
+root = "FlowCiAndPhysical::UpdatePhysicalModelFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/ci-and-physical/record-allocation-to-code.sysmld"
+kind = "actionFlow"
+root = "FlowCiAndPhysical::RecordAllocationToCodeFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/ci-and-physical/check-architecture-drift-in-ci.sysmld"
+kind = "actionFlow"
+root = "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/ci-and-physical/seq-check-architecture-drift-in-ci.sysmld"
+kind = "sequence"
+root = "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence"
+
+[[diagram]]
+path = "flows/ci-and-physical/detail-check-drift.sysmld"
+kind = "actionFlow"
+root = "FnCompositeCiAndPhysical::CheckDriftDetail"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/diagram-authoring/create-diagram.sysmld"
+kind = "actionFlow"
+root = "FlowDiagramAuthoring::CreateDiagramFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/diagram-authoring/save-diagram.sysmld"
+kind = "actionFlow"
+root = "FlowDiagramAuthoring::SaveDiagramFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/diagram-authoring/move-node-on-diagram.sysmld"
+kind = "actionFlow"
+root = "FlowDiagramAuthoring::MoveNodeOnDiagramFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/diagram-authoring/edit-model-from-diagram.sysmld"
+kind = "actionFlow"
+root = "FlowDiagramAuthoring::EditModelFromDiagramFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/diagram-authoring/seq-edit-model-from-diagram.sysmld"
+kind = "sequence"
+root = "FlowDiagramAuthoring::EditModelFromDiagramSequence"
+
+[[diagram]]
+path = "flows/diagram-authoring/undo-model-edit-from-diagram.sysmld"
+kind = "actionFlow"
+root = "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/diagram-authoring/arrange-automatically.sysmld"
+kind = "actionFlow"
+root = "FlowDiagramAuthoring::ArrangeAutomaticallyFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/diagram-authoring/arrange-layout-groups.sysmld"
+kind = "actionFlow"
+root = "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/diagram-authoring/drill-down.sysmld"
+kind = "actionFlow"
+root = "FlowDiagramAuthoring::DrillDownFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/diagram-authoring/go-up-from-inside.sysmld"
+kind = "actionFlow"
+root = "FlowDiagramAuthoring::GoUpFromInsideFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/diagram-authoring/build-diagram-list.sysmld"
+kind = "actionFlow"
+root = "FlowDiagramAuthoring::BuildDiagramListFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/diagram-authoring/seq-build-diagram-list.sysmld"
+kind = "sequence"
+root = "FlowDiagramAuthoring::BuildDiagramListSequence"
+
+[[diagram]]
+path = "flows/diagram-authoring/edit-by-keyboard-alone.sysmld"
+kind = "actionFlow"
+root = "FlowDiagramAuthoring::EditByKeyboardAloneFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/diagram-authoring/keep-diagram-edits-when-file-changes-on-disk.sysmld"
+kind = "actionFlow"
+root = "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/diagram-authoring/detail-save-edit-and-follow.sysmld"
+kind = "actionFlow"
+root = "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/dodaf-and-preview/add-dodaf-library.sysmld"
+kind = "actionFlow"
+root = "FlowDodafAndPreview::AddDodafLibraryFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/dodaf-and-preview/tag-element-for-dodaf.sysmld"
+kind = "actionFlow"
+root = "FlowDodafAndPreview::TagElementForDodafFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/dodaf-and-preview/plan-dodaf-views.sysmld"
+kind = "actionFlow"
+root = "FlowDodafAndPreview::PlanDodafViewsFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/dodaf-and-preview/generate-dodaf-document.sysmld"
+kind = "actionFlow"
+root = "FlowDodafAndPreview::GenerateDodafDocumentFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/dodaf-and-preview/preview-diagram-in-markdown.sysmld"
+kind = "actionFlow"
+root = "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/project-manifest/set-up-project.sysmld"
+kind = "actionFlow"
+root = "FlowProjectManifest::SetUpProjectFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/project-manifest/lock-dependencies.sysmld"
+kind = "actionFlow"
+root = "FlowProjectManifest::LockDependenciesFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/project-manifest/share-project-as-archive.sysmld"
+kind = "actionFlow"
+root = "FlowProjectManifest::ShareProjectAsArchiveFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/project-manifest/open-several-projects.sysmld"
+kind = "actionFlow"
+root = "FlowProjectManifest::OpenSeveralProjectsFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/project-manifest/seq-open-several-projects.sysmld"
+kind = "sequence"
+root = "FlowProjectManifest::OpenSeveralProjectsSequence"
+
+[[diagram]]
+path = "flows/project-manifest/rename-across-projects.sysmld"
+kind = "actionFlow"
+root = "FlowProjectManifest::RenameAcrossProjectsFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/project-manifest/seq-rename-across-projects.sysmld"
+kind = "sequence"
+root = "FlowProjectManifest::RenameAcrossProjectsSequence"
+
+[[diagram]]
+path = "flows/release-and-gallery/merge-deploy-pull-request.sysmld"
+kind = "actionFlow"
+root = "FlowReleaseAndGallery::MergeDeployPullRequestFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/release-and-gallery/release-version.sysmld"
+kind = "actionFlow"
+root = "FlowReleaseAndGallery::ReleaseVersionFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/release-and-gallery/publish-gallery-site.sysmld"
+kind = "actionFlow"
+root = "FlowReleaseAndGallery::PublishGallerySiteFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/release-and-gallery/publish-case-to-gallery.sysmld"
+kind = "actionFlow"
+root = "FlowReleaseAndGallery::PublishCaseToGalleryFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/release-and-gallery/build-viewer-page-for-version.sysmld"
+kind = "actionFlow"
+root = "FlowReleaseAndGallery::BuildViewerPageForVersionFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/release-and-gallery/browse-case-in-web-viewer.sysmld"
+kind = "actionFlow"
+root = "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/text-editing/diagnose-while-typing.sysmld"
+kind = "actionFlow"
+root = "FlowTextEditing::DiagnoseWhileTypingFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/text-editing/seq-diagnose-while-typing.sysmld"
+kind = "sequence"
+root = "FlowTextEditing::DiagnoseWhileTypingSequence"
+
+[[diagram]]
+path = "flows/text-editing/hover-and-complete.sysmld"
+kind = "actionFlow"
+root = "FlowTextEditing::HoverAndCompleteFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/text-editing/rename-in-text-editor.sysmld"
+kind = "actionFlow"
+root = "FlowTextEditing::RenameInTextEditorFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/text-editing/seq-rename-in-text-editor.sysmld"
+kind = "sequence"
+root = "FlowTextEditing::RenameInTextEditorSequence"
+
+[[diagram]]
+path = "flows/text-editing/format-file.sysmld"
+kind = "actionFlow"
+root = "FlowTextEditing::FormatFileFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/text-editing/format-project.sysmld"
+kind = "actionFlow"
+root = "FlowTextEditing::FormatProjectFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/text-editing/keep-edits-when-file-changes-on-disk.sysmld"
+kind = "actionFlow"
+root = "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/workspace-and-tree/browse-model-tree.sysmld"
+kind = "actionFlow"
+root = "FlowWorkspaceAndTree::BrowseModelTreeFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/workspace-and-tree/seq-browse-model-tree.sysmld"
+kind = "sequence"
+root = "FlowWorkspaceAndTree::BrowseModelTreeSequence"
+
+[[diagram]]
+path = "flows/workspace-and-tree/delete-element-with-impact.sysmld"
+kind = "actionFlow"
+root = "FlowWorkspaceAndTree::DeleteElementWithImpactFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/workspace-and-tree/change-element-in-properties-panel.sysmld"
+kind = "actionFlow"
+root = "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/workspace-and-tree/find-and-replace-in-model.sysmld"
+kind = "actionFlow"
+root = "FlowWorkspaceAndTree::FindAndReplaceInModelFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/activation/index.sysmld"
+kind = "general"
+root = "FlowActivation"
+elements = ["FlowActivation::DiscoverMcpBridgeFlow", "FlowActivation::StartAndSuperviseLanguageServerFlow", "FlowActivation::DiscoverMcpBridgeSequence", "FlowActivation::StartAndSuperviseLanguageServerSequence"]
+lines = []
+
+[[diagram]]
+path = "flows/agent-sessions/index.sysmld"
+kind = "general"
+root = "FlowAgentSessions"
+elements = ["FlowAgentSessions::AgentDrivesEditorUiFlow", "FlowAgentSessions::AgentReadsEditorContextFlow", "FlowAgentSessions::AgentRefactorsWithToolFlow", "FlowAgentSessions::EditorAppliesAgentPlanFlow", "FlowAgentSessions::EditorFollowsAgentTextEditsFlow", "FlowAgentSessions::QueryWithUnsavedEditorTextFlow", "FlowAgentSessions::TutorGuidesUserFlow", "FlowAgentSessions::AgentRefactorsWithToolSequence", "FlowAgentSessions::QueryWithUnsavedEditorTextSequence"]
+lines = []
+
+[[diagram]]
+path = "flows/ci-and-physical/index.sysmld"
+kind = "general"
+root = "FlowCiAndPhysical"
+elements = ["FlowCiAndPhysical::CheckArchitectureDriftInCiFlow", "FlowCiAndPhysical::CheckModelInCiFlow", "FlowCiAndPhysical::RecordAllocationToCodeFlow", "FlowCiAndPhysical::UpdatePhysicalModelFlow", "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence", "FnCompositeCiAndPhysical::CheckDriftDetail"]
+lines = []
+
+[[diagram]]
+path = "flows/diagram-authoring/index-drawing-and-arranging.sysmld"
+kind = "general"
+root = "FlowDiagramAuthoring"
+elements = ["FlowDiagramAuthoring::ArrangeAutomaticallyFlow", "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow", "FlowDiagramAuthoring::CreateDiagramFlow", "FlowDiagramAuthoring::EditByKeyboardAloneFlow", "FlowDiagramAuthoring::MoveNodeOnDiagramFlow", "FlowDiagramAuthoring::SaveDiagramFlow"]
+lines = []
+
+[[diagram]]
+path = "flows/diagram-authoring/index-editing-drilling-and-building.sysmld"
+kind = "general"
+root = "FlowDiagramAuthoring"
+elements = ["FlowDiagramAuthoring::BuildDiagramListFlow", "FlowDiagramAuthoring::DrillDownFlow", "FlowDiagramAuthoring::EditModelFromDiagramFlow", "FlowDiagramAuthoring::GoUpFromInsideFlow", "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow", "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow", "FlowDiagramAuthoring::BuildDiagramListSequence", "FlowDiagramAuthoring::EditModelFromDiagramSequence", "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail"]
+lines = []
+
+[[diagram]]
+path = "flows/dodaf-and-preview/index.sysmld"
+kind = "general"
+root = "FlowDodafAndPreview"
+elements = ["FlowDodafAndPreview::AddDodafLibraryFlow", "FlowDodafAndPreview::GenerateDodafDocumentFlow", "FlowDodafAndPreview::PlanDodafViewsFlow", "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow", "FlowDodafAndPreview::TagElementForDodafFlow"]
+lines = []
+
+[[diagram]]
+path = "flows/project-manifest/index.sysmld"
+kind = "general"
+root = "FlowProjectManifest"
+elements = ["FlowProjectManifest::LockDependenciesFlow", "FlowProjectManifest::OpenSeveralProjectsFlow", "FlowProjectManifest::RenameAcrossProjectsFlow", "FlowProjectManifest::SetUpProjectFlow", "FlowProjectManifest::ShareProjectAsArchiveFlow", "FlowProjectManifest::OpenSeveralProjectsSequence", "FlowProjectManifest::RenameAcrossProjectsSequence"]
+lines = []
+
+[[diagram]]
+path = "flows/release-and-gallery/index.sysmld"
+kind = "general"
+root = "FlowReleaseAndGallery"
+elements = ["FlowReleaseAndGallery::BrowseCaseInWebViewerFlow", "FlowReleaseAndGallery::BuildViewerPageForVersionFlow", "FlowReleaseAndGallery::MergeDeployPullRequestFlow", "FlowReleaseAndGallery::PublishCaseToGalleryFlow", "FlowReleaseAndGallery::PublishGallerySiteFlow", "FlowReleaseAndGallery::ReleaseVersionFlow"]
+lines = []
+
+[[diagram]]
+path = "flows/requirements-and-behaviour/index.sysmld"
+kind = "general"
+root = "FlowRequirementsAndBehaviour"
+elements = ["FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow", "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow", "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow", "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow", "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow", "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow", "FlowRequirementsAndBehaviour::TraceRequirementFlow", "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence"]
+lines = []
+
+[[diagram]]
+path = "flows/text-editing/index.sysmld"
+kind = "general"
+root = "FlowTextEditing"
+elements = ["FlowTextEditing::DiagnoseWhileTypingFlow", "FlowTextEditing::FormatFileFlow", "FlowTextEditing::FormatProjectFlow", "FlowTextEditing::HoverAndCompleteFlow", "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow", "FlowTextEditing::RenameInTextEditorFlow", "FlowTextEditing::DiagnoseWhileTypingSequence", "FlowTextEditing::RenameInTextEditorSequence"]
+lines = []
+
+[[diagram]]
+path = "flows/workspace-and-tree/index.sysmld"
+kind = "general"
+root = "FlowWorkspaceAndTree"
+elements = ["FlowWorkspaceAndTree::BrowseModelTreeFlow", "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow", "FlowWorkspaceAndTree::DeleteElementWithImpactFlow", "FlowWorkspaceAndTree::FindAndReplaceInModelFlow", "FlowWorkspaceAndTree::BrowseModelTreeSequence"]
+lines = []
+
+[[diagram]]
+path = "states/diagram-document-lifecycle.sysmld"
+kind = "stateTransition"
+root = "StateDiagramDocument::DiagramDocumentLifecycle"
+
+[[diagram]]
+path = "states/language-server-lifecycle.sysmld"
+kind = "stateTransition"
+root = "StateServerAndBridge::LanguageServerLifecycle"
+
+[[diagram]]
+path = "states/mcp-bridge-connection.sysmld"
+kind = "stateTransition"
+root = "StateServerAndBridge::McpBridgeConnection"
+
+[[diagram]]
+path = "allocation/rust-core/syntax.sysmld"
+kind = "general"
+root = "RustCoreStructure::Syntax"
+elements = ["RustCoreStructure::Lexer", "PhysicalModel::crates__sysml_core__lexer", "PhysicalModel::crates__sysml_core__cst", "PhysicalModel::crates__sysml_core__syntax_kind", "RustCoreStructure::Parser", "PhysicalModel::crates__sysml_core__parser__grammar", "PhysicalModel::crates__sysml_core__parser", "PhysicalModel::crates__sysml_core__parser__grammar__behavior", "RustCoreStructure::Formatter", "PhysicalModel::crates__sysml_core__format__rules", "PhysicalModel::crates__sysml_core__format", "PhysicalModel::crates__sysml_core__format__trivia"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/rust-core/model.sysmld"
+kind = "general"
+root = "RustCoreStructure::Model"
+elements = ["RustCoreStructure::ElementModel", "PhysicalModel::crates__sysml_core__model__names", "PhysicalModel::crates__sysml_core__model", "RustCoreStructure::NameResolution", "PhysicalModel::crates__sysml_core__resolve", "RustCoreStructure::WorkspaceIndex", "PhysicalModel::crates__sysml_core__pipeline", "PhysicalModel::crates__sysml_core__workspace", "PhysicalModel::crates__sysml_core__engine", "RustCoreStructure::LibrarySnapshot", "PhysicalModel::crates__sysml_core__snapshot_codec", "PhysicalModel::crates__sysml_core__cache", "PhysicalModel::crates__sysml_core__snapshot", "RustCoreStructure::ElementIds", "PhysicalModel::crates__sysml_core__ids", "PhysicalModel::crates__sysml_core__ids__live", "PhysicalModel::crates__sysml_core__ids__migrate"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/rust-core/analysis.sysmld"
+kind = "general"
+root = "RustCoreStructure::Analysis"
+elements = ["RustCoreStructure::Validator", "PhysicalModel::crates__sysml_core__validate", "RustCoreStructure::CheckReport", "PhysicalModel::crates__sysml_core__check", "RustCoreStructure::Navigation", "PhysicalModel::crates__sysml_core__nav", "RustCoreStructure::Assist", "PhysicalModel::crates__sysml_core__assist", "PhysicalModel::crates__sysml_core__inlay"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/rust-core/project.sysmld"
+kind = "general"
+root = "RustCoreStructure::Project"
+elements = ["RustCoreStructure::Manifest", "PhysicalModel::crates__sysml_core__lock", "PhysicalModel::crates__sysml_core__manifest", "RustCoreStructure::Scope", "PhysicalModel::crates__sysml_core__project", "PhysicalModel::crates__sysml_core__glob", "PhysicalModel::crates__sysml_core__dependencies", "RustCoreStructure::Kpar", "PhysicalModel::crates__sysml_core__kpar"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/rust-core/diagrams.sysmld"
+kind = "general"
+root = "RustCoreStructure::Diagrams"
+elements = ["RustCoreStructure::DiagramFile", "PhysicalModel::crates__sysml_core__diagram__groups", "PhysicalModel::crates__sysml_core__diagram__migrate", "PhysicalModel::crates__sysml_core__alloc_record", "RustCoreStructure::DiagramCheck", "PhysicalModel::crates__sysml_core__diagram__check", "RustCoreStructure::DiagramList", "PhysicalModel::crates__sysml_core__diagram_list"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/rust-core/edit-planner-plan-core-relation-edits.sysmld"
+kind = "general"
+root = "RustCoreEditStructure::EditPlanner"
+elements = ["RustCoreEditStructure::PlanCore", "PhysicalModel::crates__sysml_core__edit__text", "PhysicalModel::crates__sysml_core__edit__comment", "PhysicalModel::crates__sysml_core__edit__decl", "RustCoreEditStructure::PropertyEdits", "PhysicalModel::crates__sysml_core__edit__props", "PhysicalModel::crates__sysml_core__edit__direction", "PhysicalModel::crates__sysml_core__edit__settype", "RustCoreEditStructure::RenameMove", "PhysicalModel::crates__sysml_core__edit__rename", "PhysicalModel::crates__sysml_core__edit__delete_impact", "PhysicalModel::crates__sysml_core__edit__nest", "RustCoreEditStructure::RelationEdits", "PhysicalModel::crates__sysml_core__edit__tagging", "PhysicalModel::crates__sysml_core__edit__connect", "PhysicalModel::crates__sysml_core__edit__shorthand"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/rust-core/edit-planner-behaviour-edits-diagram-sync.sysmld"
+kind = "general"
+root = "RustCoreEditStructure::EditPlanner"
+elements = ["RustCoreEditStructure::BehaviourEdits", "PhysicalModel::crates__sysml_core__edit__behavior_model", "PhysicalModel::crates__sysml_core__edit__behavior", "PhysicalModel::crates__sysml_core__edit__variability", "RustCoreEditStructure::RequirementEdits", "PhysicalModel::crates__sysml_core__edit__requirements", "PhysicalModel::crates__sysml_core__edit__requirement_parts", "RustCoreEditStructure::DiagramSync", "PhysicalModel::crates__sysml_core__edit__diagrams", "PhysicalModel::crates__sysml_core__edit__list_names"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/rust-core/tool-handlers-tool-dispatch-requirements-tools.sysmld"
+kind = "general"
+root = "RustCoreEditStructure::ToolHandlers"
+elements = ["RustCoreEditStructure::ToolDispatch", "PhysicalModel::crates__sysml_core__tools__service", "PhysicalModel::crates__sysml_core__tools", "PhysicalModel::crates__sysml_core__tools__read", "RustCoreEditStructure::DiagramTools", "PhysicalModel::crates__sysml_core__tools__diagram_model", "PhysicalModel::crates__sysml_core__tools__diagram_tools", "PhysicalModel::crates__sysml_core__tools__diagram_tools__list", "RustCoreEditStructure::ModelEditTools", "PhysicalModel::crates__sysml_core__tools__behavior_tools", "PhysicalModel::crates__sysml_core__tools__edit_tools", "PhysicalModel::crates__sysml_core__tools__package_tools", "RustCoreEditStructure::RequirementsTools", "PhysicalModel::crates__sysml_core__tools__requirements_model", "PhysicalModel::crates__sysml_core__tools__requirements_tools"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/rust-core/tool-handlers-dodaf-tools.sysmld"
+kind = "general"
+root = "RustCoreEditStructure::ToolHandlers"
+elements = ["RustCoreEditStructure::DodafTools", "PhysicalModel::crates__sysml_core__tools__dodaf_tables", "PhysicalModel::crates__sysml_core__tools__dodaf_checks", "PhysicalModel::crates__sysml_core__tools__dodaf_gen"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/rust-core/api.sysmld"
+kind = "general"
+root = "RustCoreEditStructure::Api"
+elements = ["RustCoreEditStructure::ModelApi", "PhysicalModel::crates__sysml_core__model_api", "RustCoreEditStructure::BatchApply", "PhysicalModel::crates__sysml_core__apply", "RustCoreEditStructure::Facade", "PhysicalModel::crates__sysml_core"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/language-server.sysmld"
+kind = "general"
+root = "LanguageServerStructure::LanguageServer"
+elements = ["LanguageServerStructure::ServerLoop", "PhysicalModel::crates__sysml_ls", "LanguageServerStructure::ProjectState", "PhysicalModel::crates__sysml_ls__projects", "LanguageServerStructure::PlanService", "PhysicalModel::crates__sysml_ls__plan", "LanguageServerStructure::FormatService", "PhysicalModel::crates__sysml_ls__format", "LanguageServerStructure::FollowService", "PhysicalModel::crates__sysml_ls__follow", "LanguageServerStructure::SocketHub", "PhysicalModel::crates__sysml_ls__socket", "PhysicalModel::crates__sysml_ls__winpipe", "PhysicalModel::crates__sysml_ls__hub", "LanguageServerStructure::DocumentsSnapshot", "PhysicalModel::crates__sysml_ls__documents"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/cli/frame.sysmld"
+kind = "general"
+root = "CliStructure::Frame"
+elements = ["CliStructure::Dispatch", "PhysicalModel::crates__sysml_cli__help", "PhysicalModel::crates__sysml_cli__commands", "PhysicalModel::crates__sysml_cli__envelope", "CliStructure::HeadlessAccess", "PhysicalModel::crates__sysml_cli__headless", "PhysicalModel::crates__sysml_cli__discovery"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/cli/model-commands.sysmld"
+kind = "general"
+root = "CliStructure::ModelCommands"
+elements = ["CliStructure::ModelVerbs", "PhysicalModel::crates__sysml_cli__verbs", "PhysicalModel::crates__sysml_cli__apply_cmd", "PhysicalModel::crates__sysml_cli__index_cmd", "CliStructure::CheckAndFormat", "PhysicalModel::crates__sysml_cli__check_cmd", "PhysicalModel::crates__sysml_cli__fmt_cmd"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/cli/tooling-commands.sysmld"
+kind = "general"
+root = "CliStructure::ToolingCommands"
+elements = ["CliStructure::PhysicalCommands", "PhysicalModel::crates__sysml_cli__physical_cmd", "CliStructure::ServerCommands", "PhysicalModel::crates__sysml_cli__server_cmd", "CliStructure::SkillsInstall", "PhysicalModel::crates__sysml_cli__skills_cmd"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/cli-manifest-commands-diagram-list-commands.sysmld"
+kind = "general"
+root = "CliStructure::Cli"
+elements = ["CliStructure::ManifestCommands", "PhysicalModel::crates__sysml_cli__project_cmd", "CliStructure::DiagramListCommands", "PhysicalModel::crates__sysml_cli__diagram_check_cmd", "PhysicalModel::crates__sysml_cli__diagrams_cmd"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/sysml-physical.sysmld"
+kind = "general"
+root = "SysmlPhysicalStructure::SysmlPhysical"
+elements = ["SysmlPhysicalStructure::SourceExtraction", "PhysicalModel::crates__sysml_physical__extract", "PhysicalModel::crates__sysml_physical__model", "PhysicalModel::crates__sysml_physical__extract__rust", "SysmlPhysicalStructure::PhysicalIds", "PhysicalModel::crates__sysml_physical__ids", "SysmlPhysicalStructure::AllocationRecords", "PhysicalModel::crates__sysml_physical__alloc", "PhysicalModel::crates__sysml_physical__allocate", "SysmlPhysicalStructure::DriftCheck", "PhysicalModel::crates__sysml_physical__check", "SysmlPhysicalStructure::PhysicalConfig", "PhysicalModel::crates__sysml_physical__config", "PhysicalModel::crates__sysml_physical__library", "PhysicalModel::crates__sysml_physical", "SysmlPhysicalStructure::PhysicalRun", "PhysicalModel::crates__sysml_physical__run", "PhysicalModel::crates__sysml_physical__tools"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/extension-host/runtime.sysmld"
+kind = "general"
+root = "ExtensionHostStructure::Runtime"
+elements = ["ExtensionHostStructure::Activation", "PhysicalModel::src_extension", "ExtensionHostStructure::ServerLink", "PhysicalModel::src_client_project_options", "PhysicalModel::src_client_project_gate", "PhysicalModel::src_client_core_setting", "ExtensionHostStructure::ModelMirror", "PhysicalModel::src_client_model_requests", "PhysicalModel::src_client_documents_index", "PhysicalModel::src_client_model_readers", "ExtensionHostStructure::EditRequests", "PhysicalModel::src_client_plan_requests", "PhysicalModel::src_client_format_commands", "PhysicalModel::src_client_rename_save"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/extension-host/model-editing.sysmld"
+kind = "general"
+root = "ExtensionHostStructure::ModelEditing"
+elements = ["ExtensionHostStructure::ModelService", "PhysicalModel::src_model_service_support", "PhysicalModel::src_model_service_server_ops", "PhysicalModel::src_model_service_undo", "ExtensionHostStructure::ModelEditHost", "PhysicalModel::src_model_service_diagram_changes", "PhysicalModel::src_model_service_commands", "PhysicalModel::src_model_service_vscode_host", "ExtensionHostStructure::PropertiesState", "PhysicalModel::src_model_service_properties"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/extension-host/model-tree.sysmld"
+kind = "general"
+root = "ExtensionHostStructure::ModelTree"
+elements = ["ExtensionHostStructure::ModelTreeView", "PhysicalModel::src_tree_tree_model", "PhysicalModel::src_tree_filters", "PhysicalModel::src_tree_tree_provider", "ExtensionHostStructure::TreeActions", "PhysicalModel::src_tree_new_entry", "PhysicalModel::src_tree_create_relationship", "PhysicalModel::src_tree_templates", "ExtensionHostStructure::SidebarViews", "PhysicalModel::src_tree_outline_view", "PhysicalModel::src_tree_properties_view", "PhysicalModel::src_webview_properties_render"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/extension-host/requirements-editor.sysmld"
+kind = "general"
+root = "ExtensionHostStructure::RequirementsEditor"
+elements = ["ExtensionHostStructure::RequirementsHost", "PhysicalModel::src_requirements_commands", "PhysicalModel::src_requirements_controller", "PhysicalModel::src_requirements_document_markdown", "ExtensionHostStructure::RequirementsModel", "PhysicalModel::src_requirements_relations", "PhysicalModel::src_requirements_matrix", "PhysicalModel::src_requirements_view_model"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/extension-host/dodaf-generator.sysmld"
+kind = "general"
+root = "ExtensionHostStructure::DodafGenerator"
+elements = ["ExtensionHostStructure::DodafPlan", "PhysicalModel::src_dodaf_checks", "PhysicalModel::src_dodaf_library", "PhysicalModel::src_dodaf_diagram_builds", "ExtensionHostStructure::DodafGenerate", "PhysicalModel::src_dodaf_tables_common", "PhysicalModel::src_dodaf_generate", "PhysicalModel::src_dodaf_document"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/extension-host/shared-model.sysmld"
+kind = "general"
+root = "ExtensionHostStructure::SharedModel"
+elements = ["ExtensionHostStructure::SharedFormat", "PhysicalModel::src_shared_diagram_groups", "PhysicalModel::src_shared_reference_key", "PhysicalModel::src_shared_diagram_format", "ExtensionHostStructure::ModelReader", "PhysicalModel::src_shared_model_behavior", "PhysicalModel::src_shared_model_reader", "PhysicalModel::src_shared_model_inherited", "ExtensionHostStructure::EditSupport", "PhysicalModel::src_shared_edit_hash", "PhysicalModel::src_shared_edit_variability", "PhysicalModel::src_shared_edit_behavior"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/extension-host/diagram-editor-diagram-editor-panel-diagram-navigation.sysmld"
+kind = "general"
+root = "ExtensionHostDiagramStructure::DiagramEditor"
+elements = ["ExtensionHostDiagramStructure::DiagramEditorPanel", "PhysicalModel::src_diagram_naming", "PhysicalModel::src_diagram_intent_check", "PhysicalModel::src_diagram_crossing_store", "ExtensionHostDiagramStructure::DiagramFileIo", "PhysicalModel::src_diagram_read_settled", "PhysicalModel::src_diagram_write_file", "PhysicalModel::src_diagram_write_uri", "ExtensionHostDiagramStructure::DiagramLayoutCommands", "PhysicalModel::src_diagram_clipboard", "PhysicalModel::src_diagram_group_commands", "PhysicalModel::src_diagram_style_commands", "ExtensionHostDiagramStructure::DiagramNavigation", "PhysicalModel::src_diagram_selection_follow", "PhysicalModel::src_diagram_origins", "PhysicalModel::src_diagram_diagram_index"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/extension-host/diagram-editor-diagram-commands-diagram-agent-service.sysmld"
+kind = "general"
+root = "ExtensionHostDiagramStructure::DiagramEditor"
+elements = ["ExtensionHostDiagramStructure::DiagramCommands", "PhysicalModel::src_diagram_commands", "PhysicalModel::src_diagram_new_diagram", "PhysicalModel::src_diagram_build_command", "ExtensionHostDiagramStructure::DiagramState", "PhysicalModel::src_diagram_style", "PhysicalModel::src_diagram_groups", "PhysicalModel::src_diagram_create", "ExtensionHostDiagramStructure::DiagramViewModel", "PhysicalModel::src_diagram_spoken", "PhysicalModel::src_diagram_view_model", "PhysicalModel::src_diagram_lane_plan", "ExtensionHostDiagramStructure::DiagramAgentService", "PhysicalModel::src_diagram_agent_diagram_tools", "PhysicalModel::src_diagram_build_diagrams", "PhysicalModel::src_diagram_agent_guards"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/extension-host/diagram-editor-diagram-lint.sysmld"
+kind = "general"
+root = "ExtensionHostDiagramStructure::DiagramEditor"
+elements = ["ExtensionHostDiagramStructure::DiagramLint", "PhysicalModel::src_diagnostics_lint_plan", "PhysicalModel::src_diagram_lint", "PhysicalModel::src_diagnostics_diagram_publisher"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/diagram-webview/interaction.sysmld"
+kind = "general"
+root = "DiagramWebviewStructure::Interaction"
+elements = ["DiagramWebviewStructure::Gestures", "PhysicalModel::src_webview_diagram_connect", "PhysicalModel::src_webview_diagram_interaction", "PhysicalModel::src_webview_diagram_lasso", "DiagramWebviewStructure::Keyboard", "PhysicalModel::src_webview_diagram_key_modes", "PhysicalModel::src_webview_diagram_find", "PhysicalModel::src_webview_diagram_menu"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/diagram-webview/shell.sysmld"
+kind = "general"
+root = "DiagramWebviewStructure::Shell"
+elements = ["DiagramWebviewStructure::PageEntry", "PhysicalModel::src_webview_diagram_main", "DiagramWebviewStructure::WebviewSupport", "PhysicalModel::src_webview_shared_highlight", "PhysicalModel::src_webview_shared_announce", "PhysicalModel::src_ui_gestures"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/diagram-webview-auto-layout-palette-and-properties.sysmld"
+kind = "general"
+root = "DiagramWebviewStructure::DiagramWebview"
+elements = ["DiagramWebviewStructure::AutoLayout", "PhysicalModel::src_webview_diagram_layout_groups", "PhysicalModel::src_webview_diagram_layout_lines", "PhysicalModel::src_webview_diagram_layout_size", "DiagramWebviewStructure::EdgeRouting", "PhysicalModel::src_webview_diagram_routing", "PhysicalModel::src_webview_diagram_route_edit", "PhysicalModel::src_webview_diagram_geometry", "DiagramWebviewStructure::Renderer", "PhysicalModel::src_webview_diagram_svg", "PhysicalModel::src_webview_diagram_zoom_detail", "PhysicalModel::src_webview_diagram_marker", "DiagramWebviewStructure::PaletteAndProperties", "PhysicalModel::src_webview_diagram_panels", "PhysicalModel::src_webview_diagram_path_strip", "PhysicalModel::src_webview_diagram_relations"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/requirements-webview.sysmld"
+kind = "general"
+root = "RequirementsWebviewStructure::RequirementsWebview"
+elements = ["RequirementsWebviewStructure::RequirementsPage", "PhysicalModel::src_webview_requirements_doc_menu", "PhysicalModel::src_requirements_gaps", "PhysicalModel::src_webview_requirements_focus", "RequirementsWebviewStructure::MatrixTables", "PhysicalModel::src_webview_requirements_matrix_view", "PhysicalModel::src_webview_requirements_configurations_view", "RequirementsWebviewStructure::RequirementsProtocol", "PhysicalModel::src_requirements_matrix_shape", "PhysicalModel::src_requirements_protocol", "PhysicalModel::src_requirements_configurations_shape"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/markdown-preview.sysmld"
+kind = "general"
+root = "MarkdownPreviewStructure::MarkdownPreview"
+elements = ["MarkdownPreviewStructure::PreviewPlugin", "PhysicalModel::src_markdown_plugin", "PhysicalModel::src_markdown_preview", "MarkdownPreviewStructure::PreviewResolve", "PhysicalModel::src_markdown_resolve", "MarkdownPreviewStructure::PreviewScript", "PhysicalModel::src_webview_markdown_serial", "PhysicalModel::src_webview_markdown_preview"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/web-viewer.sysmld"
+kind = "general"
+root = "WebViewerStructure::WebViewer"
+elements = ["WebViewerStructure::ViewerPage", "PhysicalModel::src_webview_viewer_view", "PhysicalModel::src_webview_viewer_select", "PhysicalModel::src_webview_viewer_details", "WebViewerStructure::ViewerData", "PhysicalModel::src_webview_viewer_router", "PhysicalModel::src_webview_viewer_levels", "PhysicalModel::src_webview_viewer_load", "WebViewerStructure::GalleryBuild", "PhysicalModel::scripts_gallery_lib", "PhysicalModel::scripts_viewer_data", "PhysicalModel::scripts_gallery_build"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/mcp-server/integration.sysmld"
+kind = "general"
+root = "McpServerStructure::Integration"
+elements = ["McpServerStructure::AgentChannelHost", "PhysicalModel::src_agent_channels", "PhysicalModel::src_agent_integration", "McpServerStructure::ToolCallRouter", "PhysicalModel::src_client_tool_routing", "PhysicalModel::src_agent_paths", "McpServerStructure::EditorUiDriver", "PhysicalModel::src_command_events", "PhysicalModel::src_agent_ui_driver"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/mcp-server-http-server-agent-guides.sysmld"
+kind = "general"
+root = "McpServerStructure::McpServer"
+elements = ["McpServerStructure::HttpServer", "PhysicalModel::src_mcp_discovery", "PhysicalModel::src_mcp_server", "PhysicalModel::src_mcp_tool_contract", "McpServerStructure::NodeBridge", "PhysicalModel::src_mcp_bridge_main", "PhysicalModel::src_mcp_bridge", "PhysicalModel::src_mcp_bridge_core", "McpServerStructure::SysmlMcpCommand", "PhysicalModel::crates__sysml_cli__mcp", "McpServerStructure::AgentTools", "PhysicalModel::src_agent_tools_ui_support", "PhysicalModel::src_agent_tools", "PhysicalModel::src_agent_tools_test_support", "McpServerStructure::AgentGuides", "PhysicalModel::src_skills_bundle_generated", "PhysicalModel::src_skills_instructions"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "allocation/build-release.sysmld"
+kind = "general"
+root = "BuildReleaseStructure::BuildRelease"
+elements = ["BuildReleaseStructure::Bundling", "PhysicalModel::scripts_gallery_viewer", "PhysicalModel::esbuild_mjs", "PhysicalModel::scripts_check_vsix", "BuildReleaseStructure::Installer", "PhysicalModel::scripts_install_sh", "PhysicalModel::scripts_test_install_sh", "BuildReleaseStructure::Workflows", "PhysicalModel::_github_workflows_ci_yml", "PhysicalModel::_github_workflows_deploy_branch_only_yml", "PhysicalModel::_github_workflows_release_yml", "BuildReleaseStructure::ParserGate", "PhysicalModel::tools_parser_reference_gate"]
+lines = ["allocation"]
+
+[[diagram]]
+path = "requirements/agent-acceptance.sysmld"
+kind = "requirements"
+root = "ReqAgentAcceptance::AgentAcceptanceCapability"
+elements = ["ReqAgentAcceptance::AgentAcceptanceCapability::AcceptanceCaseIssue", "ReqAgentAcceptance::AgentAcceptanceCapability::IsolatedSerialisedRuns", "ReqAgentAcceptance::AgentAcceptanceCapability::ThreeLayerScoring", "ReqAgentAcceptance::AgentAcceptanceCapability::SummaryStatistics", "ReqAgentAcceptance::AgentAcceptanceCapability::PublicationAndHumanReview", "ReqAgentAcceptance::AgentAcceptanceCapability::RunsRequireVSCode"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/accessibility/keys-of-the-canvas.sysmld"
+kind = "requirements"
+root = "ReqAccessibility::AccessibilityCapability"
+elements = ["ReqAccessibility::AccessibilityCapability::KeyboardOperationOfTheDiagram", "ReqAccessibility::AccessibilityCapability::KeysBelongToTheCanvas", "ReqAccessibility::AccessibilityCapability::NoKeyboardTrap", "ReqAccessibility::AccessibilityCapability::ZoomAndFitKeys", "DiagramWebviewStructure::Gestures", "DiagramWebviewStructure::Keyboard", "DiagramWebviewStructure::Renderer"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/accessibility/menu-selection-and-focus.sysmld"
+kind = "requirements"
+root = "ReqAccessibility::AccessibilityCapability"
+elements = ["ReqAccessibility::AccessibilityCapability::ContextMenuByKeyboard", "ReqAccessibility::AccessibilityCapability::AddToTheSelectionByKeyboard", "ReqAccessibility::AccessibilityCapability::TheCurrentItemIsVisible", "DiagramWebviewStructure::Gestures", "DiagramWebviewStructure::Keyboard", "DiagramWebviewStructure::PageEntry", "DiagramWebviewStructure::Renderer"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/accessibility/placing-connecting-and-reshaping-by-keyboard.sysmld"
+kind = "requirements"
+root = "ReqAccessibility::AccessibilityCapability"
+elements = ["ReqAccessibility::AccessibilityCapability::PlaceAnElementByKeyboard", "ReqAccessibility::AccessibilityCapability::ConnectTwoNodesByKeyboard", "ReqAccessibility::AccessibilityCapability::AlternativesToDragging", "ReqAccessibility::AccessibilityCapability::ReconnectALineWithoutDragging", "ReqAccessibility::AccessibilityCapability::ResizeBendAndMoveLabelsWithoutDragging", "DiagramWebviewStructure::EdgeRouting", "DiagramWebviewStructure::Gestures", "DiagramWebviewStructure::Keyboard", "DiagramWebviewStructure::PaletteAndProperties", "DiagramWebviewStructure::Renderer"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/accessibility/lines-outline-and-selection.sysmld"
+kind = "requirements"
+root = "ReqAccessibility::AccessibilityCapability"
+elements = ["ReqAccessibility::AccessibilityCapability::LinesInTheTabOrder", "ReqAccessibility::AccessibilityCapability::NamesOfLines", "ReqAccessibility::AccessibilityCapability::SelectionStaysInView", "ReqAccessibility::AccessibilityCapability::DiagramOutline", "ReqAccessibility::AccessibilityCapability::SelectFromTheOutline", "ReqAccessibility::AccessibilityCapability::RelationshipsInProperties", "ReqAccessibility::AccessibilityCapability::NestRequirementsWithoutDragging", "ReqAccessibility::AccessibilityCapability::FocusableDragHandle", "DiagramWebviewStructure::Gestures", "DiagramWebviewStructure::PaletteAndProperties", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramEditorPanel", "ExtensionHostDiagramStructure::DiagramNavigation", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostDiagramStructure::DiagramViewModel", "ExtensionHostStructure::SidebarViews", "RequirementsWebviewStructure::RequirementsPage", "RustCoreEditStructure::RenameMove"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/accessibility/announcements-and-instructions.sysmld"
+kind = "requirements"
+root = "ReqAccessibility::AccessibilityCapability"
+elements = ["ReqAccessibility::AccessibilityCapability::AnnounceTheSelection", "ReqAccessibility::AccessibilityCapability::AnnounceResultsAndRefusals", "ReqAccessibility::AccessibilityCapability::InstructionsOnTheCanvas", "ReqAccessibility::AccessibilityCapability::TutorCallout", "ReqAccessibility::AccessibilityCapability::LastAnnouncementForAgents", "ReqAccessibility::AccessibilityCapability::LoadingMessage", "ReqAccessibility::AccessibilityCapability::EmptyMessage", "ReqAccessibility::AccessibilityCapability::KeyboardShortcutList", "DiagramWebviewStructure::Keyboard", "DiagramWebviewStructure::PageEntry", "DiagramWebviewStructure::Renderer", "DiagramWebviewStructure::WebviewSupport", "ExtensionHostDiagramStructure::DiagramViewModel", "ExtensionHostStructure::Activation", "McpServerStructure::AgentTools", "McpServerStructure::EditorUiDriver"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/accessibility/colour-size-motion-and-panels.sysmld"
+kind = "requirements"
+root = "ReqAccessibility::AccessibilityCapability"
+elements = ["ReqAccessibility::AccessibilityCapability::ConformanceTarget", "ReqAccessibility::AccessibilityCapability::DrawnCanvasAndReflow", "ReqAccessibility::AccessibilityCapability::NoMeaningByColourAlone", "ReqAccessibility::AccessibilityCapability::Contrast", "ReqAccessibility::AccessibilityCapability::TargetSize", "ReqAccessibility::AccessibilityCapability::HideThePanels", "ReqAccessibility::AccessibilityCapability::ResizeThePanels", "ReqAccessibility::AccessibilityCapability::PanelStateIsViewState", "ReqAccessibility::AccessibilityCapability::UsableAt200Zoom", "ReqAccessibility::AccessibilityCapability::ReducedMotion", "DiagramWebviewStructure::PageEntry", "DiagramWebviewStructure::PaletteAndProperties", "ExtensionHostDiagramStructure::DiagramEditorPanel", "ExtensionHostDiagramStructure::DiagramViewModel", "ExtensionHostStructure::SidebarViews", "MarkdownPreviewStructure::MarkdownPreview", "RequirementsWebviewStructure::RequirementsPage", "RequirementsWebviewStructure::RequirementsWebview"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/accessibility/other-outputs-and-tests.sysmld"
+kind = "requirements"
+root = "ReqAccessibility::AccessibilityCapability"
+elements = ["ReqAccessibility::AccessibilityCapability::TextAlternativeOfAnExportedSVG", "ReqAccessibility::AccessibilityCapability::TextSummaryInTheMarkdownPreview", "ReqAccessibility::AccessibilityCapability::RowsOfTheMatrixView", "ReqAccessibility::AccessibilityCapability::AnnounceTheMatrixFilter", "ReqAccessibility::AccessibilityCapability::AutomatedAccessibilityChecks", "ReqAccessibility::AccessibilityCapability::NamesAndAnnouncementsAreTestedDirectly", "ReqAccessibility::AccessibilityCapability::KeyboardOnlyScenario", "ReqAccessibility::AccessibilityCapability::ScreenReaderRecord", "DiagramWebviewStructure::Renderer", "MarkdownPreviewStructure::PreviewScript", "RequirementsWebviewStructure::MatrixTables", "RequirementsWebviewStructure::RequirementsPage"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/agent-integration/index.sysmld"
+kind = "requirements"
+root = "ReqAgentIntegration::AgentIntegrationCapability"
+elements = ["ReqAgentIntegration::AgentIntegrationCapability::ExtensionHostedMCPServer", "ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure", "ReqAgentIntegration::AgentIntegrationCapability::EditTheModel", "ReqAgentIntegration::AgentIntegrationCapability::EditRequirements", "ReqAgentIntegration::AgentIntegrationCapability::ListDiagrams", "ReqAgentIntegration::AgentIntegrationCapability::EditDiagramContents", "ReqAgentIntegration::AgentIntegrationCapability::ReadWhatTheUserIsLookingAt", "ReqAgentIntegration::AgentIntegrationCapability::UIControlGate", "ReqAgentIntegration::AgentIntegrationCapability::DiagramWebviewActions", "ReqAgentIntegration::AgentIntegrationCapability::TutorGate"]
+lines = []
+
+[[diagram]]
+path = "requirements/agent-integration/server-and-tool-contract.sysmld"
+kind = "requirements"
+root = "ReqAgentIntegration::AgentIntegrationCapability::ExtensionHostedMCPServer"
+elements = ["ReqAgentIntegration::AgentIntegrationCapability::ExtensionHostedMCPServer", "ReqAgentIntegration::AgentIntegrationCapability::VSCodeLanguageModelToolsChannel", "ReqAgentIntegration::AgentIntegrationCapability::PublishedToolContract", "ReqAgentIntegration::AgentIntegrationCapability::BehaviorParityWithTheGUI", "ReqAgentIntegration::AgentIntegrationCapability::CLIFirstForModelWork", "ReqAgentIntegration::AgentIntegrationCapability::DiscoveryNeverGuesses", "ReqAgentIntegration::AgentIntegrationCapability::TextFirstServerInstructions", "CliStructure::HeadlessAccess", "CliStructure::SkillsInstall", "LanguageServerStructure::SocketHub", "McpServerStructure::AgentChannelHost", "McpServerStructure::AgentGuides", "McpServerStructure::AgentTools", "McpServerStructure::HttpServer", "McpServerStructure::NodeBridge", "McpServerStructure::SysmlMcpCommand", "McpServerStructure::ToolCallRouter", "RustCoreEditStructure::ToolDispatch"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/agent-integration/reading-the-model.sysmld"
+kind = "requirements"
+root = "ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure"
+elements = ["ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure", "ReqAgentIntegration::AgentIntegrationCapability::ValidateModel", "ReqAgentIntegration::AgentIntegrationCapability::ReadRequirementsDocument", "ReqAgentIntegration::AgentIntegrationCapability::FeatureDirectionInReadTools", "ReqAgentIntegration::AgentIntegrationCapability::ReadVerificationMatrixTool", "ReqAgentIntegration::AgentIntegrationCapability::RelationshipKindsQuery", "ReqAgentIntegration::AgentIntegrationCapability::ElementReadReportsRelationshipsAndInheritedFeatures", "ReqAgentIntegration::AgentIntegrationCapability::ValidationReportsRules", "ReqAgentIntegration::AgentIntegrationCapability::CrossingsInValidation", "ExtensionHostDiagramStructure::DiagramAgentService", "ExtensionHostDiagramStructure::DiagramLint", "LanguageServerStructure::SocketHub", "RustCoreEditStructure::RelationEdits", "RustCoreEditStructure::RequirementsTools", "RustCoreEditStructure::ToolDispatch", "RustCoreStructure::Validator"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/agent-integration/editing-elements.sysmld"
+kind = "requirements"
+root = "ReqAgentIntegration::AgentIntegrationCapability::EditTheModel"
+elements = ["ReqAgentIntegration::AgentIntegrationCapability::EditTheModel", "ReqAgentIntegration::AgentIntegrationCapability::FindAndReplaceTool", "ReqAgentIntegration::AgentIntegrationCapability::RedefineTool", "ReqAgentIntegration::AgentIntegrationCapability::ToolsForParityFeatures", "RustCoreEditStructure::DiagramTools", "RustCoreEditStructure::ModelEditTools", "RustCoreEditStructure::RelationEdits", "RustCoreEditStructure::RenameMove", "RustCoreEditStructure::ToolDispatch"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/agent-integration/requirements-behaviour-and-use-cases.sysmld"
+kind = "requirements"
+root = "ReqAgentIntegration::AgentIntegrationCapability::EditRequirements"
+elements = ["ReqAgentIntegration::AgentIntegrationCapability::EditRequirements", "ReqAgentIntegration::AgentIntegrationCapability::AgentToolsCoverBehaviourDiagrams", "ReqAgentIntegration::AgentIntegrationCapability::AgentToolsEditBehaviour", "ReqAgentIntegration::AgentIntegrationCapability::UseCaseTools", "ExtensionHostDiagramStructure::DiagramAgentService", "RustCoreEditStructure::BehaviourEdits", "RustCoreEditStructure::DiagramTools", "RustCoreEditStructure::ModelEditTools", "RustCoreEditStructure::RelationEdits", "RustCoreEditStructure::RequirementEdits", "RustCoreEditStructure::RequirementsTools"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/agent-integration/reading-and-generating-diagrams.sysmld"
+kind = "requirements"
+root = "ReqAgentIntegration::AgentIntegrationCapability::ListDiagrams"
+elements = ["ReqAgentIntegration::AgentIntegrationCapability::ListDiagrams", "ReqAgentIntegration::AgentIntegrationCapability::ReadDiagramAsStructureAndImage", "ReqAgentIntegration::AgentIntegrationCapability::GenerateDiagrams", "ReqAgentIntegration::AgentIntegrationCapability::ImageFormatAndAspectTools", "ReqAgentIntegration::AgentIntegrationCapability::ADeletedDiagramFileIsNotReportedAsExisting", "ExtensionHostDiagramStructure::DiagramAgentService", "McpServerStructure::ToolCallRouter", "RustCoreEditStructure::DiagramTools"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/agent-integration/editing-diagrams.sysmld"
+kind = "requirements"
+root = "ReqAgentIntegration::AgentIntegrationCapability::EditDiagramContents"
+elements = ["ReqAgentIntegration::AgentIntegrationCapability::EditDiagramContents", "ReqAgentIntegration::AgentIntegrationCapability::AgentDiagramEditsApplyDirectlyAndAreUndoable", "ReqAgentIntegration::AgentIntegrationCapability::LiveViewsReflectAgentEdits", "ExtensionHostDiagramStructure::DiagramAgentService", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostStructure::ModelMirror", "ExtensionHostStructure::ModelTreeView", "ExtensionHostStructure::RequirementsHost", "RustCoreEditStructure::DiagramTools"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/agent-integration/what-the-user-is-looking-at.sysmld"
+kind = "requirements"
+root = "ReqAgentIntegration::AgentIntegrationCapability::ReadWhatTheUserIsLookingAt"
+elements = ["ReqAgentIntegration::AgentIntegrationCapability::ReadWhatTheUserIsLookingAt", "ReqAgentIntegration::AgentIntegrationCapability::UIStateObservation", "ReqAgentIntegration::AgentIntegrationCapability::WebviewScreenshots", "ReqAgentIntegration::AgentIntegrationCapability::EditorContextReportsEverySelection", "ExtensionHostDiagramStructure::DiagramAgentService", "McpServerStructure::AgentTools", "McpServerStructure::EditorUiDriver"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/agent-integration/the-gate-and-the-allowed-commands.sysmld"
+kind = "requirements"
+root = "ReqAgentIntegration::AgentIntegrationCapability::UIControlGate"
+elements = ["ReqAgentIntegration::AgentIntegrationCapability::UIControlGate", "ReqAgentIntegration::AgentIntegrationCapability::AllowlistedEditorCommands", "ReqAgentIntegration::AgentIntegrationCapability::AnsweringPrompts", "McpServerStructure::AgentTools", "McpServerStructure::EditorUiDriver"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/agent-integration/actions-in-the-pages-and-the-tree.sysmld"
+kind = "requirements"
+root = "ReqAgentIntegration::AgentIntegrationCapability::DiagramWebviewActions"
+elements = ["ReqAgentIntegration::AgentIntegrationCapability::DiagramWebviewActions", "ReqAgentIntegration::AgentIntegrationCapability::RequirementsEditorActions", "ReqAgentIntegration::AgentIntegrationCapability::TreeActions", "ReqAgentIntegration::AgentIntegrationCapability::DriverGesturesSendTheRealSequence", "DiagramWebviewStructure::Renderer", "DiagramWebviewStructure::WebviewSupport", "McpServerStructure::AgentTools", "McpServerStructure::EditorUiDriver"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/agent-integration/tutor.sysmld"
+kind = "requirements"
+root = "ReqAgentIntegration::AgentIntegrationCapability::TutorGate"
+elements = ["ReqAgentIntegration::AgentIntegrationCapability::TutorGate", "ReqAgentIntegration::AgentIntegrationCapability::HighlightATarget", "ReqAgentIntegration::AgentIntegrationCapability::VSCodeChromeTargets", "ReqAgentIntegration::AgentIntegrationCapability::CalloutTextIsUntrusted", "ReqAgentIntegration::AgentIntegrationCapability::WaitForTheUser", "DiagramWebviewStructure::WebviewSupport", "McpServerStructure::AgentTools", "McpServerStructure::EditorUiDriver"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/architecture-constraints/toolchain-and-build.sysmld"
+kind = "requirements"
+root = "ReqArchitectureConstraints::ArchitectureConstraintsCapability"
+elements = ["ReqArchitectureConstraints::ArchitectureConstraintsCapability::NodeToolchain", "ReqArchitectureConstraints::ArchitectureConstraintsCapability::NoBun", "ReqArchitectureConstraints::ArchitectureConstraintsCapability::PackageManager", "ReqArchitectureConstraints::ArchitectureConstraintsCapability::BuildWithEsbuild", "ReqArchitectureConstraints::ArchitectureConstraintsCapability::TestCommands", "ReqArchitectureConstraints::ArchitectureConstraintsCapability::TypeCheck", "ReqArchitectureConstraints::ArchitectureConstraintsCapability::NodeBuiltIns", "BuildReleaseStructure::Bundling", "BuildReleaseStructure::ParserGate", "BuildReleaseStructure::Workflows", "ExtensionHostStructure::Activation", "ExtensionHostStructure::ExtensionHost"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/architecture-constraints/architecture-rules.sysmld"
+kind = "requirements"
+root = "ReqArchitectureConstraints::ArchitectureConstraintsCapability"
+elements = ["ReqArchitectureConstraints::ArchitectureConstraintsCapability::RustCoreServerAndCLI", "ReqArchitectureConstraints::ArchitectureConstraintsCapability::ExtensionIsTheOnlyInterface", "ReqArchitectureConstraints::ArchitectureConstraintsCapability::CoreIndependentOfVSCode", "ReqArchitectureConstraints::ArchitectureConstraintsCapability::MCPServerForAgents", "ReqArchitectureConstraints::ArchitectureConstraintsCapability::DiagramsDrawnOnlyInTheWebview", "ReqArchitectureConstraints::ArchitectureConstraintsCapability::WebviewsTalkByPostMessage", "ReqArchitectureConstraints::ArchitectureConstraintsCapability::FixturesAreReadOnly", "ReqArchitectureConstraints::ArchitectureConstraintsCapability::FullGrammar", "CliStructure::Cli", "DiagramWebviewStructure::Renderer", "ExtensionHostStructure::SharedFormat", "LanguageServerStructure::LanguageServer", "McpServerStructure::AgentTools", "McpServerStructure::McpServer", "McpServerStructure::SysmlMcpCommand", "RequirementsWebviewStructure::RequirementsProtocol", "RustCoreStructure::Parser", "RustCoreStructure::RustCore"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/architecture-constraints/model-and-agent-rules.sysmld"
+kind = "requirements"
+root = "ReqArchitectureConstraints::ArchitectureConstraintsCapability"
+elements = ["ReqArchitectureConstraints::ArchitectureConstraintsCapability::PlanningInOpenspec", "ReqArchitectureConstraints::ArchitectureConstraintsCapability::EditsAreSavedAtOnce", "ReqArchitectureConstraints::ArchitectureConstraintsCapability::TextFirstForAgents", "ReqArchitectureConstraints::ArchitectureConstraintsCapability::LayoutStaysInMemory", "ReqArchitectureConstraints::ArchitectureConstraintsCapability::InheritedFeaturesAreNotChanged", "ReqArchitectureConstraints::ArchitectureConstraintsCapability::MergeOnlyThroughDeployBranches", "ReqArchitectureConstraints::ArchitectureConstraintsCapability::CheapestAgents", "ReqArchitectureConstraints::ArchitectureConstraintsCapability::OrderOfChanges", "BuildReleaseStructure::Workflows", "CliStructure::CheckAndFormat", "ExtensionHostDiagramStructure::DiagramFileIo", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostStructure::ModelEditHost", "ExtensionHostStructure::ModelService", "LanguageServerStructure::PlanService", "McpServerStructure::AgentGuides", "RustCoreEditStructure::RelationEdits"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/cli.sysmld"
+kind = "requirements"
+root = "ReqCli::CliCapability"
+elements = ["ReqCli::CliCapability::CLICommands", "ReqCli::CliCapability::MachineReadableOutput", "ReqCli::CliCapability::DiagnosticObject", "ReqCli::CliCapability::ExitCodes", "ReqCli::CliCapability::MCPAndSkillsCommands", "ReqCli::CliCapability::CLIAsTheAgentInterfaceForModelWork", "ReqCli::CliCapability::CLIOutputEqualsMCPOutput", "ReqCli::CliCapability::ExplicitServerSelection", "ReqCli::CliCapability::ServerStatusListing", "ReqCli::CliCapability::HelpWithExamples", "ReqCli::CliCapability::CheckCommand", "ReqCli::CliCapability::ApplyCommand", "CliStructure::Dispatch", "CliStructure::HeadlessAccess", "CliStructure::ModelVerbs", "LanguageServerStructure::DocumentsSnapshot", "McpServerStructure::SysmlMcpCommand", "RustCoreStructure::CheckReport"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/dodaf-document.sysmld"
+kind = "requirements"
+root = "ReqDodafDocument::DodafDocumentCapability"
+elements = ["ReqDodafDocument::DodafDocumentCapability::GenerateADocument", "ReqDodafDocument::DodafDocumentCapability::DiagramsAreCreatedOnDemand", "ReqDodafDocument::DodafDocumentCapability::RefreshOfExistingDiagrams", "ReqDodafDocument::DodafDocumentCapability::NeverWritesTheModel", "ReqDodafDocument::DodafDocumentCapability::AgentSkill", "CliStructure::SkillsInstall", "ExtensionHostStructure::DodafGenerate", "McpServerStructure::AgentGuides", "RustCoreEditStructure::DodafTools"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-editor/index.sysmld"
+kind = "requirements"
+root = "ReqDiagramEditor::DiagramEditorCapability"
+elements = ["ReqDiagramEditor::DiagramEditorCapability::DiagramEditorOpensDiagramFiles", "ReqDiagramEditor::DiagramEditorCapability::RequirementRelationshipsOnDiagrams", "ReqDiagramEditor::DiagramEditorCapability::EditActionsFromTheActionFlowView", "ReqDiagramEditor::DiagramEditorCapability::DraggingLines", "ReqDiagramEditor::DiagramEditorCapability::AdjustableLabels", "ReqDiagramEditor::DiagramEditorCapability::CompartmentVisibility", "ReqDiagramEditor::DiagramEditorCapability::GhostLineForConnectionTools", "ReqDiagramEditor::DiagramEditorCapability::LayoutEditing", "ReqDiagramEditor::DiagramEditorCapability::ShowAndHidePartsAndPorts", "ReqDiagramEditor::DiagramEditorCapability::InlineAndPropertyEditing", "ReqDiagramEditor::DiagramEditorCapability::AutoLayoutOfTheSelection", "ReqDiagramEditor::DiagramEditorCapability::ThemeAndAccessibility", "ReqDiagramEditor::DiagramEditorCapability::OpenInside", "ReqDiagramEditor::DiagramEditorCapability::GoUp", "ReqDiagramEditor::DiagramEditorCapability::ConnectedToAndFlowsInProperties", "ReqDiagramEditor::DiagramEditorCapability::StepsPerformedByPartsOfTheAction", "ReqDiagramEditor::DiagramEditorCapability::ATransitionThatIsDrawnIsNotListed"]
+lines = []
+
+[[diagram]]
+path = "requirements/diagram-editor/opening-a-diagram-and-the-kinds-of-view.sysmld"
+kind = "requirements"
+root = "ReqDiagramEditor::DiagramEditorCapability::DiagramEditorOpensDiagramFiles"
+elements = ["ReqDiagramEditor::DiagramEditorCapability::DiagramEditorOpensDiagramFiles", "ReqDiagramEditor::DiagramEditorCapability::SupportedDiagramKinds", "ReqDiagramEditor::DiagramEditorCapability::ActionFlowView", "ReqDiagramEditor::DiagramEditorCapability::StateTransitionView", "ReqDiagramEditor::DiagramEditorCapability::SequenceView", "ReqDiagramEditor::DiagramEditorCapability::UseCasesInTheGeneralView", "ReqDiagramEditor::DiagramEditorCapability::DiagramRootRules", "DiagramWebviewStructure::AutoLayout", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramCommands", "ExtensionHostDiagramStructure::DiagramEditorPanel", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostDiagramStructure::DiagramViewModel"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-editor/what-requirements-actors-and-interfaces-look-like.sysmld"
+kind = "requirements"
+root = "ReqDiagramEditor::DiagramEditorCapability::RequirementRelationshipsOnDiagrams"
+elements = ["ReqDiagramEditor::DiagramEditorCapability::RequirementRelationshipsOnDiagrams", "ReqDiagramEditor::DiagramEditorCapability::ActorDefinitionAssociation", "ReqDiagramEditor::DiagramEditorCapability::RequirementContainmentEdges", "ReqDiagramEditor::DiagramEditorCapability::InterfaceEdges", "DiagramWebviewStructure::AutoLayout", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostDiagramStructure::DiagramViewModel", "RustCoreEditStructure::DiagramTools", "RustCoreEditStructure::RequirementEdits"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-editor/behaviour-diagrams-editing.sysmld"
+kind = "requirements"
+root = "ReqDiagramEditor::DiagramEditorCapability::EditActionsFromTheActionFlowView"
+elements = ["ReqDiagramEditor::DiagramEditorCapability::EditActionsFromTheActionFlowView", "ReqDiagramEditor::DiagramEditorCapability::EditStatesFromTheStateTransitionView", "ReqDiagramEditor::DiagramEditorCapability::EditMessagesFromTheSequenceView", "ReqDiagramEditor::DiagramEditorCapability::LayoutOfBehaviourDiagrams", "ReqDiagramEditor::DiagramEditorCapability::TransitionsBetweenNestedStates", "ReqDiagramEditor::DiagramEditorCapability::DecisionsSitBetweenTheirNeighbours", "ReqDiagramEditor::DiagramEditorCapability::AlternativesInTheSequenceView", "ReqDiagramEditor::DiagramEditorCapability::ActionFlowStartAndDoneNodes", "ReqDiagramEditor::DiagramEditorCapability::StateAuthoring", "ReqDiagramEditor::DiagramEditorCapability::ConnectorKinds", "ReqDiagramEditor::DiagramEditorCapability::TimeslicesAndSnapshots", "ReqDiagramEditor::DiagramEditorCapability::UseCasePaletteItems", "DiagramWebviewStructure::AutoLayout", "DiagramWebviewStructure::PaletteAndProperties", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostDiagramStructure::DiagramViewModel", "RustCoreEditStructure::BehaviourEdits", "RustCoreEditStructure::RelationEdits"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-editor/dragging-and-routing-lines.sysmld"
+kind = "requirements"
+root = "ReqDiagramEditor::DiagramEditorCapability::DraggingLines"
+elements = ["ReqDiagramEditor::DiagramEditorCapability::DraggingLines", "ReqDiagramEditor::DiagramEditorCapability::SegmentDragRoutesAroundNodes", "ReqDiagramEditor::DiagramEditorCapability::BendDragFlipsTheCorner", "ReqDiagramEditor::DiagramEditorCapability::NoFlickerOnRelease", "ReqDiagramEditor::DiagramEditorCapability::OutsideClickConfirmsARoute", "ReqDiagramEditor::DiagramEditorCapability::ConnectionSnapPoints", "ReqDiagramEditor::DiagramEditorCapability::SnapPointChoiceAndDragging", "ReqDiagramEditor::DiagramEditorCapability::ResetPositionOfATransition", "ReqDiagramEditor::DiagramEditorCapability::LineHops", "DiagramWebviewStructure::EdgeRouting", "DiagramWebviewStructure::Gestures", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramState"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-editor/labels-and-line-highlight.sysmld"
+kind = "requirements"
+root = "ReqDiagramEditor::DiagramEditorCapability::AdjustableLabels"
+elements = ["ReqDiagramEditor::DiagramEditorCapability::AdjustableLabels", "ReqDiagramEditor::DiagramEditorCapability::ClickALabelSelectsItsLine", "ReqDiagramEditor::DiagramEditorCapability::SelectedLineHighlight", "ReqDiagramEditor::DiagramEditorCapability::LabelsDoNotOverlapAfterAutoLayout", "ReqDiagramEditor::DiagramEditorCapability::LayoutOrdersTargetsByCompartmentRows", "DiagramWebviewStructure::AutoLayout", "DiagramWebviewStructure::EdgeRouting", "DiagramWebviewStructure::PageEntry", "DiagramWebviewStructure::Renderer"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-editor/legend-and-display-options.sysmld"
+kind = "requirements"
+root = "ReqDiagramEditor::DiagramEditorCapability::CompartmentVisibility"
+elements = ["ReqDiagramEditor::DiagramEditorCapability::CompartmentVisibility", "ReqDiagramEditor::DiagramEditorCapability::Legend", "ReqDiagramEditor::DiagramEditorCapability::Aspects", "ReqDiagramEditor::DiagramEditorCapability::LayoutDirection", "ReqDiagramEditor::DiagramEditorCapability::VisibilityControls", "ReqDiagramEditor::DiagramEditorCapability::FindInDiagram", "ReqDiagramEditor::DiagramEditorCapability::DisplayPathsAndSelectionModes", "DiagramWebviewStructure::AutoLayout", "DiagramWebviewStructure::Keyboard", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramCommands", "ExtensionHostDiagramStructure::DiagramEditorPanel", "ExtensionHostDiagramStructure::DiagramLayoutCommands", "ExtensionHostDiagramStructure::DiagramState"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-editor/connecting-elements.sysmld"
+kind = "requirements"
+root = "ReqDiagramEditor::DiagramEditorCapability::GhostLineForConnectionTools"
+elements = ["ReqDiagramEditor::DiagramEditorCapability::GhostLineForConnectionTools", "ReqDiagramEditor::DiagramEditorCapability::QuickConnectHandles", "ReqDiagramEditor::DiagramEditorCapability::LinesToEmptySpace", "ReqDiagramEditor::DiagramEditorCapability::ReconnectLineEnds", "ReqDiagramEditor::DiagramEditorCapability::SpecializationAndDependencyTools", "ReqDiagramEditor::DiagramEditorCapability::CreateRelationshipFromASelection", "ReqDiagramEditor::DiagramEditorCapability::QuickConnectHandlesStayReachable", "ReqDiagramEditor::DiagramEditorCapability::QuickHandleClickAndKeyboard", "ReqDiagramEditor::DiagramEditorCapability::SequenceViewQuickHandles", "DiagramWebviewStructure::AutoLayout", "DiagramWebviewStructure::Gestures", "DiagramWebviewStructure::PaletteAndProperties", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramCommands", "ExtensionHostDiagramStructure::DiagramViewModel", "RustCoreEditStructure::BehaviourEdits", "RustCoreEditStructure::RelationEdits"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-editor/adding-and-removing-elements.sysmld"
+kind = "requirements"
+root = "ReqDiagramEditor::DiagramEditorCapability::LayoutEditing"
+elements = ["ReqDiagramEditor::DiagramEditorCapability::LayoutEditing", "ReqDiagramEditor::DiagramEditorCapability::AddExistingElements", "ReqDiagramEditor::DiagramEditorCapability::RemoveFromDiagram", "ReqDiagramEditor::DiagramEditorCapability::AddElementsFromPalette", "ReqDiagramEditor::DiagramEditorCapability::DeleteFromModel", "ReqDiagramEditor::DiagramEditorCapability::PaletteGhostAndInlineNaming", "DiagramWebviewStructure::AutoLayout", "DiagramWebviewStructure::Gestures", "DiagramWebviewStructure::Keyboard", "DiagramWebviewStructure::PaletteAndProperties", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramCommands", "ExtensionHostDiagramStructure::DiagramEditorPanel", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostDiagramStructure::DiagramViewModel", "ExtensionHostStructure::ModelEditHost", "ExtensionHostStructure::ModelService"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-editor/showing-related-elements-copying-and-duplicating.sysmld"
+kind = "requirements"
+root = "ReqDiagramEditor::DiagramEditorCapability::ShowAndHidePartsAndPorts"
+elements = ["ReqDiagramEditor::DiagramEditorCapability::ShowAndHidePartsAndPorts", "ReqDiagramEditor::DiagramEditorCapability::DisplayRelatedElements", "ReqDiagramEditor::DiagramEditorCapability::CopyAndPasteNodes", "ReqDiagramEditor::DiagramEditorCapability::DuplicateNodes", "DiagramWebviewStructure::Keyboard", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramEditorPanel", "ExtensionHostDiagramStructure::DiagramLayoutCommands", "ExtensionHostDiagramStructure::DiagramState", "RustCoreEditStructure::RenameMove"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-editor/editing-in-place-and-properties.sysmld"
+kind = "requirements"
+root = "ReqDiagramEditor::DiagramEditorCapability::InlineAndPropertyEditing"
+elements = ["ReqDiagramEditor::DiagramEditorCapability::InlineAndPropertyEditing", "ReqDiagramEditor::DiagramEditorCapability::InheritedFeaturesAreReadOnly", "ReqDiagramEditor::DiagramEditorCapability::DirectedFeatures", "ReqDiagramEditor::DiagramEditorCapability::InlineRename", "ReqDiagramEditor::DiagramEditorCapability::ShowDocumentationOnNodes", "ReqDiagramEditor::DiagramEditorCapability::EditDocumentationInline", "ReqDiagramEditor::DiagramEditorCapability::ParameterPins", "ReqDiagramEditor::DiagramEditorCapability::PropertiesPanelForAnyElement", "ReqDiagramEditor::DiagramEditorCapability::FrameBannerAndStyle", "DiagramWebviewStructure::Keyboard", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostDiagramStructure::DiagramViewModel", "ExtensionHostStructure::SidebarViews", "RustCoreEditStructure::PlanCore", "RustCoreEditStructure::PropertyEdits", "RustCoreEditStructure::RenameMove", "RustCoreStructure::ElementModel"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-editor/nesting-aligning-and-selecting.sysmld"
+kind = "requirements"
+root = "ReqDiagramEditor::DiagramEditorCapability::AutoLayoutOfTheSelection"
+elements = ["ReqDiagramEditor::DiagramEditorCapability::AutoLayoutOfTheSelection", "ReqDiagramEditor::DiagramEditorCapability::NestByDropping", "ReqDiagramEditor::DiagramEditorCapability::AlignAndDistribute", "ReqDiagramEditor::DiagramEditorCapability::CanvasTools", "ReqDiagramEditor::DiagramEditorCapability::LassoSelect", "ReqDiagramEditor::DiagramEditorCapability::RealPointerGestures", "ReqDiagramEditor::DiagramEditorCapability::MultiSelectWithModifiers", "ReqDiagramEditor::DiagramEditorCapability::ContextMenuStaysVisible", "ReqDiagramEditor::DiagramEditorCapability::CtrlDragPinsANode", "DiagramWebviewStructure::AutoLayout", "DiagramWebviewStructure::Gestures", "DiagramWebviewStructure::Keyboard", "DiagramWebviewStructure::PaletteAndProperties", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramState", "RustCoreEditStructure::RenameMove"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-editor/keys-zoom-and-navigation.sysmld"
+kind = "requirements"
+root = "ReqDiagramEditor::DiagramEditorCapability::ThemeAndAccessibility"
+elements = ["ReqDiagramEditor::DiagramEditorCapability::ThemeAndAccessibility", "ReqDiagramEditor::DiagramEditorCapability::FitOnFirstOpen", "ReqDiagramEditor::DiagramEditorCapability::CanvasFocusIndicator", "ReqDiagramEditor::DiagramEditorCapability::LessDetailWhenZoomedOut", "ReqDiagramEditor::DiagramEditorCapability::FocusOnTheSelectedElement", "ReqDiagramEditor::DiagramEditorCapability::WheelZoomSpeed", "ReqDiagramEditor::DiagramEditorCapability::ArrowKeysPan", "ReqDiagramEditor::DiagramEditorCapability::DiagramNavigationHistory", "ReqDiagramEditor::DiagramEditorCapability::HighlightOverlayAndDismissal", "ReqDiagramEditor::DiagramEditorCapability::Walkthroughs", "ReqDiagramEditor::DiagramEditorCapability::DiagramOpenTime", "DiagramWebviewStructure::PageEntry", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramCommands", "ExtensionHostDiagramStructure::DiagramEditorPanel", "ExtensionHostDiagramStructure::DiagramNavigation", "ExtensionHostStructure::Activation", "McpServerStructure::EditorUiDriver"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-editor/open-inside.sysmld"
+kind = "requirements"
+root = "ReqDiagramEditor::DiagramEditorCapability::OpenInside"
+elements = ["ReqDiagramEditor::DiagramEditorCapability::OpenInside", "ReqDiagramEditor::DiagramEditorCapability::ChooseBetweenSeveralDiagrams", "ReqDiagramEditor::DiagramEditorCapability::NewUnsavedDiagramWhenNoneExists", "ReqDiagramEditor::DiagramEditorCapability::RootOfANewDiagram", "ReqDiagramEditor::DiagramEditorCapability::InheritedMembersInANewDiagram", "ReqDiagramEditor::DiagramEditorCapability::UnsavedNotice", "ReqDiagramEditor::DiagramEditorCapability::LookingInsideNeverWritesAFile", "ReqDiagramEditor::DiagramEditorCapability::NothingInside", "ReqDiagramEditor::DiagramEditorCapability::WaysToOpenInside", "ReqDiagramEditor::DiagramEditorCapability::ShownInFromTheDiagram", "DiagramWebviewStructure::Keyboard", "DiagramWebviewStructure::PaletteAndProperties", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramEditorPanel", "ExtensionHostDiagramStructure::DiagramState"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-editor/go-up-markers-and-path.sysmld"
+kind = "requirements"
+root = "ReqDiagramEditor::DiagramEditorCapability::GoUp"
+elements = ["ReqDiagramEditor::DiagramEditorCapability::GoUp", "ReqDiagramEditor::DiagramEditorCapability::WaysToGoUp", "ReqDiagramEditor::DiagramEditorCapability::FocusAfterMovingBetweenLevels", "ReqDiagramEditor::DiagramEditorCapability::WhenEnterAndShiftEnterDoNotMoveBetweenLevels", "ReqDiagramEditor::DiagramEditorCapability::DiagramMarker", "ReqDiagramEditor::DiagramEditorCapability::MarkerIsRecognisableWithoutSightOrColour", "ReqDiagramEditor::DiagramEditorCapability::MarkersDoNotSlowDownOpening", "ReqDiagramEditor::DiagramEditorCapability::NavigationAidsAreNotPartOfTheDiagram", "ReqDiagramEditor::DiagramEditorCapability::Breadcrumb", "ReqDiagramEditor::DiagramEditorCapability::ThePathShowsWhereTheUserCameFrom", "DiagramWebviewStructure::PaletteAndProperties", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramEditorPanel", "ExtensionHostDiagramStructure::DiagramNavigation", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostDiagramStructure::DiagramViewModel"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-editor/drill-down-in-properties-and-for-agents.sysmld"
+kind = "requirements"
+root = "ReqDiagramEditor::DiagramEditorCapability::ConnectedToAndFlowsInProperties"
+elements = ["ReqDiagramEditor::DiagramEditorCapability::ConnectedToAndFlowsInProperties", "ReqDiagramEditor::DiagramEditorCapability::OutsideConnectionsOfTheWholeDiagram", "ReqDiagramEditor::DiagramEditorCapability::FollowAConnection", "ReqDiagramEditor::DiagramEditorCapability::WhatIsInsideInProperties", "ReqDiagramEditor::DiagramEditorCapability::DrillDownForAgents", "ReqDiagramEditor::DiagramEditorCapability::DrillDownStateForAgents", "ReqDiagramEditor::DiagramEditorCapability::DrillDownInTheMarkdownPreview", "DiagramWebviewStructure::PaletteAndProperties", "ExtensionHostDiagramStructure::DiagramEditorPanel", "ExtensionHostDiagramStructure::DiagramState", "MarkdownPreviewStructure::PreviewScript", "McpServerStructure::AgentTools", "McpServerStructure::EditorUiDriver"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-editor/action-flow-views-steps-flows-labels-and-types.sysmld"
+kind = "requirements"
+root = "ReqDiagramEditor::DiagramEditorCapability::StepsPerformedByPartsOfTheAction"
+elements = ["ReqDiagramEditor::DiagramEditorCapability::StepsPerformedByPartsOfTheAction", "ReqDiagramEditor::DiagramEditorCapability::FlowsBetweenSteps", "ReqDiagramEditor::DiagramEditorCapability::LabelsOfLinesKeepOffBoxesAndTheirText", "ReqDiagramEditor::DiagramEditorCapability::AParameterIsDrawnOnce", "ReqDiagramEditor::DiagramEditorCapability::ADiagramShowsTheLastNameOfAType", "ReqDiagramEditor::DiagramEditorCapability::ADescriptionUsesTheWidthOfItsBox", "DiagramWebviewStructure::EdgeRouting", "DiagramWebviewStructure::Gestures", "DiagramWebviewStructure::Keyboard", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostDiagramStructure::DiagramViewModel", "ExtensionHostStructure::ModelReader", "RustCoreEditStructure::BehaviourEdits", "RustCoreEditStructure::DiagramTools"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-editor/drawing-transitions-outlines-and-lines.sysmld"
+kind = "requirements"
+root = "ReqDiagramEditor::DiagramEditorCapability::ATransitionThatIsDrawnIsNotListed"
+elements = ["ReqDiagramEditor::DiagramEditorCapability::ATransitionThatIsDrawnIsNotListed", "ReqDiagramEditor::DiagramEditorCapability::TheOutlineOfAGroupIsSeenInsideABox", "ReqDiagramEditor::DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack", "DiagramWebviewStructure::EdgeRouting", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramViewModel", "RustCoreStructure::DiagramCheck"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-files/what-a-diagram-file-holds.sysmld"
+kind = "requirements"
+root = "ReqDiagramFiles::DiagramFilesCapability"
+elements = ["ReqDiagramFiles::DiagramFilesCapability::SeparateDiagramFile", "ReqDiagramFiles::DiagramFilesCapability::HumanReadableDiffFriendlyFormat", "ReqDiagramFiles::DiagramFilesCapability::LinkingToModelElements", "ReqDiagramFiles::DiagramFilesCapability::FormatVersion", "ReqDiagramFiles::DiagramFilesCapability::AgentAuthorableDiagramFiles", "DiagramWebviewStructure::AutoLayout", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostStructure::SharedFormat", "RustCoreStructure::DiagramFile"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-files/view-state-and-unresolved-references.sysmld"
+kind = "requirements"
+root = "ReqDiagramFiles::DiagramFilesCapability"
+elements = ["ReqDiagramFiles::DiagramFilesCapability::UnresolvedReferences", "ReqDiagramFiles::DiagramFilesCapability::StoredViewState", "ReqDiagramFiles::DiagramFilesCapability::StoredLineEndSnapPoint", "ReqDiagramFiles::DiagramFilesCapability::HopsAndViewOptionsAreNotStored", "DiagramWebviewStructure::EdgeRouting", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostDiagramStructure::DiagramViewModel", "ExtensionHostStructure::SharedFormat"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-files/creating-and-saving.sysmld"
+kind = "requirements"
+root = "ReqDiagramFiles::DiagramFilesCapability"
+elements = ["ReqDiagramFiles::DiagramFilesCapability::DiagramCreation", "ReqDiagramFiles::DiagramFilesCapability::ReferenceMaintenanceOnRenameAndMove", "ReqDiagramFiles::DiagramFilesCapability::NewDiagramStaysUnsaved", "ReqDiagramFiles::DiagramFilesCapability::AgentDiagramsAreWrittenAtOnce", "ReqDiagramFiles::DiagramFilesCapability::StyleDataForLegendCompartmentsAndAspects", "ReqDiagramFiles::DiagramFilesCapability::SaveAndCopyDiagramAsImage", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramCommands", "ExtensionHostDiagramStructure::DiagramFileIo", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostStructure::SharedFormat", "RustCoreEditStructure::DiagramSync", "RustCoreEditStructure::DiagramTools", "RustCoreEditStructure::RenameMove", "RustCoreStructure::DiagramFile"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/dodaf-library.sysmld"
+kind = "requirements"
+root = "ReqDodafLibrary::DodafLibraryCapability"
+elements = ["ReqDodafLibrary::DodafLibraryCapability::ShippedMetadataLibrary", "ReqDodafLibrary::DodafLibraryCapability::ModelsAreFoundByMetadataThenByStructure", "ReqDodafLibrary::DodafLibraryCapability::UntaggedElementsInAV2AndDIV2", "ReqDodafLibrary::DodafLibraryCapability::MappingTable", "ExtensionHostStructure::DodafGenerate", "ExtensionHostStructure::DodafPlan", "RustCoreEditStructure::DodafTools"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-layout/layout-quality.sysmld"
+kind = "requirements"
+root = "ReqDiagramLayout::DiagramLayoutCapability"
+elements = ["ReqDiagramLayout::DiagramLayoutCapability::ReadabilityBar", "ReqDiagramLayout::DiagramLayoutCapability::CrossingsAreCountedAsDrawn", "ReqDiagramLayout::DiagramLayoutCapability::LayoutWithoutOptions", "ReqDiagramLayout::DiagramLayoutCapability::AWorseLayoutIsNotApplied", "ReqDiagramLayout::DiagramLayoutCapability::LayoutOfAClosedDiagram", "ReqDiagramLayout::DiagramLayoutCapability::LayoutOfAnOpenDiagramStaysUnsaved", "ReqDiagramLayout::DiagramLayoutCapability::PositionsPlacedByHandAreKept", "ReqDiagramLayout::DiagramLayoutCapability::LayoutAnswer", "ReqDiagramLayout::DiagramLayoutCapability::ChoiceOfAlgorithm", "ReqDiagramLayout::DiagramLayoutCapability::SizeLimit", "ReqDiagramLayout::DiagramLayoutCapability::NodeSizeFollowsItsLines", "ReqDiagramLayout::DiagramLayoutCapability::LayoutBenchmark", "DiagramWebviewStructure::AutoLayout", "DiagramWebviewStructure::EdgeRouting", "ExtensionHostDiagramStructure::DiagramAgentService", "RustCoreEditStructure::DiagramTools", "RustCoreStructure::DiagramCheck", "RustCoreStructure::DiagramList"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-layout/diagram-list-build-and-groups.sysmld"
+kind = "requirements"
+root = "ReqDiagramLayout::DiagramLayoutCapability"
+elements = ["ReqDiagramLayout::DiagramLayoutCapability::DiagramList", "ReqDiagramLayout::DiagramLayoutCapability::BuildAllListedDiagrams", "ReqDiagramLayout::DiagramLayoutCapability::BuildChangesOnlyWhatMustChange", "ReqDiagramLayout::DiagramLayoutCapability::ABuildKeepsWhatTheUserAdded", "ReqDiagramLayout::DiagramLayoutCapability::BuildWithoutAnEditor", "ReqDiagramLayout::DiagramLayoutCapability::CheckWithoutAnEditor", "ReqDiagramLayout::DiagramLayoutCapability::LayoutGroups", "ReqDiagramLayout::DiagramLayoutCapability::GroupsAreViewData", "CliStructure::DiagramListCommands", "DiagramWebviewStructure::AutoLayout", "ExtensionHostDiagramStructure::DiagramAgentService", "ExtensionHostDiagramStructure::DiagramCommands", "ExtensionHostDiagramStructure::DiagramState", "RustCoreEditStructure::DiagramTools", "RustCoreStructure::DiagramFile", "RustCoreStructure::DiagramList"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/diagram-swimlanes.sysmld"
+kind = "requirements"
+root = "ReqDiagramSwimlanes::DiagramSwimlanesCapability"
+elements = ["ReqDiagramSwimlanes::DiagramSwimlanesCapability::OneLanePerPerformer", "ReqDiagramSwimlanes::DiagramSwimlanesCapability::NodesWithoutAPerformer", "ReqDiagramSwimlanes::DiagramSwimlanesCapability::LanesComeFromTheModel", "ReqDiagramSwimlanes::DiagramSwimlanesCapability::FlowOrderInLanes", "ReqDiagramSwimlanes::DiagramSwimlanesCapability::DraggingDoesNotChangeThePerformer", "ReqDiagramSwimlanes::DiagramSwimlanesCapability::SwimlaneSetting", "ReqDiagramSwimlanes::DiagramSwimlanesCapability::DefaultOfTheSetting", "ReqDiagramSwimlanes::DiagramSwimlanesCapability::FlowsWithManyPerformers", "ReqDiagramSwimlanes::DiagramSwimlanesCapability::VariantsAreTiedToTheirVariation", "ReqDiagramSwimlanes::DiagramSwimlanesCapability::TimeSlicesAndSnapshotsAreTiedToTheirOccurrence", "ReqDiagramSwimlanes::DiagramSwimlanesCapability::DerivedLinesAreReportedNotStored", "ReqDiagramSwimlanes::DiagramSwimlanesCapability::AStepThatBelongsToTheRootIsAddedInsideTheRootSFrame", "DiagramWebviewStructure::EdgeRouting", "DiagramWebviewStructure::Gestures", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostDiagramStructure::DiagramViewModel", "RustCoreEditStructure::DiagramTools"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/dodaf-tables.sysmld"
+kind = "requirements"
+root = "ReqDodafTables::DodafTablesCapability"
+elements = ["ReqDodafTables::DodafTablesCapability::TableBuilders", "ReqDodafTables::DodafTablesCapability::DictionaryAndStandards", "ReqDodafTables::DodafTablesCapability::DecompositionAndAllocation", "ExtensionHostStructure::DodafGenerate", "RustCoreEditStructure::DodafTools"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/formatter/layout-rules.sysmld"
+kind = "requirements"
+root = "ReqFormatter::FormatterCapability"
+elements = ["ReqFormatter::FormatterCapability::IndentationAndBraces", "ReqFormatter::FormatterCapability::SpacingInDeclarations", "ReqFormatter::FormatterCapability::ExpressionsKept", "ReqFormatter::FormatterCapability::OneMemberPerLine", "ReqFormatter::FormatterCapability::BlankLinesAndFileEnd", "ReqFormatter::FormatterCapability::LineBreaksInsideADeclaration", "ReqFormatter::FormatterCapability::IndentUnit", "CliStructure::CheckAndFormat", "LanguageServerStructure::FormatService", "RustCoreStructure::Formatter"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/formatter/safety-guarantees.sysmld"
+kind = "requirements"
+root = "ReqFormatter::FormatterCapability"
+elements = ["ReqFormatter::FormatterCapability::SameLayoutAsTheEditPlanner", "ReqFormatter::FormatterCapability::CommentsAndBodiesPreserved", "ReqFormatter::FormatterCapability::SameModel", "ReqFormatter::FormatterCapability::SameElementIDs", "ReqFormatter::FormatterCapability::Idempotent", "ReqFormatter::FormatterCapability::FilesWithSyntaxErrorsAreNotFormatted", "CliStructure::CheckAndFormat", "LanguageServerStructure::FormatService", "RustCoreEditStructure::PlanCore", "RustCoreStructure::Formatter"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/formatter/command-and-editor.sysmld"
+kind = "requirements"
+root = "ReqFormatter::FormatterCapability"
+elements = ["ReqFormatter::FormatterCapability::FormatCommand", "ReqFormatter::FormatterCapability::CheckMode", "ReqFormatter::FormatterCapability::StandardInput", "ReqFormatter::FormatterCapability::ExistingCommandName", "ReqFormatter::FormatterCapability::EditorFormatting", "ReqFormatter::FormatterCapability::FormatAWholeProjectInTheEditor", "ReqFormatter::FormatterCapability::ListFilesToFormatInTheEditor", "ReqFormatter::FormatterCapability::FormattingDriftReport", "ReqFormatter::FormatterCapability::DriftLevel", "CliStructure::CheckAndFormat", "CliStructure::Dispatch", "ExtensionHostStructure::Activation", "ExtensionHostStructure::EditRequests", "LanguageServerStructure::FormatService", "RustCoreStructure::CheckReport", "RustCoreStructure::Manifest"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/language-server.sysmld"
+kind = "requirements"
+root = "ReqLanguageServer::LanguageServerCapability"
+elements = ["ReqLanguageServer::LanguageServerCapability::LanguageServerProcess", "ReqLanguageServer::LanguageServerCapability::LanguageFeaturesOverLSP", "ReqLanguageServer::LanguageServerCapability::CustomModelRequests", "ReqLanguageServer::LanguageServerCapability::EditPlannerReturnsTextEdits", "ReqLanguageServer::LanguageServerCapability::StableElementIDs", "ReqLanguageServer::LanguageServerCapability::ParserConformance", "ReqLanguageServer::LanguageServerCapability::PerformanceBudget", "ReqLanguageServer::LanguageServerCapability::Distribution", "ReqLanguageServer::LanguageServerCapability::DiscoveryRecord", "CliStructure::ServerCommands", "ExtensionHostStructure::ServerLink", "LanguageServerStructure::PlanService", "LanguageServerStructure::ServerLoop", "RustCoreStructure::ElementIds", "RustCoreStructure::LibrarySnapshot", "RustCoreStructure::Navigation", "RustCoreStructure::Parser", "RustCoreStructure::WorkspaceIndex"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/markdown-preview.sysmld"
+kind = "requirements"
+root = "ReqMarkdownPreview::MarkdownPreviewCapability"
+elements = ["ReqMarkdownPreview::MarkdownPreviewCapability::LinkedDiagramsInTheMarkdownPreview", "ReqMarkdownPreview::MarkdownPreviewCapability::PreviewErrorsAreInline", "MarkdownPreviewStructure::PreviewPlugin", "MarkdownPreviewStructure::PreviewResolve", "MarkdownPreviewStructure::PreviewScript"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/model-editing.sysmld"
+kind = "requirements"
+root = "ReqModelEditing::ModelEditingCapability"
+elements = ["ReqModelEditing::ModelEditingCapability::ValidRelationshipKindsOnly", "ReqModelEditing::ModelEditingCapability::RelationshipIsSavedAtOnceAndUndoable", "ReqModelEditing::ModelEditingCapability::RedefineAnInheritedFeature", "ReqModelEditing::ModelEditingCapability::FindAndReplaceWithPreview", "ReqModelEditing::ModelEditingCapability::DuplicateAnElement", "ReqModelEditing::ModelEditingCapability::LabelShorthand", "ReqModelEditing::ModelEditingCapability::VisibilityAndModelBrowser", "ReqModelEditing::ModelEditingCapability::NestedRedefinition", "ReqModelEditing::ModelEditingCapability::EditExpressions", "ReqModelEditing::ModelEditingCapability::ExportAPackage", "ReqModelEditing::ModelEditingCapability::VariabilityAndRequirementParts", "ExtensionHostStructure::ModelEditHost", "ExtensionHostStructure::ModelService", "RustCoreEditStructure::BehaviourEdits", "RustCoreEditStructure::PropertyEdits", "RustCoreEditStructure::RelationEdits", "RustCoreEditStructure::RenameMove", "RustCoreEditStructure::RequirementEdits"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/model-synchronization/text-as-the-source-of-truth.sysmld"
+kind = "requirements"
+root = "ReqModelSynchronization::ModelSynchronizationCapability"
+elements = ["ReqModelSynchronization::ModelSynchronizationCapability::SysMLTextIsTheSourceOfTruth", "ReqModelSynchronization::ModelSynchronizationCapability::FullLanguageCoverage", "ReqModelSynchronization::ModelSynchronizationCapability::StandardLibraryResolution", "ReqModelSynchronization::ModelSynchronizationCapability::DisplayWithSyntaxErrors", "ReqModelSynchronization::ModelSynchronizationCapability::GeneratedTextIsValidSysMLV2", "ReqModelSynchronization::ModelSynchronizationCapability::NamesAreQuotedWhenNeeded", "ReqModelSynchronization::ModelSynchronizationCapability::ScaleBudgets", "ExtensionHostStructure::ModelMirror", "ExtensionHostStructure::ModelReader", "ExtensionHostStructure::ModelTreeView", "RustCoreEditStructure::PlanCore", "RustCoreStructure::ElementModel", "RustCoreStructure::Lexer", "RustCoreStructure::LibrarySnapshot", "RustCoreStructure::NameResolution", "RustCoreStructure::Parser", "RustCoreStructure::Scope", "RustCoreStructure::WorkspaceIndex"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/model-synchronization/edits-and-views.sysmld"
+kind = "requirements"
+root = "ReqModelSynchronization::ModelSynchronizationCapability"
+elements = ["ReqModelSynchronization::ModelSynchronizationCapability::TextEditsPropagateToViews", "ReqModelSynchronization::ModelSynchronizationCapability::GUIEditsProduceMinimalTextEdits", "ReqModelSynchronization::ModelSynchronizationCapability::UndoAndRedoAcrossViews", "ReqModelSynchronization::ModelSynchronizationCapability::EditsBlockedOnSyntaxErrors", "ReqModelSynchronization::ModelSynchronizationCapability::RenameRefactoring", "ReqModelSynchronization::ModelSynchronizationCapability::EditorsAndTextStayInSync", "ReqModelSynchronization::ModelSynchronizationCapability::ReferencesInGeneratedText", "ReqModelSynchronization::ModelSynchronizationCapability::EditsFlowThroughTheServer", "ExtensionHostStructure::EditRequests", "ExtensionHostStructure::ModelEditHost", "ExtensionHostStructure::ModelMirror", "ExtensionHostStructure::ModelService", "LanguageServerStructure::PlanService", "LanguageServerStructure::ServerLoop", "RustCoreEditStructure::DiagramSync", "RustCoreEditStructure::PlanCore", "RustCoreEditStructure::PropertyEdits", "RustCoreEditStructure::RenameMove"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/model-tree-view/the-tree-and-what-it-shows.sysmld"
+kind = "requirements"
+root = "ReqModelTreeView::ModelTreeViewCapability"
+elements = ["ReqModelTreeView::ModelTreeViewCapability::NativeTreeViewOfModelHierarchy", "ReqModelTreeView::ModelTreeViewCapability::FoldersWithoutSysMLFiles", "ReqModelTreeView::ModelTreeViewCapability::ElementPresentation", "ReqModelTreeView::ModelTreeViewCapability::NavigationFromTree", "ReqModelTreeView::ModelTreeViewCapability::TreeReflectsModelChanges", "ReqModelTreeView::ModelTreeViewCapability::TreeAndTextSelectionSync", "ReqModelTreeView::ModelTreeViewCapability::DiagramListKeptCurrentWithoutPollingTheWorkspace", "ReqModelTreeView::ModelTreeViewCapability::SelectionFollowsIntoOpenDiagrams", "ReqModelTreeView::ModelTreeViewCapability::TreeFiltersAndLibraries", "ReqModelTreeView::ModelTreeViewCapability::InheritanceAndStructureTrees", "ReqModelTreeView::ModelTreeViewCapability::TreeOptions", "ReqModelTreeView::ModelTreeViewCapability::ExpressionsInTheTree", "ExtensionHostStructure::Activation", "ExtensionHostStructure::ModelMirror", "ExtensionHostStructure::ModelTreeView"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/model-tree-view/search-and-shown-in.sysmld"
+kind = "requirements"
+root = "ReqModelTreeView::ModelTreeViewCapability"
+elements = ["ReqModelTreeView::ModelTreeViewCapability::SearchAboveTheTree", "ReqModelTreeView::ModelTreeViewCapability::FindAndReplaceInModel", "ReqModelTreeView::ModelTreeViewCapability::ScopedSearchAndShownIn", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostStructure::ModelEditHost", "ExtensionHostStructure::ModelTreeView", "ExtensionHostStructure::SidebarViews", "RustCoreEditStructure::RenameMove"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/model-tree-view/editing-from-the-tree.sysmld"
+kind = "requirements"
+root = "ReqModelTreeView::ModelTreeViewCapability"
+elements = ["ReqModelTreeView::ModelTreeViewCapability::TreeActionsEditTheModel", "ReqModelTreeView::ModelTreeViewCapability::TreeDragIsTestedEndToEnd", "ReqModelTreeView::ModelTreeViewCapability::CreateRelationshipInTheTree", "ReqModelTreeView::ModelTreeViewCapability::RedefineActionOnInheritedFeatures", "ReqModelTreeView::ModelTreeViewCapability::DragAndDropMove", "DiagramWebviewStructure::Renderer", "ExtensionHostStructure::ModelEditHost", "ExtensionHostStructure::ModelService", "ExtensionHostStructure::ModelTreeView", "ExtensionHostStructure::TreeActions", "RustCoreEditStructure::RelationEdits", "RustCoreEditStructure::RenameMove"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/model-tree-view/actions-on-files-and-diagrams.sysmld"
+kind = "requirements"
+root = "ReqModelTreeView::ModelTreeViewCapability"
+elements = ["ReqModelTreeView::ModelTreeViewCapability::DeleteASysMLFileFromTheTree", "ReqModelTreeView::ModelTreeViewCapability::DiagramActionsFromTree", "ReqModelTreeView::ModelTreeViewCapability::NewDiagramOnAFile", "ReqModelTreeView::ModelTreeViewCapability::TitleBarActions", "ReqModelTreeView::ModelTreeViewCapability::NewFileAndNewFolderTarget", "ReqModelTreeView::ModelTreeViewCapability::PlaceholderRowWithLiveName", "ReqModelTreeView::ModelTreeViewCapability::NameValidation", "ExtensionHostDiagramStructure::DiagramCommands", "ExtensionHostDiagramStructure::DiagramEditorPanel", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostStructure::Activation", "ExtensionHostStructure::ModelEditHost", "ExtensionHostStructure::ModelService", "ExtensionHostStructure::TreeActions"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/physical-model.sysmld"
+kind = "requirements"
+root = "ReqPhysicalModel::PhysicalModelCapability"
+elements = ["ReqPhysicalModel::PhysicalModelCapability::GeneratedPhysicalModel", "ReqPhysicalModel::PhysicalModelCapability::StableIDsAcrossMovesAndRenames", "ReqPhysicalModel::PhysicalModelCapability::StructuralDriftCheck", "ReqPhysicalModel::PhysicalModelCapability::AllocationLink", "ReqPhysicalModel::PhysicalModelCapability::DriftChecks", "ReqPhysicalModel::PhysicalModelCapability::RustImplementationOnly", "CliStructure::Dispatch", "CliStructure::PhysicalCommands", "SysmlPhysicalStructure::AllocationRecords", "SysmlPhysicalStructure::DriftCheck", "SysmlPhysicalStructure::PhysicalConfig", "SysmlPhysicalStructure::PhysicalIds", "SysmlPhysicalStructure::PhysicalRun", "SysmlPhysicalStructure::SourceExtraction"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/project-manifest/manifest-settings-and-dependencies.sysmld"
+kind = "requirements"
+root = "ReqProjectManifest::ProjectManifestCapability"
+elements = ["ReqProjectManifest::ProjectManifestCapability::ProjectManifestAndDiscovery", "ReqProjectManifest::ProjectManifestCapability::ScopeSettings", "ReqProjectManifest::ProjectManifestCapability::Dependencies", "ReqProjectManifest::ProjectManifestCapability::DependencyDiagnostics", "ReqProjectManifest::ProjectManifestCapability::ProjectInitialisation", "ReqProjectManifest::ProjectManifestCapability::EditingDependenciesFromTheCLI", "CliStructure::ManifestCommands", "RustCoreStructure::Manifest", "RustCoreStructure::Scope"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/project-manifest/lock-file-runs-and-interchange.sysmld"
+kind = "requirements"
+root = "ReqProjectManifest::ProjectManifestCapability"
+elements = ["ReqProjectManifest::ProjectManifestCapability::LockFileAndSync", "ReqProjectManifest::ProjectManifestCapability::LockedAndFrozenRuns", "ReqProjectManifest::ProjectManifestCapability::DependencyTreeAndProjectCheck", "ReqProjectManifest::ProjectManifestCapability::ProjectSelectionInTheCLI", "ReqProjectManifest::ProjectManifestCapability::FilesNamedOnTheCommandLine", "ReqProjectManifest::ProjectManifestCapability::EditorProjectSupport", "ReqProjectManifest::ProjectManifestCapability::StableIdsAndDiagramsInAProject", "ReqProjectManifest::ProjectManifestCapability::KerMLProjectInterchangeExport", "ReqProjectManifest::ProjectManifestCapability::KerMLProjectInterchangeImport", "CliStructure::CheckAndFormat", "CliStructure::Dispatch", "CliStructure::ManifestCommands", "ExtensionHostStructure::Activation", "ExtensionHostStructure::ServerLink", "LanguageServerStructure::ProjectState", "RustCoreStructure::ElementIds", "RustCoreStructure::Kpar", "RustCoreStructure::Manifest"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/project-servers/one-model-per-project.sysmld"
+kind = "requirements"
+root = "ReqProjectServers::ProjectServersCapability"
+elements = ["ReqProjectServers::ProjectServersCapability::OneModelPerProject", "ReqProjectServers::ProjectServersCapability::FoldersWithoutAManifest", "ReqProjectServers::ProjectServersCapability::ProjectOfAFile", "ReqProjectServers::ProjectServersCapability::DocumentsOutsideEveryProject", "ReqProjectServers::ProjectServersCapability::DiagramsOfAProject", "ReqProjectServers::ProjectServersCapability::AddingAndRemovingFolders", "ReqProjectServers::ProjectServersCapability::FromOneProjectToSeveralAndBack", "ReqProjectServers::ProjectServersCapability::ManifestsCreatedAndDeleted", "ReqProjectServers::ProjectServersCapability::ModelViewWithSeveralProjects", "ReqProjectServers::ProjectServersCapability::OneProjectUnchanged", "ExtensionHostStructure::ModelTreeView", "ExtensionHostStructure::ServerLink", "LanguageServerStructure::ProjectState", "RustCoreStructure::DiagramFile", "RustCoreStructure::Scope"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/project-servers/calls-and-files.sysmld"
+kind = "requirements"
+root = "ReqProjectServers::ProjectServersCapability"
+elements = ["ReqProjectServers::ProjectServersCapability::ProjectOfACall", "ReqProjectServers::ProjectServersCapability::ProjectNamedWithOneModel", "ReqProjectServers::ProjectServersCapability::CallsThatList", "ReqProjectServers::ProjectServersCapability::CommandLineInAnOpenWorkspace", "ReqProjectServers::ProjectServersCapability::IDFilePerProject", "ReqProjectServers::ProjectServersCapability::MigrationOfASharedIDFile", "ReqProjectServers::ProjectServersCapability::MigrationLosesNoEntry", "CliStructure::HeadlessAccess", "ExtensionHostStructure::ServerLink", "LanguageServerStructure::ProjectState", "RustCoreStructure::ElementIds"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/project-servers/across-projects.sysmld"
+kind = "requirements"
+root = "ReqProjectServers::ProjectServersCapability"
+elements = ["ReqProjectServers::ProjectServersCapability::DependenciesBetweenOpenProjects", "ReqProjectServers::ProjectServersCapability::EditingAnOpenDependency", "ReqProjectServers::ProjectServersCapability::RenameAcrossOpenProjects", "ReqProjectServers::ProjectServersCapability::FindAndReplaceAcrossOpenProjects", "ReqProjectServers::ProjectServersCapability::EqualNamesInAProjectAndItsDependency", "ReqProjectServers::ProjectServersCapability::DependencyFilesInADiagram", "ReqProjectServers::ProjectServersCapability::DeleteAcrossOpenProjects", "ReqProjectServers::ProjectServersCapability::DependentsThatAreNotOpen", "ReqProjectServers::ProjectServersCapability::OtherEditsStayInOneProject", "ReqProjectServers::ProjectServersCapability::UndoWithSeveralProjects", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostStructure::ModelEditHost", "LanguageServerStructure::FollowService", "LanguageServerStructure::PlanService", "LanguageServerStructure::ProjectState", "RustCoreEditStructure::DiagramSync", "RustCoreEditStructure::RenameMove", "RustCoreStructure::CheckReport"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/requirements-editor/requirements-and-their-relationships.sysmld"
+kind = "requirements"
+root = "ReqRequirementsEditor::RequirementsEditorCapability"
+elements = ["ReqRequirementsEditor::RequirementsEditorCapability::RequirementsEditorViews", "ReqRequirementsEditor::RequirementsEditorCapability::EditRequirementProperties", "ReqRequirementsEditor::RequirementsEditorCapability::CreateAndDeleteRequirements", "ReqRequirementsEditor::RequirementsEditorCapability::SatisfyRelationships", "ReqRequirementsEditor::RequirementsEditorCapability::VerifyRelationships", "ReqRequirementsEditor::RequirementsEditorCapability::DerivationRelationships", "ReqRequirementsEditor::RequirementsEditorCapability::NavigationAndConsistency", "ReqRequirementsEditor::RequirementsEditorCapability::RequirementConstraintsStakeholdersAndConcerns", "ExtensionHostStructure::ModelMirror", "ExtensionHostStructure::ModelService", "ExtensionHostStructure::RequirementsHost", "ExtensionHostStructure::RequirementsModel", "RequirementsWebviewStructure::RequirementsPage", "RustCoreEditStructure::PlanCore", "RustCoreEditStructure::RelationEdits", "RustCoreEditStructure::RequirementEdits"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/requirements-editor/the-document-view.sysmld"
+kind = "requirements"
+root = "ReqRequirementsEditor::RequirementsEditorCapability"
+elements = ["ReqRequirementsEditor::RequirementsEditorCapability::DocumentViewOfRequirements", "ReqRequirementsEditor::RequirementsEditorCapability::DocumentSectionsAreSysMLPackages", "ReqRequirementsEditor::RequirementsEditorCapability::DocumentMetadataAnnotations", "ReqRequirementsEditor::RequirementsEditorCapability::GeneratedNumberingAndTableOfContents", "ReqRequirementsEditor::RequirementsEditorCapability::DocumentEditsProduceValidSysMLV2", "ReqRequirementsEditor::RequirementsEditorCapability::CommentTerminatorInParagraphs", "ReqRequirementsEditor::RequirementsEditorCapability::SectionReorderAndDelete", "ReqRequirementsEditor::RequirementsEditorCapability::ProseFormatting", "ReqRequirementsEditor::RequirementsEditorCapability::DocumentLayoutDefault", "ExtensionHostStructure::RequirementsHost", "ExtensionHostStructure::RequirementsModel", "ExtensionHostStructure::SharedFormat", "RequirementsWebviewStructure::RequirementsPage", "RustCoreEditStructure::PlanCore", "RustCoreEditStructure::RenameMove", "RustCoreEditStructure::RequirementEdits"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/requirements-editor/adding-requirements-in-the-document.sysmld"
+kind = "requirements"
+root = "ReqRequirementsEditor::RequirementsEditorCapability"
+elements = ["ReqRequirementsEditor::RequirementsEditorCapability::InlineAdd", "ReqRequirementsEditor::RequirementsEditorCapability::RightClickPaletteWithGhost", "ReqRequirementsEditor::RequirementsEditorCapability::ConfirmAPlacedRequirement", "ReqRequirementsEditor::RequirementsEditorCapability::RequirementActionPalette", "ReqRequirementsEditor::RequirementsEditorCapability::AddAndTraceMenusOfThePalette", "ExtensionHostStructure::RequirementsHost", "RequirementsWebviewStructure::RequirementsPage", "RustCoreEditStructure::RequirementEdits"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/requirements-editor/arranging-and-showing-the-hierarchy.sysmld"
+kind = "requirements"
+root = "ReqRequirementsEditor::RequirementsEditorCapability"
+elements = ["ReqRequirementsEditor::RequirementsEditorCapability::RequirementHierarchy", "ReqRequirementsEditor::RequirementsEditorCapability::ReorderAndNestByDragging", "ReqRequirementsEditor::RequirementsEditorCapability::HideAndShowChildren", "ReqRequirementsEditor::RequirementsEditorCapability::TreeLinesAndSpacing", "ReqRequirementsEditor::RequirementsEditorCapability::StatusTintAndLegend", "ExtensionHostStructure::RequirementsModel", "RequirementsWebviewStructure::RequirementsPage", "RustCoreEditStructure::RenameMove"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/requirements-editor/matrix-cells-and-coverage.sysmld"
+kind = "requirements"
+root = "ReqRequirementsEditor::RequirementsEditorCapability"
+elements = ["ReqRequirementsEditor::RequirementsEditorCapability::VerificationMatrix", "ReqRequirementsEditor::RequirementsEditorCapability::MatrixCells", "ReqRequirementsEditor::RequirementsEditorCapability::MatrixStatusAndCoverage", "ExtensionHostStructure::RequirementsModel", "RequirementsWebviewStructure::MatrixTables"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/requirements-editor/matrix-rows-export-and-configurations.sysmld"
+kind = "requirements"
+root = "ReqRequirementsEditor::RequirementsEditorCapability"
+elements = ["ReqRequirementsEditor::RequirementsEditorCapability::MatrixExport", "ReqRequirementsEditor::RequirementsEditorCapability::TraceLine", "ReqRequirementsEditor::RequirementsEditorCapability::MatrixRowActions", "ReqRequirementsEditor::RequirementsEditorCapability::ConfigurationsTable", "ExtensionHostStructure::RequirementsHost", "ExtensionHostStructure::RequirementsModel", "RequirementsWebviewStructure::MatrixTables", "RequirementsWebviewStructure::RequirementsPage", "RustCoreEditStructure::BehaviourEdits"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/text-first-authoring.sysmld"
+kind = "requirements"
+root = "ReqTextFirstAuthoring::TextFirstAuthoringCapability"
+elements = ["ReqTextFirstAuthoring::TextFirstAuthoringCapability::TextFirstForNewContent", "ReqTextFirstAuthoring::TextFirstAuthoringCapability::TransactionalApply", "ReqTextFirstAuthoring::TextFirstAuthoringCapability::RenameInText", "ReqTextFirstAuthoring::TextFirstAuthoringCapability::ReloadOnDiskChange", "ReqTextFirstAuthoring::TextFirstAuthoringCapability::DiskChangeNoticesDoNotDisturb", "CliStructure::ModelVerbs", "CliStructure::SkillsInstall", "ExtensionHostStructure::Activation", "ExtensionHostStructure::EditRequests", "McpServerStructure::AgentGuides", "McpServerStructure::AgentTools", "RustCoreEditStructure::BatchApply", "RustCoreEditStructure::ToolDispatch", "RustCoreStructure::CheckReport", "RustCoreStructure::ElementIds"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/web-viewer/looking-at-a-diagram.sysmld"
+kind = "requirements"
+root = "ReqWebViewer::WebViewerCapability"
+elements = ["ReqWebViewer::WebViewerCapability::ReadOnlyViewer", "ReqWebViewer::WebViewerCapability::SameDrawingAsTheEditor", "ReqWebViewer::WebViewerCapability::NavigationInADiagram", "ReqWebViewer::WebViewerCapability::SelectionAndDetails", "ReqWebViewer::WebViewerCapability::Find", "BuildReleaseStructure::Bundling", "DiagramWebviewStructure::AutoLayout", "DiagramWebviewStructure::Keyboard", "DiagramWebviewStructure::Renderer", "MarkdownPreviewStructure::PreviewScript", "WebViewerStructure::GalleryBuild", "WebViewerStructure::ViewerPage"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/web-viewer/links-and-choosing-a-diagram.sysmld"
+kind = "requirements"
+root = "ReqWebViewer::WebViewerCapability"
+elements = ["ReqWebViewer::WebViewerCapability::Links", "ReqWebViewer::WebViewerCapability::LinksThatDoNotMatch", "ReqWebViewer::WebViewerCapability::SeveralDiagramsOrNone", "WebViewerStructure::ViewerData", "WebViewerStructure::ViewerPage"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/web-viewer/levels-and-going-back.sysmld"
+kind = "requirements"
+root = "ReqWebViewer::WebViewerCapability"
+elements = ["ReqWebViewer::WebViewerCapability::BackAndForward", "ReqWebViewer::WebViewerCapability::OneLevelPerView", "ReqWebViewer::WebViewerCapability::Breadcrumb", "WebViewerStructure::ViewerData", "WebViewerStructure::ViewerPage"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "requirements/web-viewer/page-quality-and-release.sysmld"
+kind = "requirements"
+root = "ReqWebViewer::WebViewerCapability"
+elements = ["ReqWebViewer::WebViewerCapability::DataPreparedInAdvance", "ReqWebViewer::WebViewerCapability::OutlineAsTextVersion", "ReqWebViewer::WebViewerCapability::Colours", "ReqWebViewer::WebViewerCapability::TouchTargets", "ReqWebViewer::WebViewerCapability::BlockedStorage", "ReqWebViewer::WebViewerCapability::ViewerKeptWithItsRelease", "ReqWebViewer::WebViewerCapability::GalleriesWithoutViewerData", "ReqWebViewer::WebViewerCapability::SizeLimit", "ReqWebViewer::WebViewerCapability::NoOtherSites", "BuildReleaseStructure::Bundling", "BuildReleaseStructure::Workflows", "WebViewerStructure::GalleryBuild", "WebViewerStructure::ViewerPage"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "satisfaction/rust-core-agents-command-line-and-viewing.sysmld"
+kind = "requirements"
+root = "RustCoreStructure::RustCore"
+elements = ["RustCoreStructure::RustCore", "ReqAgentIntegration::AgentIntegrationCapability", "ReqArchitectureConstraints::ArchitectureConstraintsCapability", "ReqCli::CliCapability"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "satisfaction/rust-core-requirements-dodaf-and-physical-model.sysmld"
+kind = "requirements"
+root = "RustCoreStructure::RustCore"
+elements = ["RustCoreStructure::RustCore", "ReqDodafDocument::DodafDocumentCapability", "ReqDodafLibrary::DodafLibraryCapability", "ReqDodafTables::DodafTablesCapability", "ReqRequirementsEditor::RequirementsEditorCapability"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "satisfaction/rust-core-diagram-editor.sysmld"
+kind = "requirements"
+root = "RustCoreStructure::RustCore"
+elements = ["RustCoreStructure::RustCore", "ReqDiagramEditor::DiagramEditorCapability", "ReqDiagramFiles::DiagramFilesCapability", "ReqDiagramLayout::DiagramLayoutCapability", "ReqDiagramSwimlanes::DiagramSwimlanesCapability"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "satisfaction/rust-core-text-model-and-project.sysmld"
+kind = "requirements"
+root = "RustCoreStructure::RustCore"
+elements = ["RustCoreStructure::RustCore", "ReqFormatter::FormatterCapability", "ReqLanguageServer::LanguageServerCapability", "ReqModelEditing::ModelEditingCapability", "ReqModelSynchronization::ModelSynchronizationCapability", "ReqModelTreeView::ModelTreeViewCapability", "ReqProjectManifest::ProjectManifestCapability", "ReqProjectServers::ProjectServersCapability", "ReqTextFirstAuthoring::TextFirstAuthoringCapability"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "satisfaction/language-server.sysmld"
+kind = "requirements"
+root = "LanguageServerStructure::LanguageServer"
+elements = ["LanguageServerStructure::LanguageServer", "ReqArchitectureConstraints::ArchitectureConstraintsCapability", "ReqFormatter::FormatterCapability", "ReqLanguageServer::LanguageServerCapability", "ReqProjectServers::ProjectServersCapability"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "satisfaction/cli.sysmld"
+kind = "requirements"
+root = "CliStructure::Cli"
+elements = ["CliStructure::Cli", "ReqArchitectureConstraints::ArchitectureConstraintsCapability", "ReqCli::CliCapability", "ReqDodafDocument::DodafDocumentCapability", "ReqDiagramLayout::DiagramLayoutCapability", "ReqFormatter::FormatterCapability", "ReqLanguageServer::LanguageServerCapability", "ReqPhysicalModel::PhysicalModelCapability", "ReqProjectManifest::ProjectManifestCapability", "ReqTextFirstAuthoring::TextFirstAuthoringCapability"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "satisfaction/sysml-physical.sysmld"
+kind = "requirements"
+root = "SysmlPhysicalStructure::SysmlPhysical"
+elements = ["SysmlPhysicalStructure::SysmlPhysical", "ReqPhysicalModel::PhysicalModelCapability"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "satisfaction/extension-host-diagram-editor.sysmld"
+kind = "requirements"
+root = "ExtensionHostStructure::ExtensionHost"
+elements = ["ExtensionHostStructure::ExtensionHost", "ReqAccessibility::AccessibilityCapability", "ReqDiagramEditor::DiagramEditorCapability", "ReqDiagramFiles::DiagramFilesCapability", "ReqDiagramLayout::DiagramLayoutCapability", "ReqDiagramSwimlanes::DiagramSwimlanesCapability"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "satisfaction/extension-host-agents-command-line-and-viewing.sysmld"
+kind = "requirements"
+root = "ExtensionHostStructure::ExtensionHost"
+elements = ["ExtensionHostStructure::ExtensionHost", "ReqAgentIntegration::AgentIntegrationCapability", "ReqArchitectureConstraints::ArchitectureConstraintsCapability"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "satisfaction/extension-host-requirements-dodaf-and-physical-model.sysmld"
+kind = "requirements"
+root = "ExtensionHostStructure::ExtensionHost"
+elements = ["ExtensionHostStructure::ExtensionHost", "ReqDodafDocument::DodafDocumentCapability", "ReqDodafLibrary::DodafLibraryCapability", "ReqDodafTables::DodafTablesCapability", "ReqRequirementsEditor::RequirementsEditorCapability"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "satisfaction/extension-host-text-model-and-project.sysmld"
+kind = "requirements"
+root = "ExtensionHostStructure::ExtensionHost"
+elements = ["ExtensionHostStructure::ExtensionHost", "ReqFormatter::FormatterCapability", "ReqLanguageServer::LanguageServerCapability", "ReqModelEditing::ModelEditingCapability", "ReqModelSynchronization::ModelSynchronizationCapability", "ReqModelTreeView::ModelTreeViewCapability", "ReqProjectServers::ProjectServersCapability", "ReqTextFirstAuthoring::TextFirstAuthoringCapability"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "satisfaction/diagram-webview.sysmld"
+kind = "requirements"
+root = "DiagramWebviewStructure::DiagramWebview"
+elements = ["DiagramWebviewStructure::DiagramWebview", "ReqAccessibility::AccessibilityCapability", "ReqAgentIntegration::AgentIntegrationCapability", "ReqDiagramEditor::DiagramEditorCapability", "ReqDiagramFiles::DiagramFilesCapability", "ReqDiagramLayout::DiagramLayoutCapability", "ReqDiagramSwimlanes::DiagramSwimlanesCapability", "ReqWebViewer::WebViewerCapability"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "satisfaction/requirements-webview.sysmld"
+kind = "requirements"
+root = "RequirementsWebviewStructure::RequirementsWebview"
+elements = ["RequirementsWebviewStructure::RequirementsWebview", "ReqAccessibility::AccessibilityCapability", "ReqRequirementsEditor::RequirementsEditorCapability"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "satisfaction/markdown-preview.sysmld"
+kind = "requirements"
+root = "MarkdownPreviewStructure::MarkdownPreview"
+elements = ["MarkdownPreviewStructure::MarkdownPreview", "ReqMarkdownPreview::MarkdownPreviewCapability"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "satisfaction/web-viewer.sysmld"
+kind = "requirements"
+root = "WebViewerStructure::WebViewer"
+elements = ["WebViewerStructure::WebViewer", "ReqWebViewer::WebViewerCapability"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "satisfaction/mcp-server.sysmld"
+kind = "requirements"
+root = "McpServerStructure::McpServer"
+elements = ["McpServerStructure::McpServer", "ReqAgentIntegration::AgentIntegrationCapability", "ReqArchitectureConstraints::ArchitectureConstraintsCapability", "ReqDodafDocument::DodafDocumentCapability", "ReqDiagramEditor::DiagramEditorCapability", "ReqTextFirstAuthoring::TextFirstAuthoringCapability"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "satisfaction/build-release.sysmld"
+kind = "requirements"
+root = "BuildReleaseStructure::BuildRelease"
+elements = ["BuildReleaseStructure::BuildRelease", "ReqArchitectureConstraints::ArchitectureConstraintsCapability", "ReqLanguageServer::LanguageServerCapability", "ReqWebViewer::WebViewerCapability"]
+lines = ["satisfy"]
+
+[[diagram]]
+path = "satisfaction/not-satisfied-by-code.sysmld"
+kind = "requirements"
+root = "ReqArchitectureConstraints::ArchitectureConstraintsCapability"
+elements = ["ReqAgentAcceptance::AgentAcceptanceCapability"]
+lines = []
+
+[[diagram]]
+path = "context/map-interfaces.sysmld"
+kind = "general"
+root = "Context::Modeler"
+elements = ["SurfaceCli", "SurfaceFormats", "SurfaceLsp", "SurfaceMcp", "SurfaceVscode", "SurfaceWebview"]
+lines = []
+
+[[diagram]]
+path = "context/map-behaviour.sysmld"
+kind = "general"
+root = "Context::Modeler"
+elements = ["FlowActivation", "FlowAgentSessions", "FlowCiAndPhysical", "FlowDiagramAuthoring", "FlowDodafAndPreview", "FlowProjectManifest", "FlowReleaseAndGallery", "FlowRequirementsAndBehaviour", "FlowTextEditing", "FlowWorkspaceAndTree", "StateDiagramDocument::DiagramDocumentLifecycle", "StateServerAndBridge::LanguageServerLifecycle", "StateServerAndBridge::McpBridgeConnection"]
+lines = []
+
+[[diagram]]
+path = "context/map-requirements-diagram-editor.sysmld"
+kind = "general"
+root = "Context::EditorContext"
+elements = ["ReqDiagramEditor::DiagramEditorCapability", "ReqDiagramLayout::DiagramLayoutCapability", "ReqDiagramSwimlanes::DiagramSwimlanesCapability", "ReqDiagramFiles::DiagramFilesCapability", "ReqAccessibility::AccessibilityCapability"]
+lines = []
+
+[[diagram]]
+path = "context/map-requirements-text-model-project.sysmld"
+kind = "general"
+root = "Context::EditorContext"
+elements = ["ReqLanguageServer::LanguageServerCapability", "ReqFormatter::FormatterCapability", "ReqModelEditing::ModelEditingCapability", "ReqModelSynchronization::ModelSynchronizationCapability", "ReqModelTreeView::ModelTreeViewCapability", "ReqProjectServers::ProjectServersCapability", "ReqProjectManifest::ProjectManifestCapability", "ReqTextFirstAuthoring::TextFirstAuthoringCapability"]
+lines = []
+
+[[diagram]]
+path = "context/map-requirements-requirements-dodaf-physical.sysmld"
+kind = "general"
+root = "Context::EditorContext"
+elements = ["ReqRequirementsEditor::RequirementsEditorCapability", "ReqDodafDocument::DodafDocumentCapability", "ReqDodafLibrary::DodafLibraryCapability", "ReqDodafTables::DodafTablesCapability", "ReqPhysicalModel::PhysicalModelCapability"]
+lines = []
+
+[[diagram]]
+path = "context/map-requirements-agents-cli-viewing.sysmld"
+kind = "general"
+root = "Context::EditorContext"
+elements = ["ReqAgentIntegration::AgentIntegrationCapability", "ReqAgentAcceptance::AgentAcceptanceCapability", "ReqCli::CliCapability", "ReqMarkdownPreview::MarkdownPreviewCapability", "ReqWebViewer::WebViewerCapability", "ReqArchitectureConstraints::ArchitectureConstraintsCapability"]
+lines = []

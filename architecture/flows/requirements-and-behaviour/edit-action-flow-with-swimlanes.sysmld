@@ -1,0 +1,349 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow",
+  "sources": [
+    "logical/flows/behaviour-and-requirements.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1970,
+      "h": 666
+    },
+    {
+      "id": "n10",
+      "ref": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::server::sendPlan",
+      "x": 1314,
+      "y": 340,
+      "w": 209,
+      "h": 116,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::core::planSuccession",
+      "x": 1641,
+      "y": 160,
+      "w": 260,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 216,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 546,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::modeler::dragSuccession",
+      "x": 128,
+      "y": 184,
+      "w": 253,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::modeler::seeLanes",
+      "x": 130,
+      "y": 517,
+      "w": 250,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::page::connectActions",
+      "x": 521,
+      "y": 160,
+      "w": 233,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::page::drawLanes",
+      "x": 511,
+      "y": 496,
+      "w": 253,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::host::makeSuccession",
+      "x": 917,
+      "y": 152,
+      "w": 255,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::host::saveText",
+      "x": 921,
+      "y": 356,
+      "w": 246,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::host::planLanes",
+      "x": 917,
+      "y": 496,
+      "w": 254,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::server::takeIntent",
+      "x": 1314,
+      "y": 168,
+      "w": 209,
+      "h": 116,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.dragSuccession"
+        ]
+      },
+      "source": "n12",
+      "target": "n2",
+      "points": [
+        {
+          "x": 63,
+          "y": 246
+        },
+        {
+          "x": 148,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::lanes",
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 531,
+          "y": 579
+        },
+        {
+          "x": 400,
+          "y": 579
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeLanes",
+          "done"
+        ]
+      },
+      "source": "n3",
+      "target": "n13",
+      "points": [
+        {
+          "x": 150,
+          "y": 579
+        },
+        {
+          "x": 66,
+          "y": 579
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::drag",
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 401,
+          "y": 246
+        },
+        {
+          "x": 541,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::successionIntent",
+      "source": "n4",
+      "target": "n6",
+      "points": [
+        {
+          "x": 774,
+          "y": 246
+        },
+        {
+          "x": 937,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::editIntent",
+      "source": "n6",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1192,
+          "y": 246
+        },
+        {
+          "x": 1334,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::operation",
+      "source": "n9",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1543,
+          "y": 236
+        },
+        {
+          "x": 1661,
+          "y": 236
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::plan",
+      "source": "n11",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1661,
+          "y": 268
+        },
+        {
+          "x": 1564,
+          "y": 268
+        },
+        {
+          "x": 1564,
+          "y": 380
+        },
+        {
+          "x": 1543,
+          "y": 380
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::planAnswer",
+      "source": "n10",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1334,
+          "y": 418
+        },
+        {
+          "x": 1187,
+          "y": 418
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow",
+        "kind": "succession",
+        "ends": [
+          "host.saveText",
+          "host.planLanes"
+        ]
+      },
+      "source": "n7",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1064,
+          "y": 460
+        },
+        {
+          "x": 1064,
+          "y": 516
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::viewModel",
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 937,
+          "y": 579
+        },
+        {
+          "x": 784,
+          "y": 579
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler adds actions and successions in an action flow, and each action shows in the lane of the part that performs it.  What differs from any model edit is the succession and the lanes.",
+    "title": "Flow: Edit action flow with swimlanes"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

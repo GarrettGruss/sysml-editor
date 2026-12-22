@@ -1,0 +1,583 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDiagramLayout::DiagramLayoutCapability",
+  "sources": [
+    "logical/requirements/diagram-layout.sysml",
+    "logical/structure/cli.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/rust-core-edit.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "CliStructure::DiagramListCommands",
+      "x": 734,
+      "y": 398,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "DiagramWebviewStructure::AutoLayout",
+      "x": 763,
+      "y": 753,
+      "w": 229,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ExtensionHostDiagramStructure::DiagramAgentService",
+      "x": 739,
+      "y": 160,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ExtensionHostDiagramStructure::DiagramCommands",
+      "x": 735,
+      "y": 20,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "ExtensionHostDiagramStructure::DiagramState",
+      "x": 732,
+      "y": 1033,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "RustCoreEditStructure::DiagramTools",
+      "x": 733,
+      "y": 613,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "RustCoreStructure::DiagramFile",
+      "x": 732,
+      "y": 893,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "RustCoreStructure::DiagramList",
+      "x": 20,
+      "y": 20,
+      "w": 249,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::DiagramList",
+      "x": 461,
+      "y": 20,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::BuildAllListedDiagrams",
+      "x": 1184,
+      "y": 160,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::BuildChangesOnlyWhatMustChange",
+      "x": 1184,
+      "y": 720,
+      "w": 285,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::ABuildKeepsWhatTheUserAdded",
+      "x": 1184,
+      "y": 580,
+      "w": 267,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::BuildWithoutAnEditor",
+      "x": 1184,
+      "y": 300,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::CheckWithoutAnEditor",
+      "x": 1184,
+      "y": 440,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::LayoutGroups",
+      "x": 1184,
+      "y": 860,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability::GroupsAreViewData",
+      "x": 1184,
+      "y": 1017,
+      "w": 256,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::DiagramList",
+          "RustCoreStructure::DiagramList"
+        ]
+      },
+      "source": "n17",
+      "target": "n2",
+      "points": [
+        {
+          "x": 269,
+          "y": 70
+        },
+        {
+          "x": 461,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::BuildAllListedDiagrams",
+          "ExtensionHostDiagramStructure::DiagramAgentService"
+        ]
+      },
+      "source": "n12",
+      "target": "n3",
+      "points": [
+        {
+          "x": 992,
+          "y": 210
+        },
+        {
+          "x": 1184,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::BuildAllListedDiagrams",
+          "CliStructure::DiagramListCommands"
+        ]
+      },
+      "source": "n10",
+      "target": "n3",
+      "points": [
+        {
+          "x": 992,
+          "y": 423
+        },
+        {
+          "x": 1008,
+          "y": 423
+        },
+        {
+          "x": 1008,
+          "y": 305
+        },
+        {
+          "x": 1124,
+          "y": 305
+        },
+        {
+          "x": 1124,
+          "y": 235
+        },
+        {
+          "x": 1184,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::BuildAllListedDiagrams",
+          "ExtensionHostDiagramStructure::DiagramCommands"
+        ]
+      },
+      "source": "n13",
+      "target": "n3",
+      "points": [
+        {
+          "x": 992,
+          "y": 70
+        },
+        {
+          "x": 1124,
+          "y": 70
+        },
+        {
+          "x": 1124,
+          "y": 185
+        },
+        {
+          "x": 1184,
+          "y": 185
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::BuildChangesOnlyWhatMustChange",
+          "RustCoreEditStructure::DiagramTools"
+        ]
+      },
+      "source": "n15",
+      "target": "n4",
+      "points": [
+        {
+          "x": 992,
+          "y": 699
+        },
+        {
+          "x": 1124,
+          "y": 699
+        },
+        {
+          "x": 1124,
+          "y": 753
+        },
+        {
+          "x": 1184,
+          "y": 753
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::BuildChangesOnlyWhatMustChange",
+          "DiagramWebviewStructure::AutoLayout"
+        ]
+      },
+      "source": "n11",
+      "target": "n4",
+      "points": [
+        {
+          "x": 992,
+          "y": 787
+        },
+        {
+          "x": 1184,
+          "y": 787
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::ABuildKeepsWhatTheUserAdded",
+          "RustCoreEditStructure::DiagramTools"
+        ]
+      },
+      "source": "n15",
+      "target": "n5",
+      "points": [
+        {
+          "x": 992,
+          "y": 679
+        },
+        {
+          "x": 1042,
+          "y": 679
+        },
+        {
+          "x": 1042,
+          "y": 630
+        },
+        {
+          "x": 1184,
+          "y": 630
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::BuildWithoutAnEditor",
+          "CliStructure::DiagramListCommands"
+        ]
+      },
+      "source": "n10",
+      "target": "n6",
+      "points": [
+        {
+          "x": 992,
+          "y": 448
+        },
+        {
+          "x": 1018,
+          "y": 448
+        },
+        {
+          "x": 1018,
+          "y": 336
+        },
+        {
+          "x": 1124,
+          "y": 336
+        },
+        {
+          "x": 1124,
+          "y": 333
+        },
+        {
+          "x": 1184,
+          "y": 333
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::BuildWithoutAnEditor",
+          "RustCoreEditStructure::DiagramTools"
+        ]
+      },
+      "source": "n15",
+      "target": "n6",
+      "points": [
+        {
+          "x": 992,
+          "y": 639
+        },
+        {
+          "x": 1022,
+          "y": 639
+        },
+        {
+          "x": 1022,
+          "y": 367
+        },
+        {
+          "x": 1184,
+          "y": 367
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::CheckWithoutAnEditor",
+          "CliStructure::DiagramListCommands"
+        ]
+      },
+      "source": "n10",
+      "target": "n7",
+      "points": [
+        {
+          "x": 992,
+          "y": 473
+        },
+        {
+          "x": 1184,
+          "y": 473
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::CheckWithoutAnEditor",
+          "RustCoreEditStructure::DiagramTools"
+        ]
+      },
+      "source": "n15",
+      "target": "n7",
+      "points": [
+        {
+          "x": 992,
+          "y": 659
+        },
+        {
+          "x": 1032,
+          "y": 659
+        },
+        {
+          "x": 1032,
+          "y": 507
+        },
+        {
+          "x": 1184,
+          "y": 507
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::LayoutGroups",
+          "DiagramWebviewStructure::AutoLayout"
+        ]
+      },
+      "source": "n11",
+      "target": "n8",
+      "points": [
+        {
+          "x": 992,
+          "y": 820
+        },
+        {
+          "x": 1124,
+          "y": 820
+        },
+        {
+          "x": 1124,
+          "y": 893
+        },
+        {
+          "x": 1184,
+          "y": 893
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::LayoutGroups",
+          "RustCoreStructure::DiagramFile"
+        ]
+      },
+      "source": "n16",
+      "target": "n8",
+      "points": [
+        {
+          "x": 992,
+          "y": 927
+        },
+        {
+          "x": 1184,
+          "y": 927
+        }
+      ]
+    },
+    {
+      "id": "e25",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::GroupsAreViewData",
+          "RustCoreStructure::DiagramFile"
+        ]
+      },
+      "source": "n16",
+      "target": "n9",
+      "points": [
+        {
+          "x": 992,
+          "y": 960
+        },
+        {
+          "x": 1124,
+          "y": 960
+        },
+        {
+          "x": 1124,
+          "y": 1050
+        },
+        {
+          "x": 1184,
+          "y": 1050
+        }
+      ]
+    },
+    {
+      "id": "e26",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability::GroupsAreViewData",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n14",
+      "target": "n9",
+      "points": [
+        {
+          "x": 992,
+          "y": 1083
+        },
+        {
+          "x": 1184,
+          "y": 1083
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about diagram list, build and groups (diagram layout), and which parts do it?\nDLY: The goal is 80% less agent effort on layout.  The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.",
+    "title": "Diagram layout: diagram list, build and groups"
+  }
+}

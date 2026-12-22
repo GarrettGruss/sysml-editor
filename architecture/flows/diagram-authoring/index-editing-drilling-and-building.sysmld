@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "FlowDiagramAuthoring",
+  "sources": [
+    "logical/flows/diagram-authoring.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail",
+      "x": 20,
+      "y": 20,
+      "w": 259,
+      "h": 154
+    },
+    {
+      "id": "n2",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow",
+      "x": 319,
+      "y": 20,
+      "w": 255,
+      "h": 278
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramSequence",
+      "x": 614,
+      "y": 20,
+      "w": 234,
+      "h": 186
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow",
+      "x": 888,
+      "y": 20,
+      "w": 257,
+      "h": 294
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDiagramAuthoring::DrillDownFlow",
+      "x": 1185,
+      "y": 20,
+      "w": 253,
+      "h": 326
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+      "x": 20,
+      "y": 386,
+      "w": 259,
+      "h": 246
+    },
+    {
+      "id": "n7",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow",
+      "x": 319,
+      "y": 386,
+      "w": 254,
+      "h": 326
+    },
+    {
+      "id": "n8",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListSequence",
+      "x": 613,
+      "y": 386,
+      "w": 259,
+      "h": 202
+    },
+    {
+      "id": "n9",
+      "ref": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow",
+      "x": 912,
+      "y": 386,
+      "w": 301,
+      "h": 262
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which flows are there for diagram authoring?\nThe flows of creating and editing diagrams: create, save, move, edit the model from a diagram, undo, arrange, groups, drill-down, build the list, keyboard and a file that changes on disk.",
+    "title": "Diagram authoring: editing, drilling and building"
+  }
+}

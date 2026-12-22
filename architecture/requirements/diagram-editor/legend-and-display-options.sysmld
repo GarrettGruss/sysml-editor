@@ -1,0 +1,538 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDiagramEditor::DiagramEditorCapability::CompartmentVisibility",
+  "sources": [
+    "logical/requirements/diagram-editor.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host-diagram.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::CompartmentVisibility",
+      "x": 400,
+      "y": 196,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::DisplayPathsAndSelectionModes",
+      "x": 391,
+      "y": 524,
+      "w": 271,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::FindInDiagram",
+      "x": 398,
+      "y": 32,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::LayoutDirection",
+      "x": 397,
+      "y": 360,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::Legend",
+      "x": 399,
+      "y": 1016,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::VisibilityControls",
+      "x": 399,
+      "y": 688,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "DiagramWebviewStructure::AutoLayout",
+      "x": 47,
+      "y": 442,
+      "w": 229,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "DiagramWebviewStructure::Keyboard",
+      "x": 32,
+      "y": 278,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 37,
+      "y": 770,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ExtensionHostDiagramStructure::DiagramCommands",
+      "x": 764,
+      "y": 688,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditorPanel",
+      "x": 762,
+      "y": 360,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ExtensionHostDiagramStructure::DiagramLayoutCommands",
+      "x": 34,
+      "y": 606,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ExtensionHostDiagramStructure::DiagramState",
+      "x": 762,
+      "y": 524,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::Aspects",
+      "x": 398,
+      "y": 852,
+      "w": 257,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::CompartmentVisibility",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n8",
+      "target": "n1",
+      "points": [
+        {
+          "x": 784,
+          "y": 524
+        },
+        {
+          "x": 784,
+          "y": 480
+        },
+        {
+          "x": 744,
+          "y": 480
+        },
+        {
+          "x": 744,
+          "y": 264
+        },
+        {
+          "x": 653,
+          "y": 264
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::Legend",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n4",
+      "target": "n13",
+      "points": [
+        {
+          "x": 287,
+          "y": 848
+        },
+        {
+          "x": 376,
+          "y": 848
+        },
+        {
+          "x": 376,
+          "y": 1032
+        },
+        {
+          "x": 399,
+          "y": 1032
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::Legend",
+          "ExtensionHostDiagramStructure::DiagramCommands"
+        ]
+      },
+      "source": "n5",
+      "target": "n13",
+      "points": [
+        {
+          "x": 784,
+          "y": 788
+        },
+        {
+          "x": 784,
+          "y": 1032
+        },
+        {
+          "x": 655,
+          "y": 1032
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::VisibilityControls",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n8",
+      "target": "n14",
+      "points": [
+        {
+          "x": 762,
+          "y": 608
+        },
+        {
+          "x": 680,
+          "y": 608
+        },
+        {
+          "x": 680,
+          "y": 704
+        },
+        {
+          "x": 654,
+          "y": 704
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::VisibilityControls",
+          "ExtensionHostDiagramStructure::DiagramLayoutCommands"
+        ]
+      },
+      "source": "n7",
+      "target": "n14",
+      "points": [
+        {
+          "x": 289,
+          "y": 688
+        },
+        {
+          "x": 376,
+          "y": 688
+        },
+        {
+          "x": 376,
+          "y": 704
+        },
+        {
+          "x": 399,
+          "y": 704
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::CompartmentVisibility",
+          "ExtensionHostDiagramStructure::DiagramEditorPanel"
+        ]
+      },
+      "source": "n6",
+      "target": "n1",
+      "points": [
+        {
+          "x": 784,
+          "y": 360
+        },
+        {
+          "x": 784,
+          "y": 246
+        },
+        {
+          "x": 653,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::Aspects",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n8",
+      "target": "n9",
+      "points": [
+        {
+          "x": 784,
+          "y": 624
+        },
+        {
+          "x": 784,
+          "y": 672
+        },
+        {
+          "x": 696,
+          "y": 672
+        },
+        {
+          "x": 696,
+          "y": 752
+        },
+        {
+          "x": 664,
+          "y": 752
+        },
+        {
+          "x": 664,
+          "y": 800
+        },
+        {
+          "x": 632,
+          "y": 800
+        },
+        {
+          "x": 632,
+          "y": 852
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::Aspects",
+          "ExtensionHostDiagramStructure::DiagramCommands"
+        ]
+      },
+      "source": "n5",
+      "target": "n9",
+      "points": [
+        {
+          "x": 764,
+          "y": 768
+        },
+        {
+          "x": 680,
+          "y": 768
+        },
+        {
+          "x": 680,
+          "y": 872
+        },
+        {
+          "x": 655,
+          "y": 872
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DisplayPathsAndSelectionModes",
+          "ExtensionHostDiagramStructure::DiagramLayoutCommands"
+        ]
+      },
+      "source": "n7",
+      "target": "n10",
+      "points": [
+        {
+          "x": 289,
+          "y": 624
+        },
+        {
+          "x": 368,
+          "y": 624
+        },
+        {
+          "x": 368,
+          "y": 608
+        },
+        {
+          "x": 391,
+          "y": 608
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DisplayPathsAndSelectionModes",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n8",
+      "target": "n10",
+      "points": [
+        {
+          "x": 762,
+          "y": 574
+        },
+        {
+          "x": 662,
+          "y": 574
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::FindInDiagram",
+          "DiagramWebviewStructure::Keyboard"
+        ]
+      },
+      "source": "n3",
+      "target": "n11",
+      "points": [
+        {
+          "x": 291,
+          "y": 296
+        },
+        {
+          "x": 376,
+          "y": 296
+        },
+        {
+          "x": 376,
+          "y": 112
+        },
+        {
+          "x": 398,
+          "y": 112
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::LayoutDirection",
+          "DiagramWebviewStructure::AutoLayout"
+        ]
+      },
+      "source": "n2",
+      "target": "n12",
+      "points": [
+        {
+          "x": 276,
+          "y": 464
+        },
+        {
+          "x": 376,
+          "y": 464
+        },
+        {
+          "x": 376,
+          "y": 440
+        },
+        {
+          "x": 397,
+          "y": 440
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::LayoutDirection",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n8",
+      "target": "n12",
+      "points": [
+        {
+          "x": 762,
+          "y": 544
+        },
+        {
+          "x": 680,
+          "y": 544
+        },
+        {
+          "x": 680,
+          "y": 440
+        },
+        {
+          "x": 657,
+          "y": 440
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about legend and display options (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+    "title": "Diagram editor: legend and display options"
+  }
+}

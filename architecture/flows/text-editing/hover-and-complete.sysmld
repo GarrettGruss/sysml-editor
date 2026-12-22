@@ -1,0 +1,409 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowTextEditing::HoverAndCompleteFlow",
+  "sources": [
+    "logical/flows/text-editing.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowTextEditing::HoverAndCompleteFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1621,
+      "h": 892
+    },
+    {
+      "id": "n10",
+      "ref": "FlowTextEditing::HoverAndCompleteFlow::core::readElement",
+      "x": 1307,
+      "y": 340,
+      "w": 245,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowTextEditing::HoverAndCompleteFlow::core::listNames",
+      "x": 1305,
+      "y": 536,
+      "w": 249,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "locator": {
+        "owner": "FlowTextEditing::HoverAndCompleteFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 216,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "locator": {
+        "owner": "FlowTextEditing::HoverAndCompleteFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 769,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowTextEditing::HoverAndCompleteFlow::requestKind",
+      "x": 1034,
+      "y": 394,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowTextEditing::HoverAndCompleteFlow::modeler::pointOrType",
+      "x": 128,
+      "y": 184,
+      "w": 255,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowTextEditing::HoverAndCompleteFlow::modeler::seeAnswer",
+      "x": 128,
+      "y": 740,
+      "w": 255,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowTextEditing::HoverAndCompleteFlow::host::askServer",
+      "x": 529,
+      "y": 160,
+      "w": 228,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowTextEditing::HoverAndCompleteFlow::host::bringBack",
+      "x": 515,
+      "y": 716,
+      "w": 256,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowTextEditing::HoverAndCompleteFlow::server::routeQuery",
+      "x": 927,
+      "y": 152,
+      "w": 255,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowTextEditing::HoverAndCompleteFlow::server::answerHover",
+      "x": 930,
+      "y": 528,
+      "w": 249,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowTextEditing::HoverAndCompleteFlow::server::answerCompletion",
+      "x": 930,
+      "y": 716,
+      "w": 248,
+      "h": 132,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowTextEditing::HoverAndCompleteFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.pointOrType"
+        ]
+      },
+      "source": "n12",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 246
+        },
+        {
+          "x": 148,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowTextEditing::HoverAndCompleteFlow::candidates",
+      "source": "n11",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1325,
+          "y": 636
+        },
+        {
+          "x": 1220,
+          "y": 636
+        },
+        {
+          "x": 1220,
+          "y": 756
+        },
+        {
+          "x": 1198,
+          "y": 756
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowTextEditing::HoverAndCompleteFlow::hoverAnswer",
+      "source": "n8",
+      "target": "n6",
+      "points": [
+        {
+          "x": 950,
+          "y": 644
+        },
+        {
+          "x": 812,
+          "y": 644
+        },
+        {
+          "x": 812,
+          "y": 756
+        },
+        {
+          "x": 791,
+          "y": 756
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "FlowTextEditing::HoverAndCompleteFlow::completionAnswer",
+      "source": "n9",
+      "target": "n6",
+      "points": [
+        {
+          "x": 950,
+          "y": 802
+        },
+        {
+          "x": 791,
+          "y": 802
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowTextEditing::HoverAndCompleteFlow::hoverOrList",
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 535,
+          "y": 802
+        },
+        {
+          "x": 403,
+          "y": 802
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "FlowTextEditing::HoverAndCompleteFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeAnswer",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n13",
+      "points": [
+        {
+          "x": 148,
+          "y": 802
+        },
+        {
+          "x": 66,
+          "y": 802
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowTextEditing::HoverAndCompleteFlow::position",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 403,
+          "y": 246
+        },
+        {
+          "x": 549,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowTextEditing::HoverAndCompleteFlow::request",
+      "source": "n5",
+      "target": "n7",
+      "points": [
+        {
+          "x": 777,
+          "y": 246
+        },
+        {
+          "x": 947,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowTextEditing::HoverAndCompleteFlow",
+        "kind": "succession",
+        "ends": [
+          "server.routeQuery",
+          "requestKind"
+        ]
+      },
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1074,
+          "y": 320
+        },
+        {
+          "x": 1074,
+          "y": 414
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowTextEditing::HoverAndCompleteFlow",
+        "kind": "succession",
+        "ends": [
+          "core.readElement"
+        ]
+      },
+      "source": "n2",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1094,
+          "y": 434
+        },
+        {
+          "x": 1327,
+          "y": 434
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowTextEditing::HoverAndCompleteFlow",
+        "kind": "succession",
+        "ends": [
+          "core.listNames"
+        ]
+      },
+      "source": "n2",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1054,
+          "y": 434
+        },
+        {
+          "x": 1036,
+          "y": 434
+        },
+        {
+          "x": 1036,
+          "y": 532
+        },
+        {
+          "x": 1308,
+          "y": 532
+        },
+        {
+          "x": 1308,
+          "y": 572
+        },
+        {
+          "x": 1325,
+          "y": 572
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowTextEditing::HoverAndCompleteFlow::elementFacts",
+      "source": "n10",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1327,
+          "y": 460
+        },
+        {
+          "x": 1220,
+          "y": 460
+        },
+        {
+          "x": 1220,
+          "y": 564
+        },
+        {
+          "x": 1199,
+          "y": 564
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler rests the pointer on a name to see what it is, or types where a name or keyword is expected and picks from a list.  Go to Definition and Find References take the same route.",
+    "title": "Flow: Hover and complete"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

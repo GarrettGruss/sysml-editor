@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "RequirementsWebviewStructure::RequirementsWebview",
+  "sources": [
+    "logical/structure/requirements-webview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "RequirementsWebviewStructure::RequirementsWebview",
+      "x": 20,
+      "y": 20,
+      "w": 271,
+      "h": 162
+    },
+    {
+      "id": "n2",
+      "ref": "RequirementsWebviewStructure::RequirementsWebview::requirementsUi",
+      "x": 30,
+      "y": 106,
+      "w": 211,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "ibd",
+    "legend": "",
+    "title": "Requirements webview: structure"
+  }
+}

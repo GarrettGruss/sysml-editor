@@ -1,0 +1,502 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDiagramEditor::DiagramEditorCapability::DraggingLines",
+  "sources": [
+    "logical/requirements/diagram-editor.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host-diagram.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::DraggingLines",
+      "x": 502,
+      "y": 1017,
+      "w": 240,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::OutsideClickConfirmsARoute",
+      "x": 502,
+      "y": 317,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::ResetPositionOfATransition",
+      "x": 502,
+      "y": 177,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::SegmentDragRoutesAroundNodes",
+      "x": 502,
+      "y": 1157,
+      "w": 279,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::SnapPointChoiceAndDragging",
+      "x": 502,
+      "y": 597,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "DiagramWebviewStructure::EdgeRouting",
+      "x": 24,
+      "y": 1119,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "DiagramWebviewStructure::Gestures",
+      "x": 26,
+      "y": 20,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 30,
+      "y": 410,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ExtensionHostDiagramStructure::DiagramState",
+      "x": 20,
+      "y": 160,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::BendDragFlipsTheCorner",
+      "x": 502,
+      "y": 737,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::ConnectionSnapPoints",
+      "x": 502,
+      "y": 877,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::LineHops",
+      "x": 502,
+      "y": 457,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::NoFlickerOnRelease",
+      "x": 502,
+      "y": 37,
+      "w": 248,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DraggingLines",
+          "DiagramWebviewStructure::EdgeRouting"
+        ]
+      },
+      "source": "n2",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 1201
+        },
+        {
+          "x": 370,
+          "y": 1201
+        },
+        {
+          "x": 370,
+          "y": 1067
+        },
+        {
+          "x": 502,
+          "y": 1067
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::ResetPositionOfATransition",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n4",
+      "target": "n11",
+      "points": [
+        {
+          "x": 280,
+          "y": 450
+        },
+        {
+          "x": 306,
+          "y": 450
+        },
+        {
+          "x": 306,
+          "y": 243
+        },
+        {
+          "x": 502,
+          "y": 243
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::ResetPositionOfATransition",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n5",
+      "target": "n11",
+      "points": [
+        {
+          "x": 280,
+          "y": 210
+        },
+        {
+          "x": 502,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::SegmentDragRoutesAroundNodes",
+          "DiagramWebviewStructure::EdgeRouting"
+        ]
+      },
+      "source": "n2",
+      "target": "n12",
+      "points": [
+        {
+          "x": 280,
+          "y": 1217
+        },
+        {
+          "x": 502,
+          "y": 1217
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::SnapPointChoiceAndDragging",
+          "DiagramWebviewStructure::EdgeRouting"
+        ]
+      },
+      "source": "n2",
+      "target": "n13",
+      "points": [
+        {
+          "x": 280,
+          "y": 1153
+        },
+        {
+          "x": 340,
+          "y": 1153
+        },
+        {
+          "x": 340,
+          "y": 647
+        },
+        {
+          "x": 502,
+          "y": 647
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::BendDragFlipsTheCorner",
+          "DiagramWebviewStructure::EdgeRouting"
+        ]
+      },
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 1169
+        },
+        {
+          "x": 350,
+          "y": 1169
+        },
+        {
+          "x": 350,
+          "y": 787
+        },
+        {
+          "x": 502,
+          "y": 787
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::ConnectionSnapPoints",
+          "DiagramWebviewStructure::EdgeRouting"
+        ]
+      },
+      "source": "n2",
+      "target": "n7",
+      "points": [
+        {
+          "x": 280,
+          "y": 1185
+        },
+        {
+          "x": 360,
+          "y": 1185
+        },
+        {
+          "x": 360,
+          "y": 927
+        },
+        {
+          "x": 502,
+          "y": 927
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::LineHops",
+          "DiagramWebviewStructure::EdgeRouting"
+        ]
+      },
+      "source": "n2",
+      "target": "n8",
+      "points": [
+        {
+          "x": 280,
+          "y": 1137
+        },
+        {
+          "x": 330,
+          "y": 1137
+        },
+        {
+          "x": 330,
+          "y": 523
+        },
+        {
+          "x": 502,
+          "y": 523
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::LineHops",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n4",
+      "target": "n8",
+      "points": [
+        {
+          "x": 280,
+          "y": 490
+        },
+        {
+          "x": 502,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::NoFlickerOnRelease",
+          "DiagramWebviewStructure::Gestures"
+        ]
+      },
+      "source": "n3",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 70
+        },
+        {
+          "x": 502,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::NoFlickerOnRelease",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n4",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 430
+        },
+        {
+          "x": 296,
+          "y": 430
+        },
+        {
+          "x": 296,
+          "y": 103
+        },
+        {
+          "x": 502,
+          "y": 103
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::OutsideClickConfirmsARoute",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n4",
+      "target": "n10",
+      "points": [
+        {
+          "x": 280,
+          "y": 470
+        },
+        {
+          "x": 316,
+          "y": 470
+        },
+        {
+          "x": 316,
+          "y": 352
+        },
+        {
+          "x": 442,
+          "y": 352
+        },
+        {
+          "x": 442,
+          "y": 350
+        },
+        {
+          "x": 502,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::OutsideClickConfirmsARoute",
+          "DiagramWebviewStructure::EdgeRouting"
+        ]
+      },
+      "source": "n2",
+      "target": "n10",
+      "points": [
+        {
+          "x": 280,
+          "y": 1121
+        },
+        {
+          "x": 320,
+          "y": 1121
+        },
+        {
+          "x": 320,
+          "y": 383
+        },
+        {
+          "x": 502,
+          "y": 383
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about dragging and routing lines (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+    "title": "Diagram editor: dragging and routing lines"
+  }
+}

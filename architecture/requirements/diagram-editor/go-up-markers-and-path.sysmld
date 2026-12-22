@@ -1,0 +1,510 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDiagramEditor::DiagramEditorCapability::GoUp",
+  "sources": [
+    "logical/requirements/diagram-editor.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host-diagram.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::GoUp",
+      "x": 1223,
+      "y": 37,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::FocusAfterMovingBetweenLevels",
+      "x": 469,
+      "y": 717,
+      "w": 279,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::MarkerIsRecognisableWithoutSightOrColour",
+      "x": 469,
+      "y": 437,
+      "w": 342,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::MarkersDoNotSlowDownOpening",
+      "x": 472,
+      "y": 42,
+      "w": 279,
+      "h": 84
+    },
+    {
+      "id": "n13",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::NavigationAidsAreNotPartOfTheDiagram",
+      "x": 469,
+      "y": 297,
+      "w": 321,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::ThePathShowsWhereTheUserCameFrom",
+      "x": 1223,
+      "y": 177,
+      "w": 321,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::WaysToGoUp",
+      "x": 469,
+      "y": 857,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::WhenEnterAndShiftEnterDoNotMoveBetweenLevels",
+      "x": 469,
+      "y": 577,
+      "w": 385,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "DiagramWebviewStructure::PaletteAndProperties",
+      "x": 20,
+      "y": 890,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 27,
+      "y": 332,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditorPanel",
+      "x": 20,
+      "y": 160,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ExtensionHostDiagramStructure::DiagramNavigation",
+      "x": 773,
+      "y": 160,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ExtensionHostDiagramStructure::DiagramState",
+      "x": 771,
+      "y": 20,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ExtensionHostDiagramStructure::DiagramViewModel",
+      "x": 24,
+      "y": 20,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::Breadcrumb",
+      "x": 469,
+      "y": 1137,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::DiagramMarker",
+      "x": 469,
+      "y": 997,
+      "w": 252,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::GoUp",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n6",
+      "target": "n1",
+      "points": [
+        {
+          "x": 1031,
+          "y": 70
+        },
+        {
+          "x": 1223,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::ThePathShowsWhereTheUserCameFrom",
+          "ExtensionHostDiagramStructure::DiagramNavigation"
+        ]
+      },
+      "source": "n5",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1031,
+          "y": 227
+        },
+        {
+          "x": 1223,
+          "y": 227
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::WaysToGoUp",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n3",
+      "target": "n15",
+      "points": [
+        {
+          "x": 277,
+          "y": 414
+        },
+        {
+          "x": 307,
+          "y": 414
+        },
+        {
+          "x": 307,
+          "y": 890
+        },
+        {
+          "x": 469,
+          "y": 890
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::WaysToGoUp",
+          "DiagramWebviewStructure::PaletteAndProperties"
+        ]
+      },
+      "source": "n2",
+      "target": "n15",
+      "points": [
+        {
+          "x": 277,
+          "y": 923
+        },
+        {
+          "x": 469,
+          "y": 923
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::WhenEnterAndShiftEnterDoNotMoveBetweenLevels",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n3",
+      "target": "n16",
+      "points": [
+        {
+          "x": 277,
+          "y": 382
+        },
+        {
+          "x": 327,
+          "y": 382
+        },
+        {
+          "x": 327,
+          "y": 627
+        },
+        {
+          "x": 469,
+          "y": 627
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::GoUp",
+          "ExtensionHostDiagramStructure::DiagramNavigation"
+        ]
+      },
+      "source": "n5",
+      "target": "n1",
+      "points": [
+        {
+          "x": 1031,
+          "y": 193
+        },
+        {
+          "x": 1047,
+          "y": 193
+        },
+        {
+          "x": 1047,
+          "y": 103
+        },
+        {
+          "x": 1223,
+          "y": 103
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::Breadcrumb",
+          "DiagramWebviewStructure::PaletteAndProperties"
+        ]
+      },
+      "source": "n2",
+      "target": "n8",
+      "points": [
+        {
+          "x": 277,
+          "y": 957
+        },
+        {
+          "x": 289,
+          "y": 957
+        },
+        {
+          "x": 289,
+          "y": 1187
+        },
+        {
+          "x": 469,
+          "y": 1187
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DiagramMarker",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n3",
+      "target": "n9",
+      "points": [
+        {
+          "x": 277,
+          "y": 430
+        },
+        {
+          "x": 297,
+          "y": 430
+        },
+        {
+          "x": 297,
+          "y": 1047
+        },
+        {
+          "x": 469,
+          "y": 1047
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::FocusAfterMovingBetweenLevels",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n3",
+      "target": "n10",
+      "points": [
+        {
+          "x": 277,
+          "y": 398
+        },
+        {
+          "x": 317,
+          "y": 398
+        },
+        {
+          "x": 317,
+          "y": 767
+        },
+        {
+          "x": 469,
+          "y": 767
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::MarkerIsRecognisableWithoutSightOrColour",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n3",
+      "target": "n11",
+      "points": [
+        {
+          "x": 277,
+          "y": 366
+        },
+        {
+          "x": 337,
+          "y": 366
+        },
+        {
+          "x": 337,
+          "y": 487
+        },
+        {
+          "x": 469,
+          "y": 487
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::MarkersDoNotSlowDownOpening",
+          "ExtensionHostDiagramStructure::DiagramEditorPanel"
+        ]
+      },
+      "source": "n4",
+      "target": "n12",
+      "points": [
+        {
+          "x": 280,
+          "y": 210
+        },
+        {
+          "x": 412,
+          "y": 210
+        },
+        {
+          "x": 412,
+          "y": 98
+        },
+        {
+          "x": 472,
+          "y": 98
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::MarkersDoNotSlowDownOpening",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n7",
+      "target": "n12",
+      "points": [
+        {
+          "x": 280,
+          "y": 70
+        },
+        {
+          "x": 472,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::NavigationAidsAreNotPartOfTheDiagram",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n3",
+      "target": "n13",
+      "points": [
+        {
+          "x": 277,
+          "y": 347
+        },
+        {
+          "x": 469,
+          "y": 347
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about go Up, markers and path (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+    "title": "Diagram editor: go Up, markers and path"
+  }
+}

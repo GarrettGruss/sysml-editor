@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "FlowReleaseAndGallery",
+  "sources": [
+    "logical/flows/release-and-gallery.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "FlowReleaseAndGallery::MergeDeployPullRequestFlow",
+      "x": 20,
+      "y": 20,
+      "w": 259,
+      "h": 246
+    },
+    {
+      "id": "n3",
+      "ref": "FlowReleaseAndGallery::ReleaseVersionFlow",
+      "x": 319,
+      "y": 20,
+      "w": 257,
+      "h": 310
+    },
+    {
+      "id": "n4",
+      "ref": "FlowReleaseAndGallery::PublishGallerySiteFlow",
+      "x": 616,
+      "y": 20,
+      "w": 247,
+      "h": 246
+    },
+    {
+      "id": "n5",
+      "ref": "FlowReleaseAndGallery::PublishCaseToGalleryFlow",
+      "x": 903,
+      "y": 20,
+      "w": 258,
+      "h": 294
+    },
+    {
+      "id": "n6",
+      "ref": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow",
+      "x": 20,
+      "y": 370,
+      "w": 259,
+      "h": 154
+    },
+    {
+      "id": "n7",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow",
+      "x": 319,
+      "y": 370,
+      "w": 256,
+      "h": 246
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which flows are there for release and gallery?\nThe flows of the release and of the gallery: the rule for the deploy pull request, a version going from tag to published release, the gallery site built on the same tag, a curated case added to the gallery, and a reader browsing a case in the web viewer.",
+    "title": "Release and gallery: flows"
+  }
+}

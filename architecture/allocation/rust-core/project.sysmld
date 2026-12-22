@@ -1,0 +1,205 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "RustCoreStructure::Project",
+  "sources": [
+    "logical/structure/rust-core.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "RustCoreStructure::Scope",
+      "x": 20,
+      "y": 356,
+      "w": 259,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n2",
+      "ref": "PhysicalModel::crates__sysml_core__dependencies",
+      "x": 477,
+      "y": 383,
+      "w": 229,
+      "h": 46
+    },
+    {
+      "id": "n3",
+      "ref": "PhysicalModel::crates__sysml_core__glob",
+      "x": 477,
+      "y": 469,
+      "w": 174,
+      "h": 46
+    },
+    {
+      "id": "n4",
+      "ref": "PhysicalModel::crates__sysml_core__kpar",
+      "x": 476,
+      "y": 47,
+      "w": 174,
+      "h": 46
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::crates__sysml_core__lock",
+      "x": 465,
+      "y": 145,
+      "w": 173,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::crates__sysml_core__manifest",
+      "x": 465,
+      "y": 231,
+      "w": 198,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::crates__sysml_core__project",
+      "x": 477,
+      "y": 297,
+      "w": 189,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "RustCoreStructure::Kpar",
+      "x": 20,
+      "y": 20,
+      "w": 258,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n9",
+      "ref": "RustCoreStructure::Manifest",
+      "x": 20,
+      "y": 140,
+      "w": 247,
+      "h": 84,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n10:n2": {
+      "points": [
+        {
+          "x": 279,
+          "y": 406
+        },
+        {
+          "x": 477,
+          "y": 406
+        }
+      ]
+    },
+    "d:allocation:n10:n3": {
+      "points": [
+        {
+          "x": 279,
+          "y": 431
+        },
+        {
+          "x": 295,
+          "y": 431
+        },
+        {
+          "x": 295,
+          "y": 492
+        },
+        {
+          "x": 477,
+          "y": 492
+        }
+      ]
+    },
+    "d:allocation:n10:n7": {
+      "points": [
+        {
+          "x": 279,
+          "y": 381
+        },
+        {
+          "x": 295,
+          "y": 381
+        },
+        {
+          "x": 295,
+          "y": 320
+        },
+        {
+          "x": 477,
+          "y": 320
+        }
+      ]
+    },
+    "d:allocation:n8:n4": {
+      "points": [
+        {
+          "x": 278,
+          "y": 70
+        },
+        {
+          "x": 476,
+          "y": 70
+        }
+      ]
+    },
+    "d:allocation:n9:n5": {
+      "points": [
+        {
+          "x": 267,
+          "y": 168
+        },
+        {
+          "x": 465,
+          "y": 168
+        }
+      ]
+    },
+    "d:allocation:n9:n6": {
+      "points": [
+        {
+          "x": 267,
+          "y": 196
+        },
+        {
+          "x": 283,
+          "y": 196
+        },
+        {
+          "x": 283,
+          "y": 254
+        },
+        {
+          "x": 465,
+          "y": 254
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Project own?\nScope owns 4 modules; the 3 with most entry points are shown, 1 more are in crates/sysml-core/src (1).",
+    "title": "Code ownership: Project"
+  }
+}

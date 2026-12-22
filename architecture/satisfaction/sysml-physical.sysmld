@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "SysmlPhysicalStructure::SysmlPhysical",
+  "sources": [
+    "logical/requirements/physical-model.sysml",
+    "logical/structure/physical.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysmlPhysicalStructure::SysmlPhysical",
+      "x": 20,
+      "y": 20,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability",
+      "x": 468,
+      "y": 20,
+      "w": 257,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability",
+          "SysmlPhysicalStructure::SysmlPhysical"
+        ]
+      },
+      "source": "n1",
+      "target": "n2",
+      "points": [
+        {
+          "x": 276,
+          "y": 70
+        },
+        {
+          "x": 468,
+          "y": 70
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "Which capabilities does SysML physical serve?",
+    "title": "SysML physical: the capabilities it serves"
+  }
+}

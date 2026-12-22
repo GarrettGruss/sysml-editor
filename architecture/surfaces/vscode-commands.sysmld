@@ -1,0 +1,96 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "SurfaceVscode",
+  "sources": [
+    "logical/surfaces/vscode.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "SurfaceVscode::VsCodeProjectCommands",
+      "x": 20,
+      "y": 20,
+      "w": 269,
+      "h": 138
+    },
+    {
+      "id": "n11",
+      "ref": "SurfaceVscode::VsCodeRequirementsAndDodafCommands",
+      "x": 329,
+      "y": 20,
+      "w": 306,
+      "h": 218
+    },
+    {
+      "id": "n2",
+      "ref": "SurfaceVscode::VsCodeModelEditCommands",
+      "x": 675,
+      "y": 20,
+      "w": 286,
+      "h": 330
+    },
+    {
+      "id": "n3",
+      "ref": "SurfaceVscode::VsCodeTreeCommands",
+      "x": 1001,
+      "y": 20,
+      "w": 285,
+      "h": 314
+    },
+    {
+      "id": "n4",
+      "ref": "SurfaceVscode::VsCodeDiagramFileCommands",
+      "x": 1326,
+      "y": 20,
+      "w": 303,
+      "h": 362
+    },
+    {
+      "id": "n5",
+      "ref": "SurfaceVscode::VsCodeDiagramViewCommands",
+      "x": 20,
+      "y": 422,
+      "w": 306,
+      "h": 250
+    },
+    {
+      "id": "n6",
+      "ref": "SurfaceVscode::VsCodeDiagramVisibilityCommands",
+      "x": 366,
+      "y": 422,
+      "w": 316,
+      "h": 426
+    },
+    {
+      "id": "n7",
+      "ref": "SurfaceVscode::VsCodeDiagramGroupCommands",
+      "x": 722,
+      "y": 422,
+      "w": 311,
+      "h": 282
+    },
+    {
+      "id": "n8",
+      "ref": "SurfaceVscode::VsCodeDiagramAlignCommands",
+      "x": 1073,
+      "y": 422,
+      "w": 321,
+      "h": 330
+    },
+    {
+      "id": "n9",
+      "ref": "SurfaceVscode::VsCodeDiagramAspectCommands",
+      "x": 1434,
+      "y": 422,
+      "w": 279,
+      "h": 170
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "What does the VS Code interface offer (commands)?\nEach box is a group of entries; the entries are in the documents.",
+    "title": "VS Code: commands"
+  }
+}

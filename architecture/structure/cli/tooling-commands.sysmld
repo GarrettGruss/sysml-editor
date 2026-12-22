@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "CliStructure::ToolingCommands",
+  "sources": [
+    "logical/structure/cli.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "CliStructure::ToolingCommands",
+      "x": 20,
+      "y": 20,
+      "w": 319,
+      "h": 318
+    },
+    {
+      "id": "n2",
+      "ref": "CliStructure::ToolingCommands::physicalCommands",
+      "x": 30,
+      "y": 90,
+      "w": 259,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "CliStructure::ToolingCommands::serverCommands",
+      "x": 30,
+      "y": 176,
+      "w": 235,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "CliStructure::ToolingCommands::skillsInstall",
+      "x": 30,
+      "y": 262,
+      "w": 162,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "ibd",
+    "legend": "The code of the leaves is in: Code ownership: Tooling commands.",
+    "title": "Tooling commands: structure"
+  }
+}

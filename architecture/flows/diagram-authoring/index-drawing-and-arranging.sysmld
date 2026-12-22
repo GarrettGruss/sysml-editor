@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "FlowDiagramAuthoring",
+  "sources": [
+    "logical/flows/diagram-authoring.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "FlowDiagramAuthoring::CreateDiagramFlow",
+      "x": 20,
+      "y": 20,
+      "w": 247,
+      "h": 170
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow",
+      "x": 307,
+      "y": 20,
+      "w": 259,
+      "h": 310
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow",
+      "x": 606,
+      "y": 20,
+      "w": 249,
+      "h": 246
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
+      "x": 895,
+      "y": 20,
+      "w": 255,
+      "h": 278
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow",
+      "x": 20,
+      "y": 370,
+      "w": 259,
+      "h": 170
+    },
+    {
+      "id": "n7",
+      "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow",
+      "x": 319,
+      "y": 370,
+      "w": 259,
+      "h": 246
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which flows are there for diagram authoring?\nThe flows of creating and editing diagrams: create, save, move, edit the model from a diagram, undo, arrange, groups, drill-down, build the list, keyboard and a file that changes on disk.",
+    "title": "Diagram authoring: drawing and arranging"
+  }
+}

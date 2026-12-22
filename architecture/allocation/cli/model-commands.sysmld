@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "CliStructure::ModelCommands",
+  "sources": [
+    "logical/structure/cli.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "CliStructure::CheckAndFormat",
+      "x": 20,
+      "y": 20,
+      "w": 255,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "CliStructure::ModelVerbs",
+      "x": 20,
+      "y": 241,
+      "w": 256,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "PhysicalModel::crates__sysml_cli__apply_cmd",
+      "x": 474,
+      "y": 182,
+      "w": 199,
+      "h": 46
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::crates__sysml_cli__check_cmd",
+      "x": 473,
+      "y": 30,
+      "w": 202,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::crates__sysml_cli__fmt_cmd",
+      "x": 473,
+      "y": 116,
+      "w": 187,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::crates__sysml_cli__index_cmd",
+      "x": 474,
+      "y": 268,
+      "w": 199,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "PhysicalModel::crates__sysml_cli__verbs",
+      "x": 474,
+      "y": 354,
+      "w": 169,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n2:n5": {
+      "points": [
+        {
+          "x": 275,
+          "y": 53
+        },
+        {
+          "x": 473,
+          "y": 53
+        }
+      ]
+    },
+    "d:allocation:n2:n6": {
+      "points": [
+        {
+          "x": 275,
+          "y": 87
+        },
+        {
+          "x": 291,
+          "y": 87
+        },
+        {
+          "x": 291,
+          "y": 139
+        },
+        {
+          "x": 473,
+          "y": 139
+        }
+      ]
+    },
+    "d:allocation:n3:n4": {
+      "points": [
+        {
+          "x": 276,
+          "y": 266
+        },
+        {
+          "x": 292,
+          "y": 266
+        },
+        {
+          "x": 292,
+          "y": 205
+        },
+        {
+          "x": 474,
+          "y": 205
+        }
+      ]
+    },
+    "d:allocation:n3:n7": {
+      "points": [
+        {
+          "x": 276,
+          "y": 291
+        },
+        {
+          "x": 474,
+          "y": 291
+        }
+      ]
+    },
+    "d:allocation:n3:n8": {
+      "points": [
+        {
+          "x": 276,
+          "y": 316
+        },
+        {
+          "x": 292,
+          "y": 316
+        },
+        {
+          "x": 292,
+          "y": 377
+        },
+        {
+          "x": 474,
+          "y": 377
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Model commands own?\nModel verbs owns 4 modules; the 3 with most entry points are shown, 1 more are in crates/sysml-cli/src (1).",
+    "title": "Code ownership: Model commands"
+  }
+}

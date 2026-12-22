@@ -1,0 +1,379 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "ExtensionHostDiagramStructure::DiagramEditor",
+  "sources": [
+    "logical/structure/extension-host-diagram.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::src_diagram_intent_check",
+      "x": 478,
+      "y": 344,
+      "w": 172,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::src_diagram_naming",
+      "x": 478,
+      "y": 430,
+      "w": 141,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "PhysicalModel::src_diagram_origins",
+      "x": 476,
+      "y": 496,
+      "w": 139,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "PhysicalModel::src_diagram_read_settled",
+      "x": 477,
+      "y": 20,
+      "w": 169,
+      "h": 46
+    },
+    {
+      "id": "n14",
+      "ref": "PhysicalModel::src_diagram_selection_follow",
+      "x": 476,
+      "y": 582,
+      "w": 192,
+      "h": 46
+    },
+    {
+      "id": "n15",
+      "ref": "PhysicalModel::src_diagram_style_commands",
+      "x": 473,
+      "y": 820,
+      "w": 196,
+      "h": 46
+    },
+    {
+      "id": "n16",
+      "ref": "PhysicalModel::src_diagram_write_file",
+      "x": 477,
+      "y": 106,
+      "w": 151,
+      "h": 46
+    },
+    {
+      "id": "n17",
+      "ref": "PhysicalModel::src_diagram_write_uri",
+      "x": 477,
+      "y": 192,
+      "w": 149,
+      "h": 46
+    },
+    {
+      "id": "n2",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditorPanel",
+      "x": 20,
+      "y": 317,
+      "w": 260,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "ExtensionHostDiagramStructure::DiagramFileIo",
+      "x": 20,
+      "y": 79,
+      "w": 259,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "ExtensionHostDiagramStructure::DiagramLayoutCommands",
+      "x": 20,
+      "y": 793,
+      "w": 255,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "ExtensionHostDiagramStructure::DiagramNavigation",
+      "x": 20,
+      "y": 555,
+      "w": 258,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::src_diagram_clipboard",
+      "x": 473,
+      "y": 734,
+      "w": 153,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::src_diagram_crossing_store",
+      "x": 478,
+      "y": 258,
+      "w": 185,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "PhysicalModel::src_diagram_diagram_index",
+      "x": 476,
+      "y": 668,
+      "w": 183,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "PhysicalModel::src_diagram_group_commands",
+      "x": 473,
+      "y": 906,
+      "w": 203,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n2:n10": {
+      "points": [
+        {
+          "x": 280,
+          "y": 367
+        },
+        {
+          "x": 478,
+          "y": 367
+        }
+      ]
+    },
+    "d:allocation:n2:n11": {
+      "points": [
+        {
+          "x": 280,
+          "y": 392
+        },
+        {
+          "x": 296,
+          "y": 392
+        },
+        {
+          "x": 296,
+          "y": 453
+        },
+        {
+          "x": 478,
+          "y": 453
+        }
+      ]
+    },
+    "d:allocation:n2:n7": {
+      "points": [
+        {
+          "x": 280,
+          "y": 342
+        },
+        {
+          "x": 296,
+          "y": 342
+        },
+        {
+          "x": 296,
+          "y": 281
+        },
+        {
+          "x": 478,
+          "y": 281
+        }
+      ]
+    },
+    "d:allocation:n3:n13": {
+      "points": [
+        {
+          "x": 279,
+          "y": 104
+        },
+        {
+          "x": 295,
+          "y": 104
+        },
+        {
+          "x": 295,
+          "y": 43
+        },
+        {
+          "x": 477,
+          "y": 43
+        }
+      ]
+    },
+    "d:allocation:n3:n16": {
+      "points": [
+        {
+          "x": 279,
+          "y": 129
+        },
+        {
+          "x": 477,
+          "y": 129
+        }
+      ]
+    },
+    "d:allocation:n3:n17": {
+      "points": [
+        {
+          "x": 279,
+          "y": 154
+        },
+        {
+          "x": 295,
+          "y": 154
+        },
+        {
+          "x": 295,
+          "y": 215
+        },
+        {
+          "x": 477,
+          "y": 215
+        }
+      ]
+    },
+    "d:allocation:n4:n15": {
+      "points": [
+        {
+          "x": 275,
+          "y": 843
+        },
+        {
+          "x": 473,
+          "y": 843
+        }
+      ]
+    },
+    "d:allocation:n4:n6": {
+      "points": [
+        {
+          "x": 275,
+          "y": 818
+        },
+        {
+          "x": 291,
+          "y": 818
+        },
+        {
+          "x": 291,
+          "y": 757
+        },
+        {
+          "x": 473,
+          "y": 757
+        }
+      ]
+    },
+    "d:allocation:n4:n9": {
+      "points": [
+        {
+          "x": 275,
+          "y": 868
+        },
+        {
+          "x": 291,
+          "y": 868
+        },
+        {
+          "x": 291,
+          "y": 929
+        },
+        {
+          "x": 473,
+          "y": 929
+        }
+      ]
+    },
+    "d:allocation:n5:n12": {
+      "points": [
+        {
+          "x": 278,
+          "y": 580
+        },
+        {
+          "x": 294,
+          "y": 580
+        },
+        {
+          "x": 294,
+          "y": 519
+        },
+        {
+          "x": 476,
+          "y": 519
+        }
+      ]
+    },
+    "d:allocation:n5:n14": {
+      "points": [
+        {
+          "x": 278,
+          "y": 605
+        },
+        {
+          "x": 476,
+          "y": 605
+        }
+      ]
+    },
+    "d:allocation:n5:n8": {
+      "points": [
+        {
+          "x": 278,
+          "y": 630
+        },
+        {
+          "x": 294,
+          "y": 630
+        },
+        {
+          "x": 294,
+          "y": 691
+        },
+        {
+          "x": 476,
+          "y": 691
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Diagram editor own?\nDiagram editor panel owns 5 modules; the 3 with most entry points are shown, 2 more are in src/diagram (2).\nDiagram layout commands owns 4 modules; the 3 with most entry points are shown, 1 more are in src/diagram (1).\nDiagram navigation owns 4 modules; the 3 with most entry points are shown, 1 more are in src/diagram (1).",
+    "title": "Code ownership: Diagram editor: Diagram editor panel, Diagram file IO, Diagram layout commands and Diagram navigation"
+  }
+}

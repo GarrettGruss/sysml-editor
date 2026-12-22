@@ -1,0 +1,323 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "sources": [
+    "logical/requirements/architecture-constraints.sysml",
+    "logical/structure/build-release.sysml",
+    "logical/structure/extension-host.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "BuildReleaseStructure::ParserGate",
+      "x": 20,
+      "y": 260,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "BuildReleaseStructure::Workflows",
+      "x": 26,
+      "y": 400,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ExtensionHostStructure::Activation",
+      "x": 20,
+      "y": 20,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ExtensionHostStructure::ExtensionHost",
+      "x": 20,
+      "y": 140,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::NodeToolchain",
+      "x": 469,
+      "y": 529,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::NoBun",
+      "x": 469,
+      "y": 669,
+      "w": 259,
+      "h": 84
+    },
+    {
+      "id": "n4",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::PackageManager",
+      "x": 466,
+      "y": 28,
+      "w": 245,
+      "h": 84
+    },
+    {
+      "id": "n5",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::BuildWithEsbuild",
+      "x": 469,
+      "y": 793,
+      "w": 242,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::TestCommands",
+      "x": 471,
+      "y": 277,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::TypeCheck",
+      "x": 471,
+      "y": 425,
+      "w": 224,
+      "h": 84
+    },
+    {
+      "id": "n8",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::NodeBuiltIns",
+      "x": 468,
+      "y": 140,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "BuildReleaseStructure::Bundling",
+      "x": 20,
+      "y": 554,
+      "w": 257,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::NodeToolchain",
+          "BuildReleaseStructure::Bundling"
+        ]
+      },
+      "source": "n9",
+      "target": "n2",
+      "points": [
+        {
+          "x": 277,
+          "y": 579
+        },
+        {
+          "x": 469,
+          "y": 579
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::NoBun",
+          "BuildReleaseStructure::Bundling"
+        ]
+      },
+      "source": "n9",
+      "target": "n3",
+      "points": [
+        {
+          "x": 277,
+          "y": 604
+        },
+        {
+          "x": 303,
+          "y": 604
+        },
+        {
+          "x": 303,
+          "y": 690
+        },
+        {
+          "x": 469,
+          "y": 690
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::PackageManager",
+          "ExtensionHostStructure::Activation"
+        ]
+      },
+      "source": "n12",
+      "target": "n4",
+      "points": [
+        {
+          "x": 274,
+          "y": 49
+        },
+        {
+          "x": 466,
+          "y": 49
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::BuildWithEsbuild",
+          "BuildReleaseStructure::Bundling"
+        ]
+      },
+      "source": "n9",
+      "target": "n5",
+      "points": [
+        {
+          "x": 277,
+          "y": 629
+        },
+        {
+          "x": 293,
+          "y": 629
+        },
+        {
+          "x": 293,
+          "y": 843
+        },
+        {
+          "x": 469,
+          "y": 843
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::TestCommands",
+          "BuildReleaseStructure::Workflows"
+        ]
+      },
+      "source": "n11",
+      "target": "n6",
+      "points": [
+        {
+          "x": 279,
+          "y": 416
+        },
+        {
+          "x": 411,
+          "y": 416
+        },
+        {
+          "x": 411,
+          "y": 343
+        },
+        {
+          "x": 471,
+          "y": 343
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::TestCommands",
+          "BuildReleaseStructure::ParserGate"
+        ]
+      },
+      "source": "n10",
+      "target": "n6",
+      "points": [
+        {
+          "x": 279,
+          "y": 310
+        },
+        {
+          "x": 471,
+          "y": 310
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::TypeCheck",
+          "BuildReleaseStructure::Workflows"
+        ]
+      },
+      "source": "n11",
+      "target": "n7",
+      "points": [
+        {
+          "x": 279,
+          "y": 448
+        },
+        {
+          "x": 471,
+          "y": 448
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::NodeBuiltIns",
+          "ExtensionHostStructure::ExtensionHost"
+        ]
+      },
+      "source": "n13",
+      "target": "n8",
+      "points": [
+        {
+          "x": 276,
+          "y": 190
+        },
+        {
+          "x": 468,
+          "y": 190
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about toolchain and build (architecture constraints), and which parts do it?\nARC: The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.",
+    "title": "Architecture constraints: toolchain and build"
+  }
+}

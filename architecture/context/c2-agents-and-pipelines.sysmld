@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "Context::EditorContext",
+  "sources": [
+    "logical/context.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "Context::EditorContext",
+      "x": 20,
+      "y": 20,
+      "w": 561,
+      "h": 354
+    },
+    {
+      "id": "n2",
+      "ref": "Context::EditorContext::editor",
+      "x": 344,
+      "y": 106,
+      "w": 138,
+      "h": 96,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "Context::EditorContext::aiAgent",
+      "x": 42,
+      "y": 298,
+      "w": 121,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "Context::EditorContext::ciPipeline",
+      "x": 30,
+      "y": 131,
+      "w": 145,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "Context::EditorContext::vsCode",
+      "x": 354,
+      "y": 298,
+      "w": 119,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "Context::EditorContext::agentToolBridge",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 132,
+          "y": 318
+        },
+        {
+          "x": 132,
+          "y": 212
+        },
+        {
+          "x": 316,
+          "y": 212
+        },
+        {
+          "x": 316,
+          "y": 172
+        },
+        {
+          "x": 364,
+          "y": 172
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "Context::EditorContext::agentToolHttp",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 148,
+          "y": 318
+        },
+        {
+          "x": 148,
+          "y": 228
+        },
+        {
+          "x": 332,
+          "y": 228
+        },
+        {
+          "x": 332,
+          "y": 188
+        },
+        {
+          "x": 364,
+          "y": 188
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "Context::EditorContext::agentToolRegistration",
+      "source": "n2",
+      "target": "n5",
+      "points": [
+        {
+          "x": 477,
+          "y": 222
+        },
+        {
+          "x": 477,
+          "y": 318
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "Context::EditorContext::agentCommandLine",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 167,
+          "y": 318
+        },
+        {
+          "x": 167,
+          "y": 244
+        },
+        {
+          "x": 348,
+          "y": 244
+        },
+        {
+          "x": 348,
+          "y": 206
+        },
+        {
+          "x": 364,
+          "y": 206
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "Context::EditorContext::ciCommandLine",
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 195,
+          "y": 166
+        },
+        {
+          "x": 276,
+          "y": 166
+        },
+        {
+          "x": 276,
+          "y": 140
+        },
+        {
+          "x": 348,
+          "y": 140
+        },
+        {
+          "x": 348,
+          "y": 148
+        },
+        {
+          "x": 364,
+          "y": 148
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "Context::EditorContext::ciReleaseInstallation",
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 195,
+          "y": 182
+        },
+        {
+          "x": 292,
+          "y": 182
+        },
+        {
+          "x": 292,
+          "y": 156
+        },
+        {
+          "x": 332,
+          "y": 156
+        },
+        {
+          "x": 332,
+          "y": 158
+        },
+        {
+          "x": 364,
+          "y": 158
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "Context::EditorContext::vsCodeExtensionApi",
+      "source": "n2",
+      "target": "n5",
+      "points": [
+        {
+          "x": 454.98,
+          "y": 222
+        },
+        {
+          "x": 454.98,
+          "y": 318
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "Context::EditorContext::markdownPreviewApi",
+      "source": "n2",
+      "target": "n5",
+      "points": [
+        {
+          "x": 432.95,
+          "y": 222
+        },
+        {
+          "x": 432.95,
+          "y": 318
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "Context::EditorContext::extensionInstallation",
+      "source": "n2",
+      "target": "n5",
+      "points": [
+        {
+          "x": 403.2,
+          "y": 222
+        },
+        {
+          "x": 403.2,
+          "y": 318
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do AI agents and CI pipelines use the SysML Editor?",
+    "title": "Agents and pipelines"
+  }
+}

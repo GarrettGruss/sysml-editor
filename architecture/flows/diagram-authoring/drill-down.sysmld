@@ -1,0 +1,599 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowDiagramAuthoring::DrillDownFlow",
+  "sources": [
+    "logical/flows/diagram-authoring.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowDiagramAuthoring::DrillDownFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1253,
+      "h": 1110
+    },
+    {
+      "id": "n10",
+      "ref": "FlowDiagramAuthoring::DrillDownFlow::host::findInside",
+      "x": 912,
+      "y": 318,
+      "w": 259,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowDiagramAuthoring::DrillDownFlow::host::openDiagram",
+      "x": 918,
+      "y": 790,
+      "w": 247,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowDiagramAuthoring::DrillDownFlow::host::makeDiagram",
+      "x": 905,
+      "y": 624,
+      "w": 272,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowDiagramAuthoring::DrillDownFlow::host::sendPath",
+      "x": 921,
+      "y": 940,
+      "w": 241,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::DrillDownFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 213,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::DrillDownFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 990,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowDiagramAuthoring::DrillDownFlow::whatIsInside",
+      "x": 1021,
+      "y": 514,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDiagramAuthoring::DrillDownFlow::pickedDiagram",
+      "x": 238,
+      "y": 667,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDiagramAuthoring::DrillDownFlow::modeler::clickMark",
+      "x": 136,
+      "y": 173,
+      "w": 244,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDiagramAuthoring::DrillDownFlow::modeler::chooseDiagram",
+      "x": 128,
+      "y": 484,
+      "w": 260,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDiagramAuthoring::DrillDownFlow::modeler::seeResult",
+      "x": 129,
+      "y": 953,
+      "w": 258,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowDiagramAuthoring::DrillDownFlow::page::sendOpenInside",
+      "x": 518,
+      "y": 168,
+      "w": 253,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowDiagramAuthoring::DrillDownFlow::page::showPath",
+      "x": 519,
+      "y": 948,
+      "w": 252,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowDiagramAuthoring::DrillDownFlow::host::takeOpenInside",
+      "x": 925,
+      "y": 173,
+      "w": 233,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::DrillDownFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.clickMark"
+        ]
+      },
+      "source": "n14",
+      "target": "n4",
+      "points": [
+        {
+          "x": 63,
+          "y": 243
+        },
+        {
+          "x": 156,
+          "y": 243
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowDiagramAuthoring::DrillDownFlow::nothingInside",
+      "source": "n10",
+      "target": "n6",
+      "points": [
+        {
+          "x": 932,
+          "y": 444
+        },
+        {
+          "x": 132,
+          "y": 444
+        },
+        {
+          "x": 132,
+          "y": 996
+        },
+        {
+          "x": 149,
+          "y": 996
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::DrillDownFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.chooseDiagram",
+          "pickedDiagram"
+        ]
+      },
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 278,
+          "y": 604
+        },
+        {
+          "x": 278,
+          "y": 687
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::DrillDownFlow",
+        "kind": "succession",
+        "ends": [
+          "host.openDiagram"
+        ],
+        "index": 1
+      },
+      "source": "n3",
+      "target": "n11",
+      "points": [
+        {
+          "x": 278,
+          "y": 727
+        },
+        {
+          "x": 278,
+          "y": 828
+        },
+        {
+          "x": 938,
+          "y": 828
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::DrillDownFlow",
+        "kind": "succession",
+        "ends": [
+          "host.makeDiagram"
+        ],
+        "index": 1
+      },
+      "source": "n3",
+      "target": "n12",
+      "points": [
+        {
+          "x": 298,
+          "y": 707
+        },
+        {
+          "x": 925,
+          "y": 707
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::DrillDownFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeResult"
+        ],
+        "index": 1
+      },
+      "source": "n3",
+      "target": "n6",
+      "points": [
+        {
+          "x": 258,
+          "y": 707
+        },
+        {
+          "x": 236,
+          "y": 707
+        },
+        {
+          "x": 236,
+          "y": 973
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::DrillDownFlow",
+        "kind": "succession",
+        "ends": [
+          "host.makeDiagram",
+          "host.openDiagram"
+        ]
+      },
+      "source": "n12",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1061,
+          "y": 770
+        },
+        {
+          "x": 1061,
+          "y": 810
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::DrillDownFlow",
+        "kind": "succession",
+        "ends": [
+          "host.openDiagram",
+          "host.sendPath"
+        ]
+      },
+      "source": "n11",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1061,
+          "y": 920
+        },
+        {
+          "x": 1061,
+          "y": 960
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowDiagramAuthoring::DrillDownFlow::openInside",
+      "source": "n4",
+      "target": "n7",
+      "points": [
+        {
+          "x": 400,
+          "y": 243
+        },
+        {
+          "x": 538,
+          "y": 243
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "ref": "FlowDiagramAuthoring::DrillDownFlow::pathAndMarks",
+      "source": "n13",
+      "target": "n8",
+      "points": [
+        {
+          "x": 941,
+          "y": 1023
+        },
+        {
+          "x": 791,
+          "y": 1023
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "ref": "FlowDiagramAuthoring::DrillDownFlow::insideDiagram",
+      "source": "n8",
+      "target": "n6",
+      "points": [
+        {
+          "x": 539,
+          "y": 1023
+        },
+        {
+          "x": 407,
+          "y": 1023
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::DrillDownFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeResult",
+          "done"
+        ]
+      },
+      "source": "n6",
+      "target": "n15",
+      "points": [
+        {
+          "x": 149,
+          "y": 1023
+        },
+        {
+          "x": 66,
+          "y": 1023
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowDiagramAuthoring::DrillDownFlow::openInsideIntent",
+      "source": "n7",
+      "target": "n9",
+      "points": [
+        {
+          "x": 791,
+          "y": 243
+        },
+        {
+          "x": 945,
+          "y": 243
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::DrillDownFlow",
+        "kind": "succession",
+        "ends": [
+          "host.takeOpenInside",
+          "host.findInside"
+        ]
+      },
+      "source": "n9",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1061,
+          "y": 293
+        },
+        {
+          "x": 1061,
+          "y": 338
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::DrillDownFlow",
+        "kind": "succession",
+        "ends": [
+          "host.findInside",
+          "whatIsInside"
+        ]
+      },
+      "source": "n10",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1061,
+          "y": 464
+        },
+        {
+          "x": 1061,
+          "y": 534
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::DrillDownFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeResult"
+        ],
+        "index": 0
+      },
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 1041,
+          "y": 554
+        },
+        {
+          "x": 1020,
+          "y": 554
+        },
+        {
+          "x": 1020,
+          "y": 628
+        },
+        {
+          "x": 220,
+          "y": 628
+        },
+        {
+          "x": 220,
+          "y": 973
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::DrillDownFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.chooseDiagram"
+        ]
+      },
+      "source": "n2",
+      "target": "n5",
+      "points": [
+        {
+          "x": 1041,
+          "y": 554
+        },
+        {
+          "x": 408,
+          "y": 554
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::DrillDownFlow",
+        "kind": "succession",
+        "ends": [
+          "host.openDiagram"
+        ],
+        "index": 0
+      },
+      "source": "n2",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1081,
+          "y": 554
+        },
+        {
+          "x": 1212,
+          "y": 554
+        },
+        {
+          "x": 1212,
+          "y": 828
+        },
+        {
+          "x": 1185,
+          "y": 828
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::DrillDownFlow",
+        "kind": "succession",
+        "ends": [
+          "host.makeDiagram"
+        ],
+        "index": 0
+      },
+      "source": "n2",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1061,
+          "y": 574
+        },
+        {
+          "x": 1061,
+          "y": 644
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler clicks the mark on a node, or runs Open Inside, and the diagram of what is inside the element opens with a path that leads back up.  With several diagrams the modeler chooses; with none and something inside, a new unsaved one is made; with nothing inside the modeler is told.",
+    "title": "Flow: Drill down"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

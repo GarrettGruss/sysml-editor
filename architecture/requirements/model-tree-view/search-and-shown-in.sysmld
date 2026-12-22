@@ -1,0 +1,246 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqModelTreeView::ModelTreeViewCapability",
+  "sources": [
+    "logical/requirements/model-tree-view.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::SearchAboveTheTree",
+      "x": 472,
+      "y": 297,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::FindAndReplaceInModel",
+      "x": 472,
+      "y": 37,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::ScopedSearchAndShownIn",
+      "x": 472,
+      "y": 453,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ExtensionHostDiagramStructure::DiagramState",
+      "x": 20,
+      "y": 560,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ExtensionHostStructure::ModelEditHost",
+      "x": 23,
+      "y": 160,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ExtensionHostStructure::ModelTreeView",
+      "x": 25,
+      "y": 420,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ExtensionHostStructure::SidebarViews",
+      "x": 22,
+      "y": 280,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "RustCoreEditStructure::RenameMove",
+      "x": 20,
+      "y": 20,
+      "w": 260,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::FindAndReplaceInModel",
+          "ExtensionHostStructure::ModelEditHost"
+        ]
+      },
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 210
+        },
+        {
+          "x": 412,
+          "y": 210
+        },
+        {
+          "x": 412,
+          "y": 103
+        },
+        {
+          "x": 472,
+          "y": 103
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::FindAndReplaceInModel",
+          "RustCoreEditStructure::RenameMove"
+        ]
+      },
+      "source": "n9",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 70
+        },
+        {
+          "x": 472,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::ScopedSearchAndShownIn",
+          "ExtensionHostStructure::ModelTreeView"
+        ]
+      },
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 487
+        },
+        {
+          "x": 472,
+          "y": 487
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::ScopedSearchAndShownIn",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n5",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 610
+        },
+        {
+          "x": 412,
+          "y": 610
+        },
+        {
+          "x": 412,
+          "y": 520
+        },
+        {
+          "x": 472,
+          "y": 520
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::SearchAboveTheTree",
+          "ExtensionHostStructure::SidebarViews"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 330
+        },
+        {
+          "x": 472,
+          "y": 330
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::SearchAboveTheTree",
+          "ExtensionHostStructure::ModelTreeView"
+        ]
+      },
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 453
+        },
+        {
+          "x": 412,
+          "y": 453
+        },
+        {
+          "x": 412,
+          "y": 363
+        },
+        {
+          "x": 472,
+          "y": 363
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about search and Shown In (model tree view), and which parts do it?\nMTV: The Model tree view of the workspace: browsing, selecting, and acting on elements and files.",
+    "title": "Model tree view: search and Shown In"
+  }
+}
