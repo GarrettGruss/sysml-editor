@@ -13,12 +13,15 @@
 import type { VmNode, ViewModel } from "../../diagram/view-model.js";
 import { PORT_SIZE, describeBox, type Box, type Measure } from "./geometry.js";
 import type { LayoutResult } from "./layout.js";
+import { labelSize } from "./loops.js";
 
 /** Space between two rows, and between the lane header or edge and the first or last row (TBR). */
 const GAP = 40;
 const EDGE_GAP = 24;
 /** A lane is this much wider than its widest node or its header (30 px each side). */
 const LANE_PAD = 60;
+/** Room beside a decision for a guard, next to the text (TBR). */
+const GUARD_PAD = 24;
 /** The header of a lane stands above its nodes (direction down): keyword row and name row. */
 const HEAD_H = 44;
 /** Room left of the lanes for start and done, and the margin of the canvas. */
@@ -182,12 +185,17 @@ export function planLanes(vm: ViewModel): LanePlan | undefined {
   // The lane for actions nobody performs comes first; the others in the order of their first action (D223.4, D223.6).
   if (placed.some((id) => laneOf.get(id) === ROOT_LANE)) get(ROOT_LANE);
   for (const id of placed) get(laneOf.get(id)!).nodes.push(id);
-  if (!lanes.length) return undefined;
+  // A lane for the root alone says nothing about who does what.
+  if (!performerOf.size) return undefined;
   return { lanes, outside: tops.filter(isPseudo).map((n) => n.id), order, down: flowsDownOf(vm), ...(items.frame ? { frame: items.frame } : {}) };
 }
 
 /** Where the lane of each node is, by node id. */
 export const laneIdOf = (plan: LanePlan): Map<string, string> => new Map(plan.lanes.flatMap((l) => l.nodes.map((n) => [n, l.id] as const)));
+
+/** A node placed by hand keeps this far inside its lane. */
+const LANE_INSET = 10;
+const near = (a: Box, b: Box): boolean => a.x < b.x + b.w + 8 && b.x < a.x + a.w + 8 && a.y < b.y + b.h + 8 && b.y < a.y + a.h + 8;
 
 interface Dim { w: number; h: number }
 
@@ -243,17 +251,41 @@ export function laneFrames(vm: ViewModel, abs: ReadonlyMap<string, Box>, measure
   const all = lanes.flatMap((l) => l.boxes);
   const head = headThickness(plan, measure);
   const start = Math.min(...all.map((b) => b[M])) - EDGE_GAP - head, end = Math.max(...all.map((b) => b[M] + b[MS])) + EDGE_GAP;
-  const sizes = lanes.map((l) => Math.ceil(Math.max(...l.boxes.map((b) => b[CS]), down ? headTextW(l.lane, measure) + 24 : 36)) + LANE_PAD);
-  // The first lane stands where its nodes' centres say (the layout centres them); the others follow, touching.
-  const centres = lanes[0]!.boxes.map((b) => b[C] + b[CS] / 2).sort((a, b) => a - b);
-  const mid = centres.length % 2 ? centres[(centres.length - 1) / 2]! : (centres[centres.length / 2 - 1]! + centres[centres.length / 2]!) / 2;
-  let at = Math.round(mid - sizes[0]! / 2);
+  // The lanes stand where the layout puts them, whatever node is moved: a drag never moves a border.
+  const cross = laneCross(vm, plan, measure);
+  const sizes = plan.lanes.flatMap((l, i) => (lanes.some((x) => x.lane === l) ? [Math.max(cross.sizes[i]!, ...l.nodes.map((n) => Math.ceil(abs.get(n)?.[CS] ?? 0) + LANE_PAD))] : []));
+  const origin = plan.frame !== undefined ? (abs.get(plan.frame)?.[C] ?? 0) : 0;
+  let at = origin + cross.start;
   return lanes.map((l, i) => {
-    const cross = at;
+    const c0 = at;
     at += sizes[i]!;
-    const mk = (m0: number, ml: number): Box => (down ? { x: cross, y: m0, w: sizes[i]!, h: ml } : { x: m0, y: cross, w: ml, h: sizes[i]! });
+    const mk = (m0: number, ml: number): Box => (down ? { x: c0, y: m0, w: sizes[i]!, h: ml } : { x: m0, y: c0, w: ml, h: sizes[i]! });
     return { lane: l.lane, box: mk(start, end - start), head: mk(start, head) };
   });
+}
+
+/** What no label may touch: the headers and the borders of the lanes. */
+export const laneBorders = (frames: readonly LaneFrame[]): Box[] => frames.flatMap(({ box: b, head }) => [head, { ...b, w: 0 }, { ...b, x: b.x + b.w, w: 0 }, { ...b, h: 0 }, { ...b, y: b.y + b.h, h: 0 }]);
+
+const pinsByOwner = (vm: ViewModel): Map<string, VmNode[]> => {
+  const out = new Map<string, VmNode[]>(), ids = new Set(vm.nodes.map((n) => n.id));
+  for (const n of vm.nodes) if (n.attachedTo !== undefined && ids.has(n.attachedTo)) out.set(n.attachedTo, [...(out.get(n.attachedTo) ?? []), n]);
+  return out;
+};
+
+/** Where the first lane begins across the flow (after start and done), and the size of each lane (D224.4). Relative to the root's frame, if any. */
+function laneCross(vm: ViewModel, plan: LanePlan, measure: Measure): { start: number; sizes: number[] } {
+  const CS = plan.down ? "w" : "h", byId = new Map(vm.nodes.map((n) => [n.id, n] as const)), pins = pinsByOwner(vm);
+  // The guards of a decision stand beside it, on either side, inside its lane.
+  const guard = new Map<string, number>();
+  if (plan.down) for (const e of vm.edges) if (e.label && byId.get(e.source)?.shape === "decision") guard.set(e.source, Math.max(guard.get(e.source) ?? 0, labelSize(e.label, measure).w + GUARD_PAD));
+  const size = (id: string) => sizeOf(byId.get(id)!, pins.get(id) ?? [], measure)[CS] + Math.max(0, 2 * (guard.get(id) ?? 0) - LANE_PAD);
+  // Lanes that are rows begin below the header of the root's frame; those side by side have it above their own headers.
+  const root = plan.frame !== undefined && !plan.down ? describeBox(byId.get(plan.frame)!, measure).bodyTop : 0;
+  return {
+    start: MARGIN + root + (plan.outside.length ? Math.max(...plan.outside.map(size)) + PSEUDO_GAP : 0),
+    sizes: plan.lanes.map((l) => Math.ceil(Math.max(...l.nodes.map(size), plan.down ? headTextW(l, measure) + 24 : 36)) + LANE_PAD),
+  };
 }
 
 /**
@@ -264,8 +296,7 @@ export function layoutLanes(vm: ViewModel, measure: Measure): LayoutResult | und
   const plan = planLanes(vm);
   if (!plan) return undefined;
   const byId = new Map(vm.nodes.map((n) => [n.id, n] as const));
-  const pins = new Map<string, VmNode[]>();
-  for (const n of vm.nodes) if (n.attachedTo !== undefined && byId.has(n.attachedTo)) pins.set(n.attachedTo, [...(pins.get(n.attachedTo) ?? []), n]);
+  const pins = pinsByOwner(vm);
   const { tops } = laneItems(vm)!;
   const frame = plan.frame !== undefined ? byId.get(plan.frame) : undefined;
   const size = new Map(tops.map((n) => [n.id, sizeOf(n, pins.get(n.id) ?? [], measure)] as const));
@@ -289,13 +320,12 @@ export function layoutLanes(vm: ViewModel, measure: Measure): LayoutResult | und
   const rowAt: number[] = [];
   const head = headThickness(plan, measure);
   // A root drawn as a frame holds the lanes below its own header; positions are then relative to it.
-  let m = MARGIN + EDGE_GAP + head + (frame ? describeBox(frame, measure).bodyTop : 0);
+  let m = MARGIN + EDGE_GAP + head + (frame && down ? describeBox(frame, measure).bodyTop : 0);
   // Start and done stand left of the lanes (above them when lanes are rows); the lanes begin after them.
-  const pseudo = plan.outside.map((id) => size.get(id)!);
-  const pseudoCross = pseudo.length ? Math.max(...pseudo.map((s) => s[CS])) + PSEUDO_GAP : 0;
+  const { start: first, sizes: laneSize } = laneCross(vm, plan, measure);
+  const pseudoSize = Math.max(0, ...plan.outside.map((id) => size.get(id)![CS]));
   rowSize.forEach((s, r) => { rowAt[r] = m; m += s + GAP; });
-  const laneSize = plan.lanes.map((l, i) => Math.ceil(Math.max(...laneNodes[i]!.map((n) => size.get(n)![CS]), down ? headTextW(l, measure) + 24 : 36)) + LANE_PAD);
-  let at = MARGIN + pseudoCross;
+  let at = first;
   const laneStart = laneSize.map((s) => { const a = at; at += s; return a; });
   const place = (id: string, r: number, lane: number) => {
     const s = size.get(id)!;
@@ -311,30 +341,40 @@ export function layoutLanes(vm: ViewModel, measure: Measure): LayoutResult | und
     const n = byId.get(id)!, s = size.get(id)!;
     const near = (n.shape === "start" ? succs.get(id)?.filter((x) => row.has(x)).map((x) => row.get(x)!).slice(0, 1) : predOf.get(id)?.filter((x) => row.has(x)).map((x) => row.get(x)!).slice(-1)) ?? [];
     const r = near[0] ?? (n.shape === "start" ? 0 : nRows - 1);
-    const c = MARGIN + (pseudoCross - PSEUDO_GAP) / 2 - s[CS] / 2;
-    const p = rowAt[r]! + (rowSize[r]! - s[MS]) / 2;
+    const c = first - PSEUDO_GAP - pseudoSize / 2 - s[CS] / 2;
+    // A flow of one row has start and done at the same row: the second stands past the first.
+    let p = rowAt[r]! + (rowSize[r]! - s[MS]) / 2;
+    for (const o of plan.outside) { const b = o !== id ? all.get(o) : undefined; if (b && p < b[M] + b[MS] + EDGE_GAP && b[M] < p + s[MS] + EDGE_GAP) p = b[M] + b[MS] + EDGE_GAP; }
     all.set(id, down ? { x: Math.round(c), y: Math.round(p), w: s.w, h: s.h } : { x: Math.round(p), y: Math.round(c), w: s.w, h: s.h });
   }
-  // Nothing placed by the layout when every node has its place already.
+  // A stored position stays where it is in its own lane. A node dropped, or left by a change of the model, over a border goes back into
+  // its lane (D225), start and done go back out; those and the nodes without a position then keep off the ones that stay.
   const laneIdx = new Map(plan.lanes.flatMap((l, i) => l.nodes.map((n) => [n, i] as const)));
-  for (const n of tops) {
-    const b = all.get(n.id);
+  const stay: Box[] = [], move: { n: VmNode; b: Box }[] = [];
+  for (const id of plan.order) {
+    const n = byId.get(id)!, b = all.get(id);
     if (!b) continue;
-    if (loose(n)) { res.boxes.set(n.id, b); res.placed.add(n.id); continue; }
-    // A stored position stays; across the flow it is kept inside its lane (D224, hand-placed nodes).
-    const g = n.geometry!;
-    const own = { x: g.x ?? b.x, y: g.y ?? b.y, w: g.w ?? b.w, h: g.h ?? b.h };
-    const li = laneIdx.get(n.id);
-    if (li !== undefined && g[C] !== undefined) {
-      const lo = laneStart[li]! + 10, hi = laneStart[li]! + laneSize[li]! - 10 - own[CS];
-      own[C] = Math.min(Math.max(own[C], lo), Math.max(lo, hi));
-    }
-    res.boxes.set(n.id, own);
+    if (loose(n)) { move.push({ n, b }); continue; }
+    const g = n.geometry!, own = { x: g.x ?? b.x, y: g.y ?? b.y, w: g.w ?? b.w, h: g.h ?? b.h };
+    const li = laneIdx.get(id), was = own[C];
+    const lo = li !== undefined ? laneStart[li]! + LANE_INSET : -Infinity, hi = li !== undefined ? laneStart[li]! + laneSize[li]! - LANE_INSET - own[CS] : first - LANE_INSET - own[CS];
+    own[C] = Math.min(Math.max(own[C], lo), Math.max(lo, hi));
+    if (frame) own[M] = Math.max(own[M], rowAt[0]!);
+    if (own[C] !== was) move.push({ n, b: own });
+    else { res.boxes.set(id, own); stay.push(own); }
+  }
+  const keepsOff = stay.length > 0 || move.some(({ n }) => !loose(n));
+  for (const { n, b } of move) {
+    // Down the lane to the first free place.
+    for (let hit = keepsOff ? stay.find((o) => near(o, b)) : undefined; hit; hit = stay.find((o) => near(o, b))) b[M] = hit[M] + hit[MS] + GAP;
+    res.boxes.set(n.id, b);
+    if (loose(n)) res.placed.add(n.id);
+    stay.push(b);
   }
   if (frame) {
     const g = frame.geometry ?? {};
     // The frame holds the lanes whole: from its header to the lanes' bottom edge and their right edge, and start and done at the left.
-    const right = at, bottom = m - GAP + EDGE_GAP;
+    const end = Math.max(m - GAP, ...stay.map((b) => b[M] + b[MS])) + EDGE_GAP, [right, bottom] = down ? [at, end] : [end, at];
     const c = describeBox(frame, measure);
     const fb = { x: g.x ?? MARGIN, y: g.y ?? MARGIN, w: Math.ceil(Math.max(right + MARGIN, c.w, g.w ?? 0)), h: Math.ceil(Math.max(bottom + MARGIN, c.h, g.h ?? 0)) };
     mins.set(frame.id, { w: right + MARGIN, h: bottom + MARGIN });
@@ -361,9 +401,17 @@ export function layoutLanes(vm: ViewModel, measure: Measure): LayoutResult | und
   return res;
 }
 
-/** The nodes of each lane for the answer of a tool: the performer (`root` for the lane of the view's root) and its actions. */
+/**
+ * The nodes of each lane for the answer of a tool: the performer (`root` for the lane of the view's root) and its actions. Empty when
+ * swimlanes are on but none is drawn (`noLanesReason` says why); undefined when they are off.
+ */
 export function lanesSummary(vm: ViewModel): { performer: string; actions: string[] }[] | undefined {
-  const plan = planLanes(vm);
-  if (!plan) return undefined;
-  return plan.lanes.map((l) => ({ performer: l.id, actions: l.nodes.filter((n) => vm.nodes.find((x) => x.id === n)?.shape === "action") }));
+  if (!vm.swimlanes) return undefined;
+  return (planLanes(vm)?.lanes ?? []).map((l) => ({ performer: l.id, actions: l.nodes.filter((n) => vm.nodes.find((x) => x.id === n)?.shape === "action") }));
+}
+
+/** Why a view with swimlanes on draws none; undefined when it draws them or they are off. */
+export function noLanesReason(vm: ViewModel): string | undefined {
+  if (!vm.swimlanes || planLanes(vm)) return undefined;
+  return vm.nodes.length && !laneItems(vm) ? "No lanes are drawn: actions are nested in other actions on this diagram." : "No lanes are drawn: no part performs the actions on this diagram.";
 }

@@ -8,7 +8,8 @@ import type { DiagramDocument } from "../../shared/diagram-format.js";
 import { arialMeasure } from "./arial-measure.js";
 import { absoluteBoxes, type Box } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
-import { laneFrames, lanesSummary, planLanes } from "./swimlanes.js";
+import { laneBorders, laneFrames, lanesSummary, noLanesReason, planLanes } from "./swimlanes.js";
+import { rectsOverlap } from "./routing.js";
 import { buildSvg, LIGHT_PALETTE } from "./svg.js";
 
 const elk = new ELK() as unknown as ElkLike;
@@ -188,6 +189,82 @@ describe("drawing and lines", () => {
   });
 });
 
+/** A flow in the root's frame: nested performers, pins, a decision and fork nobody performs, guards, one action performed twice. */
+const FRAMED = `package R {
+  item def Doc;
+  action def Act { in i : Doc; out o : Doc; }
+  action def Handle {
+    part desk : Desk { perform action take : Act; perform action takeAgain : Act; part clerk { perform action file : Act; } }
+    part lab { perform action test : Act; }
+    action review { }
+    decide check; fork split; join both;
+    first start then desk.take; first desk.take then check;
+    first check if true then lab.test; first check if false then desk.clerk.file;
+    first lab.test then split; first split then desk.takeAgain; first split then review;
+    first desk.takeAgain then both; first review then both; first both then done;
+  }
+  part def Desk;
+}`;
+async function framed(extra: Record<string, unknown> = {}, geometry: Record<string, { x: number; y: number }> = {}): Promise<ViewModel> {
+  const ix = await modelOf({ "file:///ws/m.sysml": FRAMED });
+  const refs = { take: "desk::take", again: "desk::takeAgain", file: "desk::clerk::file", test: "lab::test", review: "review", check: "check", split: "split", both: "both" };
+  const line = (a: string, b: string, i: number, label?: string) => ({ id: `e${i}`, source: a, target: b, style: "succession" as const, derived: false, resolved: true, ...(label ? { label } : {}) });
+  const doc = {
+    version: 1, kind: "actionFlow", root: "R::Handle", sources: ["m.sysml"], style: { swimlanes: true, ...extra },
+    nodes: [{ id: "f", ref: "R::Handle" }, ...Object.entries(refs).map(([id, r]) => ({ id, ref: `R::Handle::${r}`, parent: "f", ...geometry[id] })), { id: "s", locator: { owner: "R::Handle", kind: "start", ends: [] }, parent: "f" }, { id: "d", locator: { owner: "R::Handle", kind: "done", ends: [] }, parent: "f" }],
+    edges: [],
+  } as unknown as DiagramDocument;
+  const vm = buildViewModel(doc, resolveDiagram(doc, ix), ix);
+  const ends: [string, string, string?][] = [["s", "take"], ["take", "check"], ["check", "test", "[sampleNeeded == true]"], ["check", "file", "[not sampleNeeded]"], ["test", "split"], ["split", "again"], ["split", "review"], ["again", "both"], ["review", "both"], ["both", "d"]];
+  return { ...vm, edges: ends.map(([a, b, l], i) => line(a, b, i, l)) };
+}
+
+describe("a framed flow with nested performers, control nodes, pins and guards", () => {
+  for (const direction of ["down", "right"] as const) it(`direction ${direction}: nodes in their lanes and the frame, no text on a border, no end at a pin`, async () => {
+    const vm = await framed({ direction });
+    const plan = planLanes(vm)!;
+    expect(plan.lanes.map((l) => [l.title, [...l.nodes].sort()])).toEqual([["Handle", ["review"]], ["desk : Desk", ["again", "both", "check", "take"]], ["lab", ["split", "test"]], ["desk.clerk", ["file"]]]);
+    const { r, abs: a } = await abs({ ...vm, layoutDirection: direction });
+    const v = { ...vm, layoutDirection: direction }, frames = laneFrames(v, a, measure), root = a.get("f")!;
+    for (const f of frames) { expect(within(f.box, root)).toBe(true); for (const id of f.lane.nodes) expect(within(a.get(id)!, f.box), id).toBe(true); }
+    for (const f of frames) for (const id of ["s", "d"]) expect(rectsOverlap(a.get(id)!, f.box)).toBe(false);
+    const svg = buildSvg(v, r.boxes, measure, { palette: LIGHT_PALETTE }, { routes: r.routes });
+    expect(svg.labels.size).toBe(2);
+    for (const l of svg.labels.values()) for (const b of laneBorders(frames)) expect(rectsOverlap(l, b)).toBe(false);
+    for (const e of v.edges) for (const [p, id] of [[svg.routes.get(e.id)![0]!, e.source], [svg.routes.get(e.id)!.at(-1)!, e.target]] as const)
+      for (const n of v.nodes) if (n.attachedTo === id) { const b = a.get(n.id)!; expect(Math.hypot(p.x - b.x - b.w / 2, p.y - b.y - b.h / 2), `${e.id} at ${n.id}`).toBeGreaterThan(14); }
+  });
+
+  it("a node dragged over a border goes back into its lane, no border moves, and it stands on no other node", async () => {
+    const vm = await framed(), first = await abs(vm), before = laneFrames(vm, first.abs, measure);
+    const at = Object.fromEntries(vm.nodes.filter((n) => n.parent && n.id !== "s" && n.id !== "d").map((n) => { const b = first.r.boxes.get(n.id)!; return [n.id, { x: b.x, y: b.y }]; }));
+    // Into the lane of the lab, at the height of another action of its own lane.
+    const moved = await framed({}, { ...at, take: { x: at["test"]!.x, y: at["again"]!.y } });
+    const { abs: a } = await abs(moved), after = laneFrames(moved, a, measure);
+    expect(after.map((f) => [f.box.x, f.box.w])).toEqual(before.map((f) => [f.box.x, f.box.w]));
+    for (const f of after) for (const id of f.lane.nodes) expect(within(a.get(id)!, f.box), id).toBe(true);
+    const inner = moved.nodes.filter((n) => n.parent === "f");
+    for (const p of inner) for (const q of inner) if (p.id < q.id) expect(rectsOverlap(a.get(p.id)!, a.get(q.id)!), `${p.id} ${q.id}`).toBe(false);
+  });
+
+  it("draws the border two lanes share once", async () => {
+    const vm = await framed(), { r } = await abs(vm);
+    const groups = buildSvg(vm, r.boxes, measure, { palette: LIGHT_PALETTE }, { routes: r.routes }).content.match(/<g data-lane=.*?<\/g>/g)!;
+    expect(groups).toHaveLength(4);
+    expect(groups.filter((g) => g.includes("<rect"))).toHaveLength(1);
+  });
+});
+
+describe("start and done of a flow with one row", () => {
+  it("do not stand on each other", async () => {
+    const vm = await flow(FOUR, "Q::S", ["Q::S::part1::a1", "Q::S::part2::a2"], [["part1.a1", "part2.a2"]]);
+    const end = (id: string, shape: "start" | "done") => ({ id, shape, label: "", resolved: true, variant: shape });
+    const e = (id: string, source: string, target: string) => ({ id, source, target, style: "succession" as const, derived: false, resolved: true });
+    const { abs: a } = await abs({ ...vm, nodes: [...vm.nodes, end("s", "start"), end("d", "done")], edges: [...vm.edges, e("es", "s", "n0"), e("ed", "n1", "d")] });
+    expect(rectsOverlap(a.get("s")!, a.get("d")!)).toBe(false);
+  });
+});
+
 describe("a root action drawn as a frame", () => {
   const SRC = `package R {
   action def Handle {
@@ -197,7 +274,7 @@ describe("a root action drawn as a frame", () => {
     first check then send; first check then again; first send then done;
   }
 }`;
-  it("holds the lanes; actions nobody performs are in the lane of the root; start and done stand outside the lanes but inside the frame", async () => {
+  it("has no lanes when no part performs anything: it is drawn as without the setting", async () => {
     const ix = await modelOf({ "file:///ws/m.sysml": SRC });
     const names = ["answer", "record", "send"];
     const doc = {
@@ -206,13 +283,12 @@ describe("a root action drawn as a frame", () => {
       edges: [],
     } as unknown as DiagramDocument;
     const vm = buildViewModel(doc, resolveDiagram(doc, ix), ix);
-    const plan = planLanes(vm)!;
-    expect(plan.frame).toBe("n0");
-    expect(plan.lanes.map((l) => l.id)).toEqual(["root"]);
-    expect(plan.lanes[0]!.title).toBe("Handle");
-    const { abs: a } = await abs(vm);
-    const [lane] = laneFrames(vm, a, measure);
-    for (const id of plan.lanes[0]!.nodes) expect(within(a.get(id)!, lane!.box)).toBe(true);
-    for (const id of vm.nodes.map((n) => n.id).filter((id) => id !== "n0")) expect(within(a.get(id)!, a.get("n0")!)).toBe(true);
+    expect(planLanes(vm)).toBeUndefined();
+    expect(lanesSummary(vm)).toEqual([]);
+    expect(noLanesReason(vm)).toContain("no part performs");
+    const { swimlanes: _, ...plain } = vm;
+    const one = await layoutDiagram(vm, elk, measure), two = await layoutDiagram(plain, elk, measure);
+    const draw = (v: ViewModel, r: typeof one) => buildSvg(v, r.boxes, measure, { palette: LIGHT_PALETTE }, { routes: r.routes }).content;
+    expect(draw(vm, one)).toBe(draw(plain, two));
   });
 });

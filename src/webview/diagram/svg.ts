@@ -20,7 +20,7 @@ import { SEQ_CTX_HEAD, sequenceContext, sequenceFrames } from "./sequence-layout
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
 import { repairRoute, routeHandles } from "./route-edit.js";
 import { legendEntries } from "./legend.js";
-import { laneFrames, planLanes } from "./swimlanes.js";
+import { laneBorders, laneFrames, planLanes } from "./swimlanes.js";
 
 export type Role = "bg" | "node" | "line" | "text" | "subtext" | "warn" | "edge" | "sel" | "inherited";
 export type Palette = Record<Role, string>;
@@ -456,13 +456,16 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const lanePlan = vm.swimlanes ? planLanes(vm) : undefined;
   const lanes = lanePlan ? laneFrames(vm, abs, measure, lanePlan) : [];
   let laneSvg = "";
-  for (const l of lanes) {
-    const { box: b, head: h } = l, down = h.w === b.w;
+  lanes.forEach((l, i) => {
+    const { box: b, head: h } = l, down = lanePlan!.down;
+    // The border two lanes share is drawn once: two dashed lines on top of each other look solid.
+    const border = i === 0 ? `<rect x="${f(b.x)}" y="${f(b.y)}" width="${f(b.w)}" height="${f(b.h)}" stroke-dasharray="6 4"${paint(o, "none", "edge")}/>`
+      : `<path d="${down ? `M${f(b.x)} ${f(b.y)}H${f(b.x + b.w)}V${f(b.y + b.h)}H${f(b.x)}` : `M${f(b.x)} ${f(b.y)}V${f(b.y + b.h)}H${f(b.x + b.w)}V${f(b.y)}`}" stroke-dasharray="6 4"${paint(o, "none", "edge")}/>`;
     const cx = h.x + h.w / 2, line = down ? `<line x1="${f(h.x)}" y1="${f(h.y + h.h)}" x2="${f(h.x + h.w)}" y2="${f(h.y + h.h)}" stroke-dasharray="6 4"${paint(o, "none", "edge")}/>` : `<line x1="${f(h.x + h.w)}" y1="${f(h.y)}" x2="${f(h.x + h.w)}" y2="${f(h.y + h.h)}" stroke-dasharray="6 4"${paint(o, "none", "edge")}/>`;
     const cy = h.y + h.h / 2, kw = l.lane.keyword;
-    laneSvg += `<g data-lane="${esc(l.lane.id)}" pointer-events="none" role="img" aria-label="${esc(`${kw ? kw + " " : ""}${l.lane.title}`)}"><rect x="${f(b.x)}" y="${f(b.y)}" width="${f(b.w)}" height="${f(b.h)}" stroke-dasharray="6 4"${paint(o, "none", "edge")}/>${line}`
+    laneSvg += `<g data-lane="${esc(l.lane.id)}" pointer-events="none" role="img" aria-label="${esc(`${kw ? kw + " " : ""}${l.lane.title}`)}">${border}${line}`
       + (kw ? text(o, cx, cy - 2 - (down ? 4 : 0), kw, "small", "subtext", "middle") : "") + text(o, cx, cy + (kw ? 14 : 5) - (down ? 4 : 0), l.lane.title, "bold", "text", "middle") + "</g>";
-  }
+  });
   // Lanes stand under the nodes, but over the frame of a root drawn as a container.
   if (lanePlan?.frame === undefined) out += laneSvg;
   for (const n of order) if (n.shape !== "port") { out += drawNode(n, abs.get(n.id)!, o, measure, selected.has(n.id)); if (n.id === lanePlan?.frame) out += laneSvg; }
@@ -552,7 +555,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const portOwners = new Set([e.source, e.target].map((id) => byId.get(id)?.attachedTo).filter((x): x is string => x !== undefined));
     const bands = userRoute ? [] : vm.nodes.filter((n) => parentIds.has(n.id) && n.id !== e.source && n.id !== e.target && !portOwners.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n));
     const obstacles = [...bands, ...vm.nodes.filter((n) => n.shape !== "port" && !skip.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!), ...loopBoxes.filter((b) => b.node !== e.source && b.node !== e.target).map((b) => b.box)];
-    const whole = extras.overrides?.get(e.id)?.points ? undefined : e.points?.length ? (vm.groups?.length || vm.swimlanes ? e.points : undefined) : routedTogether(extras.routes?.get(e.id)) ? extras.routes!.get(e.id)! : undefined;
+    const whole = extras.overrides?.get(e.id)?.points ? undefined : e.points?.length ? (vm.groups?.length || lanePlan ? e.points : undefined) : routedTogether(extras.routes?.get(e.id)) ? extras.routes!.get(e.id)! : undefined;
     if (whole && routeFits(whole as Pt[], s, t) && !obstacles.some((o) => routeThroughBox(whole as Pt[], o))) {
       const pts = whole.map((p) => ({ x: p.x, y: p.y }));
       settled.add(e.id);
@@ -725,7 +728,8 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   squareEnds(movable.filter((d) => !treeTails.has(d.e.id)).map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, ok: okFor(d) })));
   for (const d of drawn) routes.set(d.e.id, d.pts);
   // Then the labels, which keep off every node, every other edge and every other label.
-  const allNodes = [...order.map((n) => abs.get(n.id)!), ...vm.nodes.filter((n) => parentIds.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n))];
+  const laneEdges = laneBorders(lanes);
+  const allNodes = [...laneEdges, ...order.map((n) => abs.get(n.id)!), ...vm.nodes.filter((n) => parentIds.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n))];
   const parents = new Set(vm.nodes.map((n) => n.parent).filter((x): x is string => x !== undefined));
   const frame = boundsOf(order.map((n) => abs.get(n.id)!), 0);
   const containers = order.filter((n) => parents.has(n.id)).map((n) => abs.get(n.id)!);
@@ -844,8 +848,12 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   for (const d of drawn) out += drawEdge(d.e, d.pts, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], selected.has(d.e.id), mergedInto.has(d.e.id), treeTails.has(d.e.id), branches.get(d.e.id), hops.get(d.e.id));
   for (const h of treeHeads) out += `<polygon data-tree-head="${esc(h.parent)}" pointer-events="none" points="${headPoints(h.end, h.join, 14, 7).map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${paint(o, "bg", "edge")}/>`;
   const portLabels: Box[] = [];
+  const pinsDrawn = new Set<string>();
   for (const n of order) {
     if (n.shape !== "port") continue;
+    // An `in` and an `out` parameter of one name have one pin id and one place: with lanes the second label would be pushed over a border.
+    if (lanes.length && pinsDrawn.has(n.id)) continue;
+    pinsDrawn.add(n.id);
     const b = abs.get(n.id)!;
     out += drawNode(n, b, o, measure, selected.has(n.id));
     const holder = n.attachedTo !== undefined ? byId.get(n.attachedTo) : undefined, owner = holder && abs.get(holder.id);
@@ -858,7 +866,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       ...order.filter((x) => x !== n && !holders.includes(x)).map((x) => abs.get(x.id)!),
       ...holders.flatMap((x) => { const q = abs.get(x.id); return q ? rowBoxes(x, q, measure) : []; }),
       ...holders.slice(1).flatMap((x) => { const q = abs.get(x.id); return q ? [{ x: q.x, y: q.y, w: 0, h: q.h }, { x: q.x + q.w, y: q.y, w: 0, h: q.h }] : []; }),
-      ...labels.values(), ...portLabels,
+      ...labels.values(), ...portLabels, ...laneEdges,
     ];
     const place = portLabelPlace(b, owner, measure(label, "small"), [...routes.values()], taken);
     portLabels.push(place.box);

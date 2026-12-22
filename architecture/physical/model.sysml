@@ -6812,7 +6812,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_channel_router {
-        // hash: 0419b354bf3fa2de
+        // hash: 7c4385db05eafd13
         @CodeRef { path = "src/webview/diagram/channel-router.ts"; symbol = "src/webview/diagram/channel-router"; 'language' = "typescript"; }
         action labelSpots {
             // hash: 71bf392ffef17b84
@@ -6823,7 +6823,7 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/channel-router.ts"; symbol = "src/webview/diagram/channel-router#offsetRoute"; 'language' = "typescript"; }
         }
         action routeChannels {
-            // hash: 621ec505e30913b2
+            // hash: dfcbc063e8155f5a
             @CodeRef { path = "src/webview/diagram/channel-router.ts"; symbol = "src/webview/diagram/channel-router#routeChannels"; 'language' = "typescript"; }
         }
         action routesCross {
@@ -7332,18 +7332,18 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_layout_lines {
-        // hash: 81ae564faeb0307a
+        // hash: 83160d0f8659d10f
         @CodeRef { path = "src/webview/diagram/layout-lines.ts"; symbol = "src/webview/diagram/layout-lines"; 'language' = "typescript"; }
         action clearLabelSpot {
             // hash: 28f74e7bc1e413e4
             @CodeRef { path = "src/webview/diagram/layout-lines.ts"; symbol = "src/webview/diagram/layout-lines#clearLabelSpot"; 'language' = "typescript"; }
         }
         action hullBoxes {
-            // hash: 55f8c9eb0761a8a9
+            // hash: a21a0af34bec56dd
             @CodeRef { path = "src/webview/diagram/layout-lines.ts"; symbol = "src/webview/diagram/layout-lines#hullBoxes"; 'language' = "typescript"; }
         }
         action routeTogether {
-            // hash: 8852ac7ff4acd219
+            // hash: 581dd52a316703b9
             @CodeRef { path = "src/webview/diagram/layout-lines.ts"; symbol = "src/webview/diagram/layout-lines#routeTogether"; 'language' = "typescript"; }
         }
         action routedTogether {
@@ -7888,14 +7888,14 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_svg {
-        // hash: 091aea7021ea7938
+        // hash: a1b8a9422b04b2c4
         @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg"; 'language' = "typescript"; }
         action applyNodeStyles {
             // hash: dce45c925aa9fbef
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#applyNodeStyles"; 'language' = "typescript"; }
         }
         action buildSvg {
-            // hash: 4ddd6d94ef84f783
+            // hash: 6402079f8ec96184
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#buildSvg"; 'language' = "typescript"; }
         }
         action contextHighlightSvg {
@@ -7948,14 +7948,18 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_swimlanes {
-        // hash: 3489fb4ac50e8752
+        // hash: f4c0b71caddfc76f
         @CodeRef { path = "src/webview/diagram/swimlanes.ts"; symbol = "src/webview/diagram/swimlanes"; 'language' = "typescript"; }
         action flowOrder {
             // hash: 9a3b68ea48b842fa
             @CodeRef { path = "src/webview/diagram/swimlanes.ts"; symbol = "src/webview/diagram/swimlanes#flowOrder"; 'language' = "typescript"; }
         }
+        action laneBorders {
+            // hash: 15802801ed236b18
+            @CodeRef { path = "src/webview/diagram/swimlanes.ts"; symbol = "src/webview/diagram/swimlanes#laneBorders"; 'language' = "typescript"; }
+        }
         action laneFrames {
-            // hash: accb8c5af1b68b82
+            // hash: a164f6bfb6653460
             @CodeRef { path = "src/webview/diagram/swimlanes.ts"; symbol = "src/webview/diagram/swimlanes#laneFrames"; 'language' = "typescript"; }
         }
         action laneIdOf {
@@ -7967,15 +7971,19 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/swimlanes.ts"; symbol = "src/webview/diagram/swimlanes#laneItems"; 'language' = "typescript"; }
         }
         action lanesSummary {
-            // hash: 96b260fcc4716198
+            // hash: 8f9dbee6f4af67f0
             @CodeRef { path = "src/webview/diagram/swimlanes.ts"; symbol = "src/webview/diagram/swimlanes#lanesSummary"; 'language' = "typescript"; }
         }
         action layoutLanes {
-            // hash: 448cb79f59c384c2
+            // hash: b973a11aa8f6d597
             @CodeRef { path = "src/webview/diagram/swimlanes.ts"; symbol = "src/webview/diagram/swimlanes#layoutLanes"; 'language' = "typescript"; }
         }
+        action noLanesReason {
+            // hash: cf03649f4fdb989f
+            @CodeRef { path = "src/webview/diagram/swimlanes.ts"; symbol = "src/webview/diagram/swimlanes#noLanesReason"; 'language' = "typescript"; }
+        }
         action planLanes {
-            // hash: 69e80d81e09bc112
+            // hash: 8148db0a719e3c98
             @CodeRef { path = "src/webview/diagram/swimlanes.ts"; symbol = "src/webview/diagram/swimlanes#planLanes"; 'language' = "typescript"; }
         }
         action rowsOf {
@@ -11841,6 +11849,8 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_webview_diagram_swimlanes_to_src_webview_diagram_layout from src_webview_diagram_swimlanes to src_webview_diagram_layout;
     /* import edge */
+    dependency import_src_webview_diagram_swimlanes_to_src_webview_diagram_loops from src_webview_diagram_swimlanes to src_webview_diagram_loops;
+    /* import edge */
     dependency import_src_webview_diagram_tools_to_src_diagram_palette from src_webview_diagram_tools to src_diagram_palette;
     /* import edge */
     dependency import_src_webview_diagram_tools_to_src_diagram_protocol from src_webview_diagram_tools to src_diagram_protocol;
@@ -15679,6 +15689,10 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_layout_lines_routeTogether_to_src_webview_diagram_snap_snapPointAt from src_webview_diagram_layout_lines::routeTogether to src_webview_diagram_snap::snapPointAt;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_layout_lines_routeTogether_to_src_webview_diagram_swimlanes_laneBorders from src_webview_diagram_layout_lines::routeTogether to src_webview_diagram_swimlanes::laneBorders;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_layout_lines_routeTogether_to_src_webview_diagram_swimlanes_laneFrames from src_webview_diagram_layout_lines::routeTogether to src_webview_diagram_swimlanes::laneFrames;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_layout_lines_unclearLabel_to_src_webview_diagram_routing_boxRouteDist from src_webview_diagram_layout_lines::unclearLabel to src_webview_diagram_routing::boxRouteDist;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_layout_lines_unclearLabel_to_src_webview_diagram_routing_labelOnRoute from src_webview_diagram_layout_lines::unclearLabel to src_webview_diagram_routing::labelOnRoute;
@@ -15960,6 +15974,10 @@ package PhysicalModel {
     dependency call_src_webview_diagram_swimlanes_layoutLanes_to_src_webview_diagram_swimlanes_planLanes from src_webview_diagram_swimlanes::layoutLanes to src_webview_diagram_swimlanes::planLanes;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_swimlanes_layoutLanes_to_src_webview_diagram_swimlanes_rowsOf from src_webview_diagram_swimlanes::layoutLanes to src_webview_diagram_swimlanes::rowsOf;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_swimlanes_noLanesReason_to_src_webview_diagram_swimlanes_laneItems from src_webview_diagram_swimlanes::noLanesReason to src_webview_diagram_swimlanes::laneItems;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_swimlanes_noLanesReason_to_src_webview_diagram_swimlanes_planLanes from src_webview_diagram_swimlanes::noLanesReason to src_webview_diagram_swimlanes::planLanes;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_swimlanes_planLanes_to_src_webview_diagram_swimlanes_flowOrder from src_webview_diagram_swimlanes::planLanes to src_webview_diagram_swimlanes::flowOrder;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
