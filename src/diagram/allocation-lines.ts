@@ -34,8 +34,25 @@ function blockAfter(text: string, marker: string): string | undefined {
   return undefined;
 }
 
-/** Glob match over `/` paths: `*` and `?` in a segment, `**` for any segments; a pattern without `/` matches at any depth. */
-export function globMatch(pattern: string, path: string): boolean {
+/** The first brace list expanded, recursively: `a/{b,c}.rs` is `a/b.rs` and `a/c.rs`; unbalanced braces are literal (as `expand_braces` in crates/sysml-core/src/glob.rs). */
+export function expandBraces(pattern: string): string[] {
+  const open = pattern.indexOf("{");
+  if (open < 0) return [pattern];
+  let depth = 0, close = -1;
+  const commas: number[] = [];
+  for (let i = open; i < pattern.length; i++) {
+    const c = pattern[i];
+    if (c === "{") depth++;
+    else if (c === "}") { depth--; if (depth === 0) { close = i; break; } }
+    else if (c === "," && depth === 1) commas.push(i);
+  }
+  if (close < 0) return [pattern];
+  const head = pattern.slice(0, open), tail = pattern.slice(close + 1);
+  const starts = [open + 1, ...commas.map((c) => c + 1)], ends = [...commas, close];
+  return starts.flatMap((st, k) => expandBraces(head + pattern.slice(st, ends[k]) + tail));
+}
+
+function globOne(pattern: string, path: string): boolean {
   let pat = pattern.replace(/\\/g, "/").replace(/^\.\//, "");
   if (!pat.includes("/")) pat = `**/${pat}`;
   const p = pat.split("/");
@@ -50,6 +67,19 @@ export function globMatch(pattern: string, path: string): boolean {
     return j < s.length && seg(p[i]!, s[j]!) && go(i + 1, j + 1);
   };
   return go(0, 0);
+}
+
+/** Glob match over `/` paths: `*` and `?` in a segment, `**` for any segments, brace lists `{a,b}`; a pattern without `/` matches at any depth. */
+export const globMatch = (pattern: string, path: string): boolean => expandBraces(pattern).some((p) => globOne(p, path));
+
+/** A glob spec: patterns separated by `;`, a leading `!` excludes (`spec_match` in crates/sysml-core/src/glob.rs). */
+export function specMatch(spec: string, path: string): boolean {
+  let pos = false, neg = false;
+  for (const p of spec.split(";").map((x) => x.trim()).filter((x) => x !== "")) {
+    if (p.startsWith("!")) neg ||= globMatch(p.slice(1), path);
+    else pos ||= globMatch(p, path);
+  }
+  return pos && !neg;
 }
 
 /** Resolves an `e_` ID to its element. */
@@ -130,7 +160,7 @@ export function allocationLines(index: ModelReader, allocations: readonly Elemen
       const bid = b ? nodeOfElement.get(b) : undefined;
       if (bid !== undefined) out.push([aid, bid]);
     } else if (glob !== undefined) {
-      for (const [bid, path] of codePaths) if (globMatch(glob, path)) out.push([aid, bid]);
+      for (const [bid, path] of codePaths) if (specMatch(glob, path)) out.push([aid, bid]);
     }
   }
   return out;

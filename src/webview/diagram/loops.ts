@@ -13,6 +13,8 @@ const LOOP_D0 = 24;
 const LOOP_STEP = 14;
 const LABEL_GAP = 6;
 const STACK_GAP = 3;
+/** The least height of a loop that stands beside others on its side. */
+const MIN_LOOP = 16;
 
 export interface SelfLoop {
   pts: Pt[];
@@ -35,6 +37,20 @@ const ALL_SIDES: readonly LoopSide[] = ["R", "L", "B", "T"];
 /** Top-to-bottom views keep the top and bottom borders free for the flow lines: their loops are on the sides only. */
 export const loopSidesFor = (kind: string): readonly LoopSide[] => (kind === "actionFlow" || kind === "stateTransition" ? ["R", "L"] : ALL_SIDES);
 
+/** The height of one loop among others on its side, with its label beside it. */
+const slotOf = (texts: readonly ({ h: number } | undefined)[]): number => Math.max(MIN_LOOP, ...texts.map((s) => s?.h ?? 0)) + LABEL_GAP;
+/** The free piece of a node's side above its first loop and below its last. */
+const SIDE_END = 6;
+
+/** The height a node needs for its loops to stand one above the other on each side, each with its label beside it (#1014); 0 when no side has more than one. */
+export function loopHeight(labels: readonly (string | undefined)[], measure: Measure, sides: readonly LoopSide[] = ALL_SIDES): number {
+  return Math.max(0, ...sides.map((side, k) => {
+    const mine = labels.filter((_, i) => i % sides.length === k);
+    if ((side !== "R" && side !== "L") || mine.length < 2 || !mine.some(Boolean)) return 0;
+    return slotOf(mine.map((l) => (l ? labelSize(l, measure) : undefined))) * mine.length + 2 * SIDE_END;
+  }));
+}
+
 /** Loops and labels for the self-transitions of one node, in order (`labels[i]` is the label of loop i, if any). */
 export function planSelfLoops(box: Box, labels: readonly (string | undefined)[], measure: Measure, sides: readonly LoopSide[] = ALL_SIDES): SelfLoop[] {
   const out: SelfLoop[] = labels.map(() => ({ pts: [], lines: [] }));
@@ -47,9 +63,18 @@ export function planSelfLoops(box: Box, labels: readonly (string | undefined)[],
   for (const [side, ids] of bySide) {
     const n = ids.length;
     const horizontal = side === "R" || side === "L";
-    const half = Math.max(3, (horizontal ? box.h : box.w) / 2 - 6);
+    const half = Math.max(3, (horizontal ? box.h : box.w) / 2 - SIDE_END);
     const dir = side === "R" || side === "B" ? 1 : -1;
     const edge = side === "R" ? box.x + box.w : side === "L" ? box.x : side === "B" ? box.y + box.h : box.y;
+    // Side by side when each loop has room for its own label beside it: beyond nested loops, the label of the inner one is nearer to the outer (#1014).
+    const texts = ids.map((id) => (labels[id] ? labelSize(labels[id]!, measure) : undefined)), slot = slotOf(texts);
+    if (horizontal && n > 1 && texts.some(Boolean) && slot * n <= 2 * half) {
+      ids.forEach((id, j) => {
+        const y = cy - half + ((2 * j + 1) * half) / n, hs = half / n - LABEL_GAP / 2, x = edge + dir * LOOP_D0, s = texts[j];
+        out[id] = { pts: [{ x: edge, y: y - hs }, { x, y: y - hs }, { x, y: y + hs }, { x: edge, y: y + hs }], lines: s?.lines ?? [], ...(s ? { label: { x: side === "R" ? x + LABEL_GAP : x - LABEL_GAP - s.w, y: y - s.h / 2, w: s.w, h: s.h } } : {}) };
+      });
+      continue;
+    }
     const reach = (j: number) => LOOP_D0 + LOOP_STEP * j;
     ids.forEach((id, j) => {
       const hs = (half * (j + 1)) / n;

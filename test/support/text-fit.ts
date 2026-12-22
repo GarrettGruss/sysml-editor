@@ -3,7 +3,7 @@
  * and which labels of lines lie on a node. No DOM: the boxes come from the measure that the layout used.
  */
 import type { ViewModel } from "../../src/diagram/view-model.js";
-import { absoluteBoxes, type Box, type Measure, type TextStyle } from "../../src/webview/diagram/geometry.js";
+import { absoluteBoxes, describeBox, type Box, type Measure, type TextStyle } from "../../src/webview/diagram/geometry.js";
 import type { SvgResult } from "../../src/webview/diagram/svg.js";
 
 export interface TextBox { text: string; box: Box; /** The edge whose label it is, when it is one. */ edge?: string }
@@ -41,15 +41,16 @@ export function textOnText(texts: readonly TextBox[]): [TextBox, TextBox][] {
   return out;
 }
 
-/** The labels of lines that touch a node box (a container only by its border and its header, which is text of its own). */
-export function labelsOnNodes(vm: ViewModel, rel: ReadonlyMap<string, Box>, texts: readonly TextBox[]): { label: TextBox; node: string }[] {
+/** The labels of lines that touch a node box (a container only by its border and its header, which is text of its own; a lifeline only by its head: its dashed line is no box). */
+export function labelsOnNodes(vm: ViewModel, rel: ReadonlyMap<string, Box>, texts: readonly TextBox[], measure: Measure): { label: TextBox; node: string }[] {
   const abs = absoluteBoxes(vm, rel), holders = new Set(vm.nodes.flatMap((n) => (n.parent !== undefined ? [n.parent] : [])));
   const out: { label: TextBox; node: string }[] = [];
   for (const t of texts) {
     if (t.edge === undefined) continue;
     for (const n of vm.nodes) {
-      const b = abs.get(n.id);
-      if (!b || holders.has(n.id)) continue;
+      const at = abs.get(n.id);
+      if (!at || holders.has(n.id)) continue;
+      const b = n.shape === "lifeline" ? { ...at, h: describeBox(n, measure, at.w).headerH } : at;
       if (meet(t.box, b, 0.5)) out.push({ label: t, node: n.id });
     }
   }

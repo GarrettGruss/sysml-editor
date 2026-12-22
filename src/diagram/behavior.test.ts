@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import ELK from "elkjs/lib/elk.bundled.js";
+import { labelsNearerToOtherLine } from "../../test/support/label-near.js";
 import { describe, expect, it } from "vitest";
 import { modelOf } from "../../test/support/model.js";
 import type { ServerIndex } from "../client/server-index.js";
@@ -71,7 +72,8 @@ describe("diagrams of real release fixtures and the workspace fixtures", () => {
       expect(r.edges.diagonalSegments).toBe(0);
       expect(r.edges.edgesThroughEndNodes).toBe(0);
       expect(r.edges.labelsOverEndNodes).toBe(0);
-      expect(r.edges.labelsOnOwnEdge).toBe(0);
+      // Beside its own line or on it (#1014), never nearer to another.
+      expect(labelsNearerToOtherLine(r.svg.labels, r.svg.routes)).toEqual([]);
       expect(r.edges.labelsOverLabels).toBe(0);
       for (const e of r.vm.edges) if (!e.derived) expect(r.svg.routes.get(e.id), e.id).toBeDefined();
       if (c.name.startsWith("many self-transitions")) {
