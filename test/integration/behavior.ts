@@ -538,7 +538,7 @@ export function behaviorTests(c: Ctx): Test[] {
       await gesture(diagram, { kind: "menu", id: lamp, action: "addTransition" });
       await settled(model, { present: [/transition first off accept Reset then operating;/] }, 15000, "the transition is written with its trigger");
       await savedAndClean(model);
-      await c.eventually(async () => assert.ok((await metrics(diagram)).nodes.some((n) => n.text?.includes("Reset"))), "the transitions compartment lists it");
+      await c.eventually(async () => { const m = await metrics(diagram); assert.ok(m.edges.some((e) => e.label?.includes("Reset")) || m.nodes.some((n) => n.text?.includes("Reset"))); }, "the transition is shown: as a line, or in the transitions compartment when it has none");
       await vscode.commands.executeCommand("undo");
       await settled(model, { equals: original }, 15000, "undo removes the transition");
     }, { text: (t) => t.replace("    first start then off;\n", "") })],

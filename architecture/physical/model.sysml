@@ -4878,10 +4878,10 @@ package PhysicalModel {
         }
     }
     part src_diagram_type_names {
-        // hash: 1dd13134a27ec59d
+        // hash: fbe566aa4e08a61f
         @CodeRef { path = "src/diagram/type-names.ts"; symbol = "src/diagram/type-names"; 'language' = "typescript"; }
         action markActionTypes {
-            // hash: 33ea4e1147c5d4dd
+            // hash: 6a2fad2d9f4289fd
             @CodeRef { path = "src/diagram/type-names.ts"; symbol = "src/diagram/type-names#markActionTypes"; 'language' = "typescript"; }
         }
         action markTrigger {
@@ -4902,10 +4902,10 @@ package PhysicalModel {
         }
     }
     part src_diagram_view_model {
-        // hash: de3760f0bd75fe2c
+        // hash: 021be6c80f8da84e
         @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model"; 'language' = "typescript"; }
         action buildViewModel {
-            // hash: cc31c79fb5dc0f98
+            // hash: 86013f202205f698
             @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model#buildViewModel"; 'language' = "typescript"; }
         }
         action edgeStyleOf {
@@ -4933,7 +4933,7 @@ package PhysicalModel {
             @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model#referenceText"; 'language' = "typescript"; }
         }
         action repliesOf {
-            // hash: 186c3be0edf871e6
+            // hash: 673e0e9876f2d12f
             @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model#repliesOf"; 'language' = "typescript"; }
         }
         action shapeOf {

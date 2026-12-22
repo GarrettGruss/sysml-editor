@@ -2,7 +2,7 @@
  * What the diagram webview draws (design D7): a plain-JSON view model computed from a diagram
  * document, its resolution and the model. No `vscode` import and no DOM.
  */
-import { analyze, interactionOf, isSynthetic, stateActions, isStateKind } from "../shared/model/behavior.js";
+import { analyze, interactionOf, isSynthetic, stateActions, isStateKind, type Interaction, type MessageInfo } from "../shared/model/behavior.js";
 import { inheritedFrom, inheritedMembers } from "../shared/model/inherited.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { isVariant, isVariation, portionOf, variantName } from "../shared/model/variability.js";
@@ -362,7 +362,7 @@ export function transitionLabel(name: string | undefined, t: { trigger?: string;
   return (n ? (body ? `${n}: ${body}` : n) : body).replace(/\s+/g, " ");
 }
 
-/** A transition whose trigger has its type marked; the guard and the effect are expressions and stay as they are. */
+/** A transition whose trigger has its type marked, and the types after a colon in its effect; the guard is an expression and stays as it is. */
 const triggerMarked = <T extends { trigger?: string; effect?: string }>(t: T, index: ModelReader, owner: Element): T => {
   const resolve = (n: string) => index.resolve(n, owner)?.qualifiedName;
   return { ...t, ...(t.trigger ? { trigger: markTrigger(t.trigger, resolve) } : {}), ...(t.effect ? { effect: markActionTypes(t.effect, resolve) } : {}) };
@@ -397,37 +397,42 @@ function behaviorEdge(index: ModelReader, el: Element): Partial<VmEdge> {
     return { ...(text ? { label: text } : {}), transition: { trigger: t.trigger ?? "", guard: t.guard ?? "", effect: t.effect ?? "" } };
   }
   if (el.kind === "message") {
-    const m = interactionOf(index, owner).messages.find((x) => x.statement === el);
+    const interaction = interactionOf(index, owner), m = interaction.messages.find((x) => x.statement === el);
     if (!m) return {};
     const name = messageLabel(m.name, m.itemType !== undefined ? typeMark(m.itemType, (index.resolve(m.itemType, el) ?? index.resolve(m.itemType, owner))?.qualifiedName) : undefined);
-    const reply = repliesOf(interactionOf(index, owner).messages).has(m.statement);
+    const reply = repliesOf(interaction).has(m.statement);
     return { fixed: true, order: m.order, unordered: m.unordered, label: name || "message", ...(reply ? { reply: true } : {}) };
   }
   return {};
 }
 
-const replyCache = new WeakMap<readonly unknown[], ReadonlySet<Element>>();
-
 /**
  * The messages of an interaction that are replies (dashed): a message is a reply when a request the other way is still open; it closes the
- * newest such request. Any other message is a request and stays open; a reply never opens anything. A message that is an alternative
- * to a reply (the model leaves them unordered) answers the same request. The one rule for the drawing, the outline and the spoken text.
+ * newest such request. Any other message is a request and stays open; a reply never opens anything, and a message to oneself is never a
+ * reply. An alternative to a reply (both follow the same message, and the model leaves them unordered) answers the same request and closes
+ * no other. The one rule for the drawing, the outline and the spoken text.
  */
-export function repliesOf(messages: readonly { statement: Element; order: number; unorderedWith?: readonly number[]; fromParticipant?: string; toParticipant?: string }[]): ReadonlySet<Element> {
-  const hit = replyCache.get(messages);
-  if (hit) return hit;
+export function repliesOf({ owner, messages }: Pick<Interaction, "owner" | "messages">): ReadonlySet<Element> {
   const replies = new Set<Element>();
-  const open: { from?: string; to?: string }[] = [];
-  const answered = new Map<number, { from?: string; to?: string }>();
-  for (const m of [...messages].sort((a, b) => a.order - b.order)) {
-    let i = open.length - 1;
-    while (i >= 0 && !(open[i]!.from === m.toParticipant && open[i]!.to === m.fromParticipant)) i--;
-    const alternative = i < 0 && (m.unorderedWith ?? []).some((o) => { const r = answered.get(o); return r !== undefined && r.from === m.toParticipant && r.to === m.fromParticipant; });
-    if (i >= 0) { answered.set(m.order, open[i]!); open.splice(i, 1); replies.add(m.statement); }
-    else if (alternative) replies.add(m.statement);
-    else open.push({ from: m.fromParticipant, to: m.toParticipant });
+  const open: MessageInfo[] = [];
+  const unq = (s: string): string => s.replace(/^'|'$/g, "");
+  /** Per message name: the messages it follows by a succession. */
+  const after = new Map<string, Set<string>>();
+  for (const m of owner.members) {
+    if (m.kind !== "succession" || m.ends.length !== 2) continue;
+    const b = unq(m.ends[1]!);
+    after.set(b, (after.get(b) ?? new Set<string>()).add(unq(m.ends[0]!)));
   }
-  replyCache.set(messages, replies);
+  const names = new Set(messages.map((m) => m.name));
+  const sameWay = (a: MessageInfo, b: MessageInfo): boolean => a.fromParticipant === b.fromParticipant && a.toParticipant === b.toParticipant;
+  const alternatives = (a: MessageInfo, b: MessageInfo): boolean =>
+    a.unorderedWith.includes(b.order) && a.name !== undefined && b.name !== undefined && [...after.get(a.name) ?? []].some((n) => names.has(n) && after.get(b.name!)?.has(n) === true);
+  for (const m of [...messages].sort((a, b) => a.order - b.order)) {
+    if (m.fromParticipant === m.toParticipant) continue;
+    if (messages.some((o) => replies.has(o.statement) && sameWay(o, m) && alternatives(m, o))) { replies.add(m.statement); continue; }
+    const i = open.findLastIndex((o) => o.fromParticipant === m.toParticipant && o.toParticipant === m.fromParticipant);
+    if (i >= 0) { open.splice(i, 1); replies.add(m.statement); } else open.push(m);
+  }
   return replies;
 }
 
@@ -638,7 +643,9 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       out.stateActions = acts.map((a) => a.kind);
       const trs = analyze(index, el).transitions;
       // A transition drawn as a line of this diagram is not listed again; one without a line stays in the list.
-      const undrawn = trs.filter((t) => !doc.edges.some((e) => resolution.get(e.id) === t.statement));
+      // The lines at inherited nodes are left out when the diagram hides those (`withoutInherited`).
+      const gone = (id: string): boolean => { const x = byNodeId.get(id); return hidesInherited(doc) && x !== undefined && inheritedOf(x) !== undefined; };
+      const undrawn = trs.filter((t) => !doc.edges.some((e) => resolution.get(e.id) === t.statement && !gone(e.source) && !gone(e.target)));
       if (undrawn.length) {
         titles.push("transitions");
         if (!hidden.includes("transitions")) {

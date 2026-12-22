@@ -665,7 +665,7 @@ An interface usage SHALL be drawn with the `connection` edge style and its name 
 - **THEN** two connection edges have different routes and their labels do not overlap
 
 ### Requirement: Alternatives in the Sequence View
-The Sequence View SHALL draw alternative messages as a frame labelled `alt` with a guard for each branch, separated by dashed lines. Two or more messages that each follow the same message by a succession, and that the model leaves unordered against each other, SHALL be the branches: the guard of the first is its name, that of the others `else`. Reply messages SHALL be drawn with a dashed line: a message is a reply when a request the other way is still open, and it closes the newest such request; any other message is a request and stays open until answered, and a reply opens nothing. The drawing, the outline and the spoken text SHALL use this one rule.
+The Sequence View SHALL draw alternative messages as a frame labelled `alt` with a guard for each branch, separated by dashed lines. Two or more messages that each follow the same message by a succession, and that the model leaves unordered against each other, SHALL be the branches: the guard of the first is its name, that of the others `else`. Reply messages SHALL be drawn with a dashed line: a message is a reply when a request the other way is still open, and it closes the newest such request; any other message is a request and stays open until answered, and a reply opens nothing. A message to oneself SHALL NOT be a reply. An alternative to a reply answers the same request and closes no other. The drawing, the outline and the spoken text SHALL use this one rule.
 
 #### Scenario: Ok or error
 - **WHEN** the view of `RequestSequence` has `first request then ok;` and `first request then error;` and no order between `ok` and `error`
@@ -1265,7 +1265,7 @@ The description in a frame or box SHALL use the width of the box, at most three 
 - **THEN** the description is two lines, without an ellipsis
 
 ### Requirement: A transition that is drawn is not listed
-A state machine SHALL NOT list in the `transitions` compartment of a state the transitions that the diagram draws as lines. A transition without a line in the diagram SHALL stay in the list.
+A state machine SHALL NOT list in the `transitions` compartment of a state the transitions that the diagram draws as lines. A transition without a line in the diagram, also because its states are hidden, SHALL stay in the list.
 
 #### Scenario: All transitions drawn
 - **WHEN** every transition of a state machine is drawn as a line
