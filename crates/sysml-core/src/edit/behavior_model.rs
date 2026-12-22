@@ -902,6 +902,18 @@ pub(crate) fn analyze(p: &Project, owner: Eid) -> Analysis {
                 .retain(|s| s.source != feature && s.target != feature);
             out.transitions
                 .retain(|t| t.source != feature && t.target != feature);
+            // A flow keeps its statement and ends at the part, as one whose chain leads to two parts at once: it is not drawn.
+            if let Some(&part) = c.path.first() {
+                for end in out
+                    .flows
+                    .iter_mut()
+                    .flat_map(|f| [&mut f.source, &mut f.target])
+                {
+                    if *end == Some(feature) {
+                        *end = Some(N::El(part));
+                    }
+                }
+            }
             out.shared.push(SharedEnd {
                 statement: N::El(*statement),
                 text: text.clone(),

@@ -3,8 +3,17 @@ import { readFileSync } from "node:fs";
 import { modelOf } from "../../../test/support/model.js";
 import { callTool, type ToolContext } from "../../agent-tools/index.js";
 import { FakeDiagrams } from "../../agent-tools/test-support.js";
+import ELK from "elkjs/lib/elk.bundled.js";
+import type { ModelReader } from "../../shared/model/reader.js";
+import { serializeDiagram, type DiagramDocument } from "../../shared/diagram-format.js";
+import { arialMeasure } from "../../webview/diagram/arial-measure.js";
+import { layoutDiagram, type ElkLike } from "../../webview/diagram/layout.js";
+import { rectsOverlap } from "../../webview/diagram/routing.js";
 import { mergeCandidates } from "../../webview/diagram/svg.js";
-import { createDiagram } from "../create.js";
+import { addElements, createDiagram } from "../create.js";
+import { removeItems } from "../edits.js";
+import { applyLayout, DiagramState } from "../session.js";
+import { exposePackage } from "../visibility.js";
 import { planLanes } from "../lane-plan.js";
 import { resolveDiagram } from "../resolve.js";
 import { buildViewModel, type ViewModel } from "../view-model.js";
@@ -72,5 +81,65 @@ describe("a new diagram with what the root inherits (#1009)", () => {
     };
     expect(await steps("action def Sub :> Base;")).toEqual({ steps: ["press", "save"], lines: 1, lanes: 2 });
     expect((await steps("action def Sub :> Base { part :>> user { perform action look; } }")).steps).toEqual(["look", "save"]);
+  });
+});
+
+describe("steps added later by the routes of the editor (#1009)", () => {
+  const elk = new ELK() as unknown as ElkLike;
+  const layout = (doc: DiagramDocument, index: ModelReader) => layoutDiagram(buildViewModel(doc, resolveDiagram(doc, index), index), elk, arialMeasure);
+  /** The document with every place stored, as after a save. */
+  const stored = async (doc: DiagramDocument, index: ModelReader) => applyLayout(doc, [...(await layout(doc, index)).boxes].map(([id, b]) => ({ id, ...b })))!;
+  const model = `package P { action other; action def Base { part user { perform action press; perform action see; } part host { perform action save; } action plain;
+    first start then user.press; first user.press then host.save; first host.save then plain; first plain then user.see; first user.see then done; } action def Sub :> Base; }`;
+  const open = async (root: string, swimlanes: boolean) => {
+    const index = (await modelOf({ "file:///w/m.sysml": model })) as unknown as ModelReader;
+    const doc = createDiagram(index, root, "actionFlow", { inherited: true });
+    return { index, full: await stored({ ...doc, style: { ...doc.style, swimlanes } }, index) };
+  };
+
+  it.each([["P::Base", true], ["P::Base", false], ["P::Sub", true], ["P::Sub", false]] as const)("a drop on %s (lanes: %s) goes in the frame, clear of the other steps, and is one undo step", async (root, lanes) => {
+    const { index, full } = await open(root, lanes);
+    const frame = full.nodes[0]!.id;
+    for (const name of ["P::Base::host::save", "P::Base::plain"]) {
+      const id = full.nodes.find((n) => n.ref === name)!.id;
+      const state = new DiagramState(serializeDiagram(removeItems(full, [id])));
+      const before = state.text();
+      const r = addElements(state.doc!, index, index.findByQualifiedName(name), { at: { x: 900, y: 900 } });
+      const edit = state.apply(r.doc);
+      const added = state.doc!.nodes.find((n) => n.id === r.ids[0])!;
+      expect(added.parent).toBe(frame);
+      expect(r.doc.edges.length).toBe(full.edges.length);
+      const { boxes } = await layout(state.doc!, index);
+      const box = boxes.get(added.id)!, f = boxes.get(frame)!;
+      expect(box.x >= 0 && box.y >= 0 && box.x + box.w <= f.w && box.y + box.h <= f.h).toBe(true);
+      for (const n of state.doc!.nodes) {
+        if (n.id === added.id || n.parent !== frame) continue;
+        expect(rectsOverlap(box, boxes.get(n.id)!)).toBe(false);
+        expect(boxes.get(n.id)).toMatchObject({ x: n.x, y: n.y });
+      }
+      if (lanes) expect(planLanes(buildViewModel(state.doc!, resolveDiagram(state.doc!, index), index))?.lanes.flatMap((l) => l.nodes)).toContain(added.id);
+      expect(edit.undo()).toBe(true);
+      expect(state.text()).toBe(before);
+    }
+  });
+
+  it("Expose of the package leaves the steps in the frame and puts other actions outside; undo takes them back", async () => {
+    const { index, full } = await open("P::Base", true);
+    const state = new DiagramState(serializeDiagram(full)), before = state.text();
+    const edit = state.apply(exposePackage(state.doc!, index, "P", true).doc);
+    expect(state.doc!.nodes.find((n) => n.ref === "P::other")).toMatchObject({ ref: "P::other" });
+    expect(state.doc!.nodes.find((n) => n.ref === "P::other")!.parent).toBeUndefined();
+    expect(state.doc!.nodes.filter((n) => n.parent !== undefined).length).toBe(full.nodes.filter((n) => n.parent !== undefined).length);
+    edit.undo();
+    expect(state.text()).toBe(before);
+  });
+
+  it("the members tool is refused on an Action Flow view, which it does not change", async () => {
+    const { index, full } = await open("P::Base", true);
+    const diagrams = new FakeDiagrams();
+    const ctx: ToolContext = { index: index as unknown as ToolContext["index"], uriToPath: (u) => (u.startsWith("file:///w/") ? u.slice(10) : undefined), pathToUri: () => undefined, diagrams };
+    await callTool("sysml_create_diagram", { root: "P::Base", kind: "actionFlow", path: "d.sysmld" }, ctx);
+    const r = await callTool("sysml_show_hide_diagram_members", { path: "d.sysmld", node: full.nodes[0]!.id, show: ["user"] }, ctx);
+    expect(r.isError && r.text).toMatch(/draws what its root owns/);
   });
 });

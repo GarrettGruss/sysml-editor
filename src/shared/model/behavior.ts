@@ -460,6 +460,8 @@ export function analyze(index: ModelReader, owner: Element): Analysis {
     if (other === undefined || !c.feature.owner) continue;
     out.successions = out.successions.filter((s) => s.source !== c.feature && s.target !== c.feature);
     out.transitions = out.transitions.filter((t) => t.source !== c.feature && t.target !== c.feature);
+    // A flow keeps its statement and ends at the part, as one whose chain leads to two parts at once: it is not drawn.
+    for (const f of out.flows) for (const end of ["source", "target"] as const) if (f[end] === c.feature && c.path[0]) f[end] = c.path[0];
     out.shared.push({ statement, text: written, other, feature: c.feature, definition: c.feature.owner });
   }
   const drawn = new Set(out.successions.map((s) => s.statement));
