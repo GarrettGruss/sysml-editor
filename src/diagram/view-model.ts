@@ -721,9 +721,8 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
         for (const inc of el.members.filter((m) => m.kind === "include use case" || m.kind === "include")) {
           const targets = [...inc.typeNames.map((t) => index.resolve(t, inc)), ...inc.ends.map((t) => index.resolve(t.replace(/\s+/g, "").split(".")[0]!, inc))];
           // One line per include: to the included use case when it is drawn, else to the include usage's own node (#896).
-          const drawn = [...new Set(targets.map((t) => (t ? nodeOfElement.get(t) : undefined)).filter((t): t is string => t !== undefined))];
-          const own = nodeOfElement.get(inc);
-          for (const tid of drawn.length ? drawn : own !== undefined ? [own] : []) add("include", id, tid, "«include»");
+          const tid = [...targets, inc].map((t) => (t ? nodeOfElement.get(t) : undefined)).find((t) => t !== undefined);
+          if (tid !== undefined) add("include", id, tid, "«include»");
         }
       }
       if (el.isDefinition) {

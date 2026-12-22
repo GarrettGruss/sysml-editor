@@ -575,14 +575,14 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__behavior_model {
-        // hash: 25d5e29271eaacf8
+        // hash: c7535dcd360404d4
         @CodeRef { path = "crates/sysml-core/src/edit/behavior_model.rs"; symbol = "crates::sysml-core::edit::behavior_model"; 'language' = "rust"; }
         action absorbed_then {
             // hash: 682cd9a3ae527291
             @CodeRef { path = "crates/sysml-core/src/edit/behavior_model.rs"; symbol = "crates::sysml-core::edit::behavior_model::absorbed_then"; 'language' = "rust"; }
         }
         action analyze {
-            // hash: 38cc718948a7d727
+            // hash: 191144d3baffb938
             @CodeRef { path = "crates/sysml-core/src/edit/behavior_model.rs"; symbol = "crates::sysml-core::edit::behavior_model::analyze"; 'language' = "rust"; }
         }
         action chain_name {
@@ -600,6 +600,10 @@ package PhysicalModel {
         action eff_kind {
             // hash: 788317dbf081e2c2
             @CodeRef { path = "crates/sysml-core/src/edit/behavior_model.rs"; symbol = "crates::sysml-core::edit::behavior_model::eff_kind"; 'language' = "rust"; }
+        }
+        action guard_of {
+            // hash: 57c00694eedfc475
+            @CodeRef { path = "crates/sysml-core/src/edit/behavior_model.rs"; symbol = "crates::sysml-core::edit::behavior_model::guard_of"; 'language' = "rust"; }
         }
         action interaction_of {
             // hash: 39aa4d44c1d2fe4c
@@ -1843,7 +1847,7 @@ package PhysicalModel {
         @CodeRef { path = "crates/sysml-core/src/syntax_kind.rs"; symbol = "crates::sysml-core::syntax_kind"; 'language' = "rust"; }
     }
     part crates__sysml_core__tools__behavior_tools {
-        // hash: 9ceddc401cca29d6
+        // hash: c7bcb1722947ed4f
         @CodeRef { path = "crates/sysml-core/src/tools/behavior_tools.rs"; symbol = "crates::sysml-core::tools::behavior_tools"; 'language' = "rust"; }
         action 'after' {
             // hash: d9aa28ff578e92c5
@@ -1883,18 +1887,18 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__diagram_model {
-        // hash: e67481cb92ace22f
+        // hash: 8003fe87b112146d
         @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model"; 'language' = "rust"; }
         action add_element {
             // hash: 37cefde5899bf4d1
             @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model::add_element"; 'language' = "rust"; }
         }
         action add_elements {
-            // hash: 3148e4a3e2723f72
+            // hash: c1bd0620adf62149
             @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model::add_elements"; 'language' = "rust"; }
         }
         action create_diagram {
-            // hash: e1dfe3a3b4b6082f
+            // hash: a7d04fa8719bf352
             @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model::create_diagram"; 'language' = "rust"; }
         }
         action derived_edges {
@@ -1990,7 +1994,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model::source_file"; 'language' = "rust"; }
         }
         action view_model {
-            // hash: b48cc9fd543b6efe
+            // hash: cb07ceac150a3575
             @CodeRef { path = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "crates::sysml-core::tools::diagram_model::view_model"; 'language' = "rust"; }
         }
         action with_descendants {
@@ -1999,7 +2003,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__diagram_tools {
-        // hash: 8a3404dfe9eb5aa1
+        // hash: 45e2e291011a6215
         @CodeRef { path = "crates/sysml-core/src/tools/diagram_tools.rs"; symbol = "crates::sysml-core::tools::diagram_tools"; 'language' = "rust"; }
         action active_aspect {
             // hash: e8292dabe5819c05
@@ -2067,7 +2071,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__diagram_tools__check {
-        // hash: c3b9493f69ecf4c3
+        // hash: 66f9cf5f72e59b76
         @CodeRef { path = "crates/sysml-core/src/tools/diagram_tools/check.rs"; symbol = "crates::sysml-core::tools::diagram_tools::check"; 'language' = "rust"; }
         action check_diagrams {
             // hash: 01f88f9691baea6d
@@ -2078,7 +2082,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/tools/diagram_tools/check.rs"; symbol = "crates::sysml-core::tools::diagram_tools::check::diagnostic_json"; 'language' = "rust"; }
         }
         action tool {
-            // hash: 517738298726e3f7
+            // hash: c3b81232f7961bcc
             @CodeRef { path = "crates/sysml-core/src/tools/diagram_tools/check.rs"; symbol = "crates::sysml-core::tools::diagram_tools::check::tool"; 'language' = "rust"; }
         }
     }
@@ -2263,7 +2267,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__read {
-        // hash: 3ace7cc50a3ae0a0
+        // hash: a1834d8d8977b9a9
         @CodeRef { path = "crates/sysml-core/src/tools/read.rs"; symbol = "crates::sysml-core::tools::read"; 'language' = "rust"; }
         action call {
             // hash: 76a5646280bcbaa4
@@ -2399,7 +2403,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__workspace {
-        // hash: 423b09e775aaf8c9
+        // hash: 0784c92077ae4373
         @CodeRef { path = "crates/sysml-core/src/workspace.rs"; symbol = "crates::sysml-core::workspace"; 'language' = "rust"; }
         action index_tree {
             // hash: 4f5f852c37014006
@@ -3208,7 +3212,7 @@ package PhysicalModel {
         @CodeRef { path = "src/diagram/agent-service.ts"; symbol = "src/diagram/agent-service"; 'language' = "typescript"; }
     }
     part src_diagram_agent_diagram_tools {
-        // hash: 3417f1f56ff87997
+        // hash: aeba66dd1dbd5ccc
         @CodeRef { path = "src/diagram/agent/diagram-tools.ts"; symbol = "src/diagram/agent/diagram-tools"; 'language' = "typescript"; }
         action layoutNeedsOpen {
             // hash: 641db532b78278fb
@@ -3304,18 +3308,18 @@ package PhysicalModel {
         }
     }
     part src_diagram_create {
-        // hash: ca02fd6b705eefb8
+        // hash: cb1b28aaf175be2f
         @CodeRef { path = "src/diagram/create.ts"; symbol = "src/diagram/create"; 'language' = "typescript"; }
         action addElement {
             // hash: 2ee9eb402bb880a7
             @CodeRef { path = "src/diagram/create.ts"; symbol = "src/diagram/create#addElement"; 'language' = "typescript"; }
         }
         action addElements {
-            // hash: 0ab82fb622da38b8
+            // hash: 5d66b922c61f0d1a
             @CodeRef { path = "src/diagram/create.ts"; symbol = "src/diagram/create#addElements"; 'language' = "typescript"; }
         }
         action createDiagram {
-            // hash: b224dfc74ad80394
+            // hash: 81a47fad06381e70
             @CodeRef { path = "src/diagram/create.ts"; symbol = "src/diagram/create#createDiagram"; 'language' = "typescript"; }
         }
         action diagramKindsFor {
@@ -3874,10 +3878,10 @@ package PhysicalModel {
         }
     }
     part src_diagram_view_model {
-        // hash: a82bc6fba451fa58
+        // hash: 7ebbb2a9e70d6b91
         @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model"; 'language' = "typescript"; }
         action buildViewModel {
-            // hash: 21c7e05ca4f5052f
+            // hash: d7f1731d3a88e8b8
             @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model#buildViewModel"; 'language' = "typescript"; }
         }
         action flowPinEnd {
@@ -3914,7 +3918,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_visibility {
-        // hash: ddc62717621d0393
+        // hash: dd9a2e0e9c919f0b
         @CodeRef { path = "src/diagram/visibility.ts"; symbol = "src/diagram/visibility"; 'language' = "typescript"; }
         action applyContent {
             // hash: dfb0a523dd9a88cc
@@ -3937,7 +3941,7 @@ package PhysicalModel {
             @CodeRef { path = "src/diagram/visibility.ts"; symbol = "src/diagram/visibility#displayPaths"; 'language' = "typescript"; }
         }
         action exposePackage {
-            // hash: 4f6130b37ca778ef
+            // hash: 68172f9d6aaf4c55
             @CodeRef { path = "src/diagram/visibility.ts"; symbol = "src/diagram/visibility#exposePackage"; 'language' = "typescript"; }
         }
         action kindOf {
@@ -8215,6 +8219,8 @@ package PhysicalModel {
     /* import edge */
     dependency import_crates__sysml_core__tools__read_to_crates__sysml_core__edit from crates__sysml_core__tools__read to crates__sysml_core__edit;
     /* import edge */
+    dependency import_crates__sysml_core__tools__read_to_crates__sysml_core__edit__behavior_model from crates__sysml_core__tools__read to crates__sysml_core__edit__behavior_model;
+    /* import edge */
     dependency import_crates__sysml_core__tools__read_to_crates__sysml_core__edit__refscan from crates__sysml_core__tools__read to crates__sysml_core__edit__refscan;
     /* import edge */
     dependency import_crates__sysml_core__tools__read_to_crates__sysml_core__model from crates__sysml_core__tools__read to crates__sysml_core__model;
@@ -10657,8 +10663,6 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__behavior_has_pseudo_node_to_crates__sysml_core__edit__behavior_model_kind from crates__sysml_core__edit__behavior::has_pseudo_node to crates__sysml_core__edit__behavior_model::kind;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_crates__sysml_core__edit__behavior_model_analyze_to_crates__sysml_core__edit__behavior_model_decl_tokens from crates__sysml_core__edit__behavior_model::analyze to crates__sysml_core__edit__behavior_model::decl_tokens;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__behavior_model_analyze_to_crates__sysml_core__edit__behavior_model_is_action_node from crates__sysml_core__edit__behavior_model::analyze to crates__sysml_core__edit__behavior_model::is_action_node;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__behavior_model_analyze_to_crates__sysml_core__edit__behavior_model_is_state_node from crates__sysml_core__edit__behavior_model::analyze to crates__sysml_core__edit__behavior_model::is_state_node;
@@ -10672,8 +10676,6 @@ package PhysicalModel {
     dependency call_crates__sysml_core__edit__behavior_model_analyze_to_crates__sysml_core__edit__behavior_model_preceded_by_then from crates__sysml_core__edit__behavior_model::analyze to crates__sysml_core__edit__behavior_model::preceded_by_then;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__behavior_model_analyze_to_crates__sysml_core__edit__behavior_model_range_of from crates__sysml_core__edit__behavior_model::analyze to crates__sysml_core__edit__behavior_model::range_of;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_crates__sysml_core__edit__behavior_model_analyze_to_crates__sysml_core__edit__behavior_model_sections from crates__sysml_core__edit__behavior_model::analyze to crates__sysml_core__edit__behavior_model::sections;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__behavior_model_analyze_to_crates__sysml_core__edit__behavior_model_split_segs from crates__sysml_core__edit__behavior_model::analyze to crates__sysml_core__edit__behavior_model::split_segs;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -10690,6 +10692,10 @@ package PhysicalModel {
     dependency call_crates__sysml_core__edit__behavior_model_decl_tokens_to_crates__sysml_core__edit__text_is_code from crates__sysml_core__edit__behavior_model::decl_tokens to crates__sysml_core__edit__text::is_code;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__behavior_model_eff_kind_to_crates__sysml_core__edit__behavior_model_is_succession_stmt from crates__sysml_core__edit__behavior_model::eff_kind to crates__sysml_core__edit__behavior_model::is_succession_stmt;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__edit__behavior_model_guard_of_to_crates__sysml_core__edit__behavior_model_is_succession_stmt from crates__sysml_core__edit__behavior_model::guard_of to crates__sysml_core__edit__behavior_model::is_succession_stmt;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__edit__behavior_model_guard_of_to_crates__sysml_core__edit__behavior_model_parse_transition from crates__sysml_core__edit__behavior_model::guard_of to crates__sysml_core__edit__behavior_model::parse_transition;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__edit__behavior_model_interaction_of_to_crates__sysml_core__edit__behavior_model_chain_name from crates__sysml_core__edit__behavior_model::interaction_of to crates__sysml_core__edit__behavior_model::chain_name;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

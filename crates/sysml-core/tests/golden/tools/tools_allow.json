@@ -1,10 +1,5 @@
 [
  {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml sysml_create_diagram {\"elements\":[\"Dynamics\",\"Dynamics::Position::dt\",\"Dynamics::dyn1::tm\",\"Nope::X\"],\"kind\":\"general\",\"root\":\"Dynamics\"}",
-  "reason": "#826: a listed nested element is placed inside the node of its nearest shown owner (or the root frame), not at top level; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Analysis Examples/Dynamics.sysml sysml_dodaf_generate {}",
   "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
   "side": "rust"
@@ -60,11 +55,6 @@
   "side": "rust"
  },
  {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml sysml_create_diagram {\"elements\":[\"AHFNorway\",\"AHFNorway::Return_Ack\",\"AHFNorway::AHFNorway_LocalCloudDD::APISProducer::x\",\"Nope::X\"],\"kind\":\"general\",\"root\":\"AHFNorway\"}",
-  "reason": "#826: a listed nested element is placed inside the node of its nearest shown owner (or the root frame), not at top level; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml sysml_dodaf_generate {}",
   "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
   "side": "rust"
@@ -87,11 +77,6 @@
  {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Arrowhead Framework Example/AHFNorwayTopics.sysml sysml_related_elements {\"element\":\"AHFNorway::Return_AllItems\"}",
   "reason": "Rust also counts the payload type of an `accept` action (`accept rs : T`) as a reference to T, which the TypeScript reference scanner does not visit; the reference is real, so Rust is more complete (referencedBy also lists the states that hold the two `accept ... Return_AllItems` payloads).",
-  "side": "rust"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Association Examples/ProductSelection_UnownedEnds.sysml sysml_create_diagram {\"elements\":[\"ProductSelection_UnownedEnds_SysML\",\"ProductSelection_UnownedEnds_SysML::ProductSelection::info\",\"ProductSelection_UnownedEnds_SysML::OnlineCustomer::info1\",\"Nope::X\"],\"kind\":\"general\",\"root\":\"ProductSelection_UnownedEnds_SysML\"}",
-  "reason": "#826: a listed nested element is placed inside the node of its nearest shown owner (or the root frame), not at top level; the TypeScript golden predates this",
   "side": "rust"
  },
  {
@@ -125,11 +110,6 @@
   "side": "rust"
  },
  {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/ExternalShapeRefExample.sysml sysml_create_diagram {\"elements\":[\"ExternalShapeRefExample\",\"ExternalShapeRefExample::ExternalShapeRef::shapeIri\",\"ExternalShapeRefExample::myBatteryUnit::envelopingBoxBatteryUnit\",\"Nope::X\"],\"kind\":\"general\",\"root\":\"ExternalShapeRefExample\"}",
-  "reason": "#826: a listed nested element is placed inside the node of its nearest shown owner (or the root frame), not at top level; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Geometry Examples/ExternalShapeRefExample.sysml sysml_dodaf_generate {}",
   "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
   "side": "rust"
@@ -140,11 +120,6 @@
   "side": "rust"
  },
  {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysml sysml_create_diagram {\"elements\":[\"AnalysisIndividualExample\",\"AnalysisIndividualExample::VehicleQuantities::hp\",\"AnalysisIndividualExample::FuelEconomyAnalysisModel::FuelEconomyAnalysis::fuelConsumption\",\"Nope::X\"],\"kind\":\"general\",\"root\":\"AnalysisIndividualExample\"}",
-  "reason": "#826: a listed nested element is placed inside the node of its nearest shown owner (or the root frame), not at top level; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysml sysml_dodaf_generate {}",
   "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
   "side": "rust"
@@ -152,11 +127,6 @@
  {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Individuals Examples/AnalysisIndividualExample.sysml sysml_rename_element {\"element\":\"AnalysisIndividualExample::FuelEconomyAnalysisModel::FuelEconomyAnalysis::fuelConsumption\",\"newName\":\"fuelConsumptionRenamed\"}",
   "reason": "Rust renames/follows features that implicitly redefine the target (commit 64f87b4): the `individual action :>> fuelConsumption` implicitly named like the target is renamed too, so the later `:> fuelConsumption` (line 87) keeps resolving; TypeScript does not follow it and refuses because that name would stop resolving.",
-  "side": "rust"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Interaction Sequencing Examples/ServerSequenceOutsideRealization-3.sysml sysml_create_diagram {\"elements\":[\"ServerSequenceOutsideRealization_3\",\"ServerSequenceOutsideRealization_3::Configuration::server_3::publicationPort\",\"ServerSequenceOutsideRealization_3::Configuration::consumer_3\",\"Nope::X\"],\"kind\":\"general\",\"root\":\"ServerSequenceOutsideRealization_3\"}",
-  "reason": "#826: a listed nested element is placed inside the node of its nearest shown owner (or the root frame), not at top level; the TypeScript golden predates this",
   "side": "rust"
  },
  {
@@ -180,11 +150,6 @@
   "side": "rust"
  },
  {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/Vehicles.sysml sysml_create_diagram {\"elements\":[\"VehicleMasses\",\"VehicleMasses::car::vin\",\"VehicleMasses::c::mass\",\"Nope::X\"],\"kind\":\"general\",\"root\":\"VehicleMasses\"}",
-  "reason": "#826: a listed nested element is placed inside the node of its nearest shown owner (or the root frame), not at top level; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/Vehicles.sysml sysml_create_relationship {\"kind\":\"subsetting\",\"source\":\"VehicleMasses::c::engine\",\"target\":\"VehicleMasses::c::transmission\"}",
   "reason": "the new subsetting would capture `mass` at line 28 (it would resolve to c::transmission::mass); the new resolution check refuses, TypeScript has no such check",
   "side": "rust"
@@ -192,11 +157,6 @@
  {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Mass Roll-up Example/Vehicles.sysml sysml_dodaf_generate {}",
   "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
-  "side": "rust"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Requirements Examples/HSUVRequirements.sysml sysml_create_diagram {\"elements\":[\"HSUVRequirements\",\"HSUVRequirements::EcoFriendliness\",\"HSUVRequirements::Performance::Braking\",\"Nope::X\"],\"kind\":\"general\",\"root\":\"HSUVRequirements\"}",
-  "reason": "#826: a listed nested element is placed inside the node of its nearest shown owner (or the root frame), not at top level; the TypeScript golden predates this",
   "side": "rust"
  },
  {
@@ -215,11 +175,6 @@
   "side": "rust"
  },
  {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml sysml_create_diagram {\"elements\":[\"ActionTest\",\"ActionTest::a1\",\"ActionTest::a2::snd::payload\",\"Nope::X\"],\"kind\":\"general\",\"root\":\"ActionTest\"}",
-  "reason": "#826: a listed nested element is placed inside the node of its nearest shown owner (or the root frame), not at top level; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml sysml_delete_element {\"element\":\"ActionTest::S\"}",
   "reason": "Rust also counts the payload type of an `accept` action (`accept rs : T`) as a reference to T, which the TypeScript reference scanner does not visit; the reference is real, so Rust is more complete (one fewer mention left unchecked: `then accept S;`).",
   "side": "rust"
@@ -230,18 +185,8 @@
   "side": "rust"
  },
  {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml sysml_get_element {\"qualifiedName\":\"ActionTest::a1\"}",
-  "reason": "#896: guards of successions as `expression`, and `variation`/`variant` marks; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ActionTest.sysml sysml_related_elements {\"element\":\"ActionTest::S\"}",
   "reason": "Rust also counts the payload type of an `accept` action (`accept rs : T`) as a reference to T, which the TypeScript reference scanner does not visit; the reference is real, so Rust is more complete (referencedBy also lists the action holding `then accept S;`).",
-  "side": "rust"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/CalculationTest.sysml sysml_create_diagram {\"elements\":[\"CalculationExample\",\"CalculationExample::vehicle::eng\",\"CalculationExample::ms\",\"Nope::X\"],\"kind\":\"general\",\"root\":\"CalculationExample\"}",
-  "reason": "#826: a listed nested element is placed inside the node of its nearest shown owner (or the root frame), not at top level; the TypeScript golden predates this",
   "side": "rust"
  },
  {
@@ -253,11 +198,6 @@
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/CalculationTest.sysml sysml_duplicate_element {\"element\":\"CalculationExample::vehicle\",\"name\":\"zzCopy\",\"withContents\":false,\"withReferences\":false}",
   "reason": "planner difference: both refuse the bodyless copy (it leaves a syntax error); the Rust message has no ANTLR error position (`at 104:3 (mismatched input '}')`)",
   "side": "ts"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConstraintTest.sysml sysml_create_diagram {\"elements\":[\"ConstraintTest\",\"ConstraintTest::vehicle1a::massAnalysis::totalMass\",\"ConstraintTest::vehicle2b::massAnalysis2::totalMass\",\"Nope::X\"],\"kind\":\"general\",\"root\":\"ConstraintTest\"}",
-  "reason": "#826: a listed nested element is placed inside the node of its nearest shown owner (or the root frame), not at top level; the TypeScript golden predates this",
-  "side": "rust"
  },
  {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/ConstraintTest.sysml sysml_dodaf_generate {}",
@@ -275,11 +215,6 @@
   "side": "rust"
  },
  {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/IndividualTest.sysml sysml_create_diagram {\"elements\":[\"IndividualTest\",\"IndividualTest::I::i\",\"IndividualTest::IP2\",\"Nope::X\"],\"kind\":\"general\",\"root\":\"IndividualTest\"}",
-  "reason": "#826: a listed nested element is placed inside the node of its nearest shown owner (or the root frame), not at top level; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/IndividualTest.sysml sysml_dodaf_generate {}",
   "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
   "side": "rust"
@@ -287,11 +222,6 @@
  {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/IndividualTest.sysml sysml_set_element_properties {\"element\":\"IndividualTest::IP2::p\",\"multiplicity\":\"3\",\"type\":\"IndividualTest::IP1\"}",
   "reason": "removing or changing the type drops names the usage's body resolves through it (they would no longer resolve or would resolve elsewhere); the new resolution check of plan_set_type refuses, TypeScript has no such check (same cause as the planner allowlist)",
-  "side": "rust"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/RequirementTest.sysml sysml_create_diagram {\"elements\":[\"RequirementTest\",\"RequirementTest::R::A\",\"RequirementTest::q::r\",\"Nope::X\"],\"kind\":\"general\",\"root\":\"RequirementTest\"}",
-  "reason": "#826: a listed nested element is placed inside the node of its nearest shown owner (or the root frame), not at top level; the TypeScript golden predates this",
   "side": "rust"
  },
  {
@@ -305,58 +235,8 @@
   "side": "rust"
  },
  {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_create_diagram {\"elements\":[\"VariabilityTest\",\"VariabilityTest::V::x::b\",\"VariabilityTest::uc1\",\"Nope::X\"],\"kind\":\"general\",\"root\":\"VariabilityTest\"}",
-  "reason": "#826: a listed nested element is placed inside the node of its nearest shown owner (or the root frame), not at top level; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_dodaf_generate {}",
   "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
-  "side": "rust"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_get_element {\"qualifiedName\":\"VariabilityTest\"}",
-  "reason": "#896: guards of successions as `expression`, and `variation`/`variant` marks; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_get_element {\"qualifiedName\":\"VariabilityTest::A::a1\"}",
-  "reason": "#896: guards of successions as `expression`, and `variation`/`variant` marks; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_get_element {\"qualifiedName\":\"VariabilityTest::A::a2\"}",
-  "reason": "#896: guards of successions as `expression`, and `variation`/`variant` marks; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_get_element {\"qualifiedName\":\"VariabilityTest::V::x\"}",
-  "reason": "#896: guards of successions as `expression`, and `variation`/`variant` marks; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_get_element {\"qualifiedName\":\"VariabilityTest::r\"}",
-  "reason": "#896: guards of successions as `expression`, and `variation`/`variant` marks; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_get_element {\"qualifiedName\":\"VariabilityTest::uc1::uc11\"}",
-  "reason": "#896: guards of successions as `expression`, and `variation`/`variant` marks; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_get_element {\"qualifiedName\":\"VariabilityTest::uc1::uc12\"}",
-  "reason": "#896: guards of successions as `expression`, and `variation`/`variant` marks; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_get_element {\"qualifiedName\":\"VariabilityTest::v\"}",
-  "reason": "#896: guards of successions as `expression`, and `variation`/`variant` marks; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_get_element {\"qualifiedName\":\"VariabilityTest::v1\"}",
-  "reason": "#896: guards of successions as `expression`, and `variation`/`variant` marks; the TypeScript golden predates this",
   "side": "rust"
  },
  {
@@ -367,11 +247,6 @@
  {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/Simple Tests/VariabilityTest.sysml sysml_set_visibility {\"element\":\"VariabilityTest::V::x\",\"visibility\":\"private\"}",
   "reason": "TypeScript inserts the visibility after the `variant` keyword (`variant private part x`), which does not parse, and refuses; the grammar puts the member prefix first, and Rust inserts `private variant part x`, which parses.",
-  "side": "rust"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml sysml_create_diagram {\"elements\":[\"EVSample\",\"EVSample::RangeRequirement::actualRange\",\"EVSample::vehicle_compact::tire\",\"Nope::X\"],\"kind\":\"general\",\"root\":\"EVSample\"}",
-  "reason": "#826: a listed nested element is placed inside the node of its nearest shown owner (or the root frame), not at top level; the TypeScript golden predates this",
   "side": "rust"
  },
  {
@@ -412,11 +287,6 @@
  {
   "case": "fixtures/sysml-v2-release/sysml/src/examples/State Space Representation Examples/EVSample.sysml sysml_set_visibility {\"element\":\"EVSample::EfficiencyAnalysis::efficiencyAnalysisObjective\",\"visibility\":\"private\"}",
   "reason": "TypeScript inserts the visibility after the `objective` keyword (`objective private x`), which does not parse, and refuses; the grammar puts the member prefix first, and Rust inserts `private objective x`, which parses.",
-  "side": "rust"
- },
- {
-  "case": "fixtures/sysml-v2-release/sysml/src/examples/Vehicle Example/VehicleIndividuals.sysml sysml_create_diagram {\"elements\":[\"VehicleIndividuals\",\"VehicleIndividuals::IndividualDefinitions::Wheel2\",\"VehicleIndividuals::IndividualConfigurations\",\"Nope::X\"],\"kind\":\"general\",\"root\":\"VehicleIndividuals\"}",
-  "reason": "#826: a listed nested element is placed inside the node of its nearest shown owner (or the root frame), not at top level; the TypeScript golden predates this",
   "side": "rust"
  },
  {
@@ -475,16 +345,6 @@
   "side": "rust"
  },
  {
-  "case": "test/fixtures/plan-corpus sysml_get_element {\"qualifiedName\":\"Variability::Bare\"}",
-  "reason": "#896: guards of successions as `expression`, and `variation`/`variant` marks; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/plan-packages sysml_create_diagram {\"elements\":[\"Fleet\",\"Fleet::Config::Deep\",\"Plant\",\"Nope::X\"],\"kind\":\"general\",\"root\":\"Fleet\"}",
-  "reason": "#826: a listed nested element is placed inside the node of its nearest shown owner (or the root frame), not at top level; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
   "case": "test/fixtures/plan-packages sysml_dodaf_generate {}",
   "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
   "side": "rust"
@@ -507,26 +367,6 @@
  {
   "case": "test/fixtures/requirements sysml_validate {}",
   "reason": "TypeScript warns that the import target `DocumentAnnotations` is unresolved because the dump script loads only the fixtures library; the extension ships DocumentAnnotations.sysml in dist/sysml.library and Rust embeds it, so in the real tool the import resolves.",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run12 sysml_add_to_diagram {\"elements\":[\"Model::Caller\",\"Model::operations::caller\",\"Model::EmergencyCall::callerNumber\"],\"path\":\"test/fixtures/run12/Model-SV-4.sysmld\"}",
-  "reason": "#826/#889: a nested element goes inside its nearest shown owner and a nested port on its owner, which is added when not shown; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run12 sysml_add_to_diagram {\"elements\":[\"Model::Responder\",\"Model::dispatchSystems::radioSystem\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/run12/Model-SV-4.sysmld\"}",
-  "reason": "#826/#889: a nested element goes inside its nearest shown owner and a nested port on its owner, which is added when not shown; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run12 sysml_diagram_view {\"expose\":\"Model\",\"full\":true,\"path\":\"test/fixtures/run12/Model-SV-4.sysmld\",\"recursive\":true}",
-  "reason": "#826: nodes added by expose are placed inside the node of their nearest shown owner; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run12 sysml_diagram_view {\"expose\":\"Model\",\"path\":\"test/fixtures/run12/Model-SV-4.sysmld\"}",
-  "reason": "#826: nodes added by expose are placed inside the node of their nearest shown owner; the TypeScript golden predates this",
   "side": "rust"
  },
  {
@@ -560,78 +400,8 @@
   "side": "ts"
  },
  {
-  "case": "test/fixtures/run12 sysml_read_diagram {\"path\":\"test/fixtures/run12/Model-OV-2.sysmld\"}",
-  "reason": "#896: crossings are \"not measured\" (count null, measured false) for a diagram without stored routes, and an include is one line; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run12 sysml_read_diagram {\"path\":\"test/fixtures/run12/Model-OV-5b.sysmld\"}",
-  "reason": "#896: crossings are \"not measured\" (count null, measured false) for a diagram without stored routes, and an include is one line; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run12 sysml_read_diagram {\"path\":\"test/fixtures/run12/Model-SV-4.sysmld\"}",
-  "reason": "#896: crossings are \"not measured\" (count null, measured false) for a diagram without stored routes, and an include is one line; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
   "case": "test/fixtures/run12+DoDAF sysml_dodaf_generate {}",
   "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run13 sysml_add_to_diagram {\"elements\":[\"Model::CallTaker\",\"Model::OperationalNodes::sendOrder\",\"Model::DispatchSystems::dispatchSystem\"],\"path\":\"test/fixtures/run13/Model-CV-2.sysmld\"}",
-  "reason": "#826/#889: a nested element goes inside its nearest shown owner and a nested port on its owner, which is added when not shown; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run13 sysml_add_to_diagram {\"elements\":[\"Model::CallTaker\",\"Model::OperationalNodes::sendOrder\",\"Model::DispatchSystems::orderData\"],\"path\":\"test/fixtures/run13/Model-SV-1-Structure.sysmld\"}",
-  "reason": "#826/#889: a nested element goes inside its nearest shown owner and a nested port on its owner, which is added when not shown; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run13 sysml_add_to_diagram {\"elements\":[\"Model::Psap\",\"Model::HandleEmergency::dispatch\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/run13/Model-CV-2.sysmld\"}",
-  "reason": "#826/#889: a nested element goes inside its nearest shown owner and a nested port on its owner, which is added when not shown; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run13 sysml_add_to_diagram {\"elements\":[\"Model::Psap\",\"Model::HandleEmergency::select\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/run13/Model-SV-1-Structure.sysmld\"}",
-  "reason": "#826/#889: a nested element goes inside its nearest shown owner and a nested port on its owner, which is added when not shown; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run13 sysml_add_to_diagram {\"elements\":[\"Model::Psap::dispatcher\",\"Model::HandleEmergency::select\",\"Nope::X\"],\"full\":true,\"path\":\"test/fixtures/run13/Model-SV-4.sysmld\"}",
-  "reason": "#826/#889: a nested element goes inside its nearest shown owner and a nested port on its owner, which is added when not shown; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run13 sysml_add_to_diagram {\"elements\":[\"Model::Responder\",\"Model::OperationalNodes::reportStatus\",\"Model::DispatchSystems::callData\"],\"path\":\"test/fixtures/run13/Model-SV-4.sysmld\"}",
-  "reason": "#826/#889: a nested element goes inside its nearest shown owner and a nested port on its owner, which is added when not shown; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run13 sysml_create_diagram {\"elements\":[\"Model\",\"Model::OperationalNodes::responder\",\"Model::DispatchSystems\",\"Nope::X\"],\"kind\":\"general\",\"root\":\"Model\"}",
-  "reason": "#826: a listed nested element is placed inside the node of its nearest shown owner (or the root frame), not at top level; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run13 sysml_diagram_view {\"expose\":\"Model\",\"full\":true,\"path\":\"test/fixtures/run13/Model-CV-2.sysmld\",\"recursive\":true}",
-  "reason": "#826: nodes added by expose are placed inside the node of their nearest shown owner; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run13 sysml_diagram_view {\"expose\":\"Model\",\"path\":\"test/fixtures/run13/Model-CV-2.sysmld\"}",
-  "reason": "#826: nodes added by expose are placed inside the node of their nearest shown owner; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run13 sysml_diagram_view {\"expose\":\"Model\",\"path\":\"test/fixtures/run13/Model-SV-1-Structure.sysmld\"}",
-  "reason": "#826: nodes added by expose are placed inside the node of their nearest shown owner; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run13 sysml_diagram_view {\"expose\":\"Model\",\"path\":\"test/fixtures/run13/Model-SV-4.sysmld\"}",
-  "reason": "#826: nodes added by expose are placed inside the node of their nearest shown owner; the TypeScript golden predates this",
   "side": "rust"
  },
  {
@@ -655,36 +425,6 @@
   "side": "ts"
  },
  {
-  "case": "test/fixtures/run13 sysml_read_diagram {\"path\":\"test/fixtures/run13/Model-CV-2.sysmld\"}",
-  "reason": "#896: crossings are \"not measured\" (count null, measured false) for a diagram without stored routes, and an include is one line; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run13 sysml_read_diagram {\"path\":\"test/fixtures/run13/Model-OV-2.sysmld\"}",
-  "reason": "#896: crossings are \"not measured\" (count null, measured false) for a diagram without stored routes, and an include is one line; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run13 sysml_read_diagram {\"path\":\"test/fixtures/run13/Model-OV-5b.sysmld\"}",
-  "reason": "#896: crossings are \"not measured\" (count null, measured false) for a diagram without stored routes, and an include is one line; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run13 sysml_read_diagram {\"path\":\"test/fixtures/run13/Model-SV-1-Structure.sysmld\"}",
-  "reason": "#896: crossings are \"not measured\" (count null, measured false) for a diagram without stored routes, and an include is one line; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run13 sysml_read_diagram {\"path\":\"test/fixtures/run13/Model-SV-2.sysmld\"}",
-  "reason": "#896: crossings are \"not measured\" (count null, measured false) for a diagram without stored routes, and an include is one line; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/run13 sysml_read_diagram {\"path\":\"test/fixtures/run13/Model-SV-4.sysmld\"}",
-  "reason": "#896: crossings are \"not measured\" (count null, measured false) for a diagram without stored routes, and an include is one line; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
   "case": "test/fixtures/run13+DoDAF sysml_dodaf_generate {}",
   "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
   "side": "rust"
@@ -700,18 +440,8 @@
   "side": "rust"
  },
  {
-  "case": "test/fixtures/workspace-basic sysml_add_to_diagram {\"elements\":[\"Ports::Battery::output\",\"Delivery::deliverOrder::ship\",\"Ordering::OrderInteraction::placeOrder\"],\"path\":\"test/fixtures/workspace-basic/lamp-state-transition.sysmld\"}",
-  "reason": "#826/#889: a nested element goes inside its nearest shown owner and a nested port on its owner, which is added when not shown; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
   "case": "test/fixtures/workspace-basic sysml_add_to_diagram {\"elements\":[\"Ports::Drivetrain::motor\",\"Lamp::TurnOff\",\"Ordering::OrderInteraction::warehouse\"],\"path\":\"test/fixtures/workspace-basic/requirements.sysmld\"}",
   "reason": "#728: lines of connections, binding, satisfy and verify statements are pointed at the nested parts added later (the TypeScript golden left them on the owning part)",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/workspace-basic sysml_add_to_diagram {\"elements\":[\"Ports::Motor::input\",\"Lamp\",\"Ordering::OrderInteraction::pickGoods\"],\"path\":\"test/fixtures/workspace-basic/ordering-sequence.sysmld\"}",
-  "reason": "#826/#889: a nested element goes inside its nearest shown owner and a nested port on its owner, which is added when not shown; the TypeScript golden predates this",
   "side": "rust"
  },
  {
@@ -725,53 +455,13 @@
   "side": "rust"
  },
  {
-  "case": "test/fixtures/workspace-basic sysml_dodaf_generate {}",
-  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/delivery-action-flow.sysmld\"}",
-  "reason": "#896: crossings are \"not measured\" (count null, measured false) for a diagram without stored routes, and an include is one line; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/drivetrain-interconnection.sysmld\"}",
-  "reason": "#896: crossings are \"not measured\" (count null, measured false) for a diagram without stored routes, and an include is one line; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/lamp-state-transition.sysmld\"}",
-  "reason": "#896: crossings are \"not measured\" (count null, measured false) for a diagram without stored routes, and an include is one line; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/mobility-use-case.sysmld\"}",
-  "reason": "#896: crossings are \"not measured\" (count null, measured false) for a diagram without stored routes, and an include is one line; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/ordering-sequence.sysmld\"}",
-  "reason": "#896: crossings are \"not measured\" (count null, measured false) for a diagram without stored routes, and an include is one line; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/ports-general-auto.sysmld\"}",
-  "reason": "#896: crossings are \"not measured\" (count null, measured false) for a diagram without stored routes, and an include is one line; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/ports-general.sysmld\"}",
-  "reason": "#896: crossings are \"not measured\" (count null, measured false) for a diagram without stored routes, and an include is one line; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
-  "case": "test/fixtures/workspace-basic sysml_read_diagram {\"path\":\"test/fixtures/workspace-basic/requirements.sysmld\"}",
-  "reason": "#896: crossings are \"not measured\" (count null, measured false) for a diagram without stored routes, and an include is one line; the TypeScript golden predates this",
-  "side": "rust"
- },
- {
   "case": "test/fixtures/workspace-basic sysml_remove_from_diagram {\"ids\":[\"n6\"],\"path\":\"test/fixtures/workspace-basic/requirements.sysmld\"}",
   "reason": "#728: a stored line whose nested end node is removed moves back to the owner still shown (satisfy EngineMass by vehicle.engine returns to vehicle); the TypeScript golden dropped the line",
+  "side": "rust"
+ },
+ {
+  "case": "test/fixtures/workspace-basic sysml_dodaf_generate {}",
+  "reason": "#709: without `root` the workspace's single top-level package (the copied DoDAF library excluded) is the root; the TypeScript golden predates this and always refused",
   "side": "rust"
  }
 ]

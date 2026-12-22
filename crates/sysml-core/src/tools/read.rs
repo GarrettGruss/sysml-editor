@@ -3,6 +3,7 @@
 //! `impact-tools.ts` and `query-tools.ts`).
 
 use super::{json_out, rel_path, Handled, ToolContext};
+use crate::edit::behavior_model::guard_of;
 use crate::edit::refscan::walk_references;
 use crate::edit::{expression_text, format_delete_impact, relationship_kinds, Project};
 use crate::model::names::split_qualified;
@@ -439,25 +440,6 @@ fn mark_variability(p: &Project, e: Eid, o: &mut Map<String, Value>) {
     }
 }
 
-/// The guard of a succession or transition `r` owned by `owner`.
-fn guard_of(p: &Project, owner: Eid, r: Eid) -> Option<String> {
-    use crate::edit::behavior_model as bm;
-    let n = bm::N::El(r);
-    match bm::kind(p, n) {
-        "succession" => bm::analyze(p, owner)
-            .successions
-            .iter()
-            .find(|s| s.statement == n)
-            .and_then(|s| s.guard.clone()),
-        "transition" => bm::analyze(p, owner)
-            .transitions
-            .iter()
-            .find(|t| t.statement == r)
-            .and_then(|t| t.guard.clone()),
-        _ => None,
-    }
-}
-
 fn describe_element(ctx: &ToolContext, e: Eid) -> Value {
     let p = ctx.project;
     let el = p.el(e);
@@ -507,7 +489,11 @@ fn describe_element(ctx: &ToolContext, e: Eid) -> Value {
         .doc_of(e)
         .and_then(|d| documentation(&d.tree, &d.text, e.el as usize));
     m.insert("documentation".into(), json!(doc_text));
-    set(&mut m, "expression", expression_text(p, e));
+    set(
+        &mut m,
+        "expression",
+        expression_text(p, e).or_else(|| guard_of(p, e)),
+    );
     mark_variability(p, e, &mut m);
     if let Some(d) = el.direction {
         m.insert("direction".into(), json!(d.as_str()));
@@ -564,6 +550,7 @@ fn describe_element(ctx: &ToolContext, e: Eid) -> Value {
                 if let Some(d) = ie.direction {
                     o.insert("direction".into(), json!(d.as_str()));
                 }
+                mark_variability(p, i.member, &mut o);
                 set(&mut o, "type", type_of(ie));
                 o.insert(
                     "declaredIn".into(),
@@ -581,7 +568,7 @@ fn describe_element(ctx: &ToolContext, e: Eid) -> Value {
             let re = p.el(*r);
             let (s, en) = lines(re);
             let mut o = json!({"kind": re.kind, "name": re.name, "ends": re.ends, "startLine": s, "endLine": en});
-            if let Some(g) = guard_of(p, e, *r) {
+            if let Some(g) = guard_of(p, *r) {
                 o["expression"] = json!(g);
             }
             o

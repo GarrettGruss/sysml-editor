@@ -122,11 +122,6 @@ function derivedEdges(ctx: ToolContext, doc: DiagramDocument, sourceOf: SourceMa
   }
 }
 
-/** Whether any line of the diagram has a stored route; without one its crossings cannot be counted from the file (#896). */
-function storesRoutes(doc: DiagramDocument): boolean {
-  return doc.edges.some((e) => (e.points?.length ?? 0) >= 2) || Object.values(doc.derivedEdges ?? {}).some((l) => (l.points?.length ?? 0) >= 2);
-}
-
 /** The crossings of the saved routes, for a diagram the editor has not measured (closed, or not drawn yet). Always a count (#759). */
 export function savedCrossings(doc: DiagramDocument): { count: number; lines: { a: string; b: string; aId: string; bId: string }[]; measuredWhileOpen: false; source: "saved routes" } {
   const routes = new Map<string, { x: number; y: number }[]>();
@@ -134,6 +129,21 @@ export function savedCrossings(doc: DiagramDocument): { count: number; lines: { 
   for (const [id, l] of Object.entries(doc.derivedEdges ?? {})) if (l.points && l.points.length >= 2) routes.set(id, l.points.map((p) => ({ x: p.x, y: p.y })));
   const found = findCrossings(routes);
   return { count: found.length, lines: found.slice(0, 200).map((c) => ({ a: c.under, b: c.over, aId: c.under, bId: c.over })), measuredWhileOpen: false, source: "saved routes" };
+}
+
+/**
+ * What a read reports for a diagram the editor has not measured, as the Rust core does (#896). `lineIds`: every line drawn, stored
+ * or derived. Without lines the count is 0; lines without any stored route are not measured; with routes for only some, the note says so.
+ */
+function reportedCrossings(doc: DiagramDocument, lineIds: readonly string[]): Record<string, unknown> {
+  const stored = new Set(doc.edges.filter((e) => (e.points?.length ?? 0) >= 2).map((e) => e.id));
+  const routed = lineIds.filter((id) => stored.has(id) || (doc.derivedEdges?.[id]?.points?.length ?? 0) >= 2).length;
+  if (routed === 0 && lineIds.length)
+    return { count: null, measured: false, lines: [], measuredWhileOpen: false, source: "saved routes", note: "not measured: the diagram stores no route for its lines. Open it in the editor to measure its crossings." };
+  return {
+    ...savedCrossings(doc),
+    ...(routed < lineIds.length ? { note: `partly measured: only ${routed} of ${lineIds.length} lines have a stored route, and the count covers those alone. Open the diagram in the editor to measure all its crossings.` } : {}),
+  };
 }
 
 /**
@@ -180,7 +190,7 @@ const readDiagram: ToolDefinition = {
   description:
     "Read one diagram: its kind, root element, and every node and edge with the element it shows (name, qualified name, kind, types, relationship ends), " +
     "containment (`parent`), stored positions (x, y, w, h, relative to the parent node, when known), edge routes (`points`; `routeStale: true` when the route no longer joins its end boxes, so the renderer does not draw it as stored) and unresolved references (items whose element no longer exists). " +
-    "If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved, crossings } where `crossings` ({ count, lines: [{ a, b, aId, bId }], measuredWhileOpen }) lists the places where drawn lines cross, as the open diagram view last measured them (for a diagram the editor has not measured, the crossings of its saved routes, `measuredWhileOpen: false`; for one that stores no routes `count` is null with `measured: false` and a \"not measured\" note); fix them by moving nodes or running sysml_layout_diagram. `nodes` also lists the parameter pins an Action Flow view draws from the model (`pin: true`, `derived: true` when the diagram does not store them, `attachedTo` the action, and an `element` with kind, name, qualifiedName, direction and type). `edges` also lists the lines the view derives from the model (specialization, composition, typing; not stored in the file) with `derived: true`, a `relationship` and the source and target node ids. " +
+    "If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved, crossings } where `crossings` ({ count, lines: [{ a, b, aId, bId }], measuredWhileOpen }) lists the places where drawn lines cross, as the open diagram view last measured them (for a diagram the editor has not measured, the crossings of its saved routes, `measuredWhileOpen: false`; when it has lines but stores no route for them `count` is null with `measured: false` and a \"not measured\" note; when only some have one, the count covers those and `note` says how many); fix them by moving nodes or running sysml_layout_diagram. `nodes` also lists the parameter pins an Action Flow view draws from the model (`pin: true`, `derived: true` when the diagram does not store them, `attachedTo` the action, and an `element` with kind, name, qualifiedName, direction and type). `edges` also lists the lines the view derives from the model (specialization, composition, typing; not stored in the file) with `derived: true`, a `relationship` and the source and target node ids. " +
     "With `includeImage: true` the result also carries a PNG of the diagram (light theme, at most 1600 px wide) rendered by the diagram view as a second content item; with `format: \"svg\"` it carries the SVG text instead, in the JSON as `image.svg`. " +
     "If the diagram is not open, it is rendered in a short-lived editor tab beside the current one that is closed again at once (focus and the active editor stay as they are); " +
     "if rendering fails or times out, the JSON is returned with an `image` note saying the image is unavailable and why. Large diagrams are truncated with a note.",
@@ -202,7 +212,12 @@ const readDiagram: ToolDefinition = {
     const described = describeDiagram(c.doc, ctx.index, { sourceOf: c.sourceOf });
     const pins = pinItems(ctx, c.doc, c.sourceOf);
     const nodes = [...described.nodes.map((n) => { const p = pins.get(n.id); return p ? { ...n, pin: true, attachedTo: p.attachedTo } : n; }), ...[...pins.values()].filter((p) => p.derived)];
-    const out: Record<string, unknown> = { path: c.path, open: c.open, unsaved: c.unsaved, ...described, nodes, edges: [...described.edges, ...derivedEdges(ctx, c.doc, c.sourceOf, new Set(described.edges.map((e) => e.id)), c.elementOfId)], crossings: c.crossings ? { count: c.crossings.count, lines: c.crossings.pairs.map((p) => ({ a: p.a, b: p.b, aId: p.aId, bId: p.bId })), measuredWhileOpen: c.crossings.open } : storesRoutes(c.doc) ? savedCrossings(c.doc) : { count: null, measured: false, lines: [], measuredWhileOpen: false, source: "saved routes", note: "not measured: the diagram stores no routes. Open it in the editor, or run sysml_layout_diagram, to measure its crossings." } };
+    const storedIds = new Set(c.doc.edges.map((e) => e.id));
+    const derived = derivedEdges(ctx, c.doc, c.sourceOf, storedIds, c.elementOfId);
+    const crossings = c.crossings
+      ? { count: c.crossings.count, lines: c.crossings.pairs.map((p) => ({ a: p.a, b: p.b, aId: p.aId, bId: p.bId })), measuredWhileOpen: c.crossings.open }
+      : reportedCrossings(c.doc, [...storedIds, ...derived.map((e) => e.id as string)]);
+    const out: Record<string, unknown> = { path: c.path, open: c.open, unsaved: c.unsaved, ...described, nodes, edges: [...described.edges, ...derived], crossings };
     if (input.includeImage !== true) return json(out);
     const format = input.format === "svg" ? "svg" : "png";
     const img = await svc.renderImage(path, format);
@@ -263,6 +278,23 @@ const createDiagramTool: ToolDefinition = {
 
 // ------------------------------------------------------------------ sysml_add_to_diagram
 
+/** The refusal for names that match nothing; a name that is the end of longer names lists a few of those (#889). As the Rust core words it. */
+function missingElements(ctx: ToolContext, names: readonly string[]): string {
+  const msg = `None of the elements exist: ${names.join(", ")}. Use sysml_get_element_tree to find qualified names.`;
+  // A path written with dots (`unit.radio`) is the same name; a dot inside quotes stays.
+  const tails = names.map((n) => `::${n.replace(/'(?:[^'\\]|\\.)*'|\./g, (m) => (m === "." ? "::" : m))}`);
+  const found = tails.map(() => new Set<string>());
+  const walk = (e: Element): void => {
+    const q = e.qualifiedName;
+    if (q !== undefined) tails.forEach((t, i) => { if (q.endsWith(t)) found[i]!.add(q); });
+    for (const m of e.members) walk(m);
+  };
+  for (const uri of ctx.index.uris()) if (!isLibraryUri(uri)) for (const r of ctx.index.getDocument(uri)?.model.roots ?? []) walk(r);
+  const shortest = (a: string, b: string): number => a.length - b.length || (a < b ? -1 : 1);
+  const hints = [...new Set(found.flatMap((s) => [...s].sort(shortest).slice(0, 3)))].slice(0, 10);
+  return hints.length ? `${msg} Names start at the root package. Did you mean: ${hints.join(", ")}?` : msg;
+}
+
 const addToDiagram: ToolDefinition = {
   name: "sysml_add_to_diagram",
   description:
@@ -288,10 +320,10 @@ const addToDiagram: ToolDefinition = {
     if (names.length > DIAGRAM_ELEMENT_CAP) throw new ToolError(`At most ${DIAGRAM_ELEMENT_CAP} elements per call; split the request.`);
     const notFound = names.filter((q) => !elementNamed(ctx, q));
     const els = names.flatMap((q) => (elementNamed(ctx, q) ? [workspaceElement(ctx, q)] : []));
-    if (!els.length) throw new ToolError(`None of the elements exist: ${names.slice(0, 10).join(", ")}. Use sysml_get_element_tree to find qualified names.`);
+    if (!els.length) throw new ToolError(missingElements(ctx, names));
     let added = 0;
     const r = await svc.edit(path, "Add to Diagram", (doc, sourceOf) => {
-      const res = addElements(doc, ctx.index, els, { sourceOf });
+      const res = addElements(doc, ctx.index, els, { sourceOf, nest: true });
       added = res.added.length;
       return res.added.length ? res.doc : undefined;
     });
