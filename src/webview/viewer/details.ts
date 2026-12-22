@@ -19,7 +19,7 @@ export function detailRows(d: Details): Row[] {
 
 export const relationshipText = (r: NonNullable<Details["relationships"]>[number]): string => (r.direction === "out" ? `${r.kind} \u2192 ${r.other}` : `${r.kind} \u2190 ${r.other}`);
 
-export const EMPTY_DETAILS = "Select a node or a line to see its details.";
+export const EMPTY_DETAILS = "Select a node or a line to see its details. A small square in a node's corner means there is a diagram inside: click it, or press Enter on the node. Shift+Enter goes up, Space selects.";
 
 /** Replaces the content of `root`. Uses `textContent` only. */
 export function renderDetails(root: HTMLElement, d: Details | undefined): void {
