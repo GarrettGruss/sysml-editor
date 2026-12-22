@@ -27,3 +27,5 @@ button {
 }
 button:hover:not(:disabled) { background: var(--vscode-button-secondaryHoverBackground); }
 button:disabled { opacity: 0.5; cursor: default; }
+
+.kind { color: #6a6a6a !important; }
