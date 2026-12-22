@@ -253,7 +253,7 @@ A configurations table SHALL list configurable attributes and variations, one ro
 - **THEN** each feature path has its own row
 
 ### Requirement: Requirement action palette
-Right-clicking a requirement in the document view, or pressing the context-menu key or Shift+F10 on it, SHALL open a palette: Add (child, sibling, assume, require, subject, attribute, stakeholder, framed concern), Trace (satisfied by, verified by, derive from), Hide and Show children, Move up and down, Nest and Un-nest, Rename, Reveal in Model view and Delete. Items that do not apply SHALL be disabled.
+Right-clicking a requirement in the document view, or pressing the context-menu key or Shift+F10 on it, SHALL open a palette of its actions: Add (child, sibling, assume, require, subject, attribute, stakeholder, framed concern), Trace (satisfied by, verified by, derive from, and one Remove derivation item for each derivation of the requirement), Show in Diagram, Hide and Show children, Move up and down, Nest and Un-nest, Rename, Reveal in Model view and Delete. Items that do not apply SHALL be disabled.
 
 #### Scenario: Add a child from the palette
 - **WHEN** the user right-clicks requirement `MFRQ01` and chooses Add, Child requirement

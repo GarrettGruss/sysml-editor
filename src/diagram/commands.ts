@@ -5,7 +5,7 @@ import type { Element } from "../shared/model/types.js";
 import { homeElement, missingFrom, projectName, projectOf, readerFor, type ModelReader } from "../shared/model/reader.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import type { ModelNode } from "../tree/tree-model.js";
-import { resolveNode } from "../tree/tree-model.js";
+import { nodeForElement, resolveNode } from "../tree/tree-model.js";
 import { outlineTarget } from "../tree/outline-view.js";
 import { createDiagram, diagramKindsFor } from "./create.js";
 import { drillContext, insideOf, originOf, parentOf, type PathLevel } from "./inside.js";
@@ -20,9 +20,11 @@ import { KIND_LABELS, defaultDiagramFileName, fileRoots, listElements, uniqueFil
 import { uriKey } from "../uri-key.js";
 import { makeSourceMapper } from "./resolve.js";
 import { HIDDEN_FOLDERS_GLOB, makeIndexFilter } from "../util/exclude.js";
-import { showError, showInfo, showWarning } from "../ui-messages.js";
+import { reportMessage, showError, showInfo, showWarning } from "../ui-messages.js";
 import { shownIn, shownInOthers, type ShownIn } from "./shown-in.js";
 import { shownName } from "./connections.js";
+
+const NEW_DIAGRAM = "New Diagram";
 
 const decoder = new TextDecoder();
 const exists = async (uri: vscode.Uri) => vscode.workspace.fs.stat(uri).then(() => true, () => false);
@@ -222,7 +224,13 @@ export async function showInDiagram(deps: DiagramCommandDeps, node?: ModelNode):
   const sourceOf = (uri: string) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString());
   const hits = deps.files.index.showing(element, readIndex(deps), sourceOf, deps.diagrams.openDocuments());
   if (!hits.length) {
-    void showInfo(`No diagram shows ${element.qualifiedName ?? element.name ?? "this element"}.`);
+    // None shows it: offer a new diagram of it (not a modal; the notification goes away by itself).
+    const text = `No diagram shows ${element.qualifiedName ?? element.name ?? "this element"}.`;
+    reportMessage("information", text);
+    // Not awaited: the command (an agent may have run it) must not wait until the notification is closed.
+    void vscode.window.showInformationMessage(text, NEW_DIAGRAM).then(async (pick) => {
+      if (pick === NEW_DIAGRAM) await newDiagram(deps, node ?? nodeForElement(readIndex(deps), element));
+    }).then(undefined, (e: unknown) => showError(`The diagram could not be created: ${e instanceof Error ? e.message : String(e)}`));
     return;
   }
   const items = hits.map((h) => ({ label: vscode.workspace.asRelativePath(vscode.Uri.parse(h.uri)), hit: h }));

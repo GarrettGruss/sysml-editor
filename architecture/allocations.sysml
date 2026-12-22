@@ -671,6 +671,9 @@ package Allocations {
     allocation a_e_78m97vga0xha_57019d4c {
         @Allocation { source = "e_78m97vga0xha"; target = "e_hp9r4ad2ayhb"; targetPath = "crates/sysml-core/src/tools/diagram_model.rs"; targetSymbol = "crates::sysml-core::tools::diagram_model"; }
     }
+    allocation a_e_791n34yw77ef_dcn0983 {
+        @Allocation { source = "e_791n34yw77ef"; targetGlob = "src/client/disk-change-notice**"; }
+    }
     allocation a_e_791n34yw77ef_fc1af07e {
         @Allocation { source = "e_791n34yw77ef"; targetGlob = "src/client/sync-open-documents**"; }
     }

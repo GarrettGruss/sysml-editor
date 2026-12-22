@@ -1,4 +1,6 @@
 /** The requirements editor used by keyboard (`add-accessibility-requirements`, D202). Run with `npm run test:page`. */
+import { readFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import state from "./fixtures/requirements.json";
 import { closeWebviews, openWebview, type Webview } from "./webview.js";
@@ -43,4 +45,38 @@ describe("Matrix view", () => {
     await w.page.locator("[data-testid=filter-not-satisfied]").focus(); await w.press("Enter");
     expect(await w.said()).toMatch(/^Not satisfied: \d+ of \d+ requirements shown$/);
   });
+});
+
+describe("Remove derivation and Show in Diagram in the palette (#982)", () => {
+  const BLOCKED = "This derivation is written by hand";
+  const derived = structuredClone(state) as unknown as { table: { rows: { qn: string; derivedFrom: object[]; derives: object[] }[] } };
+  const row = derived.table.rows.find((r) => r.qn === BETA)!;
+  row.derivedFrom = [{ key: "k1", label: "R1 Alpha", connectionKey: "k1", derivedQn: BETA }, { key: "k2", label: "R4 Delta", connectionKey: "k2", derivedQn: BETA, removeBlocked: BLOCKED }];
+  for (const view of ["document", "matrix"] as const) {
+    it(`${view}: by mouse, Shift+F10 and the menu key; a refusal says why; no violation from axe-core with the menu open`, async () => {
+      const w = await open(view);
+      await w.send({ type: "render", state: derived, scope: { kind: "package", qualifiedName: "Spec" }, view, generation: 2 });
+      await w.page.waitForTimeout(100);
+      const place = w.page.locator(view === "document" ? `.item[data-qn="${BETA}"] > .req-block .item-head` : `tr[data-qn="${BETA}"]`).first();
+      const focus = w.page.locator(view === "document" ? `.item[data-qn="${BETA}"] > .req-block .drag-handle` : `tr[data-qn="${BETA}"] [data-cell=requirement] a`).first();
+      const menu = w.page.locator("[data-testid=item-menu]");
+      const byKey = (k: string) => async () => { await focus.focus(); await w.press(k); };
+      for (const openMenu of [() => place.click({ button: "right" }), byKey("Shift+F10"), byKey("ContextMenu")]) {
+        await openMenu(); await menu.waitFor(); await w.sent();
+        await w.page.locator("[data-testid=menu-remove-derivation-0]").focus(); await w.press("Enter");
+        expect((await w.sent("intent")).map((m) => m.intent)).toEqual([{ type: "removeDerivation", connectionKey: "k1", derivedQn: BETA }]);
+        await openMenu(); await menu.waitFor();
+        await w.page.locator("[data-testid=menu-show-in-diagram]").focus(); await w.press("Enter");
+        expect((await w.sent("intent")).map((m) => m.intent)).toEqual([{ type: "navigate", qn: BETA, to: "diagram" }]);
+      }
+      await byKey("Shift+F10")(); await menu.waitFor();
+      await w.page.evaluate(await readFile(resolve(__dirname, "../../node_modules/axe-core/axe.min.js"), "utf8"));
+      const found = await w.page.evaluate(async () => (await (window as any).axe.run("[data-testid=item-menu]")).violations.map((v: any) => `${v.id}: ${JSON.stringify(v.nodes.map((n: any) => n.target))}`));
+      expect(found).toEqual([]);
+      await w.page.locator("[data-testid=menu-remove-derivation-1]").focus(); await w.press("Enter");
+      expect(await w.said()).toContain(BLOCKED);
+      expect(await w.sent("intent")).toEqual([]);
+      expect(w.errors).toEqual([]);
+    });
+  }
 });

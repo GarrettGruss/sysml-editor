@@ -9,7 +9,7 @@ import { reportSelection } from "./selection.js";
 import { markFocus, movedTo, restoreFocus } from "./focus.js";
 import { filterAnnouncement, matrixMetrics, matrixView } from "./matrix-view.js";
 import type { MatrixFilter } from "../../requirements/matrix-shape.js";
-import { LEGEND, gutterCells, matrixMenuItems, menuItems, nestHow, statusClass, type MenuAction, type NestContext } from "./doc-menu.js";
+import { LEGEND, removeDerivationLabel, gutterCells, matrixMenuItems, menuItems, nestHow, statusClass, type DerivationEntry, type MenuAction, type NestContext } from "./doc-menu.js";
 import { parseMarkdown, type Inline, type MdBlock } from "../../requirements/markdown.js";
 
 interface VsCodeApi {
@@ -686,6 +686,28 @@ function placeMenu(menu: HTMLElement, x: number, y: number): void {
   menu.style.top = `${Math.max(4, Math.min(y, window.innerHeight - menu.offsetHeight - 4))}px`;
 }
 
+/** The derivations of a requirement for the palette, from the rows of the state (they carry the keys and the reason a removal is refused). */
+function derivationsOf(qn: string): { entry: DerivationEntry; connectionKey: string; derivedQn?: string }[] {
+  const row = state?.table.rows.find((r) => r.qn === qn);
+  if (!row) return [];
+  const pick = (dir: "from" | "to", list: RelationVM[]) => list.filter((r) => r.connectionKey !== undefined).map((r) => ({ entry: { dir, label: r.label, ...(r.removeBlocked ? { blocked: r.removeBlocked } : {}) } as DerivationEntry, connectionKey: r.connectionKey!, ...(r.derivedQn ? { derivedQn: r.derivedQn } : {}) }));
+  return [...pick("from", row.derivedFrom), ...pick("to", row.derives)];
+}
+
+/** Remove the derivation of the palette item `k` of `qn`, or say why it is refused. The intent is the one of the old table, so undo and refusals are the same. */
+function removeDerivationAt(qn: string, k: number): void {
+  const d = derivationsOf(qn)[k];
+  if (!d) return;
+  if (d.entry.blocked) {
+    notice = { level: "error", message: d.entry.blocked };
+    live.say(d.entry.blocked);
+    draw();
+    return;
+  }
+  intent({ type: "removeDerivation", connectionKey: d.connectionKey, ...(d.derivedQn ? { derivedQn: d.derivedQn } : {}) });
+  live.say(`Removing the derivation ${removeDerivationLabel(d.entry).replace("Remove derivation ", "")}.`);
+}
+
 /** The action palette of one requirement (D168): a menu at the pointer; Arrow keys move, Enter chooses, Escape closes. */
 function openItemMenu(qn: string, x: number, y: number): void {
   const ctx = itemCtx.get(qn);
@@ -695,20 +717,21 @@ function openItemMenu(qn: string, x: number, y: number): void {
   itemMenuAt = { qn, x, y };
   removePalette();
   itemMenuFocus = (document.activeElement as HTMLElement | null) ?? undefined;
-  const run = (action: MenuAction) => {
+  const run = (action: MenuAction, arg?: number) => {
     closeItemMenu(true);
+    if (action === "remove-derivation") return removeDerivationAt(i.qn, arg ?? -1);
     doItemAction(ctx, action);
   };
   const menu = h("div", { class: "item-menu", role: "menu", "data-testid": "item-menu", "aria-label": `Actions of ${i.name || i.qn}` });
   let group = "";
-  for (const m of menuItems({ editable: i.editable, hasChildren: i.children.length > 0, childrenHidden: collapsed.has(i.qn), canMoveUp: i.canMoveUp, canMoveDown: i.canMoveDown, canNest: ctx.nest.prevQn !== undefined, canUnnest: ctx.nest.parent !== undefined, hasSubject: i.hasSubject ?? false })) {
+  for (const m of menuItems({ editable: i.editable, hasChildren: i.children.length > 0, childrenHidden: collapsed.has(i.qn), canMoveUp: i.canMoveUp, canMoveDown: i.canMoveDown, canNest: ctx.nest.prevQn !== undefined, canUnnest: ctx.nest.parent !== undefined, hasSubject: i.hasSubject ?? false, derivations: derivationsOf(i.qn).map((d) => d.entry) })) {
     if (m.group !== group) {
       if (group) menu.append(h("div", { class: "menu-sep", role: "separator" }));
       if (m.group === "Add" || m.group === "Trace") menu.append(h("div", { class: "menu-head", role: "presentation" }, m.group.toUpperCase()));
       group = m.group;
     }
-    const b = h("button", { type: "button", role: "menuitem", class: "mi", "data-testid": "menu-" + m.action, "data-action": m.action, disabled: m.disabled }, h("span", {}, m.label), m.key ? h("span", { class: "k" }, m.key) : undefined);
-    b.addEventListener("click", () => run(m.action));
+    const b = h("button", { type: "button", role: "menuitem", class: "mi", "data-testid": "menu-" + m.action + (m.arg !== undefined ? "-" + m.arg : ""), "data-action": m.action, disabled: m.disabled, ...(m.reason ? { title: m.reason, "aria-description": m.reason } : {}) }, h("span", {}, m.label), m.key ? h("span", { class: "k" }, m.key) : undefined);
+    b.addEventListener("click", () => run(m.action, m.arg));
     menu.append(b);
   }
   menu.addEventListener("keydown", (ev) => {
@@ -735,9 +758,11 @@ function openMatrixMenu(qn: string, x: number, y: number): void {
   removePalette();
   itemMenuFocus = (document.activeElement as HTMLElement | null) ?? undefined;
   const anchor = () => document.querySelector<HTMLElement>(`tr[data-qn="${qn.replace(/["\\]/g, "\\$&")}"] [data-cell=requirement]`) ?? document.body;
-  const run = (action: MenuAction) => {
+  const run = (action: MenuAction, arg?: number) => {
     closeItemMenu(true);
     switch (action) {
+      case "remove-derivation": removeDerivationAt(qn, arg ?? -1); break;
+      case "show-in-diagram": intent({ type: "navigate", qn, to: "diagram" }); break;
       case "add-sub": ask(anchor(), `Name of the requirement inside ${row.name}`, "ask-sub", (t) => intent({ type: "addRequirement", kind: "requirement", id: "", name: t, ownerQn: qn })); break;
       case "satisfied-by": intent({ type: "addSatisfy", qn }); break;
       case "verified-by": intent({ type: "addVerify", qn }); break;
@@ -749,13 +774,13 @@ function openMatrixMenu(qn: string, x: number, y: number): void {
   };
   const menu = h("div", { class: "item-menu", role: "menu", "data-testid": "item-menu", "aria-label": `Actions of ${row.name || qn}` });
   let group = "";
-  for (const m of matrixMenuItems({ editable: row.editable })) {
+  for (const m of matrixMenuItems({ editable: row.editable, derivations: derivationsOf(qn).map((d) => d.entry) })) {
     if (m.group !== group) {
       if (group) menu.append(h("div", { class: "menu-sep", role: "separator" }));
       group = m.group;
     }
-    const b = h("button", { type: "button", role: "menuitem", class: "mi", "data-testid": "menu-" + m.action, "data-action": m.action, disabled: m.disabled }, h("span", {}, m.label));
-    b.addEventListener("click", () => run(m.action));
+    const b = h("button", { type: "button", role: "menuitem", class: "mi", "data-testid": "menu-" + m.action + (m.arg !== undefined ? "-" + m.arg : ""), "data-action": m.action, disabled: m.disabled, ...(m.reason ? { title: m.reason, "aria-description": m.reason } : {}) }, h("span", {}, m.label));
+    b.addEventListener("click", () => run(m.action, m.arg));
     menu.append(b);
   }
   menu.addEventListener("keydown", (ev) => {
@@ -819,6 +844,7 @@ function doItemAction(ctx: ItemCtx, action: MenuAction): void {
       break;
     }
     case "rename": renameItem(i.qn); break;
+    case "show-in-diagram": intent({ type: "navigate", qn: i.qn, to: "diagram" }); break;
     case "reveal": intent({ type: "navigate", qn: i.qn, to: "tree" }); break;
     case "delete": intent({ type: "deleteRequirement", qn: i.qn }); break;
   }
