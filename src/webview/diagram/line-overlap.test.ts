@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import { overlappingStretches } from "../../../test/support/line-overlap.js";
 import type { VmEdge, VmNode, ViewModel } from "../../diagram/view-model.js";
 import type { DiagramGroup } from "../../shared/diagram-groups.js";
+import { wholeLayout } from "./auto-layout.js";
 import { barProblems } from "./bar.js";
-import { absoluteBoxes, type Box, type Measure, type Pt } from "./geometry.js";
+import { type Box, type Measure, type Pt } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
 import { overlapBetween, overlapsOf, separateOverlaps, type OverlapItem } from "./line-overlap.js";
 import { buildSvg } from "./svg.js";
@@ -52,6 +53,23 @@ describe("stretches of different lines on one track (issue 1016)", () => {
     expect(x.pts).toEqual(pts([100, 30], [300, 30]));
     expect(overlapsOf([x.pts, y.pts]).length).toBe(1);
   });
+  it("lines from one vertex may share 24 px, and one that shares more turns off earlier or steps aside", () => {
+    const from = box(0, 0, 40, 40), b = box(300, 100), c = box(120, 200);
+    const straight = pts([40, 20], [350, 20], [350, 100]);
+    expect(overlapBetween(pts([40, 20], [64, 20], [64, 230], [120, 230]), straight)).toBe(0);
+    expect(overlapBetween(pts([40, 20], [65, 20], [65, 230], [120, 230]), straight)).toBe(25);
+    // The same length elsewhere is an overlap.
+    expect(overlapBetween(pts([90, 60], [90, 20], [110, 20], [110, 60]), straight)).toBe(20);
+    const one = item(straight.map((p) => ({ ...p })), from, b, { lockStart: true }), two = item(pts([40, 20], [100, 20], [100, 230], [120, 230]), from, c, { lockStart: true });
+    separateOverlaps([one, two]);
+    expect(overlapsOf([one.pts, two.pts])).toEqual([]);
+    expect([one.pts[0], two.pts[0]]).toEqual([{ x: 40, y: 20 }, { x: 40, y: 20 }]);
+    // Neither can turn earlier (both end above): one steps aside after the shared stretch.
+    const l = item(pts([40, 20], [350, 20], [350, 100]), from, b, { lockStart: true }), m = item(pts([40, 20], [170, 20], [170, 200]), from, c, { lockStart: true, lockEnd: true });
+    separateOverlaps([l, m]);
+    expect(overlapsOf([l.pts, m.pts])).toEqual([]);
+    expect(m.pts[m.pts.length - 1]).toEqual({ x: 170, y: 200 });
+  });
   it("a route that would leave its node's side or run through a node is not taken", () => {
     const a = box(0, 0, 100, 20), b = box(300, 0, 100, 20);
     const x = item(pts([100, 10], [300, 10]), a, b), y = item(pts([100, 10], [300, 10]), a, b, { movable: false });
@@ -78,6 +96,10 @@ describe("the bar names lines on one track", () => {
   it("lines that only touch, and the branches of a tree of specialisations, are not reported", () => {
     const touch = barProblems(vm([edge("e1", "a", "b"), edge("e2", "c", "d")]), abs, new Map([["e1", pts([100, 30], [200, 30])], ["e2", pts([201, 30], [400, 30])]]), new Map());
     expect(touch.problems.map((p) => p.code)).not.toContain("line-overlap");
+    // A flow drawn on the line of its succession is one line (issue 248); two connections on the same points are not.
+    const same = new Map([["e1", pts([100, 30], [400, 30])], ["e2", pts([100, 30], [400, 30])]]);
+    expect(barProblems(vm([edge("e1", "a", "b", { style: "succession" }), edge("e2", "a", "b", { style: "flow" })]), abs, same, new Map()).problems.map((p) => p.code)).not.toContain("line-overlap");
+    expect(barProblems(vm([edge("e1", "a", "b"), edge("e2", "a", "b")]), abs, same, new Map()).problems.map((p) => p.code)).toContain("line-overlap");
     const tree = barProblems(vm([edge("e1", "a", "b", { style: "specialization" }), edge("e2", "c", "b", { style: "specialization" })]), abs, new Map([["e1", pts([100, 30], [400, 30])], ["e2", pts([100, 30], [400, 30])]]), new Map());
     expect(tree.problems.map((p) => p.code)).not.toContain("line-overlap");
   });
@@ -126,6 +148,34 @@ describe("a drawing has no lines on top of each other", () => {
     const { svg, over } = await overlaps(vm, { boxes, routes });
     expect(over).toEqual([]);
     expect(svg.routes.has("e3")).toBe(true);
-    void absoluteBoxes;
+  });
+  const four = { nodes: [node("a"), node("b"), node("c"), node("d")], boxes: new Map([["a", box(0, 0)], ["b", box(400, 0)], ["c", box(0, 200)], ["d", box(400, 200)]]) };
+  // Both run along y=30 for 40 px: e1 leaves a there and e2 enters b there.
+  const r1 = pts([100, 30], [220, 30], [220, 230], [400, 230]), r2 = pts([100, 230], [180, 230], [180, 30], [400, 30]);
+  it("a stored route stays as it is stored: the file does not say which ones the user drew", async () => {
+    const vm: ViewModel = { kind: "general", root: "R", nodes: four.nodes, edges: [edge("e1", "a", "d", { points: r1 }), edge("e2", "c", "b", { points: r2 })] };
+    const { svg, over } = await overlaps(vm, { boxes: four.boxes, routes: new Map() });
+    expect(svg.routes.get("e1")).toEqual(r1);
+    expect(svg.routes.get("e2")).toEqual(r2);
+    expect(over.length).toBe(1);
+    // The automatic line gives way to the stored one, and to one being dragged.
+    const auto = { ...vm, edges: [edge("e1", "a", "d", { points: r1 }), edge("e2", "c", "b")] };
+    const one = await overlaps(auto, { boxes: four.boxes, routes: new Map([["e2", r2]]) });
+    expect(one.svg.routes.get("e1")).toEqual(r1);
+    expect(one.over).toEqual([]);
+    const drag = buildSvg({ ...vm, edges: [edge("e1", "a", "d"), edge("e2", "c", "b")] }, four.boxes, measure, {}, { routes: new Map([["e2", r2]]), overrides: new Map([["e1", { points: r1 }]]) });
+    expect(drag.routes.get("e1")).toEqual(r1);
+    expect(named(drag.routes)).toEqual([]);
+  });
+  it("the routes a layout stores are drawn as they are stored", async () => {
+    const nodes = ["a", "b", "c", "d", "e", "f"].map((id) => node(id));
+    const pairs: [string, string][] = [["a", "d"], ["a", "e"], ["b", "d"], ["b", "f"], ["c", "e"], ["c", "d"], ["d", "a"], ["f", "a"]];
+    const vm: ViewModel = { kind: "general", root: "R", nodes, edges: pairs.map(([x, y], i) => edge(`e${i}`, x, y)) };
+    const l = await wholeLayout(vm, new Map(), new Set(), elk, measure);
+    const box = new Map(l.boxes.map((b) => [b.id, b])), route = new Map(l.edges.map((e) => [e.id, e.points]));
+    const saved: ViewModel = { ...vm, nodes: nodes.map((n) => { const { x, y, w, h } = box.get(n.id)!; return { ...n, geometry: { x, y, w, h } }; }), edges: vm.edges.map((e) => ({ ...e, points: route.get(e.id)! })) };
+    const { svg, over } = await overlaps(saved);
+    expect(over).toEqual([]);
+    expect(Object.fromEntries(svg.routes)).toEqual(Object.fromEntries(route));
   });
 });

@@ -81,6 +81,8 @@ export interface BuildExtras {
   /** Stored or ELK routes (absolute) tried before computing one. */
   routes?: ReadonlyMap<string, readonly Pt[]>;
   selected?: ReadonlySet<string>;
+  /** Only the routes are asked for: labels, which take most of the time, are not placed. */
+  routesOnly?: boolean;
 }
 
 export const esc = (s: string): string => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -780,12 +782,15 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     }
   }
   squareEnds(movable.filter((d) => !treeTails.has(d.e.id)).map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, ok: okFor(d) })));
-  // Stretches of different lines on one track are moved apart; a stored route, a user's route, a message and a tree of specialisations stay (issue 1016).
+  // Stretches of different lines on one track are moved apart (issue 1016). A stored route that is drawn as it is stored stays: the file does not say
+  // which routes a user drew, and a layout stores the lines as drawn here. One that a pass above moved onto another line goes back to its stored
+  // place, or off that line. A message, a route being dragged and a tree of specialisations stay too.
   {
     const live = drawn.filter((d) => !mergedInto.has(d.e.id) && d.e.source !== d.e.target);
-    const auto = (d: (typeof drawn)[number]) => !d.e.fixed && !extras.overrides?.get(d.e.id)?.points && !treeTails.has(d.e.id);
+    const storedOf = (d: (typeof drawn)[number]) => (d.e.points?.length && routeFits(d.e.points as Pt[], d.ends[0]!, d.ends[1]!) ? (d.e.points as Pt[]) : undefined);
+    const auto = (d: (typeof drawn)[number]) => { const s = storedOf(d); return !d.e.fixed && !(s && samePts(s, d.pts)) && !extras.overrides?.get(d.e.id)?.points && !treeTails.has(d.e.id); };
     const pinned = (id: string, snap: unknown) => { const n = byId.get(id); return !!n && (n.attachedTo !== undefined || n.shape === "port" || hasFixedSnaps(n.shape) || snap !== undefined); };
-    separateOverlaps(live.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, movable: auto(d), lockStart: pinned(d.e.source, d.e.snap?.src), lockEnd: pinned(d.e.target, d.e.snap?.tgt), ok: okFor(d) })), [], (i, j) => {
+    separateOverlaps(live.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, movable: auto(d), lockStart: pinned(d.e.source, d.e.snap?.src), lockEnd: pinned(d.e.target, d.e.snap?.tgt), stored: storedOf(d), ok: okFor(d) })), (i, j) => {
       // Lines that are one thing on purpose: the branches of a tree of specialisations into one parent.
       const p = live[i]!.e, q = live[j]!.e;
       return p.style === "specialization" && q.style === "specialization" && p.target === q.target;
@@ -817,7 +822,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const lifeX = vm.nodes.filter((n) => n.shape === "lifeline" && abs.has(n.id)).map((n) => abs.get(n.id)!.x + abs.get(n.id)!.w / 2);
   const placedHere: (typeof drawn)[number][] = [], costs = new Map<string, number>();
   for (const d of drawn) {
-    if (!d.e.label || laidOut.has(d.e.id)) continue;
+    if (extras.routesOnly || !d.e.label || laidOut.has(d.e.id)) continue;
     if (d.e.fixed) {
       // Above the arrow, between its ends; a self-message's label sits to the right of its loop.
       const p = d.pts, lw = measure((d.e.unordered ? "\u2248 " : "") + d.e.label, "small") + 4;

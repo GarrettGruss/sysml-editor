@@ -155,15 +155,20 @@ fn check_doc(ctx: &ToolContext, f: &File, doc: &Value, limit: usize) -> Vec<Diag
             }
         }
     }
+    let mut trees: HashMap<String, String> = HashMap::new();
     if let Some(de) = doc.get("derivedEdges").and_then(Value::as_object) {
         let r = Resolver::new(&ctx.project.ws);
         let res2 = super::super::diagram_model::resolve_doc(ctx, &f.uri, doc);
-        let derived: HashSet<String> = super::super::diagram_model::view_model(ctx, &r, doc, &res2)
-            .edges
-            .into_iter()
-            .filter(|e| e.derived)
-            .map(|e| e.id)
-            .collect();
+        let mut derived: HashSet<String> = HashSet::new();
+        for e in super::super::diagram_model::view_model(ctx, &r, doc, &res2).edges {
+            if !e.derived {
+                continue;
+            }
+            if e.style == "specialization" {
+                trees.insert(e.id.clone(), e.target);
+            }
+            derived.insert(e.id);
+        }
         for (id, layout) in de {
             if !derived.contains(id) {
                 out.push(problem(Some(id), Severity::Warning, UNRESOLVED_DERIVED, format!("Derived line {id} has a saved route but the model no longer derives it between nodes of the diagram.")));
@@ -187,7 +192,7 @@ fn check_doc(ctx: &ToolContext, f: &File, doc: &Value, limit: usize) -> Vec<Diag
     if pairs.len() > limit {
         out.extend(crossings_problem(&pairs));
     }
-    out.extend(line_overlap_problem(&overlap_pairs(&routes)));
+    out.extend(line_overlap_problem(&overlap_pairs(&routes, &trees)));
     // Overlaps between nodes that are not nested (positions are relative to the parent).
     let ancestors = |start: &str| -> HashSet<&str> {
         let mut v = HashSet::new();

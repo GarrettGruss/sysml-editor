@@ -654,6 +654,7 @@ fn bar_of(
             source: e["source"].as_str().unwrap_or_default().to_string(),
             target: e["target"].as_str().unwrap_or_default().to_string(),
             points: point_list(e.get("points")),
+            branch: false,
         })
         .collect();
     // The saved routes of the lines the view derives from the model and still draws.
@@ -664,6 +665,7 @@ fn bar_of(
             };
             edges.push(BarEdge {
                 points: point_list(d.get("points")),
+                branch: l.style == "specialization",
                 id: l.id,
                 source: l.source,
                 target: l.target,

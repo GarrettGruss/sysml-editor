@@ -165,10 +165,40 @@ const SAME_TRACK: f64 = 1.0;
 /// A common stretch this long or shorter is a touch (px).
 const TOUCH: f64 = 2.0;
 
-/// The pairs of lines that have stretches on one track, overlapping by more than 2 px, with the
-/// length of the longest common stretch (issue 1016; the same rule as the readability bar of the
-/// editor). A line with the same points as an earlier one is one drawn as a bundle and not a pair.
-pub fn overlap_pairs(routes: &[(String, Vec<Pt>)]) -> Vec<(String, String, i64)> {
+/// Two lines that start or end at one point (a vertex of a decision, a port) may run together this
+/// far from it (px): it may have more lines than places for them.
+const SHARED_END: f64 = 24.0;
+
+/// Whether stretch `i` of `a` and stretch `j` of `b` (from point i to i + 1) both begin at one
+/// common end of the two lines.
+fn from_shared_end(a: &[Pt], i: usize, b: &[Pt], j: usize) -> bool {
+    let ends = |p: &[Pt], i: usize| {
+        let mut v = Vec::new();
+        if i == 0 {
+            v.push(p[0]);
+        }
+        if i + 2 == p.len() {
+            v.push(p[i + 1]);
+        }
+        v
+    };
+    let theirs = ends(b, j);
+    ends(a, i).iter().any(|p| {
+        theirs
+            .iter()
+            .any(|q| (p.0 - q.0).abs() <= SAME_TRACK && (p.1 - q.1).abs() <= SAME_TRACK)
+    })
+}
+
+/// The pairs of lines that have stretches on one track, overlapping by more than 2 px (24 px from
+/// an end they share), with the length of the longest common stretch (issue 1016; the same rule as
+/// the readability bar of the editor). A line with the same points as an earlier one is one drawn
+/// as a bundle and not a pair, and so are the specialisations into one parent (`trees`: line id to
+/// parent), which share a trunk.
+pub fn overlap_pairs(
+    routes: &[(String, Vec<Pt>)],
+    trees: &std::collections::HashMap<String, String>,
+) -> Vec<(String, String, i64)> {
     let key = |p: &[Pt]| {
         p.iter()
             .map(|q| format!("{},{}", q.0.round(), q.1.round()))
@@ -182,9 +212,12 @@ pub fn overlap_pairs(routes: &[(String, Vec<Pt>)]) -> Vec<(String, String, i64)>
             if pa.len() < 2 || pb.len() < 2 || key(pa) == key(pb) {
                 continue;
             }
+            if trees.get(ia).is_some_and(|p| trees.get(ib) == Some(p)) {
+                continue;
+            }
             let mut best = 0.0f64;
-            for s in pa.windows(2) {
-                for t in pb.windows(2) {
+            for (i, s) in pa.windows(2).enumerate() {
+                for (j, t) in pb.windows(2).enumerate() {
                     let (hs, ht) = (
                         (s[0].1 - s[1].1).abs() < 0.01,
                         (t[0].1 - t[1].1).abs() < 0.01,
@@ -208,10 +241,13 @@ pub fn overlap_pairs(routes: &[(String, Vec<Pt>)]) -> Vec<(String, String, i64)>
                         }
                     };
                     let ((s0, s1), (t0, t1)) = (span(s[0], s[1]), span(t[0], t[1]));
-                    best = best.max(s1.min(t1) - s0.max(t0));
+                    let len = s1.min(t1) - s0.max(t0);
+                    if len > TOUCH && !(len <= SHARED_END && from_shared_end(pa, i, pb, j)) {
+                        best = best.max(len);
+                    }
                 }
             }
-            if best > TOUCH {
+            if best > 0.0 {
                 out.push((ia.clone(), ib.clone(), best.round() as i64));
             }
         }
@@ -278,6 +314,8 @@ pub struct BarEdge {
     pub source: String,
     pub target: String,
     pub points: Vec<Pt>,
+    /// A specialisation: a branch of the tree into its `target`.
+    pub branch: bool,
 }
 
 /// One problem of the bar: the code, the node or line ids it concerns (at most 10) and a message.
@@ -383,13 +421,19 @@ pub fn bar_problems(
             items: cap(ids),
         });
     }
-    let stacked = overlap_pairs(&routes);
+    let trees = edges
+        .iter()
+        .filter(|e| e.branch)
+        .map(|e| (e.id.clone(), e.target.clone()))
+        .collect();
+    let stacked = overlap_pairs(&routes, &trees);
     if !stacked.is_empty() {
         out.push(BarProblem {
             code: BAR_LINE_OVERLAP,
             message: format!(
-                "{} pairs of lines lie on the same track over some length.",
-                stacked.len()
+                "{} pair{} of lines lie on the same track over some length.",
+                stacked.len(),
+                if stacked.len() == 1 { "" } else { "s" }
             ),
             items: cap(stacked
                 .iter()
@@ -548,6 +592,7 @@ mod tests {
             source: "a".into(),
             target: "b".into(),
             points: vec![(50.0, 15.0), (200.0, 15.0)],
+            ..Default::default()
         }];
         assert!(bar_problems(&n, &e, &[], 10).is_empty());
     }
@@ -565,6 +610,7 @@ mod tests {
             source: "a".into(),
             target: "b".into(),
             points: vec![(50.0, 15.0), (400.0, 15.0)],
+            ..Default::default()
         }];
         let codes: Vec<&str> = bar_problems(&n, &e, &["n9".to_string()], 10)
             .iter()
@@ -599,21 +645,57 @@ mod tests {
 
     #[test]
     fn lines_on_one_track_are_named_and_touches_are_not() {
+        let none = std::collections::HashMap::new();
         let a = r("a", &[(0.0, 10.0), (100.0, 10.0)]);
         let b = r("b", &[(40.0, 10.0), (200.0, 10.0), (200.0, 90.0)]);
         assert_eq!(
-            overlap_pairs(&[a.clone(), b]),
+            overlap_pairs(&[a.clone(), b], &none),
             vec![("a".to_string(), "b".to_string(), 60)]
         );
         // 1 px off is one track, 4 px off is not; a stretch that only touches, or a bundle drawn as one, is no pair.
         assert_eq!(
-            overlap_pairs(&[a.clone(), r("c", &[(40.0, 11.0), (200.0, 11.0)])]).len(),
+            overlap_pairs(&[a.clone(), r("c", &[(40.0, 11.0), (200.0, 11.0)])], &none).len(),
             1
         );
-        assert!(overlap_pairs(&[a.clone(), r("c", &[(40.0, 14.0), (200.0, 14.0)])]).is_empty());
-        assert!(overlap_pairs(&[a.clone(), r("c", &[(99.0, 10.0), (200.0, 10.0)])]).is_empty());
-        assert!(overlap_pairs(&[a.clone(), r("d", &[(0.0, 10.0), (100.0, 10.0)])]).is_empty());
-        assert!(overlap_pairs(&[a, r("e", &[(50.0, 0.0), (50.0, 100.0)])]).is_empty());
+        assert!(
+            overlap_pairs(&[a.clone(), r("c", &[(40.0, 14.0), (200.0, 14.0)])], &none).is_empty()
+        );
+        assert!(
+            overlap_pairs(&[a.clone(), r("c", &[(99.0, 10.0), (200.0, 10.0)])], &none).is_empty()
+        );
+        assert!(
+            overlap_pairs(&[a.clone(), r("d", &[(0.0, 10.0), (100.0, 10.0)])], &none).is_empty()
+        );
+        assert!(overlap_pairs(&[a, r("e", &[(50.0, 0.0), (50.0, 100.0)])], &none).is_empty());
+    }
+
+    #[test]
+    fn lines_from_one_vertex_may_share_24_px_and_a_tree_its_trunk() {
+        let none = std::collections::HashMap::new();
+        let short = r("a", &[(50.0, 0.0), (50.0, 24.0), (90.0, 24.0)]);
+        let straight = r("b", &[(50.0, 0.0), (50.0, 200.0)]);
+        assert!(overlap_pairs(&[short.clone(), straight.clone()], &none).is_empty());
+        // Against the direction of the other line, too.
+        let into = r("c", &[(50.0, 200.0), (50.0, 0.0)]);
+        assert!(overlap_pairs(&[short.clone(), into], &none).is_empty());
+        let long = r("d", &[(50.0, 0.0), (50.0, 25.0), (10.0, 25.0)]);
+        assert_eq!(
+            overlap_pairs(&[long.clone(), straight.clone()], &none).len(),
+            1
+        );
+        // The same length away from a common end is an overlap.
+        let elsewhere = r(
+            "e",
+            &[(0.0, 80.0), (50.0, 80.0), (50.0, 100.0), (90.0, 100.0)],
+        );
+        assert_eq!(
+            overlap_pairs(&[elsewhere, straight.clone()], &none).len(),
+            1
+        );
+        let trees = [("b", "p"), ("d", "p")]
+            .map(|(a, b)| (a.to_string(), b.to_string()))
+            .into();
+        assert!(overlap_pairs(&[long, straight], &trees).is_empty());
     }
 
     #[test]

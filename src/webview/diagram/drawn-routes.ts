@@ -7,7 +7,7 @@ import { buildSvg } from "./svg.js";
  * fans), and with the lines the layout has no route for (a second line between two nodes, a derived line of a placed diagram).
  */
 export function drawnRoutes(vm: ViewModel, layout: { boxes: ReadonlyMap<string, Box>; routes: ReadonlyMap<string, Pt[]> }, measure: Measure): Map<string, Pt[]> {
-  const r = buildSvg(vm, layout.boxes, measure, {}, { routes: layout.routes });
+  const r = buildSvg(vm, layout.boxes, measure, {}, { routes: layout.routes, routesOnly: true });
   return new Map([...r.routes].filter(([, p]) => p.length >= 2).map(([id, p]) => [id, p.map((q) => ({ x: q.x, y: q.y }))]));
 }
 
