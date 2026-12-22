@@ -90,6 +90,19 @@ describe("requirements table", () => {
     await ctl.handle({ type: "removeVerify", key: state().table.rows[0]!.verifiedBy[0]!.key });
     expect(state().table.rows[0]).toMatchObject({ satisfy: 0, verify: 0 });
   });
+  test("removing one derivation never takes the others of its connection with it (#982)", async () => {
+    const { host, ctl, state } = await setup();
+    await host.addDocument(URI, MODEL.replace("part vehicle;", "requirement third;\n        #derivation connection {\n            end #original ::> massLimit;\n            end #derive ::> chassisMass;\n            end #derive ::> third;\n            end #derive ::> missing;\n        }"));
+    const derives = state().table.rows[0]!.derives;
+    expect(derives.map((d) => [d.label, d.removeBlocked !== undefined])).toEqual([["R2 chassisMass", false], ["third", false], ["missing", true]]);
+    const before = host.buffers.get(URI);
+    const key = derives[0]!.connectionKey!;
+    expect((await ctl.handle({ type: "removeDerivation", connectionKey: key, derivedQn: `${PR}::renamed` })).ok).toBe(false);
+    expect(host.buffers.get(URI)).toBe(before);
+    await ctl.handle({ type: "removeDerivation", connectionKey: key, derivedQn: `${PR}::chassisMass` });
+    expect(host.buffers.get(URI)).not.toContain("::> chassisMass");
+    expect(host.buffers.get(URI)).toContain("::> third");
+  });
   test("verify into an existing case; navigation", async () => {
     const { host, ctl, nav } = await setup({ verification: { existing: `${PR}::weigh` } });
     await host.addDocument(URI, MODEL.replace("part vehicle;", "part vehicle;\n        verification def weigh;"));

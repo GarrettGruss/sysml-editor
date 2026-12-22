@@ -394,6 +394,36 @@ export function uiAgentTests(c: Ctx): Test[] {
       }
     })],
 
+    ["Use the File on Disk loads that file, not the one in front, and the model and the disk hold the same text (#983)", withUi(async () => {
+      const [name, other] = ["tmp-diskuse.sysml", "tmp-diskfront.sysml"];
+      writeFileSync(abs(name), "package DiskUse {\n  part def A;\n}\n");
+      writeFileSync(abs(other), "package DiskFront {\n  part def F;\n}\n");
+      const win = vscode.window as unknown as { showWarningMessage: (...a: unknown[]) => Thenable<unknown> };
+      const real = win.showWarningMessage;
+      let asked = 0;
+      win.showWarningMessage = (...a) => (String(a[0]).startsWith(`${name} was changed on disk`) ? (asked++, Promise.resolve("Use the File on Disk")) : real.apply(vscode.window, a));
+      try {
+        const doc = await vscode.workspace.openTextDocument(uriOf(name));
+        const front = await vscode.workspace.openTextDocument(uriOf(other));
+        await vscode.window.showTextDocument(doc, { preview: false });
+        await vscode.window.showTextDocument(front, { preview: false, viewColumn: vscode.ViewColumn.Beside });
+        const edit = new vscode.WorkspaceEdit();
+        edit.insert(doc.uri, new vscode.Position(1, 0), "  part def Mine;\n");
+        edit.insert(front.uri, new vscode.Position(1, 0), "  part def Kept;\n");
+        await vscode.workspace.applyEdit(edit);
+        const theirs = "package DiskUse {\n  part def A;\n  part def Theirs;\n}\n";
+        writeFileSync(abs(name), theirs);
+        await waitFor(() => asked > 0 && !doc.isDirty, 20000, "the file on disk is loaded");
+        assert.strictEqual(doc.getText().replace(/\r\n/g, "\n"), theirs);
+        assert.ok(front.isDirty && front.getText().includes("Kept"), "the other file keeps its unsaved edits");
+        await waitFor(() => api.model.index.findByQualifiedName("DiskUse::Theirs").length === 1 && api.model.index.findByQualifiedName("DiskUse::Mine").length === 0, 20000, "the model holds the file's text");
+      } finally {
+        win.showWarningMessage = real;
+        await closeEditors();
+        for (const f of [name, other]) rmSync(abs(f), { force: true });
+      }
+    })],
+
     ["Requirements through the tools: Document view outline, reorder by dragging a section, Matrix view and CSV export", withUi(async () => {
       const files = ["tmp-uireqd.sysml", "tmp-uireqm.sysml", "tmp-uimatrix.csv"];
       writeFileSync(abs(files[0]!), REQ_DOC);

@@ -1,7 +1,7 @@
 import { DiagramOutlineProvider } from "./tree/outline-view.js";
 import { OpenDocumentSync, type OpenText } from "./client/sync-open-documents.js";
 import { DiskChangeNotice } from "./client/disk-change-notice.js";
-import { reportMessage } from "./ui-messages.js";
+import { reportMessage, showWarning } from "./ui-messages.js";
 import { stat as statFile, readFile as readFileBytes } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -235,34 +235,57 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   });
   // A file with unsaved edits that another program changed on disk: a notice with Compare, Keep Mine and Use the File on Disk (#983).
   const findDoc = (uri: string) => vscode.workspace.textDocuments.find((d) => !d.isClosed && isSysmlFile(d) && d.uri.toString() === uri);
+  const diskText = new vscode.EventEmitter<vscode.Uri>();
+  const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
   const diskNotice = new DiskChangeNotice({
     document: (uri) => { const d = findDoc(uri); return d ? openText(d) : undefined; },
     inConflict: (doc) => docSync.inConflict(doc),
     diskSignature: (p) => docSync.diskSignature(p),
     autoSaves: (uri) => vscode.workspace.getConfiguration("files", vscode.Uri.parse(uri)).get<string>("autoSave", "off") !== "off",
-    show: async (text) => {
-      reportMessage("warning", text);
+    // An edit that waits on a prompt never becomes idle.
+    idle: () => Promise.race([edit.idle(), pause(2000)]),
+    show: async (text, again) => {
+      if (!again) reportMessage("warning", text);
       const pick = await vscode.window.showWarningMessage(text, "Compare", "Keep Mine", "Use the File on Disk");
       return pick === "Compare" ? "compare" : pick === "Keep Mine" ? "keep-mine" : pick === "Use the File on Disk" ? "use-disk" : undefined;
     },
+    showGroup: async (text) => {
+      reportMessage("warning", text);
+      const pick = await vscode.window.showWarningMessage(text, "Review One by One", "Keep Mine");
+      return pick === "Review One by One" ? "review" : pick === "Keep Mine" ? "keep-mine" : undefined;
+    },
     compare: async (doc) => {
       const uri = vscode.Uri.parse(doc.uri);
-      await vscode.commands.executeCommand("vscode.diff", uri.with({ scheme: "sysml-disk" }), uri, `${doc.path.replace(/\\/g, "/").split("/").pop()} (file on disk, editor)`);
+      const disk = uri.with({ scheme: "sysml-disk" });
+      // A comparison still open from an earlier change must read the file again.
+      diskText.fire(disk);
+      await vscode.commands.executeCommand("vscode.diff", disk, uri, `${doc.path.replace(/\\/g, "/").split("/").pop()} (file on disk, editor)`);
     },
-    keepMine: async (doc) => { await docSync.noteSaved(doc); },
+    // File > Revert acts on the active editor, so it runs only when that is this file. Undo brings the discarded text back.
     useDisk: async (doc) => {
       const d = findDoc(doc.uri);
       if (!d) return;
-      await vscode.window.showTextDocument(d, { preserveFocus: false });
-      await vscode.commands.executeCommand("workbench.action.files.revert");
+      const isTab = (t: vscode.Tab | undefined) => t?.input instanceof vscode.TabInputText && t.input.uri.toString() === doc.uri;
+      const groups = vscode.window.tabGroups;
+      const group = [groups.activeTabGroup, ...groups.all].find((g) => g.tabs.some(isTab));
+      await vscode.window.showTextDocument(d, { preserveFocus: false, preview: false, ...(group ? { viewColumn: group.viewColumn } : {}) });
+      for (let i = 0; i < 20 && !isTab(groups.activeTabGroup.activeTab); i++) await pause(50);
+      if (isTab(groups.activeTabGroup.activeTab) && vscode.window.activeTextEditor?.document === d) await vscode.commands.executeCommand("workbench.action.files.revert");
+      for (let i = 0; i < 20 && d.isDirty; i++) await pause(50);
+      if (d.isDirty) void showWarning(`${doc.path.replace(/\\/g, "/").split("/").pop()} still has your unsaved edits: the file on disk was not loaded. Open it and run File > Revert File.`);
     },
-    sleep: (ms) => new Promise<void>((r) => setTimeout(r, ms)),
+    sleep: pause,
+    now: () => Date.now(),
   });
-  const diskWatcher = vscode.workspace.createFileSystemWatcher("**/*.{sysml,kerml}", true, false, true);
+  // Created too: git and many editors replace a file by deleting it and writing a new one.
+  const diskWatcher = vscode.workspace.createFileSystemWatcher("**/*.{sysml,kerml}", false, false, true);
+  const diskChanged = (u: vscode.Uri) => { void diskNotice.changed(u.toString()).catch((e: unknown) => log.warn(`checking a file changed on disk failed: ${String(e)}`)); };
   context.subscriptions.push(
-    vscode.workspace.registerTextDocumentContentProvider("sysml-disk", { provideTextDocumentContent: async (uri) => { try { return new TextDecoder("utf-8").decode(await readFileBytes(uri.with({ scheme: "file" }).fsPath)); } catch { return ""; } } }),
+    diskText,
+    vscode.workspace.registerTextDocumentContentProvider("sysml-disk", { onDidChange: diskText.event, provideTextDocumentContent: async (uri) => { try { return new TextDecoder("utf-8").decode(await readFileBytes(uri.with({ scheme: "file" }).fsPath)); } catch { return ""; } } }),
     diskWatcher,
-    diskWatcher.onDidChange((u) => { void diskNotice.changed(u.toString()); }),
+    diskWatcher.onDidChange(diskChanged),
+    diskWatcher.onDidCreate(diskChanged),
   );
   context.subscriptions.push(
     vscode.workspace.onDidOpenTextDocument((d) => { if (isSysmlFile(d)) void docSync.noteOpened(openText(d)); }),

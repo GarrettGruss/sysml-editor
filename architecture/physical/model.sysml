@@ -3380,8 +3380,12 @@ package PhysicalModel {
         }
     }
     part src_client_disk_change_notice {
-        // hash: 2d6b7d8b6045cb78
+        // hash: 993fff2ec88de54b
         @CodeRef { path = "src/client/disk-change-notice.ts"; symbol = "src/client/disk-change-notice"; 'language' = "typescript"; }
+        action groupText {
+            // hash: 28db0851b55563ae
+            @CodeRef { path = "src/client/disk-change-notice.ts"; symbol = "src/client/disk-change-notice#groupText"; 'language' = "typescript"; }
+        }
         action noticeText {
             // hash: 9dfc6a0f5e0e84cb
             @CodeRef { path = "src/client/disk-change-notice.ts"; symbol = "src/client/disk-change-notice#noticeText"; 'language' = "typescript"; }
@@ -3812,7 +3816,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_commands {
-        // hash: bf9b8873e138cd4a
+        // hash: 8d1d6305f6281256
         @CodeRef { path = "src/diagram/commands.ts"; symbol = "src/diagram/commands"; 'language' = "typescript"; }
         action addToActiveDiagram {
             // hash: 44c4bd57835d572f
@@ -3851,7 +3855,7 @@ package PhysicalModel {
             @CodeRef { path = "src/diagram/commands.ts"; symbol = "src/diagram/commands#registerDiagramCommands"; 'language' = "typescript"; }
         }
         action showInDiagram {
-            // hash: 482040e37b04c205
+            // hash: 8094805b8baa97c1
             @CodeRef { path = "src/diagram/commands.ts"; symbol = "src/diagram/commands#showInDiagram"; 'language' = "typescript"; }
         }
         action showRelation {
@@ -5222,10 +5226,10 @@ package PhysicalModel {
         }
     }
     part src_extension {
-        // hash: e3f0fa6fefd18a47
+        // hash: 0cd01e67a82bd4ed
         @CodeRef { path = "src/extension.ts"; symbol = "src/extension"; 'language' = "typescript"; }
         action activate {
-            // hash: eb08bf7a9cde704b
+            // hash: 2eda64deb744cea4
             @CodeRef { path = "src/extension.ts"; symbol = "src/extension#activate"; 'language' = "typescript"; }
         }
         action deactivate {
@@ -5675,7 +5679,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_controller {
-        // hash: 29f7000065cee317
+        // hash: f28c17e660570d09
         @CodeRef { path = "src/requirements/controller.ts"; symbol = "src/requirements/controller"; 'language' = "typescript"; }
         action countContents {
             // hash: abc561d94e322f19
@@ -5867,10 +5871,10 @@ package PhysicalModel {
         }
     }
     part src_requirements_queries {
-        // hash: 569f88baf40fce1c
+        // hash: 4e651333e6d6746c
         @CodeRef { path = "src/requirements/queries.ts"; symbol = "src/requirements/queries"; 'language' = "typescript"; }
         action buildRelations {
-            // hash: 649cf81b73072d5d
+            // hash: 35602d4535f0598d
             @CodeRef { path = "src/requirements/queries.ts"; symbol = "src/requirements/queries#buildRelations"; 'language' = "typescript"; }
         }
         action describeRequirement {
@@ -15054,6 +15058,8 @@ package PhysicalModel {
     dependency call_src_diagram_commands_showInDiagram_to_src_tree_tree_model_resolveNode from src_diagram_commands::showInDiagram to src_tree_tree_model::resolveNode;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_commands_showInDiagram_to_src_ui_messages_reportMessage from src_diagram_commands::showInDiagram to src_ui_messages::reportMessage;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_diagram_commands_showInDiagram_to_src_ui_messages_showError from src_diagram_commands::showInDiagram to src_ui_messages::showError;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_commands_showRelation_to_src_diagram_shown_in_shownInOthers from src_diagram_commands::showRelation to src_diagram_shown_in::shownInOthers;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

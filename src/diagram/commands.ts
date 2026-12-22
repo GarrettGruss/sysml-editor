@@ -21,11 +21,10 @@ import { uriKey } from "../uri-key.js";
 import { makeSourceMapper } from "./resolve.js";
 import { HIDDEN_FOLDERS_GLOB, makeIndexFilter } from "../util/exclude.js";
 import { reportMessage, showError, showInfo, showWarning } from "../ui-messages.js";
-
 import { shownIn, shownInOthers, type ShownIn } from "./shown-in.js";
+import { shownName } from "./connections.js";
 
 const NEW_DIAGRAM = "New Diagram";
-import { shownName } from "./connections.js";
 
 const decoder = new TextDecoder();
 const exists = async (uri: vscode.Uri) => vscode.workspace.fs.stat(uri).then(() => true, () => false);
@@ -228,8 +227,10 @@ export async function showInDiagram(deps: DiagramCommandDeps, node?: ModelNode):
     // None shows it: offer a new diagram of it (not a modal; the notification goes away by itself).
     const text = `No diagram shows ${element.qualifiedName ?? element.name ?? "this element"}.`;
     reportMessage("information", text);
-    const pick = await vscode.window.showInformationMessage(text, NEW_DIAGRAM);
-    if (pick === NEW_DIAGRAM) await newDiagram(deps, node ?? nodeForElement(readIndex(deps), element));
+    // Not awaited: the command (an agent may have run it) must not wait until the notification is closed.
+    void vscode.window.showInformationMessage(text, NEW_DIAGRAM).then(async (pick) => {
+      if (pick === NEW_DIAGRAM) await newDiagram(deps, node ?? nodeForElement(readIndex(deps), element));
+    }).then(undefined, (e: unknown) => showError(`The diagram could not be created: ${e instanceof Error ? e.message : String(e)}`));
     return;
   }
   const items = hits.map((h) => ({ label: vscode.workspace.asRelativePath(vscode.Uri.parse(h.uri)), hit: h }));
