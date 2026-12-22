@@ -1797,6 +1797,7 @@ pub(super) fn remove_items(
             .cloned()
             .collect(),
     );
+    crate::diagram::groups::without_nodes(&mut out, &gone.iter().map(|g| g.to_string()).collect());
     out
 }
 

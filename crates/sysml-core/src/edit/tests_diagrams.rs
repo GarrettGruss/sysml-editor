@@ -238,3 +238,32 @@ fn delete_rewrites_a_version_2_diagram() {
         plan.diagram_items[0].nodes.len()
     );
 }
+
+#[test]
+fn delete_takes_nodes_out_of_their_groups_and_rename_leaves_groups_alone() {
+    // Layout groups are view data (D210, D211): members are node keys.
+    let groups = serde_json::json!([
+        {"id": "g1", "members": ["n3", "g2"], "layout": {"algorithm": "columns"}},
+        {"id": "g2", "members": ["n2"]}
+    ]);
+    let mut v: serde_json::Value = serde_json::from_str(V1).unwrap();
+    v["groups"] = groups.clone();
+    let text = serde_json::to_string_pretty(&v).unwrap();
+    let p = with(project(&[("m.sysml", MODEL)]), &[("d.sysmld", &text)]);
+    let hammer = id_of(&p, "Fleet::Tools::Hammer");
+    let rename = p
+        .plan(&Op::Rename {
+            id: hammer.clone(),
+            new_name: "Mallet".into(),
+        })
+        .unwrap();
+    let out: serde_json::Value = serde_json::from_str(&rename.diagram_updates[0].text).unwrap();
+    assert_eq!(out["groups"], groups);
+    // Deleting Hammer removes n2: g2 is empty and leaves g1, which keeps n3.
+    let del = p.plan(&Op::Delete { id: hammer }).unwrap();
+    let out: serde_json::Value = serde_json::from_str(&del.diagram_updates[0].text).unwrap();
+    assert_eq!(
+        out["groups"],
+        serde_json::json!([{"id": "g1", "layout": {"algorithm": "columns"}, "members": ["n3"]}])
+    );
+}

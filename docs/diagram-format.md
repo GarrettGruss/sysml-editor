@@ -180,3 +180,20 @@ Trigger, guard and effect are never stored in the diagram file. They are read fr
 ## Nodes placed by hand
 
 A node's `style.placed: true` says the user moved, resized, aligned or arranged it in the editor. `sysml_layout_diagram` keeps the position and size of such a node, as it keeps a pinned one, and lays out the rest around it; `replacePlaced: true` lays it out too and removes the mark (a pinned node stays). The toolbar "Auto-layout" replaces placed nodes, because the user asks for it there. A file written before v0.14.0 has no mark, so only its pinned nodes keep their place.
+
+## Layout groups
+
+Groups are view data (add-layout-groups D210 to D215): the optional top-level key `groups`, and `style.layoutStrategy` (the strategy an agent or user chose; absent means automatic). The format version stays. A reader that does not know them keeps them. A model edit never changes them: rename changes nothing (members are node ids, version 2 keys), a removed node or a model delete takes the node out of its group, and a group left empty is removed (also from the group that held it).
+
+```json
+"groups": [
+  { "id": "g1", "title": "Core", "members": ["n3", "n4", "g2"], "layout": { "algorithm": "layered", "direction": "right" }, "hull": "none" },
+  { "id": "g2", "members": ["n5", "n6"], "layout": { "algorithm": "columns" } }
+]
+```
+
+- `members`: node ids and group ids (a group id nests); a node or group is in at most one group. Members stand in the listed order where the algorithm keeps the given order.
+- `layout.algorithm`: `layered`, `columns`, `tree`, `radial`, `stress` or `grid`; `direction`: `down`, `right`, `left`, `up`. Absent: the parent group's, else the diagram's. `hull`: `none` (default) or `dashed` (drawn by the editor in a later change).
+- Written in the order `id`, `title`, `members`, `layout`, `hull`, after `derivedEdges`.
+- Warnings of `sysml diagram check` and the editor's lint: `group-invalid` (malformed entry, repeated id, unknown algorithm, direction or hull), `group-unknown-member`, `group-redundant-member` (a node listed with its own container; the node is ignored), `group-overlap` (shares a member with an earlier group; the group is ignored), `group-cycle` (a group contains itself; ignored). The layout ignores what it cannot use.
+- Layout: a group is one more level of the layout. The container is the lowest common container of its members; a deeper member stands for its ancestor in that container (reported as `lifted`). A group that holds every child of a container sets that container's layout. A line between two groups has no ELK route; the router draws it between the real ends. An algorithm that fails or leaves boxes overlapping falls back to `layered` and the layout result says so (`groups.fallbacks`).

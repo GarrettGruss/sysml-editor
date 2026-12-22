@@ -12,9 +12,27 @@
     "sources": { "type": "array", "items": { "type": "string" }, "description": "Workspace-relative paths of the .sysml files the diagram draws from." },
     "nodes": { "type": "array", "items": { "$ref": "#/definitions/node" } },
     "edges": { "type": "array", "items": { "$ref": "#/definitions/edge" } },
-    "style": { "type": "object" }
+    "groups": { "type": "array", "items": { "$ref": "#/definitions/group" }, "description": "Layout groups (view data): members are node ids (version 1) or keys (version 2) and group ids. An older reader keeps them." },
+    "style": { "type": "object", "description": "Includes layoutStrategy: the layout strategy chosen by an agent or user; absent means automatic." }
   },
   "definitions": {
+    "group": {
+      "type": "object",
+      "required": ["id", "members"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string" },
+        "members": { "type": "array", "items": { "type": "string" } },
+        "layout": {
+          "type": "object",
+          "properties": {
+            "algorithm": { "type": "string", "enum": ["layered", "columns", "tree", "radial", "stress", "grid"] },
+            "direction": { "type": "string", "enum": ["down", "right", "left", "up"] }
+          }
+        },
+        "hull": { "type": "string", "enum": ["none", "dashed"] }
+      }
+    },
     "elementId": { "type": "string", "pattern": "^(e|lib)_[0-9a-hjkmnp-tv-z]{12}$", "description": "Stable element ID: e_ or lib_ plus 12 lowercase Crockford base32 characters." },
     "locator": {
       "type": "object",

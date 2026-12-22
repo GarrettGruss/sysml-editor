@@ -36,9 +36,9 @@ Touches: `src/skills/sysml-modeling/SKILL.md`, `bundle.generated.ts` (generated)
 
 ## 5. Group format (Rust and TypeScript)
 Touches: `crates/sysml-core/src/diagram/mod.rs`, `diagram/check.rs`, `src/shared/diagram-format.ts`, `src/diagram/edits.ts`, `docs/diagram-format.md`, tests.
-- [ ] 5.1 `groups` and `style.layoutStrategy`: read, validate, write; an older reader keeps them (D210)
-- [ ] 5.2 The warnings of D212
-- [ ] 5.3 Removing a node updates its group; rename and model delete leave groups alone (D211)
+- [x] 5.1 `groups` and `style.layoutStrategy`: read, validate, write; an older reader keeps them (D210)
+- [x] 5.2 The warnings of D212
+- [x] 5.3 Removing a node updates its group; rename and model delete leave groups alone (D211)
 
 ## 6. Group levels and algorithms (webview)
 Touches: `src/webview/diagram/layout.ts`, `layout-groups.ts` (new), tests.

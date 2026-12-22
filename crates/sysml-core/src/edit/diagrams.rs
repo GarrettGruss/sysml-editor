@@ -613,6 +613,30 @@ fn pretty(o: &Out, depth: usize, s: &mut String) {
     }
 }
 
+/// Groups keep their order; each has fixed key order (as `canonicalGroups` in format.ts).
+fn canonical_groups(v: &Value) -> Out {
+    match v {
+        Value::Array(a) => Out::Arr(
+            a.iter()
+                .map(|g| match g {
+                    Value::Object(o) => ordered(
+                        o,
+                        &["id", "title", "members", "layout", "hull"],
+                        &|k, x| match (k, x) {
+                            ("layout", Value::Object(l)) => {
+                                ordered(l, &["algorithm", "direction"], &|_, y| canonical_value(y))
+                            }
+                            _ => canonical_value(x),
+                        },
+                    ),
+                    other => canonical_value(other),
+                })
+                .collect(),
+        ),
+        other => canonical_value(other),
+    }
+}
+
 /// Canonical text of a version 1 diagram: 2-space indent, fixed key order, items sorted by id,
 /// trailing newline (as `serializeDiagram`).
 pub fn serialize_v1(doc: &Value) -> String {
@@ -647,6 +671,7 @@ pub fn serialize_v1(doc: &Value) -> String {
             "nodes",
             "edges",
             "derivedEdges",
+            "groups",
             "frame",
             "banner",
             "style",
@@ -671,6 +696,7 @@ pub fn serialize_v1(doc: &Value) -> String {
             }
             "nodes" => items(v, &["id", "ref", "locator", "x", "y", "w", "h"]),
             "edges" => items(v, &["id", "ref", "locator", "source", "target", "points"]),
+            "groups" => canonical_groups(v),
             _ => canonical_value(v),
         },
     );
@@ -813,6 +839,8 @@ pub(super) fn without_items(
                 let mut g = (**g).clone();
                 g.nodes.retain(|n| !it.nodes.contains(&n.key));
                 g.edges.retain(|e| !it.edges.contains(&e.key));
+                let gone: HashSet<String> = it.nodes.iter().cloned().collect();
+                diagram::groups::without_nodes_in(&mut g.extra, &gone);
                 diagram::write(&g)
             }
             Parsed::V1(v) => {
@@ -826,6 +854,8 @@ pub(super) fn without_items(
                         });
                     }
                 }
+                let gone: HashSet<String> = it.nodes.iter().cloned().collect();
+                diagram::groups::without_nodes(&mut v, &gone);
                 serialize_v1(&v)
             }
             Parsed::Unreadable => continue,
