@@ -33,11 +33,8 @@ package FlowActivation {
             }
         }
         part extensionHost : ExtensionHost {
-            perform action findProgram : FnExtensionHost::Server::LocateServerBinary {
-                doc /* The extension looks for the sysml program: the setting sysml.server.path, the platform build in the package, or in a development window the cargo build. */
-            }
             perform action checkVersion : FnExtensionHost::Server::CheckServerVersion {
-                doc /* The extension runs the program with --version and compares the answer with its own version. */
+                doc /* The extension looks for the sysml program (the setting sysml.server.path, the platform build in the package, or in a development window the cargo build), runs it with --version and compares the answer with its own version. */
             }
             perform action refuseProgram : FnExtensionHost::Server::CheckServerVersion {
                 doc /* No program, or one of another version: the server is not started, the status bar says so, and the user gets the install link or Open log. */
@@ -61,18 +58,20 @@ package FlowActivation {
             }
         }
         part languageServer : LanguageServer {
+            perform action answerInitialize : FnLanguageServer::Serving::RunLanguageServer {
+                doc /* The server takes the options of the client and answers initialize at once, before any file is loaded; the client may ask for the model and is answered when the files are there. */
+            }
             perform action loadWorkspace : FnLanguageServer::Serving::RunLanguageServer {
-                doc /* The server takes the options of the client, loads the files of the workspace and answers initialize. */
+                doc /* After the answer the server loads the files of the workspace folders and indexes them. */
             }
             perform action openSocket : FnLanguageServer::Sockets::ListenOnLocalSocket {
                 doc /* The server opens a socket for the user only, on which sysml mcp and the command line reach it. */
             }
         }
         first start then modeler.openWindow;
-        succession flow openedFolder of ContextInterfaces::UserAction from modeler.openWindow to extensionHost.findProgram {
+        succession flow openedFolder of ContextInterfaces::UserAction from modeler.openWindow to extensionHost.checkVersion {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        first extensionHost.findProgram then extensionHost.checkVersion;
         decide programCheck;
         first extensionHost.checkVersion then programCheck;
         first programCheck if programIsUsable then extensionHost.startClient;
@@ -80,14 +79,15 @@ package FlowActivation {
         succession flow spawnServer of CommandArguments from extensionHost.startClient to cli.runServerCommand {
             @Via { interfaceName = "commandLineInvocation"; }
         }
-        succession flow runServer of ServerStartRequest from cli.runServerCommand to languageServer.loadWorkspace {
+        succession flow runServer of ServerStartRequest from cli.runServerCommand to languageServer.answerInitialize {
             @Via { interfaceName = "cliServerCalls"; }
         }
+        first languageServer.answerInitialize then languageServer.loadWorkspace;
         first languageServer.loadWorkspace then languageServer.openSocket;
         succession flow socketListens of ServerListening from languageServer.openSocket to cli.publishRecord {
             @Via { interfaceName = "cliServerCalls"; }
         }
-        succession flow serverReady of LspReply from languageServer.openSocket to extensionHost.watchServer {
+        succession flow serverReady of LspReply from languageServer.answerInitialize to extensionHost.watchServer {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         decide serverCheck;
@@ -105,14 +105,14 @@ package FlowActivation {
         first modeler.seeStatus then done;
     }
     part def StartAndSuperviseLanguageServerSequence {
-        doc /* The order of the messages from the start of the extension to a server that answers. */
+        doc /* The order of the messages from the start of the extension to a server that answers: initialize is answered before the files are loaded; the socket opens after the load. */
         part extensionHost : ExtensionHost;
         part cli : Cli;
         part languageServer : LanguageServer;
         message spawnServer of CommandArguments from extensionHost to cli;
         message runServer of ServerStartRequest from cli to languageServer;
-        message socketListens of ServerListening from languageServer to cli;
         message serverReady of LspReply from languageServer to extensionHost;
+        message socketListens of ServerListening from languageServer to cli;
     }
 
     #OperationalActivity use case def DiscoverMcpBridge {

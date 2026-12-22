@@ -134,7 +134,7 @@ package FlowWorkspaceAndTree {
                 doc /* The model service asks the server for the plan of the delete. */
             }
             perform action saveText : FnCompositeDiagramAuthoring::SaveEditAndFollowDetail {
-                doc /* The extension saves the text and drops the entries of open diagrams that showed the element, as one undo step. */
+                doc /* The extension saves the text and drops the entries of open diagrams that showed the element, as one undo step; the Model view then no longer lists the element and the modeler sees the result there, with no message of its own. */
             }
         }
         part server : LanguageServerStructure::LanguageServer {

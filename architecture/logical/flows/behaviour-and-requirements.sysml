@@ -537,7 +537,7 @@ package FlowRequirementsAndBehaviour {
         first modeler.seeLanes then done;
     }
     #OperationalActivity use case def EditSequenceDiagram {
-        doc /* The modeler draws a message between two lifelines in a sequence diagram and names it; the message is written in time order into the interaction. What differs from any model edit is the name prompt and the layout in time order. */
+        doc /* The modeler draws a message between two lifelines in a sequence diagram and names it; the message is written in time order into the interaction. What differs from any model edit is the name prompt (an empty name is allowed) and the layout in time order: the message goes in at the height where it was drawn, which is not always last. */
         subject editor : SystemStructure::SysMLEditor;
         actor modeler : Context::Modeler;
         perform action steps : EditSequenceDiagramFlow;
@@ -546,10 +546,10 @@ package FlowRequirementsAndBehaviour {
         doc /* The page connects the lifelines, the extension asks for the name of the message, the core writes the message in time order, and the page lays out only the lifeline columns and widths, never the order of the messages. */
         part modeler : Context::Modeler {
             perform action dragMessage {
-                doc /* The modeler drags a line from one lifeline to another. */
+                doc /* The modeler drags a line from one lifeline to another; the message is drawn at the height where the line was dropped. */
             }
             perform action typeName {
-                doc /* The modeler types the name, or cancels. */
+                doc /* The modeler types the name, or cancels; an empty name is allowed and gives an unnamed message. */
             }
             perform action seeMessage {
                 doc /* The modeler sees the message as the last arrow between the two lifelines. */
@@ -584,7 +584,7 @@ package FlowRequirementsAndBehaviour {
         }
         part core : RustCoreStructure::RustCore {
             perform action planMessage : FnRustCoreEdit::Behaviour::PlanMessage {
-                doc /* The core writes the message after the last one, with a new part for the receiver when it has none. */
+                doc /* The core writes the message at the place in time order that matches the height where it was drawn, with a new part for the receiver when it has none. */
             }
         }
         attribute nameTyped : Boolean;

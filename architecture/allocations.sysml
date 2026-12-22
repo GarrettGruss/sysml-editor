@@ -1304,9 +1304,6 @@ package Allocations {
     allocation a_e_9qj51dzvrwmy_89a4038f {
         @Allocation { source = "e_9qj51dzvrwmy"; targetGlob = "crates/sysml-ls/src/{socket,winpipe}.rs"; }
     }
-    allocation a_e_9qj51dzvrwmy_f9c8f8d0 {
-        @Allocation { source = "e_9qj51dzvrwmy"; target = "e_14vjh3h4x1g0"; targetPath = "src/client/core-setting.ts"; targetSymbol = "src/client/core-setting"; }
-    }
     allocation a_e_9qj51dzvrwmy_54a1c11d {
         @Allocation { source = "e_9qj51dzvrwmy"; target = "e_1a9af3tfvvfp"; targetPath = "crates/sysml-ls/src/lib.rs"; targetSymbol = "crates::sysml-ls::run_stdio"; }
     }
