@@ -205,7 +205,7 @@ package FnExtensionHost {
             @Code { glob = "src/client/format-commands.ts"; }
         }
         #SystemFunction action def SyncOpenDocuments {
-            doc /* Bring open documents up to date with files that were written from outside, before a tool reads or plans. */
+            doc /* Bring open documents up to date with files that were written from outside, before a tool reads or plans, and say whether an open file with unsaved edits also changed on disk, which the notice of a disk change uses. */
             @Code { glob = "src/client/sync-open-documents.ts"; }
         }
         #SystemFunction action def NotifyDiskChange {

@@ -2,15 +2,23 @@ package FlowDiagramAuthoring {
     private import Arch::*;
     private import DoDAF::*;
     private import ScalarValues::*;
-    doc /* The flows of creating and editing diagrams: create, save, move, edit the model from a diagram, arrange, groups, drill-down, build the list, keyboard and a file that changes on disk. */
+    doc /* The flows of creating and editing diagrams: create, save, move, edit the model from a diagram, undo, arrange, groups, drill-down, build the list, keyboard and a file that changes on disk. */
     #OperationalActivity use case def CreateDiagram {
-        doc /* The modeler chooses an element and a kind (SysML: New Diagram) and gets a new diagram, laid out and drawn, that is not saved until the modeler saves it. */
+        doc /* The modeler chooses an element and a kind (SysML: New Diagram) and gets a new diagram, laid out and drawn, in a tab that is marked as new and is not saved until the modeler saves it. */
         subject editor : SystemStructure::SysMLEditor;
         actor modeler : Context::Modeler;
         perform action steps : CreateDiagramFlow;
     }
     #UserFlow action def CreateDiagramFlow {
         doc /* The extension makes an unsaved diagram document for the element, builds its view model, the page lays the nodes out and draws them, and the layout is held in memory. */
+        part modeler : Context::Modeler {
+            perform action pickKind {
+                doc /* The modeler picks the element and the kind of diagram (general, interconnection, requirements, action flow, state transition or sequence) in the pickers. */
+            }
+            perform action seeDiagram {
+                doc /* The modeler sees the diagram in a new tab; the diagram has no file until the first save. */
+            }
+        }
         part host : ExtensionHostStructure::ExtensionHost {
             perform action chooseRoot : FnExtensionHostDiagram::DiagramEditing::CreateNewDiagram {
                 doc /* The extension asks for the element and the kind, and chooses a valid file name that is free. */
@@ -39,7 +47,10 @@ package FlowDiagramAuthoring {
                 doc /* The page sends the positions and routes it chose, which are not an edit of the diagram. */
             }
         }
-        first start then host.chooseRoot;
+        first start then modeler.pickKind;
+        flow elementAndKind of ContextInterfaces::UserAction from modeler.pickKind to host.chooseRoot {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
         first host.chooseRoot then host.makeDocument;
         first host.makeDocument then host.openEditor;
         first host.openEditor then host.buildView;
@@ -51,30 +62,46 @@ package FlowDiagramAuthoring {
         flow layoutResult of InterfacesL1::DiagramIntent from page.sendLayout to host.keepLayout {
             @Via { interfaceName = "diagramPageMessages"; }
         }
+        flow newDiagram of ContextInterfaces::ScreenUpdate from page.draw to modeler.seeDiagram {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.seeDiagram then done;
         first host.keepLayout then done;
     }
     #OperationalActivity use case def SaveDiagram {
-        doc /* The modeler saves the open diagram and its layout and style go to the diagram file; a file that changed on disk meanwhile is never overwritten unseen. */
+        doc /* The modeler saves the open diagram and its layout and style go to the diagram file. A new diagram gets its file now; a file that changed on disk meanwhile is never overwritten unseen: the modeler chooses Overwrite or Revert, and dismissing the question cancels the save and keeps the changes. */
         subject editor : SystemStructure::SysMLEditor;
         actor modeler : Context::Modeler;
         perform action steps : SaveDiagramFlow;
     }
     #UserFlow action def SaveDiagramFlow {
-        doc /* The extension checks whether the file changed on disk since it was opened; if so the user chooses to overwrite or to revert, otherwise the diagram is written in one piece. */
-        part page : DiagramWebviewStructure::DiagramWebview {
-            perform action pressSave : FnDiagramWebview::Page::PostIntentToHost {
-                doc /* The page asks the host to save (the save key or the toolbar). */
+        doc /* The extension reads the file on disk and decides: a file that does not parse is refused, a new diagram is written under a free name, a file that changed on disk is a question for the user, and anything else is written in one piece. */
+        part modeler : Context::Modeler {
+            perform action pressSave {
+                doc /* The modeler saves with the save key, the Save command or the toolbar button of the page. */
             }
-            perform action showSaved : FnDiagramWebview::Page::HandleHostMessages {
-                doc /* The page redraws from the state the host sends, without the unsaved mark. */
+            perform action chooseOption {
+                doc /* The modeler chooses Overwrite, Revert to file on disk, or dismisses the question. */
+            }
+            perform action seeResult {
+                doc /* The modeler sees the tab without the unsaved mark, or the diagram as the file has it, or a message that says why nothing was saved. */
             }
         }
         part host : ExtensionHostStructure::ExtensionHost {
             perform action saveDiagram : FnExtensionHostDiagram::DiagramEditing::SaveDiagram {
-                doc /* The extension reads the file on disk and starts the save through VS Code, which also clears the unsaved mark. */
+                doc /* The extension reads the file on disk and starts the save. */
             }
             perform action decideSave : FnExtensionHostDiagram::State::TrackDiagramDirtyState {
-                doc /* The extension decides from the edit count and the file on disk whether this is a clean save, a conflict or a file that does not parse. */
+                doc /* The extension decides from the edit count, the text it last saw on disk and the text on disk: write, conflict, or a document that does not parse. */
+            }
+            perform action refuseSave : FnExtensionHostDiagram::DiagramEditing::SaveDiagram {
+                doc /* The extension refuses to save a document that does not parse, changes nothing and says to open it as text. */
+            }
+            perform action saveNew : FnExtensionHostDiagram::DiagramEditing::SaveNewDiagram {
+                doc /* A diagram from New Diagram gets its file; when a file of that name exists the user is asked for another name. */
+            }
+            perform action askConflict : FnExtensionHostDiagram::DiagramEditing::ChooseOnSaveConflict {
+                doc /* The extension says the file changed on disk and offers Overwrite, Revert to file on disk, or dismissing. */
             }
             perform action serialise : FnExtensionHost::Format::SerialiseDiagramDocument {
                 doc /* The extension writes the document in the canonical layout, so that equal diagrams give equal text. */
@@ -86,26 +113,50 @@ package FlowDiagramAuthoring {
                 doc /* The extension reloads the file on disk and drops the unsaved changes. */
             }
         }
-        attribute fileIsUnchanged : Boolean;
-        attribute userOverwrites : Boolean;
-        first start then page.pressSave;
-        flow saveRequest of InterfacesL1::DiagramIntent from page.pressSave to host.saveDiagram {
-            @Via { interfaceName = "diagramPageMessages"; }
+        attribute documentDoesNotParse : Boolean;
+        attribute diagramIsNew : Boolean;
+        attribute fileChangedOnDisk : Boolean;
+        attribute overwriteChosen : Boolean;
+        attribute revertChosen : Boolean;
+        first start then modeler.pressSave;
+        flow saveCommand of ContextInterfaces::UserAction from modeler.pressSave to host.saveDiagram {
+            @Via { interfaceName = "modelerWorkbench"; }
         }
         first host.saveDiagram then host.decideSave;
-        first host.decideSave then fileChanged;
-        decide fileChanged;
-        if fileIsUnchanged then host.serialise;
-        if userOverwrites then host.serialise;
-        else host.revertToDisk;
+        first host.decideSave then whatToSave;
+        decide whatToSave;
+        if documentDoesNotParse then host.refuseSave;
+        if diagramIsNew then host.saveNew;
+        if fileChangedOnDisk then host.askConflict;
+        else host.serialise;
+        flow notSaved of ContextInterfaces::ScreenUpdate from host.refuseSave to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        flow newFile of ContextInterfaces::ScreenUpdate from host.saveNew to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        flow conflictQuestion of ContextInterfaces::ScreenUpdate from host.askConflict to modeler.chooseOption {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.chooseOption then conflictAnswer;
+        decide conflictAnswer;
+        if overwriteChosen then host.serialise;
+        if revertChosen then host.revertToDisk;
+        else modeler.seeResult;
+        flow overwrite of ContextInterfaces::UserAction from modeler.chooseOption to host.serialise {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        flow revert of ContextInterfaces::UserAction from modeler.chooseOption to host.revertToDisk {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
         first host.serialise then host.writeFile;
-        flow savedState of InterfacesL1::DiagramToDraw from host.writeFile to page.showSaved {
-            @Via { interfaceName = "diagramPageMessages"; }
+        flow saved of ContextInterfaces::ScreenUpdate from host.writeFile to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow reloadedState of InterfacesL1::DiagramToDraw from host.revertToDisk to page.showSaved {
-            @Via { interfaceName = "diagramPageMessages"; }
+        flow reloaded of ContextInterfaces::ScreenUpdate from host.revertToDisk to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
         }
-        first page.showSaved then done;
+        first modeler.seeResult then done;
     }
     #OperationalActivity use case def MoveNodeOnDiagram {
         doc /* The modeler moves, resizes or reroutes nodes and lines on a diagram. Only the diagram changes, never the model, and nothing is saved until the modeler saves. */
@@ -115,9 +166,17 @@ package FlowDiagramAuthoring {
     }
     #UserFlow action def MoveNodeOnDiagramFlow {
         doc /* The page sends the layout edit, the extension checks it came from the current drawing and records it as one undo step, and the page draws the result. */
+        part modeler : Context::Modeler {
+            perform action dragNode {
+                doc /* The modeler drags or resizes a node, or drags a bend of a line. */
+            }
+            perform action seeDiagram {
+                doc /* The modeler sees the node in its new place and the tab marked as changed, or a message that the edit was not applied. */
+            }
+        }
         part page : DiagramWebviewStructure::DiagramWebview {
             perform action moveNode : FnDiagramWebview::PointerGestures::SelectAndMoveNodes {
-                doc /* The modeler drags, snapped to the grid; the gesture ends in one undoable edit. */
+                doc /* The page snaps the move to the grid; the gesture ends in one undoable edit. */
             }
             perform action sendEdit : FnDiagramWebview::Page::PostIntentToHost {
                 doc /* The page sends the layout edit with the generation of the drawing it was made on. */
@@ -144,7 +203,10 @@ package FlowDiagramAuthoring {
             }
         }
         attribute generationMatches : Boolean;
-        first start then page.moveNode;
+        first start then modeler.dragNode;
+        flow drag of ContextInterfaces::UserAction from modeler.dragNode to page.moveNode {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
         first page.moveNode then page.sendEdit;
         flow layoutEdit of InterfacesL1::DiagramIntent from page.sendEdit to host.checkEdit {
             @Via { interfaceName = "diagramPageMessages"; }
@@ -159,16 +221,27 @@ package FlowDiagramAuthoring {
         flow viewModel of InterfacesL1::DiagramToDraw from host.buildView to page.drawDiagram {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        first page.drawDiagram then done;
+        flow movedNode of ContextInterfaces::ScreenUpdate from page.drawDiagram to modeler.seeDiagram {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.seeDiagram then done;
     }
     #OperationalActivity use case def EditModelFromDiagram {
-        doc /* The modeler adds, connects, renames or deletes an element on a diagram. The element is changed in the model and the text is saved at once; the diagram shows the result. */
+        doc /* The modeler adds, connects, renames or deletes an element on a diagram. The element is changed in the model and the text is saved at once; the diagram shows the result. A refused edit changes nothing and says why. */
         subject editor : SystemStructure::SysMLEditor;
         actor modeler : Context::Modeler;
         perform action steps : EditModelFromDiagramFlow;
     }
     #UserFlow action def EditModelFromDiagramFlow {
-        doc /* The page sends the gesture, the extension checks it and asks the server for a plan, the core plans the text edits, and the extension saves them and draws again. A refused edit changes nothing. */
+        doc /* The page sends the gesture, the extension checks it, refuses what is not allowed, and otherwise asks the server for a plan; the core plans the text edits, and the extension saves them and draws again. */
+        part modeler : Context::Modeler {
+            perform action dragFromPalette {
+                doc /* The modeler drags a kind from the palette onto the diagram, or draws a line between two nodes. */
+            }
+            perform action seeResult {
+                doc /* The modeler sees the element or line in the diagram, and the text of the file already saved, or the reason why nothing was changed. */
+            }
+        }
         part page : DiagramWebviewStructure::DiagramWebview {
             perform action sendGesture : FnDiagramWebview::Page::PostIntentToHost {
                 doc /* The page sends the model intent, for example add, connect, rename or nest. */
@@ -178,17 +251,14 @@ package FlowDiagramAuthoring {
             }
         }
         part host : ExtensionHostStructure::ExtensionHost {
-            perform action checkGesture : FnExtensionHostDiagram::DiagramEditing::CheckPageIntent {
-                doc /* The extension checks the shape of the intent, which is untrusted input. */
-            }
             perform action makeEdit : FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram {
-                doc /* The extension turns the gesture into a model edit and finds the element it is for. */
+                doc /* The extension checks the shape of the intent, which is untrusted input, finds the element it is for and turns the gesture into a model edit. */
             }
             perform action checkAllowed : FnExtensionHost::Editing::CheckEditAllowed {
                 doc /* The extension refuses library content, a file that is not on disk, an untrusted workspace and a feature a usage only inherits. */
             }
             perform action tellRefusal : FnExtensionHost::Applying::ReportEditOutcome {
-                doc /* The extension shows why nothing was changed. */
+                doc /* The extension shows why nothing was changed, with the actions it offers. */
             }
             perform action askPlan : FnExtensionHost::Editing::ApplyModelEdit {
                 doc /* The extension asks the server for the plan and checks it against the current text. */
@@ -211,17 +281,21 @@ package FlowDiagramAuthoring {
             }
         }
         attribute editIsAllowed : Boolean;
-        first start then page.sendGesture;
-        flow modelIntent of InterfacesL1::DiagramIntent from page.sendGesture to host.checkGesture {
+        first start then modeler.dragFromPalette;
+        flow gesture of ContextInterfaces::UserAction from modeler.dragFromPalette to page.sendGesture {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        flow modelIntent of InterfacesL1::DiagramIntent from page.sendGesture to host.makeEdit {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        first host.checkGesture then host.makeEdit;
         first host.makeEdit then host.checkAllowed;
         first host.checkAllowed then editAllowed;
         decide editAllowed;
         if editIsAllowed then host.askPlan;
         else host.tellRefusal;
-        first host.tellRefusal then done;
+        flow refusal of ContextInterfaces::ScreenUpdate from host.tellRefusal to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
         flow editIntent of InterfacesL1::LspMessage from host.askPlan to server.takeIntent {
             @Via { interfaceName = "languageServerProtocol"; }
         }
@@ -237,7 +311,10 @@ package FlowDiagramAuthoring {
         flow viewModel of InterfacesL1::DiagramToDraw from host.saveText to page.drawDiagram {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        first page.drawDiagram then done;
+        flow newElement of ContextInterfaces::ScreenUpdate from page.drawDiagram to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.seeResult then done;
     }
     part def EditModelFromDiagramSequence {
         doc /* The messages of a model edit from a diagram, in order: gesture, plan request, plan, and the new view model. */
@@ -264,6 +341,86 @@ package FlowDiagramAuthoring {
             @Via { interfaceName = "diagramPageMessages"; }
         }
     }
+    #OperationalActivity use case def UndoModelEditFromDiagram {
+        doc /* The modeler presses Undo after an edit made from a diagram, and the text of the model and the diagram go back together. If the text was changed by something else meanwhile, nothing is undone and the modeler is told. */
+        subject editor : SystemStructure::SysMLEditor;
+        actor modeler : Context::Modeler;
+        perform action steps : UndoModelEditFromDiagramFlow;
+    }
+    #UserFlow action def UndoModelEditFromDiagramFlow {
+        doc /* VS Code calls the undo step that the diagram recorded; the model service computes the reverse text edits and checks them against the current text; if they still fit, they are written and saved and the diagram follows. */
+        part modeler : Context::Modeler {
+            perform action pressUndo {
+                doc /* The modeler presses Undo (Ctrl+Z) in the diagram. */
+            }
+            perform action seeResult {
+                doc /* The modeler sees the diagram and the text as they were before the edit, or the warning that the text was changed. */
+            }
+        }
+        part panel : ExtensionHostDiagramStructure::DiagramEditorPanel {
+            perform action takeUndo : FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep {
+                doc /* VS Code runs the undo of the entry that the model edit recorded in the undo stack, together with the diagram part of the edit. */
+            }
+        }
+        part service : ExtensionHostStructure::ModelService {
+            perform action undoEdit : FnExtensionHost::Editing::UndoModelEdit {
+                doc /* The model service computes the reverse text edits and checks them against the current text of the files. */
+            }
+        }
+        part editHost : ExtensionHostStructure::ModelEditHost {
+            perform action writeFiles : FnExtensionHost::Applying::ApplyPlanToWorkspace {
+                doc /* The reverse edits are applied as one workspace edit and the files are saved. */
+            }
+            perform action followDiagram : FnExtensionHost::Applying::UpdateDiagramsForEdit {
+                doc /* The diagram part is undone: the node the edit added goes, an entry it removed comes back. */
+            }
+            perform action warnUser : FnExtensionHost::Applying::ReportEditOutcome {
+                doc /* The text changed since the edit, so nothing is reverted; the user is told, and the entry is spent. */
+            }
+        }
+        part views : ExtensionHostDiagramStructure::DiagramViewModel {
+            perform action buildView : FnExtensionHostDiagram::ViewModel::BuildViewModel {
+                doc /* The view model is computed again. */
+            }
+        }
+        part renderer : DiagramWebviewStructure::Renderer {
+            perform action drawBefore : FnDiagramWebview::Drawing::DrawDiagram {
+                doc /* The page draws the diagram as it was before the edit. */
+            }
+        }
+        attribute textIsUnchanged : Boolean;
+        first start then modeler.pressUndo;
+        flow undo of ContextInterfaces::UserAction from modeler.pressUndo to panel.takeUndo {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        flow undoRequest of InnerExtensionHost::ModelEditRequest from panel.takeUndo to service.undoEdit {
+            @Via { interfaceName = "modelEditCallsDiagramEditor"; }
+        }
+        first service.undoEdit then textStillFits;
+        decide textStillFits;
+        if textIsUnchanged then editHost.writeFiles;
+        else editHost.warnUser;
+        flow reverseEdits of InnerExtensionHost::PlanApplication from service.undoEdit to editHost.writeFiles {
+            @Via { interfaceName = "modelHostCalls"; }
+        }
+        flow undoRefused of InnerExtensionHost::EditOutcome from service.undoEdit to editHost.warnUser {
+            @Via { interfaceName = "modelHostCalls"; }
+        }
+        first editHost.writeFiles then editHost.followDiagram;
+        flow diagramChange of InnerExtensionHost::DiagramChange from editHost.followDiagram to views.buildView {
+            @Via { interfaceName = "diagramChangeForcing"; }
+        }
+        flow viewModel of InterfacesL1::DiagramToDraw from views.buildView to renderer.drawBefore {
+            @Via { interfaceName = "diagramPageMessages"; }
+        }
+        flow undone of ContextInterfaces::ScreenUpdate from renderer.drawBefore to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        flow warning of ContextInterfaces::ScreenUpdate from editHost.warnUser to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.seeResult then done;
+    }
     #OperationalActivity use case def ArrangeAutomatically {
         doc /* The modeler presses Auto-layout, or an agent asks for it, and the nodes and lines are arranged so that the diagram meets the readability bar. */
         subject editor : SystemStructure::SysMLEditor;
@@ -272,13 +429,21 @@ package FlowDiagramAuthoring {
         perform action steps : ArrangeAutomaticallyFlow;
     }
     #UserFlow action def ArrangeAutomaticallyFlow {
-        doc /* The page picks an arrangement from the lines between the units of each level, places groups and nodes, routes the lines, measures the result and, if the bar is missed, tries the other arrangements and keeps the best. */
+        doc /* The page picks an arrangement from the lines between the units of each level, places groups and nodes, routes the lines and measures the result; the first layout is kept when it meets the bar, else the other arrangements are tried and the best kept; the result goes to the host as one edit that stays in memory. */
+        part modeler : Context::Modeler {
+            perform action pressAutoLayout {
+                doc /* The modeler presses Auto-layout in the toolbar, or chooses a direction. */
+            }
+            perform action seeDiagram {
+                doc /* The modeler sees the diagram arranged; the tab is marked as changed. */
+            }
+        }
         part shell : DiagramWebviewStructure::PageEntry {
             perform action askLayout : FnDiagramWebview::Page::LayOutOnRequest {
                 doc /* The page lays out the whole diagram, or only the selection, when the user or the host asks. */
             }
             perform action sendResult : FnDiagramWebview::Page::PostIntentToHost {
-                doc /* The page sends the result to the host as one edit that is held in memory until the diagram is saved. */
+                doc /* The page sends the result to the host as one edit. */
             }
         }
         part layout : DiagramWebviewStructure::AutoLayout {
@@ -292,7 +457,7 @@ package FlowDiagramAuthoring {
                 doc /* The layout places the nodes with no stored position one level of nesting at a time; stored positions stay. */
             }
             perform action pickLayout : FnDiagramWebview::Placement::ChooseBestLayout {
-                doc /* The layout tries the other arrangements and directions and keeps the one with the fewest problems. */
+                doc /* When the first layout misses the bar (it also must have at most 2 crossings, TBR) the layout tries the other arrangements and directions and keeps the one with the fewest problems. */
             }
         }
         part routing : DiagramWebviewStructure::EdgeRouting {
@@ -303,8 +468,16 @@ package FlowDiagramAuthoring {
                 doc /* The routing counts crossings, lines through nodes, overlaps and labels over nodes, with the rules of the command line grader. */
             }
         }
+        part diagramState : ExtensionHostDiagramStructure::DiagramState {
+            perform action keepLayout : FnExtensionHostDiagram::State::EditDiagramLayout {
+                doc /* The host keeps the layout in memory until the diagram is saved; the model is not touched. */
+            }
+        }
         attribute meetsReadabilityBar : Boolean;
-        first start then shell.askLayout;
+        first start then modeler.pressAutoLayout;
+        flow autoLayout of ContextInterfaces::UserAction from modeler.pressAutoLayout to shell.askLayout {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
         flow layoutRequest of InnerDiagramWebview::LayoutRequest from shell.askLayout to layout.chooseStrategy {
             @Via { interfaceName = "layoutCalls"; }
         }
@@ -327,7 +500,14 @@ package FlowDiagramAuthoring {
         flow layoutResult of InnerDiagramWebview::LayoutResult from layout.pickLayout to shell.sendResult {
             @Via { interfaceName = "layoutCalls"; }
         }
-        first shell.sendResult then done;
+        flow layoutEdit of InterfacesL1::DiagramIntent from shell.sendResult to diagramState.keepLayout {
+            @Via { interfaceName = "diagramPageMessages"; }
+        }
+        flow arranged of ContextInterfaces::ScreenUpdate from shell.sendResult to modeler.seeDiagram {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.seeDiagram then done;
+        first diagramState.keepLayout then done;
     }
     #OperationalActivity use case def ArrangeLayoutGroups {
         doc /* The modeler selects nodes and chooses Group for Layout or Set Layout Strategy, and only those groups are arranged again; the rest of the diagram stays where it is. */
@@ -337,6 +517,14 @@ package FlowDiagramAuthoring {
     }
     #UserFlow action def ArrangeLayoutGroupsFlow {
         doc /* The extension changes the groups in the diagram document, which never touches the model, and the page lays out only the groups that changed. */
+        part modeler : Context::Modeler {
+            perform action chooseGroup {
+                doc /* The modeler selects nodes and runs Group for Layout, then picks the arrangement of the group. */
+            }
+            perform action seeGroup {
+                doc /* The modeler sees the group outlined and arranged; the tab is marked as changed. */
+            }
+        }
         part host : ExtensionHostStructure::ExtensionHost {
             perform action manageGroups : FnExtensionHostDiagram::DiagramEditing::ManageLayoutGroups {
                 doc /* The extension plans the new groups from the selection and the chosen arrangement and hands one change to the editor. */
@@ -365,7 +553,10 @@ package FlowDiagramAuthoring {
                 doc /* The page sends the new positions as one edit. */
             }
         }
-        first start then host.manageGroups;
+        first start then modeler.chooseGroup;
+        flow groupCommand of ContextInterfaces::UserAction from modeler.chooseGroup to host.manageGroups {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
         first host.manageGroups then host.editGroups;
         first host.editGroups then host.buildView;
         flow viewModel of InterfacesL1::DiagramToDraw from host.buildView to page.redraw {
@@ -377,20 +568,32 @@ package FlowDiagramAuthoring {
         flow layoutResult of InterfacesL1::DiagramIntent from page.sendLayout to host.keepLayout {
             @Via { interfaceName = "diagramPageMessages"; }
         }
+        flow groupedNodes of ContextInterfaces::ScreenUpdate from page.arrangeGroup to modeler.seeGroup {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.seeGroup then done;
         first host.keepLayout then done;
     }
     #OperationalActivity use case def DrillDown {
-        doc /* The modeler clicks the mark on a node, or runs Open Inside, and the diagram of what is inside the element opens, with a path that leads back up. */
+        doc /* The modeler clicks the mark on a node, or runs Open Inside, and the diagram of what is inside the element opens with a path that leads back up. With several diagrams the modeler chooses; with none and something inside, a new unsaved one is made; with nothing inside the modeler is told. */
         subject editor : SystemStructure::SysMLEditor;
         actor modeler : Context::Modeler;
         perform action steps : DrillDownFlow;
     }
     #UserFlow action def DrillDownFlow {
-        doc /* The page sends Open Inside, the extension finds the diagrams rooted at the element and opens one, makes a new one when something is inside but nothing is drawn, or says that nothing is inside; the page shows the path. */
-        part page : DiagramWebviewStructure::DiagramWebview {
-            perform action clickMark : FnDiagramWebview::Drawing::MarkNodesWithDiagrams {
-                doc /* The node carries a small square mark when it has a diagram of its own; a click on it opens that diagram. */
+        doc /* The page sends Open Inside, the extension finds the diagrams rooted at the element (or its definition) and opens one, asks which when there are several, makes one when something is inside but nothing is drawn, or says that nothing is inside; the page shows the path. */
+        part modeler : Context::Modeler {
+            perform action clickMark {
+                doc /* The modeler clicks the small mark on a node, or runs Open Inside on the selected node. */
             }
+            perform action chooseDiagram {
+                doc /* With several diagrams the modeler picks one in a list, or picks New diagram and a kind, or dismisses the list. */
+            }
+            perform action seeResult {
+                doc /* The modeler sees the inside diagram with its path, or the message "Nothing is inside" or "This diagram already shows the inside". */
+            }
+        }
+        part page : DiagramWebviewStructure::DiagramWebview {
             perform action sendOpenInside : FnDiagramWebview::Page::PostIntentToHost {
                 doc /* The page sends Open Inside with the node, after its guards on focus and selection. */
             }
@@ -415,47 +618,140 @@ package FlowDiagramAuthoring {
                 doc /* The extension tells the page which nodes have a diagram, the path of the open diagram and the rows of Properties. */
             }
         }
-        attribute diagramExists : Boolean;
-        attribute somethingToShow : Boolean;
-        first start then page.clickMark;
-        first page.clickMark then page.sendOpenInside;
-        flow openInside of InterfacesL1::DiagramIntent from page.sendOpenInside to host.takeOpenInside {
+        attribute nothingInside : Boolean;
+        attribute severalDiagrams : Boolean;
+        attribute oneDiagram : Boolean;
+        attribute existingPicked : Boolean;
+        attribute newPicked : Boolean;
+        first start then modeler.clickMark;
+        flow openInside of ContextInterfaces::UserAction from modeler.clickMark to page.sendOpenInside {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        flow openInsideIntent of InterfacesL1::DiagramIntent from page.sendOpenInside to host.takeOpenInside {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         first host.takeOpenInside then host.findInside;
-        first host.findInside then somethingInside;
-        decide somethingInside;
-        if diagramExists then host.openDiagram;
-        if somethingToShow then host.makeDiagram;
-        else done;
+        first host.findInside then whatIsInside;
+        decide whatIsInside;
+        if nothingInside then modeler.seeResult;
+        if severalDiagrams then modeler.chooseDiagram;
+        if oneDiagram then host.openDiagram;
+        else host.makeDiagram;
+        flow nothingInside of ContextInterfaces::ScreenUpdate from host.findInside to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        flow diagramList of ContextInterfaces::ScreenUpdate from host.findInside to modeler.chooseDiagram {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.chooseDiagram then pickedDiagram;
+        decide pickedDiagram;
+        if existingPicked then host.openDiagram;
+        if newPicked then host.makeDiagram;
+        else modeler.seeResult;
+        flow pickExisting of ContextInterfaces::UserAction from modeler.chooseDiagram to host.openDiagram {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        flow pickNew of ContextInterfaces::UserAction from modeler.chooseDiagram to host.makeDiagram {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
         first host.makeDiagram then host.openDiagram;
         first host.openDiagram then host.sendPath;
         flow pathAndMarks of InterfacesL1::DiagramToDraw from host.sendPath to page.showPath {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        first page.showPath then done;
+        flow insideDiagram of ContextInterfaces::ScreenUpdate from page.showPath to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.seeResult then done;
+    }
+    #OperationalActivity use case def GoUpFromInside {
+        doc /* The modeler presses Go Up in a diagram that was opened from another, and returns to that diagram with the node he came from selected. */
+        subject editor : SystemStructure::SysMLEditor;
+        actor modeler : Context::Modeler;
+        perform action steps : GoUpFromInsideFlow;
+    }
+    #UserFlow action def GoUpFromInsideFlow {
+        doc /* The page sends Go Up, the extension finds where the tab came from (or the diagram that holds the root element) and opens it with the node selected; the page shows the path again. */
+        part modeler : Context::Modeler {
+            perform action pressGoUp {
+                doc /* The modeler presses Go Up in the path strip, or runs Go Up. */
+            }
+            perform action seeResult {
+                doc /* The modeler sees the parent diagram with the node selected, or the message that this diagram has no parent. */
+            }
+        }
+        part page : DiagramWebviewStructure::DiagramWebview {
+            perform action sendGoUp : FnDiagramWebview::Page::PostIntentToHost {
+                doc /* The page sends Go Up. */
+            }
+            perform action showPath : FnDiagramWebview::PanelContent::ShowDrillDownPath {
+                doc /* The page shows the path of the parent. */
+            }
+        }
+        part host : ExtensionHostStructure::ExtensionHost {
+            perform action findParent : FnExtensionHostDiagram::DiagramEditing::RememberDrillDownOrigin {
+                doc /* The extension looks up the origin remembered for this tab: the diagram and the node it was opened from. */
+            }
+            perform action openParent : FnExtensionHostDiagram::DiagramEditing::NavigateDrillDown {
+                doc /* The extension shows the parent diagram, with the node selected, or opens it first. */
+            }
+            perform action sendPath : FnExtensionHostDiagram::DiagramEditing::SendDrillDownState {
+                doc /* The extension tells the page the path of the parent diagram. */
+            }
+        }
+        attribute parentKnown : Boolean;
+        first start then modeler.pressGoUp;
+        flow goUp of ContextInterfaces::UserAction from modeler.pressGoUp to page.sendGoUp {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        flow goUpIntent of InterfacesL1::DiagramIntent from page.sendGoUp to host.findParent {
+            @Via { interfaceName = "diagramPageMessages"; }
+        }
+        first host.findParent then hasParent;
+        decide hasParent;
+        if parentKnown then host.openParent;
+        else modeler.seeResult;
+        flow noParent of ContextInterfaces::ScreenUpdate from host.findParent to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first host.openParent then host.sendPath;
+        flow pathAndMarks of InterfacesL1::DiagramToDraw from host.sendPath to page.showPath {
+            @Via { interfaceName = "diagramPageMessages"; }
+        }
+        flow parentDiagram of ContextInterfaces::ScreenUpdate from page.showPath to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.seeResult then done;
     }
     #OperationalActivity use case def BuildDiagramList {
-        doc /* One command builds every diagram of the list diagrams.toml: each file is created or brought up to date, laid out and saved, and a summary names the diagrams that miss the bar. */
+        doc /* One command builds every diagram of the list diagrams.toml: each file is created or brought up to date, laid out and written, and a summary names the diagrams that miss the bar. The build goes through the list one diagram after the other. */
         subject editor : SystemStructure::SysMLEditor;
         actor modeler : Context::Modeler;
         actor agent : Context::AiAgent;
         perform action steps : BuildDiagramListFlow;
     }
     #UserFlow action def BuildDiagramListFlow {
-        doc /* The extension runs the build tool; the server and the core plan which files to write; the extension writes each file and has the page lay it out, then saves it, skipping a diagram that is open with unsaved changes. */
+        doc /* The extension runs the build tool; the server and the core plan which files to write; for each diagram the extension writes the file and has the page lay it out in a hidden panel when the diagram is closed; a diagram open with unsaved changes is skipped and reported, and the build goes on with the next. */
+        part modeler : Context::Modeler {
+            perform action runCommand {
+                doc /* The modeler runs SysML: Build Diagrams (an agent calls sysml_build_diagrams; the command line runs sysml diagrams build). */
+            }
+            perform action seeSummary {
+                doc /* The modeler reads the summary and, with failures, picks a failed diagram to open. */
+            }
+        }
         part host : ExtensionHostStructure::ExtensionHost {
-            perform action runCommand : FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand {
+            perform action startBuild : FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand {
                 doc /* The extension asks which project, with several, and calls the tool for the whole list, with progress. */
             }
             perform action sendToolCall : FnExtensionHost::Server::SendToolCallToServer {
                 doc /* The extension sends the call to the server as a sysml/tool request over its language client, with the text of the unsaved diagrams. */
             }
             perform action writeFiles : FnExtensionHostDiagram::Agent::BuildDiagramsForAgent {
-                doc /* The extension writes each file in turn; a diagram that is open with unsaved changes is skipped and reported. */
+                doc /* For each diagram the extension writes its file; a diagram that is open with unsaved changes is skipped and reported. */
             }
-            perform action saveDiagram : FnExtensionHostDiagram::DiagramEditing::SaveDiagram {
-                doc /* The extension saves the laid-out diagram. */
+            perform action writeLayout : FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile {
+                doc /* The extension writes the laid-out diagram to its file; then it goes on with the next diagram of the list. */
             }
             perform action showSummary : FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand {
                 doc /* The extension shows the summary, writes the details to its output channel and offers the diagrams that failed. */
@@ -481,12 +777,16 @@ package FlowDiagramAuthoring {
         }
         part page : DiagramWebviewStructure::DiagramWebview {
             perform action layOut : FnDiagramWebview::Page::LayOutOnRequest {
-                doc /* The page lays the diagram out, keeps a layout that already meets the bar and measures the result. */
+                doc /* The page lays the diagram out, keeps a layout that already meets the bar and measures the result; a closed diagram is laid out in a hidden panel. */
             }
         }
         attribute editorHasUnsavedChanges : Boolean;
-        first start then host.runCommand;
-        flow toolCall of InterfacesL1::ToolCall from host.runCommand to mcp.routeCall {
+        attribute moreDiagramsInList : Boolean;
+        first start then modeler.runCommand;
+        flow buildCommand of ContextInterfaces::UserAction from modeler.runCommand to host.startBuild {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        flow toolCall of InterfacesL1::ToolCall from host.startBuild to mcp.routeCall {
             @Via { interfaceName = "agentToolHosting"; }
         }
         flow routedCall of InterfacesL1::ToolCall from mcp.routeCall to host.sendToolCall {
@@ -506,19 +806,25 @@ package FlowDiagramAuthoring {
         }
         first host.writeFiles then diagramHasUnsavedEdits;
         decide diagramHasUnsavedEdits;
-        if editorHasUnsavedChanges then host.showSummary;
+        if editorHasUnsavedChanges then host.writeFiles;
         else page.layOut;
         flow viewModel of InterfacesL1::DiagramToDraw from host.writeFiles to page.layOut {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow layoutResult of InterfacesL1::DiagramIntent from page.layOut to host.saveDiagram {
+        flow layoutResult of InterfacesL1::DiagramIntent from page.layOut to host.writeLayout {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        first host.saveDiagram then host.showSummary;
-        first host.showSummary then done;
+        first host.writeLayout then moreDiagrams;
+        decide moreDiagrams;
+        if moreDiagramsInList then host.writeFiles;
+        else host.showSummary;
+        flow summary of ContextInterfaces::ScreenUpdate from host.showSummary to modeler.seeSummary {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.seeSummary then done;
     }
     part def BuildDiagramListSequence {
-        doc /* The messages of Build Diagrams, in order: the call is routed to the server, the core plans the files, the extension writes them and the page lays each one out. */
+        doc /* The messages of Build Diagrams, in order: the call is routed to the server, the core plans the files, and for each diagram the extension writes the file and the page lays it out. */
         part host : ExtensionHostStructure::ExtensionHost;
         part mcp : McpServerStructure::McpServer;
         part server : LanguageServerStructure::LanguageServer;
@@ -550,15 +856,23 @@ package FlowDiagramAuthoring {
         }
     }
     #OperationalActivity use case def EditByKeyboardAlone {
-        doc /* A modeler who cannot or does not want to use the pointer moves, connects and renames nodes with keys alone, and hears what each step did. */
+        doc /* A modeler who cannot or does not want to use the pointer moves, resizes, connects and nests nodes with keys alone, and hears what each step did. */
         subject editor : SystemStructure::SysMLEditor;
         actor modeler : Context::Modeler;
         perform action steps : EditByKeyboardAloneFlow;
     }
     #UserFlow action def EditByKeyboardAloneFlow {
-        doc /* The page turns keys into actions through one key map, enters a mode that replaces dragging and says what is selected; the edit it ends in is the same one a drag sends, and the host says in words what it did. */
+        doc /* The page turns keys into actions through one key map, enters a mode that replaces dragging and says what is selected; the edit it ends in is the same one a drag sends. A model edit is put in words by the host, a layout edit by the page itself. */
+        part modeler : Context::Modeler {
+            perform action pressKey {
+                doc /* The modeler presses a key: Tab to reach a node, a letter for a mode, the arrow keys, Enter to finish. */
+            }
+            perform action hear {
+                doc /* The modeler hears the result with a screen reader and sees the diagram change. */
+            }
+        }
         part page : DiagramWebviewStructure::DiagramWebview {
-            perform action pressKey : FnDiagramWebview::Keys::ResolveKeyAction {
+            perform action resolveKey : FnDiagramWebview::Keys::ResolveKeyAction {
                 doc /* The page turns the key press into an action through the one key map from which the shortcut list is also made. */
             }
             perform action enterMode : FnDiagramWebview::Keys::EditByKeyboardMode {
@@ -571,50 +885,63 @@ package FlowDiagramAuthoring {
                 doc /* The mode ends in the same intent that a drag sends. */
             }
             perform action speak : FnDiagramWebview::Support::AnnounceToScreenReader {
-                doc /* The page says it in a hidden live region without moving focus. */
+                doc /* The page says it in a hidden live region without moving focus: the words of the host, or its own prepared text for a layout edit. */
             }
         }
         part host : ExtensionHostStructure::ExtensionHost {
             perform action editModel : FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram {
-                doc /* A connection or a new element is a model edit: it goes the way of Edit Model From Diagram and is saved at once. */
-            }
-            perform action editLayout : FnExtensionHostDiagram::State::EditDiagramLayout {
-                doc /* A move or a resize changes only the layout. */
+                doc /* A connection or a nesting is a model edit: it goes the way of Edit Model From Diagram and is saved at once. */
             }
             perform action sayResult : FnExtensionHostDiagram::DiagramEditing::AnnounceEditResult {
-                doc /* The extension tells the page in words what the edit did. */
+                doc /* The extension tells the page in words what the model edit did. */
+            }
+            perform action editLayout : FnExtensionHostDiagram::State::EditDiagramLayout {
+                doc /* A move or a resize changes only the layout; the host answers that the edit was applied. */
             }
         }
         attribute editChangesTheModel : Boolean;
-        first start then page.pressKey;
-        first page.pressKey then page.enterMode;
+        first start then modeler.pressKey;
+        flow key of ContextInterfaces::UserAction from modeler.pressKey to page.resolveKey {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first page.resolveKey then page.enterMode;
         first page.enterMode then page.sayFocus;
         first page.sayFocus then page.sendEdit;
-        flow intent of InterfacesL1::DiagramIntent from page.sendEdit to host.editModel {
-            @Via { interfaceName = "diagramPageMessages"; }
-        }
         first page.sendEdit then changesModel;
         decide changesModel;
         if editChangesTheModel then host.editModel;
         else host.editLayout;
+        flow modelIntent of InterfacesL1::DiagramIntent from page.sendEdit to host.editModel {
+            @Via { interfaceName = "diagramPageMessages"; }
+        }
         flow layoutIntent of InterfacesL1::DiagramIntent from page.sendEdit to host.editLayout {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         first host.editModel then host.sayResult;
-        first host.editLayout then host.sayResult;
         flow announcement of InterfacesL1::DiagramToDraw from host.sayResult to page.speak {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        first page.speak then done;
+        flow editApplied of InterfacesL1::DiagramToDraw from host.editLayout to page.speak {
+            @Via { interfaceName = "diagramPageMessages"; }
+        }
+        flow spokenResult of ContextInterfaces::ScreenUpdate from page.speak to modeler.hear {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.hear then done;
     }
     #OperationalActivity use case def KeepDiagramEditsWhenFileChangesOnDisk {
-        doc /* A diagram file changes on disk (a pull, an agent, a script) while it is open. A diagram without unsaved changes follows the file; one with unsaved changes keeps them and warns, and the save asks what to do. */
+        doc /* A diagram file changes on disk (a pull, an agent, a script) while it is open. A diagram without unsaved changes follows the file; one with unsaved changes keeps them and warns, and the next save asks what to do. */
         subject editor : SystemStructure::SysMLEditor;
         actor modeler : Context::Modeler;
         perform action steps : KeepDiagramEditsWhenFileChangesOnDiskFlow;
     }
     #UserFlow action def KeepDiagramEditsWhenFileChangesOnDiskFlow {
         doc /* The file watcher tells the editor, the state decides by the unsaved count whether the diagram may be reloaded, and a reload is checked against the model and drawn again. */
+        part modeler : Context::Modeler {
+            perform action seeResult {
+                doc /* The modeler sees the diagram as the file has it, or his own unsaved diagram with a warning that the file changed. */
+            }
+        }
         part commands : ExtensionHostDiagramStructure::DiagramCommands {
             perform action watchFiles : FnExtensionHostDiagram::DiagramEditing::WatchDiagramFiles {
                 doc /* The extension watches the diagram files and tells the editor and the index when one changes. */
@@ -628,7 +955,7 @@ package FlowDiagramAuthoring {
                 doc /* A clean diagram is read again from the file. */
             }
             perform action warnUser : FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange {
-                doc /* A diagram with unsaved changes is kept as it is and the user is warned; the next save asks to overwrite or revert. */
+                doc /* A diagram with unsaved changes is kept as it is and the user is warned once; the next save asks to overwrite or revert. */
             }
         }
         part diagramState : ExtensionHostDiagramStructure::DiagramState {
@@ -668,8 +995,13 @@ package FlowDiagramAuthoring {
         flow reconciled of InnerExtensionHostDiagram::ViewModelRequest from diagramState.reconcile to views.buildView {
             @Via { interfaceName = "stateViewModelCalls"; }
         }
-        first panel.warnUser then done;
-        first views.buildView then done;
+        flow warning of ContextInterfaces::ScreenUpdate from panel.warnUser to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        flow reloaded of ContextInterfaces::ScreenUpdate from views.buildView to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.seeResult then done;
     }
 }
 package FnCompositeDiagramAuthoring {

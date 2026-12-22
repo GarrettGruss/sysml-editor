@@ -17,7 +17,9 @@
 [limits]
 target-elements = 16      # nodes in the file, the root frame included; room is kept for added steps
 target-lines = 12         # lines drawn; parallel lines between two boxes count each
-satisfaction-elements = 16
+satisfaction-elements = 14
+satisfaction-lines = 14   # a satisfaction view has about as many lines as elements
+satisfaction-depth = 3    # 1: one view per capability (what does not fit is left out); 2: split by theme; 3: split by component too
 requirement-theme-max = 14  # requirements in one tree view (the capability itself is one more)
 flow-elements = 16        # steps, control nodes, start, done and the root; flows will get lanes for persons
 
@@ -159,7 +161,7 @@ id = "agents-and-checks"
 name = "Agent tools and warnings"
 question = "How do the agent tools and the diagram warnings work on an open diagram?"
 parts = ["diagramAgentService", "diagramLint", "diagramEditorPanel", "diagramState", "diagramViewModel", "diagramFileIo", "diagramCommands"]
-lines = ["agentPanelCalls", "agentStateCalls", "agentViewModelCalls", "agentFileIoCalls", "crossingMeasureReads", "lintStateCalls", "lintViewModelCalls", "commandsAgentCalls"]
+lines = ["agentPanelCalls", "agentStateCalls", "agentViewModelCalls", "agentFileIoCalls", "crossingMeasureReads", "lintStateCalls", "lintViewModelCalls", "commandsAgentCalls", "commandsFileIoCalls"]
 
 [[split]]
 def = "RustCore"
@@ -188,11 +190,19 @@ id = "drawing"
 name = "Drawing a diagram"
 question = "How does the page lay out, route and draw a diagram?"
 parts = ["shell", "autoLayout", "edgeRouting", "renderer"]
+lines = ["layoutCalls", "layoutRenderCalls", "layoutRoutingCalls", "rendererRoutingCalls", "pageMeasureCalls", "rendererAnnouncementCalls", "pageRenderCalls"]
 [[split.view]]
-id = "interaction"
-name = "What the user does on the page"
-question = "How do gestures, keys and the panels work with the drawing?"
-parts = ["interaction", "renderer", "shell", "paletteAndProperties", "edgeRouting"]
+id = "gestures-and-keys"
+name = "What the user does on the canvas"
+question = "How do pointer gestures and keys reach the drawing, the routes and the page?"
+parts = ["interaction", "renderer", "shell", "edgeRouting"]
+lines = ["gestureRoutingCalls", "keyboardGeometryCalls", "rendererGestureCalls", "rendererKeyboardCalls", "gestureSupportCalls", "pageMenuCalls"]
+[[split.view]]
+id = "panels"
+name = "Palette and Properties"
+question = "How do the palette and the Properties panel work with the page?"
+parts = ["paletteAndProperties", "shell", "renderer"]
+lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rendererAnnouncementCalls", "pageRenderCalls"]
 
 # ---------------------------------------------------------------------------------------------
 # 4. Requirement themes. A capability with more requirements than `requirement-theme-max` is shown
@@ -296,3 +306,28 @@ caps = ["AGI", "AAC", "CLI", "MDP", "WVW", "ARC"]
 [topic.FlowDiagramAuthoring]
 "Drawing and arranging" = ["CreateDiagram", "SaveDiagram", "MoveNodeOnDiagram", "ArrangeAutomatically", "ArrangeLayoutGroups", "EditByKeyboardAlone"]
 "Editing, drilling and building" = []
+
+# Words that are spelled as acronyms or with capitals in titles (key in lower case).
+[words]
+cli = "CLI"
+mcp = "MCP"
+lsp = "LSP"
+dodaf = "DoDAF"
+sysml = "SysML"
+ui = "UI"
+io = "IO"
+ids = "IDs"
+id = "ID"
+kpar = "KPAR"
+http = "HTTP"
+svg = "SVG"
+vscode = "VS Code"
+ci = "CI"
+ar = "AR"
+
+# Surfaces with more groups than fit one picture are split by the name of the group (regular
+# expression on the name of the item definition; the last group takes the rest).
+[surface-groups.SurfaceVscode]
+"Commands" = "Commands$"
+"Settings" = "Settings$"
+"Views, menus and other contributions" = ""

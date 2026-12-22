@@ -15,40 +15,68 @@ package FlowActivation {
     doc /* The flows that start the parts of the editor: the language server under the supervision of the extension, and the hosted MCP server that an agent's bridge finds. */
 
     #OperationalActivity use case def StartAndSuperviseLanguageServer {
-        doc /* The modeler opens a window on a workspace and the editor starts its language server, shows its model, and starts it again if it stops. */
+        doc /* The modeler opens a window on a workspace and the editor starts its language server, shows its state, and starts it again if it stops. */
         subject editor : SysMLEditor;
         actor modeler : Modeler;
         perform action steps : StartAndSuperviseLanguageServerFlow;
     }
     #UserFlow action def StartAndSuperviseLanguageServerFlow {
-        doc /* The extension finds the sysml program, starts it as sysml server --stdio with the settings the server reads once, the server loads the workspace and opens its local socket, the command publishes the discovery record, and the extension reads the projects; when the server stops by itself the extension starts it again with growing delays. */
-        attribute binaryFound : Boolean;
+        doc /* The extension finds the sysml program and checks that it reports the version of the extension; a missing or foreign program is not started and the user gets a message. Otherwise it starts sysml server --stdio with the settings the server reads once; the server loads the workspace and opens its local socket, the command publishes the discovery record, and the extension watches the server: when it stops by itself the extension starts it again with growing delays (see LanguageServerLifecycle). */
+        attribute programIsUsable : Boolean;
         attribute serverStaysUp : Boolean;
+        part modeler : Context::Modeler {
+            perform action openWindow {
+                doc /* The modeler opens a window on a folder with SysML files. */
+            }
+            perform action seeStatus {
+                doc /* The modeler sees SysML running in the status bar and gets the language features, or sees the message. */
+            }
+        }
         part extensionHost : ExtensionHost {
-            perform action activate : FnExtensionHost::Lifecycle::ActivateExtension;
-            perform action findBinary : FnExtensionHost::Server::LocateServerBinary;
-            perform action showInstallLink : FnExtensionHost::Server::LocateServerBinary;
-            perform action passSettings : FnExtensionHost::Server::PassServerOptions;
-            perform action startClient : FnExtensionHost::Server::StartLanguageClient;
-            perform action readProjects : FnExtensionHost::Server::ReadServerProjects;
-            perform action mirrorModel : FnExtensionHost::Mirror::MirrorServerModel;
-            perform action restartWithDelay : FnExtensionHost::Server::SuperviseServer;
+            perform action findProgram : FnExtensionHost::Server::LocateServerBinary {
+                doc /* The extension looks for the sysml program: the setting sysml.server.path, the platform build in the package, or in a development window the cargo build. */
+            }
+            perform action checkVersion : FnExtensionHost::Server::CheckServerVersion {
+                doc /* The extension runs the program with --version and compares the answer with its own version. */
+            }
+            perform action refuseProgram : FnExtensionHost::Server::CheckServerVersion {
+                doc /* No program, or one of another version: the server is not started, the status bar says so, and the user gets the install link or Open log. */
+            }
+            perform action startClient : FnExtensionHost::Server::StartLanguageClient {
+                doc /* The extension passes the settings the server reads once, spawns sysml server --stdio and opens the language client on it. */
+            }
+            perform action watchServer : FnExtensionHost::Server::SuperviseServer {
+                doc /* The extension watches the server process and its state. */
+            }
+            perform action restartWithDelay : FnExtensionHost::Server::SuperviseServer {
+                doc /* The server stopped by itself: the extension waits 0.5, 1 or 2 seconds and starts it again, up to three times in 60 seconds. */
+            }
         }
         part cli : Cli {
-            perform action runServerCommand : FnCli::Servers::RunServerCommand;
-            perform action publishRecord : FnCli::Access::WriteServerRecord;
+            perform action runServerCommand : FnCli::Servers::RunServerCommand {
+                doc /* The command sysml server runs the language server inside its own process on standard input and output. */
+            }
+            perform action publishRecord : FnCli::Access::WriteServerRecord {
+                doc /* Once the socket listens the command writes the discovery record of the workspace: process, socket, version; it removes it when the server leaves. */
+            }
         }
         part languageServer : LanguageServer {
-            perform action loadWorkspace : FnLanguageServer::Serving::RunLanguageServer;
-            perform action openSocket : FnLanguageServer::Sockets::ListenOnLocalSocket;
+            perform action loadWorkspace : FnLanguageServer::Serving::RunLanguageServer {
+                doc /* The server takes the options of the client, loads the files of the workspace and answers initialize. */
+            }
+            perform action openSocket : FnLanguageServer::Sockets::ListenOnLocalSocket {
+                doc /* The server opens a socket for the user only, on which sysml mcp and the command line reach it. */
+            }
         }
-        first start then extensionHost.activate;
-        first extensionHost.activate then extensionHost.findBinary;
-        decide binaryCheck;
-        first extensionHost.findBinary then binaryCheck;
-        first binaryCheck if binaryFound then extensionHost.passSettings;
-        first binaryCheck if not binaryFound then extensionHost.showInstallLink;
-        first extensionHost.passSettings then extensionHost.startClient;
+        first start then modeler.openWindow;
+        flow openedFolder of ContextInterfaces::UserAction from modeler.openWindow to extensionHost.findProgram {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first extensionHost.findProgram then extensionHost.checkVersion;
+        decide programCheck;
+        first extensionHost.checkVersion then programCheck;
+        first programCheck if programIsUsable then extensionHost.startClient;
+        first programCheck if not programIsUsable then extensionHost.refuseProgram;
         flow spawnServer of CommandArguments from extensionHost.startClient to cli.runServerCommand {
             @Via { interfaceName = "commandLineInvocation"; }
         }
@@ -59,17 +87,22 @@ package FlowActivation {
         flow socketListens of ServerListening from languageServer.openSocket to cli.publishRecord {
             @Via { interfaceName = "cliServerCalls"; }
         }
-        flow serverReady of LspReply from languageServer.openSocket to extensionHost.readProjects {
+        flow serverReady of LspReply from languageServer.openSocket to extensionHost.watchServer {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        first extensionHost.readProjects then extensionHost.mirrorModel;
         decide serverCheck;
-        first extensionHost.mirrorModel then serverCheck;
-        first serverCheck if serverStaysUp then done;
+        first extensionHost.watchServer then serverCheck;
+        first serverCheck if serverStaysUp then modeler.seeStatus;
         first serverCheck if not serverStaysUp then extensionHost.restartWithDelay;
+        flow statusShown of ContextInterfaces::ScreenUpdate from extensionHost.watchServer to modeler.seeStatus {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        flow messageShown of ContextInterfaces::ScreenUpdate from extensionHost.refuseProgram to modeler.seeStatus {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
         first cli.publishRecord then done;
         first extensionHost.restartWithDelay then done;
-        first extensionHost.showInstallLink then done;
+        first modeler.seeStatus then done;
     }
     part def StartAndSuperviseLanguageServerSequence {
         doc /* The order of the messages from the start of the extension to a server that answers. */
@@ -89,47 +122,69 @@ package FlowActivation {
         perform action steps : DiscoverMcpBridgeFlow;
     }
     #UserFlow action def DiscoverMcpBridgeFlow {
-        doc /* The editor starts a loopback server with a secret token and writes a record that names its port; the bridge reads the record of the workspace and connects to that server, and refuses with a clear message when no editor is open or the record is stale. */
+        doc /* The editor starts a loopback server with a secret token and writes a record that names its port. The bridge reads the records of the workspace itself, drops the ones whose process is gone, and connects to the live server; with no live server it says that VS Code must be open, and with several it asks for --workspace. */
         attribute recordIsLive : Boolean;
+        part aiAgent : Context::AiAgent {
+            perform action startBridge {
+                doc /* The agent starts the bridge program that its configuration names. */
+            }
+        }
         part integration : Integration {
-            perform action chooseChannels : FnMcpServer::AgentHosting::RegisterAgentChannels;
-            perform action startHostedServer : FnMcpServer::AgentHosting::RegisterHostedMcpServer;
+            perform action startHostedServer : FnMcpServer::AgentHosting::RegisterHostedMcpServer {
+                doc /* The extension starts the hosted server for the workspace folders when the agent channels setting allows it, and stops it with the window. */
+            }
         }
         part httpServer : HttpServer {
-            perform action orderStartAndStop : FnMcpServer::Hosting::SequenceServerStartStop;
-            perform action readToolContract : FnMcpServer::Hosting::LoadToolContract;
-            perform action listenOnLoopback : FnMcpServer::Hosting::ServeMcpTools;
-            perform action writeRecord : FnMcpServer::Hosting::PublishServerDiscovery;
-            perform action acceptBridge : FnMcpServer::Hosting::ServeAgentGuides;
+            perform action orderStartAndStop : FnMcpServer::Hosting::SequenceServerStartStop {
+                doc /* The server orders its start and stop, so that a stop that comes in during a slow start leaves no server and no record behind. */
+            }
+            perform action listenOnLoopback : FnMcpServer::Hosting::ServeMcpTools {
+                doc /* The server listens on the loopback address with a secret token. */
+            }
+            perform action writeRecord : FnMcpServer::Hosting::PublishServerDiscovery {
+                doc /* The server writes the record with port, token and process for the workspace folder, readable by its owner only. */
+            }
+            perform action acceptConnection : FnMcpServer::Hosting::ServeMcpTools {
+                doc /* The server accepts the call only from the loopback address, with the right host name and the token, and not from a browser. */
+            }
+            perform action sendGuides : FnMcpServer::Hosting::ServeAgentGuides {
+                doc /* On initialize and on the list of prompts the server gives its instructions and the bundled skills. */
+            }
         }
         part nodeBridge : NodeBridge {
-            perform action startBridge : FnMcpServer::Bridging::BridgeMcpOverStdio;
-            perform action readRecord : FnMcpServer::Bridging::FindLiveServer;
-            perform action sayNoEditorIsOpen : FnMcpServer::Bridging::FindLiveServer;
+            perform action forwardMessages : FnMcpServer::Bridging::BridgeMcpOverStdio {
+                doc /* The bridge reads the agent's messages on standard input and forwards each to the server over HTTP. */
+            }
+            perform action lookForServer : FnMcpServer::Bridging::FindLiveServer {
+                doc /* The bridge reads the records, deletes those of dead processes, and picks the one of the workspace. */
+            }
+            perform action sayNoEditorIsOpen : FnMcpServer::Bridging::FindLiveServer {
+                doc /* No live record: the bridge answers that VS Code must be open on the workspace, or that several editors are open and --workspace must name one. */
+            }
         }
-        first start then integration.chooseChannels;
-        first integration.chooseChannels then integration.startHostedServer;
+        first start then integration.startHostedServer;
         flow hostOptions of McpHostOptions from integration.startHostedServer to httpServer.orderStartAndStop {
             @Via { interfaceName = "mcpServerHosting"; }
         }
-        first httpServer.orderStartAndStop then httpServer.readToolContract;
-        first httpServer.readToolContract then httpServer.listenOnLoopback;
+        first httpServer.orderStartAndStop then httpServer.listenOnLoopback;
         first httpServer.listenOnLoopback then httpServer.writeRecord;
-        first nodeBridge.startBridge then nodeBridge.readRecord;
-        flow discoveryRecord of McpDiscoveryRecord from httpServer.writeRecord to nodeBridge.readRecord {
+        first httpServer.writeRecord then aiAgent.startBridge;
+        flow startedByAgent of ToolCall from aiAgent.startBridge to nodeBridge.forwardMessages {
+            @Via { interfaceName = "agentToolBridge"; }
+        }
+        first nodeBridge.forwardMessages then nodeBridge.lookForServer;
+        flow discoveryRecord of McpDiscoveryRecord from httpServer.writeRecord to nodeBridge.lookForServer {
             @Via { interfaceName = "hostedServerLink"; }
         }
         decide recordCheck;
-        first nodeBridge.readRecord then recordCheck;
-        first recordCheck if recordIsLive then httpServer.acceptBridge;
+        first nodeBridge.lookForServer then recordCheck;
+        first recordCheck if recordIsLive then httpServer.acceptConnection;
         first recordCheck if not recordIsLive then nodeBridge.sayNoEditorIsOpen;
-        flow openConnection of ToolCall from nodeBridge.readRecord to httpServer.acceptBridge {
+        flow openConnection of ToolCall from nodeBridge.lookForServer to httpServer.acceptConnection {
             @Via { interfaceName = "hostedServerLink"; }
         }
-        flow staleRecord of McpDiscoveryRecord from httpServer.writeRecord to nodeBridge.sayNoEditorIsOpen {
-            @Via { interfaceName = "hostedServerLink"; }
-        }
-        first httpServer.acceptBridge then done;
+        first httpServer.acceptConnection then httpServer.sendGuides;
+        first httpServer.sendGuides then done;
         first nodeBridge.sayNoEditorIsOpen then done;
     }
     part def DiscoverMcpBridgeSequence {

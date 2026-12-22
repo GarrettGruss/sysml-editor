@@ -2,14 +2,29 @@ package StateDiagramDocument {
     private import Arch::*;
     private import DoDAF::*;
     doc /* The states of a diagram document that is open in the editor, and what moves it from one state to another. */
+    item def FileOpened {
+        doc /* The modeler opens an existing diagram file. */
+    }
+    item def BackupOpened {
+        doc /* VS Code opens a diagram from the backup of unsaved text that a closed window left. */
+    }
+    item def NewDiagramRequested {
+        doc /* The modeler makes a diagram with New Diagram, which has no file yet. */
+    }
     item def UserEdit {
         doc /* A change the modeler makes to the diagram: a move, a style, a group, or a node or line added or removed. */
     }
     item def UndoToSavedPoint {
-        doc /* Undo or redo that brings the edit count back to the count of the last save. */
+        doc /* Undo or redo that brings the edit count back to the count of the last save, or of the file as it was opened. */
+    }
+    item def UndoEdit {
+        doc /* Undo of an edit after a save: the text is no longer the saved one. */
     }
     item def SaveRequest {
         doc /* The modeler saves the diagram, with the save key, the toolbar or the Save command. */
+    }
+    item def RevertFile {
+        doc /* The modeler runs File, Revert File on the diagram: the unsaved changes are dropped and the file on disk is shown. */
     }
     item def DiskChangeWhileDirty {
         doc /* The file changes on disk while the diagram holds unsaved changes: a pull, an agent or a script wrote it. */
@@ -18,14 +33,24 @@ package StateDiagramDocument {
         doc /* The file changes on disk while the diagram has no unsaved changes. */
     }
     item def OverwriteChoice {
-        doc /* In the conflict prompt of a save, the modeler chooses to overwrite the file with this diagram. */
+        doc /* In the question of a save, the modeler chooses to overwrite the file with this diagram. */
     }
     item def RevertChoice {
         doc /* The modeler chooses to revert: drop the unsaved changes and show the file on disk. */
     }
+    item def DismissChoice {
+        doc /* The modeler dismisses the question: the save is cancelled and the unsaved changes stay. */
+    }
     state def DiagramDocumentLifecycle {
-        doc /* The life of one open diagram document. Layout and style changes are held in memory and reach the file only on a save; a model edit made from the diagram never saves them. An outside change to the file never overwrites unsaved changes. */
-        entry action opening : FnExtensionHostDiagram::DiagramEditing::OpenDiagramEditor;
+        doc /* The life of one open diagram document. Layout and style changes are held in memory and reach the file only on a save; a model edit made from the diagram never saves them. A change of the file on disk never overwrites unsaved changes: the document then waits in the state changedOnDisk (the stale state of the case; in the code it is the flag conflicted of a dirty document) until the user decides. */
+        state opening {
+            doc /* The document is being made: read from the file, restored from a backup, or built by New Diagram. */
+            do action opening : FnExtensionHostDiagram::DiagramEditing::OpenDiagramEditor;
+        }
+        state newDiagram {
+            doc /* A diagram from New Diagram, with no file yet. It is not marked unsaved until it is edited, or a model edit forces a node into it; VS Code keeps a backup of it. */
+            entry action making : FnExtensionHostDiagram::DiagramEditing::CreateNewDiagram;
+        }
         state clean {
             doc /* The diagram equals its file: just opened, reloaded from disk or reverted, or undone back to the last save. */
         }
@@ -35,22 +60,33 @@ package StateDiagramDocument {
             do action counting : FnExtensionHostDiagram::State::TrackDiagramDirtyState;
         }
         state saved {
-            doc /* The diagram was just written in one piece. It stays here until the next edit; it is as clean as a clean diagram, and says that this session saved it. */
+            doc /* The diagram was just written in one piece. It is as clean as a clean diagram and says that this session saved it; an undo or a new edit makes it dirty again. */
             entry action writing : FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile;
         }
-        state stale {
-            doc /* The file on disk changed while the diagram had unsaved changes. The editor keeps both, warns the user once and decides at the next save. */
+        state changedOnDisk {
+            doc /* The file on disk changed while the diagram had unsaved changes (the stale state). The editor keeps both, warns the user once, and asks at the next save: Overwrite, Revert, or dismiss, which cancels the save and keeps this state. */
             entry action warning : FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange;
+            do action asking : FnExtensionHostDiagram::DiagramEditing::ChooseOnSaveConflict;
         }
+        transition fileOpened first opening accept FileOpened then clean;
+        transition backupOpened first opening accept BackupOpened then dirty;
+        transition newOpened first opening accept NewDiagramRequested then newDiagram;
+        transition editNew first newDiagram accept UserEdit then newDiagram;
+        transition firstSave first newDiagram accept SaveRequest then saved;
         transition firstEdit first clean accept UserEdit then dirty;
         transition editAfterSave first saved accept UserEdit then dirty;
+        transition undoAfterSave first saved accept UndoEdit then dirty;
         transition undoToSave first dirty accept UndoToSavedPoint then clean;
+        transition revertDirty first dirty accept RevertFile then clean;
         transition save first dirty accept SaveRequest then saved;
-        transition reloadFile first clean accept DiskChangeWhileClean then clean;
-        transition reloadAfterSave first saved accept DiskChangeWhileClean then clean;
-        transition outsideChange first dirty accept DiskChangeWhileDirty then stale;
-        transition overwrite first stale accept OverwriteChoice then saved;
-        transition revert first stale accept RevertChoice then clean;
-        transition keepEditing first stale accept UserEdit then stale;
+        transition reloadClean first clean accept DiskChangeWhileClean then clean;
+        transition reloadSaved first saved accept DiskChangeWhileClean then clean;
+        transition outsideChange first dirty accept DiskChangeWhileDirty then changedOnDisk;
+        transition keepEditing first changedOnDisk accept UserEdit then changedOnDisk;
+        transition undoBackToSaved first changedOnDisk accept UndoToSavedPoint then clean;
+        transition overwrite first changedOnDisk accept OverwriteChoice then saved;
+        transition revert first changedOnDisk accept RevertChoice then clean;
+        transition dismissSave first changedOnDisk accept DismissChoice then changedOnDisk;
+        transition askOnSave first changedOnDisk accept SaveRequest then changedOnDisk;
     }
 }

@@ -1,5 +1,4 @@
 package FlowReleaseAndGallery {
-    private import FnCompositeRelease::*;
     private import Arch::*;
     private import DoDAF::*;
     private import ScalarValues::*;
@@ -12,48 +11,191 @@ package FlowReleaseAndGallery {
     private import ExtensionHostStructure::ExtensionHost;
     private import MarkdownPreviewStructure::MarkdownPreview;
     private import BuildReleaseStructure::BuildRelease;
+    private import BuildReleaseStructure::Bundling;
+    private import BuildReleaseStructure::Workflows;
+    private import BuildReleaseStructure::Installer;
     private import WebViewerStructure::WebViewer;
     private import DiagramWebviewStructure::DiagramWebview;
-    doc /* The flows of the release and of the gallery: a version goes from the deploy pull request to a published release and site, a curated case is added to the gallery, and a reader browses a case in the web viewer. */
+    doc /* The flows of the release and of the gallery: the rule for the deploy pull request, a version going from tag to published release, the gallery site built on the same tag, a curated case added to the gallery, and a reader browsing a case in the web viewer. */
+
+    #OperationalActivity use case def MergeDeployPullRequest {
+        doc /* The maintainer proposes the work of a version to main; only a pull request from a deploy branch may be merged. */
+        subject editor : SysMLEditor;
+        actor maintainer : Maintainer;
+        perform action steps : MergeDeployPullRequestFlow;
+    }
+    #UserFlow action def MergeDeployPullRequestFlow {
+        doc /* Opening or changing a pull request into main starts the workflow deploy-branch-only, which passes only when the branch is named deploy/...; a pass lets the maintainer merge it (agents never merge into main), a failure blocks the merge. */
+        attribute branchIsDeploy : Boolean;
+        part maintainer : Context::Maintainer {
+            perform action openPullRequest {
+                doc /* The maintainer opens the pull request of the deploy branch into main. */
+            }
+        }
+        part gitHub : Context::GitHub {
+            perform action startCheck {
+                doc /* GitHub starts the workflow deploy-branch-only for the pull request. */
+            }
+        }
+        part workflows : Workflows {
+            perform action checkBranchName : FnBuildRelease::Pipelines::EnforceDeployBranchOnly {
+                doc /* The workflow reads the name of the head branch of the pull request. */
+            }
+            perform action blockMerge : FnBuildRelease::Pipelines::EnforceDeployBranchOnly {
+                doc /* The workflow prints that pull requests into main must come from a deploy branch, and fails; the required status check keeps the merge closed. */
+            }
+        }
+        first start then maintainer.openPullRequest;
+        flow requestCheck of ContextInterfaces::ReleaseRequest from maintainer.openPullRequest to gitHub.startCheck {
+            @Via { interfaceName = "releaseTrigger"; }
+        }
+        flow runWorkflow of ContextInterfaces::WorkflowRun from gitHub.startCheck to workflows.checkBranchName {
+            @Via { interfaceName = "workflowHosting"; }
+        }
+        decide branchCheck;
+        first workflows.checkBranchName then branchCheck;
+        first branchCheck if branchIsDeploy then done;
+        first branchCheck if not branchIsDeploy then workflows.blockMerge;
+        first workflows.blockMerge then done;
+    }
 
     #OperationalActivity use case def ReleaseVersion {
-        doc /* The maintainer merges the deploy pull request into main and tags the version; GitHub builds, packages and publishes the release and the gallery site. */
+        doc /* The maintainer tags a version; GitHub builds the program for six platforms, packages the extension for each, checks the installer and creates the release. */
         subject editor : SysMLEditor;
         actor maintainer : Maintainer;
         perform action steps : ReleaseVersionFlow;
     }
     #UserFlow action def ReleaseVersionFlow {
-        doc /* Only a deploy branch may be merged into main. The version tag starts the release workflow: binaries for six platforms are built and signed, the version is checked, the extension is packaged for each platform, and a tag push creates the release and builds the gallery; a manual run keeps the files and publishes nothing. */
-        attribute isTagPush : Boolean;
-        part buildRelease : BuildRelease {
-            perform action refuseOtherBranches : FnBuildRelease::Pipelines::EnforceDeployBranchOnly;
-            perform action buildBinaries : FnBuildRelease::Pipelines::BuildPlatformBinaries;
-            perform action signBinaries : FnBuildRelease::Pipelines::SignReleaseBinaries;
-            perform action checkVersion : FnBuildRelease::Pipelines::CheckReleaseVersion;
-            perform action packageAssets : FnCompositeRelease::PackageReleaseAssetsDetail;
-            perform action createRelease : FnBuildRelease::Pipelines::PublishRelease;
-            perform action keepDryRunFiles : FnBuildRelease::Pipelines::PublishRelease;
-            perform action startGalleryJob : FnBuildRelease::Pipelines::PublishGalleryPages;
+        doc /* After the deploy pull request is merged, the maintainer pushes the tag v... The release workflow first builds and signs the binaries (the job binaries); only then does the job release check the tag against package.json, bundle and package the extension for each platform, test the installer and create the GitHub release. A manual run of the workflow does the same but keeps the files and creates no release. The gallery site is built by a third job of the same workflow (PublishGallerySite). */
+        attribute versionMatchesTag : Boolean;
+        part maintainer : Context::Maintainer {
+            perform action pushTag {
+                doc /* The maintainer pushes the version tag of the merged commit. */
+            }
+        }
+        part gitHub : Context::GitHub {
+            perform action startReleaseWorkflow {
+                doc /* GitHub starts the release workflow for the tag. */
+            }
+        }
+        part workflows : Workflows {
+            perform action buildBinaries : FnBuildRelease::Pipelines::BuildPlatformBinaries {
+                doc /* The job binaries builds the sysml program natively on each of six platforms and checks that it reports the version of the tag. */
+            }
+            perform action signBinaries : FnBuildRelease::Pipelines::SignReleaseBinaries {
+                doc /* The macOS and Windows binaries are signed when the signing secrets are set; without them the workflow only warns that they are unsigned. */
+            }
+            perform action checkVersion : FnBuildRelease::Pipelines::CheckReleaseVersion {
+                doc /* The job release checks that the tag matches the version in package.json, before anything is packaged. */
+            }
+            perform action stopRelease : FnBuildRelease::Pipelines::CheckReleaseVersion {
+                doc /* The tag and the package version differ: the job fails and nothing is published. */
+            }
+            perform action createRelease : FnBuildRelease::Pipelines::PublishRelease {
+                doc /* The job collects the packages, binaries, install script and checksums, and creates the GitHub release for the tag. */
+            }
+        }
+        part bundling : Bundling {
+            perform action bundleTheExtension : FnBuildRelease::Packaging::BundleExtension {
+                doc /* The bundler turns the extension host and the bridge into scripts. */
+            }
+            perform action bundlePages : FnBuildRelease::Packaging::BundleWebPages {
+                doc /* The bundler turns each page into one script and one style sheet for a strict content security policy. */
+            }
+            perform action packageEachPlatform : FnBuildRelease::Packaging::PackagePlatformBuilds {
+                doc /* The packager builds one extension file for each platform, each with the program of that platform. */
+            }
+            perform action checkEachPackage : FnBuildRelease::Packaging::CheckPackageContents {
+                doc /* Each package must hold the scripts, pages, libraries and licences, exactly one program, and no sources or tests. */
+            }
+        }
+        part installer : Installer {
+            perform action testInstallScript : FnBuildRelease::Installing::TestInstaller {
+                doc /* The installer is run against the staged files in a clean home: it installs, refuses a tampered file and can run again. */
+            }
+        }
+        first start then maintainer.pushTag;
+        flow tagPushed of ContextInterfaces::ReleaseRequest from maintainer.pushTag to gitHub.startReleaseWorkflow {
+            @Via { interfaceName = "releaseTrigger"; }
+        }
+        flow runWorkflow of ContextInterfaces::WorkflowRun from gitHub.startReleaseWorkflow to workflows.buildBinaries {
+            @Via { interfaceName = "workflowHosting"; }
+        }
+        first workflows.buildBinaries then workflows.signBinaries;
+        first workflows.signBinaries then workflows.checkVersion;
+        decide versionCheck;
+        first workflows.checkVersion then versionCheck;
+        first versionCheck if versionMatchesTag then bundling.bundleTheExtension;
+        first versionCheck if not versionMatchesTag then workflows.stopRelease;
+        flow runBuild of BuildCommand from workflows.checkVersion to bundling.bundleTheExtension {
+            @Via { interfaceName = "pipelineBuildSteps"; }
+        }
+        first bundling.bundleTheExtension then bundling.bundlePages;
+        first bundling.bundlePages then bundling.packageEachPlatform;
+        first bundling.packageEachPlatform then bundling.checkEachPackage;
+        flow packagesChecked of BuildOutput from bundling.checkEachPackage to workflows.createRelease {
+            @Via { interfaceName = "pipelineBuildSteps"; }
+        }
+        flow installerRun of InstallerRun from workflows.createRelease to installer.testInstallScript {
+            @Via { interfaceName = "pipelineInstallerChecks"; }
+        }
+        flow installerVerdict of InstallerVerdict from installer.testInstallScript to workflows.createRelease {
+            @Via { interfaceName = "pipelineInstallerChecks"; }
+        }
+        first workflows.createRelease then done;
+        first workflows.stopRelease then done;
+    }
+
+    #OperationalActivity use case def PublishGallerySite {
+        doc /* The gallery of acceptance runs is built and published to GitHub Pages when a version is tagged. */
+        subject editor : SysMLEditor;
+        actor maintainer : Maintainer;
+        perform action steps : PublishGallerySiteFlow;
+    }
+    #UserFlow action def PublishGallerySiteFlow {
+        doc /* The gallery job starts with the tag at the same time as the release job and does not wait for it. It builds the site from the committed gallery folder; when the folder is empty it does nothing, else it uploads the site and deploys it to GitHub Pages, which then serves it. */
+        attribute siteWasBuilt : Boolean;
+        part gitHub : Context::GitHub {
+            perform action startGalleryJob {
+                doc /* GitHub starts the gallery job of the release workflow for the tag. */
+            }
+            perform action servePages {
+                doc /* GitHub Pages serves the site at the address of the repository. */
+            }
+        }
+        part workflows : Workflows {
+            perform action runGalleryJob : FnBuildRelease::Pipelines::PublishGalleryPages {
+                doc /* The job runs the site builder of the gallery. */
+            }
+            perform action deployToPages : FnBuildRelease::Pipelines::PublishGalleryPages {
+                doc /* The job configures Pages, uploads the built site and deploys it. */
+            }
         }
         part webViewer : WebViewer {
-            perform action buildSite : FnWebViewer::Build::BuildGallery;
+            perform action buildSite : FnWebViewer::Build::BuildGallery {
+                doc /* The builder writes the page of each case with its report, downloads and viewer link, an index and the score trend, and copies the viewer of each version as it is. */
+            }
         }
-        first start then buildRelease.refuseOtherBranches;
-        first buildRelease.refuseOtherBranches then buildRelease.buildBinaries;
-        first buildRelease.buildBinaries then buildRelease.signBinaries;
-        first buildRelease.signBinaries then buildRelease.checkVersion;
-        first buildRelease.checkVersion then buildRelease.packageAssets;
-        decide tagCheck;
-        first buildRelease.packageAssets then tagCheck;
-        first tagCheck if isTagPush then buildRelease.createRelease;
-        first tagCheck if not isTagPush then buildRelease.keepDryRunFiles;
-        first buildRelease.createRelease then buildRelease.startGalleryJob;
-        flow galleryRequest of GalleryRequest from buildRelease.startGalleryJob to webViewer.buildSite {
+        first start then gitHub.startGalleryJob;
+        flow runWorkflow of ContextInterfaces::WorkflowRun from gitHub.startGalleryJob to workflows.runGalleryJob {
+            @Via { interfaceName = "workflowHosting"; }
+        }
+        flow galleryRequest of GalleryRequest from workflows.runGalleryJob to webViewer.buildSite {
             @Via { interfaceName = "galleryPublishing"; }
         }
-        first webViewer.buildSite then done;
-        first buildRelease.keepDryRunFiles then done;
+        decide siteCheck;
+        first webViewer.buildSite then siteCheck;
+        first siteCheck if siteWasBuilt then workflows.deployToPages;
+        first siteCheck if not siteWasBuilt then done;
+        flow galleryPages of GalleryPages from webViewer.buildSite to workflows.deployToPages {
+            @Via { interfaceName = "galleryPublishing"; }
+        }
+        flow publishedSite of ContextInterfaces::GallerySite from workflows.deployToPages to gitHub.servePages {
+            @Via { interfaceName = "workflowHosting"; }
+        }
+        first gitHub.servePages then done;
     }
+
     #OperationalActivity use case def PublishCaseToGallery {
         doc /* The maintainer adds a curated acceptance run to the gallery of a version, with the data the web viewer needs to draw its diagrams. */
         subject editor : SysMLEditor;
@@ -61,34 +203,67 @@ package FlowReleaseAndGallery {
         perform action steps : PublishCaseToGalleryFlow;
     }
     #UserFlow action def PublishCaseToGalleryFlow {
-        doc /* The case is copied into the gallery only when its document has pictures that exist; then the viewer data is made from the model: the sysml program lists the model, each diagram is resolved with the editor's own code, and the levels a reader can open are worked out. */
+        doc /* Two scripts run one after the other. gallery-add copies the case into the gallery, and refuses a document without pictures or with links to missing pictures. viewer-data then makes the files the viewer reads: the sysml program lists the model, each diagram is resolved with the editor's own code, and the levels a reader can open are worked out. */
         attribute documentIsComplete : Boolean;
+        part maintainer : Context::Maintainer {
+            perform action runGalleryAdd {
+                doc /* The maintainer runs gallery-add with the version, the case name, the run folder and the report. */
+            }
+            perform action runViewerData {
+                doc /* The maintainer then runs viewer-data for the same run and case. */
+            }
+        }
         part webViewer : WebViewer {
-            perform action copyCase : FnWebViewer::Build::AddCaseToGallery;
-            perform action refuseCase : FnWebViewer::Build::AddCaseToGallery;
-            perform action readModel : FnWebViewer::Build::ExportViewerData;
-            perform action resolveDiagrams : FnWebViewer::Build::ExportViewerData;
-            perform action describeNodes : FnWebViewer::Data::DefineViewerDataFormat;
-            perform action writeLevels : FnWebViewer::Build::ExportViewerData;
+            perform action copyCase : FnWebViewer::Build::AddCaseToGallery {
+                doc /* The script copies the report, the model files, the document and its diagrams and pictures into the gallery folder. */
+            }
+            perform action refuseCase : FnWebViewer::Build::AddCaseToGallery {
+                doc /* The script stops with a message that names the missing pictures. */
+            }
+            perform action readModel : FnWebViewer::Build::ExportViewerData {
+                doc /* The script copies the run into a temporary folder and asks the sysml program for the model of its documents. */
+            }
+            perform action resolveDiagrams : FnWebViewer::Build::ExportViewerData {
+                doc /* The script resolves each diagram file against the model, as the preview does, and writes its view model and details. */
+            }
+            perform action writeLevels : FnWebViewer::Build::ExportViewerData {
+                doc /* The script writes the levels with the editor's own drill-down code: what is inside which node, the path, and the parent diagram. */
+            }
         }
         part cli : Cli {
-            perform action printDocuments : FnCli::Commands::PrintModelDocuments;
-            perform action answerWithDocuments : FnCli::Commands::WrapInEnvelope;
+            perform action printDocuments : FnCli::Commands::PrintModelDocuments {
+                doc /* The command sysml model documents prints the element model of the folder with the library documents. */
+            }
+            perform action answerWithDocuments : FnCli::Commands::WrapInEnvelope {
+                doc /* The command prints the documents as JSON. */
+            }
         }
         part languageServer : LanguageServer {
-            perform action snapshotModel : FnLanguageServer::Snapshots::SnapshotWorkspaceModel;
+            perform action snapshotModel : FnLanguageServer::Snapshots::SnapshotWorkspaceModel {
+                doc /* The server code builds the same model of documents from the files on disk, as the running server would. */
+            }
         }
         part markdownPreview : MarkdownPreview {
-            perform action resolveDiagram : FnMarkdownPreview::Resolve::ResolveLinkedDiagram;
+            perform action resolveDiagram : FnMarkdownPreview::Resolve::ResolveLinkedDiagram {
+                doc /* The preview's resolver turns one diagram file into the plain view model that the page draws. */
+            }
         }
         part extensionHost : ExtensionHost {
-            perform action findInside : FnExtensionHostDiagram::State::FindDiagramsInside;
+            perform action findInside : FnExtensionHostDiagram::State::FindDiagramsInside {
+                doc /* The editor's code finds the diagrams that lie inside a node. */
+            }
         }
-        first start then webViewer.copyCase;
+        first start then maintainer.runGalleryAdd;
+        flow addCase of ContextInterfaces::AcceptanceRun from maintainer.runGalleryAdd to webViewer.copyCase {
+            @Via { interfaceName = "galleryAdding"; }
+        }
         decide caseCheck;
         first webViewer.copyCase then caseCheck;
-        first caseCheck if documentIsComplete then webViewer.readModel;
+        first caseCheck if documentIsComplete then maintainer.runViewerData;
         first caseCheck if not documentIsComplete then webViewer.refuseCase;
+        flow makeViewerData of ContextInterfaces::AcceptanceRun from maintainer.runViewerData to webViewer.readModel {
+            @Via { interfaceName = "galleryAdding"; }
+        }
         flow listModel of CommandArguments from webViewer.readModel to cli.printDocuments {
             @Via { interfaceName = "viewerCommandLineInvocation"; }
         }
@@ -104,10 +279,9 @@ package FlowReleaseAndGallery {
         flow askResolution of DiagramLink from webViewer.resolveDiagrams to markdownPreview.resolveDiagram {
             @Via { interfaceName = "viewerPreviewResolution"; }
         }
-        flow resolvedDiagram of ResolvedDiagram from markdownPreview.resolveDiagram to webViewer.describeNodes {
+        flow resolvedDiagram of ResolvedDiagram from markdownPreview.resolveDiagram to webViewer.writeLevels {
             @Via { interfaceName = "viewerPreviewResolution"; }
         }
-        first webViewer.describeNodes then webViewer.writeLevels;
         flow askLevels of ModelDocuments from webViewer.writeLevels to extensionHost.findInside {
             @Via { interfaceName = "viewerModelReading"; }
         }
@@ -118,6 +292,37 @@ package FlowReleaseAndGallery {
         first webViewer.refuseCase then done;
     }
 
+    #OperationalActivity use case def BuildViewerPageForVersion {
+        doc /* The maintainer builds the viewer page of a version once; the gallery then keeps it and never rebuilds it. */
+        subject editor : SysMLEditor;
+        actor maintainer : Maintainer;
+        perform action steps : BuildViewerPageForVersionFlow;
+    }
+    #UserFlow action def BuildViewerPageForVersionFlow {
+        doc /* Without the viewer page of its version a case cannot be published: the site build stops with an error that tells the maintainer to run this script. */
+        part maintainer : Context::Maintainer {
+            perform action runViewerBuild {
+                doc /* The maintainer runs gallery-viewer for the version. */
+            }
+            perform action readReport {
+                doc /* The maintainer sees which files the script wrote. */
+            }
+        }
+        part buildRelease : BuildRelease {
+            perform action bundleViewerPage : FnBuildRelease::Packaging::BundleViewerPage {
+                doc /* The bundler turns the viewer page and the diagram page's style into one script and one style sheet in the folder of the version. */
+            }
+        }
+        first start then maintainer.runViewerBuild;
+        flow runScript of ContextInterfaces::AcceptanceRun from maintainer.runViewerBuild to buildRelease.bundleViewerPage {
+            @Via { interfaceName = "galleryAdding"; }
+        }
+        flow scriptReport of ContextInterfaces::GalleryAddReport from buildRelease.bundleViewerPage to maintainer.readReport {
+            @Via { interfaceName = "galleryAdding"; }
+        }
+        first maintainer.readReport then done;
+    }
+
     #OperationalActivity use case def BrowseCaseInWebViewer {
         doc /* A reader opens a case of the gallery in the browser, looks at its diagrams, selects an element and opens the diagram inside it, without VS Code. */
         subject editor : SysMLEditor;
@@ -125,36 +330,66 @@ package FlowReleaseAndGallery {
         perform action steps : BrowseCaseInWebViewerFlow;
     }
     #UserFlow action def BrowseCaseInWebViewerFlow {
-        doc /* The page reads the address, loads the case's data files, draws the diagram with the editor's own drawing code, shows the details of a selected element and, when the element has a diagram inside, opens it and updates the address. */
+        doc /* The page reads the address, loads the case's data files, draws the diagram with the editor's own drawing code, and on a click shows the details of the element and, when it has a diagram inside, opens it and writes the new address. */
         attribute elementHasDiagramInside : Boolean;
+        part modeler : Context::Modeler {
+            perform action openLink {
+                doc /* The reader follows a link to a case and a diagram of the gallery. */
+            }
+            perform action seeAndClickNode {
+                doc /* The reader sees the diagram and clicks a node, or presses Enter on it. */
+            }
+            perform action readInsideDiagram {
+                doc /* The reader sees the diagram inside the node, with the path above it. */
+            }
+        }
         part webViewer : WebViewer {
-            perform action readAddress : FnWebViewer::Data::ResolveViewerAddress;
-            perform action loadCase : FnWebViewer::Data::LoadViewerData;
-            perform action listDiagrams : FnWebViewer::Viewer::ListCaseDiagrams;
-            perform action showDiagram : FnWebViewer::Viewer::ViewDiagramReadOnly;
-            perform action selectElement : FnWebViewer::Viewer::SelectViewerItem;
-            perform action showDetails : FnWebViewer::Viewer::ShowElementDetails;
-            perform action workOutLevels : FnWebViewer::Data::NavigateViewerLevels;
-            perform action openInside : FnWebViewer::Viewer::OpenViewerLevel;
-            perform action showInsideDiagram : FnWebViewer::Viewer::ViewDiagramReadOnly;
-            perform action writeAddress : FnWebViewer::Data::ResolveViewerAddress;
+            perform action readAddress : FnWebViewer::Data::ResolveViewerAddress {
+                doc /* The page reads the case, the diagram and the item from the address. */
+            }
+            perform action loadCase : FnWebViewer::Data::LoadViewerData {
+                doc /* The page reads the manifest of the case, which lists its diagrams, and the files of the diagram, from its own site. */
+            }
+            perform action showDiagram : FnWebViewer::Viewer::ViewDiagramReadOnly {
+                doc /* The page gives the view model to the drawing code and lets the reader pan, zoom and select. */
+            }
+            perform action selectElement : FnWebViewer::Viewer::SelectViewerItem {
+                doc /* The page selects the node, says what it is and shows its details as text. */
+            }
+            perform action workOutLevels : FnWebViewer::Data::NavigateViewerLevels {
+                doc /* The page reads from the manifest which diagrams lie inside the node, and where the reader came from. */
+            }
+            perform action openInside : FnWebViewer::Viewer::OpenViewerLevel {
+                doc /* The page opens the diagram inside the node, with a chooser when there are several, and writes the new address into the history. */
+            }
+            perform action showInsideDiagram : FnWebViewer::Viewer::ViewDiagramReadOnly {
+                doc /* The page gives the view model of that diagram to the drawing code. */
+            }
         }
         part diagramWebview : DiagramWebview {
-            perform action drawDiagram : FnDiagramWebview::Drawing::DrawDiagram;
-            perform action drawInsideDiagram : FnDiagramWebview::Drawing::DrawDiagram;
+            perform action drawDiagram : FnDiagramWebview::Drawing::DrawDiagram {
+                doc /* The drawing code lays out and draws the diagram as the editor does. */
+            }
+            perform action drawInsideDiagram : FnDiagramWebview::Drawing::DrawDiagram {
+                doc /* The drawing code draws the diagram inside. */
+            }
         }
-        first start then webViewer.readAddress;
+        first start then modeler.openLink;
+        flow openedLink of ContextInterfaces::UserAction from modeler.openLink to webViewer.readAddress {
+            @Via { interfaceName = "galleryBrowsing"; }
+        }
         first webViewer.readAddress then webViewer.loadCase;
-        first webViewer.loadCase then webViewer.listDiagrams;
-        first webViewer.listDiagrams then webViewer.showDiagram;
+        first webViewer.loadCase then webViewer.showDiagram;
         flow drawRequest of DiagramToDraw from webViewer.showDiagram to diagramWebview.drawDiagram {
             @Via { interfaceName = "viewerDrawing"; }
         }
-        flow drawnDiagram of DrawnDiagram from diagramWebview.drawDiagram to webViewer.selectElement {
-            @Via { interfaceName = "viewerDrawing"; }
+        flow screenDiagram of ContextInterfaces::ScreenUpdate from diagramWebview.drawDiagram to modeler.seeAndClickNode {
+            @Via { interfaceName = "galleryBrowsing"; }
         }
-        first webViewer.selectElement then webViewer.showDetails;
-        first webViewer.showDetails then webViewer.workOutLevels;
+        flow clickedNode of ContextInterfaces::UserAction from modeler.seeAndClickNode to webViewer.selectElement {
+            @Via { interfaceName = "galleryBrowsing"; }
+        }
+        first webViewer.selectElement then webViewer.workOutLevels;
         decide insideCheck;
         first webViewer.workOutLevels then insideCheck;
         first insideCheck if elementHasDiagramInside then webViewer.openInside;
@@ -163,50 +398,9 @@ package FlowReleaseAndGallery {
         flow drawInsideRequest of DiagramToDraw from webViewer.showInsideDiagram to diagramWebview.drawInsideDiagram {
             @Via { interfaceName = "viewerDrawing"; }
         }
-        flow drawnInside of DrawnDiagram from diagramWebview.drawInsideDiagram to webViewer.writeAddress {
-            @Via { interfaceName = "viewerDrawing"; }
+        flow screenInside of ContextInterfaces::ScreenUpdate from diagramWebview.drawInsideDiagram to modeler.readInsideDiagram {
+            @Via { interfaceName = "galleryBrowsing"; }
         }
-        first webViewer.writeAddress then done;
-    }
-}
-package FnCompositeRelease {
-    private import Arch::*;
-    private import DoDAF::*;
-    private import InnerBuildRelease::*;
-    private import BuildReleaseStructure::Bundling;
-    private import BuildReleaseStructure::Workflows;
-    private import BuildReleaseStructure::Installer;
-    doc /* The composite functions of the release flows: a step of a flow that is told on a second level. */
-    #SystemFunction action def PackageReleaseAssetsDetail {
-        doc /* Packages one version: type check, test and build once more, bundle the extension and the pages, pack one extension for each platform with the program of that platform, check each package, and test the installer against the staged files. */
-        part workflows : Workflows {
-            perform action startPackaging : FnBuildRelease::Pipelines::PackageReleaseAssets;
-            perform action startInstallerTest : FnBuildRelease::Pipelines::PackageReleaseAssets;
-        }
-        part bundling : Bundling {
-            perform action bundleTheExtension : FnBuildRelease::Packaging::BundleExtension;
-            perform action bundleThePages : FnBuildRelease::Packaging::BundleWebPages;
-            perform action copyTheLibraries : FnBuildRelease::Packaging::CopyBundledLibraries;
-            perform action packageEachPlatform : FnBuildRelease::Packaging::PackagePlatformBuilds;
-            perform action checkEachPackage : FnBuildRelease::Packaging::CheckPackageContents;
-        }
-        part installer : Installer {
-            perform action runInstallerSelfTest : FnBuildRelease::Installing::TestInstaller;
-        }
-        first start then workflows.startPackaging;
-        flow runBuild of BuildCommand from workflows.startPackaging to bundling.bundleTheExtension {
-            @Via { interfaceName = "pipelineBuildSteps"; }
-        }
-        first bundling.bundleTheExtension then bundling.bundleThePages;
-        first bundling.bundleThePages then bundling.copyTheLibraries;
-        first bundling.copyTheLibraries then bundling.packageEachPlatform;
-        first bundling.packageEachPlatform then bundling.checkEachPackage;
-        flow packagesChecked of BuildOutput from bundling.checkEachPackage to workflows.startInstallerTest {
-            @Via { interfaceName = "pipelineBuildSteps"; }
-        }
-        flow installerRun of InstallerRun from workflows.startInstallerTest to installer.runInstallerSelfTest {
-            @Via { interfaceName = "pipelineInstallerChecks"; }
-        }
-        first installer.runInstallerSelfTest then done;
+        first modeler.readInsideDiagram then done;
     }
 }
