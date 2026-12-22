@@ -1384,3 +1384,153 @@ fn one_project_with_the_option_is_one_model() {
     assert!(has(&t, &furi(&dir.join("sub/b.sysml"))));
     c.stop();
 }
+
+// ---- ID files per project and the migration of a shared one (add-project-servers, group 3) ----
+
+fn ids_of(root: &std::path::Path) -> sysml_core::ids::Sidecar {
+    sysml_core::ids::Sidecar::load(&sysml_core::ids::Sidecar::path_for(root), root)
+        .unwrap()
+        .0
+}
+
+fn tree_ids(c: &mut Client, project: Option<&std::path::Path>) -> Vec<(String, String)> {
+    let params = match project {
+        Some(p) => json!({"project": p.to_string_lossy()}),
+        None => json!({}),
+    };
+    let r = c.request("model/tree", params);
+    r["nodes"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|n| {
+            (
+                n["label"].as_str().unwrap().to_string(),
+                n["id"].as_str().unwrap().to_string(),
+            )
+        })
+        .collect()
+}
+
+/// Two projects whose IDs the old server kept in one file at the first root.
+fn shared_ids_workspace(tag: &str) -> (std::path::PathBuf, std::path::PathBuf, Vec<(String, String)>) {
+    let dir = tmp(tag);
+    let (a, b) = (dir.join("a"), dir.join("b"));
+    named_manifest(&a, "pa", "");
+    named_manifest(&b, "pb", "");
+    write(&a.join("a.sysml"), "package Va { part def Car; }");
+    write(&b.join("b.sysml"), "package Vb { part def Truck; }");
+    // the old way: one model, one ID file at the first root
+    let mut c = Client::start_folders(&[&a, &b], Value::Null);
+    let before = tree_ids(&mut c, None);
+    assert_eq!(before.len(), 2);
+    c.stop();
+    let old = ids_of(&a);
+    assert!(old.elements.values().any(|e| e.file.starts_with("file:")), "{old:?}");
+    assert!(!b.join(".sysml/ids.json").exists());
+    (a, b, before)
+}
+
+#[test]
+fn a_shared_id_file_is_divided_with_the_ids_kept() {
+    let (a, b, before) = shared_ids_workspace("ids-divide");
+    let old = ids_of(&a);
+    let mut c = Client::start_folders(&[&a, &b], json!({"projects": true}));
+    assert_eq!(tree_ids(&mut c, Some(&a)), [before[0].clone()]);
+    assert_eq!(tree_ids(&mut c, Some(&b)), [before[1].clone()]);
+    c.stop();
+    let (ia, ib) = (ids_of(&a), ids_of(&b));
+    assert!(ia.elements.values().all(|e| !e.file.starts_with("file:") && !e.file.contains("b.sysml")));
+    assert!(ib.elements.values().all(|e| e.file == "b.sysml"), "{ib:?}");
+    for (id, e) in &old.elements {
+        let there = if e.file.contains("b.sysml") { &ib } else { &ia };
+        assert!(there.elements.contains_key(id), "{id} lost");
+    }
+    assert!(a.join(".sysml/ids.json.bak").exists());
+}
+
+#[test]
+fn a_second_start_changes_no_id_file() {
+    let (a, b, _) = shared_ids_workspace("ids-twice");
+    Client::start_folders(&[&a, &b], json!({"projects": true})).stop();
+    let (ta, tb) = (ids_of(&a), ids_of(&b));
+    let (ma, mb) = (
+        std::fs::read_to_string(a.join(".sysml/ids.json")).unwrap(),
+        std::fs::read_to_string(b.join(".sysml/ids.json")).unwrap(),
+    );
+    Client::start_folders(&[&a, &b], json!({"projects": true})).stop();
+    assert_eq!((ids_of(&a), ids_of(&b)), (ta, tb));
+    assert_eq!(std::fs::read_to_string(a.join(".sysml/ids.json")).unwrap(), ma);
+    assert_eq!(std::fs::read_to_string(b.join(".sysml/ids.json")).unwrap(), mb);
+}
+
+#[test]
+fn the_projects_own_id_file_wins_over_the_shared_one() {
+    let (a, b, before) = shared_ids_workspace("ids-own");
+    // b already has its own ID file, with other IDs for the same file
+    let mut own = ids_of(&a);
+    own.elements.retain(|_, e| e.file.starts_with("file:"));
+    let elements: std::collections::BTreeMap<_, _> = own
+        .elements
+        .into_iter()
+        .map(|(k, mut e)| {
+            e.file = "b.sysml".into();
+            let last = if k.ends_with('z') { 'y' } else { 'z' };
+            (format!("{}{last}", &k[..k.len() - 1]), e)
+        })
+        .collect();
+    let own = sysml_core::ids::Sidecar { elements, tombstones: Default::default() };
+    own.save(&b.join(".sysml/ids.json")).unwrap();
+    let mut c = Client::start_folders(&[&a, &b], json!({"projects": true}));
+    let got = tree_ids(&mut c, Some(&b));
+    assert_ne!(got[0].1, before[1].1);
+    assert!(own.elements.contains_key(&got[0].1), "{got:?}");
+    c.stop();
+    assert_eq!(ids_of(&b).elements.keys().collect::<Vec<_>>(), own.elements.keys().collect::<Vec<_>>());
+}
+
+#[test]
+fn an_unwritable_target_keeps_the_entries_in_the_old_file() {
+    let (a, b, _) = shared_ids_workspace("ids-ro");
+    let old = ids_of(&a);
+    std::fs::write(b.join(".sysml"), "a file where the folder should be").unwrap();
+    let mut c = Client::start_folders(&[&a, &b], json!({"projects": true}));
+    c.request("model/tree", json!({"project": b.to_string_lossy()}));
+    c.stop();
+    for (id, e) in &old.elements {
+        assert_eq!(ids_of(&a).elements.get(id), Some(e), "{id}");
+    }
+}
+
+#[test]
+fn entries_of_a_folder_that_is_not_open_stay_unchanged() {
+    let (a, b, _) = shared_ids_workspace("ids-closed");
+    let mut old = ids_of(&a);
+    let closed = sysml_core::ids::Entry {
+        file: "file:///not-open/z.sysml".into(),
+        path: vec!["Z".into()],
+        kind: "package".into(),
+        ordinal: 0,
+        content_hash: "h".into(),
+    };
+    old.elements.insert("e_zzzzzzzzzzzz".into(), closed.clone());
+    old.save(&a.join(".sysml/ids.json")).unwrap();
+    Client::start_folders(&[&a, &b], json!({"projects": true})).stop();
+    let after = ids_of(&a);
+    assert_eq!(after.elements.get("e_zzzzzzzzzzzz"), Some(&closed));
+    assert!(after.tombstones.is_empty());
+}
+
+#[test]
+fn a_change_in_one_project_writes_only_its_id_file() {
+    let (a, b, _) = shared_ids_workspace("ids-one");
+    Client::start_folders(&[&a, &b], json!({"projects": true})).stop();
+    let before = std::fs::read_to_string(a.join(".sysml/ids.json")).unwrap();
+    let mut c = Client::start_folders(&[&a, &b], json!({"projects": true}));
+    let ub = furi(&b.join("b.sysml"));
+    c.open(&ub, "package Vb { part def Truck; part def Van; }");
+    c.request("model/tree", json!({"project": b.to_string_lossy()}));
+    c.stop();
+    assert_eq!(std::fs::read_to_string(a.join(".sysml/ids.json")).unwrap(), before);
+    assert!(ids_of(&b).elements.values().any(|e| e.path.last().map(String::as_str) == Some("Van")));
+}

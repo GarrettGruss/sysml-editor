@@ -6,6 +6,7 @@
 //! * [`reconcile`]: keeps IDs across edits by matching new elements to the previous sidecar.
 
 pub mod live;
+pub mod migrate;
 pub mod reconcile;
 pub mod sidecar;
 

@@ -12,8 +12,8 @@ Each numbered group is one agent PR and names the files it touches. Do them in t
 - [x] 2.3 Tests in `tests/model.rs` and `tests/lsp.rs`: equal package names, nested project, two folders without a manifest, a file outside every folder, dependency edited in a buffer
 
 ## 3. ID files (`crates/sysml-core/src/ids/`, `crates/sysml-ls`)
-- [ ] 3.1 ID file per project, save per project (D245)
-- [ ] 3.2 Migration with backup, order of writes and the four rules of D245; tests for each rule, an unwritable target and a second load
+- [x] 3.1 ID file per project, save per project (D245)
+- [x] 3.2 Migration with backup, order of writes and the four rules of D245; tests for each rule, an unwritable target and a second load
 
 ## 4. Requests, tools and the CLI (`crates/sysml-ls`, `crates/sysml-core/src/tools/`, `crates/sysml-cli`, `schemas/mcp-tools.schema.json`)
 - [ ] 4.1 `project` on `model/*`, `sysml/tool` and `sysml/applyOps`; resolution and `project-ambiguous`; tagged lists and `project` in replies (D244)

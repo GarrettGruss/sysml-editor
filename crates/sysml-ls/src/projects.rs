@@ -14,7 +14,8 @@ use serde_json::Value;
 use sysml_core::engine::Engine;
 use sysml_core::ids::IdTable;
 
-use crate::{canonical, path_under, same_path, uri_to_path, ProjectState, Server};
+use crate::{canonical, key_of_uri, path_under, same_path, uri_to_path, ProjectState, Server};
+use sysml_core::ids::migrate::{migrate, Route, Step};
 
 /// One model: an engine, the IDs of its elements and the work still to do on them.
 pub(crate) struct ProjectModel {
@@ -269,5 +270,86 @@ impl Server {
             }
         })?;
         Some(self.owner_of_path(&path))
+    }
+
+    /// The absolute path of a file as an ID file of the model with root `root` stores it.
+    fn stored_path(file: &str, root: &Path) -> Option<PathBuf> {
+        if file.starts_with("file:") {
+            uri_to_path(file)
+        } else {
+            Some(root.join(file))
+        }
+    }
+
+    /// The file as the ID file at `root` stores it: relative to `root`, else its document key.
+    fn stored_file(p: &Path, root: &Path) -> String {
+        p.strip_prefix(root).map_or_else(
+            |_| {
+                url::Url::from_file_path(p)
+                    .ok()
+                    .and_then(|u| key_of_uri(u.as_str()))
+                    .unwrap_or_else(|| p.to_string_lossy().into_owned())
+            },
+            |q| q.to_string_lossy().replace('\\', "/"),
+        )
+    }
+
+    /// Whether the entries of `file` in the ID file of model `mi` may be turned into tombstones
+    /// because the file is gone: not when it belongs to another open project, and not when it
+    /// lies in a folder that is not open (D245).
+    pub(crate) fn stale_is_ours(&self, mi: usize, file: &str) -> bool {
+        if !self.divided {
+            return true;
+        }
+        let Some(root) = self.models[mi].root.as_deref() else {
+            return true;
+        };
+        let Some(p) = Self::stored_path(file, root) else {
+            return true;
+        };
+        if file.starts_with("file:") && !self.roots.iter().any(|r| path_under(&p, r)) {
+            return false;
+        }
+        self.owner_of_path(&p) == mi
+    }
+
+    /// Divide an ID file that holds entries of other open projects among them (D245). Run before
+    /// the ID files are loaded. A failure leaves the entries where they are; the next load tries again.
+    pub(crate) fn migrate_ids(&mut self) {
+        if !self.divided {
+            return;
+        }
+        for mi in 0..self.models.len() {
+            let Some(root) = self.models[mi].root.clone() else {
+                continue;
+            };
+            let others: Vec<PathBuf> = (0..self.models.len())
+                .filter(|&o| o != mi)
+                .filter_map(|o| self.models[o].root.clone())
+                .filter(|r| !same_path(r, &root))
+                .collect();
+            let owners: Vec<usize> = (0..self.models.len())
+                .filter(|&o| o != mi)
+                .filter(|&o| {
+                    self.models[o]
+                        .root
+                        .as_ref()
+                        .is_some_and(|r| !same_path(r, &root))
+                })
+                .collect();
+            let route = |f: &str| -> Option<Route> {
+                let p = Self::stored_path(f, &root)?;
+                let o = self.owner_of_path(&p);
+                if o == mi {
+                    return None;
+                }
+                let target = owners.iter().position(|&x| x == o)?;
+                Some(Route {
+                    target,
+                    file: Self::stored_file(&p, &others[target]),
+                })
+            };
+            let _ = migrate(&root, &others, &route, &mut |_: Step| false);
+        }
     }
 }

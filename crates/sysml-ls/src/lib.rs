@@ -829,6 +829,7 @@ impl Server {
                 .add_loaded(load_files(files, s.cache.as_ref()));
         }
         s.sync_virtual_docs(&mut Vec::new());
+        s.migrate_ids();
         for mi in 0..s.models.len() {
             if let Some(root) = s.models[mi].root.clone() {
                 let (sc, _warnings) = sysml_core::ids::Sidecar::load(
@@ -1046,7 +1047,11 @@ impl Server {
         }
         let stale = if all {
             let rels: HashSet<String> = present.iter().map(|p| p.1.clone()).collect();
-            self.models[mi].ids.stale_files(&rels)
+            let mut stale = self.models[mi].ids.stale_files(&rels);
+            // Entries of a file that belongs to another project, or to a folder that is not open,
+            // stay as they are (D245 rule 4).
+            stale.retain(|f| self.stale_is_ours(mi, f));
+            stale
         } else {
             Vec::new()
         };
