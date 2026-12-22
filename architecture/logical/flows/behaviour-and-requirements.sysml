@@ -329,7 +329,7 @@ package FlowRequirementsAndBehaviour {
                 doc /* The extension asks where to save the Markdown file. */
             }
             perform action askDocument : FnExtensionHost::Editor::ExportRequirementsMarkdown {
-                doc /* With a file picked, the extension asks for the requirements document of the package, with the verification matrix when chosen. */
+                doc /* With a file picked, the extension asks for the requirements document of the package; this export never includes the verification matrix. */
             }
             perform action saveFile : FnExtensionHost::Editor::ExportRequirementsMarkdown {
                 doc /* The extension writes the text to the file. */

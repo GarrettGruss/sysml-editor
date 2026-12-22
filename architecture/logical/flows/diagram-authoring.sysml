@@ -751,7 +751,10 @@ package FlowDiagramAuthoring {
                 doc /* For each diagram the extension writes its file; a diagram that is open with unsaved changes is skipped and reported, and the build goes on with the next one, or ends when it was the last. */
             }
             perform action writeLayout : FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile {
-                doc /* The extension writes the laid-out diagram to its file and goes on with the next diagram of the list; after the last one it shows the summary, writes the details to its output channel and offers the diagrams that failed. */
+                doc /* The extension writes the laid-out diagram to its file, and goes on with the next diagram of the list. */
+            }
+            perform action showSummary : FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand {
+                doc /* After the last diagram the extension shows the summary, writes the details to its output channel and offers the diagrams that failed. */
             }
         }
         part mcp : McpServerStructure::McpServer {
@@ -814,8 +817,8 @@ package FlowDiagramAuthoring {
         first host.writeLayout then moreDiagrams;
         decide moreDiagrams;
         if moreDiagramsInList then host.writeFiles;
-        else modeler.seeSummary;
-        flow summary of ContextInterfaces::ScreenUpdate from host.writeLayout to modeler.seeSummary {
+        else host.showSummary;
+        succession flow summary of ContextInterfaces::ScreenUpdate from host.showSummary to modeler.seeSummary {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeSummary then done;

@@ -62,6 +62,31 @@ def decision_pairs(text):
         for a in srcs:
             for b in tgts: pairs.add((a,b))
     return pairs
+
+def control_graph(text):
+    """Edges of order in the text of a flow: first a then b, the branches of the decisions. Returns (edges, decision names)."""
+    edges=set(); decs=set(re.findall(r'decide (\w+);',text))
+    for a,b in re.findall(r'first ([\w.]+) then ([\w.]+);',text): edges.add((a,b))
+    for dm in re.finditer(r'decide (\w+);',text):
+        d=dm.group(1); rest=text[dm.end():]; pos=0
+        while True:
+            lm=re.match(r'\s*(?:if [^;]*? then ([\w.]+);|else ([\w.]+);)',rest[pos:])
+            if not lm: break
+            edges.add((d,lm.group(1) or lm.group(2))); pos+=lm.end()
+        for lm in re.finditer(r'first '+d+r' (?:if [^;]*? then ([\w.]+)|else ([\w.]+));',text): edges.add((d,lm.group(1) or lm.group(2)))
+    return edges,decs
+def passes_decision(edges,decs,a,b):
+    """Can b be reached from a on a way (not the line itself) that passes a decision? Loops are allowed."""
+    succ={}
+    for x,y in edges: succ.setdefault(x,[]).append(y)
+    seen=set(); stack=[(a,False)]
+    while stack:
+        n,f=stack.pop()
+        for y in succ.get(n,[]):
+            f2=f or y in decs or n in decs
+            if y==b and f2: return True
+            if (y,f2) not in seen: seen.add((y,f2)); stack.append((y,f2))
+    return False
 ifaces={}
 for e_ in m.els:
     if e_.kind=='interface' and e_.name: ifaces.setdefault(e_.name,[]).append(e_)
@@ -86,8 +111,10 @@ for k,e in flows.items():
         if p is None: continue
         if lt.key not in chain(p): bad.append(f"{st.qn}: lane {lt.qn.split('::')[-1]} does not contain the performer {pd[p].qn.split('::')[-1]} of {ft.qn.split('::')[-1]}")
     dp=decision_pairs(e.text)
+    cg,cdec=control_graph(e.text)
+    sflow={(x.ends[0],x.ends[1]) for x in m.members(e) if x.kind=='succession flow' and len(x.ends)>=2}
     for x in m.members(e):
-        if x.kind=='succession flow' and len(x.ends)>=2 and (x.ends[0],x.ends[1]) in dp: bad.append(f"{e.qn}: the line {x.name} runs past a decision to {x.ends[1]}; make it a plain flow (the decision orders the steps)")
+        if x.kind=='succession flow' and len(x.ends)>=2 and ((x.ends[0],x.ends[1]) in dp or passes_decision(cg|(sflow-{(x.ends[0],x.ends[1])}),cdec,x.ends[0],x.ends[1])): bad.append(f"{e.qn}: the line {x.name} runs past a decision to {x.ends[1]}; make it a plain flow (the decision orders the steps)")
         if x.kind in('flow','flow connection','succession flow') and len(x.ends)>=2:
             via=[mm for mm in m.members(x) if mm.kind=='metadata' and re.match(r'@\s*Via\b',mm.text)]
             if not via: bad.append(f"{e.qn}: a flow line has no @Via"); continue

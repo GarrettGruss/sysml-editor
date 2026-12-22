@@ -296,7 +296,7 @@ package FlowCiAndPhysical {
         first rustCore.listLogicalProblems then modelVerdict;
         first modelVerdict if not modelIsClean then buildRelease.failTheChange;
         first modelVerdict if modelIsClean then buildRelease.testNoFileChanged;
-        succession flow modelChecked of Envelope from cli.checkLogicalModel to buildRelease.testNoFileChanged {
+        flow modelChecked of Envelope from cli.checkLogicalModel to buildRelease.testNoFileChanged {
             @Via { interfaceName = "buildCommandLineInvocation"; }
         }
         decide fileVerdict;

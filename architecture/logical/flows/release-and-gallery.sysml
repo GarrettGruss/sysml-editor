@@ -105,7 +105,7 @@ package FlowReleaseAndGallery {
         }
         part bundling : Bundling {
             perform action bundleTheExtension : FnBuildRelease::Packaging::BundleExtension {
-                doc /* The bundler turns the extension host and the bridge into scripts and each page into one script and one style sheet for a strict content security policy. */
+                doc /* The bundler turns the extension host and the bridge into scripts and each page into one script and one style sheet for a strict content security policy (the bundling of the web pages, BundleWebPages, is part of this step). */
             }
             perform action packageEachPlatform : FnBuildRelease::Packaging::PackagePlatformBuilds {
                 doc /* The packager builds one extension file for each platform, each with the program of that platform. */
