@@ -33,7 +33,7 @@ describe("editor theme", () => {
     for (const f of readdirSync(dir).filter((n) => n.endsWith(".ts") && !n.endsWith(".test.ts"))) {
       let src = read(f);
       src = src.replace(/export const (LIGHT|DARK)_PALETTE[^]*?\n\};/g, ""); // the two fixed export palettes
-      src = src.replace(/\/\/.*$/gm, "");
+      src = src.replace(/\/\*[^]*?\*\/|\/\/.*$/gm, ""); // comments: an issue number such as #898 is no colour
       expect(src.match(COLOUR), `${f} has a colour literal outside the export palettes`).toBeNull();
     }
   });

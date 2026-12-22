@@ -11,6 +11,7 @@ import {
 import { nodeName } from "../../diagram/spoken.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
+import { clearLabelSpot, routedTogether } from "./layout-lines.js";
 import { drawnCrossings, hopsEnabled, hopsOf, hoppedPath, type Crossing } from "./crossings.js";
 import { endOnSnap, hasFixedSnaps, middleSnap, planSnapSides, putEnd } from "./snap.js";
 import { clean, contains, edgeRoute, endsAlongSide, separateEndLegs, squareEnds, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, labelOnRoute, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs, fanColumns, routeIntentFailures } from "./routing.js";
@@ -19,6 +20,7 @@ import { SEQ_CTX_HEAD, sequenceContext, sequenceFrames } from "./sequence-layout
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
 import { repairRoute, routeHandles } from "./route-edit.js";
 import { legendEntries } from "./legend.js";
+import { laneBorders, laneFrames, planLanes } from "./swimlanes.js";
 
 export type Role = "bg" | "node" | "line" | "text" | "subtext" | "warn" | "edge" | "sel" | "inherited";
 export type Palette = Record<Role, string>;
@@ -451,7 +453,23 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       + (ctxSel ? contextHighlightSvg(seqCtx, o) : "")
       + "</g>";
   }
-  for (const n of order) if (n.shape !== "port") out += drawNode(n, abs.get(n.id)!, o, measure, selected.has(n.id));
+  // Swimlanes (D222, D223): a dashed lane per performer under the nodes, its header above the dashed line.
+  const lanePlan = vm.swimlanes ? planLanes(vm) : undefined;
+  const lanes = lanePlan ? laneFrames(vm, abs, measure, lanePlan) : [];
+  let laneSvg = "";
+  lanes.forEach((l, i) => {
+    const { box: b, head: h } = l, down = lanePlan!.down;
+    // The border two lanes share is drawn once: two dashed lines on top of each other look solid.
+    const border = i === 0 ? `<rect x="${f(b.x)}" y="${f(b.y)}" width="${f(b.w)}" height="${f(b.h)}" stroke-dasharray="6 4"${paint(o, "none", "edge")}/>`
+      : `<path d="${down ? `M${f(b.x)} ${f(b.y)}H${f(b.x + b.w)}V${f(b.y + b.h)}H${f(b.x)}` : `M${f(b.x)} ${f(b.y)}V${f(b.y + b.h)}H${f(b.x + b.w)}V${f(b.y)}`}" stroke-dasharray="6 4"${paint(o, "none", "edge")}/>`;
+    const cx = h.x + h.w / 2, line = down ? `<line x1="${f(h.x)}" y1="${f(h.y + h.h)}" x2="${f(h.x + h.w)}" y2="${f(h.y + h.h)}" stroke-dasharray="6 4"${paint(o, "none", "edge")}/>` : `<line x1="${f(h.x + h.w)}" y1="${f(h.y)}" x2="${f(h.x + h.w)}" y2="${f(h.y + h.h)}" stroke-dasharray="6 4"${paint(o, "none", "edge")}/>`;
+    const cy = h.y + h.h / 2, kw = l.lane.keyword;
+    laneSvg += `<g data-lane="${esc(l.lane.id)}" pointer-events="none" role="img" aria-label="${esc(`${kw ? kw + " " : ""}${l.lane.title}`)}">${border}${line}`
+      + (kw ? text(o, cx, cy - 2 - (down ? 4 : 0), kw, "small", "subtext", "middle") : "") + text(o, cx, cy + (kw ? 14 : 5) - (down ? 4 : 0), l.lane.title, "bold", "text", "middle") + "</g>";
+  });
+  // Lanes stand under the nodes, but over the frame of a root drawn as a container.
+  if (lanePlan?.frame === undefined) out += laneSvg;
+  for (const n of order) if (n.shape !== "port") { out += drawNode(n, abs.get(n.id)!, o, measure, selected.has(n.id)); if (n.id === lanePlan?.frame) out += laneSvg; }
   const parentIds = new Set(vm.nodes.map((n) => n.parent).filter((x): x is string => x !== undefined));
   const headerBand = (n: VmNode): Box => { const b = abs.get(n.id)!; return { x: b.x, y: b.y, w: b.w, h: Math.min(b.h, describeBox(n, measure).bodyTop) }; };
   const routes = new Map<string, Pt[]>();
@@ -496,6 +514,9 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   /** The outermost container of a node (the node itself at the top level). */
   const outermostId = (id: string) => { let cur = id; for (let i = 0; i < 100; i++) { const n = byId.get(cur); const up = n ? (n.attachedTo ?? n.parent) : undefined; if (up === undefined || !abs.has(up)) break; cur = up; } return cur; };
   const outermost = (id: string) => abs.get(outermostId(id))!;
+  // Lines the layout routed together (D214, D220) are drawn as they are, and so are the saved lines of a diagram with groups: the
+  // passes below, made for lines routed one by one, would move them into each other's way.
+  const settled = new Set<string>();
   const routeOrder = [...vm.edges.filter((e) => !candidates.has(e.id)), ...vm.edges.filter((e) => candidates.has(e.id))];
   for (const e of routeOrder) {
     const s = abs.get(e.source);
@@ -535,6 +556,14 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const portOwners = new Set([e.source, e.target].map((id) => byId.get(id)?.attachedTo).filter((x): x is string => x !== undefined));
     const bands = userRoute ? [] : vm.nodes.filter((n) => parentIds.has(n.id) && n.id !== e.source && n.id !== e.target && !portOwners.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n));
     const obstacles = [...bands, ...vm.nodes.filter((n) => n.shape !== "port" && !skip.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!), ...loopBoxes.filter((b) => b.node !== e.source && b.node !== e.target).map((b) => b.box)];
+    const whole = extras.overrides?.get(e.id)?.points ? undefined : e.points?.length ? (vm.groups?.length || lanePlan ? e.points : undefined) : routedTogether(extras.routes?.get(e.id)) ? extras.routes!.get(e.id)! : undefined;
+    if (whole && routeFits(whole as Pt[], s, t) && !obstacles.some((o) => routeThroughBox(whole as Pt[], o))) {
+      const pts = whole.map((p) => ({ x: p.x, y: p.y }));
+      settled.add(e.id);
+      routes.set(e.id, pts);
+      drawn.push({ e, pts, ends: [s, t] });
+      continue;
+    }
     // A stored route that no longer fits (an end moved or was resized) keeps its interior bends where it can.
     // ELK lays out one edge per pair of nodes; a line with one back the other way is routed here with it, so the two
     // run side by side instead of one going round the other (issue 292).
@@ -579,7 +608,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const mine = allObstacles.filter((o) => !(contains(o, s) || contains(o, t) || contains(s, o) || contains(t, o)));
     return (pts: Pt[]) => routeFits(pts, s, t) && !endsAlongSide(pts, s, t) && !mine.some((o) => routeThroughBox(pts, o));
   };
-  const movable = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && !extras.overrides?.get(d.e.id)?.points);
+  const movable = drawn.filter((d) => !settled.has(d.e.id) && !d.e.fixed && d.e.source !== d.e.target && !extras.overrides?.get(d.e.id)?.points);
   spreadEnds(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo || keptBases.has(d.e.id), ok: okFor(d) })));
   // Lines fanning out of one node toward a column (or into it) are ordered by where they go so they do not cross (#764).
   fanColumns(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo || keptBases.has(d.e.id), ok: okFor(d) })));
@@ -689,7 +718,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   }
   // A line end at a diamond, ellipse or circle meets one of its snap points exactly (D145): the passes above may have moved it.
   for (const d of drawn) {
-    if (d.e.fixed || d.e.source === d.e.target || mergedInto.has(d.e.id) || extras.overrides?.get(d.e.id)?.points) continue;
+    if (d.e.fixed || settled.has(d.e.id) || d.e.source === d.e.target || mergedInto.has(d.e.id) || extras.overrides?.get(d.e.id)?.points) continue;
     for (const atStart of [true, false]) {
       const id = atStart ? d.e.source : d.e.target, side = snapSides.get(`${d.e.id}:${atStart ? "s" : "t"}`), n = byId.get(id), box = abs.get(id);
       if (!side || !n || !box || endOnSnap(d.pts, atStart, n.shape, box)) continue;
@@ -700,7 +729,8 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   squareEnds(movable.filter((d) => !treeTails.has(d.e.id)).map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, ok: okFor(d) })));
   for (const d of drawn) routes.set(d.e.id, d.pts);
   // Then the labels, which keep off every node, every other edge and every other label.
-  const allNodes = [...order.map((n) => abs.get(n.id)!), ...vm.nodes.filter((n) => parentIds.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n))];
+  const laneEdges = laneBorders(lanes);
+  const allNodes = [...laneEdges, ...order.map((n) => abs.get(n.id)!), ...vm.nodes.filter((n) => parentIds.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n))];
   const parents = new Set(vm.nodes.map((n) => n.parent).filter((x): x is string => x !== undefined));
   const frame = boundsOf(order.map((n) => abs.get(n.id)!), 0);
   const containers = order.filter((n) => parents.has(n.id)).map((n) => abs.get(n.id)!);
@@ -766,6 +796,10 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const nestedEnds = outermostId(d.e.source) !== d.e.source && outermostId(d.e.target) !== d.e.target;
     const within = nestedEnds ? unionBox(outermost(d.e.source), outermost(d.e.target)) : undefined;
     const ctx = { nodes: allNodes, containers, frame, routes: others, labels: placed, towardEnd: d.e.style === "composition", ...(byId.get(d.e.source)?.shape === "decision" && d.e.style !== "composition" ? { towardStart: true } : {}), ...(within ? { within } : {}) };
+    if (settled.has(d.e.id) && !twinOf) {
+      const sz = labelSize(d.e.label ?? "", measure), at = clearLabelSpot(d.pts, sz.w, sz.h, { nodes: allNodes, containers, labels: placed, others, frame });
+      if (at) return { box: at, lines: sz.lines };
+    }
     // An item flow drawn on a succession's line says so above its item, so the control flow can be told apart (issue 270).
     // Placed with room on each side for rounding and fallback fonts (issue 305); the room is taken off at the end.
     const tagged = (raw: ReturnType<typeof labelSize>): ReturnType<typeof labelSize> & { pad: number } => {
@@ -815,8 +849,12 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   for (const d of drawn) out += drawEdge(d.e, d.pts, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], selected.has(d.e.id), mergedInto.has(d.e.id), treeTails.has(d.e.id), branches.get(d.e.id), hops.get(d.e.id));
   for (const h of treeHeads) out += `<polygon data-tree-head="${esc(h.parent)}" pointer-events="none" points="${headPoints(h.end, h.join, 14, 7).map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${paint(o, "bg", "edge")}/>`;
   const portLabels: Box[] = [];
+  const pinsDrawn = new Set<string>();
   for (const n of order) {
     if (n.shape !== "port") continue;
+    // An `in` and an `out` parameter of one name have one pin id and one place: with lanes the second label would be pushed over a border.
+    if (lanes.length && pinsDrawn.has(n.id)) continue;
+    pinsDrawn.add(n.id);
     const b = abs.get(n.id)!;
     out += drawNode(n, b, o, measure, selected.has(n.id));
     const holder = n.attachedTo !== undefined ? byId.get(n.attachedTo) : undefined, owner = holder && abs.get(holder.id);
@@ -829,14 +867,14 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       ...order.filter((x) => x !== n && !holders.includes(x)).map((x) => abs.get(x.id)!),
       ...holders.flatMap((x) => { const q = abs.get(x.id); return q ? rowBoxes(x, q, measure) : []; }),
       ...holders.slice(1).flatMap((x) => { const q = abs.get(x.id); return q ? [{ x: q.x, y: q.y, w: 0, h: q.h }, { x: q.x + q.w, y: q.y, w: 0, h: q.h }] : []; }),
-      ...labels.values(), ...portLabels,
+      ...labels.values(), ...portLabels, ...laneEdges,
     ];
     const place = portLabelPlace(b, owner, measure(label, "small"), [...routes.values()], taken);
     portLabels.push(place.box);
     out += text(o, place.x, place.y, label, "small", "text", place.anchor);
   }
   for (const d of drawn) out += drawEdgeLabel(d.e, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], d.pts);
-  const shapes = [...abs.values(), ...labels.values(), ...portLabels, ...(seqCtx ? [{ x: seqCtx.x, y: seqCtx.y, w: seqCtx.w, h: seqCtx.h }] : [])];
+  const shapes = [...abs.values(), ...lanes.map((l) => l.box), ...labels.values(), ...portLabels, ...(seqCtx ? [{ x: seqCtx.x, y: seqCtx.y, w: seqCtx.w, h: seqCtx.h }] : [])];
   if (vm.legend) {
     // Right of the drawing, level with its top; part of the content so exports carry it (D49).
     const b = boundsOf(shapes, 0);
@@ -958,14 +996,19 @@ export function edgeHandlesSvg(route: readonly Pt[] | undefined, label: Box | un
   return g;
 }
 
-/** A standalone SVG document (export mode adds a background rect and a margin). */
-export function wrapStandalone(r: SvgResult, o: SvgOptions & { palette: Palette }, margin = 24): { svg: string; width: number; height: number } {
+/**
+ * A standalone SVG document (export mode adds a background rect and a margin). `text` names and describes the picture (D202): a `title` and
+ * a `desc` as the first children of a root with the image role are its name and description without any id, so several exported pictures
+ * can be put inline on one page.
+ */
+export function wrapStandalone(r: SvgResult, o: SvgOptions & { palette: Palette }, text?: { title: string; desc: string }, margin = 24): { svg: string; width: number; height: number } {
   const x = r.bounds.x - margin;
   const y = r.bounds.y - margin;
   const w = Math.ceil(r.bounds.w + 2 * margin);
   const h = Math.ceil(r.bounds.h + 2 * margin);
+  const named = text ? `<title>${esc(text.title)}</title><desc>${esc(text.desc)}</desc>` : "";
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${f(x)} ${f(y)} ${w} ${h}" font-family="${FONT_FAMILY.replace(/'/g, "&apos;")}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${f(x)} ${f(y)} ${w} ${h}" font-family="${FONT_FAMILY.replace(/'/g, "&apos;")}"${text ? ` role="img"` : ""}>${named}` +
     `<rect x="${f(x)}" y="${f(y)}" width="${w}" height="${h}" fill="${o.palette.bg}"/>` +
     `<g stroke-width="1" fill="none">${r.content}</g></svg>`;
   return { svg, width: w, height: h };

@@ -11,9 +11,9 @@ Touches: `src/diagram/view-model.ts`, `src/webview/diagram/svg.ts`, `legend.ts`,
 
 ## 2. Lanes: assignment, layout, drawing
 Touches: `src/webview/diagram/swimlanes.ts` (new), `layout.ts`, `svg.ts`, `src/diagram/view-model.ts` (performer of an action), tests.
-- [ ] 2.1 Lane of each node, lane order and headers (D223); one test per rule
-- [ ] 2.2 Rows and columns (D224); tests: every action is inside its lane, lanes share top and bottom, the standard's four-action example gives its two rows
-- [ ] 2.3 Dashed lanes with headers; start and done outside; lines across lanes routed and counted
+- [x] 2.1 Lane of each node, lane order and headers (D223); one test per rule
+- [x] 2.2 Rows and columns (D224); tests: every action is inside its lane, lanes share top and bottom, the standard's four-action example gives its two rows
+- [x] 2.3 Dashed lanes with headers; start and done outside; lines across lanes routed and counted
 
 ## 3. Lanes: setting, tools, editor
 Touches: `src/diagram/create.ts`, `agent/diagram-tools.ts`, `commands.ts`, `package.json`, `src/webview/diagram/interaction.ts`, `crates/sysml-core/src/tools/diagram_model.rs`, `diagram_tools.rs`, `diagram_list.rs`, `docs/diagram-format.md`, `src/skills/sysml-modeling/SKILL.md`, parity goldens, tests.
