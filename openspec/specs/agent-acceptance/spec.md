@@ -34,7 +34,7 @@ The system SHALL compute per-run summaries and the median, minimum and maximum a
 - **THEN** the median, minimum and maximum are returned
 
 ### Requirement: Publication and human review
-The lead SHALL post a score-table comment, commit artifacts to `acceptance/<issue>-<date>`, record the extension commit and skill versions, and ask the maintainer to review the models. Only after the maintainer records a verdict SHALL the issue be closed or bug issues filed.
+The lead SHALL post a score-table comment, commit artifacts to `acceptance/<issue>-<date>`, and record the extension commit and skill versions. Deficiencies SHALL be filed as bug issues without waiting for a verdict. The maintainer SHALL be asked to review the final run before the deploy branch is merged into `main`, and only the maintainer's verdict SHALL close the acceptance issue.
 
 #### Scenario: Awaiting review
 - **WHEN** the comment is posted

@@ -361,7 +361,11 @@ Hovering a state or an Action Flow node SHALL show a small box at the middle of 
 - **THEN** `transition first idle then running;` is written and the route leaves from the right side
 
 ### Requirement: Lines to empty space
-Releasing a connection over empty canvas SHALL keep the ghost line and show a quick bar at its end with the node kinds valid for the diagram and line. Choosing one SHALL create the node and the line as one model edit and one undo step. Escape or a click elsewhere SHALL cancel. A line without a target SHALL never be written.
+Releasing a connection over empty canvas SHALL cancel it, except that a succession and a transition SHALL keep the ghost line and show a quick bar at its end with the node kinds valid for the diagram and line. Choosing one SHALL create the node and the line as one model edit and one undo step. Escape or a click elsewhere SHALL cancel. A line without a target SHALL never be written.
+
+#### Scenario: Message to empty space
+- **WHEN** the user releases a message drawn from a lifeline's handle over empty canvas
+- **THEN** a list asks which part to add as a lifeline, and the message to it is written
 
 #### Scenario: Action Flow succession
 - **WHEN** the user releases a succession over empty canvas and chooses Fork
@@ -502,7 +506,7 @@ With two or more nodes selected, commands SHALL align left, right, top, bottom, 
 
 #### Scenario: Distribute needs three
 - **WHEN** two nodes are selected
-- **THEN** the distribute commands are disabled
+- **THEN** the node menu does not offer the distribute commands
 
 ### Requirement: Compartment visibility
 A node with attribute, port, part, or doc compartments SHALL offer a menu to show or hide each compartment. The choice is diagram style, held in memory until the diagram is saved; hidden compartments SHALL shrink the node. Inherited features follow the same rule.
@@ -541,10 +545,10 @@ The general diagram SHALL offer relationship tools for specialization and depend
 - **THEN** nothing is written and a reason is shown
 
 ### Requirement: Diagram navigation history
-Each diagram tab SHALL keep a back and forward history of the diagrams opened in it, with commands and title buttons. Back reopens the previous diagram in the same tab; opening a new diagram clears forward entries. A diagram whose file is gone SHALL be skipped.
+Each editor group SHALL keep a back and forward history of the diagrams opened in it, with commands and title buttons. Back reopens the previous diagram in the same group; opening a new diagram clears forward entries. A diagram whose file is gone SHALL be skipped.
 
 #### Scenario: Back and forward
-- **WHEN** the user opens diagram A, then B in the same tab, then runs Back
+- **WHEN** the user opens diagram A, then B in the same editor group, then runs Back
 - **THEN** A is shown, and Forward shows B
 
 ### Requirement: Highlight overlay and dismissal
@@ -563,7 +567,7 @@ The diagram and requirements webviews SHALL draw highlights only on request from
 - **THEN** the highlight is cleared
 
 ### Requirement: Walkthroughs
-The extension SHALL contribute two walkthroughs: "First steps" (create a file, create a diagram, add a requirement) and "Diagram basics". Each step SHALL complete when its command runs.
+The extension SHALL contribute two walkthroughs: "First Steps" (browse the model tree, create a file, open the requirements editor) and "Diagram Basics" (create a diagram, place an element, connect elements, save). A step that names a command SHALL complete when that command runs.
 
 #### Scenario: Step completes
 - **WHEN** the user runs the command a step names
@@ -577,7 +581,7 @@ In an Action Flow View, Auto-layout SHALL place each `decide` node in a layer af
 - **THEN** the decision is below `inspect` and above `approve` and `deny`
 
 ### Requirement: Layout direction
-A diagram SHALL accept `"style": { "layoutDirection": "down" | "right" }`. Auto-layout SHALL use it for every diagram kind; when absent it SHALL keep today's default (down for action flow and state transition, right otherwise). The toolbar SHALL offer a toggle that sets the style in memory; it is saved with the diagram like other layout style.
+A diagram SHALL accept `"style": { "layoutDirection": "down" | "right" | "up" | "left" }`. Auto-layout SHALL use it for every diagram kind that has a direction; when absent it SHALL use the default (down for action flow and state transition, right otherwise). The toolbar SHALL offer a Direction button that steps through the four directions in memory; it is saved with the diagram like other layout style.
 
 #### Scenario: Parts tree downward
 - **WHEN** a General View has `layoutDirection` `down` and the user runs Auto-layout on `Vehicle`, `engine`, `wheels`
@@ -605,10 +609,10 @@ An interface usage SHALL be drawn with the `connection` edge style and its name 
 - **THEN** two connection edges have different routes and their labels do not overlap
 
 ### Requirement: Alternatives in the Sequence View
-The Sequence View SHALL draw alternative messages as a frame labelled `alt` with a guard for each branch, separated by dashed `else` lines. Branches come from a `decide` / `if` in the occurrence or from a nested occurrence per alternative. Reply messages (from the callee back to the caller) SHALL be drawn with a dashed line.
+The Sequence View SHALL draw alternative messages as a frame labelled `alt` with a guard for each branch, separated by dashed lines. Two or more messages that each follow the same message by a succession, and that the model leaves unordered against each other, SHALL be the branches: the guard of the first is its name, that of the others `else`. Reply messages (from the callee back to the caller) SHALL be drawn with a dashed line.
 
 #### Scenario: Ok or error
-- **WHEN** the view of `RequestSequence` has `ok` and `error` as two alternatives
+- **WHEN** the view of `RequestSequence` has `first request then ok;` and `first request then error;` and no order between `ok` and `error`
 - **THEN** one `alt` frame holds `ok` under its guard and `error` under an `else` guard, and both are dashed
 
 ### Requirement: Create relationship from a selection
@@ -685,7 +689,7 @@ The diagram editor SHALL provide a find box that matches node labels, highlights
 - **THEN** the second matching node is highlighted and centred
 
 ### Requirement: Display paths and selection modes
-The diagram editor SHALL display the relationship paths between selected nodes on demand and select nodes by kind or by owner, with display state in memory only.
+The diagram editor SHALL display the relationship paths between selected nodes on demand, by adding the relationship lines not yet drawn as one undoable edit of the diagram that is saved when the user saves it, and select nodes by kind or by owner.
 
 #### Scenario: Show paths
 - **WHEN** two nodes are selected and the user runs Display Paths
@@ -699,7 +703,7 @@ A diagram SHALL support a frame, a banner and node style properties (fill, line,
 - **THEN** the node shows that fill
 
 ### Requirement: Duplicate nodes
-The diagram editor SHALL duplicate selected nodes and their elements from the palette and with Ctrl+D as one saved model edit and one undo step.
+The diagram editor SHALL duplicate selected nodes and their elements from the node menu, the Duplicate command and with Ctrl+D as one saved model edit and one undo step.
 
 #### Scenario: Duplicate with Ctrl+D
 - **WHEN** two nodes are selected and the user presses Ctrl+D
@@ -727,10 +731,10 @@ The diagram editor SHALL create `in`, `out` or `inout` ports, interface usages a
 - **THEN** a binding connector is written to the text and drawn
 
 ### Requirement: Timeslices and snapshots
-Occurrence, item and part nodes SHALL offer Add timeslice and Add snapshot, written as `timeslice` and `snapshot` members and drawn distinctly.
+The General View palette SHALL offer Timeslice and Snapshot for occurrence, item and part nodes, written as `timeslice` and `snapshot` members and drawn distinctly.
 
 #### Scenario: Add snapshot
-- **WHEN** the user chooses Add snapshot on a part node
+- **WHEN** the user picks Snapshot in the palette and places it in a part node
 - **THEN** a `snapshot` member is saved and a snapshot node is drawn
 
 ### Requirement: Use case palette items
@@ -852,15 +856,8 @@ Auto layout of a definition tree SHALL start each composition line at its compar
 - **WHEN** a part def has five rows to distinct types declared in another order
 - **THEN** auto layout draws the lines with no crossings
 
-### Requirement: Open budget through the server
-A diagram of up to 100 nodes whose model is parsed SHALL open within 500 ms including the server round trip, and the open log SHALL report `server_ms` with the existing phases.
-
-#### Scenario: 100-node diagram
-- **WHEN** a diagram with 100 nodes is opened on the Rust core
-- **THEN** `diagram.open webview-ready` is within 500 ms of start and `server_ms` is under 80 ms
-
 ### Requirement: Diagram open time
-A diagram of up to 100 nodes whose model is already parsed SHALL open, from the open request to the webview reporting ready, within 500 ms. The debug log SHALL report the time of each phase of the open.
+A diagram of up to 100 nodes whose model is already parsed SHALL open, from the open request to the webview reporting ready, within 500 ms. The debug log SHALL report the time of each phase of the open, and the time the server took for the diagram as `server_ms`, which SHALL be under 80 ms for 100 nodes.
 
 #### Scenario: 20-node diagram with no stored positions
 - **WHEN** a diagram of 20 nodes with no stored positions is opened and its model is already parsed
@@ -872,7 +869,7 @@ A diagram of up to 100 nodes whose model is already parsed SHALL open, from the 
 
 #### Scenario: Debug log breakdown
 - **WHEN** a diagram is opened with debug logging on
-- **THEN** the log shows the time of each phase (model ready, resolved, layout, webview ready) and `total_ms`, and the phases sum to `total_ms`
+- **THEN** the log shows the time of each phase (`model_ms`, `resolve_ms`, `post_ms`, `webview_ms`), `server_ms` and `total_ms`, and the four phases sum to `total_ms`
 
 ### Requirement: Open Inside
 Open Inside SHALL open the diagram whose root is the selected element. When the element is a usage and no diagram has it as root, Open Inside SHALL open the diagram whose root is its definition.

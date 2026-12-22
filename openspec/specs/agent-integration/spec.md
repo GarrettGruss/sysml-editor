@@ -6,15 +6,15 @@ The MCP server, tools, and guides through which agents read, edit, test, and are
 ## Requirements
 
 ### Requirement: Extension-hosted MCP server
-The MCP server SHALL be served by `sysml mcp` through the workspace language server, exposing the published tool contract unchanged to any MCP-compliant agent on the same machine. Model tools SHALL work while VS Code is closed through a headless server; tools that need the editor UI SHALL require VS Code open on the workspace.
+The MCP server SHALL be served by `sysml mcp` through the workspace language server, exposing the published tool contract to any MCP-compliant agent on the same machine. Model tools SHALL work while VS Code is closed through a headless server; tools that need the editor UI SHALL require VS Code open on the workspace. The extension SHALL also host an MCP server of its own with the same tools, unless `sysml.agent.channels` is `lmTools`.
 
 #### Scenario: External agent connects
 - **WHEN** VS Code is open on the workspace and an MCP client connects using the documented configuration
 - **THEN** the server lists its tools and every read and write tool works against that workspace, including unsaved buffers
 
 #### Scenario: Discovery in VS Code
-- **WHEN** the extension is installed in VS Code
-- **THEN** the MCP server is registered with VS Code so in-editor agents can use it without manual configuration
+- **WHEN** `sysml.agent.channels` is `mcp`
+- **THEN** the extension's MCP server is registered with VS Code, so in-editor agents can use it without manual configuration; with `both` (the default) it is not registered, so they see each tool once, as a Language Model Tool
 
 #### Scenario: VS Code not running
 - **WHEN** an MCP client connects while VS Code is not open
@@ -22,10 +22,10 @@ The MCP server SHALL be served by `sysml mcp` through the workspace language ser
 
 #### Scenario: Contract unchanged
 - **WHEN** the tool list is compared with `schemas/mcp-tools.schema.json`
-- **THEN** names, inputs and outputs are identical to the tool contract in `schemas/mcp-tools.schema.json`
+- **THEN** names, inputs and outputs are identical
 
 ### Requirement: VS Code Language Model Tools channel
-The extension SHALL register the same agent tool set as VS Code Language Model Tools, so in-editor agents can call them without an MCP client. Each tool SHALL have the same name, input schema, result content, and behavior on both channels.
+Unless `sysml.agent.channels` is `mcp`, the extension SHALL register the same agent tool set as VS Code Language Model Tools, so in-editor agents can call them without an MCP client. Each tool SHALL have the same name, input schema, result content, and behavior on both channels.
 
 #### Scenario: In-editor agent reads an element
 - **WHEN** an in-editor agent calls the get-element tool through Language Model Tools
@@ -66,7 +66,7 @@ Agent tools SHALL include a validate tool that reports syntax errors and unresol
 - **THEN** it returns an empty list
 
 ### Requirement: Published tool contract
-Every agent tool SHALL declare an `outputSchema` (JSON Schema, object type, per MCP 2025-06-18) next to its input schema, and a successful call SHALL return `structuredContent` matching it, together with the same result as text for clients that ignore structured content. The input and output schema of every tool SHALL be published as [`schemas/mcp-tools.schema.json`](../../../../../schemas/mcp-tools.schema.json), generated from the tool definitions by `npm run generate:manifest`.
+Every agent tool SHALL declare an `outputSchema` (JSON Schema, object type, per MCP 2025-06-18) next to its input schema, and a successful call SHALL return `structuredContent` matching it, together with the same result as text for clients that ignore structured content. The input and output schema of every tool SHALL be published as [`schemas/mcp-tools.schema.json`](../../../schemas/mcp-tools.schema.json), generated from the tool definitions by `npm run generate:manifest`.
 
 #### Scenario: Text result
 - **WHEN** a tool's result is text (markdown or CSV)
@@ -224,7 +224,7 @@ Agent tools SHALL be able to create and delete actions, states, successions, tra
 - **THEN** the model receives the same transition text the State Transition View would produce
 
 ### Requirement: Feature direction in read tools
-Agent read tools SHALL report the direction (`in`, `out`, `inout`) of features. The diagram agent tools SHALL stay unchanged.
+Agent read tools SHALL report the direction (`in`, `out`, `inout`) of features.
 
 #### Scenario: Read a directed feature
 - **WHEN** an agent reads part def `Frigate` with `out defenseStatus : ShipReport;`
@@ -268,10 +268,10 @@ The UI-control tools SHALL be available only when the setting `sysml.agent.uiCon
 - **THEN** one line for it appears in the output channel
 
 ### Requirement: Allowlisted editor commands
-`sysml_ui_command` SHALL run only commands on a fixed allowlist: `sysml.*` (delete commands included) and core undo, redo, save, save all, back and forward. Other ids SHALL be refused; file-path arguments SHALL resolve inside the workspace. Prompts, including delete confirmations, SHALL be answered with `sysml_ui_answer` and logged.
+`sysml_ui_command` SHALL run only commands on a fixed allowlist: `sysml.*` (delete commands included) and core undo, redo, save, save all, back, forward, close editor and close all editors. Other ids SHALL be refused; file-path arguments SHALL resolve inside the workspace. Prompts, including delete confirmations, SHALL be answered with `sysml_ui_answer` and logged.
 
 #### Scenario: Allowed command
-- **WHEN** an agent runs `sysml.createDiagram` with a package argument
+- **WHEN** an agent runs `sysml.newDiagram` with a package argument
 - **THEN** the command runs and the result lists any prompt now open
 
 #### Scenario: Delete confirmation
@@ -313,7 +313,7 @@ The UI-control tools SHALL be available only when the setting `sysml.agent.uiCon
 - **THEN** the outline order changes and the model file text matches
 
 ### Requirement: Tree actions
-`sysml_ui_tree` SHALL list the visible tree nodes with labels and context values, select nodes, and invoke a view title command or a node context command offered for that node. It SHALL refuse a command not offered for the node.
+`sysml_ui_tree` SHALL list the visible tree nodes with labels and context values, select one node, collapse the tree, and invoke a view title command or a node context command offered for that node. It SHALL refuse a command not offered for the node.
 
 #### Scenario: Context command
 - **WHEN** an agent invokes Rename on a selected element node
@@ -352,17 +352,6 @@ The UI-control tools SHALL be available only when the setting `sysml.agent.uiCon
 - **WHEN** the legend is toggled on and an agent takes a screenshot
 - **THEN** the image shows the legend
 
-### Requirement: Agent-testability coverage
-The change SHALL keep a coverage table mapping each diagramming acceptance scenario and each manual test-plan item to the tools that make it agent-testable. At least 90% of the items SHALL be agent-testable, and the remaining items SHALL be named with the reason. After the tools ship, an agent SHALL rerun the 10 diagramming scenarios of the v0.3.0 results and at least 9 SHALL be agent-verified.
-
-#### Scenario: Coverage met
-- **WHEN** the table is counted
-- **THEN** agent-testable items are at least 90% of all items and each exception is named
-
-#### Scenario: Rerun
-- **WHEN** an agent reruns the 10 scenarios
-- **THEN** at least 9 are recorded as agent-verified
-
 ### Requirement: Tutor gate
 The tutor tools (`sysml_ui_highlight`, `sysml_ui_wait_for_user`) and the read-only tools `sysml_ui_state` and `sysml_ui_screenshot` SHALL be available when `sysml.agent.tutor` is on (application scope, default off) or `sysml.agent.uiControl` is on, and the workspace is trusted. With only the tutor setting on, every other UI tool SHALL be refused naming `sysml.agent.uiControl`. Every tutor call SHALL be written to the "SysML Agent UI" output channel before it runs.
 
@@ -389,10 +378,6 @@ The tutor tools (`sysml_ui_highlight`, `sysml_ui_wait_for_user`) and the read-on
 - **WHEN** an agent highlights palette item "Part" with text "Drag this onto the canvas"
 - **THEN** the palette item is spotlit with the callout, and the result names the target as found
 
-#### Scenario: VS Code chrome target
-- **WHEN** an agent highlights the tree title button `sysml.tree.newFile`
-- **THEN** the tree view is revealed and focused, and the result gives its location and states that no overlay was drawn
-
 #### Scenario: Unknown target
 - **WHEN** the target does not exist
 - **THEN** the call fails and lists valid targets
@@ -401,8 +386,8 @@ The tutor tools (`sysml_ui_highlight`, `sysml_ui_wait_for_user`) and the read-on
 For VS Code chrome (tree view title buttons, editor title actions, the Command Palette) no overlay is possible. `sysml_ui_highlight` SHALL reveal and focus the view, return a textual location, and state that no overlay was drawn.
 
 #### Scenario: Chrome target
-- **WHEN** an agent highlights the tree title button `sysml.tree.newFile`
-- **THEN** the tree is revealed and focused and the result gives its location
+- **WHEN** an agent highlights the tree title button New File (`chrome: "treeNewFile"`)
+- **THEN** the tree is revealed and focused, and the result gives its location and states that no overlay was drawn
 
 ### Requirement: Callout text is untrusted
 Callout text is agent-controlled. It SHALL be rendered as plain text, never as HTML, limited to 280 characters (longer text truncated), with no links or images.
@@ -412,11 +397,11 @@ Callout text is agent-controlled. It SHALL be rendered as plain text, never as H
 - **THEN** the callout shows the characters literally and nothing executes
 
 ### Requirement: Wait for the user
-`sysml_ui_wait_for_user` SHALL wait up to `timeoutMs` (default 60000, maximum 300000) for the next user action and return what happened: gestures in a webview, executed `sysml.*` commands, and state changes (selection, dirty flag, open editors). It SHALL return `timedOut: true` when nothing happened. It SHALL NOT run commands, gestures or answer prompts, and actions made by agent tools SHALL not be reported as user actions.
+`sysml_ui_wait_for_user` SHALL wait up to `timeoutSeconds` (default 60, maximum 300) for the next user action and return its kind and, where there is one, its id: a gesture in a webview, an executed `sysml.*` command, or a change of the selection or the active editor. It SHALL NOT return text the user typed. It SHALL return `timedOut: true` when nothing happened. It SHALL NOT run commands, gestures or answer prompts, and actions made by agent tools SHALL not be reported as user actions.
 
 #### Scenario: User acts
 - **WHEN** the agent waits and the user places a palette element
-- **THEN** the call returns the gesture and the resulting selection
+- **THEN** the call returns the kind of that action
 
 #### Scenario: Timeout
 - **WHEN** nothing happens within the timeout
@@ -448,7 +433,7 @@ Callout text is agent-controlled. It SHALL be rendered as plain text, never as H
 - **THEN** the usage gains the redefinition and the definition text is unchanged
 
 ### Requirement: Element read reports relationships and inherited features
-`sysml_get_element` SHALL report the relationships of an element and, for a usage, its inherited features with their declaring definition. `sysml_create_relationship` is unchanged.
+`sysml_get_element` SHALL report the relationships of an element and, for a usage, its inherited features with their declaring definition.
 
 #### Scenario: Read a usage
 - **WHEN** an agent reads a usage that inherits `mass`
@@ -505,15 +490,15 @@ The `dblclick` gesture of `sysml_ui_diagram` SHALL send pointerdown, pointerup a
 - **THEN** the description editor opens through the same path as a real double-click
 
 ### Requirement: CLI first for model work
-Skills and `sysml_guide` topics SHALL teach agents to read and edit the model through `sysml` CLI subcommands, and to use MCP tools for UI and live-session work (`sysml_ui_*`, screenshots, editor context, live-webview tools). `sysml mcp` SHALL keep serving the full tool contract.
+Skills and `sysml_guide` topics SHALL teach agents to write new content as SysML text, to read, check and refactor the model through `sysml` CLI subcommands, and to use MCP tools for UI and live-session work (`sysml_ui_*`, screenshots, editor context, live-webview tools). `sysml mcp` SHALL keep serving the full tool contract.
 
 #### Scenario: Guide topic
 - **WHEN** an agent reads the `sysml-modeling` topic
-- **THEN** it shows `sysml query`, `create`, `validate` and the edit verbs with `--format json`, and states that MCP serves the same operations
+- **THEN** it shows `sysml check`, `query`, `create`, `validate` and the edit verbs with `--format json`, and states that MCP serves clients without a shell
 
 #### Scenario: Agent without a shell
 - **WHEN** an MCP-only client lists tools
-- **THEN** all model and UI tools are present and unchanged
+- **THEN** all model and UI tools of the contract are present
 
 ### Requirement: Discovery never guesses
 `sysml mcp` SHALL NOT silently choose between several live servers for a workspace; it SHALL report the clash and fail unless `--pid`, `--prefer-dev` or `SYSML_SERVER_PID` selects one.
