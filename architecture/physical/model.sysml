@@ -923,7 +923,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__expression {
-        // hash: 912acf3add66d6a9
+        // hash: fa3ef2bdb79e4a75
         @CodeRef { path = "crates/sysml-core/src/edit/expression.rs"; symbol = "crates::sysml-core::edit::expression"; 'language' = "rust"; }
         action expression_text {
             // hash: 36f9a1dacc2daf9f
@@ -1663,7 +1663,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__model_api {
-        // hash: db3cc498b4bce00a
+        // hash: 2141d20d22acd0cb
         @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api"; 'language' = "rust"; }
         action description {
             // hash: 2666e905e806dc85
@@ -1674,8 +1674,12 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api::documentation"; 'language' = "rust"; }
         }
         action documents {
-            // hash: e7c29d2af15827d8
+            // hash: 0df78425c0c18f38
             @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api::documents"; 'language' = "rust"; }
+        }
+        action documents_without {
+            // hash: b36c6761b4c72c9f
+            @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api::documents_without"; 'language' = "rust"; }
         }
         action element {
             // hash: 2070984d0bca572b
@@ -1690,12 +1694,20 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api::process_doc_comment"; 'language' = "rust"; }
         }
         action tree {
-            // hash: f8a4347ad4d8d6d6
+            // hash: d4b4bc1b016e49fa
             @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api::tree"; 'language' = "rust"; }
         }
+        action tree_without {
+            // hash: 2c47e3b9dd9f6077
+            @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api::tree_without"; 'language' = "rust"; }
+        }
         action validate {
-            // hash: f78c1a3f695bb014
+            // hash: ea75e9dde5ba7ae2
             @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api::validate"; 'language' = "rust"; }
+        }
+        action validate_without {
+            // hash: fde4b445fd9da570
+            @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api::validate_without"; 'language' = "rust"; }
         }
         action visible {
             // hash: 0b9e1c1a381cc2f2
@@ -2387,10 +2399,10 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__validate {
-        // hash: 905cd4b1efcb2f4e
+        // hash: 2c0b196d060794ac
         @CodeRef { path = "crates/sysml-core/src/validate.rs"; symbol = "crates::sysml-core::validate"; 'language' = "rust"; }
         action unresolved_chain_member {
-            // hash: 1fe3b43ca08d8ba7
+            // hash: 69db52534bb79a39
             @CodeRef { path = "crates/sysml-core/src/validate.rs"; symbol = "crates::sysml-core::validate::unresolved_chain_member"; 'language' = "rust"; }
         }
         action validate_document {
@@ -2423,11 +2435,11 @@ package PhysicalModel {
         }
     }
     part crates__sysml_ls__hub {
-        // hash: 2960448fa0287e26
+        // hash: daf72fc541edb1fb
         @CodeRef { path = "crates/sysml-ls/src/hub.rs"; symbol = "crates::sysml-ls::hub"; 'language' = "rust"; }
     }
     part crates__sysml_ls {
-        // hash: 8cd42755d9d7a049
+        // hash: 4a2121b9f1178417
         @CodeRef { path = "crates/sysml-ls/src/lib.rs"; symbol = "crates::sysml-ls"; 'language' = "rust"; }
         action contained {
             // hash: 21d977eb6999a037
@@ -11645,11 +11657,19 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__model_api_documentation_to_crates__sysml_core__model_api_process_doc_comment from crates__sysml_core__model_api::documentation to crates__sysml_core__model_api::process_doc_comment;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_crates__sysml_core__model_api_documents_to_crates__sysml_core__model_api_tree from crates__sysml_core__model_api::documents to crates__sysml_core__model_api::tree;
+    dependency call_crates__sysml_core__model_api_documents_to_crates__sysml_core__model_api_documents_without from crates__sysml_core__model_api::documents to crates__sysml_core__model_api::documents_without;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__model_api_documents_without_to_crates__sysml_core__model_api_tree from crates__sysml_core__model_api::documents_without to crates__sysml_core__model_api::tree;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__model_api_element_to_crates__sysml_core__model_api_tree from crates__sysml_core__model_api::element to crates__sysml_core__model_api::tree;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_crates__sysml_core__model_api_tree_to_crates__sysml_core__model_api_visible from crates__sysml_core__model_api::tree to crates__sysml_core__model_api::visible;
+    dependency call_crates__sysml_core__model_api_tree_to_crates__sysml_core__model_api_tree_without from crates__sysml_core__model_api::tree to crates__sysml_core__model_api::tree_without;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__model_api_tree_without_to_crates__sysml_core__model_api_tree from crates__sysml_core__model_api::tree_without to crates__sysml_core__model_api::tree;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__model_api_tree_without_to_crates__sysml_core__model_api_visible from crates__sysml_core__model_api::tree_without to crates__sysml_core__model_api::visible;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_core__model_api_validate_to_crates__sysml_core__model_api_validate_without from crates__sysml_core__model_api::validate to crates__sysml_core__model_api::validate_without;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_core__parser__grammar_is_member_start_to_crates__sysml_core__parser__grammar_is_modifier from crates__sysml_core__parser__grammar::is_member_start to crates__sysml_core__parser__grammar::is_modifier;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

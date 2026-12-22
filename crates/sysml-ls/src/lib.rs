@@ -301,11 +301,18 @@ fn serve_loop(
                             server.save_ids(true);
                             return Ok(0);
                         }
+                        let synced = SYNC_METHODS.contains(&req.method.as_str());
+                        if synced {
+                            server.sync_disk(conn);
+                        }
                         let resp = match server.request(&req.method, req.params) {
                             Ok(v) => Response::new_ok(req.id, v),
                             Err((code, msg)) => Response::new_err(req.id, code as i32, msg),
                         };
                         conn.sender.send(Message::Response(resp))?;
+                        if synced {
+                            sync_watches(server, roots, &mut watcher, &mut watched_roots, &watch_tx);
+                        }
                     }
                     Message::Notification(n) => {
                         if n.method == "exit" {
@@ -338,6 +345,7 @@ fn serve_loop(
             recv(sock_rx) -> ev => {
                 if let Ok(ev) = ev {
                     hub.event(server, conn, ev);
+                    sync_watches(server, roots, &mut watcher, &mut watched_roots, &watch_tx);
                 }
             }
             recv(watch_rx) -> path => {
@@ -411,6 +419,14 @@ fn start_watcher(
     }
     any.then_some(w)
 }
+
+/// Requests that answer from the model and so first compare the closed files with the disk.
+pub(crate) const SYNC_METHODS: &[&str] = &[
+    "sysml/tool",
+    "sysml/applyOps",
+    "model/plan",
+    "model/preview",
+];
 
 /// A `.sysml` or `.kerml` file outside hidden, `node_modules` and `target` directories.
 fn watched_file(p: &Path) -> bool {
@@ -608,6 +624,48 @@ fn register_watchers(conn: &Connection) -> Result<(), BoxError> {
     Ok(())
 }
 
+/// The state of a file on disk, compared to tell whether it must be read again.
+#[derive(Clone, PartialEq)]
+struct DiskStat {
+    modified: std::time::SystemTime,
+    len: u64,
+    /// Inode change time (seconds, nanoseconds): a rewrite that keeps the modification time moves it.
+    changed: (i64, i64),
+}
+
+/// A change this shortly before the file was read can be followed by another one with the same
+/// time stamp (file systems keep it to 2 s at worst), so the text is compared until it is older.
+const STAT_SETTLED: Duration = Duration::from_secs(2);
+
+impl DiskStat {
+    /// `None` when `p` is not a file (symbolic links are followed).
+    fn of(p: &Path) -> Option<DiskStat> {
+        let m = std::fs::metadata(p).ok().filter(|m| m.is_file())?;
+        #[cfg(unix)]
+        let changed = {
+            use std::os::unix::fs::MetadataExt;
+            (m.ctime(), m.ctime_nsec())
+        };
+        #[cfg(not(unix))]
+        let changed = (0, 0);
+        Some(DiskStat {
+            modified: m.modified().ok()?,
+            len: m.len(),
+            changed,
+        })
+    }
+
+    /// Whether the file was already unchanged for a while now, so equal stats mean equal text.
+    fn settled(&self) -> bool {
+        self.modified.elapsed().is_ok_and(|d| d > STAT_SETTLED)
+            && (self.changed.0 == 0
+                || std::time::UNIX_EPOCH
+                    .checked_add(Duration::from_secs(self.changed.0.max(0) as u64 + 1))
+                    .and_then(|t| t.elapsed().ok())
+                    .is_some_and(|d| d > STAT_SETTLED))
+    }
+}
+
 struct Server {
     engine: Engine,
     /// Keys of the documents the client has open (their text is the editor's).
@@ -618,6 +676,13 @@ struct Server {
     client_uri: HashMap<String, Uri>,
     /// Disk path of each key.
     paths: HashMap<String, PathBuf>,
+    /// What the disk said of each closed file just before it was last read, for `sync_disk`.
+    disk_stat: HashMap<PathBuf, DiskStat>,
+    /// The text of each `sysml.toml` and `sysml.lock` the projects were read from (`None`: absent).
+    manifest_texts: HashMap<PathBuf, Option<String>>,
+    /// Keys of the bundled project files held in memory from the core's built-in text (the client
+    /// gave no folder): they resolve names but are never published, saved or given IDs.
+    virtual_docs: HashSet<String>,
     cache: Option<ParseCache>,
     /// Documents whose diagnostics are stale after an edit elsewhere (dependents), validated
     /// in a second pass after the edited documents were published.
@@ -700,6 +765,9 @@ impl Server {
             inlay: Default::default(),
             bundled,
             manifest_published: HashMap::new(),
+            disk_stat: HashMap::new(),
+            manifest_texts: HashMap::new(),
+            virtual_docs: HashSet::new(),
         };
         let found = s.scope_files();
         let mut files = Vec::new();
@@ -716,8 +784,13 @@ impl Server {
             s.paths.insert(key.clone(), f.clone());
             files.push((key, f));
         }
+        // Before the files are read: a write in between shows as a change at the next `sync_disk`.
+        for (_, p) in &files {
+            s.stamp(p);
+        }
         // Parallel cold index; unchanged files come from the parse cache.
         s.engine.add_loaded(load_files(&files, s.cache.as_ref()));
+        s.sync_virtual_docs(&mut Vec::new());
         if let Some(root) = &s.root {
             let (sc, _warnings) =
                 sysml_core::ids::Sidecar::load(&sysml_core::ids::Sidecar::path_for(root), root)
@@ -726,7 +799,148 @@ impl Server {
         }
         s.touch = s.all_keys().into_iter().collect();
         s.sync_ids(true);
+        s.manifest_texts = s.read_manifests();
         s
+    }
+
+    /// Hold the built-in text of each bundled project a manifest depends on and the client gave no
+    /// folder for (#813), and drop the ones no manifest depends on any more.
+    /// Only the workspace files they affect are added to `affected`.
+    fn sync_virtual_docs(&mut self, affected: &mut Vec<String>) {
+        let mut wanted: Vec<(String, &'static str)> = Vec::new();
+        let mut seen = HashSet::new();
+        for p in &self.projects {
+            for pkg in &p.resolution.packages {
+                if pkg.root.is_none()
+                    && pkg.source == sysml_core::resolver::PackageSource::Bundled
+                    && !self.bundled.contains_key(&pkg.name)
+                    && seen.insert(pkg.name.clone())
+                {
+                    for (file, text) in sysml_core::dependencies::bundled_files(&pkg.name) {
+                        wanted.push((
+                            format!(
+                                "{}{}/{file}",
+                                sysml_core::dependencies::BUNDLED_URI_PREFIX,
+                                pkg.name
+                            ),
+                            text,
+                        ));
+                    }
+                }
+            }
+        }
+        let keep: HashSet<&String> = wanted.iter().map(|w| &w.0).collect();
+        let gone: Vec<String> = self
+            .virtual_docs
+            .iter()
+            .filter(|k| !keep.contains(k))
+            .cloned()
+            .collect();
+        let mut touched: HashSet<String> = gone.iter().cloned().collect();
+        for k in &gone {
+            self.virtual_docs.remove(k);
+            affected.extend(self.engine.remove(k));
+        }
+        for (key, text) in wanted {
+            if self.virtual_docs.insert(key.clone()) {
+                affected.extend(self.engine.set_text(&key, text.to_string()));
+                touched.insert(key);
+            }
+        }
+        affected.retain(|k| !touched.contains(k) && !self.virtual_docs.contains(k));
+    }
+
+    /// Note the state of a closed file, before it is read. Files still changing are not noted, so
+    /// `sync_disk` compares their text.
+    fn stamp(&mut self, p: &Path) {
+        match DiskStat::of(p).filter(DiskStat::settled) {
+            Some(d) => {
+                self.disk_stat.insert(p.to_path_buf(), d);
+            }
+            None => {
+                self.disk_stat.remove(p);
+            }
+        }
+    }
+
+    /// The manifest and lock texts of the roots, the projects and their folder dependencies.
+    fn read_manifests(&self) -> HashMap<PathBuf, Option<String>> {
+        if self.no_project {
+            return HashMap::new();
+        }
+        let dirs = self.roots.iter().chain(self.projects.iter().flat_map(|p| {
+            std::iter::once(&p.root)
+                .chain(p.resolution.packages.iter().filter_map(|k| k.root.as_ref()))
+        }));
+        let mut out = HashMap::new();
+        for d in dirs {
+            for f in [sysml_core::manifest::MANIFEST_FILE, "sysml.lock"] {
+                out.entry(d.join(f))
+                    .or_insert_with_key(|p| std::fs::read_to_string(p).ok());
+            }
+        }
+        out
+    }
+
+    /// Before a tool call: compare the closed files held with the disk and reload those that
+    /// changed, including files added to or deleted from the scope and changed manifests. Only
+    /// files whose stat changed, or that were written moments ago, are read. Open documents keep
+    /// the client's text.
+    pub(crate) fn sync_disk(&mut self, conn: &Connection) {
+        let manifests = self.read_manifests();
+        let stale = manifests
+            .iter()
+            .find(|(p, t)| self.manifest_texts.get(*p) != Some(*t))
+            .map(|(p, _)| p.clone());
+        if let Some(p) = stale {
+            self.watched(conn, BTreeSet::from([p]));
+            // The texts read before the reload; the folders it added are read now.
+            self.manifest_texts = self.read_manifests();
+            self.manifest_texts.extend(manifests);
+        }
+        let mut due: BTreeSet<PathBuf> = BTreeSet::new();
+        let mut seen: Vec<(PathBuf, DiskStat)> = Vec::new();
+        for (key, p) in &self.paths {
+            if self.open.contains(key) {
+                continue;
+            }
+            let held = self.engine.text(key);
+            let Some(now) = DiskStat::of(p) else {
+                if held.is_some() {
+                    due.insert(p.clone());
+                }
+                continue;
+            };
+            if self.disk_stat.get(p) == Some(&now) {
+                continue;
+            }
+            match std::fs::read_to_string(p) {
+                Ok(t) if held == Some(t.as_str()) => seen.push((p.clone(), now)),
+                Ok(_) => {
+                    due.insert(p.clone());
+                    if held.is_none() {
+                        seen.push((p.clone(), now)); // perhaps out of scope: looked at once
+                    }
+                }
+                // Not readable now, or caught in the middle of a character: the text held stays
+                // and the file is read again at the next call.
+                Err(_) => {}
+            }
+        }
+        for (p, now) in seen {
+            if now.settled() {
+                self.disk_stat.insert(p, now);
+            }
+        }
+        let held: HashSet<String> = self.paths.values().map(|p| path_cmp_key(p)).collect();
+        for f in self.scope_files() {
+            if !held.contains(&path_cmp_key(&f)) {
+                due.insert(f);
+            }
+        }
+        if !due.is_empty() {
+            self.watched(conn, due);
+        }
     }
 
     /// The path stored in the sidecar for `key`: relative to the first root, `/` separated.
@@ -751,10 +965,11 @@ impl Server {
         let mut removed: Vec<(String, String)> = Vec::new();
         for k in &keys {
             // The sidecar covers the project's own files only (D154): dependency and bundled files are skipped.
-            if self
-                .paths
-                .get(k)
-                .is_some_and(|p| !self.roots.iter().any(|r| path_under(p, r)))
+            if self.virtual_docs.contains(k)
+                || self
+                    .paths
+                    .get(k)
+                    .is_some_and(|p| !self.roots.iter().any(|r| path_under(p, r)))
             {
                 continue;
             }
@@ -815,6 +1030,7 @@ impl Server {
             .ws
             .workspace_docs()
             .map(|(_, d)| d.uri.clone())
+            .filter(|k| !self.virtual_docs.contains(k))
             .collect();
         keys.sort();
         keys
@@ -844,6 +1060,7 @@ impl Server {
                 Vec::new()
             };
         }
+        self.stamp(&path);
         if let (Some(old), Some(new)) = (
             self.engine.text(key),
             std::fs::read_to_string(&path).ok().as_deref(),
@@ -854,7 +1071,10 @@ impl Server {
         }
         match load_file(key, &path, self.cache.as_ref()) {
             Some(f) => self.engine.set_parsed(key, f.text, f.parsed),
-            None => Vec::new(),
+            None => {
+                self.disk_stat.remove(&path);
+                Vec::new()
+            }
         }
     }
 
@@ -1130,6 +1350,7 @@ impl Server {
                 self.add_file(f, changed, affected);
             }
         }
+        self.sync_virtual_docs(affected);
         self.publish_manifests(conn);
     }
 
@@ -1296,6 +1517,7 @@ impl Server {
     /// Publish the diagnostics of the edited documents at once and announce the change; the
     /// other affected documents (dependents) are queued for the second pass.
     fn finish(&mut self, conn: &Connection, mut changed: Vec<String>, mut affected: Vec<String>) {
+        affected.retain(|k| !self.virtual_docs.contains(k));
         self.touch.extend(changed.iter().cloned());
         self.touch.extend(affected.iter().cloned());
         self.sync_ids(false);
@@ -1374,7 +1596,11 @@ impl Server {
         Range::new(self.position(uri, s), self.position(uri, e))
     }
 
+    /// `None` for a bundled file held in memory: the client cannot open it.
     fn location(&self, l: &Loc) -> Option<lsp_types::Location> {
+        if self.virtual_docs.contains(&l.uri) {
+            return None;
+        }
         Some(lsp_types::Location::new(
             self.lsp_uri(&l.uri)?,
             self.range(&l.uri, l.start, l.end),
@@ -1462,6 +1688,7 @@ impl Server {
             .engine
             .ws
             .workspace_docs()
+            .filter(|(_, d)| !self.virtual_docs.contains(&d.uri))
             .filter_map(|(_, d)| {
                 let text = self.engine.text(&d.uri)?.to_string();
                 Some(sysml_core::edit::SourceFile {
@@ -1582,6 +1809,20 @@ impl Server {
         result
     }
 
+    /// Refuses the rename of an element of a bundled project held in memory: its text cannot be written.
+    fn not_bundled(&self, nav: &Nav<'_>, key: &str, off: usize) -> Result<(), String> {
+        match nav.target_at(key, off) {
+            Some(t)
+                if self
+                    .virtual_docs
+                    .contains(self.engine.ws.uri(t.element().doc)) =>
+            {
+                Err("library elements cannot be renamed".into())
+            }
+            _ => Ok(()),
+        }
+    }
+
     fn dispatch(
         &self,
         nav: &Nav<'_>,
@@ -1645,11 +1886,12 @@ impl Server {
                     .get("library")
                     .and_then(Value::as_bool)
                     .unwrap_or(false);
-                Ok(sysml_core::model_api::documents(
+                Ok(sysml_core::model_api::documents_without(
                     &self.engine,
                     &uri_of,
                     wanted.as_deref(),
                     library,
+                    &|k| self.virtual_docs.contains(k),
                 ))
             }
             "model/tree" | "model/element" | "model/validate" => {
@@ -1661,11 +1903,12 @@ impl Server {
                 match method {
                     "model/tree" => {
                         let parent = str_of("parent");
-                        sysml_core::model_api::tree(
+                        sysml_core::model_api::tree_without(
                             &self.engine,
                             &self.ids,
                             &uri_of,
                             parent.as_deref(),
+                            &|k| self.virtual_docs.contains(k),
                         )
                         .ok_or((ErrorCode::InvalidParams, "unknown element id".to_string()))
                     }
@@ -1677,10 +1920,11 @@ impl Server {
                     }
                     _ => {
                         let file = str_of("uri").map(|u| canonical(&u));
-                        Ok(sysml_core::model_api::validate(
+                        Ok(sysml_core::model_api::validate_without(
                             &self.engine,
                             &uri_of,
                             file.as_deref(),
+                            &|k| self.virtual_docs.contains(k),
                         ))
                     }
                 }
@@ -1748,6 +1992,7 @@ impl Server {
                 let off = off.ok_or((ErrorCode::InvalidParams, "bad position".to_string()))?;
                 let l = nav
                     .prepare_rename(&key, off)
+                    .and_then(|l| self.not_bundled(nav, &key, off).map(|()| l))
                     .map_err(|m| (ErrorCode::RequestFailed, m))?;
                 Ok(serde_json::to_value(self.range(&key, l.start, l.end)).unwrap_or(Value::Null))
             }
@@ -1755,8 +2000,9 @@ impl Server {
                 let p: lsp_types::RenameParams = serde_json::from_value(params).map_err(bad)?;
                 let (key, off) = at(&p.text_document_position);
                 let off = off.ok_or((ErrorCode::InvalidParams, "bad position".to_string()))?;
-                let edits = nav
-                    .rename(&key, off, &p.new_name)
+                let edits = self
+                    .not_bundled(nav, &key, off)
+                    .and_then(|()| nav.rename(&key, off, &p.new_name))
                     .map_err(|m| (ErrorCode::RequestFailed, m))?;
                 #[allow(clippy::mutable_key_type)]
                 let mut changes: HashMap<Uri, Vec<lsp_types::TextEdit>> = HashMap::new();
@@ -2082,6 +2328,9 @@ impl Server {
         announce: Option<(&[String], &[String])>,
     ) {
         for (uri, diags) in self.engine.diagnostics(keys) {
+            if self.virtual_docs.contains(&uri) {
+                continue;
+            }
             let diags: Vec<Diagnostic> = diags.into_iter().map(to_lsp).collect();
             let unchanged = match self.published.get(&uri) {
                 Some(prev) => *prev == diags,
