@@ -840,6 +840,7 @@ export class ModelTreeProvider implements vscode.TreeDataProvider<ModelNode>, vs
         this.revealTargets.set(node.id, Date.now());
         return Promise.resolve(view.reveal(revealTarget(this.handed, node), { select: true, focus: false, expand: false })).then(undefined, (e: unknown) => say(`SysML tree: reveal of ${node.id} failed: ${e instanceof Error ? e.message : String(e)}`));
       },
+      recover: () => { say(`SysML tree: reveal of ${node.id} resolved without a selection; refreshing the tree once`); this.fullRefresh(); },
       now: () => Date.now(),
       sleep: (ms) => new Promise<void>((r) => { wake = r; timer = setTimeout(() => { timer = undefined; r(); }, ms); }),
     }).finally(() => { sub.dispose(); if (timer) clearTimeout(timer); if (this.settling === handle) this.settling = undefined; });
