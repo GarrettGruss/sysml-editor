@@ -333,7 +333,7 @@ fn encode_path(p: &str) -> String {
     out
 }
 
-fn decode_path(p: &str) -> String {
+pub(crate) fn decode_path(p: &str) -> String {
     let b = p.as_bytes();
     let mut out = Vec::new();
     let mut i = 0;

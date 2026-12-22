@@ -68,7 +68,8 @@ export function resolveInWorkspace(p: string, roots: readonly string[]): string 
   } else if (/^[a-zA-Z][a-zA-Z0-9+.-]+:/.test(p) && !/^[a-zA-Z]:[\\/]/.test(p)) {
     return undefined; // some other URI scheme
   } else {
-    abs = path.isAbsolute(p) || /^[a-zA-Z]:[\\/]/.test(p) ? path.resolve(p) : path.resolve(roots[0]!, p);
+    // A relative path is looked for in each folder in turn; the first that has it wins, else the first folder is meant.
+    abs = path.isAbsolute(p) || /^[a-zA-Z]:[\\/]/.test(p) ? path.resolve(p) : (roots.map((r) => path.resolve(r, p)).find((c) => fs.existsSync(c)) ?? path.resolve(roots[0]!, p));
   }
   // Symlinks are resolved on both sides, so a link inside the workspace cannot lead outside it.
   const real = realPathOf(abs);

@@ -140,6 +140,17 @@ export async function run(): Promise<void> {
     const r = await api.agent.call(name, input);
     assert.ok(r.isError && r.text.includes("project-ambiguous"), `${name} ${JSON.stringify(input)} is refused: ${r.text.slice(0, 300)}`);
   };
+  // An element of a dependency in a diagram: `sources` names it by its project, never by a path of this machine (#996).
+  await call("sysml_create_element", { owner: "Vehicle", kind: "part def", name: "Axle", project: "lib" });
+  await api.serverIndex.settled();
+  await call("sysml_add_to_diagram", { path: "app/d.sysmld", elements: ["Vehicle::Axle"], project: "app" });
+  await until("the node on the diagram of app", () => refs("app/d.sysmld").includes("Vehicle::Axle"), () => disk("app/d.sysmld"));
+  const sources = (JSON.parse(disk("app/d.sysmld")) as { sources: string[] }).sources;
+  assert.ok(sources.includes("lib/lib.sysml"), `the dependency is named by its project: ${sources.join(", ")}`);
+  assert.ok(sources.every((x) => x !== "" && !path.isAbsolute(x) && !x.includes(folder)), `no path of this machine: ${sources.join(", ")}`);
+  await api.diagram.closeAll();
+  console.log("ok - projects: a diagram of app names the file of lib by its project in sources");
+
   const libText = disk("lib/lib.sysml"), libRefs = refs("lib/d.sysmld");
   const libUntouched = (after: string) => {
     assert.strictEqual(disk("lib/lib.sysml"), libText, `lib after ${after}`);
