@@ -42,10 +42,10 @@ Touches: `crates/sysml-core/src/diagram/mod.rs`, `diagram/check.rs`, `src/shared
 
 ## 6. Group levels and algorithms (webview)
 Touches: `src/webview/diagram/layout.ts`, `layout-groups.ts` (new), tests.
-- [ ] 6.1 Groups as levels of the recursion; lifting of deeper members (D212, D213)
-- [ ] 6.2 `columns` (D215)
-- [ ] 6.3 `tree`, `radial` and `stress` with the conditions of D215 and the fallback to `layered`
-- [ ] 6.4 Tests: nested groups, mixed algorithms, deep members, same result twice, no overlap for each algorithm on a star, a cycle and two components
+- [x] 6.1 Groups as levels of the recursion; lifting of deeper members (D212, D213)
+- [x] 6.2 `columns` (D215)
+- [x] 6.3 `tree`, `radial` and `stress` with the conditions of D215 and the fallback to `layered`
+- [x] 6.4 Tests: nested groups, mixed algorithms, deep members, same result twice, no overlap for each algorithm on a star, a cycle and two components
 
 ## 7. Lines across groups, and node size (webview)
 Touches: `src/webview/diagram/routing.ts`, `layout-size.ts` (new), `layout.ts` (`sizeOf`), tests.

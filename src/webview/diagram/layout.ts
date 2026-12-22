@@ -7,7 +7,8 @@ import type { VmNode, ViewModel } from "../../diagram/view-model.js";
 import { layoutSequence } from "./sequence-layout.js";
 import { routedCrossings } from "./layout-score.js";
 import { labelSize, loopExtent, loopSidesFor, type LoopExtent } from "./loops.js";
-import { PAD, PORT_SIZE, absoluteBoxes, describeBox, type Box, type Measure, type Pt } from "./geometry.js";
+import { PAD, PORT_SIZE, absoluteBoxes, describeBox, type Box, type BoxContent, type Measure, type Pt } from "./geometry.js";
+import { columns, isGroupNode, layoutByAlgorithm, specDown, specOf, unwrapGroups, withGroups, type GroupReport, type LevelInput } from "./layout-groups.js";
 
 /** The part of ELK's API used here (the `elkjs` default export satisfies it). */
 export interface ElkLike {
@@ -36,7 +37,12 @@ export interface LayoutResult {
   mins: Map<string, { w: number; h: number }>;
   /** Routes ELK computed for edges, in absolute canvas coordinates (only for nodes placed in this run). */
   routes: Map<string, Pt[]>;
+  /** Only for a diagram with layout groups (D212): the members lifted, the groups not used, and the levels that fell back to `layered`. */
+  groups?: GroupReport;
 }
+
+/** A group draws no header or border: nothing of its own to hold. */
+const GROUP_CONTENT: BoxContent = { w: 0, h: 0, headerH: 0, bodyTop: 0, rows: [], dividers: [] };
 
 const GAP = 40;
 /** Horizontal padding inside a container; wide enough that its own border ports clear nested ones. */
@@ -145,6 +151,13 @@ const routeLevels = new WeakMap<LayoutResult, Map<string, string | undefined>>()
  * mirrored with the level they were laid out at.
  */
 export async function layoutDiagram(vm: ViewModel, elk0: ElkLike, measure: Measure): Promise<LayoutResult> {
+  // A diagram with layout groups is laid out with each group as one more level (D213); one without is laid out as it always was.
+  const wrapped = withGroups(vm);
+  if (!wrapped) return layoutDiagramFlat(vm, elk0, measure);
+  return unwrapGroups(await layoutDiagramFlat(wrapped.vm, elk0, measure), wrapped, vm);
+}
+
+async function layoutDiagramFlat(vm: ViewModel, elk0: ElkLike, measure: Measure): Promise<LayoutResult> {
   const dir = vm.layoutDirection;
   if ((dir !== "left" && dir !== "up") || vm.kind === "sequence") return layoutForward(vm, elk0, measure);
   const horizontal = dir === "left";
@@ -287,7 +300,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
   const content = new Map<string, ReturnType<typeof describeBox>>();
   const contentOf = (n: VmNode) => {
     let c = content.get(n.id);
-    if (!c) content.set(n.id, (c = describeBox(n, measure)));
+    if (!c) content.set(n.id, (c = isGroupNode(n) ? GROUP_CONTENT : describeBox(n, measure)));
     return c;
   };
 
@@ -352,14 +365,16 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
   }
 
   /** Whether a level runs top to bottom: the view's direction, or a nested level of a gridded diagram (issue 244). */
-  const downAt = (pid: string | undefined) => flowsDown(vm) || (innerDown && pid !== undefined);
+  const downAt = (pid: string | undefined) => specDown(specOf(vm, pid)) ?? (flowsDown(vm) || (innerDown && pid !== undefined));
   /** Lay out the children of `pid`; returns the extent (relative to the container) the children need. */
   const level = async (pid: string | undefined): Promise<{ w: number; h: number }> => {
     const kids = children.get(pid) ?? [];
-    const side = pid === undefined ? 0 : INNER + Math.max(0, ...(ports.get(pid) ?? []).map((p) => measure(p.label, "small") + PORT_SIZE));
+    // A group has no header and no border: its members start at its corner (inside its padding).
+    const groupPad = pid !== undefined && isGroupNode(byId.get(pid)) ? (specOf(vm, pid)?.pad ?? 0) : undefined;
+    const side = pid === undefined ? 0 : groupPad ?? INNER + Math.max(0, ...(ports.get(pid) ?? []).map((p) => measure(p.label, "small") + PORT_SIZE));
     const originX = side;
     // Nested nodes go BELOW the header and every compartment of their container (a General View definition lists features there).
-    const originY = pid === undefined ? 0 : contentOf(byId.get(pid)!).bodyTop + PAD;
+    const originY = pid === undefined ? 0 : groupPad ?? contentOf(byId.get(pid)!).bodyTop + PAD;
     const sizes = new Map<string, { w: number; h: number }>();
     for (const k of kids) {
       const inner = children.has(k.id) ? await level(k.id) : { w: 0, h: 0 };
@@ -373,7 +388,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       // A stored position left of or above the container's content area is drawn at its edge: a child never leaves its parent.
       const x = k.geometry?.x ?? 0;
       const y = k.geometry?.y ?? 0;
-      boxes.set(k.id, { x: pid === undefined ? x : Math.max(x, PAD), y: pid === undefined ? y : Math.max(y, originY), ...s });
+      boxes.set(k.id, { x: pid === undefined || groupPad !== undefined ? x : Math.max(x, PAD), y: pid === undefined || groupPad !== undefined ? y : Math.max(y, originY), ...s });
     }
     if (loose.length) {
       const { pos, routes } = await place(pid, loose, sizes);
@@ -411,7 +426,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       }
     }
     // The extent is measured from the container's top-left; the caller adds the right and bottom padding.
-    return kids.length ? { w: w + side, h: h + PAD } : { w: 0, h: 0 };
+    return kids.length ? { w: w + side, h: h + (groupPad ?? PAD) } : { w: 0, h: 0 };
   };
 
   /**
@@ -569,7 +584,47 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
     }
   };
 
-  const place = async (pid: string | undefined, loose: VmNode[], sizes: Map<string, { w: number; h: number }>): Promise<{ pos: Map<string, { x: number; y: number }>; routes: { id: string; pts: Pt[] }[] }> => {
+  type Placement = { pos: Map<string, { x: number; y: number }>; routes: { id: string; pts: Pt[] }[] };
+  /** Lay out one level: by its group's algorithm when it has one (D215), else as ever; a group that runs left or up is mirrored. */
+  const place = async (pid: string | undefined, loose: VmNode[], sizes: Map<string, { w: number; h: number }>): Promise<Placement> => {
+    const spec = specOf(vm, pid);
+    let out: Placement | undefined;
+    if (spec?.algorithm !== undefined && spec.algorithm !== "layered" && loose.length) {
+      const inp = levelInput(pid, loose, sizes);
+      const r = spec.algorithm === "columns" ? { at: columns(inp) } : await layoutByAlgorithm(spec.algorithm, inp, elk);
+      if ("at" in r) out = { pos: new Map(loose.map((k) => { const p = r.at.get(k.id)!, x = extentOf(k.id, sizes.get(k.id)!); return [k.id, { x: p.x + x.l, y: p.y + x.t }] as const; })), routes: [] };
+      else spec.fallback = r.reason;
+    }
+    out ??= await placeLevel(pid, loose, sizes);
+    if ((spec?.direction === "left" || spec?.direction === "up") && out.pos.size) {
+      const horizontal = spec.direction === "left";
+      const end = Math.max(...[...out.pos].map(([id, p]) => (horizontal ? p.x + sizes.get(id)!.w : p.y + sizes.get(id)!.h)));
+      out = { pos: new Map([...out.pos].map(([id, p]) => [id, horizontal ? { x: end - p.x - sizes.get(id)!.w, y: p.y } : { x: p.x, y: end - p.y - sizes.get(id)!.h }] as const)), routes: [] };
+    }
+    return out;
+  };
+  /** The units of a level and the lines between them, lifted onto them: what the algorithms of a group get (D215). */
+  const levelInput = (pid: string | undefined, loose: VmNode[], sizes: Map<string, { w: number; h: number }>): LevelInput => {
+    const ids = new Set(loose.map((k) => k.id));
+    const pairs = new Map<string, { id: string; source: string; target: string; label?: number; net: number }>();
+    for (const e of vm.edges) {
+      const s = liftTo(e.source, pid), t = liftTo(e.target, pid);
+      if (s === undefined || t === undefined || s === t || !ids.has(s) || !ids.has(t)) continue;
+      const had = pairs.get(`${s}\u0000${t}`) ?? pairs.get(`${t}\u0000${s}`);
+      const label = e.label ? labelSize(e.label, measure).w + 8 : undefined;
+      if (had) { had.net += had.source === s ? 1 : -1; if (label !== undefined) had.label = Math.max(had.label ?? 0, label); continue; }
+      pairs.set(`${s}\u0000${t}`, { id: e.id, source: s, target: t, ...(label !== undefined ? { label } : {}), net: 1 });
+    }
+    const edges = [...pairs.values()].map(({ net, ...e }) => (net < 0 ? { ...e, source: e.target, target: e.source } : e));
+    return {
+      ids: loose.map((k) => k.id),
+      sizes: new Map(loose.map((k) => { const s = sizes.get(k.id)!, x = extentOf(k.id, s); return [k.id, { w: s.w + x.l + x.r, h: s.h + x.t + x.b }] as const; })),
+      edges,
+      down: specDown(specOf(vm, pid)) ?? flowsDown(vm),
+    };
+  };
+
+  const placeLevel = async (pid: string | undefined, loose: VmNode[], sizes: Map<string, { w: number; h: number }>): Promise<Placement> => {
     const ids = new Set(loose.map((k) => k.id));
     const seen = new Map<string, NonNullable<ElkGraph["edges"]>[number]>();
     const edges: NonNullable<ElkGraph["edges"]> = [];
@@ -682,7 +737,7 @@ async function layoutOnce(vm: ViewModel, elk: ElkLike, measure: Measure, innerDo
       // (a column), which keeps ELK's routes, when that is closer to the page's shape (#232).
       // So is a row of exactly three plain nodes inside the view's one container (an SV-2 of three systems), which the grid below
       // leaves alone (issue 270).
-      const nestedThree = pid !== undefined && (children.get(undefined) ?? []).length === 1 && byId.get(pid)?.parent === undefined && loose.length === 3 && !loose.some((k) => children.has(k.id));
+      const nestedThree = pid !== undefined && !isGroupNode(byId.get(pid)) && (children.get(undefined) ?? []).length === 1 && byId.get(pid)?.parent === undefined && loose.length === 3 && !loose.some((k) => children.has(k.id));
       if (!flowsDown(vm) && edges.length && loose.length >= 3 && loose.length < 7 && (loose.some((k) => children.has(k.id)) || nestedThree) && aspectOf(res, sizes) > MAX_ASPECT) {
         const turned = JSON.parse(retry) as ElkGraph;
         turned.layoutOptions = { ...turned.layoutOptions, "elk.direction": flowsDown(vm) ? "RIGHT" : "DOWN" };
