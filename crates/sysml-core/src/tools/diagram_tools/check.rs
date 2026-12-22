@@ -37,9 +37,11 @@ fn problem(
     }
 }
 
-fn check_file(ctx: &ToolContext, f: &File) -> Vec<DiagramProblem> {
+/// `limit`: the crossings the list `diagrams.toml` allows this diagram; without one every crossing
+/// is told.
+fn check_file(ctx: &ToolContext, f: &File, limit: usize) -> Vec<DiagramProblem> {
     match &f.doc {
-        Ok(d) => check_doc(ctx, f, d),
+        Ok(d) => check_doc(ctx, f, d, limit),
         Err(p) => {
             // The editor refuses the file; a version 1 file with node and edge lists is still
             // checked, so a missing end node is named, but the file stays an error.
@@ -49,7 +51,7 @@ fn check_file(ctx: &ToolContext, f: &File) -> Vec<DiagramProblem> {
                     v["version"] == 1 && v["nodes"].is_array() && v["edges"].is_array()
                 });
             let found: Vec<DiagramProblem> = raw
-                .map(|d| check_doc(ctx, f, &d))
+                .map(|d| check_doc(ctx, f, &d, limit))
                 .unwrap_or_default()
                 .into_iter()
                 .filter(|q| q.severity == Severity::Error)
@@ -63,7 +65,7 @@ fn check_file(ctx: &ToolContext, f: &File) -> Vec<DiagramProblem> {
     }
 }
 
-fn check_doc(ctx: &ToolContext, f: &File, doc: &Value) -> Vec<DiagramProblem> {
+fn check_doc(ctx: &ToolContext, f: &File, doc: &Value, limit: usize) -> Vec<DiagramProblem> {
     let mut out = Vec::new();
     let res = resolve_diagram(ctx, f, doc);
     let nodes = items(doc, "nodes");
@@ -94,6 +96,13 @@ fn check_doc(ctx: &ToolContext, f: &File, doc: &Value) -> Vec<DiagramProblem> {
             ));
         }
     }
+    // Crossings and overlaps count what is drawn, as the bar of a build does.
+    let shown = super::super::diagram_model::visible_document(doc);
+    let shown: HashSet<&str> = items(&shown, "nodes")
+        .iter()
+        .filter_map(|n| n["id"].as_str())
+        .collect();
+    let drawn = |id: &Value| id.as_str().is_some_and(|i| shown.contains(i));
     let mut routes: Vec<(String, Vec<Pt>)> = Vec::new();
     for e in items(doc, "edges") {
         let id = e["id"].as_str().unwrap_or_default();
@@ -143,7 +152,9 @@ fn check_doc(ctx: &ToolContext, f: &File, doc: &Value) -> Vec<DiagramProblem> {
                     out.push(problem(Some(id), Severity::Warning, STALE_ROUTE, format!("The route of edge {id} no longer joins its end nodes; move a node or reroute the line.")));
                 }
             }
-            routes.push((id.to_string(), p));
+            if drawn(&e["source"]) && drawn(&e["target"]) {
+                routes.push((id.to_string(), p));
+            }
         }
     }
     if let Some(de) = doc.get("derivedEdges").and_then(Value::as_object) {
@@ -174,7 +185,10 @@ fn check_doc(ctx: &ToolContext, f: &File, doc: &Value) -> Vec<DiagramProblem> {
             g.message,
         ));
     }
-    out.extend(crossings_problem(&crossing_pairs(&routes)));
+    let pairs = crossing_pairs(&routes);
+    if pairs.len() > limit {
+        out.extend(crossings_problem(&pairs));
+    }
     // Overlaps between nodes that are not nested (positions are relative to the parent).
     let ancestors = |start: &str| -> HashSet<&str> {
         let mut v = HashSet::new();
@@ -190,7 +204,7 @@ fn check_doc(ctx: &ToolContext, f: &File, doc: &Value) -> Vec<DiagramProblem> {
     let rects: Vec<(&str, _)> = nodes
         .iter()
         .filter_map(|n| {
-            let id = n["id"].as_str()?;
+            let id = n["id"].as_str().filter(|_| drawn(&n["id"]))?;
             Some((id, abs_box(&by_id, id, 0)?))
         })
         .collect();
@@ -232,8 +246,10 @@ pub fn check_diagrams(
         .filter(|f| paths.is_empty() || paths.contains(&f.path))
         .collect();
     let mut out = Vec::new();
+    let limits = super::list::listed_limits(ctx);
     for f in &chosen {
-        for p in check_file(ctx, f) {
+        let limit = limits.get(&f.path).copied().unwrap_or(0);
+        for p in check_file(ctx, f, limit) {
             out.push((f.path.clone(), p));
         }
     }
@@ -278,7 +294,7 @@ pub(in crate::tools) fn tool(ctx: &ToolContext, a: &Value) -> Handled {
     let unmeasured = crossings_not_measured(ctx, &paths);
     if !unmeasured.is_empty() {
         // Over every diagram the answer is a number and one sentence; the paths are for `paths`.
-        let note = "These diagrams have lines but store no route for them, so their crossings are not measured: no edge-crossings warning does not mean no crossings. Open a diagram in the editor to measure it.";
+        let note = "These diagrams have lines but store no route for them, so their crossings are not measured: no edge-crossings warning does not mean no crossings. `sysml_build_diagrams` measures those in `diagrams.toml` (ok there needs no check); open another one in the editor to measure it.";
         out["crossings"] = if paths.is_empty() {
             json!({
                 "measured": false,

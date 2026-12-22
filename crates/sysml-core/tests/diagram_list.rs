@@ -695,9 +695,49 @@ fn a_build_drops_a_stale_route_and_keeps_positions_and_valid_routes() {
     assert_eq!(d["nodes"], v["nodes"]);
     assert_eq!(d["edges"][0]["points"], good);
     assert!(d["edges"][1].get("points").is_none());
+    // The editor still has to draw and measure the line: nothing is said to be finished.
+    assert_eq!(run.unmeasured, ["d.sysmld"]);
+    assert!(run
+        .last_line()
+        .unwrap()
+        .starts_with("Not measured: 1 diagram has"));
     // A second build finds nothing stale.
     let again = build(&after, &l);
     assert!(again.plan.is_none());
+}
+
+#[test]
+fn a_build_drops_what_is_saved_for_a_derived_line_that_is_gone() {
+    let l = list(ABC);
+    let mut files = built(&l);
+    place(&mut files);
+    let mut v = doc(&files);
+    v["derivedEdges"] = json!({"d:composition:n1:n2": {"label": {"dx": 3, "dy": 4}}});
+    files[0].1 = serde_json::to_string_pretty(&v).unwrap();
+    let run = build(&files, &l);
+    assert!(has(&run.reports[0].warnings, "removed-stale-route"));
+    let after = apply(files, &run.plan);
+    assert!(doc(&after).get("derivedEdges").is_none());
+    assert_eq!(doc(&after)["nodes"], v["nodes"]);
+    assert!(build(&after, &l).plan.is_none());
+}
+
+#[test]
+fn a_build_says_that_no_check_is_needed_only_when_everything_is_known() {
+    let l = list(ABC);
+    let first = build(&vec![], &l);
+    assert_eq!(first.last_line(), None, "it needs a layout");
+    let mut files = built(&l);
+    place(&mut files);
+    let mut v = doc(&files);
+    let nodes = v["nodes"].clone();
+    for e in v["edges"].as_array_mut().unwrap() {
+        e["points"] = joining(&nodes, e);
+    }
+    files[0].1 = serde_json::to_string_pretty(&v).unwrap();
+    let run = build(&files, &l);
+    assert!(run.reports[0].ok(), "{:?}", run.reports[0].problems);
+    assert_eq!(run.last_line().unwrap(), "No further check is needed.");
 }
 
 #[test]

@@ -60,7 +60,7 @@ describe("buildDiagrams", () => {
     expect(f.laid).toEqual(["b.sysmld", "c.sysmld"]);
     expect(f.saved).toEqual(["b.sysmld", "c.sysmld"]);
     expect(a.ok).toBe(false);
-    expect(a.lines).toEqual(["FAIL c.sysmld nodes=3 crossings=2 created - crossings: 14 line crossings (x-y, and 13 more)", "4 diagrams: 3 ok (1 unchanged, 1 laid out, 1 unchanged), 1 FAIL".replace("1 unchanged, 1 laid out, 1 unchanged", "2 unchanged, 1 laid out")]);
+    expect(a.lines).toEqual(["FAIL c.sysmld nodes=3 crossings=2 (drawn) created - crossings: 14 line crossings (x-y, and 13 more)", "4 diagrams: 3 ok (1 unchanged, 1 laid out, 1 unchanged), 1 FAIL".replace("1 unchanged, 1 laid out, 1 unchanged", "2 unchanged, 1 laid out")]);
     expect(a.summary).toBe(a.lines[1]);
   });
 
@@ -153,7 +153,7 @@ describe("buildDiagrams, safety", () => {
     plan.reports[1]!.maxCrossings = 3;
     const f = fake(plan, fine);
     const a = await buildDiagrams(f.host, f.svc, {});
-    expect(a.lines).toEqual(["FAIL a.sysmld nodes=3 crossings=2 created - missing-line: 1 line of `lines` not drawn", "2 diagrams: 1 ok (1 created), 1 FAIL"]);
+    expect(a.lines).toEqual(["FAIL a.sysmld nodes=3 crossings=2 (drawn) created - missing-line: 1 line of `lines` not drawn", "2 diagrams: 1 ok (1 created), 1 FAIL"]);
     expect(f.limits).toEqual([undefined, 3]);
   });
 });
@@ -166,13 +166,37 @@ describe("buildDiagrams, unmeasured", () => {
     f.svc.layout = async (...a) => { const r = await real(...a); return { ...r, applied: "none", layout: { ...r.layout!, kept: true, crossingsBefore: 1 } }; };
     const a = await buildDiagrams(f.host, f.svc, { all: true });
     expect(f.laid).toEqual(["old.sysmld"]);
-    expect(a.lines).toEqual(["ok old.sysmld nodes=3 crossings=1 unchanged", "ok new.sysmld nodes=4 crossings=0 unchanged", "2 diagrams: 2 ok (2 unchanged), 0 FAIL", "No further check is needed."]);
+    expect(a.lines).toEqual(["ok old.sysmld nodes=3 crossings=1 (drawn) unchanged", "ok new.sysmld nodes=4 crossings=0 unchanged", "2 diagrams: 2 ok (2 unchanged), 0 FAIL", "No further check is needed."]);
+  });
+});
+
+describe("buildDiagrams, the sentence that no check is needed", () => {
+  it("is not there for a diagram with unsaved changes that was only to be measured", async () => {
+    const plan: BuildPlan = { reports: [{ ...rep("a.sysmld", "unchanged"), unmeasured: true }], needsLayout: [], files: [] };
+    const a = await buildDiagrams(fake(plan, {}, { unsaved: ["a.sysmld"] }).host, fake(plan, {}, { unsaved: ["a.sysmld"] }).svc, {});
+    expect(a.lines).toEqual(["1 diagram: 1 ok (1 unchanged), 0 FAIL"]);
+  });
+
+  it("is not there for a diagram whose file is fine but that has unsaved changes, nor for one edited after its write", async () => {
+    const f = fake({ reports: [rep("a.sysmld", "unchanged")], needsLayout: [], files: [] }, {}, { unsaved: ["a.sysmld"] });
+    expect((await buildDiagrams(f.host, f.svc, {})).lines).toEqual(["1 diagram: 1 ok (1 unchanged), 0 FAIL"]);
+    const g = fake({ reports: [{ ...rep("b.sysmld", "updated"), unmeasured: true }], needsLayout: [], files: [{ path: "b.sysmld", text: "b", created: false }] }, {}, { editedAfter: "b.sysmld" });
+    expect((await buildDiagrams(g.host, g.svc, {})).lines).toEqual(["1 diagram: 1 ok (1 updated), 0 FAIL"]);
+  });
+
+  it("measures a diagram whose stale route was dropped, and says FAIL when the new drawing misses the bar", async () => {
+    const plan: BuildPlan = { reports: [{ ...rep("a.sysmld", "updated"), unmeasured: true }], needsLayout: [], files: [{ path: "a.sysmld", text: "a", created: false }] };
+    const f = fake(plan, { "a.sysmld": { problems: [{ code: "crossings", count: 14, items: [], message: "14 line crossings" }] } });
+    const a = await buildDiagrams(f.host, f.svc, {});
+    expect(f.order).toEqual(["write a.sysmld", "layout a.sysmld"]);
+    expect(a.ok).toBe(false);
+    expect(a.lines).not.toContain("No further check is needed.");
   });
 });
 
 describe("failedDiagrams", () => {
   it("reads the path and the problems of the lines that failed", () => {
-    expect(failedDiagrams(["FAIL my dir/a.sysmld nodes=4 crossings=14 laid out - crossings: 14 line crossings (a -> b x c - d)", "ok b.sysmld nodes=1 crossings=0 updated - kept-node: P::X", "2 diagrams: 1 ok (1 updated), 1 FAIL"])).toEqual([{ path: "my dir/a.sysmld", problem: "crossings: 14 line crossings (a -> b x c - d)" }]);
+    expect(failedDiagrams(["FAIL my dir/a.sysmld nodes=4 crossings=14 (drawn) laid out - crossings: 14 line crossings (a -> b x c - d)", "ok b.sysmld nodes=1 crossings=0 updated - kept-node: P::X", "2 diagrams: 1 ok (1 updated), 1 FAIL"])).toEqual([{ path: "my dir/a.sysmld", problem: "crossings: 14 line crossings (a -> b x c - d)" }]);
   });
 });
 

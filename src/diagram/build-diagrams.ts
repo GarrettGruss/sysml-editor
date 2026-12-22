@@ -26,7 +26,7 @@ export interface BuildAnswer {
   lines: string[];
 }
 
-/** The last line of a build without `FAIL`, as `NO_FURTHER_CHECK` in `sysml-core`. */
+/** The last line of a build without `FAIL` that measured or knew every diagram, as `NO_FURTHER_CHECK` in `sysml-core`. */
 export const NO_FURTHER_CHECK = "No further check is needed.";
 
 const message = (e: unknown): string => (e instanceof Error ? e.message : String(e));
@@ -34,10 +34,10 @@ const message = (e: unknown): string => (e instanceof Error ? e.message : String
 /** The warnings a build tells also for a diagram that is ok, as `DiagramReport::notes` in `sysml-core`. */
 const isNote = (code: string): boolean => code.startsWith("kept-") || code.startsWith("removed-") || code === "derived-line" || code === "line-not-drawn";
 
-/** The one line of a diagram, as `DiagramReport::short` in `sysml-core`. */
+/** The one line of a diagram, as `DiagramReport::short` in `sysml-core`. A count of the lines as drawn says so: `sysml_diagram_check` counts the saved routes. */
 export function shortLine(r: BuildReport): string {
   const what = [...r.problems, ...r.warnings.filter((w) => isNote(w.code))].map((p) => `${p.code}: ${p.message}`);
-  return `${r.ok ? "ok" : "FAIL"} ${r.path} nodes=${r.nodes} crossings=${r.crossings} ${r.done}${what.length ? ` - ${what.join("; ")}` : ""}`;
+  return `${r.ok ? "ok" : "FAIL"} ${r.path} nodes=${r.nodes} crossings=${r.crossings}${r.drawn ? " (drawn)" : ""} ${r.done}${what.length ? ` - ${what.join("; ")}` : ""}`;
 }
 
 /** The answer's lines as `build_lines` in `sysml-core`: each diagram that is not ok or has a note (`all`: each diagram), then the sum of all. */
@@ -86,6 +86,8 @@ async function build(host: DiagramBuildHost, svc: DiagramService, input: BuildIn
   const fileOf = new Map(files.map((f) => [f.path, f] as const));
   const layouts = new Set(needsLayout);
   for (const r of reports) if (r.unmeasured) layouts.add(r.path);
+  /** A diagram the user is at work on: what is said about its file may not hold for the diagram. */
+  let unsure = reports.some((r) => unsaved.includes(r.path));
   const work = reports.filter((r) => fileOf.has(r.path) || layouts.has(r.path));
   await host.withProgress(async (report, cancelled) => {
     // One diagram after the other, its file and then its layout: a build that is cancelled or cut off leaves the rest as it was,
@@ -107,6 +109,7 @@ async function build(host: DiagramBuildHost, svc: DiagramService, input: BuildIn
       }
       if (!layouts.has(r.path)) continue;
       if (svc.unsavedPaths!().includes(r.path)) {
+        unsure = true;
         if (r.unmeasured) continue; // only measured: nothing would be written, and the user is at work on it
         fail(r, "skipped", "changed in its editor during the build and not saved; save or close it and build again", "skipped");
         continue;
@@ -123,7 +126,7 @@ async function build(host: DiagramBuildHost, svc: DiagramService, input: BuildIn
   const lines = buildLines(reports, input.all === true);
   const ok = reports.every((r) => r.ok);
   const summary = lines[lines.length - 1]!;
-  return { ok, summary, lines: ok ? [...lines, NO_FURTHER_CHECK] : lines };
+  return { ok, summary, lines: ok && !unsure ? [...lines, NO_FURTHER_CHECK] : lines };
 }
 
 /** A problem with the items concerned; of crossings the first three are enough to see where they are. */
@@ -138,6 +141,7 @@ function layoutDone(r: BuildReport, out: DiagramWriteResult): void {
   const l = out.layout;
   const crossings = l?.kept ? l.crossingsBefore : l?.crossingsAfter;
   r.nodes = out.doc.nodes.filter((n) => !(out.doc.kind === "sequence" && n.ref === out.doc.root)).length;
+  r.drawn = crossings !== undefined || l?.problems !== undefined;
   if (crossings !== undefined) r.crossings = crossings;
   else if (l?.problems) r.crossings = l.problems.find((p) => p.code === "crossings")?.count ?? 0;
   if (r.done !== "created" && !l?.kept && out.applied !== "none") r.done = "laid out";

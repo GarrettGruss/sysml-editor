@@ -261,7 +261,7 @@ fn build(
     } else if failing > 0 {
         EXIT_FINDINGS
     } else {
-        lines.push(sysml_core::diagram_list::NO_FURTHER_CHECK.to_string());
+        lines.extend(run.last_line());
         EXIT_OK
     };
     Outcome {
