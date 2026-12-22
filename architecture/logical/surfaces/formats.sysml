@@ -79,7 +79,7 @@ package SurfaceFormats {
         }
         dependency from '*.sysmld version 1' to FnRustCore::Files::ReadDiagramFile;
         dependency from '*.sysmld version 1' to FnRustCore::Files::MigrateDiagramVersion;
-        dependency from '*.sysmld version 2' to FnRustCore::Files::WriteDiagramFile;
+        dependency from '*.sysmld version 2' to FnRustCore::Files::SerializeDiagramFile;
         dependency from '*.sysmld version 2' to FnRustCore::Files::ReadDiagramFile;
         dependency from '*.sysmld version 2' to FnExtensionHost::Format::SerialiseDiagramDocument;
         dependency from '*.sysmld version 2' to FnExtensionHost::Format::ParseDiagramDocument;
@@ -87,7 +87,7 @@ package SurfaceFormats {
         dependency from 'layout groups' to FnRustCore::Files::ValidateLayoutGroups;
         dependency from 'layout groups' to FnExtensionHost::Format::ResolveLayoutGroups;
         dependency from 'layout groups' to FnRustCore::Files::JoinLayoutGroup;
-        dependency from 'diagrams.toml' to FnRustCore::Listing::InitDiagramList;
+        dependency from 'diagrams.toml' to FnRustCore::Listing::BuildDiagramListText;
         dependency from 'diagrams.toml' to FnRustCore::Listing::ReadDiagramList;
     }
     item def FormatProjectFiles {

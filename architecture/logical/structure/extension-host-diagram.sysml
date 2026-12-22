@@ -11,6 +11,9 @@ package ExtensionHostDiagramStructure {
     #Component part def DiagramEditor {
         doc /* The host side of the diagram editor: the custom editor for diagram files and its commands, the state of each open diagram, the view model sent to the page, the tools for agents and the diagram lint. */
         part diagramEditorPanel : DiagramEditorPanel;
+        part diagramFileIo : DiagramFileIo;
+        part diagramLayoutCommands : DiagramLayoutCommands;
+        part diagramNavigation : DiagramNavigation;
         part diagramCommands : DiagramCommands;
         part diagramState : DiagramState;
         part diagramViewModel : DiagramViewModel;
@@ -22,6 +25,7 @@ package ExtensionHostDiagramStructure {
         bind componentSetup = diagramAgentService.componentSetup;
         bind componentSetup = diagramLint.componentSetup;
         bind componentSetup = diagramCommands.componentSetup;
+        bind componentSetup = diagramNavigation.componentSetup;
         port sharedModelUse : SharedModelUsePort;
         bind sharedModelUse = diagramEditorPanel.sharedModelUse;
         bind sharedModelUse = diagramState.sharedModelUse;
@@ -29,6 +33,9 @@ package ExtensionHostDiagramStructure {
         bind sharedModelUse = diagramAgentService.sharedModelUse;
         bind sharedModelUse = diagramLint.sharedModelUse;
         bind sharedModelUse = diagramCommands.sharedModelUse;
+        bind sharedModelUse = diagramLayoutCommands.sharedModelUse;
+        bind sharedModelUse = diagramNavigation.sharedModelUse;
+        bind sharedModelUse = diagramFileIo.sharedModelUse;
         port modelEditCalls : ModelEditCallsPort;
         bind modelEditCalls = diagramEditorPanel.modelEditCalls;
         bind modelEditCalls = diagramState.modelEditCalls;
@@ -41,6 +48,7 @@ package ExtensionHostDiagramStructure {
         bind diagramChangeForcing = diagramEditorPanel.diagramChangeForcing;
         bind diagramChangeForcing = diagramState.diagramChangeForcing;
         bind diagramChangeForcing = diagramCommands.diagramChangeForcing;
+        bind diagramChangeForcing = diagramFileIo.diagramChangeForcing;
         port treeDiagramExchange : ~TreeDiagramExchangePort;
         bind treeDiagramExchange = diagramViewModel.treeDiagramExchange;
         port userQuestionsRequirementsEditor : ~UserQuestionsPort;
@@ -59,6 +67,7 @@ package ExtensionHostDiagramStructure {
         port viewerModelReading : ~ViewerModelReadingPort;
         bind viewerModelReading = diagramState.viewerModelReading;
         bind viewerModelReading = diagramEditorPanel.viewerModelReading;
+        bind viewerModelReading = diagramNavigation.viewerModelReading;
         port agentToolHosting : ~AgentToolHostingPort;
         bind agentToolHosting = diagramAgentService.agentToolHosting;
         bind agentToolHosting = diagramEditorPanel.agentToolHosting;
@@ -68,6 +77,7 @@ package ExtensionHostDiagramStructure {
         bind modelerWorkbench = diagramEditorPanel.modelerWorkbench;
         port fileAccessExtensionHost : WorkspaceFileAccessPort;
         bind fileAccessExtensionHost = diagramEditorPanel.fileAccessExtensionHost;
+        bind fileAccessExtensionHost = diagramFileIo.fileAccessExtensionHost;
         interface panelStateCalls : PanelStateCalls connect diagramEditorPanel.panelStateCalls to diagramState.panelStateCalls;
         interface panelViewModelCalls : PanelViewModelCalls connect diagramEditorPanel.panelViewModelCalls to diagramViewModel.panelViewModelCalls;
         interface agentPanelCalls : AgentPanelCalls connect diagramAgentService.agentPanelCalls to diagramEditorPanel.agentPanelCalls;
@@ -81,11 +91,20 @@ package ExtensionHostDiagramStructure {
         interface lintStateCalls : LintStateCalls connect diagramLint.lintStateCalls to diagramState.lintStateCalls;
         interface agentViewModelCalls : AgentViewModelCalls connect diagramAgentService.agentViewModelCalls to diagramViewModel.agentViewModelCalls;
         interface lintViewModelCalls : LintViewModelCalls connect diagramLint.lintViewModelCalls to diagramViewModel.lintViewModelCalls;
+        interface layoutCommandStateCalls : LayoutCommandStateCalls connect diagramLayoutCommands.layoutCommandStateCalls to diagramState.layoutCommandStateCalls;
+        interface panelLayoutCommandCalls : PanelLayoutCommandCalls connect diagramEditorPanel.panelLayoutCommandCalls to diagramLayoutCommands.panelLayoutCommandCalls;
+        interface layoutCommandViewModelCalls : LayoutCommandViewModelCalls connect diagramLayoutCommands.layoutCommandViewModelCalls to diagramViewModel.layoutCommandViewModelCalls;
+        interface panelNavigationCalls : PanelNavigationCalls connect diagramEditorPanel.panelNavigationCalls to diagramNavigation.panelNavigationCalls;
+        interface navigationStateCalls : NavigationStateCalls connect diagramNavigation.navigationStateCalls to diagramState.navigationStateCalls;
+        interface commandsNavigationCalls : CommandsNavigationCalls connect diagramCommands.commandsNavigationCalls to diagramNavigation.commandsNavigationCalls;
+        interface panelFileIoCalls : PanelFileIoCalls connect diagramEditorPanel.panelFileIoCalls to diagramFileIo.panelFileIoCalls;
+        interface agentFileIoCalls : AgentFileIoCalls connect diagramAgentService.agentFileIoCalls to diagramFileIo.agentFileIoCalls;
+        interface commandsFileIoCalls : CommandsFileIoCalls connect diagramCommands.commandsFileIoCalls to diagramFileIo.commandsFileIoCalls;
     }
 
     #Leaf part def DiagramEditorPanel {
-        doc /* The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, drill-down origins, back and forward, the index of diagram files and the file watcher, and writes files atomically. */
-        @Owns { glob = "src/diagram/{diagram-editor,group-commands,style-commands,visibility-commands,clipboard,write-file,write-uri,open-phases,nav-history,origins,crossing-store,diagram-index,naming,selection-follow,read-settled,intent-check}.ts"; }
+        doc /* The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own. */
+        @Owns { glob = "src/diagram/{diagram-editor,open-phases,crossing-store,naming,intent-check}.ts"; }
         port componentSetup : ~ComponentSetupPort;
         port sharedModelUse : SharedModelUsePort;
         port modelEditCalls : ModelEditCallsPort;
@@ -103,6 +122,9 @@ package ExtensionHostDiagramStructure {
         port agentPanelCalls : ~AgentPanelCallsPort;
         port crossingMeasureReads : ~CrossingMeasureReadsPort;
         port commandsPanelCalls : ~CommandsPanelCallsPort;
+        port panelLayoutCommandCalls : PanelLayoutCommandCallsPort;
+        port panelNavigationCalls : PanelNavigationCallsPort;
+        port panelFileIoCalls : PanelFileIoCallsPort;
         perform action openDiagramEditor : DiagramEditing::OpenDiagramEditor;
         perform action timeDiagramOpen : DiagramEditing::TimeDiagramOpen;
         perform action reloadDiagramOnDiskChange : DiagramEditing::ReloadDiagramOnDiskChange;
@@ -113,29 +135,62 @@ package ExtensionHostDiagramStructure {
         perform action duplicateDiagramSelection : DiagramEditing::DuplicateDiagramSelection;
         perform action rejectStaleEdit : DiagramEditing::RejectStaleEdit;
         perform action applyNodeCommand : DiagramEditing::ApplyNodeCommand;
-        perform action styleDiagramNodes : DiagramEditing::StyleDiagramNodes;
-        perform action controlNodeVisibility : DiagramEditing::ControlNodeVisibility;
-        perform action manageLayoutGroups : DiagramEditing::ManageLayoutGroups;
-        perform action copyPasteDiagramNodes : DiagramEditing::CopyPasteDiagramNodes;
         perform action toggleLegendAndSwimlanes : DiagramEditing::ToggleLegendAndSwimlanes;
         perform action manageDiagramAspects : DiagramEditing::ManageDiagramAspects;
         perform action relinkUnresolvedEntry : DiagramEditing::RelinkUnresolvedEntry;
         perform action nameNewElement : DiagramEditing::NameNewElement;
         perform action saveDiagram : DiagramEditing::SaveDiagram;
-        perform action writeDiagramFile : DiagramEditing::WriteDiagramFile;
         perform action revertDiagram : DiagramEditing::RevertDiagram;
         perform action backUpDiagram : DiagramEditing::BackUpDiagram;
         perform action recordDiagramUndoStep : DiagramEditing::RecordDiagramUndoStep;
-        perform action navigateDiagramHistory : DiagramEditing::NavigateDiagramHistory;
         perform action sendDrillDownState : DiagramEditing::SendDrillDownState;
-        perform action indexDiagramFiles : DiagramEditing::IndexDiagramFiles;
-        perform action followSelectionIntoTree : DiagramEditing::FollowSelectionIntoTree;
         perform action saveDiagramAsImage : DiagramEditing::SaveDiagramAsImage;
         perform action announceEditResult : DiagramEditing::AnnounceEditResult;
         perform action storeDrawnCrossings : DiagramEditing::StoreDrawnCrossings;
         perform action rememberPanelChoices : DiagramEditing::RememberPanelChoices;
         perform action showTutorHighlight : DiagramEditing::ShowTutorHighlight;
         perform action redrawOpenDiagrams : DiagramEditing::RedrawOpenDiagrams;
+    }
+
+    #Leaf part def DiagramFileIo {
+        doc /* Writes diagram files so that a reader never sees an empty or partial file, creates new ones only when none exists, and reads a file again when it looks half written. */
+        @Owns { glob = "src/diagram/{write-file,write-uri,read-settled}.ts"; }
+        port sharedModelUse : SharedModelUsePort;
+        port diagramChangeForcing : ~DiagramChangeForcingPort;
+        port fileAccessExtensionHost : WorkspaceFileAccessPort;
+        port panelFileIoCalls : ~PanelFileIoCallsPort;
+        port agentFileIoCalls : ~AgentFileIoCallsPort;
+        port commandsFileIoCalls : ~CommandsFileIoCallsPort;
+        perform action writeDiagramFile : DiagramEditing::WriteDiagramFile;
+        perform action readSettledDiagramFile : DiagramEditing::ReadSettledDiagramFile;
+    }
+
+    #Leaf part def DiagramLayoutCommands {
+        doc /* The pure planners of the diagram commands that ask the user for a value: style, visibility, layout groups and the clipboard. Each result is a layout edit that the editor applies. */
+        @Owns { glob = "src/diagram/{group-commands,style-commands,visibility-commands,clipboard}.ts"; }
+        port sharedModelUse : SharedModelUsePort;
+        port layoutCommandStateCalls : LayoutCommandStateCallsPort;
+        port panelLayoutCommandCalls : ~PanelLayoutCommandCallsPort;
+        port layoutCommandViewModelCalls : LayoutCommandViewModelCallsPort;
+        perform action styleDiagramNodes : DiagramEditing::StyleDiagramNodes;
+        perform action controlNodeVisibility : DiagramEditing::ControlNodeVisibility;
+        perform action manageLayoutGroups : DiagramEditing::ManageLayoutGroups;
+        perform action copyPasteDiagramNodes : DiagramEditing::CopyPasteDiagramNodes;
+    }
+
+    #Leaf part def DiagramNavigation {
+        doc /* Where the user goes between diagrams: the back and forward history, the origin of each drill-down tab, the index of the diagram files of the workspace and the following of selections between the tree and the open diagrams. */
+        @Owns { glob = "src/diagram/{nav-history,origins,diagram-index,selection-follow}.ts"; }
+        port componentSetup : ~ComponentSetupPort;
+        port sharedModelUse : SharedModelUsePort;
+        port viewerModelReading : ~ViewerModelReadingPort;
+        port panelNavigationCalls : ~PanelNavigationCallsPort;
+        port navigationStateCalls : NavigationStateCallsPort;
+        port commandsNavigationCalls : ~CommandsNavigationCallsPort;
+        perform action navigateDiagramHistory : DiagramEditing::NavigateDiagramHistory;
+        perform action rememberDrillDownOrigin : DiagramEditing::RememberDrillDownOrigin;
+        perform action indexDiagramFiles : DiagramEditing::IndexDiagramFiles;
+        perform action followSelectionIntoTree : DiagramEditing::FollowSelectionIntoTree;
     }
 
     #Leaf part def DiagramCommands {
@@ -149,6 +204,8 @@ package ExtensionHostDiagramStructure {
         port commandsStateCalls : CommandsStateCallsPort;
         port commandsAgentCalls : CommandsAgentCallsPort;
         port commandsViewModelCalls : CommandsViewModelCallsPort;
+        port commandsNavigationCalls : CommandsNavigationCallsPort;
+        port commandsFileIoCalls : CommandsFileIoCallsPort;
         perform action createNewDiagram : DiagramEditing::CreateNewDiagram;
         perform action buildDiagramsCommand : DiagramEditing::BuildDiagramsCommand;
         perform action runDiagramMenuCommand : DiagramEditing::RunDiagramMenuCommand;
@@ -176,6 +233,8 @@ package ExtensionHostDiagramStructure {
         port agentStateCalls : ~AgentStateCallsPort;
         port stateViewModelCalls : StateViewModelCallsPort;
         port lintStateCalls : ~LintStateCallsPort;
+        port layoutCommandStateCalls : ~LayoutCommandStateCallsPort;
+        port navigationStateCalls : ~NavigationStateCallsPort;
         perform action reconcileDiagramWithModel : State::ReconcileDiagramWithModel;
         perform action resolveDiagramEntries : State::ResolveDiagramEntries;
         perform action editDiagramLayout : State::EditDiagramLayout;
@@ -206,6 +265,7 @@ package ExtensionHostDiagramStructure {
         port stateViewModelCalls : ~StateViewModelCallsPort;
         port agentViewModelCalls : ~AgentViewModelCallsPort;
         port lintViewModelCalls : ~LintViewModelCallsPort;
+        port layoutCommandViewModelCalls : ~LayoutCommandViewModelCallsPort;
         perform action buildViewModel : ViewModel::BuildViewModel;
         perform action planSwimlanes : ViewModel::PlanSwimlanes;
         perform action buildDiagramOutline : ViewModel::BuildDiagramOutline;
@@ -215,7 +275,7 @@ package ExtensionHostDiagramStructure {
     }
 
     #Leaf part def DiagramAgentService {
-        doc /* The diagram service for the agent tools in the open editor: the twelve diagram tools, the render queue, the image size cap, the descriptions of diagrams and the build steps. */
+        doc /* The diagram service for the agent tools in the open editor: the diagram tools that need the open editor (writes, images, the editor context), the render queue, the image size cap, the descriptions of diagrams and the build steps. */
         @Owns { glob = "src/diagram/{agent-service,agent-guards,build-diagrams,describe,gesture-drop}.ts"; }
         @Owns { glob = "src/diagram/agent/**"; }
         port componentSetup : ~ComponentSetupPort;
@@ -225,10 +285,10 @@ package ExtensionHostDiagramStructure {
         port commandsAgentCalls : ~CommandsAgentCallsPort;
         port agentStateCalls : AgentStateCallsPort;
         port agentViewModelCalls : AgentViewModelCallsPort;
+        port agentFileIoCalls : AgentFileIoCallsPort;
         perform action serveAgentDiagramCall : Agent::ServeAgentDiagramCall;
         perform action listDiagramsForAgent : Agent::ListDiagramsForAgent;
         perform action readDiagramForAgent : Agent::ReadDiagramForAgent;
-        perform action checkDiagramForAgent : Agent::CheckDiagramForAgent;
         perform action createDiagramForAgent : Agent::CreateDiagramForAgent;
         perform action changeDiagramContentForAgent : Agent::ChangeDiagramContentForAgent;
         perform action layoutDiagramForAgent : Agent::LayoutDiagramForAgent;

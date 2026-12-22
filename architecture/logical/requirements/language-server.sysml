@@ -139,6 +139,7 @@ package ReqLanguageServer {
         }
     }
     satisfy LanguageServerCapability::LanguageServerProcess by ExtensionHostStructure::ServerLink;
+    satisfy LanguageServerCapability::LanguageServerProcess by CliStructure::ServerCommands;
     satisfy LanguageServerCapability::LanguageFeaturesOverLSP by LanguageServerStructure::ServerLoop;
     satisfy LanguageServerCapability::LanguageFeaturesOverLSP by RustCoreStructure::Assist;
     satisfy LanguageServerCapability::LanguageFeaturesOverLSP by RustCoreStructure::Navigation;
@@ -155,4 +156,5 @@ package ReqLanguageServer {
     satisfy LanguageServerCapability::Distribution by BuildReleaseStructure::Bundling;
     satisfy LanguageServerCapability::Distribution by ExtensionHostStructure::ServerLink;
     satisfy LanguageServerCapability::DiscoveryRecord by CliStructure::HeadlessAccess;
+    satisfy LanguageServerCapability::DiscoveryRecord by CliStructure::ServerCommands;
 }

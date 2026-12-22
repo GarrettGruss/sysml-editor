@@ -9,7 +9,7 @@ package RustCoreStructure {
     doc /* The parts of RustCore: its components and, below them, the leaf components that own the code. */
 
     #System #Subsystem part def RustCore {
-        doc /* The Rust library that holds everything about SysML text: it reads text into a syntax tree, keeps the model of all files, checks it, plans edits as text changes, formats, reads project manifests, handles diagram files and runs the agent tools. It has no user interface and knows nothing of VS Code or the language server protocol. */
+        doc /* The Rust library that holds everything about SysML text: it reads text into a syntax tree, keeps the model of all files, checks it, plans edits as text changes, formats, reads project manifests, handles diagram files and runs the agent tools. It reads the model, manifest and diagram files of a workspace itself and writes sysml.lock, the ID file and migrated diagram files. It has no user interface and knows nothing of VS Code or the language server protocol. */
         part syntax : Syntax;
         part model : Model;
         part 'analysis' : Analysis;
@@ -18,10 +18,15 @@ package RustCoreStructure {
         part editPlanner : EditPlanner;
         part toolHandlers : ToolHandlers;
         part api : Api;
+        port fileAccessRustCore : WorkspaceFileAccessPort;
         port cliCoreCalls : ~CliCoreCallsPort;
         port serverCoreCalls : ~ServerCoreCallsPort;
         port physicalCoreCalls : ~PhysicalCoreCallsPort;
         port bridgeCoreCalls : ~BridgeCoreCallsPort;
+        bind fileAccessRustCore = model.fileAccessRustCore;
+        bind fileAccessRustCore = project.fileAccessRustCore;
+        bind fileAccessRustCore = diagrams.fileAccessRustCore;
+        bind fileAccessRustCore = toolHandlers.fileAccessRustCore;
         bind cliCoreCalls = api.cliCoreCalls;
         bind serverCoreCalls = api.serverCoreCalls;
         bind physicalCoreCalls = model.physicalCoreCalls;
@@ -119,6 +124,9 @@ package RustCoreStructure {
         bind toolHandlersModelCalls = workspaceIndex.toolHandlersModelCalls;
         port apiModelCalls : ~ApiModelCallsPort;
         bind apiModelCalls = elementIds.apiModelCalls;
+        port fileAccessRustCore : WorkspaceFileAccessPort;
+        bind fileAccessRustCore = workspaceIndex.fileAccessRustCore;
+        bind fileAccessRustCore = elementIds.fileAccessRustCore;
         port physicalCoreCalls : ~PhysicalCoreCallsPort;
         bind physicalCoreCalls = elementIds.physicalCoreCalls;
         interface elementIdsElementModelCalls : ElementIdsElementModelCalls connect elementIds.elementIdsElementModelCalls to elementModel.elementIdsElementModelCalls;
@@ -162,6 +170,7 @@ package RustCoreStructure {
         port workspaceIndexElementModelCalls : WorkspaceIndexElementModelCallsPort;
         port nameResolutionWorkspaceIndexCalls : ~NameResolutionWorkspaceIndexCallsPort;
         port workspaceIndexLibrarySnapshotCalls : WorkspaceIndexLibrarySnapshotCallsPort;
+        port fileAccessRustCore : WorkspaceFileAccessPort;
         @Owns { glob = "crates/sysml-core/src/{workspace,engine,pipeline}.rs"; }
         perform action indexWorkspace : Indexing::IndexWorkspace;
         perform action parseFileText : Indexing::ParseFileText;
@@ -189,6 +198,7 @@ package RustCoreStructure {
         port diagramsModelCalls : ~DiagramsModelCallsPort;
         port apiModelCalls : ~ApiModelCallsPort;
         port elementIdsElementModelCalls : ElementIdsElementModelCallsPort;
+        port fileAccessRustCore : WorkspaceFileAccessPort;
         port physicalCoreCalls : ~PhysicalCoreCallsPort;
         @Owns { glob = "crates/sysml-core/src/ids/**"; }
         perform action mintElementId : Identity::MintElementId;
@@ -243,7 +253,7 @@ package RustCoreStructure {
         perform action checkInheritedFeatures : Problems::CheckInheritedFeatures;
         perform action checkSplitDuplicates : Problems::CheckSplitDuplicates;
         perform action checkShadowedPackages : Problems::CheckShadowedPackages;
-        perform action checkDodafPlan : Problems::CheckDodafPlan;
+        perform action reportDodafPlanGaps : Problems::ReportDodafPlanGaps;
         perform action checkFormatDrift : Problems::CheckFormatDrift;
         perform action reportIdChanges : Problems::ReportIdChanges;
         perform action detectProbableRename : Problems::DetectProbableRename;
@@ -255,10 +265,10 @@ package RustCoreStructure {
         port assistNavigationCalls : ~AssistNavigationCallsPort;
         @Owns { glob = "crates/sysml-core/src/nav.rs"; }
         perform action findDefinition : Navigating::FindDefinition;
-        perform action findReferences : Navigating::FindReferences;
+        perform action listElementReferences : Navigating::ListElementReferences;
         perform action prepareRename : Navigating::PrepareRename;
         perform action computeRenameEdits : Navigating::ComputeRenameEdits;
-        perform action listSymbols : Navigating::ListSymbols;
+        perform action listModelSymbols : Navigating::ListModelSymbols;
         perform action computeSemanticTokens : Navigating::ComputeSemanticTokens;
     }
 
@@ -282,6 +292,10 @@ package RustCoreStructure {
         bind projectEditPlannerCalls = scope.projectEditPlannerCalls;
         port projectApiCalls : ProjectApiCallsPort;
         bind projectApiCalls = manifest.projectApiCalls;
+        port fileAccessRustCore : WorkspaceFileAccessPort;
+        bind fileAccessRustCore = manifest.fileAccessRustCore;
+        bind fileAccessRustCore = scope.fileAccessRustCore;
+        bind fileAccessRustCore = kpar.fileAccessRustCore;
         interface kparManifestCalls : KparManifestCalls connect kpar.kparManifestCalls to manifest.kparManifestCalls;
         interface scopeManifestCalls : ScopeManifestCalls connect scope.scopeManifestCalls to manifest.scopeManifestCalls;
         interface kparScopeCalls : KparScopeCalls connect kpar.kparScopeCalls to scope.kparScopeCalls;
@@ -292,6 +306,7 @@ package RustCoreStructure {
         port projectApiCalls : ProjectApiCallsPort;
         port kparManifestCalls : ~KparManifestCallsPort;
         port scopeManifestCalls : ~ScopeManifestCallsPort;
+        port fileAccessRustCore : WorkspaceFileAccessPort;
         @Owns { glob = "crates/sysml-core/src/{manifest,lock}.rs"; }
         perform action parseManifest : Manifests::ParseManifest;
         perform action listBundledLibraries : Manifests::ListBundledLibraries;
@@ -306,6 +321,7 @@ package RustCoreStructure {
         port projectEditPlannerCalls : ProjectEditPlannerCallsPort;
         port scopeManifestCalls : ScopeManifestCallsPort;
         port kparScopeCalls : ~KparScopeCallsPort;
+        port fileAccessRustCore : WorkspaceFileAccessPort;
         @Owns { glob = "crates/sysml-core/src/{project,dependencies,resolver,glob}.rs"; }
         perform action findProjectRoot : Scoping::FindProjectRoot;
         perform action selectProjectFiles : Scoping::SelectProjectFiles;
@@ -319,6 +335,7 @@ package RustCoreStructure {
         port projectModelCalls : ProjectModelCallsPort;
         port kparManifestCalls : KparManifestCallsPort;
         port kparScopeCalls : KparScopeCallsPort;
+        port fileAccessRustCore : WorkspaceFileAccessPort;
         @Owns { glob = "crates/sysml-core/src/kpar.rs"; }
         perform action exportKparArchive : Archive::ExportKparArchive;
         perform action importKparArchive : Archive::ImportKparArchive;
@@ -339,6 +356,8 @@ package RustCoreStructure {
         bind editPlannerDiagramsCalls = diagramFile.editPlannerDiagramsCalls;
         port toolHandlersDiagramsCalls : ~ToolHandlersDiagramsCallsPort;
         bind toolHandlersDiagramsCalls = diagramFile.toolHandlersDiagramsCalls;
+        port fileAccessRustCore : WorkspaceFileAccessPort;
+        bind fileAccessRustCore = diagramFile.fileAccessRustCore;
     }
 
     #Leaf part def DiagramFile {
@@ -347,10 +366,11 @@ package RustCoreStructure {
         port diagramsModelCalls : DiagramsModelCallsPort;
         port editPlannerDiagramsCalls : ~EditPlannerDiagramsCallsPort;
         port toolHandlersDiagramsCalls : ~ToolHandlersDiagramsCallsPort;
+        port fileAccessRustCore : WorkspaceFileAccessPort;
         @Owns { glob = "crates/sysml-core/src/diagram/{mod,groups,migrate}.rs"; }
         @Owns { glob = "crates/sysml-core/src/alloc_record.rs"; }
         perform action readDiagramFile : Files::ReadDiagramFile;
-        perform action writeDiagramFile : Files::WriteDiagramFile;
+        perform action serializeDiagramFile : Files::SerializeDiagramFile;
         perform action migrateDiagramVersion : Files::MigrateDiagramVersion;
         perform action recoverStaleDiagramReferences : Files::RecoverStaleDiagramReferences;
         perform action validateLayoutGroups : Files::ValidateLayoutGroups;
@@ -372,7 +392,7 @@ package RustCoreStructure {
         @Owns { glob = "crates/sysml-core/src/diagram_list.rs"; }
         perform action readDiagramList : Listing::ReadDiagramList;
         perform action expandListElements : Listing::ExpandListElements;
-        perform action initDiagramList : Listing::InitDiagramList;
+        perform action buildDiagramListText : Listing::BuildDiagramListText;
         perform action reportDiagramBuildLines : Listing::ReportDiagramBuildLines;
     }
 }

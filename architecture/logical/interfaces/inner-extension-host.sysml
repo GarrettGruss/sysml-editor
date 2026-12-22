@@ -11,7 +11,7 @@ package InnerExtensionHost {
     item def EditIntent {
         doc /* An edit as the user or a tool means it: rename, add, delete, move, retype or set a property, with the elements it names. */
     }
-    item def ServerPlan {
+    item def ServerEditPlan {
         doc /* The server's plan of an edit: text edits, new files and diagram updates, with the length and hash of each text it was made from. */
     }
     item def ModelQuery {
@@ -136,14 +136,14 @@ package InnerExtensionHost {
     port def EditPlanRequestsPort {
         doc /* The calling end of EditPlanRequests: what the caller sends and what it receives. */
         out item editIntent : EditIntent;
-        in item serverPlan : ServerPlan;
+        in item serverEditPlan : ServerEditPlan;
     }
     interface def EditPlanRequests {
         doc /* The model editing code sends an edit intent to the runtime, which asks the server for the plan, and gets the plan back; it also asks the runtime whether a path is inside the workspace. */
         end caller : EditPlanRequestsPort;
         end provider : ~EditPlanRequestsPort;
         flow of EditIntent from caller.editIntent to provider.editIntent;
-        flow of ServerPlan from provider.serverPlan to caller.serverPlan;
+        flow of ServerEditPlan from provider.serverEditPlan to caller.serverEditPlan;
     }
     port def ModelEditCallsPort {
         doc /* The calling end of ModelEditCalls: what the caller sends and what it receives. */
@@ -212,7 +212,7 @@ package InnerExtensionHost {
     port def SharedModelUsePort {
         doc /* The calling end of SharedModelUse: what the caller sends and what it receives. */
         in item elementFacts : ElementFacts;
-        in item serverPlan : ServerPlan;
+        in item serverEditPlan : ServerEditPlan;
         in item diagramFileData : DiagramFileData;
     }
     interface def SharedModelUse {
@@ -220,7 +220,7 @@ package InnerExtensionHost {
         end caller : SharedModelUsePort;
         end provider : ~SharedModelUsePort;
         flow of ElementFacts from provider.elementFacts to caller.elementFacts;
-        flow of ServerPlan from provider.serverPlan to caller.serverPlan;
+        flow of ServerEditPlan from provider.serverEditPlan to caller.serverEditPlan;
         flow of DiagramFileData from provider.diagramFileData to caller.diagramFileData;
     }
     port def TreeDiagramExchangePort {

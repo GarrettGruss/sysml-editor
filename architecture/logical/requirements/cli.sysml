@@ -177,17 +177,21 @@ package ReqCli {
     satisfy CliCapability::CLICommands by CliStructure::Cli;
     satisfy CliCapability::MachineReadableOutput by CliStructure::Dispatch;
     satisfy CliCapability::DiagnosticObject by CliStructure::Dispatch;
+    satisfy CliCapability::DiagnosticObject by RustCoreEditStructure::Facade;
     satisfy CliCapability::ExitCodes by CliStructure::Dispatch;
-    satisfy CliCapability::MCPAndSkillsCommands by McpServerStructure::StdioBridge;
+    satisfy CliCapability::MCPAndSkillsCommands by McpServerStructure::SysmlMcpCommand;
     satisfy CliCapability::MCPAndSkillsCommands by CliStructure::SkillsInstall;
     satisfy CliCapability::CLIAsTheAgentInterfaceForModelWork by CliStructure::ModelVerbs;
     satisfy CliCapability::CLIAsTheAgentInterfaceForModelWork by CliStructure::HeadlessAccess;
     satisfy CliCapability::CLIOutputEqualsMCPOutput by CliStructure::ModelVerbs;
+    satisfy CliCapability::CLIOutputEqualsMCPOutput by RustCoreEditStructure::ToolDispatch;
     satisfy CliCapability::ExplicitServerSelection by CliStructure::HeadlessAccess;
     satisfy CliCapability::ExplicitServerSelection by CliStructure::Dispatch;
     satisfy CliCapability::ServerStatusListing by CliStructure::ServerCommands;
-    satisfy CliCapability::ServerStatusListing by McpServerStructure::StdioBridge;
+    satisfy CliCapability::ServerStatusListing by McpServerStructure::SysmlMcpCommand;
     satisfy CliCapability::HelpWithExamples by CliStructure::Dispatch;
     satisfy CliCapability::CheckCommand by CliStructure::CheckAndFormat;
+    satisfy CliCapability::CheckCommand by RustCoreStructure::CheckReport;
     satisfy CliCapability::ApplyCommand by CliStructure::ModelVerbs;
+    satisfy CliCapability::ApplyCommand by RustCoreEditStructure::BatchApply;
 }

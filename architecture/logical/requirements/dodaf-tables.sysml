@@ -36,4 +36,5 @@ package ReqDodafTables {
     satisfy DodafTablesCapability::TableBuilders by RustCoreEditStructure::DodafTools;
     satisfy DodafTablesCapability::DictionaryAndStandards by ExtensionHostStructure::DodafGenerate;
     satisfy DodafTablesCapability::DecompositionAndAllocation by ExtensionHostStructure::DodafGenerate;
+    satisfy DodafTablesCapability::DecompositionAndAllocation by RustCoreEditStructure::DodafTools;
 }

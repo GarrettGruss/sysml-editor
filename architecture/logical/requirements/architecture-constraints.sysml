@@ -22,7 +22,7 @@ package ReqArchitectureConstraints {
         requirement <'ARC-04'> BuildWithEsbuild {
             doc /* Build: esbuild via `npm run build` (calls `cargo build --release` for the server; bundles the extension host as CJS with `vscode` external, the MCP bridge script, and the webviews). */
             @SpecRef { spec = "CLAUDE.md"; title = "Build with esbuild"; }
-            @Status { value = "implemented"; }
+            @Status { value = "implemented with deviation"; reason = "npm run build (package.json line 4868) runs generate:skills and esbuild.mjs and does not call cargo build --release; scripts/dev.sh and the release workflow build the server."; }
         }
         requirement <'ARC-05'> TestCommands {
             doc /* Unit tests: Vitest via `npm test`. Integration tests: `@vscode/test-electron` via `npm run test:integration`. `cargo test` for crates; `npm run gate:parser:rust` for parser parity. */
@@ -67,17 +67,17 @@ package ReqArchitectureConstraints {
         requirement <'ARC-13'> WebviewsTalkByPostMessage {
             doc /* Webviews run in a browser sandbox and communicate with the extension host only through `postMessage`; the extension forwards intents to the language server. */
             @SpecRef { spec = "CLAUDE.md"; title = "Webviews talk by postMessage"; }
-            @Status { value = "out of scope"; reason = "Test data rule: fixtures/ is read-only test data and ships nowhere."; }
+            @Status { value = "implemented"; }
         }
         requirement <'ARC-14'> FixturesAreReadOnly {
             doc /* `fixtures/` holds the official SysML v2 release and example models. Treat them as read-only test data. */
             @SpecRef { spec = "CLAUDE.md"; title = "Fixtures are read-only"; }
-            @Status { value = "out of scope"; reason = "Process rule: where planning documents live; no shipped code."; }
+            @Status { value = "out of scope"; reason = "Test data rule: fixtures/ is read-only test data and ships nowhere."; }
         }
         requirement <'ARC-15'> PlanningInOpenspec {
             doc /* Planning lives in `openspec/changes/`; completed changes are archived under `openspec/changes/archive/` and the current requirements live in `openspec/specs/`. */
             @SpecRef { spec = "CLAUDE.md"; title = "Planning in openspec"; }
-            @Status { value = "implemented"; }
+            @Status { value = "out of scope"; reason = "Process rule: where planning documents live; no shipped code."; }
         }
         requirement <'ARC-16'> FullGrammar {
             doc /* The parser accepts the full official SysML v2 and KerML grammar and passes `gate:parser`. Do not write a subset grammar. The vendored ANTLR4 grammar is the reference for the gate. */
@@ -116,10 +116,10 @@ package ReqArchitectureConstraints {
         }
     }
     satisfy ArchitectureConstraintsCapability::NodeToolchain by BuildReleaseStructure::Bundling;
-    // The rule covers the extension, the tests and the scripts alike; the build files and scripts are where the toolchain choice is made.
+    // The rule covers extension, tests and scripts alike; the build files and scripts are where the toolchain is chosen.
     satisfy ArchitectureConstraintsCapability::NoBun by BuildReleaseStructure::Bundling;
+    // package.json is the contribution manifest of the extension and also holds the npm scripts, so the leaf that owns the file is the satisfier.
     satisfy ArchitectureConstraintsCapability::PackageManager by ExtensionHostStructure::Activation;
-    // Differs from the sentence: the npm run build script (package.json line 4868) runs generate:skills and esbuild.mjs and does not call cargo; the server is built by scripts/dev.sh and by the release workflow.
     satisfy ArchitectureConstraintsCapability::BuildWithEsbuild by BuildReleaseStructure::Bundling;
     satisfy ArchitectureConstraintsCapability::TestCommands by BuildReleaseStructure::Workflows;
     satisfy ArchitectureConstraintsCapability::TestCommands by BuildReleaseStructure::ParserGate;
@@ -135,26 +135,28 @@ package ReqArchitectureConstraints {
     satisfy ArchitectureConstraintsCapability::ExtensionIsTheOnlyInterface by CliStructure::Cli;
     satisfy ArchitectureConstraintsCapability::ExtensionIsTheOnlyInterface by LanguageServerStructure::LanguageServer;
     satisfy ArchitectureConstraintsCapability::CoreIndependentOfVSCode by RustCoreStructure::RustCore;
+    satisfy ArchitectureConstraintsCapability::CoreIndependentOfVSCode by McpServerStructure::AgentTools;
     satisfy ArchitectureConstraintsCapability::CoreIndependentOfVSCode by ExtensionHostStructure::EditSupport;
     satisfy ArchitectureConstraintsCapability::CoreIndependentOfVSCode by ExtensionHostStructure::ModelReader;
     satisfy ArchitectureConstraintsCapability::CoreIndependentOfVSCode by ExtensionHostStructure::SharedFormat;
-    // Layout and drawing are done by several leaves of the diagram page; the host has no renderer, so the page subsystem is the unit.
-    satisfy ArchitectureConstraintsCapability::MCPServerForAgents by DiagramWebviewStructure::DiagramWebview;
-    satisfy ArchitectureConstraintsCapability::DiagramsDrawnOnlyInTheWebview by DiagramWebviewStructure::WebviewSupport;
-    satisfy ArchitectureConstraintsCapability::DiagramsDrawnOnlyInTheWebview by ExtensionHostDiagramStructure::DiagramViewModel;
-    satisfy ArchitectureConstraintsCapability::DiagramsDrawnOnlyInTheWebview by RequirementsWebviewStructure::RequirementsProtocol;
-    satisfy ArchitectureConstraintsCapability::DiagramsDrawnOnlyInTheWebview by ExtensionHostStructure::EditRequests;
-    satisfy ArchitectureConstraintsCapability::PlanningInOpenspec by RustCoreStructure::Parser;
-    satisfy ArchitectureConstraintsCapability::PlanningInOpenspec by BuildReleaseStructure::ParserGate;
-    satisfy ArchitectureConstraintsCapability::FullGrammar by LanguageServerStructure::PlanService;
-    satisfy ArchitectureConstraintsCapability::FullGrammar by ExtensionHostStructure::ModelEditHost;
-    satisfy ArchitectureConstraintsCapability::EditsAreSavedAtOnce by CliStructure::SkillsInstall;
-    satisfy ArchitectureConstraintsCapability::EditsAreSavedAtOnce by CliStructure::CheckAndFormat;
-    satisfy ArchitectureConstraintsCapability::TextFirstForAgents by ExtensionHostDiagramStructure::DiagramState;
-    satisfy ArchitectureConstraintsCapability::TextFirstForAgents by ExtensionHostDiagramStructure::DiagramEditorPanel;
-    satisfy ArchitectureConstraintsCapability::LayoutStaysInMemory by ExtensionHostStructure::ModelService;
-    satisfy ArchitectureConstraintsCapability::LayoutStaysInMemory by RustCoreEditStructure::RelationEdits;
-    satisfy ArchitectureConstraintsCapability::InheritedFeaturesAreNotChanged by McpServerStructure::McpServer;
-    satisfy ArchitectureConstraintsCapability::InheritedFeaturesAreNotChanged by McpServerStructure::StdioBridge;
+    satisfy ArchitectureConstraintsCapability::MCPServerForAgents by McpServerStructure::McpServer;
+    satisfy ArchitectureConstraintsCapability::MCPServerForAgents by McpServerStructure::SysmlMcpCommand;
+    // The extension host has no renderer: layout and drawing are done by the leaves of the diagram page only.
+    satisfy ArchitectureConstraintsCapability::DiagramsDrawnOnlyInTheWebview by DiagramWebviewStructure::AutoLayout;
+    satisfy ArchitectureConstraintsCapability::DiagramsDrawnOnlyInTheWebview by DiagramWebviewStructure::Renderer;
+    satisfy ArchitectureConstraintsCapability::WebviewsTalkByPostMessage by DiagramWebviewStructure::PageEntry;
+    satisfy ArchitectureConstraintsCapability::WebviewsTalkByPostMessage by ExtensionHostDiagramStructure::DiagramViewModel;
+    satisfy ArchitectureConstraintsCapability::WebviewsTalkByPostMessage by RequirementsWebviewStructure::RequirementsProtocol;
+    satisfy ArchitectureConstraintsCapability::WebviewsTalkByPostMessage by ExtensionHostStructure::EditRequests;
+    satisfy ArchitectureConstraintsCapability::FullGrammar by RustCoreStructure::Parser;
+    satisfy ArchitectureConstraintsCapability::FullGrammar by BuildReleaseStructure::ParserGate;
+    satisfy ArchitectureConstraintsCapability::EditsAreSavedAtOnce by LanguageServerStructure::PlanService;
+    satisfy ArchitectureConstraintsCapability::EditsAreSavedAtOnce by ExtensionHostStructure::ModelEditHost;
+    satisfy ArchitectureConstraintsCapability::TextFirstForAgents by McpServerStructure::AgentGuides;
+    satisfy ArchitectureConstraintsCapability::TextFirstForAgents by CliStructure::CheckAndFormat;
+    satisfy ArchitectureConstraintsCapability::LayoutStaysInMemory by ExtensionHostDiagramStructure::DiagramState;
+    satisfy ArchitectureConstraintsCapability::LayoutStaysInMemory by ExtensionHostDiagramStructure::DiagramFileIo;
+    satisfy ArchitectureConstraintsCapability::InheritedFeaturesAreNotChanged by ExtensionHostStructure::ModelService;
+    satisfy ArchitectureConstraintsCapability::InheritedFeaturesAreNotChanged by RustCoreEditStructure::RelationEdits;
     satisfy ArchitectureConstraintsCapability::MergeOnlyThroughDeployBranches by BuildReleaseStructure::Workflows;
 }

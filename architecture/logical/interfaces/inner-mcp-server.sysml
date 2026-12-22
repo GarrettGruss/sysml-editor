@@ -14,19 +14,26 @@ package InnerMcpServer {
     item def McpUiAction {
         doc /* An action a UI tool asks the editor to run: a command with arguments, an answer to a prompt, a gesture on a diagram or a screenshot. */
     }
+    item def AgentGuideText {
+        doc /* The text of the agent guides: the skills for each topic and the server instructions. */
+    }
     item def McpUiObservation {
         doc /* What the editor reports about itself for the UI tools: its state, the open prompts and messages, the diagram, the requirements editor and the tree. */
     }
 
-    port def McpDiscoveryLookupPort {
-        doc /* The calling end of McpDiscoveryLookup: the bridge asks for the record of a workspace. */
+    port def McpHostedServerLinkPort {
+        doc /* The calling end of McpHostedServerLink: the Node bridge reads the discovery record and sends tool calls to the hosted server. */
         in item mcpDiscoveryRecord : McpDiscoveryRecord;
+        out item toolCall : ToolCall;
+        in item toolResult : ToolResult;
     }
-    interface def McpDiscoveryLookup {
-        doc /* The bridge reads the discovery records that the hosted server writes, to find the live server of a workspace. */
-        end caller : McpDiscoveryLookupPort;
-        end provider : ~McpDiscoveryLookupPort;
+    interface def McpHostedServerLink {
+        doc /* The Node bridge reads the discovery record that the hosted server writes for a workspace and then sends every tool call and list request to that server over HTTP with its token. */
+        end caller : McpHostedServerLinkPort;
+        end provider : ~McpHostedServerLinkPort;
         flow of McpDiscoveryRecord from provider.mcpDiscoveryRecord to caller.mcpDiscoveryRecord;
+        flow of ToolCall from caller.toolCall to provider.toolCall;
+        flow of ToolResult from provider.toolResult to caller.toolResult;
     }
 
     port def McpServerHostingPort {
@@ -58,19 +65,52 @@ package InnerMcpServer {
     }
 
     port def McpToolRoutingPort {
-        doc /* The calling end of McpToolRouting: the integration runs tools and implements the UI driver. */
+        doc /* The calling end of McpToolRouting: the router runs tools of the tool layer and receives their result. */
         out item toolCall : ToolCall;
         in item toolResult : ToolResult;
-        in item mcpUiAction : McpUiAction;
-        out item mcpUiObservation : McpUiObservation;
     }
     interface def McpToolRouting {
-        doc /* The extension side calls the tool layer for the tools it keeps, and the tool layer asks the extension's UI driver to act on the editor and to report what it shows. */
+        doc /* The extension side calls the tool layer for the tools it keeps and brings back the result. */
         end caller : McpToolRoutingPort;
         end provider : ~McpToolRoutingPort;
         flow of ToolCall from caller.toolCall to provider.toolCall;
         flow of ToolResult from provider.toolResult to caller.toolResult;
+    }
+
+    port def McpUiDrivingPort {
+        doc /* The calling end of McpUiDriving: the driver receives the action a UI tool asks for and reports what the editor shows. */
+        in item mcpUiAction : McpUiAction;
+        out item mcpUiObservation : McpUiObservation;
+    }
+    interface def McpUiDriving {
+        doc /* The tool layer asks the UI driver of the extension to act on the editor and to report what it shows. */
+        end caller : McpUiDrivingPort;
+        end provider : ~McpUiDrivingPort;
         flow of McpUiAction from provider.mcpUiAction to caller.mcpUiAction;
         flow of McpUiObservation from caller.mcpUiObservation to provider.mcpUiObservation;
+    }
+
+    port def McpGuideReadingPort {
+        doc /* The calling end of McpGuideReading: the hosted server reads the guide texts. */
+        in item agentGuideText : AgentGuideText;
+    }
+    interface def McpGuideReading {
+        doc /* The hosted server reads the bundled skills, which it offers as prompts, and the short instructions it sends to every client. */
+        end caller : McpGuideReadingPort;
+        end provider : ~McpGuideReadingPort;
+        flow of AgentGuideText from provider.agentGuideText to caller.agentGuideText;
+    }
+
+    port def McpChannelRoutingPort {
+        doc /* The calling end of McpChannelRouting: the channel host hands over a tool call and receives the result. */
+        out item toolCall : ToolCall;
+        in item toolResult : ToolResult;
+    }
+    interface def McpChannelRouting {
+        doc /* The channel host, which registers the language model tools and the hosted server, sends each tool call to the router and uses its mapping of agent paths. */
+        end caller : McpChannelRoutingPort;
+        end provider : ~McpChannelRoutingPort;
+        flow of ToolCall from caller.toolCall to provider.toolCall;
+        flow of ToolResult from provider.toolResult to caller.toolResult;
     }
 }

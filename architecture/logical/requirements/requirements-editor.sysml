@@ -18,6 +18,7 @@ package ReqRequirementsEditor {
             @SpecRef { spec = "openspec/specs/requirements-editor/spec.md"; title = "Edit requirement properties"; }
             @Status { value = "implemented"; }
             requirement <'RQE-02.1'> EditText {
+                // A comment cannot hold a star followed by a slash, so where the source text has them here a backslash stands between them.
                 doc /* WHEN the user changes the text of requirement `<'R1'> massLimit` to "Vehicle mass shall not exceed 2000 kg" THEN the `doc /* ... *\/` comment of that requirement in the `.sysml` file contains the new text */
                 @SpecRef { spec = "openspec/specs/requirements-editor/spec.md"; title = "Edit requirement properties: Edit text"; }
             }
@@ -85,6 +86,7 @@ package ReqRequirementsEditor {
             @SpecRef { spec = "openspec/specs/requirements-editor/spec.md"; title = "Document sections are SysML packages"; }
             @Status { value = "implemented"; }
             requirement <'RQE-09.1'> SectionContent {
+                // A comment cannot hold a star followed by a slash, so where the source text has them here a backslash stands between them.
                 doc /* WHEN package `'Performance Requirements'` contains `doc /* Scope of performance. *\/`, `requirement <'R3'> accel;`, and `part def TestRig;` THEN its section shows the heading "Performance Requirements", the paragraph, the requirement item R3 accel, and TestRig in a model-elements listing */
                 @SpecRef { spec = "openspec/specs/requirements-editor/spec.md"; title = "Document sections are SysML packages: Section content"; }
             }
@@ -129,11 +131,13 @@ package ReqRequirementsEditor {
             }
         }
         requirement <'RQE-13'> CommentTerminatorInParagraphs {
-            doc /* SysML v2 comments cannot contain `*\/` and define no escape for it. Paragraph text containing `*\/` SHALL be stored as `*\/`, a convention of this extension, and SHALL be shown as `*\/` in the document view. The stored text SHALL remain valid SysML v2. */
+            // A comment cannot hold a star followed by a slash; in this text 'star-slash' names that pair and 'star-backslash-slash' names the pair with a backslash between.
+            doc /* SysML v2 comments cannot contain `star-slash` and define no escape for it. Paragraph text containing `star-slash` SHALL be stored as `star-backslash-slash`, a convention of this extension, and SHALL be shown as `star-slash` in the document view. The stored text SHALL remain valid SysML v2. */
             @SpecRef { spec = "openspec/specs/requirements-editor/spec.md"; title = "Comment terminator in paragraphs"; }
             @Status { value = "implemented"; }
             requirement <'RQE-13.1'> ParagraphWithCommentTerminator {
-                doc /* WHEN the user types a paragraph containing `*\/` THEN the resulting SysML text still parses, the `.sysml` file contains `*\/` at that position, and the document view shows `*\/` */
+                // A comment cannot hold a star followed by a slash; in this text 'star-slash' names that pair and 'star-backslash-slash' names the pair with a backslash between.
+                doc /* WHEN the user types a paragraph containing `star-slash` THEN the resulting SysML text still parses, the `.sysml` file contains `star-backslash-slash` at that position, and the document view shows `star-slash` */
                 @SpecRef { spec = "openspec/specs/requirements-editor/spec.md"; title = "Comment terminator in paragraphs: Paragraph with comment terminator"; }
             }
         }
@@ -372,7 +376,8 @@ package ReqRequirementsEditor {
     satisfy RequirementsEditorCapability::EditRequirementProperties by ExtensionHostStructure::RequirementsHost;
     satisfy RequirementsEditorCapability::EditRequirementProperties by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::CreateAndDeleteRequirements by ExtensionHostStructure::RequirementsHost;
-    satisfy RequirementsEditorCapability::CreateAndDeleteRequirements by RustCoreEditStructure::RequirementsTools;
+    satisfy RequirementsEditorCapability::CreateAndDeleteRequirements by ExtensionHostStructure::ModelService;
+    satisfy RequirementsEditorCapability::CreateAndDeleteRequirements by RustCoreEditStructure::PlanCore;
     satisfy RequirementsEditorCapability::SatisfyRelationships by ExtensionHostStructure::RequirementsModel;
     satisfy RequirementsEditorCapability::SatisfyRelationships by RustCoreEditStructure::RelationEdits;
     satisfy RequirementsEditorCapability::VerifyRelationships by RustCoreEditStructure::RequirementEdits;
@@ -397,6 +402,7 @@ package ReqRequirementsEditor {
     satisfy RequirementsEditorCapability::DocumentLayoutDefault by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::DocumentLayoutDefault by ExtensionHostStructure::RequirementsHost;
     satisfy RequirementsEditorCapability::InlineAdd by RequirementsWebviewStructure::RequirementsPage;
+    satisfy RequirementsEditorCapability::InlineAdd by ExtensionHostStructure::RequirementsHost;
     satisfy RequirementsEditorCapability::RequirementHierarchy by ExtensionHostStructure::RequirementsModel;
     satisfy RequirementsEditorCapability::RequirementHierarchy by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::RightClickPaletteWithGhost by RequirementsWebviewStructure::RequirementsPage;
@@ -413,13 +419,19 @@ package ReqRequirementsEditor {
     satisfy RequirementsEditorCapability::MatrixExport by ExtensionHostStructure::RequirementsHost;
     satisfy RequirementsEditorCapability::MatrixExport by ExtensionHostStructure::RequirementsModel;
     satisfy RequirementsEditorCapability::TraceLine by ExtensionHostStructure::RequirementsModel;
+    satisfy RequirementsEditorCapability::TraceLine by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::RequirementConstraintsStakeholdersAndConcerns by RustCoreEditStructure::RequirementEdits;
     satisfy RequirementsEditorCapability::RequirementConstraintsStakeholdersAndConcerns by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::MatrixRowActions by RequirementsWebviewStructure::MatrixTables;
+    satisfy RequirementsEditorCapability::MatrixRowActions by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::ConfigurationsTable by RequirementsWebviewStructure::MatrixTables;
     satisfy RequirementsEditorCapability::ConfigurationsTable by ExtensionHostStructure::RequirementsModel;
+    satisfy RequirementsEditorCapability::ConfigurationsTable by ExtensionHostStructure::RequirementsHost;
+    satisfy RequirementsEditorCapability::ConfigurationsTable by RustCoreEditStructure::BehaviourEdits;
     satisfy RequirementsEditorCapability::RequirementActionPalette by RequirementsWebviewStructure::RequirementsPage;
+    satisfy RequirementsEditorCapability::RequirementActionPalette by ExtensionHostStructure::RequirementsHost;
     satisfy RequirementsEditorCapability::AddAndTraceMenusOfThePalette by RequirementsWebviewStructure::RequirementsPage;
+    satisfy RequirementsEditorCapability::AddAndTraceMenusOfThePalette by RustCoreEditStructure::RequirementEdits;
     satisfy RequirementsEditorCapability::HideAndShowChildren by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::TreeLinesAndSpacing by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::StatusTintAndLegend by RequirementsWebviewStructure::RequirementsPage;

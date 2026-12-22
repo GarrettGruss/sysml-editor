@@ -47,6 +47,18 @@ package InnerExtensionHostDiagram {
     item def PageCommand {
         doc /* The name of a command that the page runs, such as auto-layout, align or a view toggle. */
     }
+    item def NavigationRequest {
+        doc /* A diagram that was shown, a step back or forward, or a drill-down origin to remember. */
+    }
+    item def DiagramFileWrite {
+        doc /* A diagram file path with the text to write, and whether the file may already exist. */
+    }
+    item def DiagramFileRead {
+        doc /* The path of a diagram file to read, waiting while a write may still be in progress. */
+    }
+    item def SettledDiagramText {
+        doc /* The text of a diagram file, settled and complete. */
+    }
     item def DrawnMeasures {
         doc /* What the page measured on its drawing: crossings, failed routing goals, the readability bar and the size. */
     }
@@ -203,5 +215,115 @@ package InnerExtensionHostDiagram {
         end caller : LintViewModelCallsPort;
         end provider : ~LintViewModelCallsPort;
         flow of DrawnMeasures from provider.drawnMeasures to caller.drawnMeasures;
+    }
+    port def LayoutCommandStateCallsPort {
+        doc /* The calling end of the interface LayoutCommandStateCalls: what the caller sends and what it receives. */
+        out item diagramDocumentContent : DiagramDocumentContent;
+        in item diagramSnapshot : DiagramSnapshot;
+    }
+    interface def LayoutCommandStateCalls {
+        doc /* The command planners change diagram documents with the pure edits of the state: groups, related elements, creation and resolution. */
+        end caller : LayoutCommandStateCallsPort;
+        end provider : ~LayoutCommandStateCallsPort;
+        flow of DiagramDocumentContent from caller.diagramDocumentContent to provider.diagramDocumentContent;
+        flow of DiagramSnapshot from provider.diagramSnapshot to caller.diagramSnapshot;
+    }
+    port def PanelLayoutCommandCallsPort {
+        doc /* The calling end of the interface PanelLayoutCommandCalls: what the caller sends and what it receives. */
+        out item panelRequest : PanelRequest;
+        in item layoutEdit : LayoutEdit;
+    }
+    interface def PanelLayoutCommandCalls {
+        doc /* The editor panel hands a command and the selection to the planners and gets back one layout edit to apply. */
+        end caller : PanelLayoutCommandCallsPort;
+        end provider : ~PanelLayoutCommandCallsPort;
+        flow of PanelRequest from caller.panelRequest to provider.panelRequest;
+        flow of LayoutEdit from provider.layoutEdit to caller.layoutEdit;
+    }
+    port def LayoutCommandViewModelCallsPort {
+        doc /* The calling end of the interface LayoutCommandViewModelCalls: what the caller sends and what it receives. */
+        out item viewModelRequest : ViewModelRequest;
+        in item diagramViewModel : InterfacesL1::DiagramViewModel;
+    }
+    interface def LayoutCommandViewModelCalls {
+        doc /* The visibility planners use the kinds of nodes of the view model to filter and to select nodes of the same kind. */
+        end caller : LayoutCommandViewModelCallsPort;
+        end provider : ~LayoutCommandViewModelCallsPort;
+        flow of ViewModelRequest from caller.viewModelRequest to provider.viewModelRequest;
+        flow of InterfacesL1::DiagramViewModel from provider.diagramViewModel to caller.diagramViewModel;
+    }
+    port def PanelNavigationCallsPort {
+        doc /* The calling end of the interface PanelNavigationCalls: what the caller sends and what it receives. */
+        out item navigationRequest : NavigationRequest;
+        in item diagramHits : DiagramHits;
+    }
+    interface def PanelNavigationCalls {
+        doc /* The editor panel records each diagram shown, steps back and forward, remembers the origin of a drill-down and asks the index for the diagrams that show an element. */
+        end caller : PanelNavigationCallsPort;
+        end provider : ~PanelNavigationCallsPort;
+        flow of NavigationRequest from caller.navigationRequest to provider.navigationRequest;
+        flow of DiagramHits from provider.diagramHits to caller.diagramHits;
+    }
+    port def NavigationStateCallsPort {
+        doc /* The calling end of the interface NavigationStateCalls: what the caller sends and what it receives. */
+        out item elementQuery : ElementQuery;
+        in item diagramHits : DiagramHits;
+    }
+    interface def NavigationStateCalls {
+        doc /* The navigation asks which diagrams are inside an element and which element a diagram shows. */
+        end caller : NavigationStateCallsPort;
+        end provider : ~NavigationStateCallsPort;
+        flow of ElementQuery from caller.elementQuery to provider.elementQuery;
+        flow of DiagramHits from provider.diagramHits to caller.diagramHits;
+    }
+    port def CommandsNavigationCallsPort {
+        doc /* The calling end of the interface CommandsNavigationCalls: what the caller sends and what it receives. */
+        out item elementQuery : ElementQuery;
+        in item diagramHits : DiagramHits;
+    }
+    interface def CommandsNavigationCalls {
+        doc /* The commands ask the index of diagram files which diagram shows an element. */
+        end caller : CommandsNavigationCallsPort;
+        end provider : ~CommandsNavigationCallsPort;
+        flow of ElementQuery from caller.elementQuery to provider.elementQuery;
+        flow of DiagramHits from provider.diagramHits to caller.diagramHits;
+    }
+    port def PanelFileIoCallsPort {
+        doc /* The calling end of the interface PanelFileIoCalls: what the caller sends and what it receives. */
+        out item diagramFileWrite : DiagramFileWrite;
+        out item diagramFileRead : DiagramFileRead;
+        in item settledDiagramText : SettledDiagramText;
+    }
+    interface def PanelFileIoCalls {
+        doc /* The editor panel writes diagram files and reads them again when the text looks half written. */
+        end caller : PanelFileIoCallsPort;
+        end provider : ~PanelFileIoCallsPort;
+        flow of DiagramFileWrite from caller.diagramFileWrite to provider.diagramFileWrite;
+        flow of DiagramFileRead from caller.diagramFileRead to provider.diagramFileRead;
+        flow of SettledDiagramText from provider.settledDiagramText to caller.settledDiagramText;
+    }
+    port def AgentFileIoCallsPort {
+        doc /* The calling end of the interface AgentFileIoCalls: what the caller sends and what it receives. */
+        out item diagramFileWrite : DiagramFileWrite;
+        in item settledDiagramText : SettledDiagramText;
+    }
+    interface def AgentFileIoCalls {
+        doc /* The agent tools write diagram files for closed diagrams. */
+        end caller : AgentFileIoCallsPort;
+        end provider : ~AgentFileIoCallsPort;
+        flow of DiagramFileWrite from caller.diagramFileWrite to provider.diagramFileWrite;
+        flow of SettledDiagramText from provider.settledDiagramText to caller.settledDiagramText;
+    }
+    port def CommandsFileIoCallsPort {
+        doc /* The calling end of the interface CommandsFileIoCalls: what the caller sends and what it receives. */
+        out item diagramFileRead : DiagramFileRead;
+        in item settledDiagramText : SettledDiagramText;
+    }
+    interface def CommandsFileIoCalls {
+        doc /* The commands read a diagram file that may be half written. */
+        end caller : CommandsFileIoCallsPort;
+        end provider : ~CommandsFileIoCallsPort;
+        flow of DiagramFileRead from caller.diagramFileRead to provider.diagramFileRead;
+        flow of SettledDiagramText from provider.settledDiagramText to caller.settledDiagramText;
     }
 }

@@ -96,6 +96,7 @@ package ReqFormatter {
                 @SpecRef { spec = "openspec/specs/formatter/spec.md"; title = "Comments and bodies preserved: Doc comment"; }
             }
             requirement <'FMT-08.2'> TextualRepresentation {
+                // A comment cannot hold a star followed by a slash, so where the source text has them here a backslash stands between them.
                 doc /* WHEN an element has `language "alf" /* body *\/` with irregular spacing inside the body THEN the body and the language string are unchanged */
                 @SpecRef { spec = "openspec/specs/formatter/spec.md"; title = "Comments and bodies preserved: Textual representation"; }
             }
@@ -268,9 +269,14 @@ package ReqFormatter {
     satisfy FormatterCapability::EditorFormatting by LanguageServerStructure::FormatService;
     satisfy FormatterCapability::EditorFormatting by ExtensionHostStructure::Activation;
     satisfy FormatterCapability::FormatAWholeProjectInTheEditor by ExtensionHostStructure::EditRequests;
+    satisfy FormatterCapability::FormatAWholeProjectInTheEditor by LanguageServerStructure::FormatService;
     satisfy FormatterCapability::ListFilesToFormatInTheEditor by ExtensionHostStructure::EditRequests;
+    satisfy FormatterCapability::ListFilesToFormatInTheEditor by LanguageServerStructure::FormatService;
     satisfy FormatterCapability::IndentUnit by LanguageServerStructure::FormatService;
     satisfy FormatterCapability::IndentUnit by CliStructure::CheckAndFormat;
     satisfy FormatterCapability::FormattingDriftReport by RustCoreStructure::CheckReport;
+    satisfy FormatterCapability::FormattingDriftReport by CliStructure::CheckAndFormat;
     satisfy FormatterCapability::DriftLevel by RustCoreStructure::Manifest;
+    satisfy FormatterCapability::DriftLevel by RustCoreStructure::CheckReport;
+    satisfy FormatterCapability::DriftLevel by CliStructure::CheckAndFormat;
 }

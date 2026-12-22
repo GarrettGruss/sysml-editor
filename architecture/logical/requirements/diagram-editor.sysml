@@ -352,7 +352,7 @@ package ReqDiagramEditor {
         requirement <'DED-30'> DirectedFeatures {
             doc /* The model SHALL record the direction of `in`, `out`, and `inout` features. Compartments SHALL show them as "parameters" with the direction. */
             @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Directed features"; }
-            @Status { value = "implemented"; }
+            @Status { value = "implemented with deviation"; reason = "The code draws directed features of an action as pins on its border (view-model.ts, svg.ts), not as a \"parameters\" compartment; the spec is to be corrected to \"Directed features SHALL be drawn as pins\" (final text to follow)."; }
             requirement <'DED-30.1'> DirectedFeatureCompartment {
                 doc /* WHEN a part definition has `in scanCommand : ShipCommand;` THEN its "parameters" compartment shows `in scanCommand : ShipCommand` */
                 @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Directed features: Directed feature compartment"; }
@@ -426,15 +426,15 @@ package ReqDiagramEditor {
         }
         requirement <'DED-37'> QuickConnectHandles {
             doc /* Hovering or keyboard-selecting a state, an Action Flow node (action, decision, merge, fork, join, start, final, subject to its allowed sides) or a Sequence View lifeline SHALL show a small box at each allowed side, kept for a 200 ms grace after the pointer leaves. Dragging from one SHALL start a connection leaving from that side with the ghost line and highlighted valid targets. Dropping on a node SHALL write the relation like the palette tool. Dropping on empty canvas SHALL open a picker of valid node kinds, most likely first; choosing one SHALL create the node and the line as one model edit and one undo step, saved at once. Escape SHALL cancel and write nothing. */
-            @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Quick-connect handles"; }
+            @SpecRef { spec = "openspec/changes/refine-quick-handles/specs/diagram-editor/spec.md"; title = "Quick-connect handles"; }
             @Status { value = "implemented"; change = "refine-quick-handles"; }
             requirement <'DED-37.1'> HandleToAnotherState {
                 doc /* WHEN the user drags from the right handle of `idle` onto `running` THEN `transition first idle then running;` is written and the route leaves from the right side */
-                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Quick-connect handles: Handle to another state"; }
+                @SpecRef { spec = "openspec/changes/refine-quick-handles/specs/diagram-editor/spec.md"; title = "Quick-connect handles: Handle to another state"; }
             }
             requirement <'DED-37.2'> HandleToEmptyCanvas {
                 doc /* WHEN the user drags from the bottom handle of an action to empty canvas and chooses Decision THEN the decision and the succession to it are written together and one undo removes both */
-                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Quick-connect handles: Handle to empty canvas"; }
+                @SpecRef { spec = "openspec/changes/refine-quick-handles/specs/diagram-editor/spec.md"; title = "Quick-connect handles: Handle to empty canvas"; }
             }
         }
         requirement <'DED-38'> LinesToEmptySpace {
@@ -503,10 +503,12 @@ package ReqDiagramEditor {
             }
         }
         requirement <'DED-43'> EditDocumentationInline {
-            doc /* Double-clicking the description SHALL open a multi-line inline input: Enter or a click outside saves, Shift+Enter adds a line, Escape cancels. Saving SHALL rewrite or add the `doc` comment (model edit, saved at once); an empty result removes it; `*\/` is stored as `*\/`. Elements without a doc SHALL have "Add Description" in the context menu. A per-diagram toggle SHALL show or hide descriptions, stored as diagram style (layout edit). */
+            // A comment cannot hold a star followed by a slash; in this text 'star-slash' names that pair and 'star-backslash-slash' names the pair with a backslash between.
+            doc /* Double-clicking the description SHALL open a multi-line inline input: Enter or a click outside saves, Shift+Enter adds a line, Escape cancels. Saving SHALL rewrite or add the `doc` comment (model edit, saved at once); an empty result removes it; `star-slash` is stored as `star-backslash-slash`. Elements without a doc SHALL have "Add Description" in the context menu. A per-diagram toggle SHALL show or hide descriptions, stored as diagram style (layout edit). */
             @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Edit documentation inline"; }
             @Status { value = "implemented"; }
             requirement <'DED-43.1'> EditADoc {
+                // A comment cannot hold a star followed by a slash, so where the source text has them here a backslash stands between them.
                 doc /* WHEN the user double-clicks the description, types text, and presses Enter THEN the element's `doc /* … *\/` has the new text */
                 @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Edit documentation inline: Edit a doc"; }
             }
@@ -1397,31 +1399,31 @@ package ReqDiagramEditor {
         }
         requirement <'DED-116'> QuickHandleClickAndKeyboard {
             doc /* Clicking a handle SHALL create the first picker item one grid step away in that direction, connected, with its name selected for rename. With one node selected, Alt+Arrow SHALL do the same for that side and Alt+Shift+Arrow SHALL open the picker; in the picker Up, Down and Tab SHALL move, Enter SHALL choose and Escape SHALL cancel. Focus SHALL move to the new node. */
-            @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Quick handle click and keyboard"; }
+            @SpecRef { spec = "openspec/changes/refine-quick-handles/specs/diagram-editor/spec.md"; title = "Quick handle click and keyboard"; }
             @Status { value = "implemented"; change = "refine-quick-handles"; }
             requirement <'DED-116.1'> KeyboardChain {
                 doc /* WHEN an action is selected and the user presses Alt+Down, then Alt+Shift+Down and chooses Final THEN a second action follows the first, then a final node follows it, each connected */
-                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Quick handle click and keyboard: Keyboard chain"; }
+                @SpecRef { spec = "openspec/changes/refine-quick-handles/specs/diagram-editor/spec.md"; title = "Quick handle click and keyboard: Keyboard chain"; }
             }
         }
         requirement <'DED-117'> SequenceViewQuickHandles {
             doc /* A lifeline SHALL show handles; dragging one down to empty canvas SHALL offer a lifeline to add and write a message to it ordered after the previous message; dropping on another lifeline SHALL write a message to it; a click SHALL write a message to the nearest lifeline on that side. The vertical order of messages SHALL always reflect the model's time order. */
-            @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Sequence View quick handles"; }
+            @SpecRef { spec = "openspec/changes/refine-quick-handles/specs/diagram-editor/spec.md"; title = "Sequence View quick handles"; }
             @Status { value = "implemented"; change = "refine-quick-handles"; }
             requirement <'DED-117.1'> MessageToANewLifeline {
                 doc /* WHEN the user drags from the handle of lifeline `driver` to empty canvas and chooses part `vehicle` THEN `vehicle` is shown as a lifeline and a message from `driver` to `vehicle` is written after the previous message */
-                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Sequence View quick handles: Message to a new lifeline"; }
+                @SpecRef { spec = "openspec/changes/refine-quick-handles/specs/diagram-editor/spec.md"; title = "Sequence View quick handles: Message to a new lifeline"; }
             }
         }
     }
     satisfy DiagramEditorCapability::DiagramEditorOpensDiagramFiles by ExtensionHostDiagramStructure::DiagramEditorPanel;
     satisfy DiagramEditorCapability::DiagramEditorOpensDiagramFiles by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramEditorCapability::SupportedDiagramKinds by ExtensionHostDiagramStructure::DiagramViewModel;
-    satisfy DiagramEditorCapability::SupportedDiagramKinds by CliStructure::DiagramCommands;
+    satisfy DiagramEditorCapability::SupportedDiagramKinds by ExtensionHostDiagramStructure::DiagramCommands;
     satisfy DiagramEditorCapability::LayoutEditing by DiagramWebviewStructure::Gestures;
     satisfy DiagramEditorCapability::LayoutEditing by DiagramWebviewStructure::AutoLayout;
     satisfy DiagramEditorCapability::LayoutEditing by ExtensionHostDiagramStructure::DiagramState;
-    satisfy DiagramEditorCapability::AddExistingElements by CliStructure::DiagramCommands;
+    satisfy DiagramEditorCapability::AddExistingElements by ExtensionHostDiagramStructure::DiagramCommands;
     satisfy DiagramEditorCapability::AddExistingElements by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::RemoveFromDiagram by ExtensionHostDiagramStructure::DiagramState;
     satisfy DiagramEditorCapability::RemoveFromDiagram by DiagramWebviewStructure::Keyboard;
@@ -1448,6 +1450,7 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::SequenceView by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramEditorCapability::SequenceView by DiagramWebviewStructure::AutoLayout;
     satisfy DiagramEditorCapability::UseCasesInTheGeneralView by ExtensionHostDiagramStructure::DiagramViewModel;
+    satisfy DiagramEditorCapability::UseCasesInTheGeneralView by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::EditActionsFromTheActionFlowView by RustCoreEditStructure::BehaviourEdits;
     satisfy DiagramEditorCapability::EditActionsFromTheActionFlowView by DiagramWebviewStructure::PaletteAndProperties;
     satisfy DiagramEditorCapability::EditStatesFromTheStateTransitionView by RustCoreEditStructure::BehaviourEdits;
@@ -1462,11 +1465,12 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::ClickALabelSelectsItsLine by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::ClickALabelSelectsItsLine by DiagramWebviewStructure::EdgeRouting;
     satisfy DiagramEditorCapability::SelectedLineHighlight by DiagramWebviewStructure::Renderer;
+    satisfy DiagramEditorCapability::SelectedLineHighlight by DiagramWebviewStructure::PageEntry;
     satisfy DiagramEditorCapability::LabelsDoNotOverlapAfterAutoLayout by DiagramWebviewStructure::AutoLayout;
     satisfy DiagramEditorCapability::LabelsDoNotOverlapAfterAutoLayout by DiagramWebviewStructure::EdgeRouting;
     satisfy DiagramEditorCapability::TransitionsBetweenNestedStates by RustCoreEditStructure::BehaviourEdits;
     satisfy DiagramEditorCapability::DirectedFeatures by RustCoreStructure::ElementModel;
-    satisfy DiagramEditorCapability::DiagramRootRules by CliStructure::DiagramCommands;
+    satisfy DiagramEditorCapability::DiagramRootRules by ExtensionHostDiagramStructure::DiagramCommands;
     satisfy DiagramEditorCapability::DiagramRootRules by ExtensionHostDiagramStructure::DiagramState;
     satisfy DiagramEditorCapability::FitOnFirstOpen by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::CanvasFocusIndicator by DiagramWebviewStructure::PageEntry;
@@ -1487,6 +1491,7 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::InlineRename by DiagramWebviewStructure::Keyboard;
     satisfy DiagramEditorCapability::InlineRename by RustCoreEditStructure::RenameMove;
     satisfy DiagramEditorCapability::ShowDocumentationOnNodes by DiagramWebviewStructure::Renderer;
+    satisfy DiagramEditorCapability::ShowDocumentationOnNodes by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramEditorCapability::EditDocumentationInline by DiagramWebviewStructure::Keyboard;
     satisfy DiagramEditorCapability::EditDocumentationInline by RustCoreEditStructure::PlanCore;
     satisfy DiagramEditorCapability::NestByDropping by DiagramWebviewStructure::Gestures;
@@ -1496,42 +1501,46 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::ShowAndHidePartsAndPorts by ExtensionHostDiagramStructure::DiagramState;
     satisfy DiagramEditorCapability::ShowAndHidePartsAndPorts by DiagramWebviewStructure::Keyboard;
     satisfy DiagramEditorCapability::DisplayRelatedElements by ExtensionHostDiagramStructure::DiagramState;
-    satisfy DiagramEditorCapability::CopyAndPasteNodes by ExtensionHostDiagramStructure::DiagramEditorPanel;
+    satisfy DiagramEditorCapability::DisplayRelatedElements by DiagramWebviewStructure::Keyboard;
+    satisfy DiagramEditorCapability::CopyAndPasteNodes by ExtensionHostDiagramStructure::DiagramLayoutCommands;
     satisfy DiagramEditorCapability::AlignAndDistribute by DiagramWebviewStructure::Gestures;
     satisfy DiagramEditorCapability::CompartmentVisibility by ExtensionHostDiagramStructure::DiagramState;
-    satisfy DiagramEditorCapability::CompartmentVisibility by ExtensionHostDiagramStructure::DiagramEditorPanel;
+    satisfy DiagramEditorCapability::CompartmentVisibility by ExtensionHostDiagramStructure::DiagramLayoutCommands;
     satisfy DiagramEditorCapability::Legend by DiagramWebviewStructure::Renderer;
-    satisfy DiagramEditorCapability::Legend by CliStructure::DiagramCommands;
+    satisfy DiagramEditorCapability::Legend by ExtensionHostDiagramStructure::DiagramCommands;
     satisfy DiagramEditorCapability::Aspects by ExtensionHostDiagramStructure::DiagramState;
-    satisfy DiagramEditorCapability::Aspects by CliStructure::DiagramCommands;
+    satisfy DiagramEditorCapability::Aspects by ExtensionHostDiagramStructure::DiagramCommands;
     satisfy DiagramEditorCapability::SpecializationAndDependencyTools by DiagramWebviewStructure::PaletteAndProperties;
     satisfy DiagramEditorCapability::SpecializationAndDependencyTools by RustCoreEditStructure::RelationEdits;
-    satisfy DiagramEditorCapability::DiagramNavigationHistory by ExtensionHostDiagramStructure::DiagramEditorPanel;
+    satisfy DiagramEditorCapability::DiagramNavigationHistory by ExtensionHostDiagramStructure::DiagramNavigation;
     satisfy DiagramEditorCapability::HighlightOverlayAndDismissal by DiagramWebviewStructure::WebviewSupport;
+    satisfy DiagramEditorCapability::HighlightOverlayAndDismissal by McpServerStructure::EditorUiDriver;
     satisfy DiagramEditorCapability::Walkthroughs by ExtensionHostStructure::Activation;
     satisfy DiagramEditorCapability::DecisionsSitBetweenTheirNeighbours by DiagramWebviewStructure::AutoLayout;
     satisfy DiagramEditorCapability::LayoutDirection by DiagramWebviewStructure::AutoLayout;
     satisfy DiagramEditorCapability::LayoutDirection by ExtensionHostDiagramStructure::DiagramState;
     satisfy DiagramEditorCapability::ActorDefinitionAssociation by ExtensionHostDiagramStructure::DiagramViewModel;
+    satisfy DiagramEditorCapability::ActorDefinitionAssociation by RustCoreEditStructure::DiagramTools;
     satisfy DiagramEditorCapability::RequirementContainmentEdges by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramEditorCapability::RequirementContainmentEdges by ExtensionHostDiagramStructure::DiagramState;
     satisfy DiagramEditorCapability::InterfaceEdges by DiagramWebviewStructure::AutoLayout;
     satisfy DiagramEditorCapability::InterfaceEdges by ExtensionHostDiagramStructure::DiagramViewModel;
+    satisfy DiagramEditorCapability::InterfaceEdges by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::AlternativesInTheSequenceView by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramEditorCapability::AlternativesInTheSequenceView by DiagramWebviewStructure::AutoLayout;
-    satisfy DiagramEditorCapability::CreateRelationshipFromASelection by CliStructure::DiagramCommands;
+    satisfy DiagramEditorCapability::CreateRelationshipFromASelection by ExtensionHostDiagramStructure::DiagramCommands;
     satisfy DiagramEditorCapability::CreateRelationshipFromASelection by RustCoreEditStructure::RelationEdits;
     satisfy DiagramEditorCapability::PropertiesPanelForAnyElement by ExtensionHostStructure::SidebarViews;
     satisfy DiagramEditorCapability::PropertiesPanelForAnyElement by ExtensionHostStructure::PropertiesState;
     satisfy DiagramEditorCapability::CanvasTools by DiagramWebviewStructure::PaletteAndProperties;
     satisfy DiagramEditorCapability::CanvasTools by DiagramWebviewStructure::Gestures;
     satisfy DiagramEditorCapability::VisibilityControls by ExtensionHostDiagramStructure::DiagramState;
-    satisfy DiagramEditorCapability::VisibilityControls by ExtensionHostDiagramStructure::DiagramEditorPanel;
+    satisfy DiagramEditorCapability::VisibilityControls by ExtensionHostDiagramStructure::DiagramLayoutCommands;
     satisfy DiagramEditorCapability::FindInDiagram by DiagramWebviewStructure::Keyboard;
-    satisfy DiagramEditorCapability::DisplayPathsAndSelectionModes by ExtensionHostDiagramStructure::DiagramEditorPanel;
+    satisfy DiagramEditorCapability::DisplayPathsAndSelectionModes by ExtensionHostDiagramStructure::DiagramLayoutCommands;
     satisfy DiagramEditorCapability::DisplayPathsAndSelectionModes by ExtensionHostDiagramStructure::DiagramState;
     satisfy DiagramEditorCapability::FrameBannerAndStyle by ExtensionHostDiagramStructure::DiagramState;
-    satisfy DiagramEditorCapability::FrameBannerAndStyle by ExtensionHostDiagramStructure::DiagramEditorPanel;
+    satisfy DiagramEditorCapability::FrameBannerAndStyle by ExtensionHostDiagramStructure::DiagramLayoutCommands;
     satisfy DiagramEditorCapability::DuplicateNodes by ExtensionHostDiagramStructure::DiagramEditorPanel;
     satisfy DiagramEditorCapability::DuplicateNodes by RustCoreEditStructure::RenameMove;
     satisfy DiagramEditorCapability::ActionFlowStartAndDoneNodes by DiagramWebviewStructure::PaletteAndProperties;
@@ -1563,6 +1572,7 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::DiagramOpenTime by ExtensionHostDiagramStructure::DiagramEditorPanel;
     satisfy DiagramEditorCapability::DiagramOpenTime by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::OpenInside by ExtensionHostDiagramStructure::DiagramState;
+    satisfy DiagramEditorCapability::OpenInside by ExtensionHostDiagramStructure::DiagramEditorPanel;
     satisfy DiagramEditorCapability::ChooseBetweenSeveralDiagrams by ExtensionHostDiagramStructure::DiagramState;
     satisfy DiagramEditorCapability::ChooseBetweenSeveralDiagrams by ExtensionHostDiagramStructure::DiagramEditorPanel;
     satisfy DiagramEditorCapability::NewUnsavedDiagramWhenNoneExists by ExtensionHostDiagramStructure::DiagramState;
@@ -1577,7 +1587,7 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::ShownInFromTheDiagram by DiagramWebviewStructure::Keyboard;
     satisfy DiagramEditorCapability::ShownInFromTheDiagram by ExtensionHostDiagramStructure::DiagramState;
     satisfy DiagramEditorCapability::GoUp by ExtensionHostDiagramStructure::DiagramState;
-    satisfy DiagramEditorCapability::GoUp by ExtensionHostDiagramStructure::DiagramEditorPanel;
+    satisfy DiagramEditorCapability::GoUp by ExtensionHostDiagramStructure::DiagramNavigation;
     satisfy DiagramEditorCapability::WaysToGoUp by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::WaysToGoUp by DiagramWebviewStructure::PaletteAndProperties;
     satisfy DiagramEditorCapability::FocusAfterMovingBetweenLevels by DiagramWebviewStructure::Renderer;
@@ -1588,7 +1598,7 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::MarkersDoNotSlowDownOpening by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramEditorCapability::NavigationAidsAreNotPartOfTheDiagram by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::Breadcrumb by DiagramWebviewStructure::PaletteAndProperties;
-    satisfy DiagramEditorCapability::ThePathShowsWhereTheUserCameFrom by ExtensionHostDiagramStructure::DiagramEditorPanel;
+    satisfy DiagramEditorCapability::ThePathShowsWhereTheUserCameFrom by ExtensionHostDiagramStructure::DiagramNavigation;
     satisfy DiagramEditorCapability::ConnectedToAndFlowsInProperties by DiagramWebviewStructure::PaletteAndProperties;
     satisfy DiagramEditorCapability::ConnectedToAndFlowsInProperties by ExtensionHostDiagramStructure::DiagramState;
     satisfy DiagramEditorCapability::OutsideConnectionsOfTheWholeDiagram by ExtensionHostDiagramStructure::DiagramState;
@@ -1597,8 +1607,8 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::WhatIsInsideInProperties by DiagramWebviewStructure::PaletteAndProperties;
     satisfy DiagramEditorCapability::WhatIsInsideInProperties by ExtensionHostDiagramStructure::DiagramState;
     satisfy DiagramEditorCapability::DrillDownForAgents by McpServerStructure::AgentTools;
-    satisfy DiagramEditorCapability::DrillDownForAgents by McpServerStructure::AgentIntegration;
-    satisfy DiagramEditorCapability::DrillDownStateForAgents by McpServerStructure::AgentIntegration;
+    satisfy DiagramEditorCapability::DrillDownForAgents by McpServerStructure::EditorUiDriver;
+    satisfy DiagramEditorCapability::DrillDownStateForAgents by McpServerStructure::EditorUiDriver;
     satisfy DiagramEditorCapability::DrillDownStateForAgents by McpServerStructure::AgentTools;
     satisfy DiagramEditorCapability::DrillDownInTheMarkdownPreview by MarkdownPreviewStructure::PreviewScript;
     satisfy DiagramEditorCapability::QuickHandleClickAndKeyboard by DiagramWebviewStructure::Renderer;

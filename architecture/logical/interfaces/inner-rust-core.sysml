@@ -24,7 +24,7 @@ package InnerRustCore {
     item def QualifiedName {
         doc /* A name written with its owners, such as Pkg::Part::port, quoted where a name needs it. */
     }
-    item def ElementQuery {
+    item def CoreElementQuery {
         doc /* A question about elements: a name to resolve from a place, an element to take supertypes or members of, or a qualified name to find. */
     }
     item def ElementAnswer {
@@ -175,7 +175,7 @@ package InnerRustCore {
     }
     port def AnalysisModelCallsPort {
         doc /* The calling end of the interface AnalysisModelCalls: what the caller sends and what it receives. */
-        out item elementQuery : ElementQuery;
+        out item elementQuery : CoreElementQuery;
         out item diagnostics : Diagnostics;
         in item elementAnswer : ElementAnswer;
         in item documentsToCheck : DocumentsToCheck;
@@ -184,14 +184,14 @@ package InnerRustCore {
         doc /* The checks ask the model for elements, resolved names and IDs; the other way, the index hands the validator the files whose problems may have changed and takes their problems back. */
         end caller : AnalysisModelCallsPort;
         end provider : ~AnalysisModelCallsPort;
-        flow of ElementQuery from caller.elementQuery to provider.elementQuery;
+        flow of CoreElementQuery from caller.elementQuery to provider.elementQuery;
         flow of Diagnostics from caller.diagnostics to provider.diagnostics;
         flow of ElementAnswer from provider.elementAnswer to caller.elementAnswer;
         flow of DocumentsToCheck from provider.documentsToCheck to caller.documentsToCheck;
     }
     port def DiagramsModelCallsPort {
         doc /* The calling end of the interface DiagramsModelCalls: what the caller sends and what it receives. */
-        out item elementQuery : ElementQuery;
+        out item elementQuery : CoreElementQuery;
         in item elementAnswer : ElementAnswer;
         in item idAssignment : IdAssignment;
     }
@@ -199,7 +199,7 @@ package InnerRustCore {
         doc /* The diagram files ask the model for the element and the stable ID that an item stands for, by ID or by qualified name, and for the standard library elements. */
         end caller : DiagramsModelCallsPort;
         end provider : ~DiagramsModelCallsPort;
-        flow of ElementQuery from caller.elementQuery to provider.elementQuery;
+        flow of CoreElementQuery from caller.elementQuery to provider.elementQuery;
         flow of ElementAnswer from provider.elementAnswer to caller.elementAnswer;
         flow of IdAssignment from provider.idAssignment to caller.idAssignment;
     }
@@ -229,7 +229,7 @@ package InnerRustCore {
     }
     port def EditPlannerModelCallsPort {
         doc /* The calling end of the interface EditPlannerModelCalls: what the caller sends and what it receives. */
-        out item elementQuery : ElementQuery;
+        out item elementQuery : CoreElementQuery;
         in item elementAnswer : ElementAnswer;
         in item idAssignment : IdAssignment;
     }
@@ -237,7 +237,7 @@ package InnerRustCore {
         doc /* The edit planner reads elements, resolves names and takes element IDs from the model to plan text edits. */
         end caller : EditPlannerModelCallsPort;
         end provider : ~EditPlannerModelCallsPort;
-        flow of ElementQuery from caller.elementQuery to provider.elementQuery;
+        flow of CoreElementQuery from caller.elementQuery to provider.elementQuery;
         flow of ElementAnswer from provider.elementAnswer to caller.elementAnswer;
         flow of IdAssignment from provider.idAssignment to caller.idAssignment;
     }
@@ -369,7 +369,7 @@ package InnerRustCore {
     }
     port def ToolHandlersModelCallsPort {
         doc /* The calling end of the interface ToolHandlersModelCalls: what the caller sends and what it receives. */
-        out item elementQuery : ElementQuery;
+        out item elementQuery : CoreElementQuery;
         in item elementAnswer : ElementAnswer;
         in item idAssignment : IdAssignment;
     }
@@ -377,7 +377,7 @@ package InnerRustCore {
         doc /* The tools read elements, resolve names and take element IDs from the model. */
         end caller : ToolHandlersModelCallsPort;
         end provider : ~ToolHandlersModelCallsPort;
-        flow of ElementQuery from caller.elementQuery to provider.elementQuery;
+        flow of CoreElementQuery from caller.elementQuery to provider.elementQuery;
         flow of ElementAnswer from provider.elementAnswer to caller.elementAnswer;
         flow of IdAssignment from provider.idAssignment to caller.idAssignment;
     }
@@ -395,7 +395,7 @@ package InnerRustCore {
     }
     port def ApiModelCallsPort {
         doc /* The calling end of the interface ApiModelCalls: what the caller sends and what it receives. */
-        out item elementQuery : ElementQuery;
+        out item elementQuery : CoreElementQuery;
         in item elementAnswer : ElementAnswer;
         in item idAssignment : IdAssignment;
     }
@@ -403,7 +403,7 @@ package InnerRustCore {
         doc /* The model requests of the language server read the element tree, the element details and the IDs from the model. */
         end caller : ApiModelCallsPort;
         end provider : ~ApiModelCallsPort;
-        flow of ElementQuery from caller.elementQuery to provider.elementQuery;
+        flow of CoreElementQuery from caller.elementQuery to provider.elementQuery;
         flow of ElementAnswer from provider.elementAnswer to caller.elementAnswer;
         flow of IdAssignment from provider.idAssignment to caller.idAssignment;
     }
@@ -487,14 +487,14 @@ package InnerRustCore {
     }
     port def NameResolutionWorkspaceIndexCallsPort {
         doc /* The calling end of the interface NameResolutionWorkspaceIndexCalls: what the caller sends and what it receives. */
-        out item elementQuery : ElementQuery;
+        out item elementQuery : CoreElementQuery;
         in item elementAnswer : ElementAnswer;
     }
     interface def NameResolutionWorkspaceIndexCalls {
         doc /* Name resolution looks up root names, qualified names and documents in the index. */
         end caller : NameResolutionWorkspaceIndexCallsPort;
         end provider : ~NameResolutionWorkspaceIndexCallsPort;
-        flow of ElementQuery from caller.elementQuery to provider.elementQuery;
+        flow of CoreElementQuery from caller.elementQuery to provider.elementQuery;
         flow of ElementAnswer from provider.elementAnswer to caller.elementAnswer;
     }
     port def WorkspaceIndexLibrarySnapshotCallsPort {

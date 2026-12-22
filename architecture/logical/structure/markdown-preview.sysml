@@ -5,23 +5,25 @@ package MarkdownPreviewStructure {
     private import ContextInterfaces::*;
     private import InnerMarkdownPreview::*;
     private import FnMarkdownPreview::*;
-    doc /* The parts of MarkdownPreview: its components and, below them, the leaf components that own the code. */
+    doc /* The parts of MarkdownPreview: the preview script that runs in the preview, and the extension side with its two leaves. */
 
     #System #Subsystem part def MarkdownPreview {
         doc /* The Markdown preview support: a markdown-it plugin turns links to .sysmld diagrams into read-only drawings in the VS Code Markdown preview, laid out and drawn with the same code as the diagram page. */
         part extensionSide : PreviewExtensionSide;
-        part previewPage : PreviewPage;
+        part previewScript : PreviewScript;
         port previewDiagramResolution : PreviewDiagramResolutionPort;
         port viewerPreviewResolution : ~ViewerPreviewResolutionPort;
         port previewDrawing : PreviewDrawingPort;
         port previewPageBundle : ~PreviewPageBundlePort;
         port markdownPreviewApi : MarkdownPreviewApiPort;
+        port fileReadingMarkdownPreview : WorkspaceFileReadingPort;
+        bind fileReadingMarkdownPreview = extensionSide.fileReadingMarkdownPreview;
         bind previewDiagramResolution = extensionSide.previewDiagramResolution;
         bind viewerPreviewResolution = extensionSide.viewerPreviewResolution;
-        bind previewDrawing = previewPage.previewDrawing;
-        bind previewPageBundle = previewPage.previewPageBundle;
+        bind previewDrawing = previewScript.previewDrawing;
+        bind previewPageBundle = previewScript.previewPageBundle;
         bind markdownPreviewApi = extensionSide.markdownPreviewApi;
-        interface diagramPlaceholders : DiagramPlaceholders connect extensionSide.diagramPlaceholders to previewPage.diagramPlaceholders;
+        interface diagramPlaceholders : DiagramPlaceholders connect extensionSide.diagramPlaceholders to previewScript.diagramPlaceholders;
     }
 
     #Component part def PreviewExtensionSide {
@@ -32,6 +34,8 @@ package MarkdownPreviewStructure {
         port viewerPreviewResolution : ~ViewerPreviewResolutionPort;
         port markdownPreviewApi : MarkdownPreviewApiPort;
         port diagramPlaceholders : DiagramPlaceholdersPort;
+        port fileReadingMarkdownPreview : WorkspaceFileReadingPort;
+        bind fileReadingMarkdownPreview = previewPlugin.fileReadingMarkdownPreview;
         bind previewDiagramResolution = previewResolve.previewDiagramResolution;
         bind viewerPreviewResolution = previewResolve.viewerPreviewResolution;
         bind markdownPreviewApi = previewPlugin.markdownPreviewApi;
@@ -40,34 +44,24 @@ package MarkdownPreviewStructure {
     }
 
     #Leaf part def PreviewPlugin {
-        doc /* The markdown-it plugin and the preview glue: it keeps a link to a diagram file and adds a placeholder after it, and draws the preview again when a diagram or the model changes. */
+        doc /* The markdown-it plugin and the preview glue: it keeps a link to a diagram file and adds a placeholder after it, reads the linked diagram file from disk, and draws the preview again when a diagram or the model changes. */
         @Owns { glob = "src/markdown/{plugin,preview}.ts"; }
         port markdownPreviewApi : MarkdownPreviewApiPort;
         port diagramPlaceholders : DiagramPlaceholdersPort;
         port diagramLinkResolution : DiagramLinkResolutionPort;
+        port fileReadingMarkdownPreview : WorkspaceFileReadingPort;
         perform action markLinkedDiagrams : Plugin::MarkLinkedDiagrams;
         perform action refreshDiagramPreview : Plugin::RefreshDiagramPreview;
     }
 
     #Leaf part def PreviewResolve {
-        doc /* Reads a linked diagram file and resolves it against the workspace model like the diagram editor; it is also used by the gallery scripts. */
+        doc /* Takes the text of a linked diagram file and resolves it against the workspace model like the diagram editor; it is also used by the gallery scripts. */
         @Owns { glob = "src/markdown/resolve.ts"; }
         port previewDiagramResolution : PreviewDiagramResolutionPort;
         port viewerPreviewResolution : ~ViewerPreviewResolutionPort;
         port diagramLinkResolution : ~DiagramLinkResolutionPort;
         perform action resolveLinkedDiagram : Resolve::ResolveLinkedDiagram;
         perform action keepResolvedDiagrams : Resolve::KeepResolvedDiagrams;
-    }
-
-    #Component part def PreviewPage {
-        doc /* The script that runs inside the preview page. */
-        part previewScript : PreviewScript;
-        port previewDrawing : PreviewDrawingPort;
-        port previewPageBundle : ~PreviewPageBundlePort;
-        port diagramPlaceholders : ~DiagramPlaceholdersPort;
-        bind previewDrawing = previewScript.previewDrawing;
-        bind previewPageBundle = previewScript.previewPageBundle;
-        bind diagramPlaceholders = previewScript.diagramPlaceholders;
     }
 
     #Leaf part def PreviewScript {

@@ -6,11 +6,12 @@ package RustCoreEditStructure {
     private import InnerRustCore::*;
     private import InnerRustCoreEdit::*;
     private import FnRustCoreEdit::*;
-    doc /* The parts of RustCore (Edit): the edit planner, the agent tool handlers and the thin faces of the crate, with their components and, below them, the leaf components that own the code. */
+    doc /* The parts of RustCore that plan edits, run the agent tools and face the other programs: the edit planner, the agent tool handlers and the thin faces of the crate, with their components and, below them, the leaf components that own the code. */
 
     #Component part def EditPlanner {
         doc /* Turns an operation on elements into a plan of text edits per file, without touching any file. */
         part planCore : PlanCore;
+        part propertyEdits : PropertyEdits;
         part renameMove : RenameMove;
         part relationEdits : RelationEdits;
         part behaviourEdits : BehaviourEdits;
@@ -31,6 +32,7 @@ package RustCoreEditStructure {
         port apiEditPlannerCalls : ~ApiEditPlannerCallsPort;
         bind apiEditPlannerCalls = planCore.apiEditPlannerCalls;
         interface renameMovePlanningToolkit : PlanningToolkit connect renameMove.planningToolkit to planCore.toolkitForRenameMove;
+        interface propertyEditsPlanningToolkit : PlanningToolkit connect propertyEdits.planningToolkit to planCore.toolkitForPropertyEdits;
         interface relationEditsPlanningToolkit : PlanningToolkit connect relationEdits.planningToolkit to planCore.toolkitForRelationEdits;
         interface behaviourEditsPlanningToolkit : PlanningToolkit connect behaviourEdits.planningToolkit to planCore.toolkitForBehaviourEdits;
         interface requirementEditsPlanningToolkit : PlanningToolkit connect requirementEdits.planningToolkit to planCore.toolkitForRequirementEdits;
@@ -44,9 +46,10 @@ package RustCoreEditStructure {
     }
 
     #Leaf part def PlanCore {
-        doc /* The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members, writes references with their imports, comments, properties and types. */
-        @Owns { glob = "crates/sysml-core/src/edit/{mod,text,decl,insert,refs,refscan,comment,add_element,add_member,props,settype,direction}.rs"; }
+        doc /* The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments. */
+        @Owns { glob = "crates/sysml-core/src/edit/{mod,text,decl,insert,refs,refscan,comment,add_element,add_member}.rs"; }
         port toolkitForRenameMove : ~PlanningToolkitPort;
+        port toolkitForPropertyEdits : ~PlanningToolkitPort;
         port toolkitForRelationEdits : ~PlanningToolkitPort;
         port toolkitForBehaviourEdits : ~PlanningToolkitPort;
         port toolkitForRequirementEdits : ~PlanningToolkitPort;
@@ -60,14 +63,21 @@ package RustCoreEditStructure {
         perform action loadEditProject : Planning::LoadEditProject;
         perform action planEdit : Planning::PlanEdit;
         perform action validatePlan : Planning::ValidatePlan;
-        perform action applyTextEdits : Planning::ApplyTextEdits;
+        perform action spliceTextEdits : Planning::SpliceTextEdits;
         perform action insertMember : Planning::InsertMember;
         perform action planAddElement : Planning::PlanAddElement;
         perform action planAddMember : Planning::PlanAddMember;
         perform action locateDeclaration : Planning::LocateDeclaration;
         perform action writeReference : Planning::WriteReference;
         perform action scanReferences : Planning::ScanReferences;
-        perform action planSetProperties : Planning::PlanSetProperties;
+        perform action planSetDocumentation : Planning::PlanSetDocumentation;
+    }
+
+    #Leaf part def PropertyEdits {
+        doc /* Plans that change one property of one element: its short name, multiplicity, visibility, type or direction. */
+        @Owns { glob = "crates/sysml-core/src/edit/{props,settype,direction}.rs"; }
+        port planningToolkit : PlanningToolkitPort;
+        perform action planSetProperties : PropertyEditing::PlanSetProperties;
     }
 
     #Leaf part def RenameMove {
@@ -96,7 +106,7 @@ package RustCoreEditStructure {
         port statementWritingForBehaviour : ~StatementWritingPort;
         port statementWritingForRequirements : ~StatementWritingPort;
         port refactoringCalls : RefactoringCallsPort;
-        perform action listRelationshipKinds : Relationships::ListRelationshipKinds;
+        perform action listRelationshipKindsOfPair : Relationships::ListRelationshipKindsOfPair;
         perform action planRelationship : Relationships::PlanRelationship;
         perform action planSpecialization : Relationships::PlanSpecialization;
         perform action planRedefinition : Relationships::PlanRedefinition;
@@ -152,6 +162,8 @@ package RustCoreEditStructure {
         part dodafTools : DodafTools;
         port bridgeCoreCalls : ~BridgeCoreCallsPort;
         bind bridgeCoreCalls = toolDispatch.bridgeCoreCalls;
+        port fileAccessRustCore : WorkspaceFileAccessPort;
+        bind fileAccessRustCore = diagramTools.fileAccessRustCore;
         port toolHandlersEditPlannerCalls : ToolHandlersEditPlannerCallsPort;
         bind toolHandlersEditPlannerCalls = modelEditTools.toolHandlersEditPlannerCalls;
         port toolHandlersModelCalls : ToolHandlersModelCallsPort;
@@ -196,6 +208,7 @@ package RustCoreEditStructure {
         perform action readDeleteImpactTool : Dispatch::ReadDeleteImpactTool;
         perform action setVisibilityTool : Dispatch::SetVisibilityTool;
         perform action renameElementTool : Dispatch::RenameElementTool;
+        perform action deleteElementTool : Dispatch::DeleteElementTool;
     }
 
     #Leaf part def DiagramTools {
@@ -206,18 +219,21 @@ package RustCoreEditStructure {
         port toolRouting : ~ToolRoutingPort;
         port diagramBuildingForDodaf : ~DiagramBuildingPort;
         port toolHandlersDiagramsCalls : ToolHandlersDiagramsCallsPort;
+        port fileAccessRustCore : WorkspaceFileAccessPort;
         perform action listDiagrams : DiagramToolCalls::ListDiagrams;
         perform action readDiagram : DiagramToolCalls::ReadDiagram;
         perform action createDiagram : DiagramToolCalls::CreateDiagram;
         perform action addToDiagram : DiagramToolCalls::AddToDiagram;
+        perform action removeFromDiagram : DiagramToolCalls::RemoveFromDiagram;
         perform action layoutDiagram : DiagramToolCalls::LayoutDiagram;
         perform action setDiagramView : DiagramToolCalls::SetDiagramView;
+        perform action showHideDiagramMembersTool : DiagramToolCalls::ShowHideDiagramMembersTool;
         perform action applyDiagramAspect : DiagramToolCalls::ApplyDiagramAspect;
         perform action readShownIn : DiagramToolCalls::ReadShownIn;
         perform action checkDiagramTool : DiagramToolCalls::CheckDiagramTool;
         perform action buildDiagramListTool : DiagramToolCalls::BuildDiagramListTool;
         perform action checkDiagramList : DiagramToolCalls::CheckDiagramList;
-        perform action initDiagramList : DiagramToolCalls::InitDiagramList;
+        perform action createDiagramListFile : DiagramToolCalls::CreateDiagramListFile;
         perform action computeDiagramRelations : DiagramToolCalls::ComputeDiagramRelations;
     }
 
@@ -229,12 +245,16 @@ package RustCoreEditStructure {
         port toolHandlersEditPlannerCalls : ToolHandlersEditPlannerCallsPort;
         perform action createElementTool : EditTools::CreateElementTool;
         perform action setPropertiesTool : EditTools::SetPropertiesTool;
+        perform action setExpressionTool : EditTools::SetExpressionTool;
         perform action createRelationshipTool : EditTools::CreateRelationshipTool;
         perform action repairElementTool : EditTools::RepairElementTool;
+        perform action redefineFeatureTool : EditTools::RedefineFeatureTool;
         perform action duplicateElementTool : EditTools::DuplicateElementTool;
         perform action setTransitionTool : EditTools::SetTransitionTool;
+        perform action stateActionTool : EditTools::StateActionTool;
         perform action addCaseMemberTool : EditTools::AddCaseMemberTool;
         perform action createVariationTool : EditTools::CreateVariationTool;
+        perform action setVariantTool : EditTools::SetVariantTool;
         perform action requirementPartTool : EditTools::RequirementPartTool;
         perform action exportPackageTool : EditTools::ExportPackageTool;
         perform action findReplaceTool : EditTools::FindReplaceTool;
@@ -260,7 +280,7 @@ package RustCoreEditStructure {
         perform action planDodafViewsTool : DodafToolCalls::PlanDodafViewsTool;
         perform action generateDodafTool : DodafToolCalls::GenerateDodafTool;
         perform action addDodafLibraryTool : DodafToolCalls::AddDodafLibraryTool;
-        perform action checkDodafPlan : DodafToolCalls::CheckDodafPlan;
+        perform action checkDodafViewGaps : DodafToolCalls::CheckDodafViewGaps;
         perform action buildDodafTables : DodafToolCalls::BuildDodafTables;
     }
 

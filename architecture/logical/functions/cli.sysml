@@ -119,7 +119,7 @@ package FnCli {
     package Checking {
         doc /* Functions of CheckAndFormat about checking. */
         #SystemFunction action def RunCheckCommand {
-            doc /* Print the one problem list of the project (syntax, names, rules, format drift, optionally DoDAF plan gaps) and exit 1 on errors, or on warnings with --strict (sysml check). */
+            doc /* Print the one problem list of the project (syntax, names, rules, format drift, optionally DoDAF plan gaps) and exit 1 on errors, or on warnings with --strict (sysml check). It always reads the files on disk, never the unsaved text of a running server, and it writes .sysml/ids.json when the project has no errors. */
             @Code { glob = "crates/sysml-cli/src/check_cmd.rs"; }
             in item commandArguments : CommandArguments;
             out item cliProblemList : CliProblemList;
@@ -188,19 +188,19 @@ package FnCli {
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
-        #SystemFunction action def InitDiagramList {
+        #SystemFunction action def InitDiagramListCommand {
             doc /* Write diagrams.toml from the diagram files that exist, or from a JSON list (sysml diagrams init). */
             @Code { glob = "crates/sysml-cli/src/diagrams_cmd.rs"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
-        #SystemFunction action def CheckDiagramList {
+        #SystemFunction action def CheckDiagramListCommand {
             doc /* Check the listed diagrams against the list and the quality bar, without the editor (sysml diagrams check). */
             @Code { glob = "crates/sysml-cli/src/diagrams_cmd.rs"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
-        #SystemFunction action def BuildDiagramList {
+        #SystemFunction action def BuildDiagramListCommand {
             doc /* Create or update all listed diagrams: files, nodes and lines here, layout and save through the editor of the project when one is open (sysml diagrams build). */
             @Code { glob = "crates/sysml-cli/src/diagrams_cmd.rs"; }
             in item commandArguments : CommandArguments;

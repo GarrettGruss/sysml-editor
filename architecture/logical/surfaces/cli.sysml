@@ -322,9 +322,9 @@ package SurfaceCli {
         dependency from 'diagram migrate' to FnCli::Commands::MigrateDiagramFilesCommand;
         dependency from 'diagram check' to FnCli::Diagrams::CheckDiagramFilesCommand;
         dependency from 'diagrams' to FnCli::Diagrams::RunDiagramsCommand;
-        dependency from 'diagrams init' to FnCli::Diagrams::InitDiagramList;
-        dependency from 'diagrams check' to FnCli::Diagrams::CheckDiagramList;
-        dependency from 'diagrams build' to FnCli::Diagrams::BuildDiagramList;
+        dependency from 'diagrams init' to FnCli::Diagrams::InitDiagramListCommand;
+        dependency from 'diagrams check' to FnCli::Diagrams::CheckDiagramListCommand;
+        dependency from 'diagrams build' to FnCli::Diagrams::BuildDiagramListCommand;
     }
     item def CliServiceCommands {
         doc /* The commands that run servers, install skills and agent registration, and check the physical model. */

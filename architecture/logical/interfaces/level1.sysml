@@ -1,6 +1,6 @@
 package InterfacesL1 {
     private import Arch::*;
-    doc /* The interfaces between the subsystems of the SysML Editor (level 1) and the items that pass through them. One interface joins each pair of subsystems that interact; the detail of who inside each subsystem takes part is written below it. An interface marked with the protocol stereotype is realised at run time (a started program, a message, a socket, a build step) and not by a code dependency. In each interface the caller is the end that starts the exchange. */
+    doc /* The interfaces between the subsystems of the SysML Editor (level 1) and the items that pass through them. One interface joins each pair of subsystems that interact; the detail of who inside each subsystem takes part is written below it. An interface marked with the protocol stereotype is realised at run time (a started program, a message, a socket, a build step); where the two sides also share code, the interface says so. An interface without the stereotype is realised by code dependencies. In each interface the caller is the end that starts the exchange. */
     item def CoreRequest {
         doc /* A call into the core library: text or a model snapshot together with the operation wanted (parse, check, format, plan an edit) and its options. */
     }
@@ -32,10 +32,16 @@ package InterfacesL1 {
         doc /* The answer of one sysml command, as plain text or as JSON with the same content: the result or the problems found, and a numeric exit code that a script can test. */
     }
     item def LspMessage {
-        doc /* A request or notification of the language server protocol, the standard one that editors speak or a custom sysml/* or model/* message of this editor. */
+        doc /* A request or notification that the extension host starts, in the language server protocol: a standard one that editors speak or a custom sysml/* or model/* message of this editor. */
     }
     item def LspReply {
-        doc /* The language server's answer to a request of the language server protocol. */
+        doc /* The language server's answer to a request that the extension host sent. */
+    }
+    item def LspServerMessage {
+        doc /* A request or notification that the language server starts on its own: new problems to show, a changed model, a plan of text edits to apply, a registration of capabilities, or a request to run a tool that needs the editor. */
+    }
+    item def LspClientAnswer {
+        doc /* The extension host's answer to a request that the language server started, for example whether a plan of edits was applied. */
     }
     item def DiagramViewModel {
         doc /* The plain description of what a diagram page draws: its nodes, lines, lanes and style, with no reference to the model behind them. */
@@ -146,16 +152,20 @@ package InterfacesL1 {
     }
 
     port def BridgeCommandHostingPort {
-        doc /* The bridge's end: it passes the arguments of sysml mcp to the command line's code and receives the envelope. */
+        doc /* The bridge's end: it takes the arguments of sysml mcp from the command line's code and returns the envelope, and it receives the tool calls that the command line forwards to a live server and returns their results. */
         out item commandArguments : CommandArguments;
         in item envelope : Envelope;
+        in item toolCall : ToolCall;
+        out item toolResult : ToolResult;
     }
     interface def BridgeCommandHosting {
-        doc /* The bridge, which an agent starts as the command sysml mcp, is a subcommand of the sysml program and uses the command line's argument parsing, envelope and server discovery. */
+        doc /* The bridge's Rust file is a subcommand of the sysml program (sysml mcp) and uses the command line's argument parsing, envelope and server discovery. The traffic goes both ways: the command line starts the bridge, and query, validate, apply and the diagram commands send their calls to the live language server through the bridge's code, so the command line reaches a running server through the McpServer subsystem. */
         end caller : BridgeCommandHostingPort;
         end provider : ~BridgeCommandHostingPort;
         flow of CommandArguments from caller.commandArguments to provider.commandArguments;
         flow of Envelope from provider.envelope to caller.envelope;
+        flow of ToolCall from provider.toolCall to caller.toolCall;
+        flow of ToolResult from caller.toolResult to provider.toolResult;
     }
 
     port def ServerCoreCallsPort {
@@ -229,7 +239,7 @@ package InterfacesL1 {
         in item toolResult : ToolResult;
     }
     interface def LocalSocketProtocol {
-        doc /* The bridge reaches the live language server of a workspace on its local socket with framed JSON-RPC messages, and so sees text that is not yet saved. */
+        doc /* The bridge reaches the live language server of a workspace on its local socket with framed JSON-RPC messages, and so sees text that is not yet saved. The bridge's Rust program is compiled into the same binary as the server and uses the server's socket and discovery code directly. */
         @Protocol;
         end caller : LocalSocketProtocolPort;
         end provider : ~LocalSocketProtocolPort;
@@ -238,17 +248,21 @@ package InterfacesL1 {
     }
 
     port def LanguageServerProtocolPort {
-        doc /* The extension host's end: it starts the server and sends each request or notification, and receives the replies. */
+        doc /* The extension host's end: it starts the server and sends each request or notification, receives the replies, and also receives what the server starts and answers it. */
         out item lspMessage : LspMessage;
         in item lspReply : LspReply;
+        in item lspServerMessage : LspServerMessage;
+        out item lspClientAnswer : LspClientAnswer;
     }
     interface def LanguageServerProtocol {
-        doc /* The extension host talks to the language server over standard input and output with the language server protocol and the custom sysml/* and model/* messages. */
+        doc /* The extension host starts the language server and talks to it over standard input and output with the language server protocol and the custom sysml/* and model/* messages. Both sides start messages: the host asks questions and sends the editor's text changes, and the server on its own publishes problems, reports model changes, asks the host to apply a plan of edits and asks it to run tools that need the editor. */
         @Protocol;
         end caller : LanguageServerProtocolPort;
         end provider : ~LanguageServerProtocolPort;
         flow of LspMessage from caller.lspMessage to provider.lspMessage;
         flow of LspReply from provider.lspReply to caller.lspReply;
+        flow of LspServerMessage from provider.lspServerMessage to caller.lspServerMessage;
+        flow of LspClientAnswer from caller.lspClientAnswer to provider.lspClientAnswer;
     }
 
     port def DiagramPageMessagesPort {
@@ -257,7 +271,7 @@ package InterfacesL1 {
         in item diagramIntent : DiagramIntent;
     }
     interface def DiagramPageMessages {
-        doc /* The extension host sends the diagram page what to draw and the page sends back what the user asked for; the page never reads the model itself. */
+        doc /* The extension host sends the diagram page what to draw and the page sends back what the user asked for, as messages; the page never reads the model itself. The two sides also share code: the host imports the page's route-edit module to adjust a route, and the page imports the host's route-fit and lane-plan modules and its view-model definitions, so that both compute routes and lanes alike. */
         @Protocol;
         end caller : DiagramPageMessagesPort;
         end provider : ~DiagramPageMessagesPort;
@@ -271,7 +285,7 @@ package InterfacesL1 {
         in item requirementsIntent : RequirementsIntent;
     }
     interface def RequirementsPageMessages {
-        doc /* The extension host sends the requirements page its tables and document and the page sends back what the user asked for. */
+        doc /* The extension host sends the requirements page its tables and document and the page sends back what the user asked for, as messages. The two sides share the message and view-model definitions (protocol.ts, matrix-shape.ts, configurations-shape.ts), which belong to the page's side. */
         @Protocol;
         end caller : RequirementsPageMessagesPort;
         end provider : ~RequirementsPageMessagesPort;
@@ -362,25 +376,29 @@ package InterfacesL1 {
     }
 
     port def AgentToolHostingPort {
-        doc /* The tool layer's end: it starts each call with the agent's tool call and receives the result from the host's services. */
+        doc /* The tool layer's end: it starts each call with the agent's tool call or test gesture and receives the result from the host's services. */
         out item toolCall : ToolCall;
         in item toolResult : ToolResult;
+        out item uiGesture : UiGesture;
+        in item uiGestureResult : UiGestureResult;
     }
     interface def AgentToolHosting {
-        doc /* The tool layer and the MCP server that run inside the extension host answer agent tool calls with the host's model service, diagram service, client and editor state. */
+        doc /* The tool layer and the MCP server that run inside the extension host answer agent tool calls with the host's model service, diagram service, client and editor state; the UI driver also asks the diagram editor and the requirements editor of the host to send a test gesture to their page and gets the page's answer back. */
         end caller : AgentToolHostingPort;
         end provider : ~AgentToolHostingPort;
         flow of ToolCall from caller.toolCall to provider.toolCall;
         flow of ToolResult from provider.toolResult to caller.toolResult;
+        flow of UiGesture from caller.uiGesture to provider.uiGesture;
+        flow of UiGestureResult from provider.uiGestureResult to caller.uiGestureResult;
     }
 
     port def UiGestureContractPort {
-        doc /* The UI driver's end: it sends a gesture and receives the page's answer. */
+        doc /* The UI driver's end: the gesture and result definitions that it uses. */
         out item uiGesture : UiGesture;
         in item uiGestureResult : UiGestureResult;
     }
     interface def UiGestureContract {
-        doc /* The agent's UI driver sends test gestures to the diagram page and the page answers each one. */
+        doc /* The UI driver and the diagram page agree on the same definitions of the test gestures and of the answers (ui-gestures.ts), which is the code they share. The driver never reaches the page itself: it calls the diagram editor in the extension host (AgentToolHosting), which posts the gesture to the page (DiagramPageMessages). */
         end caller : UiGestureContractPort;
         end provider : ~UiGestureContractPort;
         flow of UiGesture from caller.uiGesture to provider.uiGesture;
@@ -388,12 +406,12 @@ package InterfacesL1 {
     }
 
     port def RequirementsGestureContractPort {
-        doc /* The UI driver's end: it sends a gesture and receives the page's answer. */
+        doc /* The UI driver's end: the gesture and result definitions that it uses. */
         out item uiGesture : UiGesture;
         in item uiGestureResult : UiGestureResult;
     }
     interface def RequirementsGestureContract {
-        doc /* The agent's UI driver sends test gestures to the requirements page and the page answers each one. */
+        doc /* The UI driver and the requirements page agree on the same definitions of the test gestures and of the answers (protocol.ts, ui-gestures.ts), which is the code they share. The driver never reaches the page itself: it calls the requirements editor in the extension host (AgentToolHosting), which posts the gesture to the page (RequirementsPageMessages). */
         end caller : RequirementsGestureContractPort;
         end provider : ~RequirementsGestureContractPort;
         flow of UiGesture from caller.uiGesture to provider.uiGesture;
@@ -464,7 +482,7 @@ package InterfacesL1 {
         in item bundleSource : BundleSource;
     }
     interface def ViewerPageBundle {
-        doc /* The build bundles the viewer page for the gallery, so that it runs in a browser. */
+        doc /* The build bundles the viewer page for the gallery, so that it runs in a browser. The bundler also imports the gallery's folder name from the gallery scripts (gallery-lib.ts). */
         @Protocol;
         end caller : ViewerPageBundlePort;
         end provider : ~ViewerPageBundlePort;

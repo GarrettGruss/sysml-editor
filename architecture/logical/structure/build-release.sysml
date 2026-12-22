@@ -5,13 +5,13 @@ package BuildReleaseStructure {
     private import ContextInterfaces::*;
     private import InnerBuildRelease::*;
     private import FnBuildRelease::*;
-    doc /* The parts of BuildRelease: its components and, below them, the leaf components that own the code. */
+    doc /* The parts of BuildRelease: its leaf components, which own the code, and the component Release that groups the installer and the workflows. */
 
     #System #Subsystem part def BuildRelease {
         doc /* Builds, checks and releases the product: bundling the extension, the web pages and the bridge, packaging a build for each platform, the installer, the parser parity gate, and the CI, release and deploy-branch workflows on GitHub. */
-        part build : Build;
+        part bundling : Bundling;
         part release : Release;
-        part gate : Gate;
+        part parserGate : ParserGate;
         port toolContractReading : ToolContractReadingPort;
         port extensionBundle : ExtensionBundlePort;
         port diagramPageBundle : DiagramPageBundlePort;
@@ -25,12 +25,12 @@ package BuildReleaseStructure {
         port extensionInstallation : ExtensionInstallationPort;
         port releaseDownload : ReleaseDownloadPort;
         port workflowHosting : WorkflowHostingPort;
-        bind toolContractReading = build.toolContractReading;
-        bind extensionBundle = build.extensionBundle;
-        bind diagramPageBundle = build.diagramPageBundle;
-        bind requirementsPageBundle = build.requirementsPageBundle;
-        bind previewPageBundle = build.previewPageBundle;
-        bind viewerPageBundle = build.viewerPageBundle;
+        bind toolContractReading = bundling.toolContractReading;
+        bind extensionBundle = bundling.extensionBundle;
+        bind diagramPageBundle = bundling.diagramPageBundle;
+        bind requirementsPageBundle = bundling.requirementsPageBundle;
+        bind previewPageBundle = bundling.previewPageBundle;
+        bind viewerPageBundle = bundling.viewerPageBundle;
         bind binaryBuild = release.binaryBuild;
         bind galleryPublishing = release.galleryPublishing;
         bind commandLineInvocation = release.commandLineInvocation;
@@ -38,27 +38,8 @@ package BuildReleaseStructure {
         bind extensionInstallation = release.extensionInstallation;
         bind releaseDownload = release.releaseDownload;
         bind workflowHosting = release.workflowHosting;
-        interface pipelineBuildSteps : PipelineBuildSteps connect release.pipelineBuildSteps to build.pipelineBuildSteps;
-        interface pipelineParityRuns : PipelineParityRuns connect release.pipelineParityRuns to gate.pipelineParityRuns;
-    }
-
-    #Component part def Build {
-        doc /* Bundling, generating files and packaging. */
-        part bundling : Bundling;
-        port toolContractReading : ToolContractReadingPort;
-        port extensionBundle : ExtensionBundlePort;
-        port diagramPageBundle : DiagramPageBundlePort;
-        port requirementsPageBundle : RequirementsPageBundlePort;
-        port previewPageBundle : PreviewPageBundlePort;
-        port viewerPageBundle : ViewerPageBundlePort;
-        port pipelineBuildSteps : ~PipelineBuildStepsPort;
-        bind toolContractReading = bundling.toolContractReading;
-        bind extensionBundle = bundling.extensionBundle;
-        bind diagramPageBundle = bundling.diagramPageBundle;
-        bind requirementsPageBundle = bundling.requirementsPageBundle;
-        bind previewPageBundle = bundling.previewPageBundle;
-        bind viewerPageBundle = bundling.viewerPageBundle;
-        bind pipelineBuildSteps = bundling.pipelineBuildSteps;
+        interface pipelineBuildSteps : PipelineBuildSteps connect release.pipelineBuildSteps to bundling.pipelineBuildSteps;
+        interface pipelineParityRuns : PipelineParityRuns connect release.pipelineParityRuns to parserGate.pipelineParityRuns;
     }
 
     #Leaf part def Bundling {
@@ -148,13 +129,6 @@ package BuildReleaseStructure {
         perform action publishRelease : Pipelines::PublishRelease;
         perform action publishGalleryPages : Pipelines::PublishGalleryPages;
         perform action enforceDeployBranchOnly : Pipelines::EnforceDeployBranchOnly;
-    }
-
-    #Component part def Gate {
-        doc /* The parser parity gate. */
-        part parserGate : ParserGate;
-        port pipelineParityRuns : ~PipelineParityRunsPort;
-        bind pipelineParityRuns = parserGate.pipelineParityRuns;
     }
 
     #Leaf part def ParserGate {

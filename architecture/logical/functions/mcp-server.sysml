@@ -123,6 +123,19 @@ package FnMcpServer {
             @Code { glob = "src/agent-tools/editor-surfaces.ts"; }
         }
     }
+    package Guides {
+        doc /* Functions of AgentGuides about guides. */
+        #SystemFunction action def ProvideAgentSkills {
+            doc /* Give the text of each skill guide (modeling, DoDAF, DoDAF reference, tutor, UI testing) as the files an agent installs and as the bundle the hosted server offers as prompts. */
+            @Code { glob = "src/skills/**"; }
+            out item agentGuideText : AgentGuideText;
+        }
+        #SystemFunction action def ProvideServerInstructions {
+            doc /* Give the short instructions that the MCP server sends to every client when it connects: the core rules and the topics of the guides. */
+            @Code { glob = "src/skills/instructions.ts"; }
+            out item agentGuideText : AgentGuideText;
+        }
+    }
     package AgentHosting {
         doc /* Functions of AgentIntegration about agent hosting. */
         #SystemFunction action def RouteToolCall {

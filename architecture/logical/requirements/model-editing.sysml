@@ -145,11 +145,15 @@ package ReqModelEditing {
     satisfy ModelEditingCapability::RelationshipIsSavedAtOnceAndUndoable by ExtensionHostStructure::ModelEditHost;
     satisfy ModelEditingCapability::RedefineAnInheritedFeature by RustCoreEditStructure::RelationEdits;
     satisfy ModelEditingCapability::FindAndReplaceWithPreview by RustCoreEditStructure::RenameMove;
+    satisfy ModelEditingCapability::FindAndReplaceWithPreview by ExtensionHostStructure::ModelEditHost;
     satisfy ModelEditingCapability::DuplicateAnElement by RustCoreEditStructure::RenameMove;
+    satisfy ModelEditingCapability::DuplicateAnElement by ExtensionHostStructure::ModelService;
     satisfy ModelEditingCapability::LabelShorthand by RustCoreEditStructure::RelationEdits;
+    satisfy ModelEditingCapability::LabelShorthand by ExtensionHostStructure::SharedFormat;
     satisfy ModelEditingCapability::VisibilityAndModelBrowser by ExtensionHostStructure::PropertiesState;
     satisfy ModelEditingCapability::VisibilityAndModelBrowser by ExtensionHostStructure::ModelService;
     satisfy ModelEditingCapability::NestedRedefinition by RustCoreEditStructure::RelationEdits;
+    satisfy ModelEditingCapability::NestedRedefinition by ExtensionHostStructure::ModelService;
     satisfy ModelEditingCapability::EditExpressions by RustCoreEditStructure::RelationEdits;
     satisfy ModelEditingCapability::EditExpressions by ExtensionHostStructure::SidebarViews;
     satisfy ModelEditingCapability::ExportAPackage by RustCoreEditStructure::RenameMove;

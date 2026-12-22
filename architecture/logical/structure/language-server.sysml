@@ -72,10 +72,10 @@ package LanguageServerStructure {
         perform action answerLanguageQuery : Serving::AnswerLanguageQuery;
         perform action answerHover : Serving::AnswerHover;
         perform action answerCompletion : Serving::AnswerCompletion;
-        perform action findDefinition : Serving::FindDefinition;
-        perform action findReferences : Serving::FindReferences;
+        perform action answerDefinition : Serving::AnswerDefinition;
+        perform action answerReferences : Serving::AnswerReferences;
         perform action renameSymbol : Serving::RenameSymbol;
-        perform action listSymbols : Serving::ListSymbols;
+        perform action answerSymbols : Serving::AnswerSymbols;
         perform action showInlayHints : Serving::ShowInlayHints;
         perform action colorSemanticTokens : Serving::ColorSemanticTokens;
         perform action answerModelRequest : Serving::AnswerModelRequest;
@@ -113,7 +113,7 @@ package LanguageServerStructure {
         @Owns { glob = "crates/sysml-ls/src/format.rs"; }
         port serverFormatRouting : ~ServerFormatRoutingPort;
         perform action answerFormatRequest : Formatting::AnswerFormatRequest;
-        perform action formatProjectFiles : Formatting::FormatProjectFiles;
+        perform action answerProjectFormat : Formatting::AnswerProjectFormat;
     }
 
     #Leaf part def FollowService {

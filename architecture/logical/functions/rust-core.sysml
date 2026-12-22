@@ -68,22 +68,22 @@ package FnRustCore {
         doc /* Functions of NameResolution about names. */
         #SystemFunction action def ResolveName {
             doc /* Find the elements that a written name refers to from a given place: outward through scopes, then imports, then inherited members, reusing earlier answers while the workspace is unchanged. */
-            in item elementQuery : ElementQuery;
+            in item elementQuery : CoreElementQuery;
             out item elementAnswer : ElementAnswer;
         }
         #SystemFunction action def FindSupertypes {
             doc /* List the types and specialized elements that an element inherits from. */
-            in item elementQuery : ElementQuery;
+            in item elementQuery : CoreElementQuery;
             out item elementAnswer : ElementAnswer;
         }
         #SystemFunction action def ListInheritedMembers {
             doc /* List the members an element inherits through typing, specialization and subsetting, with the definition each comes from. */
-            in item elementQuery : ElementQuery;
+            in item elementQuery : CoreElementQuery;
             out item elementAnswer : ElementAnswer;
         }
         #SystemFunction action def FindRedefinedFeature {
             doc /* Find the inherited feature that a redefining feature stands for. */
-            in item elementQuery : ElementQuery;
+            in item elementQuery : CoreElementQuery;
             out item elementAnswer : ElementAnswer;
         }
     }
@@ -222,7 +222,7 @@ package FnRustCore {
             doc /* Report a workspace package that has the name of a dependency package, which makes the names of both ambiguous. */
             out item problemList : ProblemList;
         }
-        #SystemFunction action def CheckDodafPlan {
+        #SystemFunction action def ReportDodafPlanGaps {
             doc /* On request, report the DoDAF views that the model's tags do not yet fill, using the DoDAF plan tool. */
             out item problemList : ProblemList;
         }
@@ -250,9 +250,9 @@ package FnRustCore {
             in item textPosition : TextPosition;
             out item definitionLocation : DefinitionLocation;
         }
-        #SystemFunction action def FindReferences {
+        #SystemFunction action def ListElementReferences {
             doc /* List every reference to an element, with or without its declaration. */
-            in item elementQuery : ElementQuery;
+            in item elementQuery : CoreElementQuery;
             out item referenceList : ReferenceList;
         }
         #SystemFunction action def PrepareRename {
@@ -265,7 +265,7 @@ package FnRustCore {
             in item textPosition : TextPosition;
             out item renameEdits : RenameEdits;
         }
-        #SystemFunction action def ListSymbols {
+        #SystemFunction action def ListModelSymbols {
             doc /* List the symbols of one document as a tree, or search the symbols of the whole workspace by a query. */
             out item symbolList : SymbolList;
         }
@@ -387,8 +387,8 @@ package FnRustCore {
             in item diagramFileText : DiagramFileText;
             out item parsedDiagram : ParsedDiagram;
         }
-        #SystemFunction action def WriteDiagramFile {
-            doc /* Write a version 2 diagram in a fixed order with sorted keys and two-space indent, so that saves give clean diffs. */
+        #SystemFunction action def SerializeDiagramFile {
+            doc /* Write a version 2 diagram in a fixed order with sorted keys and two-space indent, so that writes give clean diffs; only `sysml diagram migrate` and the planner's rewrite of a version 2 file write version 2, the editor and the diagram tools read and write version 1. */
             @Code { glob = "crates/sysml-core/src/diagram/mod.rs"; }
             in item parsedDiagram : ParsedDiagram;
             out item diagramFileText : DiagramFileText;
@@ -454,7 +454,7 @@ package FnRustCore {
             in item diagramListText : DiagramListText;
             out item listEntryMatch : ListEntryMatch;
         }
-        #SystemFunction action def InitDiagramList {
+        #SystemFunction action def BuildDiagramListText {
             doc /* Write diagrams.toml from existing diagram files or a JSON list, merging into an existing list without losing its comments. */
             out item diagramListText : DiagramListText;
         }

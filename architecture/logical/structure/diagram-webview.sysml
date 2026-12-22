@@ -9,51 +9,40 @@ package DiagramWebviewStructure {
 
     #System #Subsystem part def DiagramWebview {
         doc /* The browser page of a diagram: it lays out nodes, routes lines, draws the SysML notation as SVG and turns pointer and keyboard input into intents for the extension host. It never reads the model itself and runs in a sandbox that talks to the host only by messages. */
-        part layout : Layout;
-        part routing : Routing;
-        part 'render' : Render;
+        part autoLayout : AutoLayout;
+        part edgeRouting : EdgeRouting;
+        part renderer : Renderer;
         part 'interaction' : Interaction;
-        part panels : Panels;
+        part paletteAndProperties : PaletteAndProperties;
         part shell : Shell;
         port diagramPageMessages : ~DiagramPageMessagesPort;
         bind diagramPageMessages = shell.diagramPageMessages;
         port viewerDrawing : ~ViewerDrawingPort;
-        bind viewerDrawing = 'render'.viewerDrawing;
+        bind viewerDrawing = renderer.viewerDrawing;
         port previewDrawing : ~PreviewDrawingPort;
-        bind previewDrawing = 'render'.previewDrawing;
+        bind previewDrawing = renderer.previewDrawing;
         port webpageHelpers : ~WebpageHelpersPort;
         bind webpageHelpers = shell.webpageHelpers;
         port uiGestureContract : ~UiGestureContractPort;
         bind uiGestureContract = shell.uiGestureContract;
         port diagramPageBundle : ~DiagramPageBundlePort;
         bind diagramPageBundle = shell.diagramPageBundle;
-        interface layoutCalls : LayoutCalls connect shell.layoutCalls to layout.layoutCalls;
-        interface layoutRenderCalls : LayoutRenderCalls connect 'render'.layoutRenderCalls to layout.layoutRenderCalls;
-        interface layoutRoutingCalls : LayoutRoutingCalls connect layout.layoutRoutingCalls to routing.layoutRoutingCalls;
-        interface rendererRoutingCalls : RendererRoutingCalls connect 'render'.rendererRoutingCalls to routing.rendererRoutingCalls;
-        interface gestureRoutingCalls : GestureRoutingCalls connect 'interaction'.gestureRoutingCalls to routing.gestureRoutingCalls;
-        interface keyboardGeometryCalls : KeyboardGeometryCalls connect 'interaction'.keyboardGeometryCalls to routing.keyboardGeometryCalls;
-        interface pageMeasureCalls : PageMeasureCalls connect shell.pageMeasureCalls to routing.pageMeasureCalls;
-        interface rendererGestureCalls : RendererGestureCalls connect 'render'.rendererGestureCalls to 'interaction'.rendererGestureCalls;
-        interface rendererKeyboardCalls : RendererKeyboardCalls connect 'render'.rendererKeyboardCalls to 'interaction'.rendererKeyboardCalls;
-        interface rendererPanelCalls : RendererPanelCalls connect 'render'.rendererPanelCalls to panels.rendererPanelCalls;
-        interface rendererAnnouncementCalls : RendererAnnouncementCalls connect 'render'.rendererAnnouncementCalls to shell.rendererAnnouncementCalls;
-        interface pageRenderCalls : PageRenderCalls connect shell.pageRenderCalls to 'render'.pageRenderCalls;
+        interface layoutCalls : LayoutCalls connect shell.layoutCalls to autoLayout.layoutCalls;
+        interface layoutRenderCalls : LayoutRenderCalls connect renderer.layoutRenderCalls to autoLayout.layoutRenderCalls;
+        interface layoutRoutingCalls : LayoutRoutingCalls connect autoLayout.layoutRoutingCalls to edgeRouting.layoutRoutingCalls;
+        interface rendererRoutingCalls : RendererRoutingCalls connect renderer.rendererRoutingCalls to edgeRouting.rendererRoutingCalls;
+        interface gestureRoutingCalls : GestureRoutingCalls connect 'interaction'.gestureRoutingCalls to edgeRouting.gestureRoutingCalls;
+        interface keyboardGeometryCalls : KeyboardGeometryCalls connect 'interaction'.keyboardGeometryCalls to edgeRouting.keyboardGeometryCalls;
+        interface pageMeasureCalls : PageMeasureCalls connect shell.pageMeasureCalls to edgeRouting.pageMeasureCalls;
+        interface rendererGestureCalls : RendererGestureCalls connect renderer.rendererGestureCalls to 'interaction'.rendererGestureCalls;
+        interface rendererKeyboardCalls : RendererKeyboardCalls connect renderer.rendererKeyboardCalls to 'interaction'.rendererKeyboardCalls;
+        interface rendererPanelCalls : RendererPanelCalls connect renderer.rendererPanelCalls to paletteAndProperties.rendererPanelCalls;
+        interface rendererAnnouncementCalls : RendererAnnouncementCalls connect renderer.rendererAnnouncementCalls to shell.rendererAnnouncementCalls;
+        interface pageRenderCalls : PageRenderCalls connect shell.pageRenderCalls to renderer.pageRenderCalls;
         interface gestureSupportCalls : GestureSupportCalls connect 'interaction'.gestureSupportCalls to shell.gestureSupportCalls;
         interface pageMenuCalls : PageMenuCalls connect shell.pageMenuCalls to 'interaction'.pageMenuCalls;
-        interface panelAnnouncementCalls : PanelAnnouncementCalls connect panels.panelAnnouncementCalls to shell.panelAnnouncementCalls;
-        interface pagePanelCalls : PagePanelCalls connect shell.pagePanelCalls to panels.pagePanelCalls;
-    }
-
-    #Component part def Layout {
-        doc /* Where nodes go: the layout of nodes, groups and sequence views, and the choice among candidate layouts. */
-        part autoLayout : AutoLayout;
-        port layoutCalls : ~LayoutCallsPort;
-        bind layoutCalls = autoLayout.layoutCalls;
-        port layoutRenderCalls : ~LayoutRenderCallsPort;
-        bind layoutRenderCalls = autoLayout.layoutRenderCalls;
-        port layoutRoutingCalls : LayoutRoutingCallsPort;
-        bind layoutRoutingCalls = autoLayout.layoutRoutingCalls;
+        interface panelAnnouncementCalls : PanelAnnouncementCalls connect paletteAndProperties.panelAnnouncementCalls to shell.panelAnnouncementCalls;
+        interface pagePanelCalls : PagePanelCalls connect shell.pagePanelCalls to paletteAndProperties.pagePanelCalls;
     }
 
     #Leaf part def AutoLayout {
@@ -71,21 +60,6 @@ package DiagramWebviewStructure {
         perform action sizeNodesForLines : Placement::SizeNodesForLines;
         perform action shapeLinesAcrossGroups : Placement::ShapeLinesAcrossGroups;
         perform action layoutSequenceView : Placement::LayoutSequenceView;
-    }
-
-    #Component part def Routing {
-        doc /* Where lines go: routes, line ends, labels, loops, crossings and the measures of a drawn diagram. */
-        part edgeRouting : EdgeRouting;
-        port layoutRoutingCalls : ~LayoutRoutingCallsPort;
-        bind layoutRoutingCalls = edgeRouting.layoutRoutingCalls;
-        port rendererRoutingCalls : ~RendererRoutingCallsPort;
-        bind rendererRoutingCalls = edgeRouting.rendererRoutingCalls;
-        port gestureRoutingCalls : ~GestureRoutingCallsPort;
-        bind gestureRoutingCalls = edgeRouting.gestureRoutingCalls;
-        port keyboardGeometryCalls : ~KeyboardGeometryCallsPort;
-        bind keyboardGeometryCalls = edgeRouting.keyboardGeometryCalls;
-        port pageMeasureCalls : ~PageMeasureCallsPort;
-        bind pageMeasureCalls = edgeRouting.pageMeasureCalls;
     }
 
     #Leaf part def EdgeRouting {
@@ -107,29 +81,6 @@ package DiagramWebviewStructure {
         perform action measureReadabilityBar : LineRouting::MeasureReadabilityBar;
         perform action recordDrawnRoutes : LineRouting::RecordDrawnRoutes;
         perform action checkDrawnGeometry : LineRouting::CheckDrawnGeometry;
-    }
-
-    #Component part def Render {
-        doc /* What is drawn: the canvas, its SVG drawing and the view state of zoom, focus and detail. */
-        part renderer : Renderer;
-        port viewerDrawing : ~ViewerDrawingPort;
-        bind viewerDrawing = renderer.viewerDrawing;
-        port previewDrawing : ~PreviewDrawingPort;
-        bind previewDrawing = renderer.previewDrawing;
-        port layoutRenderCalls : LayoutRenderCallsPort;
-        bind layoutRenderCalls = renderer.layoutRenderCalls;
-        port rendererRoutingCalls : RendererRoutingCallsPort;
-        bind rendererRoutingCalls = renderer.rendererRoutingCalls;
-        port rendererGestureCalls : RendererGestureCallsPort;
-        bind rendererGestureCalls = renderer.rendererGestureCalls;
-        port rendererKeyboardCalls : RendererKeyboardCallsPort;
-        bind rendererKeyboardCalls = renderer.rendererKeyboardCalls;
-        port rendererPanelCalls : RendererPanelCallsPort;
-        bind rendererPanelCalls = renderer.rendererPanelCalls;
-        port rendererAnnouncementCalls : RendererAnnouncementCallsPort;
-        bind rendererAnnouncementCalls = renderer.rendererAnnouncementCalls;
-        port pageRenderCalls : ~PageRenderCallsPort;
-        bind pageRenderCalls = renderer.pageRenderCalls;
     }
 
     #Leaf part def Renderer {
@@ -201,17 +152,6 @@ package DiagramWebviewStructure {
         perform action showContextMenu : Keys::ShowContextMenu;
         perform action listShortcuts : Keys::ListShortcuts;
         perform action announceSelection : Keys::AnnounceSelection;
-    }
-
-    #Component part def Panels {
-        doc /* The floating panels and the path strip. */
-        part paletteAndProperties : PaletteAndProperties;
-        port rendererPanelCalls : ~RendererPanelCallsPort;
-        bind rendererPanelCalls = paletteAndProperties.rendererPanelCalls;
-        port panelAnnouncementCalls : PanelAnnouncementCallsPort;
-        bind panelAnnouncementCalls = paletteAndProperties.panelAnnouncementCalls;
-        port pagePanelCalls : ~PagePanelCallsPort;
-        bind pagePanelCalls = paletteAndProperties.pagePanelCalls;
     }
 
     #Leaf part def PaletteAndProperties {

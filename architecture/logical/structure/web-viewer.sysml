@@ -5,12 +5,12 @@ package WebViewerStructure {
     private import ContextInterfaces::*;
     private import InnerWebViewer::*;
     private import FnWebViewer::*;
-    doc /* The parts of WebViewer: its components and, below them, the leaf components that own the code. */
+    doc /* The parts of WebViewer: the viewer page and its data code, and the gallery scripts. */
 
     #System #Subsystem part def WebViewer {
         doc /* The published gallery of acceptance results, which holds the report, the generated document and the diagrams of each acceptance run by version: a read-only diagram viewer page that runs in a browser without VS Code, and the scripts that write its data and build the gallery pages. */
         part viewerUi : ViewerUi;
-        part gallery : Gallery;
+        part galleryBuild : GalleryBuild;
         port viewerModelReading : ViewerModelReadingPort;
         port viewerPreviewResolution : ViewerPreviewResolutionPort;
         port viewerDrawing : ViewerDrawingPort;
@@ -20,16 +20,16 @@ package WebViewerStructure {
         port pagesHosting : PagesHostingPort;
         port commandLineInvocation : CommandLineInvocationPort;
         port galleryAdding : ~GalleryAddingPort;
-        bind commandLineInvocation = gallery.commandLineInvocation;
-        bind galleryAdding = gallery.galleryAdding;
-        bind viewerModelReading = gallery.viewerModelReading;
-        bind viewerPreviewResolution = gallery.viewerPreviewResolution;
+        bind commandLineInvocation = galleryBuild.commandLineInvocation;
+        bind galleryAdding = galleryBuild.galleryAdding;
+        bind viewerModelReading = galleryBuild.viewerModelReading;
+        bind viewerPreviewResolution = galleryBuild.viewerPreviewResolution;
         bind viewerDrawing = viewerUi.viewerDrawing;
         bind viewerPageBundle = viewerUi.viewerPageBundle;
-        bind galleryPublishing = gallery.galleryPublishing;
+        bind galleryPublishing = galleryBuild.galleryPublishing;
         bind galleryBrowsing = viewerUi.galleryBrowsing;
         bind pagesHosting = viewerUi.pagesHosting;
-        interface viewerDataFiles : ViewerDataFiles connect gallery.viewerDataFiles to viewerUi.viewerDataFiles;
+        interface viewerDataFiles : ViewerDataFiles connect galleryBuild.viewerDataFiles to viewerUi.viewerDataFiles;
     }
 
     #Component part def ViewerUi {
@@ -78,23 +78,6 @@ package WebViewerStructure {
         perform action navigateViewerLevels : Data::NavigateViewerLevels;
         perform action resolveViewerAddress : Data::ResolveViewerAddress;
         perform action defineViewerDataFormat : Data::DefineViewerDataFormat;
-    }
-
-    #Component part def Gallery {
-        doc /* Building the viewer data and the published pages. */
-        part galleryBuild : GalleryBuild;
-        port viewerModelReading : ViewerModelReadingPort;
-        port viewerPreviewResolution : ViewerPreviewResolutionPort;
-        port galleryPublishing : ~GalleryPublishingPort;
-        port viewerDataFiles : ViewerDataFilesPort;
-        port commandLineInvocation : CommandLineInvocationPort;
-        port galleryAdding : ~GalleryAddingPort;
-        bind commandLineInvocation = galleryBuild.commandLineInvocation;
-        bind galleryAdding = galleryBuild.galleryAdding;
-        bind viewerModelReading = galleryBuild.viewerModelReading;
-        bind viewerPreviewResolution = galleryBuild.viewerPreviewResolution;
-        bind galleryPublishing = galleryBuild.galleryPublishing;
-        bind viewerDataFiles = galleryBuild.viewerDataFiles;
     }
 
     #Leaf part def GalleryBuild {

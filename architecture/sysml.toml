@@ -27,7 +27,6 @@ infrastructure = [
   "src/logger.ts", "src/util.ts", "src/ui-messages.ts",
   "src/util/exclude.ts", "src/uri-key.ts",
   "src/diagram/file-gone.ts",
-  "src/skills/**",
   "scripts/scrape-cameo-docs.mjs",
   "tools/parser-reference/{builder,mutants,parse,reference}.ts",
 ]

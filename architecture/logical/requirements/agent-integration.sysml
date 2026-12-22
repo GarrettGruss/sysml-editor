@@ -612,9 +612,10 @@ package ReqAgentIntegration {
             }
         }
     }
-    satisfy AgentIntegrationCapability::ExtensionHostedMCPServer by McpServerStructure::StdioBridge;
+    satisfy AgentIntegrationCapability::ExtensionHostedMCPServer by McpServerStructure::SysmlMcpCommand;
     satisfy AgentIntegrationCapability::ExtensionHostedMCPServer by LanguageServerStructure::SocketHub;
-    satisfy AgentIntegrationCapability::VSCodeLanguageModelToolsChannel by McpServerStructure::AgentIntegration;
+    satisfy AgentIntegrationCapability::VSCodeLanguageModelToolsChannel by McpServerStructure::AgentChannelHost;
+    satisfy AgentIntegrationCapability::VSCodeLanguageModelToolsChannel by McpServerStructure::AgentTools;
     satisfy AgentIntegrationCapability::ReadModelStructure by RustCoreEditStructure::ToolDispatch;
     satisfy AgentIntegrationCapability::ValidateModel by RustCoreEditStructure::ToolDispatch;
     satisfy AgentIntegrationCapability::ValidateModel by LanguageServerStructure::SocketHub;
@@ -629,11 +630,16 @@ package ReqAgentIntegration {
     satisfy AgentIntegrationCapability::AgentDiagramEditsApplyDirectlyAndAreUndoable by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy AgentIntegrationCapability::AgentDiagramEditsApplyDirectlyAndAreUndoable by RustCoreEditStructure::DiagramTools;
     satisfy AgentIntegrationCapability::LiveViewsReflectAgentEdits by ExtensionHostStructure::ModelMirror;
+    satisfy AgentIntegrationCapability::LiveViewsReflectAgentEdits by ExtensionHostStructure::ModelTreeView;
+    satisfy AgentIntegrationCapability::LiveViewsReflectAgentEdits by ExtensionHostStructure::RequirementsHost;
+    satisfy AgentIntegrationCapability::LiveViewsReflectAgentEdits by ExtensionHostDiagramStructure::DiagramState;
     satisfy AgentIntegrationCapability::ReadWhatTheUserIsLookingAt by McpServerStructure::AgentTools;
     satisfy AgentIntegrationCapability::ReadWhatTheUserIsLookingAt by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy AgentIntegrationCapability::BehaviorParityWithTheGUI by RustCoreEditStructure::ToolDispatch;
-    satisfy AgentIntegrationCapability::BehaviorParityWithTheGUI by McpServerStructure::AgentIntegration;
+    satisfy AgentIntegrationCapability::BehaviorParityWithTheGUI by McpServerStructure::ToolCallRouter;
     satisfy AgentIntegrationCapability::EditTheModel by RustCoreEditStructure::ModelEditTools;
+    satisfy AgentIntegrationCapability::EditTheModel by RustCoreEditStructure::RenameMove;
+    satisfy AgentIntegrationCapability::EditTheModel by RustCoreEditStructure::RelationEdits;
     satisfy AgentIntegrationCapability::ReadRequirementsDocument by RustCoreEditStructure::RequirementsTools;
     satisfy AgentIntegrationCapability::EditRequirements by RustCoreEditStructure::RequirementsTools;
     satisfy AgentIntegrationCapability::EditRequirements by RustCoreEditStructure::RequirementEdits;
@@ -643,34 +649,43 @@ package ReqAgentIntegration {
     satisfy AgentIntegrationCapability::FeatureDirectionInReadTools by RustCoreEditStructure::ToolDispatch;
     satisfy AgentIntegrationCapability::ReadVerificationMatrixTool by RustCoreEditStructure::RequirementsTools;
     satisfy AgentIntegrationCapability::ImageFormatAndAspectTools by ExtensionHostDiagramStructure::DiagramAgentService;
+    satisfy AgentIntegrationCapability::ImageFormatAndAspectTools by RustCoreEditStructure::DiagramTools;
     satisfy AgentIntegrationCapability::UIControlGate by McpServerStructure::AgentTools;
-    satisfy AgentIntegrationCapability::UIControlGate by McpServerStructure::AgentIntegration;
+    satisfy AgentIntegrationCapability::UIControlGate by McpServerStructure::EditorUiDriver;
     satisfy AgentIntegrationCapability::AllowlistedEditorCommands by McpServerStructure::AgentTools;
+    satisfy AgentIntegrationCapability::AllowlistedEditorCommands by McpServerStructure::EditorUiDriver;
     satisfy AgentIntegrationCapability::DiagramWebviewActions by McpServerStructure::AgentTools;
-    satisfy AgentIntegrationCapability::DiagramWebviewActions by McpServerStructure::AgentIntegration;
+    satisfy AgentIntegrationCapability::DiagramWebviewActions by McpServerStructure::EditorUiDriver;
     satisfy AgentIntegrationCapability::RequirementsEditorActions by McpServerStructure::AgentTools;
-    satisfy AgentIntegrationCapability::RequirementsEditorActions by McpServerStructure::AgentIntegration;
+    satisfy AgentIntegrationCapability::RequirementsEditorActions by McpServerStructure::EditorUiDriver;
     satisfy AgentIntegrationCapability::TreeActions by McpServerStructure::AgentTools;
+    satisfy AgentIntegrationCapability::TreeActions by McpServerStructure::EditorUiDriver;
     satisfy AgentIntegrationCapability::AnsweringPrompts by McpServerStructure::AgentTools;
-    satisfy AgentIntegrationCapability::AnsweringPrompts by McpServerStructure::AgentIntegration;
+    satisfy AgentIntegrationCapability::AnsweringPrompts by McpServerStructure::EditorUiDriver;
     satisfy AgentIntegrationCapability::UIStateObservation by McpServerStructure::AgentTools;
-    satisfy AgentIntegrationCapability::UIStateObservation by McpServerStructure::AgentIntegration;
+    satisfy AgentIntegrationCapability::UIStateObservation by McpServerStructure::EditorUiDriver;
     satisfy AgentIntegrationCapability::WebviewScreenshots by McpServerStructure::AgentTools;
-    satisfy AgentIntegrationCapability::WebviewScreenshots by McpServerStructure::AgentIntegration;
+    satisfy AgentIntegrationCapability::WebviewScreenshots by McpServerStructure::EditorUiDriver;
     satisfy AgentIntegrationCapability::TutorGate by McpServerStructure::AgentTools;
+    satisfy AgentIntegrationCapability::TutorGate by McpServerStructure::EditorUiDriver;
     satisfy AgentIntegrationCapability::HighlightATarget by McpServerStructure::AgentTools;
     satisfy AgentIntegrationCapability::HighlightATarget by DiagramWebviewStructure::WebviewSupport;
     satisfy AgentIntegrationCapability::VSCodeChromeTargets by McpServerStructure::AgentTools;
+    satisfy AgentIntegrationCapability::VSCodeChromeTargets by McpServerStructure::EditorUiDriver;
     satisfy AgentIntegrationCapability::CalloutTextIsUntrusted by DiagramWebviewStructure::WebviewSupport;
     satisfy AgentIntegrationCapability::WaitForTheUser by McpServerStructure::AgentTools;
-    satisfy AgentIntegrationCapability::WaitForTheUser by McpServerStructure::AgentIntegration;
+    satisfy AgentIntegrationCapability::WaitForTheUser by McpServerStructure::EditorUiDriver;
     satisfy AgentIntegrationCapability::RelationshipKindsQuery by RustCoreEditStructure::RelationEdits;
+    satisfy AgentIntegrationCapability::RelationshipKindsQuery by RustCoreEditStructure::ToolDispatch;
     satisfy AgentIntegrationCapability::FindAndReplaceTool by RustCoreEditStructure::ModelEditTools;
+    satisfy AgentIntegrationCapability::FindAndReplaceTool by RustCoreEditStructure::RenameMove;
     satisfy AgentIntegrationCapability::RedefineTool by RustCoreEditStructure::ModelEditTools;
+    satisfy AgentIntegrationCapability::RedefineTool by RustCoreEditStructure::RelationEdits;
     satisfy AgentIntegrationCapability::ElementReadReportsRelationshipsAndInheritedFeatures by RustCoreEditStructure::ToolDispatch;
     satisfy AgentIntegrationCapability::ToolsForParityFeatures by RustCoreEditStructure::ModelEditTools;
     satisfy AgentIntegrationCapability::ToolsForParityFeatures by RustCoreEditStructure::DiagramTools;
     satisfy AgentIntegrationCapability::ToolsForParityFeatures by RustCoreEditStructure::RenameMove;
+    satisfy AgentIntegrationCapability::ToolsForParityFeatures by RustCoreEditStructure::ToolDispatch;
     satisfy AgentIntegrationCapability::ValidationReportsRules by RustCoreStructure::Validator;
     satisfy AgentIntegrationCapability::ValidationReportsRules by RustCoreEditStructure::ToolDispatch;
     satisfy AgentIntegrationCapability::UseCaseTools by RustCoreEditStructure::BehaviourEdits;
@@ -682,7 +697,11 @@ package ReqAgentIntegration {
     satisfy AgentIntegrationCapability::DriverGesturesSendTheRealSequence by DiagramWebviewStructure::WebviewSupport;
     satisfy AgentIntegrationCapability::CLIFirstForModelWork by CliStructure::SkillsInstall;
     satisfy AgentIntegrationCapability::CLIFirstForModelWork by RustCoreEditStructure::ToolDispatch;
-    satisfy AgentIntegrationCapability::DiscoveryNeverGuesses by McpServerStructure::StdioBridge;
+    satisfy AgentIntegrationCapability::CLIFirstForModelWork by McpServerStructure::AgentGuides;
+    satisfy AgentIntegrationCapability::DiscoveryNeverGuesses by McpServerStructure::SysmlMcpCommand;
     satisfy AgentIntegrationCapability::DiscoveryNeverGuesses by CliStructure::HeadlessAccess;
+    // sysml mcp does not send the server instructions today (mcp.rs, initialize answer); only the server in the extension does (src/mcp/server.ts). A fix is planned for v0.14.0; the status stays implemented until it lands.
     satisfy AgentIntegrationCapability::TextFirstServerInstructions by McpServerStructure::HttpServer;
+    satisfy AgentIntegrationCapability::TextFirstServerInstructions by McpServerStructure::SysmlMcpCommand;
+    satisfy AgentIntegrationCapability::TextFirstServerInstructions by McpServerStructure::AgentGuides;
 }

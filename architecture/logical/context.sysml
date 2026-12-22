@@ -108,18 +108,48 @@ package ContextInterfaces {
         flow of ScreenUpdate from provider.screenUpdate to caller.screenUpdate;
     }
 
-    port def AgentToolChannelPort {
-        doc /* The agent's end: the agent starts each call and receives the result. */
+    port def AgentToolBridgePort {
+        doc /* The agent's end: the agent starts the bridge and sends each tool call and reads the result. */
         out item toolCall : ToolCall;
         in item toolResult : ToolResult;
     }
-    interface def AgentToolChannel {
-        doc /* The agent calls the editor's model tools over MCP (the protocol agents use for tools), either through the bridge, a small program (the command sysml mcp) that the agent starts and that passes its messages on to the editor, or over HTTP, and reads the results. */
+    interface def AgentToolBridge {
+        doc /* An agent starts a bridge, a small program that speaks MCP (the protocol agents use for tools) on its standard input and output. The Node bridge passes the messages on to the MCP server that the extension hosts, over HTTP; the Rust bridge (the command sysml mcp) sends the tool calls to the live language server on its socket or runs them on the files. */
         @Protocol;
-        end caller : AgentToolChannelPort;
-        end provider : ~AgentToolChannelPort;
+        end caller : AgentToolBridgePort;
+        end provider : ~AgentToolBridgePort;
         flow of ToolCall from caller.toolCall to provider.toolCall;
         flow of ToolResult from provider.toolResult to caller.toolResult;
+    }
+
+    port def AgentToolHttpPort {
+        doc /* The agent's end: the client sends each tool call and reads the result. */
+        out item toolCall : ToolCall;
+        in item toolResult : ToolResult;
+    }
+    interface def AgentToolHttp {
+        doc /* An agent client connects to the MCP server that the extension hosts, over HTTP on the loopback address with a token that is new in each session, and calls the model tools. VS Code's own agent features do this after the extension has registered the server (AgentToolRegistration). */
+        @Protocol;
+        end caller : AgentToolHttpPort;
+        end provider : ~AgentToolHttpPort;
+        flow of ToolCall from caller.toolCall to provider.toolCall;
+        flow of ToolResult from provider.toolResult to caller.toolResult;
+    }
+
+    port def AgentToolRegistrationPort {
+        doc /* The extension's end: it registers the tools and the server, and receives the tool calls that VS Code's agent makes and returns the results. */
+        out item extensionApiCall : ExtensionApiCall;
+        in item toolCall : ToolCall;
+        out item toolResult : ToolResult;
+    }
+    interface def AgentToolRegistration {
+        doc /* The extension registers the model tools and the MCP server of the editor with the agent features of VS Code; VS Code's agent then calls the registered tools in the extension and connects to the MCP server. */
+        @Protocol;
+        end caller : AgentToolRegistrationPort;
+        end provider : ~AgentToolRegistrationPort;
+        flow of ExtensionApiCall from caller.extensionApiCall to provider.extensionApiCall;
+        flow of ToolCall from provider.toolCall to caller.toolCall;
+        flow of ToolResult from caller.toolResult to provider.toolResult;
     }
 
     port def CommandLineInterfacePort {
@@ -128,7 +158,7 @@ package ContextInterfaces {
         in item envelope : Envelope;
     }
     interface def CommandLineInterface {
-        doc /* A person's script or an agent runs sysml commands and reads the text or JSON answer and the exit code. */
+        doc /* A person at a terminal, a person's script, an agent or a pipeline runs sysml commands and reads the text or JSON answer and the exit code. */
         @Protocol;
         end caller : CommandLineInterfacePort;
         end provider : ~CommandLineInterfacePort;
@@ -207,16 +237,28 @@ package ContextInterfaces {
     }
 
     port def WorkspaceFileAccessPort {
-        doc /* The system's end: it starts each write or read and receives the content and the change events. */
+        doc /* The subsystem's end: it starts each read or write and receives the content and the change events. */
         out item fileWrite : FileWrite;
         in item fileContent : FileContent;
     }
     interface def WorkspaceFileAccess {
-        doc /* The system reads and writes the .sysml, .kerml, .sysmld, sysml.toml, sysml.lock and ID files of the workspace and watches them for changes. */
+        doc /* A subsystem reads files of the user's workspace (.sysml, .kerml, .sysmld, sysml.toml, sysml.lock, ID and discovery files) and writes them or watches them for changes. Each subsystem that touches the files has its own use of this interface, so that the model says who can write the user's files. */
         @Protocol;
         end caller : WorkspaceFileAccessPort;
         end provider : ~WorkspaceFileAccessPort;
         flow of FileWrite from caller.fileWrite to provider.fileWrite;
+        flow of FileContent from provider.fileContent to caller.fileContent;
+    }
+
+    port def WorkspaceFileReadingPort {
+        doc /* The subsystem's end: it starts each read and receives the content. */
+        in item fileContent : FileContent;
+    }
+    interface def WorkspaceFileReading {
+        doc /* A subsystem only reads files of the user's workspace and never writes them. */
+        @Protocol;
+        end caller : WorkspaceFileReadingPort;
+        end provider : ~WorkspaceFileReadingPort;
         flow of FileContent from provider.fileContent to caller.fileContent;
     }
 
@@ -288,15 +330,17 @@ package Context {
     doc /* The SysML Editor in its surroundings: the people and programs that use it and the systems it depends on. The system of interest is one part, SysMLEditor; its subsystems are in SystemStructure. */
 
     #OperationalPerformer part def Modeler {
-        doc /* A person who writes and checks SysML models in VS Code: text, diagrams, requirements and the model tree. The same person reads the gallery in a browser. */
+        doc /* A person who writes and checks SysML models in VS Code: text, diagrams, requirements and the model tree, and who may also run the sysml command at a terminal. The same person reads the gallery in a browser. */
         port modelerWorkbench : ModelerWorkbenchPort;
         port workbenchUse : WorkbenchUsePort;
+        port modelerCommandLine : CommandLineInterfacePort;
         port galleryBrowsing : GalleryBrowsingPort;
     }
 
     #OperationalPerformer part def AiAgent {
         doc /* An AI agent such as Claude Code that reads and changes models through the editor's model tools (MCP) or the sysml command line, and follows the skills (instruction files for agents) that come with the editor. */
-        port agentToolChannel : AgentToolChannelPort;
+        port agentToolBridge : AgentToolBridgePort;
+        port agentToolHttp : AgentToolHttpPort;
         port agentCommandLine : CommandLineInterfacePort;
     }
 
@@ -322,14 +366,33 @@ package Context {
         port workbenchUse : ~WorkbenchUsePort;
         port vsCodeExtensionApi : ~VsCodeExtensionApiPort;
         port markdownPreviewApi : ~MarkdownPreviewApiPort;
+        port agentToolRegistration : ~AgentToolRegistrationPort;
         port extensionInstallation : ~ExtensionInstallationPort;
     }
 
     #System part def WorkspaceFiles {
-        doc /* The file system and git workspace that hold the model files, diagram files, project manifests and ID files. */
-        port fileAccessExtensionHost : ~WorkspaceFileAccessPort;
-        port fileAccessLanguageServer : ~WorkspaceFileAccessPort;
-        port fileAccessCli : ~WorkspaceFileAccessPort;
+        doc /* The file system and git workspace of the user, which hold the model files, diagram files, project manifests, lock file, ID files and server discovery records. Seven subsystems touch them, and each has its own port that says what it does with them. */
+        port fileAccessExtensionHost : ~WorkspaceFileAccessPort {
+            doc /* The extension host applies text edits and writes diagram files, and reads files for its views. */
+        }
+        port fileAccessLanguageServer : ~WorkspaceFileAccessPort {
+            doc /* The language server reads and watches the files of every open project, and writes the ID file and its discovery record. */
+        }
+        port fileAccessCli : ~WorkspaceFileAccessPort {
+            doc /* The command line reads files, rewrites them in place for edits and formatting, and writes the ID file and the project files that init, add and lock create. */
+        }
+        port fileAccessRustCore : ~WorkspaceFileAccessPort {
+            doc /* The core library reads source files and reads and writes the lock file sysml.lock. */
+        }
+        port fileAccessSysmlPhysical : ~WorkspaceFileAccessPort {
+            doc /* The physical tool reads the source code, and writes the physical model, the allocation records and the ID file. */
+        }
+        port fileAccessMcpServer : ~WorkspaceFileAccessPort {
+            doc /* The command sysml mcp, when no server is live, changes model files itself, and it writes the agent's MCP configuration (.mcp.json) when it registers the server. */
+        }
+        port fileReadingMarkdownPreview : ~WorkspaceFileReadingPort {
+            doc /* The Markdown preview reads diagram files and never writes. */
+        }
     }
 
     #System part def GitHub {
@@ -354,7 +417,10 @@ package Context {
         interface modelerWorkbench : ModelerWorkbench connect modeler.modelerWorkbench to editor.modelerWorkbench;
         interface workbenchUse : WorkbenchUse connect modeler.workbenchUse to vsCode.workbenchUse;
         interface galleryBrowsing : GalleryBrowsing connect modeler.galleryBrowsing to editor.galleryBrowsing;
-        interface agentToolChannel : AgentToolChannel connect aiAgent.agentToolChannel to editor.agentToolChannel;
+        interface modelerCommandLine : CommandLineInterface connect modeler.modelerCommandLine to editor.modelerCommandLine;
+        interface agentToolBridge : AgentToolBridge connect aiAgent.agentToolBridge to editor.agentToolBridge;
+        interface agentToolHttp : AgentToolHttp connect aiAgent.agentToolHttp to editor.agentToolHttp;
+        interface agentToolRegistration : AgentToolRegistration connect editor.agentToolRegistration to vsCode.agentToolRegistration;
         interface agentCommandLine : CommandLineInterface connect aiAgent.agentCommandLine to editor.agentCommandLine;
         interface ciCommandLine : CommandLineInterface connect ciPipeline.ciCommandLine to editor.ciCommandLine;
         interface releaseInstallation : ReleaseInstallation connect releaseInstaller.releaseInstallation to editor.releaseInstallation;
@@ -367,6 +433,10 @@ package Context {
         interface fileAccessExtensionHost : WorkspaceFileAccess connect editor.fileAccessExtensionHost to workspaceFiles.fileAccessExtensionHost;
         interface fileAccessLanguageServer : WorkspaceFileAccess connect editor.fileAccessLanguageServer to workspaceFiles.fileAccessLanguageServer;
         interface fileAccessCli : WorkspaceFileAccess connect editor.fileAccessCli to workspaceFiles.fileAccessCli;
+        interface fileAccessRustCore : WorkspaceFileAccess connect editor.fileAccessRustCore to workspaceFiles.fileAccessRustCore;
+        interface fileAccessSysmlPhysical : WorkspaceFileAccess connect editor.fileAccessSysmlPhysical to workspaceFiles.fileAccessSysmlPhysical;
+        interface fileAccessMcpServer : WorkspaceFileAccess connect editor.fileAccessMcpServer to workspaceFiles.fileAccessMcpServer;
+        interface fileReadingMarkdownPreview : WorkspaceFileReading connect editor.fileReadingMarkdownPreview to workspaceFiles.fileReadingMarkdownPreview;
         interface workflowHosting : WorkflowHosting connect editor.workflowHosting to gitHub.workflowHosting;
         interface releaseDownload : ReleaseDownload connect editor.releaseDownload to gitHub.releaseDownload;
         interface pagesHosting : PagesHosting connect editor.pagesHosting to gitHub.pagesHosting;

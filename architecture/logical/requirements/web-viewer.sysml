@@ -177,7 +177,7 @@ package ReqWebViewer {
         requirement <'WVW-19'> SizeLimit {
             doc /* The viewer's script SHALL be at most 2 MB, and at most 600 KB when compressed with gzip. */
             @SpecRef { spec = "openspec/specs/web-viewer/spec.md"; title = "Size limit"; }
-            @Status { value = "implemented"; }
+            @Status { value = "implemented with deviation"; reason = "The size limit is checked only by scripts/gallery-viewer.test.ts; the build (scripts/gallery-viewer.ts) minifies the bundle but does not enforce the limit."; }
             requirement <'WVW-19.1'> LimitExceeded {
                 doc /* WHEN a change makes the script larger than the limit THEN a test fails */
                 @SpecRef { spec = "openspec/specs/web-viewer/spec.md"; title = "Size limit: Limit exceeded"; }
@@ -194,18 +194,28 @@ package ReqWebViewer {
         }
     }
     satisfy WebViewerCapability::ReadOnlyViewer by WebViewerStructure::ViewerPage;
+    satisfy WebViewerCapability::ReadOnlyViewer by BuildReleaseStructure::Bundling;
     satisfy WebViewerCapability::SameDrawingAsTheEditor by WebViewerStructure::ViewerPage;
+    satisfy WebViewerCapability::SameDrawingAsTheEditor by MarkdownPreviewStructure::PreviewScript;
     satisfy WebViewerCapability::NavigationInADiagram by WebViewerStructure::ViewerPage;
+    satisfy WebViewerCapability::NavigationInADiagram by DiagramWebviewStructure::Renderer;
     satisfy WebViewerCapability::SelectionAndDetails by WebViewerStructure::ViewerPage;
+    satisfy WebViewerCapability::SelectionAndDetails by WebViewerStructure::GalleryBuild;
     satisfy WebViewerCapability::Find by WebViewerStructure::ViewerPage;
+    satisfy WebViewerCapability::Find by DiagramWebviewStructure::Keyboard;
     satisfy WebViewerCapability::DataPreparedInAdvance by WebViewerStructure::GalleryBuild;
     satisfy WebViewerCapability::Links by WebViewerStructure::ViewerData;
+    satisfy WebViewerCapability::Links by WebViewerStructure::ViewerPage;
     satisfy WebViewerCapability::BackAndForward by WebViewerStructure::ViewerData;
+    satisfy WebViewerCapability::BackAndForward by WebViewerStructure::ViewerPage;
     satisfy WebViewerCapability::LinksThatDoNotMatch by WebViewerStructure::ViewerData;
+    satisfy WebViewerCapability::LinksThatDoNotMatch by WebViewerStructure::ViewerPage;
     satisfy WebViewerCapability::OneLevelPerView by WebViewerStructure::ViewerData;
     satisfy WebViewerCapability::OneLevelPerView by WebViewerStructure::ViewerPage;
     satisfy WebViewerCapability::Breadcrumb by WebViewerStructure::ViewerData;
+    satisfy WebViewerCapability::Breadcrumb by WebViewerStructure::ViewerPage;
     satisfy WebViewerCapability::SeveralDiagramsOrNone by WebViewerStructure::ViewerData;
+    satisfy WebViewerCapability::SeveralDiagramsOrNone by WebViewerStructure::ViewerPage;
     satisfy WebViewerCapability::OutlineAsTextVersion by WebViewerStructure::ViewerPage;
     satisfy WebViewerCapability::Colours by WebViewerStructure::ViewerPage;
     satisfy WebViewerCapability::TouchTargets by WebViewerStructure::ViewerPage;

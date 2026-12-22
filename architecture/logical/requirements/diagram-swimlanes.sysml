@@ -135,16 +135,20 @@ package ReqDiagramSwimlanes {
     satisfy DiagramSwimlanesCapability::OneLanePerPerformer by DiagramWebviewStructure::Renderer;
     satisfy DiagramSwimlanesCapability::OneLanePerPerformer by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramSwimlanesCapability::NodesWithoutAPerformer by ExtensionHostDiagramStructure::DiagramViewModel;
+    satisfy DiagramSwimlanesCapability::NodesWithoutAPerformer by DiagramWebviewStructure::Renderer;
     satisfy DiagramSwimlanesCapability::LanesComeFromTheModel by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramSwimlanesCapability::LanesComeFromTheModel by ExtensionHostDiagramStructure::DiagramState;
     satisfy DiagramSwimlanesCapability::FlowOrderInLanes by DiagramWebviewStructure::AutoLayout;
     satisfy DiagramSwimlanesCapability::FlowOrderInLanes by DiagramWebviewStructure::EdgeRouting;
     satisfy DiagramSwimlanesCapability::DraggingDoesNotChangeThePerformer by DiagramWebviewStructure::Gestures;
     satisfy DiagramSwimlanesCapability::SwimlaneSetting by ExtensionHostDiagramStructure::DiagramState;
-    satisfy DiagramSwimlanesCapability::SwimlaneSetting by CliStructure::DiagramCommands;
+    satisfy DiagramSwimlanesCapability::SwimlaneSetting by ExtensionHostDiagramStructure::DiagramCommands;
     satisfy DiagramSwimlanesCapability::DefaultOfTheSetting by ExtensionHostDiagramStructure::DiagramState;
-    satisfy DiagramSwimlanesCapability::FlowsWithManyPerformers by ExtensionHostDiagramStructure::DiagramState;
+    satisfy DiagramSwimlanesCapability::DefaultOfTheSetting by RustCoreEditStructure::DiagramTools;
+    satisfy DiagramSwimlanesCapability::FlowsWithManyPerformers by RustCoreEditStructure::DiagramTools;
     satisfy DiagramSwimlanesCapability::VariantsAreTiedToTheirVariation by ExtensionHostDiagramStructure::DiagramViewModel;
+    satisfy DiagramSwimlanesCapability::VariantsAreTiedToTheirVariation by DiagramWebviewStructure::Renderer;
     satisfy DiagramSwimlanesCapability::TimeSlicesAndSnapshotsAreTiedToTheirOccurrence by ExtensionHostDiagramStructure::DiagramViewModel;
+    satisfy DiagramSwimlanesCapability::TimeSlicesAndSnapshotsAreTiedToTheirOccurrence by DiagramWebviewStructure::Renderer;
     satisfy DiagramSwimlanesCapability::DerivedLinesAreReportedNotStored by RustCoreEditStructure::DiagramTools;
 }

@@ -156,7 +156,7 @@ package ReqModelSynchronization {
         requirement <'MSY-14'> ScaleBudgets {
             doc /* The editor SHALL stay usable on a generated model of about 10 MB and 150,000 elements, a diagram of 1,000 elements, and a workspace of 2,000 diagrams, with documented budgets checked by tests. */
             @SpecRef { spec = "openspec/specs/model-synchronization/spec.md"; title = "Scale budgets"; }
-            @Status { value = "implemented"; }
+            @Status { value = "implemented with deviation"; reason = "The mechanisms for large models exist (incremental index, culling); the budgets are checked by tests, which are outside this model."; }
             requirement <'MSY-14.1'> LargeModel {
                 doc /* WHEN the scale test parses and indexes the generated model THEN the times are within the documented budget */
                 @SpecRef { spec = "openspec/specs/model-synchronization/spec.md"; title = "Scale budgets: Large model"; }
@@ -199,6 +199,7 @@ package ReqModelSynchronization {
     satisfy ModelSynchronizationCapability::EditorsAndTextStayInSync by ExtensionHostStructure::ModelService;
     satisfy ModelSynchronizationCapability::ReferencesInGeneratedText by RustCoreEditStructure::PlanCore;
     satisfy ModelSynchronizationCapability::NamesAreQuotedWhenNeeded by RustCoreStructure::ElementModel;
+    satisfy ModelSynchronizationCapability::NamesAreQuotedWhenNeeded by ExtensionHostStructure::ModelReader;
     satisfy ModelSynchronizationCapability::ScaleBudgets by RustCoreStructure::WorkspaceIndex;
     satisfy ModelSynchronizationCapability::ScaleBudgets by DiagramWebviewStructure::Renderer;
     satisfy ModelSynchronizationCapability::EditsFlowThroughTheServer by LanguageServerStructure::PlanService;

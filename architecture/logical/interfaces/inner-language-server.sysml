@@ -15,7 +15,7 @@ package InnerLanguageServer {
     item def ServerPlanRequest {
         doc /* An edit intent or a diagram question from the client, with the project it is for. */
     }
-    item def ServerPlan {
+    item def ServerPlanAnswer {
         doc /* The plan of text edits and file changes that an intent produced, or the diagram model that was asked for. */
     }
     item def ServerFormatRequest {
@@ -62,14 +62,14 @@ package InnerLanguageServer {
     port def ServerPlanRoutingPort {
         doc /* The calling end of ServerPlanRouting: the loop passes an intent and receives the plan. */
         out item serverPlanRequest : ServerPlanRequest;
-        in item serverPlan : ServerPlan;
+        in item serverPlan : ServerPlanAnswer;
     }
     interface def ServerPlanRouting {
         doc /* The request loop hands model/plan, model/preview and model/diagram requests to the plan service, which answers from the live model. */
         end caller : ServerPlanRoutingPort;
         end provider : ~ServerPlanRoutingPort;
         flow of ServerPlanRequest from caller.serverPlanRequest to provider.serverPlanRequest;
-        flow of ServerPlan from provider.serverPlan to caller.serverPlan;
+        flow of ServerPlanAnswer from provider.serverPlan to caller.serverPlan;
     }
 
     port def ServerFormatRoutingPort {

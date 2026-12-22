@@ -55,7 +55,9 @@ package ReqDodafDocument {
     satisfy DodafDocumentCapability::DiagramsAreCreatedOnDemand by RustCoreEditStructure::DodafTools;
     satisfy DodafDocumentCapability::DiagramsAreCreatedOnDemand by ExtensionHostStructure::DodafGenerate;
     satisfy DodafDocumentCapability::RefreshOfExistingDiagrams by ExtensionHostStructure::DodafGenerate;
+    satisfy DodafDocumentCapability::RefreshOfExistingDiagrams by RustCoreEditStructure::DodafTools;
     satisfy DodafDocumentCapability::NeverWritesTheModel by ExtensionHostStructure::DodafGenerate;
     satisfy DodafDocumentCapability::NeverWritesTheModel by RustCoreEditStructure::DodafTools;
     satisfy DodafDocumentCapability::AgentSkill by CliStructure::SkillsInstall;
+    satisfy DodafDocumentCapability::AgentSkill by McpServerStructure::AgentGuides;
 }

@@ -3,10 +3,10 @@ package FnRustCoreEdit {
     private import DoDAF::*;
     private import InterfacesL1::*;
     private import InnerRustCoreEdit::*;
-    doc /* The functions of RustCore (Edit): the planner that turns an operation into text edits, the agent tools that call it, and the thin faces of the crate. Each function is performed by exactly one component, which names it in a perform line. */
+    doc /* The functions of the edit planner (operations turned into text edits), of the agent tool handlers and of the thin faces of the crate. Each function is performed by exactly one component, which names it in a perform line. */
 
     package Planning {
-        doc /* Functions of PlanCore: building the model snapshot a plan is made from, planning, checking and writing declarations and references. */
+        doc /* Functions of PlanCore: building the model snapshot a plan is made from, planning, checking and writing declarations, references and comments. */
         #SystemFunction action def LoadEditProject {
             doc /* Build the snapshot that plans are made from: parse the files, index them over the standard library, give every element its stable ID and hold the dependencies and loaded diagrams. */
             @Code { glob = "crates/sysml-core/src/edit/mod.rs"; }
@@ -22,7 +22,7 @@ package FnRustCoreEdit {
             @Code { glob = "crates/sysml-core/src/edit/mod.rs"; }
             in item plan : EditPlan;
         }
-        #SystemFunction action def ApplyTextEdits {
+        #SystemFunction action def SpliceTextEdits {
             doc /* Apply text edits to a text by byte offset and refuse edits that overlap; the language server and the batch runner use it to apply plans. */
             @Code { glob = "crates/sysml-core/src/edit/text.rs"; }
             in item editFragment : EditFragment;
@@ -63,9 +63,19 @@ package FnRustCoreEdit {
             in item planningRequest : PlanningRequest;
             out item planningAnswer : PlanningAnswer;
         }
+        #SystemFunction action def PlanSetDocumentation {
+            doc /* Change the documentation or the body of a comment of an element in the style of the existing comment. */
+            @Code { glob = "crates/sysml-core/src/edit/comment.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
+        }
+    }
+
+    package PropertyEditing {
+        doc /* Functions of PropertyEdits: changes to one property of one element. */
         #SystemFunction action def PlanSetProperties {
-            doc /* Change the short name, multiplicity, visibility, type, direction, documentation or comment text of an element. */
-            @Code { glob = "crates/sysml-core/src/edit/{props,settype,direction,comment}.rs"; }
+            doc /* Change the short name, multiplicity, visibility, type or direction of an element. */
+            @Code { glob = "crates/sysml-core/src/edit/{props,settype,direction}.rs"; }
             in item operation : EditOperation;
             out item plan : EditPlan;
         }
@@ -130,7 +140,7 @@ package FnRustCoreEdit {
 
     package Relationships {
         doc /* Functions of RelationEdits about relationships and statements. */
-        #SystemFunction action def ListRelationshipKinds {
+        #SystemFunction action def ListRelationshipKindsOfPair {
             doc /* Say which relationship kinds are valid between two elements and why the others are not. */
             @Code { glob = "crates/sysml-core/src/edit/kinds.rs"; }
         }
@@ -349,7 +359,13 @@ package FnRustCoreEdit {
             out item toolResult : ToolResult;
         }
         #SystemFunction action def RenameElementTool {
-            doc /* Answer sysml_rename_element and sysml_delete_element, with the plan that the caller applies. */
+            doc /* Answer sysml_rename_element: rename an element and every reference and diagram file that names it. */
+            @Code { glob = "crates/sysml-core/src/tools/write.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
+        #SystemFunction action def DeleteElementTool {
+            doc /* Answer sysml_delete_element: delete an element from the model with the imports and diagram nodes that depend on it. */
             @Code { glob = "crates/sysml-core/src/tools/write.rs"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
@@ -377,7 +393,13 @@ package FnRustCoreEdit {
             out item toolResult : ToolResult;
         }
         #SystemFunction action def AddToDiagram {
-            doc /* Answer sysml_add_to_diagram and sysml_remove_from_diagram. */
+            doc /* Answer sysml_add_to_diagram: add elements to a diagram as nodes, and the lines between them. */
+            @Code { glob = "crates/sysml-core/src/tools/diagram_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
+        #SystemFunction action def RemoveFromDiagram {
+            doc /* Answer sysml_remove_from_diagram: remove nodes or lines from a diagram by id or by the element they show. */
             @Code { glob = "crates/sysml-core/src/tools/diagram_tools.rs"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
@@ -389,7 +411,13 @@ package FnRustCoreEdit {
             out item toolResult : ToolResult;
         }
         #SystemFunction action def SetDiagramView {
-            doc /* Answer sysml_diagram_view and sysml_show_hide_diagram_members: hide, show, fade, pin, frame, banner, style. */
+            doc /* Answer sysml_diagram_view: hide, show, fade, pin, frame, banner and style what a diagram shows. */
+            @Code { glob = "crates/sysml-core/src/tools/diagram_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
+        #SystemFunction action def ShowHideDiagramMembersTool {
+            doc /* Answer sysml_show_hide_diagram_members: show or hide the parts and ports of one node. */
             @Code { glob = "crates/sysml-core/src/tools/diagram_tools.rs"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
@@ -407,7 +435,7 @@ package FnRustCoreEdit {
             out item toolResult : ToolResult;
         }
         #SystemFunction action def CheckDiagramTool {
-            doc /* Answer sysml_diagram_check: the problems of diagram files against the model. */
+            doc /* Answer sysml_diagram_check: the problems of diagram files against the model, including the Rust check of saved lines (a stale route, line crossings and node overlaps measured from the saved positions); the diagram page decides about stale lines on its own while it draws and edits. */
             @Code { glob = "crates/sysml-core/src/tools/diagram_tools/check.rs"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
@@ -422,7 +450,7 @@ package FnRustCoreEdit {
             doc /* Check every entry of diagrams.toml against the model: unknown elements, a missing or stale diagram, lines the entry leaves out; this is the check of the diagrams commands. */
             @Code { glob = "crates/sysml-core/src/tools/diagram_tools/list.rs"; }
         }
-        #SystemFunction action def InitDiagramList {
+        #SystemFunction action def CreateDiagramListFile {
             doc /* Write diagrams.toml from the diagram files that exist or from a given list. */
             @Code { glob = "crates/sysml-core/src/tools/diagram_tools/list.rs"; }
         }
@@ -443,8 +471,14 @@ package FnRustCoreEdit {
             out item toolResult : ToolResult;
         }
         #SystemFunction action def SetPropertiesTool {
-            doc /* Answer sysml_set_element_properties and sysml_set_expression. */
-            @Code { glob = "crates/sysml-core/src/tools/{edit_tools,behavior_tools}.rs"; }
+            doc /* Answer sysml_set_element_properties. */
+            @Code { glob = "crates/sysml-core/src/tools/edit_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
+        #SystemFunction action def SetExpressionTool {
+            doc /* Answer sysml_set_expression: set the expression text of a value, a constraint body or a guard. */
+            @Code { glob = "crates/sysml-core/src/tools/behavior_tools.rs"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
         }
@@ -455,7 +489,13 @@ package FnRustCoreEdit {
             out item toolResult : ToolResult;
         }
         #SystemFunction action def RepairElementTool {
-            doc /* Answer sysml_repair_element and sysml_redefine_feature. */
+            doc /* Answer sysml_repair_element: change a kind keyword, replace a reference or reverse a statement. */
+            @Code { glob = "crates/sysml-core/src/tools/edit_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
+        #SystemFunction action def RedefineFeatureTool {
+            doc /* Answer sysml_redefine_feature: redefine a feature that a usage inherits, inside the usage. */
             @Code { glob = "crates/sysml-core/src/tools/edit_tools.rs"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
@@ -467,8 +507,14 @@ package FnRustCoreEdit {
             out item toolResult : ToolResult;
         }
         #SystemFunction action def SetTransitionTool {
-            doc /* Answer sysml_set_transition and sysml_state_action. */
-            @Code { glob = "crates/sysml-core/src/tools/{edit_tools,behavior_tools}.rs"; }
+            doc /* Answer sysml_set_transition. */
+            @Code { glob = "crates/sysml-core/src/tools/edit_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
+        #SystemFunction action def StateActionTool {
+            doc /* Answer sysml_state_action: add, change or remove the entry, do or exit action of a state. */
+            @Code { glob = "crates/sysml-core/src/tools/behavior_tools.rs"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
         }
@@ -479,7 +525,13 @@ package FnRustCoreEdit {
             out item toolResult : ToolResult;
         }
         #SystemFunction action def CreateVariationTool {
-            doc /* Answer sysml_create_variation and sysml_set_variant. */
+            doc /* Answer sysml_create_variation. */
+            @Code { glob = "crates/sysml-core/src/tools/behavior_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
+        #SystemFunction action def SetVariantTool {
+            doc /* Answer sysml_set_variant: choose the variant of a variation point in a usage. */
             @Code { glob = "crates/sysml-core/src/tools/behavior_tools.rs"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
@@ -554,7 +606,7 @@ package FnRustCoreEdit {
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
         }
-        #SystemFunction action def CheckDodafPlan {
+        #SystemFunction action def CheckDodafViewGaps {
             doc /* Find views that would be empty on purpose, a missing measurable requirement, a missing standard and weak SV-4 flows before generating. */
             @Code { glob = "crates/sysml-core/src/tools/dodaf_checks.rs"; }
         }

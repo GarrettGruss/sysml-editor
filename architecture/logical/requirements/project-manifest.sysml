@@ -22,6 +22,7 @@ package ReqProjectManifest {
             }
         }
         requirement <'PMF-02'> ScopeSettings {
+            // A comment cannot hold a star followed by a slash, so where the source text has them here a backslash stands between them.
             doc /* `[scope].include` and `[scope].exclude` SHALL be globs relative to the project root. The default `[scope].include` SHALL be `**\/*.sysml` and `**\/*.kerml`, so adding a manifest does not drop `.kerml` files. `sysml.exclude` SHALL apply in addition to `[scope].exclude`. Hidden folders SHALL stay skipped. */
             @SpecRef { spec = "openspec/specs/project-manifest/spec.md"; title = "Scope settings"; }
             @Status { value = "implemented"; }
@@ -69,6 +70,7 @@ package ReqProjectManifest {
                 @SpecRef { spec = "openspec/specs/project-manifest/spec.md"; title = "Project initialisation: Existing manifest"; }
             }
             requirement <'PMF-05.3'> FromFolder {
+                // A comment cannot hold a star followed by a slash, so where the source text has them here a backslash stands between them.
                 doc /* WHEN `sysml init --from-folder` runs in a folder with `.sysml` files under `src/` THEN `[scope].include` covers `src/**\/*.sysml` */
                 @SpecRef { spec = "openspec/specs/project-manifest/spec.md"; title = "Project initialisation: From folder"; }
             }
@@ -197,5 +199,7 @@ package ReqProjectManifest {
     satisfy ProjectManifestCapability::StableIdsAndDiagramsInAProject by RustCoreStructure::ElementIds;
     satisfy ProjectManifestCapability::StableIdsAndDiagramsInAProject by LanguageServerStructure::ProjectState;
     satisfy ProjectManifestCapability::KerMLProjectInterchangeExport by RustCoreStructure::Kpar;
+    satisfy ProjectManifestCapability::KerMLProjectInterchangeExport by CliStructure::ManifestCommands;
     satisfy ProjectManifestCapability::KerMLProjectInterchangeImport by RustCoreStructure::Kpar;
+    satisfy ProjectManifestCapability::KerMLProjectInterchangeImport by CliStructure::ManifestCommands;
 }

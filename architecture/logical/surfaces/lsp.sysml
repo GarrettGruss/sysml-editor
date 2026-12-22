@@ -175,8 +175,8 @@ package SurfaceLsp {
             :>> kind = "request";
             :>> payload = "query text -> symbols of the workspace";
         }
-        dependency from 'textDocument/definition' to FnLanguageServer::Serving::FindDefinition;
-        dependency from 'textDocument/references' to FnLanguageServer::Serving::FindReferences;
+        dependency from 'textDocument/definition' to FnLanguageServer::Serving::AnswerDefinition;
+        dependency from 'textDocument/references' to FnLanguageServer::Serving::AnswerReferences;
         dependency from 'textDocument/prepareRename' to FnLanguageServer::Serving::RenameSymbol;
         dependency from 'textDocument/rename' to FnLanguageServer::Serving::RenameSymbol;
         dependency from 'textDocument/hover' to FnLanguageServer::Serving::AnswerHover;
@@ -186,8 +186,8 @@ package SurfaceLsp {
         dependency from 'textDocument/inlayHint' to FnLanguageServer::Serving::ShowInlayHints;
         dependency from 'textDocument/semanticTokens/full' to FnLanguageServer::Serving::ColorSemanticTokens;
         dependency from 'textDocument/semanticTokens/range' to FnLanguageServer::Serving::ColorSemanticTokens;
-        dependency from 'textDocument/documentSymbol' to FnLanguageServer::Serving::ListSymbols;
-        dependency from 'workspace/symbol' to FnLanguageServer::Serving::ListSymbols;
+        dependency from 'textDocument/documentSymbol' to FnLanguageServer::Serving::AnswerSymbols;
+        dependency from 'workspace/symbol' to FnLanguageServer::Serving::AnswerSymbols;
     }
     item def LspModelRequests {
         doc /* The requests of this product that read, plan and change the model: sysml/* and model/*. */
@@ -268,7 +268,7 @@ package SurfaceLsp {
         dependency from 'sysml/unsaved' to FnLanguageServer::Serving::ReportUnsavedText;
         dependency from 'sysml/tool' to FnLanguageServer::Serving::RunToolRequest;
         dependency from 'sysml/applyOps' to FnLanguageServer::Serving::RunOperationsRequest;
-        dependency from 'sysml/format' to FnLanguageServer::Formatting::FormatProjectFiles;
+        dependency from 'sysml/format' to FnLanguageServer::Formatting::AnswerProjectFormat;
         dependency from 'model/documents' to FnLanguageServer::Serving::AnswerDocumentsRequest;
         dependency from 'model/tree' to FnLanguageServer::Serving::AnswerModelRequest;
         dependency from 'model/element' to FnLanguageServer::Serving::AnswerModelRequest;

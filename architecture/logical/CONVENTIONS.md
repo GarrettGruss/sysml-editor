@@ -1,27 +1,26 @@
 # Conventions of the architecture model
 
-Written by the architect. Follow it; if it does not fit, say so in your report and do not do it another way.
-All paths are inside `architecture/`. Scripts are in `/tmp/claude-1000/s/961621271193/scratchpad/arch14/tools/` (`T` below); run them with `--project W/architecture`.
+The rules of this model: where each kind of element goes, how it is named and how the parts are joined. They are checked by `sysml check` and `sysml physical check` and by the scripts in `architecture/tools/` (called `tools/` below). All paths are inside `architecture/`; run the scripts from the repository root with `--project architecture`.
 Facts that decide the rules (from `sysml physical check`, `architecture-check = true`, `untraced = "error"`):
 - Every `action def` and every `action` usage that is not nested in an action counts as a logical function and must be allocated (error). So: write `action def` only for functions (`Fn*` packages), composite functions and flows; use `perform action` (never `action x : F;`) inside parts.
-- Every code edge between two components needs an interface between their ancestors, and every interface needs a code edge or the `@Protocol` tag. `T/needs.py` lists the pairs.
-- Allocations are made by `T/alloc.py` from the model. Never write allocations, `physical/` or `.sysml/` by hand.
+- Every code edge between two components needs an interface between their ancestors, and every interface needs a code edge or the `@Protocol` tag. `tools/needs.py` lists the pairs.
+- Allocations are made by `tools/alloc.py` from the model. Never write allocations, `physical/` or `.sysml/` by hand.
 
 ## 1 Files and packages
-| File | Package | Owner |
-|---|---|---|
-| `logical/library.sysml` | `Arch` (stereotypes) | architect |
-| `logical/context.sysml` | `ContextInterfaces`, `Context` | architect |
-| `logical/structure/system.sysml` | `SystemStructure` (`SysMLEditor`, its subsystems, level-1 connections) | architect |
-| `logical/interfaces/level1.sysml` | `InterfacesL1` (interfaces between subsystems and their items) | architect |
-| `logical/structure/<area>.sysml` | `<Sub>Structure`: the subsystem, its components, its leaves | builder of the area |
-| `logical/functions/<area>.sysml` | `Fn<Sub>`: functions by capability | builder of the area |
-| `logical/interfaces/inner-<area>.sysml` | `Inner<Sub>`: interfaces below the subsystem (new) | builder of the area |
-| `logical/surfaces/{cli,mcp,vscode,lsp,webview,formats}.sysml` | `Surface<Name>` | f |
-| `logical/flows/<topic>.sysml` | `Flow<Topic>` and `FnComposite<Topic>` | g |
-| `logical/states/<topic>.sysml` | `State<Topic>` | g |
-| `logical/requirements/<cap>.sysml` | `Req<Cap>` | h |
-`<area>` is one of rust-core, rust-core-edit, language-server, cli, physical, mcp-server, extension-host, extension-host-diagram, diagram-webview, requirements-webview, markdown-preview, web-viewer, build-release. Add `private import` lines for the packages you use. Anything needed in a file you do not own goes into "Requests".
+| File | Package |
+|---|---|
+| `logical/library.sysml` | `Arch` (stereotypes) |
+| `logical/context.sysml` | `ContextInterfaces`, `Context` |
+| `logical/structure/system.sysml` | `SystemStructure` (`SysMLEditor`, its subsystems, level-1 connections) |
+| `logical/interfaces/level1.sysml` | `InterfacesL1` (interfaces between subsystems and their items) |
+| `logical/structure/<area>.sysml` | `<Sub>Structure`: the subsystem, its components, its leaves |
+| `logical/functions/<area>.sysml` | `Fn<Sub>`: functions by capability |
+| `logical/interfaces/inner-<area>.sysml` | `Inner<Sub>`: interfaces below the subsystem |
+| `logical/surfaces/{cli,mcp,vscode,lsp,webview,formats}.sysml` | `Surface<Name>` |
+| `logical/flows/<topic>.sysml` | `Flow<Topic>` and `FnComposite<Topic>` |
+| `logical/states/<topic>.sysml` | `State<Topic>` |
+| `logical/requirements/<cap>.sysml` | `Req<Cap>` |
+`<area>` is one of rust-core, rust-core-edit, language-server, cli, physical, mcp-server, extension-host, extension-host-diagram, diagram-webview, requirements-webview, markdown-preview, web-viewer, build-release. Add `private import` lines for the packages a file uses.
 
 ## 2 Names
 - Definitions UpperCamel; usages, ports, perform lines lowerCamel. Keep the real name where there is one (see 9).
@@ -37,7 +36,7 @@ DoDAF (`private import DoDAF::*;`): `#OperationalPerformer` actors; `#System` th
 Every `@Owns` pattern is a glob of `sysml physical`: `*`, `**`, `{a,b}`; a pattern without `/` matches at any depth, so a non-code file at the root is written `./package.json`.
 
 ## 4 Decomposition and code ownership
-System, subsystem (`part` of `SysMLEditor`), component (part of a subsystem), leaf (owns code). A part definition has at most about 12 direct parts. Component definitions list leaves as `part x : Leaf;`. Only leaves have `@Owns`; every file of the shipped code, build files and resources is owned by exactly one leaf (tests and `infrastructure` of `sysml.toml` are out). Check: `T/coverage.py` (0 files unowned or owned twice). Move code by changing globs, not by editing allocations. Example (leaf):
+System, subsystem (`part` of `SysMLEditor`), component (part of a subsystem), leaf (owns code). A part definition has at most about 12 direct parts. Component definitions list leaves as `part x : Leaf;`. A component exists only when it groups at least two leaves; a lone leaf stands directly in its subsystem or component and the interfaces join it there. Only leaves have `@Owns`; every file of the shipped code, build files and resources is owned by exactly one leaf (tests and `infrastructure` of `sysml.toml` are out). Check: `tools/coverage.py` (0 files unowned or owned twice). Move code by changing globs, not by editing allocations. Example (leaf):
 ```sysml
 #Leaf part def Parser {
     doc /* Reads the full SysML v2 and KerML grammar and builds the syntax tree. */
@@ -47,12 +46,13 @@ System, subsystem (`part` of `SysMLEditor`), component (part of a subsystem), le
 ```
 
 ## 5 Functions
-A function is an `#SystemFunction action def` in `Fn<Sub>::<Capability>`. It is performed by exactly one component: the leaf names it in a `perform action` line. A function is allocated, by `T/alloc.py`, to all code of its performer; add `@Code { glob = "crates/sysml-core/src/parser/**"; }` inside the function when its code is narrower (it must stay inside the performer's code). Detail a function by `in`/`out` item parameters; do not add `action` steps to it. `T/flowcheck.py` checks the performers.
+A function is an `#SystemFunction action def` in `Fn<Sub>::<Capability>`. It is performed by exactly one component: the leaf names it in a `perform action` line. A function is allocated, by `tools/alloc.py`, to all code of its performer; add `@Code { glob = "crates/sysml-core/src/parser/**"; }` inside the function when its code is narrower (it must stay inside the performer's code). Detail a function by `in`/`out` item parameters; do not add `action` steps to it. `tools/flowcheck.py` checks the performers.
 
 ## 6 Interfaces, ports, connections
-- One interface for each pair of interacting components at each level; detail goes down. Level 1 (between subsystems) is in `InterfacesL1` and connected in `SystemStructure::SysMLEditor`. Below, the owner of the pair writes the interface: `T/needs.py --under <Sub>Structure::<Part> --missing` lists the pairs the code needs (lowest common ancestor and the two children), `T/needs.py` also lists ports no `bind` passes on. Definitions may be shared by pairs that carry the same items.
+- One interface for each pair of interacting components at each level; detail goes down. Level 1 (between subsystems) is in `InterfacesL1` and connected in `SystemStructure::SysMLEditor`. Below, the interface is written next to the parts that own the pair: `tools/needs.py --under <Sub>Structure::<Part> --missing` lists the pairs the code needs (lowest common ancestor and the two children), `tools/needs.py` also lists ports no `bind` passes on. Definitions may be shared by pairs that carry the same items.
 - The interface is connected in the part definition that owns both ends. Ends are ports; the caller's end is the port type, the provider's the conjugate `~`. A port is declared on every part that takes part.
 - Pass a port on to the part that carries it: `bind port = child.port;` in the owner (subsystem port to component, component port to leaf). Do this for every level-1 port of your subsystem.
+- An interface that carries `@Protocol` is realised at run time. It may also have code edges between its two sides; its doc then names the code that both sides share, so that the stereotype never hides a dependency. The ones without code edges are exactly the language server protocol, messages to a page, a spawned program, files, HTTP and build steps. An interface without `@Protocol` is realised by code dependencies.
 - An interface that no code dependency realises (language server protocol, messages to a page, a spawned program, files, HTTP) carries `@Protocol;` in its definition.
 ```sysml
 item def LayoutEdit { doc /* A change of position, size, route or style of nodes. */ }
@@ -73,7 +73,7 @@ interface def PanelStateCalls {
 ```
 
 ## 7 User flows and state machines
-A flow has two or three parts: a `#OperationalActivity use case def` with `subject editor : SysMLEditor;`, its `actor`s and `perform action steps : <Name>Flow;`; the `#UserFlow action def <Name>Flow`; at most about 12 steps and 6 performers. The flow owns one `part` usage for each performer (the swimlane), typed by a subsystem, component or leaf; every step is a `perform action` typed by a function inside that part. One level of the decomposition in a flow: lanes are all subsystems, or all components or leaves of one part. A step's function must be performed by the lane or by a part below it. A longer flow gets a second level: the step is typed by a composite function (`action def <What>Detail` in `FnComposite<Topic>`, with its own lanes and steps, performed by the lane that owns the step). Between steps in different lanes write `flow <name> of <Item> from a.s to b.t { @Via { interfaceName = "..."; } }` where the name is an interface usage that joins the two lanes and the item is one of its items; in one lane write `first a.s then a.t;`. Start with `first start then ...;` and end with `then done;`. Flows are allocated by `T/alloc.py` from their performers.
+A flow has two or three parts: a `#OperationalActivity use case def` with `subject editor : SysMLEditor;`, its `actor`s and `perform action steps : <Name>Flow;`; the `#UserFlow action def <Name>Flow`; at most about 12 steps and 6 performers. The flow owns one `part` usage for each performer (the swimlane), typed by a subsystem, component or leaf; every step is a `perform action` typed by a function inside that part. One level of the decomposition in a flow: lanes are all subsystems, or all components or leaves of one part. A step's function must be performed by the lane or by a part below it. A longer flow gets a second level: the step is typed by a composite function (`action def <What>Detail` in `FnComposite<Topic>`, with its own lanes and steps, performed by the lane that owns the step). Between steps in different lanes write `flow <name> of <Item> from a.s to b.t { @Via { interfaceName = "..."; } }` where the name is an interface usage that joins the two lanes and the item is one of its items; in one lane write `first a.s then a.t;`. Start with `first start then ...;` and end with `then done;`. Flows are allocated by `tools/alloc.py` from their performers.
 ```sysml
 #OperationalActivity use case def DiagnoseWhileTyping {
     doc /* The modeler types SysML text and sees problems at once. */
@@ -94,7 +94,7 @@ A flow has two or three parts: a `#OperationalActivity use case def` with `subje
 State machines: `state def <Thing>Lifecycle { doc ...; entry action starting : Fn::Cap::Function; state a; state b { do action work : ...; } transition t first a accept event then b; }`. Entry, do and exit actions name functions; they are not allocated again.
 
 ## 8 Check commands
-`sysml check --strict --project W/architecture` (0 errors, 0 warnings); `sysml fmt FILE`; `T/coverage.py`; `T/flowcheck.py`; `T/needs.py`. The lead runs `T/alloc.py --apply` and `sysml physical check --project W/architecture` (0 errors, 0 warnings at the end).
+`sysml check --strict --project architecture` (0 errors, 0 warnings); `sysml fmt FILE`; `tools/coverage.py`; `tools/flowcheck.py`; `tools/needs.py`. `tools/alloc.py --apply` regenerates the allocations, and `sysml physical check --project architecture` (0 errors, 0 warnings at the end).
 
 ## 9 Inventories (surfaces)
 An inventory entry is an `item` usage (never a part or an action) named by its real name, quoted when needed, inside a container `item def <Surface><Category>` (at most 20 entries; split by category) tagged `@Inventory { surface = "cli"; }`. The entry's type is a record definition of the same file with the attributes listed below; values are set with `:>> name = value;` (a usage cannot declare an inherited attribute). The entry traces to the function that implements it by an unnamed `dependency from 'entry' to Fn<Sub>::<Cap>::<Function>;` in the container; one function may serve many entries. Write them from the data (script), not by hand.
@@ -136,13 +136,15 @@ satisfy LanguageServerCapability::ServerStartsOnStdio by LanguageServerStructure
 At most 20 elements in a view, one level of the decomposition in it: a part definition has about 12 direct parts; a flow about 12 steps and 6 performers; an inventory container 20 entries; requirement trees are split by requirement group. Interfaces are shown through the parts that they join, not by package.
 
 ## 12 Views of the top level
-The system has 11 subsystems and 33 connections between them, and the context has 9 elements and 19 interfaces: too many for one readable picture. The top level is shown in views by meaning; each view has at most 12 elements and about 10 lines, every connection is in at least one view, and a subsystem opens (drill-down) to its own structure diagram. Interfaces are drawn through the parts they join and carry their usage name as the label. Names below are the interface usages in `Context::EditorContext` and `SystemStructure::SysMLEditor`.
+The system has 11 subsystems and 33 connections between them, and the context has 9 elements and 26 interfaces: too many for one readable picture. The top level is shown in views by meaning; each view has at most 12 elements and about 10 lines, every connection is in at least one view, and a subsystem opens (drill-down) to its own structure diagram. Interfaces are drawn through the parts they join and carry their usage name as the label. Names below are the interface usages in `Context::EditorContext` and `SystemStructure::SysMLEditor`.
 
 Context (first diagram of the model; the title says which view):
 | View | Elements | Lines (interface usages) |
 |---|---|---|
-| C1 Who uses the editor | SysMLEditor, Modeler, AiAgent, CiPipeline, ReleaseInstaller, Maintainer, VsCode (7) | modelerWorkbench, workbenchUse, galleryBrowsing, agentToolChannel, agentCommandLine, ciCommandLine, releaseInstallation, ciReleaseInstallation, galleryAdding (9) |
-| C2 What the editor depends on | SysMLEditor, VsCode, WorkspaceFiles, GitHub, Maintainer (5) | vsCodeExtensionApi, markdownPreviewApi, extensionInstallation, fileAccessExtensionHost, fileAccessLanguageServer, fileAccessCli, workflowHosting, releaseDownload, pagesHosting, releaseTrigger (10) |
+| C1 People | SysMLEditor, Modeler, ReleaseInstaller, Maintainer, VsCode (5) | modelerWorkbench, workbenchUse, modelerCommandLine, galleryBrowsing, releaseInstallation, galleryAdding (6) |
+| C2 Agents and pipelines | SysMLEditor, AiAgent, CiPipeline, VsCode (4) | agentToolBridge, agentToolHttp, agentToolRegistration, agentCommandLine, ciCommandLine, ciReleaseInstallation (6) |
+| C3 VS Code and the user's files | SysMLEditor, VsCode, WorkspaceFiles (3) | vsCodeExtensionApi, markdownPreviewApi, extensionInstallation, fileAccessExtensionHost, fileAccessLanguageServer, fileAccessCli, fileAccessRustCore, fileAccessSysmlPhysical, fileAccessMcpServer, fileReadingMarkdownPreview (10) |
+| C4 GitHub | SysMLEditor, GitHub, Maintainer (3) | workflowHosting, releaseDownload, pagesHosting, releaseTrigger (4) |
 
 System (second diagram of the model, then one per view; the first shows the 11 subsystems as nodes without lines and is the entry to the views):
 | View | Elements | Lines (interface usages) |
@@ -151,5 +153,13 @@ System (second diagram of the model, then one per view; the first shows the 11 s
 | S2 Pages that draw | ExtensionHost, DiagramWebview, RequirementsWebview, MarkdownPreview, WebViewer, Cli (6) | diagramPageMessages, requirementsPageMessages, previewDiagramResolution, previewDrawing, webpageHelpers, viewerModelReading, viewerPreviewResolution, viewerDrawing, viewerCommandLineInvocation (9) |
 | S3 Agents | McpServer, ExtensionHost, Cli, LanguageServer, RustCore, SysmlPhysical, DiagramWebview, RequirementsWebview (8) | bridgeCommandHosting, bridgeCoreCalls, bridgePhysicalCalls, localSocketProtocol, agentToolHosting, uiGestureContract, requirementsGestureContract (7) |
 | S4 Build, release and gallery | BuildRelease, ExtensionHost, DiagramWebview, RequirementsWebview, MarkdownPreview, WebViewer, Cli, McpServer (8) | extensionBundle, diagramPageBundle, requirementsPageBundle, previewPageBundle, viewerPageBundle, binaryBuild, buildCommandLineInvocation, toolContractReading, galleryPublishing (9) |
-Check for the one who draws: C1 and C2 together hold the 19 context interfaces (fileAccess* are three usages of one interface), S1 to S4 the 33 connections of SysMLEditor; a subsystem that appears in several views is the same node and opens the same structure diagram. A view is not cut into numbered parts; if an interface is added, it goes into the view whose meaning it has and a view that gets over 12 elements or 12 lines is split by meaning.
-Words (each is explained once, where the thing is defined): the gallery in `ContextInterfaces::GalleryBrowsing`, the bridge in `ContextInterfaces::AgentToolChannel`, the deploy pull request in `Context::Maintainer`, the envelope in `InterfacesL1::Envelope`, resolved in `InterfacesL1::ResolvedDiagram`; core, host, page and physical model in the part docs of `SysMLEditor`.
+C1 to C4 hold the 26 context interfaces and S1 to S4 the 33 connections of SysMLEditor; a subsystem that appears in several views is the same node and opens the same structure diagram. A view is not cut into numbered parts: an added interface goes into the view whose meaning it has, and a view that gets over 12 elements or 12 lines is split by meaning.
+Words (each is explained once, where the thing is defined): the gallery in `ContextInterfaces::GalleryBrowsing`, the bridge in `ContextInterfaces::AgentToolBridge`, the deploy pull request in `Context::Maintainer`, the envelope in `InterfacesL1::Envelope`, resolved in `InterfacesL1::ResolvedDiagram`; core, extension host, page and physical model in the part docs of `SysMLEditor`.
+
+## 13 How the pieces join: adding something
+Each recipe lists the part that owns the code (find the leaf that owns a file with `tools/coverage.py --verbose` or its `@Owns` globs), the contract file, and the script; afterwards run `sysml check --strict`, `tools/alloc.py --apply`, `sysml physical check`, `tools/flowcheck.py` and `tools/needs.py`, which name what is still missing.
+- **An agent tool.** Add its entry (name, category, inputs, outputs) to `schemas/mcp-tools.schema.json`, which the McpServer leaf `AgentTools` owns; it is the one source. Write the handler in Rust under `crates/sysml-core/src/tools/` (the ToolHandlers part of RustCore) for model tools, or in TypeScript in the extension for tools that need the editor (UI tools in `src/agent-tools/`, diagram write tools in `src/diagram/agent/`); `src/client/tool-routing.ts` (function `RouteToolCall`) decides which side runs it. Run `npm run generate:manifest`, which reads the contract and writes the tool entries of `package.json` (function `GenerateToolManifest`, leaf `Bundling`). In the model, regenerate the MCP inventory with `tools/gen_surface_mcp.py` and add the function that implements the tool to the leaf of the handler, so that the inventory entry traces to it.
+- **A VS Code command.** Declare it under `contributes.commands` in `package.json` (leaf `Activation` owns the file) and register it in the extension code of the leaf that owns the feature. Regenerate the VS Code inventory with `tools/gen_surface_vscode.py`; the entry traces to the function of that leaf.
+- **A CLI command.** Add its arguments in `crates/sysml-cli/src/args.rs`, its handler to the command file of its group in `crates/sysml-cli/src/` (a leaf of Cli), and register it in the dispatcher. Regenerate the CLI inventory with `tools/gen_surface_cli.py`, which reads `sysml --help` recursively; the entry traces to the function of the handler.
+- **A diagram message.** Define the message type in `src/diagram/protocol.ts` (the host's contract file with the page), send and receive it in the host's diagram editor panel and in the page's `src/webview/diagram/main.ts`. The interface `DiagramPageMessages` already joins the two subsystems, so no new interface is needed; add the function that handles the message to the receiving leaf and regenerate the webview inventory with `tools/gen_surface_webview.py`. For a requirements page message the same holds with `src/requirements/protocol.ts` and `RequirementsPageMessages`.
+- **A new code dependency between two parts.** `tools/needs.py` lists the pairs with a code edge and no interface; write the interface as in section 6, at the level of the lowest common ancestor.

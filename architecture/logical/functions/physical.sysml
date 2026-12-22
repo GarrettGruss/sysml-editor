@@ -22,7 +22,7 @@ package FnSysmlPhysical {
     package Identity {
         doc /* Functions of PhysicalIds about identity. */
         #SystemFunction action def MatchPhysicalIds {
-            doc /* Reuse an element's ID when its symbol only moved or was renamed, by matching the code reference first and the symbol hash second, and report what was reused, added and removed. */
+            doc /* Reuse an element's ID when its symbol only moved or was renamed, by matching the code reference first, the symbol hash second and, when only one candidate fits, the structure (marked as such because the committed hash may be stale), and report what was reused, added and removed. */
             in item physicalElementList : PhysicalElementList;
         }
     }

@@ -52,13 +52,13 @@ package FnLanguageServer {
             in item lspMessage : LspMessage;
             out item lspReply : LspReply;
         }
-        #SystemFunction action def FindDefinition {
+        #SystemFunction action def AnswerDefinition {
             doc /* Answer where the element named at a position is defined, also in a dependency (textDocument/definition). */
             @Code { glob = "crates/sysml-ls/src/lib.rs"; }
             in item lspMessage : LspMessage;
             out item lspReply : LspReply;
         }
-        #SystemFunction action def FindReferences {
+        #SystemFunction action def AnswerReferences {
             doc /* Answer every place that refers to the element at a position (textDocument/references). */
             @Code { glob = "crates/sysml-ls/src/lib.rs"; }
             in item lspMessage : LspMessage;
@@ -70,7 +70,7 @@ package FnLanguageServer {
             in item lspMessage : LspMessage;
             out item lspReply : LspReply;
         }
-        #SystemFunction action def ListSymbols {
+        #SystemFunction action def AnswerSymbols {
             doc /* Answer the outline of a document and the search over the symbols of the workspace (textDocument/documentSymbol, workspace/symbol). */
             @Code { glob = "crates/sysml-ls/src/lib.rs"; }
             in item lspMessage : LspMessage;
@@ -89,7 +89,7 @@ package FnLanguageServer {
             out item lspReply : LspReply;
         }
         #SystemFunction action def AnswerModelRequest {
-            doc /* Answer the questions of the model tree, an element's details and the problems of a document from the live model (model/tree, model/element, model/validate). */
+            doc /* Answer the questions of the model tree, an element's details and the problems of a document from the live model (model/tree, model/element, model/validate). The editor's Model view now reads the element model of model/documents; these requests stay for other clients and tests. */
             @Code { glob = "crates/sysml-ls/src/lib.rs"; }
             in item lspMessage : LspMessage;
             out item lspReply : LspReply;
@@ -158,17 +158,17 @@ package FnLanguageServer {
         #SystemFunction action def PlanEditIntent {
             doc /* Turn an edit intent from the client into a plan of text edits with the versions it was planned against (model/plan). */
             in item serverPlanRequest : ServerPlanRequest;
-            out item serverPlan : ServerPlan;
+            out item serverPlan : ServerPlanAnswer;
         }
         #SystemFunction action def PreviewEditIntent {
             doc /* Show what an edit intent would change, without making a plan the client applies (model/preview). */
             in item serverPlanRequest : ServerPlanRequest;
-            out item serverPlan : ServerPlan;
+            out item serverPlan : ServerPlanAnswer;
         }
         #SystemFunction action def ServeDiagramModel {
-            doc /* Answer a diagram request from the live model: the elements and relations a diagram shows (model/diagram). */
+            doc /* Answer a diagram request from the live model: the elements and relations a diagram shows (model/diagram). The editor asks for it only to time the opening of a diagram. */
             in item serverPlanRequest : ServerPlanRequest;
-            out item serverPlan : ServerPlan;
+            out item serverPlan : ServerPlanAnswer;
         }
     }
     package Formatting {
@@ -178,7 +178,7 @@ package FnLanguageServer {
             in item serverFormatRequest : ServerFormatRequest;
             out item serverFormatEdits : ServerFormatEdits;
         }
-        #SystemFunction action def FormatProjectFiles {
+        #SystemFunction action def AnswerProjectFormat {
             doc /* Compute the format edits of all own files of a project, honouring its format settings (sysml/format). */
             in item serverFormatRequest : ServerFormatRequest;
             out item serverFormatEdits : ServerFormatEdits;

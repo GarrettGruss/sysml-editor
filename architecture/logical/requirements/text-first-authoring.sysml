@@ -52,10 +52,13 @@ package ReqTextFirstAuthoring {
     }
     satisfy TextFirstAuthoringCapability::TextFirstForNewContent by CliStructure::SkillsInstall;
     satisfy TextFirstAuthoringCapability::TextFirstForNewContent by RustCoreEditStructure::ToolDispatch;
+    satisfy TextFirstAuthoringCapability::TextFirstForNewContent by McpServerStructure::AgentGuides;
     satisfy TextFirstAuthoringCapability::TransactionalApply by RustCoreEditStructure::BatchApply;
     satisfy TextFirstAuthoringCapability::TransactionalApply by CliStructure::ModelVerbs;
     satisfy TextFirstAuthoringCapability::RenameInText by RustCoreStructure::CheckReport;
+    satisfy TextFirstAuthoringCapability::RenameInText by RustCoreStructure::ElementIds;
     satisfy TextFirstAuthoringCapability::ReloadOnDiskChange by ExtensionHostStructure::EditRequests;
+    satisfy TextFirstAuthoringCapability::ReloadOnDiskChange by ExtensionHostStructure::Activation;
     satisfy TextFirstAuthoringCapability::DiskChangeNoticesDoNotDisturb by ExtensionHostStructure::EditRequests;
     satisfy TextFirstAuthoringCapability::DiskChangeNoticesDoNotDisturb by McpServerStructure::AgentTools;
 }

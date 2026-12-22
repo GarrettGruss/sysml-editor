@@ -178,7 +178,7 @@ package ReqModelTreeView {
         requirement <'MTV-12'> TreeDragIsTestedEndToEnd {
             doc /* Dragging a tree element onto a diagram SHALL work for every diagram kind and SHALL drop at the pointer position. An integration test SHALL cover it. */
             @SpecRef { spec = "openspec/specs/model-tree-view/spec.md"; title = "Tree drag is tested end to end"; }
-            @Status { value = "implemented"; }
+            @Status { value = "implemented with deviation"; reason = "The drop onto a diagram is implemented; the duty of an integration test that covers it is outside this model."; }
             requirement <'MTV-12.1'> DropPosition {
                 doc /* WHEN the user drags an element onto a point of a State Transition diagram THEN the node is placed at that point */
                 @SpecRef { spec = "openspec/specs/model-tree-view/spec.md"; title = "Tree drag is tested end to end: Drop position"; }
@@ -355,25 +355,31 @@ package ReqModelTreeView {
     satisfy ModelTreeViewCapability::SearchAboveTheTree by ExtensionHostStructure::SidebarViews;
     satisfy ModelTreeViewCapability::SearchAboveTheTree by ExtensionHostStructure::ModelTreeView;
     satisfy ModelTreeViewCapability::DeleteASysMLFileFromTheTree by ExtensionHostStructure::ModelService;
-    satisfy ModelTreeViewCapability::DiagramActionsFromTree by CliStructure::DiagramCommands;
+    satisfy ModelTreeViewCapability::DeleteASysMLFileFromTheTree by ExtensionHostStructure::ModelEditHost;
+    satisfy ModelTreeViewCapability::DiagramActionsFromTree by ExtensionHostDiagramStructure::DiagramCommands;
     satisfy ModelTreeViewCapability::DiagramActionsFromTree by ExtensionHostDiagramStructure::DiagramEditorPanel;
     satisfy ModelTreeViewCapability::TreeActionsEditTheModel by ExtensionHostStructure::ModelEditHost;
     satisfy ModelTreeViewCapability::TreeActionsEditTheModel by ExtensionHostStructure::ModelService;
     satisfy ModelTreeViewCapability::TreeDragIsTestedEndToEnd by ExtensionHostStructure::ModelTreeView;
     satisfy ModelTreeViewCapability::TreeDragIsTestedEndToEnd by DiagramWebviewStructure::Renderer;
-    satisfy ModelTreeViewCapability::NewDiagramOnAFile by CliStructure::DiagramCommands;
+    satisfy ModelTreeViewCapability::NewDiagramOnAFile by ExtensionHostDiagramStructure::DiagramCommands;
+    satisfy ModelTreeViewCapability::NewDiagramOnAFile by ExtensionHostDiagramStructure::DiagramState;
     satisfy ModelTreeViewCapability::TitleBarActions by ExtensionHostStructure::Activation;
     satisfy ModelTreeViewCapability::TitleBarActions by ExtensionHostStructure::TreeActions;
     satisfy ModelTreeViewCapability::NewFileAndNewFolderTarget by ExtensionHostStructure::TreeActions;
     satisfy ModelTreeViewCapability::PlaceholderRowWithLiveName by ExtensionHostStructure::TreeActions;
     satisfy ModelTreeViewCapability::NameValidation by ExtensionHostStructure::TreeActions;
     satisfy ModelTreeViewCapability::CreateRelationshipInTheTree by ExtensionHostStructure::TreeActions;
+    satisfy ModelTreeViewCapability::CreateRelationshipInTheTree by RustCoreEditStructure::RelationEdits;
+    satisfy ModelTreeViewCapability::CreateRelationshipInTheTree by ExtensionHostStructure::ModelService;
     satisfy ModelTreeViewCapability::RedefineActionOnInheritedFeatures by ExtensionHostStructure::ModelEditHost;
+    satisfy ModelTreeViewCapability::RedefineActionOnInheritedFeatures by RustCoreEditStructure::RelationEdits;
     satisfy ModelTreeViewCapability::FindAndReplaceInModel by ExtensionHostStructure::ModelEditHost;
     satisfy ModelTreeViewCapability::FindAndReplaceInModel by RustCoreEditStructure::RenameMove;
     satisfy ModelTreeViewCapability::SelectionFollowsIntoOpenDiagrams by ExtensionHostStructure::Activation;
     satisfy ModelTreeViewCapability::TreeFiltersAndLibraries by ExtensionHostStructure::ModelTreeView;
     satisfy ModelTreeViewCapability::DragAndDropMove by ExtensionHostStructure::ModelTreeView;
+    satisfy ModelTreeViewCapability::DragAndDropMove by RustCoreEditStructure::RenameMove;
     satisfy ModelTreeViewCapability::InheritanceAndStructureTrees by ExtensionHostStructure::ModelTreeView;
     satisfy ModelTreeViewCapability::TreeOptions by ExtensionHostStructure::ModelTreeView;
     satisfy ModelTreeViewCapability::ExpressionsInTheTree by ExtensionHostStructure::ModelTreeView;

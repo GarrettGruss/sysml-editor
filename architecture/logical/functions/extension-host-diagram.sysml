@@ -13,13 +13,12 @@ package FnExtensionHostDiagram {
             out item diagramViewModel : InterfacesL1::DiagramViewModel;
         }
         #SystemFunction action def TimeDiagramOpen {
-            doc /* Split the time of an open into phases (read, resolved, page ready, drawn) and write them to the log. */
+            doc /* Split the time of an open into phases (read, resolved, page ready, drawn) and write them to the log; the server time of the diagram is asked from the server only to be logged. */
             @Code { glob = "src/diagram/open-phases.ts"; }
         }
         #SystemFunction action def ReloadDiagramOnDiskChange {
             doc /* Watch the file of an open diagram and reload it when it changes on disk, or warn when unsaved changes would be overwritten. */
             @Code { glob = "src/diagram/diagram-editor.ts"; }
-            @Code { glob = "src/diagram/read-settled.ts"; }
             out item diagramSnapshot : DiagramSnapshot;
         }
         #SystemFunction action def HandleWebviewIntent {
@@ -126,8 +125,15 @@ package FnExtensionHostDiagram {
         #SystemFunction action def SendDrillDownState {
             doc /* Tell the page which nodes have a diagram of their own, the path of the open diagram and the rows of the Properties panel for the selection, after each change. */
             @Code { glob = "src/diagram/diagram-editor.ts"; }
-            @Code { glob = "src/diagram/origins.ts"; }
             out item diagramViewModel : InterfacesL1::DiagramViewModel;
+        }
+        #SystemFunction action def RememberDrillDownOrigin {
+            doc /* Remember where each tab came from when Open Inside opened it, so that Go Up returns there, and follow the renames of diagrams. */
+            @Code { glob = "src/diagram/origins.ts"; }
+        }
+        #SystemFunction action def ReadSettledDiagramFile {
+            doc /* Read a diagram file again after a moment when its text is empty or does not parse, because a write may be in progress. */
+            @Code { glob = "src/diagram/read-settled.ts"; }
         }
         #SystemFunction action def IndexDiagramFiles {
             doc /* Keep an index of the diagram files of the workspace and which element each shows, parsed once and kept current. */
@@ -315,7 +321,7 @@ package FnExtensionHostDiagram {
             out item announcementText : InterfacesL1::AnnouncementText;
         }
         #SystemFunction action def KeepOrDropStoredRoute {
-            doc /* Decide whether a stored line route still fits its nodes or must be drawn again. */
+            doc /* Decide whether a stored line route still joins its two end boxes: the page then keeps it or draws the line again, and the answers for agents mark it stale. Three separate checks decide a stale line: this one for the end boxes, the check after a hand edit in the page (EditRouteByHand: the route leaves the frame or runs through a node) and the Rust diagram check on saved files (stale-route). */
             @Code { glob = "src/diagram/route-fit.ts"; }
         }
     }
@@ -323,23 +329,19 @@ package FnExtensionHostDiagram {
     package Agent {
         doc /* Functions of DiagramAgentService about the diagram tools of agents. */
         #SystemFunction action def ServeAgentDiagramCall {
-            doc /* Give the agent tools the diagram service of the open editor: list, read, write, render and look at the editor state. */
+            doc /* Give the agent tools the diagram service of the open editor: list, read, write, render and look at the editor state. The diagram tools that write, the images and the editor context are answered here; sysml_diagram_check and the reads of saved files are answered by the Rust server. */
             @Code { glob = "src/diagram/agent-service.ts"; }
             in item agentDiagramRequest : AgentDiagramRequest;
             out item agentDiagramAnswer : AgentDiagramAnswer;
         }
         #SystemFunction action def ListDiagramsForAgent {
-            doc /* Answer sysml_list_diagrams: the diagram files of the workspace within a cap. */
+            doc /* Answer sysml_list_diagrams in the extension: the diagram files of the workspace within a cap. Calls that come through the tool router go to the Rust server, so this handler is not reached by them. */
             @Code { glob = "src/diagram/agent/diagram-tools.ts"; }
         }
         #SystemFunction action def ReadDiagramForAgent {
-            doc /* Answer sysml_read_diagram: the content of a diagram as JSON or as a PNG image. */
+            doc /* Answer sysml_read_diagram here only when the call asks for an image or the diagram is open with unsaved state; the Rust server reads the saved files for the other calls. */
             @Code { glob = "src/diagram/agent/diagram-tools.ts"; }
             out item agentDiagramAnswer : AgentDiagramAnswer;
-        }
-        #SystemFunction action def CheckDiagramForAgent {
-            doc /* Answer sysml_diagram_check: the problems of a diagram, such as crossings, unresolved entries and size. */
-            @Code { glob = "src/diagram/agent/diagram-tools.ts"; }
         }
         #SystemFunction action def CreateDiagramForAgent {
             doc /* Answer sysml_create_diagram: make a diagram for an element and kind. */
@@ -368,7 +370,7 @@ package FnExtensionHostDiagram {
             out item buildAnswer : BuildAnswer;
         }
         #SystemFunction action def DescribeDiagramForAgent {
-            doc /* Give a bounded description of a diagram with its lanes and nodes. */
+            doc /* Give a bounded description of a diagram with its lanes and nodes; a stored route that no longer joins its end boxes is marked stale by the same rule as in the page (KeepOrDropStoredRoute). */
             @Code { glob = "src/diagram/describe.ts"; }
             out item agentDiagramAnswer : AgentDiagramAnswer;
         }

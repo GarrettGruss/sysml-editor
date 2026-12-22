@@ -85,9 +85,15 @@ package FnExtensionHost {
             in item lspReply : LspReply;
         }
         #SystemFunction action def SuperviseServer {
-            doc /* Restart the server with growing delays, up to three times in 60 seconds, then give up and leave plain text editing. */
+            doc /* Watch the running server and start it again with growing delays when it dies, up to three times in 60 seconds. A restarted server gets the open documents sent again and the views read the model again. At the fourth crash it stops trying, tells the user and offers Open log and Restart, and the files stay plain text until the user restarts it. */
             @Code { glob = "src/client/supervisor.ts"; }
             @Code { glob = "src/client/restart-policy.ts"; }
+            @Code { glob = "src/client/index.ts"; }
+        }
+        #SystemFunction action def CheckServerVersion {
+            doc /* Run the binary with --version before the first start and refuse one whose version differs from the extension: the server stays failed, the status bar says so and the user can open the log. */
+            @Code { glob = "src/client/restart-policy.ts"; }
+            @Code { glob = "src/client/index.ts"; }
         }
         #SystemFunction action def PassServerOptions {
             doc /* Give the server the settings that it reads once at start-up (sysml.exclude, sysml.libraryPaths, sysml.project.ignoreManifest, sysml.project.separateModels and sysml.inlayHints.*) and start it again when one of them changes. */
@@ -135,7 +141,7 @@ package FnExtensionHost {
             @Code { glob = "src/client/server-index.ts"; }
         }
         #SystemFunction action def ReadElementDetails {
-            doc /* Fetch tree children, element details and validation results from the server. */
+            doc /* Send the model/tree, model/element and model/validate requests to the server and turn the answers into tree nodes and element details. The Model view does not use them: it reads the client copy of the model (MirrorServerModel). They are kept for the tests that check the server's answers. */
             @Code { glob = "src/client/model-requests.ts"; }
             @Code { glob = "src/client/model-tree.ts"; }
             in item modelQuery : ModelQuery;
@@ -149,7 +155,7 @@ package FnExtensionHost {
             doc /* Turn an edit intent into a model/plan request and the answer into a plan that the apply path takes. */
             @Code { glob = "src/client/plan-requests.ts"; }
             in item editIntent : EditIntent;
-            out item serverPlan : ServerPlan;
+            out item serverEditPlan : ServerEditPlan;
         }
         #SystemFunction action def SaveRenamedFiles {
             doc /* Save the files that a text rename (F2) changed, as every other model edit is saved, and leave files that had unsaved edits before it unsaved. */
@@ -280,7 +286,7 @@ package FnExtensionHost {
         #SystemFunction action def ApplyExternalPlan {
             doc /* Apply a plan that the server made for a tool outside the editor, after checking that it is not out of date. */
             @Code { glob = "src/model-service/service.ts"; }
-            in item serverPlan : ServerPlan;
+            in item serverEditPlan : ServerEditPlan;
             out item editOutcome : EditOutcome;
         }
         #SystemFunction action def UndoModelEdit {
@@ -616,7 +622,7 @@ package FnExtensionHost {
             doc /* Compute one row for each feature path of a usage or definition with its variation points and the variant that it chooses. */
             @Code { glob = "src/requirements/configurations.ts"; }
         }
-        #SystemFunction action def ReadRequirementRelations {
+        #SystemFunction action def ReadRequirementLinks {
             doc /* Read satisfy, verify and derivation relations from the model. */
             @Code { glob = "src/requirements/relations.ts"; }
         }
@@ -676,7 +682,7 @@ package FnExtensionHost {
             out item dodafRequest : DodafRequest;
         }
         #SystemFunction action def ServeDodafGenerateTool {
-            doc /* Answer the agent tool sysml_dodaf_generate: generate, plan only, refresh diagrams or copy the library, and return the report as JSON. */
+            doc /* Answer the agent tool sysml_dodaf_generate: generate, plan only, refresh diagrams or copy the library, and return the report as JSON. The server does not answer this tool: tool routing keeps it in the extension, like the diagram write tools, because it writes diagram files that an open editor may hold unsaved. */
             @Code { glob = "src/dodaf/dodaf-tools.ts"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
@@ -687,7 +693,7 @@ package FnExtensionHost {
             in item dodafRequest : DodafRequest;
             in item dodafViewPlan : DodafViewPlan;
         }
-        #SystemFunction action def BuildDodafTables {
+        #SystemFunction action def BuildDodafTableViews {
             doc /* Build the table views (AV-1, AV-2, CV-1, OV-4, OV-5a, SV-5a, StdV-1, DIV-2) from the model and write them as Markdown tables and CSV. */
             @Code { glob = "src/dodaf/tables/**"; }
             @Code { glob = "src/dodaf/render.ts"; }
@@ -781,9 +787,9 @@ package FnExtensionHost {
             doc /* Say whether the text that a plan was made from is still the text of the file, by length and hash. */
             @Code { glob = "src/shared/edit/hash.ts"; }
             @Code { glob = "src/shared/edit/types.ts"; }
-            in item serverPlan : ServerPlan;
+            in item serverEditPlan : ServerEditPlan;
         }
-        #SystemFunction action def ApplyTextEdits {
+        #SystemFunction action def ApplyClientTextEdits {
             doc /* Apply non-overlapping text edits to a text and group edits by file. */
             @Code { glob = "src/shared/edit/text.ts"; }
         }
@@ -806,7 +812,7 @@ package FnExtensionHost {
             doc /* Find the text span of the value, constraint body or guard of an element and refuse text that is not an expression. */
             @Code { glob = "src/shared/edit/expression.ts"; }
         }
-        #SystemFunction action def ListRelationshipKinds {
+        #SystemFunction action def ListLegalRelationshipKinds {
             doc /* List the relationship kinds that can join two elements, with the reason for each that cannot. */
             @Code { glob = "src/shared/edit/relationship-kinds.ts"; }
         }

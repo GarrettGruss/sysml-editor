@@ -11,8 +11,8 @@ package CliStructure {
         doc /* The sysml command line: the same model operations as the editor, for scripts, CI and agents, with a JSON envelope and fixed exit codes. */
         part 'frame' : Frame;
         part modelCommands : ModelCommands;
-        part projectCommands : ProjectCommands;
-        part diagramCommands : DiagramCommands;
+        part manifestCommands : ManifestCommands;
+        part diagramListCommands : DiagramListCommands;
         part toolingCommands : ToolingCommands;
         port cliCoreCalls : CliCoreCallsPort;
         port cliServerCalls : CliServerCallsPort;
@@ -33,11 +33,11 @@ package CliStructure {
         bind ciCommandLine = 'frame'.ciCommandLine;
         bind fileAccessCli = 'frame'.fileAccessCli;
         interface modelCommandRuns : CliCommandRuns connect 'frame'.modelCommandRuns to modelCommands.commandRuns;
-        interface projectCommandRuns : CliCommandRuns connect 'frame'.projectCommandRuns to projectCommands.commandRuns;
-        interface diagramCommandRuns : CliCommandRuns connect 'frame'.diagramCommandRuns to diagramCommands.commandRuns;
+        interface projectCommandRuns : CliCommandRuns connect 'frame'.projectCommandRuns to manifestCommands.commandRuns;
+        interface diagramCommandRuns : CliCommandRuns connect 'frame'.diagramCommandRuns to diagramListCommands.commandRuns;
         interface toolingCommandRuns : CliCommandRuns connect 'frame'.toolingCommandRuns to toolingCommands.commandRuns;
-        interface projectErrorOutcomes : CliErrorOutcomes connect projectCommands.errorOutcomes to modelCommands.projectErrorOutcomes;
-        interface diagramErrorOutcomes : CliErrorOutcomes connect diagramCommands.errorOutcomes to modelCommands.diagramErrorOutcomes;
+        interface projectErrorOutcomes : CliErrorOutcomes connect manifestCommands.errorOutcomes to modelCommands.projectErrorOutcomes;
+        interface diagramErrorOutcomes : CliErrorOutcomes connect diagramListCommands.errorOutcomes to modelCommands.diagramErrorOutcomes;
         interface toolingErrorOutcomes : CliErrorOutcomes connect toolingCommands.errorOutcomes to modelCommands.toolingErrorOutcomes;
     }
 
@@ -146,15 +146,6 @@ package CliStructure {
         perform action runFormatCommand : Checking::RunFormatCommand;
     }
 
-    #Component part def ProjectCommands {
-        doc /* The commands that manage a project manifest. */
-        part manifestCommands : ManifestCommands;
-        port commandRuns : ~CliCommandRunsPort;
-        port errorOutcomes : CliErrorOutcomesPort;
-        bind commandRuns = manifestCommands.commandRuns;
-        bind errorOutcomes = manifestCommands.errorOutcomes;
-    }
-
     #Leaf part def ManifestCommands {
         doc /* init, add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project. */
         @Owns { glob = "crates/sysml-cli/src/project_cmd.rs"; }
@@ -170,15 +161,6 @@ package CliStructure {
         perform action exportRequirementsCommand : Manifests::ExportRequirementsCommand;
     }
 
-    #Component part def DiagramCommands {
-        doc /* The commands on diagram files and the diagram list. */
-        part diagramListCommands : DiagramListCommands;
-        port commandRuns : ~CliCommandRunsPort;
-        port errorOutcomes : CliErrorOutcomesPort;
-        bind commandRuns = diagramListCommands.commandRuns;
-        bind errorOutcomes = diagramListCommands.errorOutcomes;
-    }
-
     #Leaf part def DiagramListCommands {
         doc /* diagram check, and diagrams init, check and build. The list and the file steps run here without the editor; the layout step needs the editor of the project. */
         @Owns { glob = "crates/sysml-cli/src/{diagram_check_cmd,diagrams_cmd}.rs"; }
@@ -186,9 +168,9 @@ package CliStructure {
         port errorOutcomes : CliErrorOutcomesPort;
         perform action checkDiagramFilesCommand : Diagrams::CheckDiagramFilesCommand;
         perform action runDiagramsCommand : Diagrams::RunDiagramsCommand;
-        perform action initDiagramList : Diagrams::InitDiagramList;
-        perform action checkDiagramList : Diagrams::CheckDiagramList;
-        perform action buildDiagramList : Diagrams::BuildDiagramList;
+        perform action initDiagramListCommand : Diagrams::InitDiagramListCommand;
+        perform action checkDiagramListCommand : Diagrams::CheckDiagramListCommand;
+        perform action buildDiagramListCommand : Diagrams::BuildDiagramListCommand;
     }
 
     #Component part def ToolingCommands {

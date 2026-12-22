@@ -46,7 +46,7 @@ package SystemStructure {
             doc /* The gallery viewer: a read-only page for a browser that shows the diagrams of an acceptance run, and the scripts that build the gallery of all runs. */
         }
         part mcpServer : McpServer {
-            doc /* The agent server: it offers the model tools to AI agents over MCP, through the bridge or over HTTP (see AgentToolChannel in Context); it also holds the tools that drive the editor's own pages for tests and the tutor. */
+            doc /* The agent server: it offers the model tools to AI agents over MCP, through a bridge or over HTTP (see AgentToolBridge and AgentToolHttp in Context), registers its tools with VS Code's own agent features, and also holds the tools that drive the editor's own pages for tests and the tutor. */
         }
         part buildRelease : BuildRelease {
             doc /* The build and release tooling: the bundler, the packaging, the install script, the parser parity gate and the workflows that run on GitHub. */
@@ -56,8 +56,14 @@ package SystemStructure {
         bind modelerWorkbench = extensionHost.modelerWorkbench;
         port galleryBrowsing : ~GalleryBrowsingPort;
         bind galleryBrowsing = webViewer.galleryBrowsing;
-        port agentToolChannel : ~AgentToolChannelPort;
-        bind agentToolChannel = mcpServer.agentToolChannel;
+        port modelerCommandLine : ~CommandLineInterfacePort;
+        bind modelerCommandLine = cli.modelerCommandLine;
+        port agentToolBridge : ~AgentToolBridgePort;
+        bind agentToolBridge = mcpServer.agentToolBridge;
+        port agentToolHttp : ~AgentToolHttpPort;
+        bind agentToolHttp = mcpServer.agentToolHttp;
+        port agentToolRegistration : AgentToolRegistrationPort;
+        bind agentToolRegistration = mcpServer.agentToolRegistration;
         port agentCommandLine : ~CommandLineInterfacePort;
         bind agentCommandLine = cli.agentCommandLine;
         port ciCommandLine : ~CommandLineInterfacePort;
@@ -78,6 +84,14 @@ package SystemStructure {
         bind fileAccessLanguageServer = languageServer.fileAccessLanguageServer;
         port fileAccessCli : WorkspaceFileAccessPort;
         bind fileAccessCli = cli.fileAccessCli;
+        port fileAccessRustCore : WorkspaceFileAccessPort;
+        bind fileAccessRustCore = rustCore.fileAccessRustCore;
+        port fileAccessSysmlPhysical : WorkspaceFileAccessPort;
+        bind fileAccessSysmlPhysical = sysmlPhysical.fileAccessSysmlPhysical;
+        port fileAccessMcpServer : WorkspaceFileAccessPort;
+        bind fileAccessMcpServer = mcpServer.fileAccessMcpServer;
+        port fileReadingMarkdownPreview : WorkspaceFileReadingPort;
+        bind fileReadingMarkdownPreview = markdownPreview.fileReadingMarkdownPreview;
         port workflowHosting : WorkflowHostingPort;
         bind workflowHosting = buildRelease.workflowHosting;
         port releaseDownload : ReleaseDownloadPort;

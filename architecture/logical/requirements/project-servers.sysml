@@ -242,6 +242,7 @@ package ReqProjectServers {
     satisfy ProjectServersCapability::ProjectOfACall by ExtensionHostStructure::ServerLink;
     satisfy ProjectServersCapability::CallsThatList by LanguageServerStructure::ProjectState;
     satisfy ProjectServersCapability::CommandLineInAnOpenWorkspace by CliStructure::HeadlessAccess;
+    satisfy ProjectServersCapability::CommandLineInAnOpenWorkspace by CliStructure::Dispatch;
     satisfy ProjectServersCapability::IDFilePerProject by RustCoreStructure::ElementIds;
     satisfy ProjectServersCapability::IDFilePerProject by LanguageServerStructure::ProjectState;
     satisfy ProjectServersCapability::MigrationOfASharedIDFile by RustCoreStructure::ElementIds;
@@ -253,10 +254,12 @@ package ReqProjectServers {
     satisfy ProjectServersCapability::RenameAcrossOpenProjects by RustCoreEditStructure::RenameMove;
     satisfy ProjectServersCapability::DeleteAcrossOpenProjects by LanguageServerStructure::FollowService;
     satisfy ProjectServersCapability::DeleteAcrossOpenProjects by RustCoreEditStructure::RenameMove;
+    satisfy ProjectServersCapability::DeleteAcrossOpenProjects by ExtensionHostStructure::ModelEditHost;
     satisfy ProjectServersCapability::DependentsThatAreNotOpen by LanguageServerStructure::FollowService;
     satisfy ProjectServersCapability::OtherEditsStayInOneProject by LanguageServerStructure::ProjectState;
     satisfy ProjectServersCapability::OtherEditsStayInOneProject by ExtensionHostStructure::ModelTreeView;
     satisfy ProjectServersCapability::UndoWithSeveralProjects by ExtensionHostStructure::ModelService;
+    satisfy ProjectServersCapability::UndoWithSeveralProjects by ExtensionHostStructure::ModelEditHost;
     satisfy ProjectServersCapability::AddingAndRemovingFolders by ExtensionHostStructure::ServerLink;
     satisfy ProjectServersCapability::AddingAndRemovingFolders by LanguageServerStructure::ProjectState;
     satisfy ProjectServersCapability::ManifestsCreatedAndDeleted by LanguageServerStructure::ProjectState;

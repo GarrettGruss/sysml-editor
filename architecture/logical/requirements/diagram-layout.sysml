@@ -1,8 +1,8 @@
 package ReqDiagramLayout {
     private import Arch::*;
     requirement <'DLY'> DiagramLayoutCapability {
-        doc /* Automatic layout, groups, answers, diagram list, size limit, node size, benchmark. */
-        @SpecRef { spec = "openspec/changes/add-layout-groups/specs/diagram-layout/spec.md"; title = "Purpose"; }
+        doc /* The goal is 80% less agent effort on layout. The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark. */
+        @SpecRef { spec = "openspec/changes/add-layout-groups/proposal.md"; title = "Why and New Capabilities"; }
         @Status { value = "implemented"; change = "add-layout-groups"; }
         requirement <'DLY-01'> ReadabilityBar {
             doc /* The system SHALL judge a laid-out diagram by one set of rules: every node and line resolves, at most 10 line crossings, no line through a node it does not end on, no overlapping nodes, no label over a node, and no line or label outside the drawing. The crossing limit SHALL be adjustable per project. */
@@ -254,7 +254,7 @@ package ReqDiagramLayout {
         requirement <'DLY-20'> LayoutBenchmark {
             doc /* The repository SHALL hold a benchmark that measures the tool calls, tokens and time an agent needs to build and to refresh 30 fixed diagrams, and grades the result by script. The same files SHALL run on v0.13.0 and on later versions. */
             @SpecRef { spec = "openspec/changes/add-layout-groups/specs/diagram-layout/spec.md"; title = "Layout benchmark"; }
-            @Status { value = "out of scope"; reason = "Test tooling: the benchmark of 30 diagrams is test/benchmark/layout, outside the shipped code."; }
+            @Status { value = "out of scope"; reason = "Test tooling: the benchmark of 30 diagrams is test/benchmark/layout, outside the shipped code."; change = "add-layout-groups"; }
             requirement <'DLY-20.1'> CompareTwoVersions {
                 doc /* WHEN the benchmark has run on v0.13.0 and on v0.14.0 THEN both records come from the same prompts, diagrams and grading, and the ratio of tool calls and tokens can be read from them */
                 @SpecRef { spec = "openspec/changes/add-layout-groups/specs/diagram-layout/spec.md"; title = "Layout benchmark: Compare two versions"; }
@@ -267,6 +267,7 @@ package ReqDiagramLayout {
     satisfy DiagramLayoutCapability::CrossingsAreCountedAsDrawn by DiagramWebviewStructure::EdgeRouting;
     satisfy DiagramLayoutCapability::CrossingsAreCountedAsDrawn by RustCoreStructure::DiagramCheck;
     satisfy DiagramLayoutCapability::LayoutWithoutOptions by DiagramWebviewStructure::AutoLayout;
+    satisfy DiagramLayoutCapability::LayoutWithoutOptions by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy DiagramLayoutCapability::AWorseLayoutIsNotApplied by DiagramWebviewStructure::AutoLayout;
     satisfy DiagramLayoutCapability::AWorseLayoutIsNotApplied by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy DiagramLayoutCapability::LayoutOfAClosedDiagram by ExtensionHostDiagramStructure::DiagramAgentService;
@@ -279,7 +280,7 @@ package ReqDiagramLayout {
     satisfy DiagramLayoutCapability::DiagramList by RustCoreStructure::DiagramList;
     satisfy DiagramLayoutCapability::BuildAllListedDiagrams by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy DiagramLayoutCapability::BuildAllListedDiagrams by CliStructure::DiagramListCommands;
-    satisfy DiagramLayoutCapability::BuildAllListedDiagrams by CliStructure::DiagramCommands;
+    satisfy DiagramLayoutCapability::BuildAllListedDiagrams by ExtensionHostDiagramStructure::DiagramCommands;
     satisfy DiagramLayoutCapability::BuildChangesOnlyWhatMustChange by RustCoreEditStructure::DiagramTools;
     satisfy DiagramLayoutCapability::BuildChangesOnlyWhatMustChange by DiagramWebviewStructure::AutoLayout;
     satisfy DiagramLayoutCapability::ABuildKeepsWhatTheUserAdded by RustCoreEditStructure::DiagramTools;
@@ -292,8 +293,9 @@ package ReqDiagramLayout {
     satisfy DiagramLayoutCapability::GroupsAreViewData by RustCoreStructure::DiagramFile;
     satisfy DiagramLayoutCapability::GroupsAreViewData by ExtensionHostDiagramStructure::DiagramState;
     satisfy DiagramLayoutCapability::ChoiceOfAlgorithm by DiagramWebviewStructure::AutoLayout;
-    satisfy DiagramLayoutCapability::ChoiceOfAlgorithm by ExtensionHostDiagramStructure::DiagramEditorPanel;
+    satisfy DiagramLayoutCapability::ChoiceOfAlgorithm by ExtensionHostDiagramStructure::DiagramLayoutCommands;
     satisfy DiagramLayoutCapability::SizeLimit by ExtensionHostDiagramStructure::DiagramLint;
     satisfy DiagramLayoutCapability::SizeLimit by RustCoreStructure::DiagramList;
+    satisfy DiagramLayoutCapability::SizeLimit by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy DiagramLayoutCapability::NodeSizeFollowsItsLines by DiagramWebviewStructure::AutoLayout;
 }

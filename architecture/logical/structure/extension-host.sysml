@@ -183,6 +183,7 @@ package ExtensionHostStructure {
         perform action locateServerBinary : Server::LocateServerBinary;
         perform action startLanguageClient : Server::StartLanguageClient;
         perform action superviseServer : Server::SuperviseServer;
+        perform action checkServerVersion : Server::CheckServerVersion;
         perform action passServerOptions : Server::PassServerOptions;
         perform action readServerProjects : Server::ReadServerProjects;
         perform action initialiseProjectCommand : Server::InitialiseProjectCommand;
@@ -191,7 +192,7 @@ package ExtensionHostStructure {
     }
 
     #Leaf part def ModelMirror {
-        doc /* The client's copy of the server's element model, one index per project, read by the tree, the Properties panel and the diagram, requirements and DoDAF code. */
+        doc /* The client's copy of the server's element model, one index per project, read by the tree, the Properties panel and the diagram, requirements and DoDAF code. It also holds the request adapters for model/tree, model/element and model/validate, which only tests use. */
         @Owns { glob = "src/client/{server-index,model-readers,documents-index,model-requests,model-tree}.ts"; }
         port modelMirrorReadingModelTree : ~ModelMirrorReadingPort;
         port modelMirrorReadingDodafGenerator : ~ModelMirrorReadingPort;
@@ -510,7 +511,7 @@ package ExtensionHostStructure {
         perform action buildRequirementsDocument : Derivation::BuildRequirementsDocument;
         perform action buildVerificationMatrix : Derivation::BuildVerificationMatrix;
         perform action buildConfigurationsTable : Derivation::BuildConfigurationsTable;
-        perform action readRequirementRelations : Derivation::ReadRequirementRelations;
+        perform action readRequirementLinks : Derivation::ReadRequirementLinks;
         perform action listRequirements : Derivation::ListRequirements;
         perform action buildRequirementsState : Derivation::BuildRequirementsState;
     }
@@ -567,7 +568,7 @@ package ExtensionHostStructure {
         perform action runGenerateCommand : Generation::RunGenerateCommand;
         perform action serveDodafGenerateTool : Generation::ServeDodafGenerateTool;
         perform action generateDodafDocument : Generation::GenerateDodafDocument;
-        perform action buildDodafTables : Generation::BuildDodafTables;
+        perform action buildDodafTableViews : Generation::BuildDodafTableViews;
         perform action writeDodafDocument : Generation::WriteDodafDocument;
         perform action writeDodafFiles : Generation::WriteDodafFiles;
         perform action addDodafLibrary : Generation::AddDodafLibrary;
@@ -654,12 +655,12 @@ package ExtensionHostStructure {
         port sharedModelUseModelReader : SharedModelUsePort;
         port sharedModelUseSharedFormat : SharedModelUsePort;
         perform action detectStalePlan : Support::DetectStalePlan;
-        perform action applyTextEdits : Support::ApplyTextEdits;
+        perform action applyClientTextEdits : Support::ApplyClientTextEdits;
         perform action checkRedefinition : Support::CheckRedefinition;
         perform action checkSpecialization : Support::CheckSpecialization;
         perform action checkNameClash : Support::CheckNameClash;
         perform action locateExpression : Support::LocateExpression;
-        perform action listRelationshipKinds : Support::ListRelationshipKinds;
+        perform action listLegalRelationshipKinds : Support::ListLegalRelationshipKinds;
         perform action listConversionTargets : Support::ListConversionTargets;
         perform action describeDeleteImpact : Support::DescribeDeleteImpact;
     }

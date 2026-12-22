@@ -75,7 +75,7 @@ package FnDiagramWebview {
             out item lineRoutes : LineRoutes;
         }
         #SystemFunction action def EditRouteByHand {
-            doc /* Move segments, drag bends and add bends of a route, and keep its ends on the snap points. */
+            doc /* Move segments, drag bends and add bends of a route, keep its ends on the snap points and say when the adjusted route leaves the frame of its ends or runs through a node. This is one of three separate checks for a stale line (see KeepOrDropStoredRoute). */
             @Code { glob = "src/webview/diagram/route-edit.ts"; }
             out item lineRoutes : LineRoutes;
         }

@@ -84,11 +84,15 @@ package ReqPhysicalModel {
         }
     }
     satisfy PhysicalModelCapability::GeneratedPhysicalModel by SysmlPhysicalStructure::SourceExtraction;
+    satisfy PhysicalModelCapability::GeneratedPhysicalModel by SysmlPhysicalStructure::PhysicalRun;
+    satisfy PhysicalModelCapability::GeneratedPhysicalModel by SysmlPhysicalStructure::PhysicalConfig;
     satisfy PhysicalModelCapability::StableIDsAcrossMovesAndRenames by SysmlPhysicalStructure::PhysicalIds;
     satisfy PhysicalModelCapability::StructuralDriftCheck by SysmlPhysicalStructure::PhysicalRun;
     satisfy PhysicalModelCapability::StructuralDriftCheck by CliStructure::PhysicalCommands;
     satisfy PhysicalModelCapability::AllocationLink by SysmlPhysicalStructure::AllocationRecords;
     satisfy PhysicalModelCapability::DriftChecks by SysmlPhysicalStructure::DriftCheck;
+    satisfy PhysicalModelCapability::DriftChecks by CliStructure::Dispatch;
+    satisfy PhysicalModelCapability::DriftChecks by SysmlPhysicalStructure::PhysicalConfig;
     satisfy PhysicalModelCapability::RustImplementationOnly by SysmlPhysicalStructure::PhysicalRun;
     satisfy PhysicalModelCapability::RustImplementationOnly by CliStructure::PhysicalCommands;
 }
