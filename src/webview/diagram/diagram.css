@@ -102,25 +102,31 @@ svg, svg * { -webkit-user-select: none; user-select: none; }
 
 /* The strip above the canvas: path, Go Up, Open Inside and the unsaved notice (D185). */
 .drill-strip { position: fixed; top: 0; left: 0; right: 0; z-index: 3; box-sizing: border-box; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border-bottom: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, var(--vscode-panel-border, transparent))); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
-.drill-strip[hidden] { display: none; }
 .drill-bar { display: flex; align-items: center; gap: 6px; padding: 4px 8px; min-width: 0; }
 .drill-path { flex: 1; min-width: 0; overflow: hidden; }
 .drill-path ol { display: flex; align-items: center; flex-wrap: nowrap; margin: 0; padding: 0; list-style: none; white-space: nowrap; }
-.drill-path li { display: flex; align-items: center; min-width: 0; }
+.drill-path li { display: flex; align-items: center; flex: 0 1 auto; min-width: 3em; }
+.drill-path.measuring li { flex-shrink: 0; }
+.drill-path .drill-gap { min-width: auto; flex-shrink: 0; }
+/* Read by a screen reader, not shown: the levels behind the ellipsis. */
+.drill-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .drill-path li + li::before { content: "/"; padding: 0 6px; color: var(--vscode-descriptionForeground, inherit); }
-.drill-level { background: transparent; color: var(--vscode-textLink-foreground, var(--vscode-editor-foreground)); border: 1px solid transparent; padding: 1px 4px; cursor: pointer; font: inherit; text-decoration: underline; }
+.drill-level { background: transparent; color: var(--vscode-textLink-foreground, var(--vscode-editor-foreground)); border: 1px solid transparent; padding: 1px 4px; cursor: pointer; font: inherit; text-decoration: underline; overflow: hidden; text-overflow: ellipsis; }
 .drill-level:hover { color: var(--vscode-textLink-activeForeground, var(--vscode-textLink-foreground)); }
-.drill-text, .drill-gap { color: var(--vscode-descriptionForeground, inherit); padding: 1px 4px; }
+.drill-text, .drill-gap { color: var(--vscode-descriptionForeground, inherit); padding: 1px 4px; overflow: hidden; text-overflow: ellipsis; }
 .drill-current { font-weight: bold; padding: 1px 4px; overflow: hidden; text-overflow: ellipsis; }
 .drill-btn { background: var(--vscode-button-secondaryBackground, var(--vscode-editorWidget-background)); color: var(--vscode-button-secondaryForeground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-contrastBorder, var(--vscode-button-border, transparent)); padding: 3px 9px; cursor: pointer; font: inherit; white-space: nowrap; }
 .drill-btn:hover:not(:disabled) { background: var(--vscode-button-secondaryHoverBackground, var(--vscode-toolbar-hoverBackground)); }
 .drill-btn:disabled { opacity: 0.55; cursor: default; border-style: dashed; }
-.drill-btn:focus-visible, .drill-level:focus-visible { outline: 1px solid var(--vscode-focusBorder, var(--vscode-editor-foreground)); outline-offset: 1px; }
-.drill-notice { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-top: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent)); color: var(--vscode-editorInfo-foreground, inherit); }
-.drill-notice span::before { content: "\24D8\00a0"; }
+.drill-btn:focus-visible, .drill-level:focus-visible { outline: 1px solid var(--vscode-focusBorder, var(--vscode-editor-foreground)); outline-offset: -1px; }
+.drill-btn[data-key]::after { content: attr(data-key); margin-left: 8px; opacity: 0.8; }
+@media (max-width: 760px) { .drill-btn[data-key]::after { display: none; } }
+.drill-notice { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-top: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent)); }
+.drill-notice span::before { content: "\24D8\00a0" / ""; color: var(--vscode-editorInfo-foreground, inherit); }
 /* The diagram marker (D187): a shape, not a colour; stroke and fill follow the theme, so it shows in dark, light and both high contrast themes. */
 .diagram .marker .marker-box { fill: var(--vscode-editor-background, #ffffff); stroke: var(--vscode-editor-foreground, #1f2328); }
 .diagram .marker .marker-dot { fill: var(--vscode-editor-foreground, #1f2328); stroke: none; }
-.vscode-high-contrast .diagram .marker .marker-box, .vscode-high-contrast-light .diagram .marker .marker-box { stroke: var(--vscode-contrastActiveBorder, var(--vscode-editor-foreground)); stroke-width: 2; }
+/* The overlay ignores the pointer; the marker shows that it can be clicked, and its name as a tooltip. */
+.diagram:not(.tool-active) .marker { pointer-events: all; cursor: pointer; }
 .ctx-menu button[data-key]::after { content: attr(data-key); float: right; margin-left: 24px; opacity: 0.7; }
 .ctx-menu button[aria-disabled="true"] { opacity: 0.55; cursor: default; }

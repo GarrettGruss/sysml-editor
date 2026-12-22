@@ -8,13 +8,14 @@ import { MARKER_HIT, MARKER_SIZE, markerAt, markerHit, markerLabel, markerRect, 
 const box = { x: 100, y: 50, w: 200, h: 80 };
 
 describe("marker geometry", () => {
-  it("sits at the top-right corner inside the node and keeps its screen size", () => {
-    for (const k of [0.5, 1, 2]) {
+  it("sits at the top-right corner inside the node, with the same screen size from 100% zoom and smaller with the diagram below it", () => {
+    for (const k of [0.1, 0.5, 1, 2]) {
       const r = markerRect(box, k);
-      expect(r.w * k).toBeCloseTo(MARKER_SIZE);
+      expect(r.w * k).toBeCloseTo(MARKER_SIZE * Math.min(k, 1));
+      expect(r.w).toBeLessThanOrEqual(MARKER_SIZE);
       expect(r.x + r.w).toBeLessThanOrEqual(box.x + box.w);
       expect(r.y).toBeGreaterThanOrEqual(box.y);
-      expect(r.x + r.w).toBeGreaterThan(box.x + box.w - 30 / k);
+      expect(r.x + r.w).toBeGreaterThan(box.x + box.w - 30);
     }
   });
   it("has a hit area of at least 24 px at 100% zoom, centred on the square", () => {
@@ -27,6 +28,12 @@ describe("marker geometry", () => {
     const r = markerRect(box, 1);
     expect(markerAt(specs, { x: r.x + 1, y: r.y + 1 }, 1)).toBe("a");
     expect(markerAt(specs, { x: box.x + 5, y: box.y + 60 }, 1)).toBeUndefined();
+  });
+  it("leaves the margin around the square to another node there, such as a port on the border", () => {
+    const specs = [{ id: "a", name: "a", box }], r = markerRect(box, 1), margin = { x: r.x + r.w + 3, y: r.y + r.h + 2 };
+    expect(markerAt(specs, margin, 1, "a")).toBe("a");
+    expect(markerAt(specs, margin, 1, "port")).toBeUndefined();
+    expect(markerAt(specs, { x: r.x + 1, y: r.y + 1 }, 1, "port")).toBe("a");
   });
 });
 

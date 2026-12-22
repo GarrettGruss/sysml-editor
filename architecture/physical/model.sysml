@@ -3372,7 +3372,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_diagram_editor {
-        // hash: 2d30ae5342cec927
+        // hash: 00ba355d147649cf
         @CodeRef { path = "src/diagram/diagram-editor.ts"; symbol = "src/diagram/diagram-editor"; 'language' = "typescript"; }
     }
     part src_diagram_diagram_index {
@@ -6704,18 +6704,18 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_main {
-        // hash: 21ab5657f2c3b3f0
+        // hash: 1369f5c05e55d00e
         @CodeRef { path = "src/webview/diagram/main.ts"; symbol = "src/webview/diagram/main"; 'language' = "typescript"; }
     }
     part src_webview_diagram_marker {
-        // hash: 800ea2b088b0c93f
+        // hash: 52bda05b1b115925
         @CodeRef { path = "src/webview/diagram/marker.ts"; symbol = "src/webview/diagram/marker"; 'language' = "typescript"; }
         action markerAt {
-            // hash: 2bc07c328b39b803
+            // hash: aed0e847fdbbe7d0
             @CodeRef { path = "src/webview/diagram/marker.ts"; symbol = "src/webview/diagram/marker#markerAt"; 'language' = "typescript"; }
         }
         action markerHit {
-            // hash: 9b8a0f4b45949e4e
+            // hash: 7299b5e954c8b81b
             @CodeRef { path = "src/webview/diagram/marker.ts"; symbol = "src/webview/diagram/marker#markerHit"; 'language' = "typescript"; }
         }
         action markerLabel {
@@ -6723,12 +6723,16 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/marker.ts"; symbol = "src/webview/diagram/marker#markerLabel"; 'language' = "typescript"; }
         }
         action markerRect {
-            // hash: 234bbc3f9e553c40
+            // hash: 17b830e658ea74e3
             @CodeRef { path = "src/webview/diagram/marker.ts"; symbol = "src/webview/diagram/marker#markerRect"; 'language' = "typescript"; }
         }
         action markerSvg {
-            // hash: f00c2c9e8cc66efb
+            // hash: c5673cd2b0c3166c
             @CodeRef { path = "src/webview/diagram/marker.ts"; symbol = "src/webview/diagram/marker#markerSvg"; 'language' = "typescript"; }
+        }
+        action pinShift {
+            // hash: 7d1bb5411cd214e4
+            @CodeRef { path = "src/webview/diagram/marker.ts"; symbol = "src/webview/diagram/marker#pinShift"; 'language' = "typescript"; }
         }
     }
     part src_webview_diagram_menu {
@@ -6772,14 +6776,18 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_path_strip {
-        // hash: aaeda50ac565b47f
+        // hash: 4a1273d4376e8ef7
         @CodeRef { path = "src/webview/diagram/path-strip.ts"; symbol = "src/webview/diagram/path-strip"; 'language' = "typescript"; }
+        action fitPath {
+            // hash: d5fec39b464f03f4
+            @CodeRef { path = "src/webview/diagram/path-strip.ts"; symbol = "src/webview/diagram/path-strip#fitPath"; 'language' = "typescript"; }
+        }
         action fullPath {
             // hash: b2d59b1addcb023e
             @CodeRef { path = "src/webview/diagram/path-strip.ts"; symbol = "src/webview/diagram/path-strip#fullPath"; 'language' = "typescript"; }
         }
         action renderStrip {
-            // hash: e58505453244d5f8
+            // hash: f3dc62772ee97593
             @CodeRef { path = "src/webview/diagram/path-strip.ts"; symbol = "src/webview/diagram/path-strip#renderStrip"; 'language' = "typescript"; }
         }
         action visibleLevels {
@@ -6788,7 +6796,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_renderer {
-        // hash: 516171a76f71b9e9
+        // hash: 218c7d53a8b436dd
         @CodeRef { path = "src/webview/diagram/renderer.ts"; symbol = "src/webview/diagram/renderer"; 'language' = "typescript"; }
     }
     part src_webview_diagram_route_edit {
@@ -14013,6 +14021,8 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_marker_markerAt_to_src_webview_diagram_marker_markerHit from src_webview_diagram_marker::markerAt to src_webview_diagram_marker::markerHit;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_marker_markerAt_to_src_webview_diagram_marker_markerRect from src_webview_diagram_marker::markerAt to src_webview_diagram_marker::markerRect;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_marker_markerHit_to_src_webview_diagram_marker_markerRect from src_webview_diagram_marker::markerHit to src_webview_diagram_marker::markerRect;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_marker_markerSvg_to_src_webview_diagram_marker_markerLabel from src_webview_diagram_marker::markerSvg to src_webview_diagram_marker::markerLabel;
@@ -14031,9 +14041,9 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_metrics_crossingPairs_to_src_webview_diagram_crossings_drawnCrossings from src_webview_diagram_metrics::crossingPairs to src_webview_diagram_crossings::drawnCrossings;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_webview_diagram_path_strip_renderStrip_to_src_webview_diagram_path_strip_fullPath from src_webview_diagram_path_strip::renderStrip to src_webview_diagram_path_strip::fullPath;
+    dependency call_src_webview_diagram_path_strip_renderStrip_to_src_webview_diagram_path_strip_fitPath from src_webview_diagram_path_strip::renderStrip to src_webview_diagram_path_strip::fitPath;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_webview_diagram_path_strip_renderStrip_to_src_webview_diagram_path_strip_visibleLevels from src_webview_diagram_path_strip::renderStrip to src_webview_diagram_path_strip::visibleLevels;
+    dependency call_src_webview_diagram_path_strip_renderStrip_to_src_webview_diagram_path_strip_fullPath from src_webview_diagram_path_strip::renderStrip to src_webview_diagram_path_strip::fullPath;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_route_edit_addBend_to_src_webview_diagram_route_edit_segmentAt from src_webview_diagram_route_edit::addBend to src_webview_diagram_route_edit::segmentAt;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

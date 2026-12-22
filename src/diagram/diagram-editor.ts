@@ -608,7 +608,9 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         void this.drill?.goUp(doc).catch((e) => this.fail("Go Up", e));
         break;
       case "saveDiagram":
-        void this.saveCustomDocument(doc).then(() => this.scheduleInside(doc)).catch((e) => this.fail("Save", e));
+        // VS Code's own save, not `saveCustomDocument`: only then does the tab lose its unsaved mark. It saves the active editor and shows its own errors.
+        if (!p.panel.active) p.panel.reveal();
+        void Promise.resolve(vscode.commands.executeCommand("workbench.action.files.save")).then(() => this.scheduleInside(doc)).catch((e) => this.fail("Save", e));
         break;
       case "openLevel":
         void this.openLevel(doc, p, m.index).catch((e) => this.fail("Open", e));

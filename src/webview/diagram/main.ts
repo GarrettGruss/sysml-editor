@@ -2,13 +2,13 @@
 import { exportBox, exportHighlight } from "./export-map.js";
 import { Highlighter, bindHighlighter, domEnv } from "../shared/highlight.js";
 import ELK from "elkjs/lib/elk.bundled.js";
-import type { DiagramEdit, HostToWebview, NodeBox, PngTheme, WebviewToHost } from "../../diagram/protocol.js";
+import type { DiagramEdit, HostToWebview, InsideState, NodeBox, PngTheme, WebviewToHost } from "../../diagram/protocol.js";
 import type { ViewModel } from "../../diagram/view-model.js";
 import { FONT_FAMILY, FONT_SIZE, SMALL_SIZE, type Measure, type TextStyle } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
 import { layoutSelection } from "./selection-layout.js";
 import { showMenu } from "./menu.js";
-import { renderStrip } from "./path-strip.js";
+import { fitPath, renderStrip } from "./path-strip.js";
 import type { VisibilityCommand } from "../../ui-gestures.js";
 import { SvgRenderer, type View } from "./renderer.js";
 import { hopsEnabled, setHopsEnabled } from "./crossings.js";
@@ -35,31 +35,37 @@ window.addEventListener("unhandledrejection", (e) => fail(e.reason));
 post({ type: "ready" });
 let generation: number | undefined;
 /** The last `inside` message of the host (path, markers, Go Up, unsaved); the strip and the markers draw from it. */
-let insideState: Extract<HostToWebview, { type: "inside" }> | undefined;
+let insideState: InsideState = { markers: [], path: [], canGoUp: false, unsaved: false };
 
-/** The strip above the canvas: path, Go Up, Open Inside and the unsaved notice. The canvas, toolbar and panels start below it (`--strip-h`). */
+/**
+ * The strip above the canvas: path, Go Up, Open Inside and the unsaved notice. The canvas, toolbar and panels start below it (`--strip-h`).
+ * It is there from the start, empty until the host has sent the state after the first drawing, so the drawing does not jump.
+ */
 const strip = document.createElement("div");
 strip.className = "drill-strip";
-strip.hidden = true;
 document.body.append(strip);
-let stripKey = "";
+let stripH = 0;
+function measureStrip(): void {
+  const h = strip.offsetHeight, dy = h - stripH;
+  if (!dy) return;
+  stripH = h;
+  document.documentElement.style.setProperty("--strip-h", `${h}px`);
+  renderer.canvasMoved(dy);
+}
 function refreshStrip(): void {
-  if (!insideState) return;
-  const canOpenInside = renderer.singleNode() !== undefined;
-  const key = JSON.stringify([insideState, canOpenInside]);
-  if (key === stripKey) return;
-  stripKey = key;
   const had = strip.contains(document.activeElement);
-  renderStrip(strip, { state: insideState, canOpenInside }, {
+  renderStrip(strip, { state: insideState, canOpenInside: renderer.singleNode() !== undefined }, {
     openLevel: (index) => post({ type: "openLevel", index }),
     goUp: () => post({ type: "goUp" }),
     openInside: () => post({ type: "openInside" }),
     save: () => post({ type: "saveDiagram" }),
   });
-  strip.hidden = false;
-  document.documentElement.style.setProperty("--strip-h", `${strip.offsetHeight}px`);
-  if (had && !strip.contains(document.activeElement)) (document.querySelector("svg.diagram") as SVGElement | null)?.focus({ preventScroll: true });
+  measureStrip();
+  // The focused button went away (Save) or can no longer be used: the canvas takes the focus.
+  const now = document.activeElement;
+  if (had && (!strip.contains(now) || (now instanceof HTMLButtonElement && now.disabled))) renderer.svg.focus({ preventScroll: true });
 }
+window.addEventListener("resize", () => { fitPath(strip); measureStrip(); });
 
 const ctx = document.createElement("canvas").getContext("2d")!;
 const measure: Measure = (text: string, style: TextStyle) => {
@@ -95,6 +101,7 @@ const renderer = new SvgRenderer(document.body, measure, {
     post({ type: "nameCheck", requestId, ...req });
   }),
 });
+refreshStrip();
 const nameChecks = new Map<number, (r: { problem?: string; suggested?: string }) => void>();
 let suggestId = 0;
 /** Hover reports are throttled (leading edge, then at most one per 100 ms); the last state always goes out. */
@@ -137,6 +144,7 @@ async function render(vm: ViewModel, gen: number): Promise<void> {
   const layout = await layoutDiagram(withKnownPositions(vm), elk, measure);
   const t1 = performance.now();
   renderer.render(vm, layout);
+  refreshStrip(); // the selected node may have gone
   generation = gen;
   {
     // Posted only when the crossings changed, so a render that moves nothing sends the host nothing.
@@ -290,7 +298,24 @@ function styledCopy(src: Element): Element {
   }
   if (src instanceof HTMLTextAreaElement) dst.textContent = src.value;
   else for (const c of Array.from(src.childNodes)) dst.append(c.nodeType === 1 ? styledCopy(c as Element) : c.cloneNode(true));
+  const before = pseudoCopy(src, "::before"), after = pseudoCopy(src, "::after");
+  if (before) dst.prepend(before);
+  if (after) dst.append(after);
   return dst;
+}
+
+/** The text that the CSS adds before or after an element (path separators, keys, check marks) as an element: a copy does not carry it. */
+function pseudoCopy(src: Element, which: "::before" | "::after"): Element | undefined {
+  const cs = getComputedStyle(src, which);
+  const attr = /^attr\(([\w-]+)\)/.exec(cs.content)?.[1];
+  const text = attr !== undefined ? src.getAttribute(attr) : /^"((?:[^"\\]|\\.)*)"/.exec(cs.content)?.[1];
+  if (!text || cs.display === "none") return undefined;
+  const e = document.createElement("span");
+  e.textContent = text;
+  let css = "";
+  for (let i = 0; i < cs.length; i++) if (cs[i] !== "content") css += `${cs[i]!}:${cs.getPropertyValue(cs[i]!)};`;
+  e.setAttribute("style", css);
+  return e;
 }
 
 /** The editor window as an SVG: the drawing and, as foreignObjects, the toolbar, palette and properties panel. */
@@ -303,7 +328,6 @@ function windowSvg(theme: PngTheme): { svg: string; width: number; height: numbe
   const dh = Number(m?.[2] ?? 600);
   const left = 150;
   const right = 270;
-  const stripH = strip.hidden ? 0 : strip.offsetHeight;
   const top = 64 + stripH;
   const k = Math.min(1, (W - left - right - 20) / dw, (H - top - 10) / dh);
   const nested = inner.replace(/width="\d+" height="\d+"/, `x="${left + 10}" y="${top}" width="${Math.round(dw * k)}" height="${Math.round(dh * k)}"`);
