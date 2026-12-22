@@ -13,7 +13,7 @@ export const MAX_DIAGRAM_EXTENT = 2400;
 /** At most this many routing-intent warnings are listed for one diagram; the rest are summed in one more. */
 export const MAX_INTENT_WARNINGS = 10;
 
-export type DiagramWarningCode = "too-many-elements" | "too-large" | "lifeline-without-messages" | "edge-crossings" | "routing-intent" | GroupProblemCode;
+export type DiagramWarningCode = "too-many-elements" | "too-large" | "lifeline-without-messages" | "edge-crossings" | "routing-intent" | "other-project" | GroupProblemCode;
 
 export interface DiagramWarning {
   code: DiagramWarningCode;
@@ -65,6 +65,9 @@ export function lintDiagram(doc: DiagramDocument, index: ModelReader, sourceOf: 
   const out: DiagramWarning[] = [];
   const max = options.maxElements ?? DEFAULT_MAX_ELEMENTS;
   const resolution = resolveDiagram(doc, index, { sourceOf });
+  // An element of a project that is no dependency (D243): said once for each, with what to do about it.
+  const other = new Set([...doc.nodes, ...doc.edges].flatMap((i) => (i.ref !== undefined && !resolution.get(i.id) ? (index.explainMissing?.(i.ref) ?? []) : [])));
+  for (const message of other) out.push({ code: "other-project", message });
   // The root of a sequence diagram is a hidden frame, not a lifeline or a shown element.
   const shown = doc.nodes.filter((n) => !(doc.kind === "sequence" && n.ref === doc.root));
   if (shown.length > max) out.push({ code: "too-many-elements", message: `Diagram shows ${shown.length} elements; more than ${max} is hard to read. Split it into several diagrams or hide some elements.` });

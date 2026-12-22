@@ -40,4 +40,10 @@ describe("planTreeDrop", () => {
     expect(planTreeDrop(reqIndex, ["P::Other::t"], node("P::r"))).toMatchObject({ ok: false, reason: expect.stringContaining("inherits a subject") });
     expect(planTreeDrop(reqIndex, ["P::Other::t"], node("P::plain"))).toMatchObject({ ok: true });
   });
+  test("looks the dragged names up in the project of the drop target", () => {
+    const s = setup();
+    // A reader of several projects: the whole-workspace view finds nothing, the target's project has the names.
+    const several = Object.assign(Object.create(s.index), { findByQualifiedName: () => [], readerFor: () => s.index, projectOf: () => "/w" });
+    expect(planTreeDrop(several, ["P::A"], s.node("P::Q"))).toMatchObject({ ok: true });
+  });
 });

@@ -1,5 +1,5 @@
 /** D97: Create Relationship from a tree element: pick the other end (only elements with a valid kind), then the kind. No `vscode`. */
-import type { ModelReader } from "../shared/model/reader.js";
+import { projectOf, readerFor, type ModelReader } from "../shared/model/reader.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { type Element } from "../shared/model/types.js";
 import { relationshipKinds, type RelationshipKind, type RelationshipKindEntry } from "../shared/edit/relationship-kinds.js";
@@ -52,21 +52,27 @@ export interface KindsSource {
 /** The server's `model/preview` `relationshipKinds`: no TypeScript index is built. `reader` maps its answers to elements. */
 export function serverKinds(reader: ModelReader, preview: (params: object) => Promise<unknown>): KindsSource {
   const ref = (e: Element) => ({ qualifiedName: e.qualifiedName, uri: e.uri });
+  /** With several projects the one that can name both ends: the source's, or the target's when that one depends on the source's. */
+  const inProject = (from: Element, to: Element = from) => {
+    const at = readerFor(reader, from).getDocument(to.uri) ? from : to;
+    const project = projectOf(reader, at);
+    return project !== undefined ? { project } : {};
+  };
   return {
     async candidates(from) {
-      const r = (await preview({ kind: "relationshipKinds", source: ref(from) })) as { refused?: string; candidates?: { qualifiedName: string; uri: string }[] };
+      const r = (await preview({ kind: "relationshipKinds", source: ref(from), ...inProject(from) })) as { refused?: string; candidates?: { qualifiedName: string; uri: string }[] };
       if (r.refused !== undefined) return [];
       const out: Element[] = [];
       for (const c of r.candidates ?? []) {
         if (isLibraryUri(c.uri) || reader.isReadOnly(c.uri)) continue;
         const hits = reader.findByQualifiedName(c.qualifiedName);
-        const e = hits.find((h) => h.uri === c.uri) ?? hits[0];
+        const e = hits.find((h) => h.uri === c.uri) ?? (projectOf(reader, c.uri) === undefined ? hits[0] : undefined);
         if (e) out.push(e);
       }
       return out;
     },
     async kinds(from, to) {
-      const r = (await preview({ kind: "relationshipKinds", source: ref(from), target: ref(to), deep: true })) as { refused?: string; kinds?: RelationshipKindEntry[] };
+      const r = (await preview({ kind: "relationshipKinds", source: ref(from), target: ref(to), deep: true, ...inProject(from, to) })) as { refused?: string; kinds?: RelationshipKindEntry[] };
       if (r.refused !== undefined) throw new Error(r.refused);
       return r.kinds ?? [];
     },

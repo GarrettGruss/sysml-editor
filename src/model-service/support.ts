@@ -4,7 +4,7 @@ import type { FollowedProject, SourceLocation } from "../shared/edit/types.js";
 import type { DeleteImpactReport } from "../shared/edit/delete-impact.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { type Element } from "../shared/model/types.js";
-import { type ModelReader } from "../shared/model/reader.js";
+import { readerFor, type ModelReader } from "../shared/model/reader.js";
 import { ALL_KINDS, CASE_MEMBER_KINDS, CONTROL_KINDS, PORTION_KINDS, PSEUDO_KINDS, REQUIREMENT_PART_KINDS, USAGE_KINDS } from "./kinds.js";
 
 export interface KindChoice {
@@ -127,7 +127,8 @@ export function definitionKindFor(usageKind: string): string | undefined {
 }
 
 /** Qualified names of model elements that can type an element of this kind, filtered by `query`. */
-export function typeCandidates(index: ModelReader, el: Element, query: string, limit = 40): { name: string; qualifiedName: string; library: boolean }[] {
+export function typeCandidates(all: ModelReader, el: Element, query: string, limit = 40): { name: string; qualifiedName: string; library: boolean }[] {
+  const index = readerFor(all, el); // types of the element's own project and its dependencies (D249)
   const want = definitionKindFor(el.kind);
   if (!want) return [];
   const q = query.trim().toLowerCase();

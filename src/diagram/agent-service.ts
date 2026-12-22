@@ -94,8 +94,8 @@ export class VsCodeDiagramService implements DiagramService {
       if (path === undefined) continue;
       const open = this.provider.openDocument(uri);
       const doc = open ? open.state.doc : this.files.index.get(key);
-      if (doc) out.push({ path, open: open !== undefined, ...(open ? { unsaved: open.state.dirty } : {}), doc });
-      else out.push({ path, open: open !== undefined, ...(open ? { unsaved: open.state.dirty } : {}), problems: open?.state.problems ?? [{ path: "", message: "not a valid diagram file" }] });
+      if (doc) out.push({ path, uri: key, open: open !== undefined, ...(open ? { unsaved: open.state.dirty } : {}), doc });
+      else out.push({ path, uri: key, open: open !== undefined, ...(open ? { unsaved: open.state.dirty } : {}), problems: open?.state.problems ?? [{ path: "", message: "not a valid diagram file" }] });
     }
     return out;
   }
