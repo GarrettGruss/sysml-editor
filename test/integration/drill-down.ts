@@ -214,7 +214,9 @@ export function drillDownTests(c: Ctx): Test[] {
       await becomes(one, "the same unsaved diagram opens again, not a second one");
       await step(one, { kind: "openInside", id: nodeOf(one, "DrThree::CallHandling::queue") });
       await becomes(two, "and the same one inside it");
-      const top = (await labels(two))[0]!;
+      await labels(two);
+      const top = api.diagram.inside(two)!.path.find((l) => l.button)!.label; // the packages above have no diagram: they are text
+      assert.strictEqual(top, "Centre");
       await step(two, { kind: "breadcrumb", label: top });
       await becomes(parent, "the path level opens the first diagram");
 

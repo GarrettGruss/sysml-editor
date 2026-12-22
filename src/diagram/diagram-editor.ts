@@ -2421,6 +2421,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       // A gesture made on a stale render is dropped by the generation check: let the webview catch up first.
       const d = this.docs.get(uri.toString());
       if (d) await this.waitUntil(() => [...(this.panels.get(d.key) ?? [])].every((p) => !p.ready || p.lastHash?.startsWith(`${d.state.generation}:`)), 10_000, "the diagram to be drawn at its latest generation", d.key);
+      // Go Up, the path and the markers come a moment after the first drawing: a user can only use them once they are there.
+      if (["goUp", "breadcrumb", "marker"].includes(gesture.kind)) for (let i = 0; i < 100 && this.testApi.inside(uri) === undefined; i++) await new Promise((r) => setTimeout(r, 50));
       return await runGestureReportingDrops(gesture.kind, () => d?.droppedModelEdits ?? 0, () => this.request<"gestureResult">(uri, (requestId) => ({ type: "testGesture", requestId, gesture })));
     },
     setUi: (ui) => { this.ui = ui ? { ...defaultUi, ...ui } : defaultUi; },

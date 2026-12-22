@@ -969,8 +969,14 @@ export class SvgRenderer implements DiagramRenderer {
       this.selectEdge(ids[0]!);
       return;
     }
+    // As after a click, but without telling the host, which asked for it: a line, frame part or row is no longer selected, and Properties shows the node.
+    this.selectedEdge = undefined;
+    this.selectedFrame = undefined;
+    this.selectedRow = undefined;
+    this.lassoEdges.clear();
     this.ia.setSelection(ids, false);
-    this.repaintOverlay();
+    this.repaint();
+    this.tools.setSelection(this.vm, ids);
   }
 
   // ---- find ------------------------------------------------------------------------------
