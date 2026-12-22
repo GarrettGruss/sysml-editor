@@ -8,6 +8,7 @@ import { removeItems } from "../edits.js";
 import { DIAGRAM_KINDS, type DiagramDocument, type DiagramKind } from "../../shared/diagram-format.js";
 import { resolveDiagram, type SourceMapper } from "../resolve.js";
 import { buildViewModel } from "../view-model.js";
+import { buildDiagrams } from "../build-diagrams.js";
 import { findCrossings } from "../../webview/diagram/crossings.js";
 import type { BarSummary } from "../protocol.js";
 import type { IdResolver } from "../allocation-lines.js";
@@ -183,6 +184,13 @@ export function barWords(b: BarSummary): string {
   return `${b.crossings} crossings, ${other} other problem${other === 1 ? "" : "s"}, ${b.width} x ${b.height} px`;
 }
 
+/** The bar with the crossing limit of the diagram list (`max-crossings`); the webview judges with the default of 10. */
+export function judgeBar(b: BarSummary, maxCrossings = 10): BarSummary {
+  const problems = b.problems.filter((p) => p.code !== "crossings");
+  if (b.crossings > maxCrossings) problems.unshift({ code: "crossings", count: b.crossings, items: b.crossingItems ?? b.problems.find((p) => p.code === "crossings")?.items ?? [], message: `${b.crossings} line crossings, at most ${maxCrossings} allowed` });
+  return { ...b, problems, meetsBar: problems.length === 0 };
+}
+
 /** D216 step 4: negative when `a` is the better layout: fewest problems other than crossings, then fewest crossings, then smallest area; two layouts that meet the bar and differ by 2 crossings or less (TBR) go by area. */
 export function compareBars(a: BarSummary, b: BarSummary): number {
   const other = otherProblems(a) - otherProblems(b);
@@ -275,7 +283,7 @@ const readDiagram: ToolDefinition = {
 const createDiagramTool: ToolDefinition = {
   name: "sysml_create_diagram",
   description:
-    "Create a new diagram file for a model element and return its path and description. `root` is the qualified name of the element shown as the diagram's root " +
+    "Create a new diagram file for a model element and return its path and description. For more than two diagrams use sysml_build_diagrams. `root` is the qualified name of the element shown as the diagram's root " +
     "(for example Vehicle::Car); the diagram is pre-populated with the root and its direct members (for a requirements view, the requirements and what the relationships tie them to). " +
     "`kind` is general (definitions and usages with specialization, composition and typing; use cases with their actors and includes), interconnection (parts nested in a part, with ports and connections), requirements, " +
     "actionFlow (root: an action, an action def, or a part or part def that performs actions; its actions, start/done, fork/join/decide/merge nodes, successions with guards and flows), stateTransition (root: a state or state def; its states, entry/do/exit actions and transitions with trigger, guard and effect) " +
@@ -428,7 +436,7 @@ const removeFromDiagram: ToolDefinition = {
 const layoutDiagram: ToolDefinition = {
   name: "sysml_layout_diagram",
   description:
-    "Arrange the nodes and edges of a diagram again (automatic layout). Pinned nodes and nodes the user placed by hand keep their position and size unless `replacePlaced` is true. " +
+    "Arrange the nodes and edges of a diagram again (automatic layout). For more than two diagrams use sysml_build_diagrams. Pinned nodes and nodes the user placed by hand keep their position and size unless `replacePlaced` is true. " +
     "If the diagram is open in an editor this runs the editor's Auto-layout command: the new layout is shown at once as an undoable, unsaved edit. If it is not open, no editor tab is opened: a temporary panel lays it out by the same rules and the file is saved with the positions, sizes and routes; the editor cannot undo that write, so commit the file first if you may want it back. Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is no layout engine and the call is refused, changing nothing. " +
     "Returns JSON with `applied` (editor, file or none), the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept, note, meetsBar, problems, line, size, placedKept }: `line` is `ok` or exactly what is wrong with the elements concerned (codes crossings, line-through-node, node-overlap, label-over-node, outside, unresolved), counted on the lines as drawn; `problems` lists them with the items concerned; " +
     "`size` is { elements, max, over, split }. When the new layout is worse than the current one (fewest problems other than crossings, then fewest crossings, then smallest area) it is not applied (`kept: true`) unless `force` is true; a new `direction` always takes the new layout. Only the diagram changes. Not available in an untrusted workspace.",
@@ -452,6 +460,36 @@ const layoutDiagram: ToolDefinition = {
     const path = checkedPath(input);
     const r = await svc.layout(path, d, input.force === true, input.replacePlaced === true, ctx.diagramMaxElements?.() ?? 20);
     return wrote(ctx, r, r.layout ? { layout: r.layout } : {}, input.full === true);
+  },
+};
+
+// ------------------------------------------------------------------ sysml_build_diagrams
+
+const buildDiagramsTool: ToolDefinition = {
+  name: "sysml_build_diagrams",
+  description:
+    "Create, update, lay out, check and save many diagrams in one call. Use it instead of sysml_create_diagram, sysml_add_to_diagram and sysml_layout_diagram for more than two diagrams, and after model edits to bring the diagrams up to date. It works from the list `diagrams.toml` in the project folder, one entry for each diagram: `[[diagram]]`, `path = \"diagrams/a.sysmld\"`, `kind = \"general\"`, `root = \"Pkg\"`, and optional `elements = [\"Pkg::A\", \"Pkg::*Tool\"]`, `exclude`, `lines = [\"satisfy\", \"dependency Pkg::A -> Pkg::B\"]` (kinds or single lines; default: every line), `exclude-lines`, `direction`, `max-elements`, `max-crossings`. `sysml diagrams init` writes the list from the existing diagrams; `sysml diagrams init --from FILE` takes it from a JSON list with the same fields, so FILE need not be read or converted by hand. Each diagram that needs it is laid out and saved; one whose file and layout are fine stays byte for byte as it is; one open with unsaved changes is skipped and named. A failure in one does not stop the others. Returns JSON { ok, summary, lines, needsLayout? }. `lines` has one line for each diagram that is not ok (`FAIL path nodes=N crossings=N what-was-done - exactly what is wrong`) or from which something was kept or removed, then `summary` (`30 diagrams: 28 ok (2 created, 6 laid out, 20 unchanged), 2 FAIL`). ok means measured on the lines as drawn: all elements and lines of the entry, every node placed, at most `max-crossings` (default 10) crossings, no line through a node, no overlap, no label over a node, nothing outside. A diagram that is ok needs no other call: do not open, read or check it. Without VS Code only the files are written and `needsLayout` names the diagrams that still need a layout. Not available in an untrusted workspace.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      paths: { type: "array", items: { type: "string", minLength: 1 }, description: "Only the diagrams of the list whose path matches one of these (`*` within a folder, `**` across folders). Default: every diagram of the list." },
+      force: { type: "boolean", description: "Lay out every selected diagram again, not only those that miss the bar." },
+      replacePlaced: { type: "boolean", description: "Also lay out the nodes the user placed by hand (default false: they keep their position and size, as pinned nodes do)." },
+      removeSurplus: { type: "boolean", description: "Remove the nodes and lines that the list does not name (default false: they are kept and named as kept-node and kept-line). Use it when the diagrams must show exactly the list." },
+      all: { type: "boolean", description: "Answer with a line for every diagram (nodes, crossings, what was done), not only for those that need attention. Use it when you must report on each diagram." },
+      unsaved: { type: "array", items: { type: "string", minLength: 1 }, description: "Set by the editor: the diagrams it holds with unsaved changes, which are left alone. Leave out." },
+    },
+    additionalProperties: false,
+  },
+  readOnly: false,
+  async handler(input, ctx) {
+    const svc = writable(ctx);
+    if (!ctx.diagramBuild) throw new ToolError("Building diagrams is not available in this session.");
+    const list = (v: unknown): string[] | undefined => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : undefined);
+    const paths = list(input.paths);
+    const unsaved = list(input.unsaved);
+    const a = await buildDiagrams(ctx.diagramBuild, svc, { ...(paths ? { paths } : {}), ...(unsaved ? { unsaved } : {}), force: input.force === true, replacePlaced: input.replacePlaced === true, removeSurplus: input.removeSurplus === true, all: input.all === true }, ctx.diagramMaxElements?.() ?? 20);
+    return json(a);
   },
 };
 
@@ -719,4 +757,4 @@ const diagramCheck: ToolDefinition = {
   },
 };
 
-export const diagramToolDefinitions: readonly ToolDefinition[] = [listDiagrams, readDiagram, diagramCheck, createDiagramTool, addToDiagram, removeFromDiagram, layoutDiagram, applyDiagramAspect, showHideMembers, diagramView, getEditorContext];
+export const diagramToolDefinitions: readonly ToolDefinition[] = [listDiagrams, readDiagram, diagramCheck, createDiagramTool, addToDiagram, removeFromDiagram, layoutDiagram, buildDiagramsTool, applyDiagramAspect, showHideMembers, diagramView, getEditorContext];

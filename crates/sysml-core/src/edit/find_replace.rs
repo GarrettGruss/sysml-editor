@@ -723,6 +723,7 @@ pub(super) fn plan_find_replace(
             changed.then(|| diagrams::join_qn(&out))
         };
         diagrams::attach(&mut plan, p, Some((&map, ends)));
+        diagrams::attach_list(&mut plan, p, &map);
     }
     Ok(plan)
 }

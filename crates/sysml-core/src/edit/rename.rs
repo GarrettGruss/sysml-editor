@@ -424,6 +424,7 @@ pub(super) fn attach_rename_diagrams(
             });
             let map = |s: &str| diagrams::map_prefix(&old_segs, &new_segs, s);
             diagrams::attach(plan, p, Some((&map, &ends)));
+            diagrams::attach_list(plan, p, &map);
         }
         None => diagrams::attach(plan, p, None),
     }

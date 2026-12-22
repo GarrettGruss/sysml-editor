@@ -32,6 +32,8 @@ pub struct LoadedDiagram {
 pub(super) enum Parsed {
     V1(Value),
     V2(Box<Diagram>),
+    /// `diagrams.toml`: a project's list of diagrams (names in it follow renames and deletes).
+    List,
     /// Not valid; reported as skipped.
     Unreadable,
 }
@@ -39,12 +41,9 @@ pub(super) enum Parsed {
 impl LoadedDiagram {
     pub fn new(uri: impl Into<String>, text: impl Into<String>) -> LoadedDiagram {
         let text = text.into();
-        let parsed = parse(&text);
-        LoadedDiagram {
-            uri: uri.into(),
-            text,
-            parsed,
-        }
+        let uri = uri.into();
+        let parsed = parse(&uri, &text);
+        LoadedDiagram { uri, text, parsed }
     }
 
     /// The parsed document of a readable version 1 file.
@@ -108,8 +107,15 @@ const KINDS: [&str; 6] = [
     "sequence",
 ];
 
-fn parse(text: &str) -> Parsed {
+fn parse(uri: &str, text: &str) -> Parsed {
     let t = text.strip_prefix('\u{feff}').unwrap_or(text);
+    if crate::diagram_list::is_list(uri) {
+        return if toml_edit::ImDocument::parse(t).is_ok() {
+            Parsed::List
+        } else {
+            Parsed::Unreadable
+        };
+    }
     let Ok(v) = serde_json::from_str::<Value>(t) else {
         return Parsed::Unreadable;
     };
@@ -444,6 +450,75 @@ pub(super) fn update_diagrams(
         sources.push(source_of(&d.uri, &d.text));
     }
     (updates, sources)
+}
+
+/// The `diagrams.toml` files after a rename or move.
+pub(super) fn attach_list(plan: &mut Plan, p: &Project, map: &dyn Fn(&str) -> Option<String>) {
+    attach_lists(plan, p, || {
+        let moved: Vec<_> = named(p)
+            .filter_map(|(_, q)| Some((split_qualified(q), split_qualified(&map(q)?))))
+            .collect();
+        move |text: &str, notes: &mut Vec<String>| {
+            super::list_names::after_map(text, map, &moved, notes)
+        }
+    });
+}
+
+/// The `diagrams.toml` files after the delete of `qn`, whose elements are `ids`.
+pub(super) fn attach_list_delete(plan: &mut Plan, p: &Project, ids: &HashSet<String>, qn: &str) {
+    attach_lists(plan, p, || {
+        let (mut gone, mut left) = (HashSet::new(), HashSet::new());
+        for (e, q) in named(p) {
+            let of = if p.id_of(e).is_some_and(|i| ids.contains(i)) {
+                &mut gone
+            } else {
+                &mut left
+            };
+            of.insert(split_qualified(q));
+        }
+        move |text: &str, notes: &mut Vec<String>| {
+            super::list_names::after_delete(text, qn, &gone, &left, notes)
+        }
+    });
+}
+
+/// The named elements of the workspace's files that a list can name.
+fn named(p: &Project) -> impl Iterator<Item = (crate::workspace::Eid, &str)> {
+    p.ws.workspace_docs().flat_map(move |(slot, _)| {
+        p.ws.tree(slot)
+            .elements
+            .iter()
+            .enumerate()
+            .filter(|(_, e)| crate::model_api::visible(e))
+            .filter_map(move |(i, e)| Some((p.ws.eid(slot, i as _), e.qualified_name.as_deref()?)))
+    })
+}
+
+/// Put the new text of each list and what it could not follow into the plan; `rewriter` (which
+/// looks at the whole model) is only asked for when there is a list.
+fn attach_lists<F: Fn(&str, &mut Vec<String>) -> Option<String>>(
+    plan: &mut Plan,
+    p: &Project,
+    rewriter: impl FnOnce() -> F,
+) {
+    let mut lists = p
+        .diagrams
+        .iter()
+        .filter(|d| d.parsed == Parsed::List)
+        .peekable();
+    if lists.peek().is_none() {
+        return;
+    }
+    let rewrite = rewriter();
+    for d in lists {
+        if let Some(text) = rewrite(&d.text, &mut plan.diagram_list_notes) {
+            plan.diagram_updates.push(DiagramUpdate {
+                uri: d.uri.clone(),
+                text,
+            });
+            plan.sources.push(source_of(&d.uri, &d.text));
+        }
+    }
 }
 
 /// URIs of the diagrams that could not be read.
@@ -795,7 +870,7 @@ fn removal(
                 }
             }
         }
-        Parsed::Unreadable => return (Vec::new(), Vec::new()),
+        Parsed::Unreadable | Parsed::List => return (Vec::new(), Vec::new()),
     }
     let mut gone: HashSet<String> = nodes.iter().filter(|n| n.2).map(|n| n.0.clone()).collect();
     loop {
@@ -898,7 +973,7 @@ pub(super) fn without_items(
                 }
                 serialize_v1(&v)
             }
-            Parsed::Unreadable => continue,
+            Parsed::Unreadable | Parsed::List => continue,
         };
         updates.push(DiagramUpdate {
             uri: d.uri.clone(),
