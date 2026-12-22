@@ -1,29 +1,39 @@
 # Tasks
 
-Each numbered group is sized for one agent PR and names the files it touches. Group 1 first; 2 and 3 follow in order; 4, 5 and 6 depend on 2 and do not overlap each other; 7 last. Decisions D242 to D250 are in design.md.
+Each numbered group is one agent PR and names the files it touches. Do them in the stated order. Decisions D242 to D250 are in design.md. Until group 7 the server divides the workspace only for a client that asks for it (D250), so every group leaves the extension working. Every PR regenerates `architecture/physical/` and `architecture/.sysml/ids.json`, with new modules allocated in `architecture/allocations.sysml`.
 
-## 1. Measure and split the server state (`crates/sysml-ls`, `crates/sysml-core`)
-- [ ] 1.1 Measure server RSS with 1, 2 and 4 projects on the fixtures for the current build and record it in the PR (TBR figures); confirm D242 or reopen it
-- [ ] 1.2 `ProjectModel` (engine, ids, sidecar path, touch set, diagnostics) in `crates/sysml-ls/src/lib.rs` and a new `crates/sysml-ls/src/projects.rs`; `Library` shared by `Arc` through `crates/sysml-core/src/workspace.rs`; file-to-project mapping (D243); one-project output byte-equal to the goldens (D250)
+## 1. Divide the server state (`crates/sysml-ls`)
+- [ ] 1.1 Record server memory with 1, 2 and 4 projects made from fixtures, before and after (D242)
+- [ ] 1.2 `ProjectModel` in a new `crates/sysml-ls/src/projects.rs`; `src/lib.rs`, `plan.rs` and `hub.rs` reach the model through it; still one model for the whole workspace, all goldens byte-equal
 
-## 2. Request routing (`crates/sysml-ls`, `crates/sysml-core/src/tools`, `schemas/`)
-- [ ] 2.1 Optional `project` on `model/*`, `sysml/tool` and `sysml/projects`; resolution order and `project-ambiguous` (D244); `project` in replies only with several projects
-- [ ] 2.2 `project` argument in `schemas/mcp-tools.schema.json`, tool descriptions, the tool-contract tests and `src/client/tool-routing.ts` (+ `.test.ts`)
-- [ ] 2.3 Plans carry their project; refuse plans that touch another project's files (D247)
+## 2. Several models (`crates/sysml-ls`)
+- [ ] 2.1 Option `projects`; finding projects, folder projects, file to project, loose model (D243)
+- [ ] 2.2 Dependencies between open projects, open buffers in every model that holds the file, diagnostics from the owner only (D246)
+- [ ] 2.3 Tests in `tests/model.rs` and `tests/lsp.rs`: equal package names, nested project, loose file, dependency edited in a buffer
 
-## 3. IDs and dependencies (`crates/sysml-core/src/ids/`, `crates/sysml-ls`)
-- [ ] 3.1 `ids.json` per project, per-project quiet-period write, one-time migration from the first-root sidecar (D245)
-- [ ] 3.2 Workspace-project path dependencies shared read-only, open buffers visible, revalidation on change (D246); tests with two projects
+## 3. ID files (`crates/sysml-core/src/ids/`, `crates/sysml-ls`)
+- [ ] 3.1 ID file per project, save per project (D245)
+- [ ] 3.2 Migration with backup, order of writes and the four rules of D245; tests for each rule, an unwritable target and a second load
 
-## 4. Root and manifest changes (`crates/sysml-ls`, `src/client/workspace-files.ts`, `src/client/sync-open-documents.ts`)
-- [ ] 4.1 `workspace/didChangeWorkspaceFolders`, `sysml.toml` create and delete moving files between projects, cleared diagnostics (D248); client sends the folder events and keeps open buffers
+## 4. Requests, tools and the CLI (`crates/sysml-ls`, `crates/sysml-core/src/tools/`, `crates/sysml-cli`, `schemas/mcp-tools.schema.json`)
+- [ ] 4.1 `project` on `model/*`, `sysml/tool` and `sysml/applyOps`; resolution and `project-ambiguous`; tagged lists and `project` in replies (D244)
+- [ ] 4.2 Plans of one project; count of references left unresolved in dependents (D247)
+- [ ] 4.3 CLI verbs, `apply` and `sysml mcp` send their project (`verbs.rs`, `apply_cmd.rs`, `mcp.rs`); discovery records per project (`server_cmd.rs`, `discovery.rs`)
 
-## 5. Model tree and commands (`src/tree/`, `src/client/model-tree.ts`, `src/client/model-requests.ts`)
-- [ ] 5.1 Project nodes with several projects, none with one (D249); active project from the selected node for New Element and Add Diagram; search results tagged by project; tree tests
+## 5. Folder and manifest changes (`crates/sysml-ls`, `crates/sysml-cli/src/server_cmd.rs`)
+- [ ] 5.1 `workspace/didChangeWorkspaceFolders`, manifests created and deleted, IDs moved, diagnostics cleared, watches and records updated (D248)
 
-## 6. Diagrams, requirements, MCP, Markdown (`src/diagram/`, `src/requirements/`, `src/mcp/`, `src/markdown/`)
-- [ ] 6.1 Pass the project (from the file or diagram URI) in `ServerIndex` (`src/client/server-index.ts`), `model/diagram`, requirements and DoDAF tool calls, `src/markdown/rust-reader.ts`; `sysml_get_editor_context` reports the project
+## 6. Client: one reader per project (`src/client/`, `src/model-service/`, `src/tree/`, `src/extension.ts`)
+- [ ] 6.1 `ServerIndex` per project over shared library documents, `readerFor(uri)`, read-only per reader (`server-index.ts`, `project-options.ts`) (D249)
+- [ ] 6.2 Edit service, planner requests and undo with the project (`src/model-service/`, `plan-requests.ts`, `model-requests.ts`)
+- [ ] 6.3 Model view with project nodes, drag and drop, commands, search (`src/tree/`)
 
-## 7. Tests, docs, architecture
-- [ ] 7.1 Server tests with two and three projects (name clash, ambiguity, add/remove root, migration); integration test of a two-root workspace (one VS Code run at a time)
-- [ ] 7.2 README multi-root section, `sysml-modeling` skill (`project` argument), amend D163 note in `openspec/changes/add-project-manifest/design.md` only if the maintainer approves; regenerate `architecture/physical/`, `architecture/.sysml/ids.json`, `architecture/allocations.sysml`
+## 7. Client: the other surfaces (`src/diagram/`, `src/requirements/`, `src/dodaf/`, `src/markdown/`, `src/mcp/`, `src/agent-tools/`, `src/agent-integration.ts`, `src/client/tool-routing.ts`)
+- [ ] 7.1 Diagram editor, diagram service and Markdown preview read through `readerFor`
+- [ ] 7.2 Requirements editor, DoDAF generation and their commands
+- [ ] 7.3 Agent tools and routing pass and return `project`; `sysml_get_editor_context` reports it
+- [ ] 7.4 The extension asks for several projects; the option `projects` is removed
+
+## 8. Tests and docs
+- [ ] 8.1 Integration test of a workspace with two projects of equal package names (CI runs it): tree, rename, diagram, agent call refused as ambiguous
+- [ ] 8.2 README section on several projects, `src/skills/sysml-modeling/SKILL.md` (`project` argument) with `src/skills/bundle.generated.ts`, CHANGELOG entry with the changes for folders without a manifest (D243) and for renames across projects (D247)

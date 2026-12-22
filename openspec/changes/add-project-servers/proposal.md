@@ -1,23 +1,26 @@
 ## Why
 
-In a multi-root VS Code workspace every project shares one language server and one model (#701). The server keeps a `ProjectState` per root, but there is a single `Engine`, a single `IdTable` and one `.sysml/ids.json` at the first root. Two projects that declare the same package name clash, an element ID or tree node of one project can reach the other, and an agent tool call cannot say which project it means. D163 of `add-project-manifest` asked for "one language-server workspace per project root"; v0.11.0 deferred it.
+In a multi-root VS Code workspace every project shares one language server and one model (#701). Two projects that declare the same package name clash, an element of one project can be shown or changed in the other, an agent cannot say which project it means, and all element IDs are stored at the first root, with absolute paths for the other roots. D163 of `add-project-manifest` asked for one language-server workspace per project; v0.11.0 deferred it.
 
 ## What Changes
 
-- The language server keeps one model per project root: its own workspace, ID table, `ids.json`, diagnostics and diagram resolution. Projects do not see each other's elements except through declared dependencies (D242 to D246).
-- One server process serves all projects and shares the parsed standard library between them. A process per root was compared and rejected for memory and for the size of the client rework (D242).
-- Every model request and tool call resolves a project from the file, diagram or element it names, the active editor, or an explicit `project` argument; an ambiguous call is refused with the list of projects (D243, D244).
-- A project in the workspace that another project depends on by `path` is loaded as a read-only dependency of the dependent, and edited only through its own project (D246).
-- Adding or removing a workspace folder, or creating or deleting a `sysml.toml`, adds, removes or re-scopes projects without restarting the server (D248).
-- The Model tree shows one top-level node per project when the workspace has more than one; a workspace with one project looks and behaves exactly as today (D249, D250).
+- The language server keeps one model per project: its own names, element IDs, `ids.json` and diagram resolution. Projects see each other only through declared dependencies (D242, D243, D246).
+- One server process serves all projects. A process per project was compared and rejected (D242).
+- A workspace folder without a manifest gets a model of its own (D243). Folders without manifests no longer resolve names in each other.
+- Each request and tool call has one project: from its `project` argument or from the files and elements it names. An ambiguous call is refused with the list of projects (D244).
+- Existing ID files are divided once, with a backup (D245).
+- Changing workspace folders or manifests adds and removes projects without a restart (D248).
+- The Model view shows one top-level node per project when there is more than one. A workspace with one project looks and behaves as today (D249, D250).
 
 ## Capabilities
 
 ### New Capabilities
-- `project-servers`: per-project models in one server, project resolution for files, diagrams, requests and tool calls, per-project IDs, dependencies between workspace projects, root changes and the tree.
+- `project-servers`: per-project models in one server, project of files, diagrams, requests and tool calls, per-project IDs and their migration, dependencies between open projects, folder changes and the Model view.
 
 ## Impact
 
-- `crates/sysml-ls` (state split from one `Engine` to one per project, request routing, folder events), `crates/sysml-core/src/ids/` and `workspace.rs` (shared `Library`), `schemas/mcp-tools.schema.json` and the tool handlers (`project` argument), and the extension's `src/client/` (requests carry the project, the tree), `src/tree/`, `src/diagram/` and `src/mcp/`. The single `LanguageClient` stays (D242), so `src/extension.ts` keeps one `rustClient`.
-- Amends D163: "one language-server workspace per project root" means one model per root inside the one server.
+- `crates/sysml-ls` (state per project, routing, folder events), `crates/sysml-core/src/ids/` and `src/tools/`, `crates/sysml-cli` (project sent to the server, discovery records), `schemas/mcp-tools.schema.json`.
+- `src/client/server-index.ts` becomes one reader per project; about 40 modules in `src/` that read the model take the reader of their file. This is the largest part of the change.
+- Renaming an element no longer updates references in another open project; the result reports them (D247).
+- Amends D163: one model per project inside one server.
 - Decisions D242 to D250. Milestone v0.14.0. Fixes #701.

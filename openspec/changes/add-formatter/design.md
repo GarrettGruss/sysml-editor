@@ -6,92 +6,122 @@ Decision numbers D230 to D259 are reserved for the three v0.14.0 changes `add-fo
 
 ### What exists
 
-- `crates/sysml-core/src/edit/` prints text for new elements: `insert.rs` (`build_declaration`, `with_body`, `insert_decls`), `text.rs` (`detect_eol`, `detect_indent_unit`, `indent_lines`, `flatten`) and `comment.rs`. It writes `keyword [<short>] 'Name' : Type[m];`, ` = value`, bodies as `{`, members one level deeper, `}`, and takes the indent unit from the file (a tab, or the dominant step in spaces, default 4) and the line ending from the file.
-- `sysml-core::format_stub` returns its input; `sysml fmt` in the CLI already exists as an internal `format(ws, files, check, write)` helper that calls it and reports `{checked, changed}`.
-- The lexer keeps comments and whitespace as trivia tokens (`SyntaxKind::Whitespace`, `LineComment`, `BlockComment`) in a lossless CST (`cst.rs`), so a layout-only rewrite can be done on trivia between code tokens.
+- `crates/sysml-core/src/edit/` prints text for new elements: `insert.rs` (`build_declaration`, `with_body`, `insert_decls`), `text.rs` (`detect_eol`, `detect_indent_unit`, `indent_lines`, `flatten`), `comment.rs` (`new_comment_decl`), `tagging.rs` (`@Meta { key = value; }` on one line) and `requirement_parts.rs`. It writes `keyword <short> 'Name' : Type[m];`, ` = value`, bodies as `{`, members one level deeper, `}`, and takes the indent unit and the line ending from the file.
+- `sysml format [FILES] [--check | --write]` is already a public CLI verb (`Command::Format` in `args.rs`, `format()` in `commands.rs`, help examples, `schemas/cli.schema.json`, tests in `crates/sysml-cli/tests/cli.rs`). It calls the placeholder `sysml_core::format_stub`, so it never changes a file. There is no `fmt` verb. With no files it walks the whole folder and ignores `[scope]`; a folder argument is not supported.
+- The lexer is lossless. Whitespace, `// ...`, `/* ... */` and `//* ... */` are trivia tokens; a `//` token stops before the line break. The body of `doc`, `comment` and `rep` is a `BlockComment`, so it is trivia too, and a comparison of code tokens alone would not notice a lost comment or doc body.
+- `Severity` (`validate.rs`) has only `Error` and `Warning`; `check_cmd::render` counts every problem that is not an error as a warning, and `--strict` fails on any problem.
+- Element IDs live in `.sysml/ids.json`. The reconciler (`ids/reconcile.rs`) matches first by owner, kind, name and ordinal, then by content hash. The hash collapses whitespace runs but does not ignore them: `mass:Real` and `mass : Real` have different hashes.
 
-### What the fixtures show (measured on `fixtures/sysml-v2-release` and `fixtures/sysml-v2-models`, 352 `.sysml` files, 43 258 lines; "library" is `sysml.library`, 23 421 lines; "examples" the rest, 19 837 lines)
+### What the fixtures show
 
-| Aspect | Library | Examples | Our printer |
+Measured on `fixtures/sysml-v2-release` and `fixtures/sysml-v2-models`: 440 files (346 `.sysml`, 94 `.kerml`).
+
+| Aspect | Official files | Formatter |
+|---|---|---|
+| Opening brace | about 6 000 at the end of the line, 7 on a line of its own | end of line after one space |
+| `:`, `:>`, `:>>`, `=` | spaced in more than 90 percent of uses | one space on both sides |
+| Multiplicity after a name or type | 3 986 tight, 881 spaced | tight |
+| `[` after a keyword (`connect [1]`, `to [1]`, `then [1]`, `all [1]`) | 301 spaced, 4 tight | one space |
+| `[` after a number (a unit, `1000 [lb]`) | 149 spaced, 102 tight | kept as written |
+| `doc` body on the next line | 1 652, of which 1 635 at the indent of `doc`; 311 on the same line | line kept, at the indent of `doc` |
+| Comment on its own line just before `}` | 47 at the member indent, 1 at the brace indent | member indent |
+| One-line body padding | 1 787 `{ x }`, 99 `{x}` | `{ x }` |
+| Empty body | 15 `{}`, 6 `{ }`, 55 over two lines | `{}` |
+| Blank line before a definition | about half | none added |
+| Line ending | 18 files CRLF, 2 mixed | the file's own |
+| No final newline | 357 of 440 files | one added |
+
+Bodies with no comment in them, by what they contain (one line against several lines in the official files):
+
+| Body contains | One line | Several lines | Formatter |
 |---|---|---|---|
-| Opening brace | 1 754 at line end after one space, 0 on its own line | 3 188 at line end (274 without a space), 0 own line | line end after one space |
-| Space around `:` | 638 spaced, 3 tight | 2 211 spaced, 243 tight | ` : ` |
-| `:>` and `:>>` | 2 060 and 2 420 spaced, 0 tight | 644 and 773 spaced, 57 and 1 tight | not printed by the planner (keywords kept as written) |
-| `=` | 2 633 spaced, 7 tight | 1 288 spaced, 50 tight | ` = ` |
-| Multiplicity | `Type[0..*]` 1 953, `Type [0..*]` 257 | `name[1] : T` 469, `name [1]` 88 | tight (`Type[m]`) |
-| Indent | tabs in 4 846 lines; spaces elsewhere (4 and 8 dominant) | 4, 8, 12 spaces dominant; 12 005 lines start with a tab | file's unit, default 4 spaces |
-| Trailing whitespace | 1 079 lines | 3 485 lines | none |
-| Blank line before a definition | 536 of 1 056 | 699 of 1 346 | none added; inserted members follow the neighbour |
-| Blank line right after `{` | 0 | 173 | none |
-| Runs of 2+ blank lines | 9 | 31 | none |
-| Empty body | none | 18 `{}` | `;` (a body only when there is content) |
-| CRLF lines | 45 | 520 | file's line ending |
-| Missing final newline | not measured per file | 282 files in total | n/a |
-
-The official files are not uniform (tabs, trailing whitespace, CRLF all occur), so they fix only the choices where one form clearly dominates; where they split about evenly (blank lines before definitions, indent character) the formatter normalises or keeps and does not impose taste.
+| only a result expression: `constraint { mass < limit }`, `inv { x > 0 }` | 169 | 47 | a one-line body stays |
+| only redefinitions: `{ :>> quantity = isq.L; :>> exponent = 1; }` (nested ones too) | 1 278 | 493 | a one-line body stays |
+| a body inside an expression: `collect {in x; x.mass}` | 40 | 21 | lines kept as written |
+| values of a metadata annotation: `@Safety { isMandatory = true; }` | 42 | 91 | a one-line body stays, because the edit planner prints this form |
+| only parameters (`in`, `out`, `inout`, `return`) | 338 | 409 | split; no clear preference |
+| only enumeration values | 4 | 198 | split |
+| other members of one sort: `part x { attribute y; }` | 55 | 1 488 | split |
+| mixed members | 1 | 934 | split |
+| `entry; then off;` as two statements | 11 | 3 | stays on one line |
 
 ## Decisions
 
 ### D230: One printer, parity with the edit planner
-The formatter's spacing rules are the rules the edit planner already prints. A test builds a new element with the planner, formats the result, and requires no change. Where the official fixtures disagree with our printer the formatter follows the printer unless a rule below says otherwise, because a file edited by the editor must already be formatted.
+The formatter's spacing rules are the rules the edit planner prints. A test makes the planner add each kind of element it composes itself (not a declaration text the caller supplied) to a formatted file, in an owner that ends in `;` or whose body is on several lines, and requires that formatting changes nothing. Where the two differ today the planner is changed, not the rule: `requirement_parts.rs` prints `{ }` for an empty body and must print `{}`. Goldens that move are changed by hand and listed in the PR.
 
 ### D231: Layout rules, each with an example
-All rules change whitespace and line structure only. Examples show before then after.
+The rules change whitespace and line breaks only. Examples show before, then after.
 
-1. **Indent** one level per nesting of a body `{ }`, `4` spaces by default (the fixtures' dominant step and the planner's default), or the editor's tab size or a tab (D237). Mixed tabs and spaces at the start of a line are replaced by the configured unit.
-   `part def Car {` / `  part engine : Engine;` / `}` becomes `part def Car {` / `    part engine : Engine;` / `}`.
-2. **Braces** open at the end of the declaration line after exactly one space; the closing brace is on its own line at the owner's indent. Fixtures: 0 own-line braces in 4 942 uses. `part def Car{` becomes `part def Car {`; `part def Car\n{` becomes `part def Car {`.
-3. **Empty body** `{ }` or `{\n}` with no members and no comments becomes `{}`. Fixtures: 18 uses of `{}`, none of `{ }` or a split pair.
-4. **Typing** `:` has one space on both sides (and `:` after a short name or `ref`): `attribute mass:Real;` becomes `attribute mass : Real;`. Fixtures: 2 849 spaced against 246 tight, and the planner prints ` : `.
-5. **Specialization and redefinition** `:>`, `:>>` and `::>` have one space on both sides: `part x :>Base` becomes `part x :> Base`. Fixtures: 2 704 and 3 193 spaced against 57 and 1 tight. Keyword forms (`specializes`, `redefines`, `subsets`, `references`) are kept as written; the formatter never switches between symbol and keyword (same model, but the author's choice).
-6. **Value assignment** `=`, `:=` and `default =` have one space on both sides. `attribute n=3;` becomes `attribute n = 3;`.
-7. **Multiplicity** `[ ... ]` follows its name or type with no space and no inner padding: `part wheels : Wheel [ 4 ];` becomes `part wheels : Wheel[4];`. The library splits 1 953 tight to 257 spaced and the planner prints tight.
-8. **Terminators and separators**: no space before `;` or `,`, one space after `,`: `import A::B ;` becomes `import A::B;`.
-9. **Other code spacing**: single spaces between keywords and names, collapsed from runs of spaces or tabs; one space after `<` and before `>` is removed in short names (`< 'R1' >` becomes `<'R1'>`). Tokens inside parentheses, expressions and `[ ]` keep their order and are separated by a single space where the source had whitespace, and by none where it had none (the formatter does not insert or remove operator spacing inside expressions beyond rules 4 to 8, so `a+b` stays `a+b`).
-10. **Blank lines**: a run of blank lines becomes at most one; blank lines directly after `{` and directly before `}` are removed; the formatter never inserts a blank line between members. The official files put a blank line before 50 percent of definitions, so a rule that inserted them would rewrite half of every model. This differs from the wording of #778 ("blank lines between definitions"); see open question Q1.
-11. **Trailing whitespace** is removed from every line outside block comments, doc bodies and textual representation bodies, which stay verbatim (D232).
-12. **File end**: exactly one line ending after the last token or comment; the file's own line ending style (LF or CRLF) is kept, and a file with mixed endings takes the dominant one.
-13. **Line breaks inside a declaration are kept**, never joined and never added; a continuation line is indented one unit deeper than the first line of its declaration. `attribute mass redefines Vehicle::mass =` then a value on the next line keeps two lines, with the value one unit in. There is no maximum line width (the library has 2 706 lines over 100 columns, mostly comments).
-14. **Members on one line**: `part a; part b;` stays on one line only when it was on one line in the source and the owner's body was on that line; otherwise the formatter does not split or join statements (D235).
+1. **Indent**: one unit per enclosing body `{ }`. The unit is set by D237. `part def Car {` / `  part engine : Engine;` / `}` becomes `part def Car {` / `    part engine : Engine;` / `}` with a unit of 4.
+2. **Braces**: `{` ends the declaration line after one space; `}` is on its own line at the owner's indent. `part def Car{` becomes `part def Car {`, and a `{` on the next line moves up. Exception: when a `//` comment stands between the declaration and `{`, the brace stays on the line after the comment, at the owner's indent. What belongs to the same statement after `}` (`;`, `else`, `until`) keeps its line.
+3. **Empty body**: `{ }` or `{` / `}` with nothing inside, comments included, becomes `{}`. It never becomes `;`, which is another token.
+4. **Typing**: one space on each side of `:`. `attribute mass:Real;` becomes `attribute mass : Real;`.
+5. **Specialization and redefinition**: one space on each side of `:>`, `:>>`, `::>` and `=>`, and none before one that starts a declaration. `part x :>Base;` becomes `part x :> Base;`. Keyword forms (`specializes`, `redefines`) are kept; the formatter never switches between symbol and keyword.
+6. **Values**: one space on each side of the `=` or `:=` of a feature value, and after `default`. `attribute n=3;` becomes `attribute n = 3;`.
+7. **Multiplicity**: the multiplicity of a declaration follows a name or a type with no space, follows a keyword with one space, and has no padding inside. `part wheels : Wheel [ 0 .. * ];` becomes `part wheels : Wheel[0..*];`; `connect [1] a to [1] b;` is unchanged. A `[` in an expression (a unit or an index) is not a multiplicity and is kept as written.
+8. **Terminators**: no space before `;` or `,` and one space after `,` on the same line.
+9. **Other spacing**: a run of spaces or tabs between two tokens becomes one space. The brackets of a short name have no padding: `< 'R1' >` becomes `<'R1'>`. Inside an expression nothing else changes: rules 4 to 7 do not apply there and `a+b` stays `a+b`. Whether `<`, `[`, `:` or `=` is part of a declaration or of an expression is read from the syntax tree, never guessed from the characters.
+10. **One member per line**: every member of a body, and every top-level member, starts on its own line. `part x { attribute y; attribute z; }` becomes four lines. The forms the official models clearly prefer on one line are kept when the source has them on one line: a body with only a result expression, a body with only redefinitions (nested ones by the same rule), a metadata annotation body, a body inside an expression, and `entry; then x;`. A kept one-line body has one space after `{` and before `}`; a body inside an expression is kept as written. A body with a comment in it is never kept on one line. A body already on several lines is never joined. There is no width limit.
+11. **Blank lines**: a run of blank lines becomes one; blank lines directly after `{` and directly before `}` are removed. No blank line is inserted between definitions (decided by the lead). This deviates from the wording of #778 ("blank lines between definitions"): about half of the official definitions have none, so inserting them would rewrite half of every model.
+12. **Trailing whitespace** is removed at the end of every line outside block comments, and at the end of a `//` comment.
+13. **File end**: exactly one line break after the last token. Line breaks the formatter writes use the ending `detect_eol` finds (the first one in the file, as the planner does). An empty file stays empty.
+14. **Line breaks inside a declaration or an expression** are kept, never added or joined. A continuation line is indented one unit deeper than the first line of its declaration, plus one for every `(`, `[` or expression `{` still open at its start (a line that starts with the closing bracket counts it as closed).
 
-### D232: Comments and textual bodies are verbatim
-- A line comment `// ...` keeps its text; only trailing whitespace before the line end is removed. A comment on its own line takes the indent of the next code line (or the closing brace's, if none follows); a trailing comment stays on its line with one space before `//`.
-- A block comment `/* ... */`, a `doc` or `comment` body and a `note`-style annotation keep every character including interior line breaks and interior indentation. Only the position of the opening `/*` is re-indented. Doc bodies are never re-flowed or re-indented inside.
-- Metadata bodies (`@Meta { ... }`) are formatted as ordinary bodies by rules 1 to 8; their string and number values are untouched.
-- Textual representation `language "alf" /* ... */` (also `rep language`): the language string and the `/* */` body are byte for byte; only the whitespace before `language` and between its parts follows the rules above. The body is never parsed or re-indented because its language is not SysML.
-- Quoted (unrestricted) names `'a name'` and string literals are copied exactly, including interior spaces; short names `<'R1'>` keep their quotes.
-- The formatter works on the lossless token stream: the sequence of non-trivia tokens is identical before and after, and a debug check verifies this (D233).
+The formatter never removes whitespace where the two tokens written together would be read as other tokens (`1 .. 5` in an expression, two operators side by side). The check of D233 is the backstop.
+
+### D232: Comments and textual bodies
+- A `//` comment keeps its text except whitespace at its end (rule 12), and is always followed by a line break. A block comment (`/* */` and `//* */`), a `doc` or `comment` body and a `rep` or `language` body are kept byte for byte, line endings inside them included. Only the place of the opening mark moves; the lines inside are not re-indented.
+- A comment that follows code on its line stays on that line, one space after the code. When members that shared a line are split, a comment stays with the member before it.
+- A comment on its own line takes the indent of the members of the body it is in, also just before `}`.
+- A `doc`, `comment`, `rep` or `language` body that starts on a new line keeps that line and takes the indent of its declaration, not a continuation indent.
+- Quoted names and strings are copied exactly, interior spaces included.
 
 ### D233: Safety checks
-- A file with any syntax error from the parser is not formatted: `sysml fmt` reports it as skipped with its first error, writes nothing to it, and (with `--check`) exits non-zero; the LSP returns no edits. (A half-edited buffer must not be rewritten.)
-- Before returning edits the formatter re-parses its output and compares the model (kinds, qualified names, element IDs from the ID layer) and the non-trivia token sequence with the input. A mismatch discards the result, reports `format-internal-error` and changes nothing. This cost is one extra parse and is bounded by the file size.
-- Idempotence: formatting its own output returns it unchanged; every fixture is tested for it (D241).
+- A file with a syntax error is not formatted. `sysml fmt` reports it as skipped with its first error and formats the other files; the language server returns no edits.
+- Before returning a result the formatter parses it and compares (a) the sequence of all tokens except whitespace, comments and bodies included, ignoring whitespace at the end of `//` comments, and (b) the element tree: kinds, names, short names, owners, order, documentation. A difference discards the result, reports `format-internal-error` and changes nothing. This costs one extra parse.
+- Formatting its own output changes nothing. Every fixture is tested for it (D241).
 
 ### D234: Range formatting
-Range formatting formats the whole lines that intersect the range, using the indentation level of the enclosing body, and only returns edits inside those lines. A range that cuts through a comment or token extends to the full line. If the lines contain a syntax error the result is empty. Full-document formatting returns minimal edits (changed lines only), so cursors and undo behave.
+A range request formats the whole file in memory and returns the edits that touch lines of the range. The result of Format Selection therefore never differs from what Format Document would do there. A split can turn one selected line into several. A syntax error anywhere in the file gives no edits. Both requests return edits for changed lines only, so cursors and undo behave.
 
-### D235: Statement and line structure
-The formatter does not move tokens between lines, except for the brace rule 2, which pulls a lone `{` up to the previous line, and the empty-body rule 3. A statement that shares a line with another one keeps that. This keeps diffs small and means the rules cannot reorder or reflow code.
+### D235: Element IDs
+Formatting keeps kind, name, owner and order of every element, so the first matching rule of the reconciler keeps every ID. The content hashes stored in `.sysml/ids.json` do change. Two consequences:
+- `sysml fmt` reconciles each file it will write with its text before formatting, then with its text after, through `IdTable::update` (which touches only the entries of the files it is given), and saves `ids.json` once at the end. Without the first step, an element renamed by hand since the last `sysml check` would lose its ID, because its old hash no longer matches the formatted text.
+- `ids.json` may therefore show changed `contentHash` values after `sysml fmt`; IDs do not change. `--check` and `--stdin` write no `ids.json`.
+In the editor nothing is added: the edits arrive as a document change and the server reconciles as for typing.
 
 ### D236: Where the code lives
-`crates/sysml-core/src/format/` (`mod.rs`, `rules.rs`, `trivia.rs`, `tests.rs`): input text plus options, output text; no LSP or `vscode` types. The edit planner's helpers (`detect_eol`, `detect_indent_unit`, `indent_lines`) are reused, not copied. `format_stub` is removed.
+`crates/sysml-core/src/format/` (`mod.rs`, `rules.rs`, `trivia.rs`, `tests.rs`): text, language (SysML or KerML) and options in, text out; no LSP or `vscode` types. `detect_eol` and `detect_indent_unit` are shared with the planner. `format_stub` is removed.
 
 ### D237: Options
-`FormatOptions { indent: Spaces(n) | Tab, eol: Auto | Lf | Crlf }`. The LSP takes `tabSize` and `insertSpaces` from the request's `FormattingOptions` (VS Code supplies the editor's values); the CLI takes them from `[format]` in `sysml.toml` (`indent = 4` or `"tab"`, optional, default 4 spaces), else the default. There is no other style option: one canonical layout. Format on save stays VS Code's `editor.formatOnSave`; the extension adds no setting for it and contributes `[sysml]` language defaults only if the maintainer wants (Q2).
+The only option is the indent unit; there is one canonical layout.
+- Command line and drift report: `[format] indent` of `sysml.toml` (a number of spaces from 1 to 8, or `"tab"`), else the unit `detect_indent_unit` finds in the file, else 4 spaces. A fixed default of 4 would report every tab-indented file and undo what the planner writes.
+- Language server: `[format] indent` when the project sets it, so that the editor and CI agree; else the request's `tabSize` and `insertSpaces`, which are the editor's values as #778 asks.
+- `detect_indent_unit` is changed to skip lines inside block comments, which the formatter does not touch, so that detection gives the same unit before and after formatting.
+Format on save stays VS Code's `editor.formatOnSave`. The extension ships no default for it (decided by the lead).
 
 ### D238: CLI `sysml fmt`
-`sysml fmt [PATHS...] [--check] [--stdin]`. With no paths it takes the project's files (same scope as `sysml check`); paths may be files or folders. By default it rewrites changed files in place and prints `N checked, M changed`. `--check` writes nothing, lists files that would change, and exits with the findings code (non-zero) if any; files skipped for syntax errors are listed and make the exit non-zero in `--check` mode because CI should not pass over an unparsed file. `--stdin` reads one file from stdin and writes the result to stdout (for editors). Dependencies and the standard library are never written. Output as `--json` follows the CLI's envelope.
+`sysml fmt [PATHS...] [--check] [--stdin]` replaces `sysml format`.
+- No path: the project's own files, as `sysml check` selects them (`[scope]` applied, dependencies never). A path is a file or a folder; a folder means the project's own files below it.
+- Default: rewrite changed files in place, print each changed or skipped file and `N checked, M changed, K skipped`, exit 0. The exit code is 1 when a file was skipped.
+- `--check` writes nothing, lists the files that would change, and exits 1 when any would change or was skipped.
+- `--stdin` reads one SysML text and writes the result to standard output; on a syntax error it writes the error to standard error, nothing to standard output, and exits 1. It takes no path.
+- `sysml format` stays as a hidden alias and accepts `--write` without effect, so that existing scripts run. It changed no file before, so writing by default breaks nothing.
+- The JSON envelope (`--format json`) has `command: "fmt"` and `data: { checked, changed: [file], skipped: [{ file, error }] }`; `schemas/cli.schema.json` is updated.
+- The command writes to disk also while VS Code is open, as a user's own edit would. The editor reloads clean documents.
+Every formatting result is also reachable in the extension through Format Document and Format Selection.
 
-### D239: Drift warning in `sysml check`, and `--strict`
-`sysml check` reports, for each file `sysml fmt` would change, a hint-level diagnostic `format-drift` ("layout differs from `sysml fmt`; run `sysml fmt FILE`") on line 1 of the file. Hints do not make `sysml check` fail and do not count as warnings, even with `--strict`, so no existing CI breaks on upgrade. A project that wants the gate sets `[format] check = "warn"` (drift counts as a warning, so `--strict` fails) or `"error"` in `sysml.toml`; the default is `"hint"`. `sysml check --no-format` skips the extra parse. The editor shows the hint as an Information diagnostic (greyed), not in the Problems count of errors.
+### D239: Drift report in `sysml check`
+`sysml check` reports `format-drift` on line 1 of each file `sysml fmt` would change: "layout differs from `sysml fmt`; run `sysml fmt FILE`". The default level is a hint, which changes no exit code and is not counted as a warning, also with `--strict`, so no existing CI breaks. `[format] check = "warn"` or `"error"` in `sysml.toml` makes it count; `"off"` skips it. This needs a `Hint` severity in the core, the envelope schema (`Severity`) and the summary (`hints`), and `--strict` must look at errors and warnings only. A file with syntax errors has no drift report. `sysml apply` and the editor's diagnostics do not report drift: the editor offers Format Document, and formatting every file at each change would cost a parse each time.
 
 ### D240: LSP
-Capabilities `documentFormattingProvider` and `documentRangeFormattingProvider`; a request for a read-only file (a dependency or the standard library) returns no edits. Edits are computed from the server's current text of the document (the open buffer) and returned as a minimal list of `TextEdit`. No `onTypeFormatting`.
+The server advertises `documentFormattingProvider` and `documentRangeFormattingProvider`. Edits are computed from the server's current text of the document (the open buffer), with UTF-16 positions. A document that is not one of the project's own files (dependency, bundled library, standard library) gets no edits. There is no on-type formatting.
 
 ### D241: Tests
-Unit tests per rule (the examples above are the test cases); comment, doc, `language` body and quoted name preservation cases; a test that formats every `.sysml` and `.kerml` file of the fixtures, re-parses, compares the model and element IDs, formats again and requires no change; an LSP test of formatting and range formatting; planner parity (D230); a CLI test of `--check` exit codes; an integration test of Format Document in VS Code (run one VS Code test at a time). Performance budget: formatting a 5 000-line file in under 100 ms (TBR).
+One unit test for each example above; the comment positions of D232 (between a name and `{`, after `{`, at a line end, before `}`, `//*` blocks, inside an expression); `rep` and `language` bodies; CRLF, mixed endings, tabs, no final newline, empty file, KerML. A test formats every fixture file, compares tokens and tree, checks the IDs against a sidecar made before formatting, and formats again. Planner parity (D230). CLI tests of exit codes, `[scope]`, skipped files and an ID kept through a rename by hand followed by `sysml fmt`. An LSP test; an integration test of Format Document (CI runs it). Budget: a 5 000-line file in under 100 ms (TBR).
 
-## Open questions
+## Risks
 
-- Q1: Insert blank lines between definitions as #778 words it? Default: no (D231 rule 10); normalise only.
-- Q2: Ship `[sysml]` defaults for `editor.formatOnSave` in the extension's `configurationDefaults`? Default: no; leave it to the user's own VS Code setting.
+- Comments aligned in columns at line ends lose the alignment (one space before `//`).
+- Changing tabs to spaces leaves the inner lines of a multi-line doc comment with their old tabs, because #778 asks to keep every comment exactly.

@@ -1,115 +1,149 @@
 ## ADDED Requirements
 
-### Requirement: Standalone read-only viewer
-The system SHALL provide a browser bundle that draws `.sysmld` diagrams read-only with the same layout and drawing code as the diagram webview and the Markdown preview, with no VS Code API, no language server and no second renderer. It SHALL offer pan, zoom, fit, selection of nodes and lines, a details panel for the selection, and find, and SHALL offer no editing.
-
-#### Scenario: Same drawing
-- **WHEN** a diagram is drawn by the viewer and by the Markdown preview from the same view model
-- **THEN** the SVG is the same
-
-#### Scenario: No editor code
-- **WHEN** the viewer bundle is inspected
-- **THEN** it contains no reference to `acquireVsCodeApi` or `vscode`
+### Requirement: Read-only viewer
+The gallery SHALL offer a page that draws a release's `.sysmld` diagrams in a browser, without VS Code and without a language server. The page SHALL offer no editing.
 
 #### Scenario: Read only
-- **WHEN** a user drags a node or presses Delete
-- **THEN** nothing changes and nothing is saved
+- **WHEN** a reader drags a node or presses Delete
+- **THEN** the diagram does not change
 
-### Requirement: Data computed at publish time
-The model data and each diagram's view model SHALL be computed when the gallery is published, by the `sysml` CLI and the existing view-model code, and written as static JSON files with a format version. The viewer SHALL load them from its own origin and SHALL NOT parse SysML text.
+### Requirement: Same drawing as the editor
+The viewer SHALL place nodes, lines and labels as the Markdown preview does for the same diagram and model.
 
-#### Scenario: Publish
-- **WHEN** the gallery is built for a release
-- **THEN** each case has a viewer manifest, one view-model file per diagram, element details and outline files
+#### Scenario: Same positions
+- **WHEN** the viewer and the Markdown preview draw the same diagram in the same browser
+- **THEN** boxes, line routes and label texts are the same
 
-#### Scenario: Newer data
-- **WHEN** the viewer opens data with a newer format version
-- **THEN** it says so and names the viewer of that release
+### Requirement: Navigation in a diagram
+A reader SHALL be able to pan, zoom and fit the diagram, by pointer, by touch and by keyboard.
 
-### Requirement: Links to diagrams and elements
-Every diagram and every selected element SHALL have an address, and opening the address SHALL show that diagram with that element selected and in view. Changing diagram or selecting an element SHALL create a history entry so that Back, Forward and bookmarks work. An address that does not match the release SHALL show a message and the list of the case's diagrams.
+#### Scenario: Keyboard
+- **WHEN** a reader uses only the keyboard
+- **THEN** panning, zooming and fitting are possible
 
-#### Scenario: Back
-- **WHEN** a user opens a diagram, then another, then presses Back
-- **THEN** the first diagram is shown
+### Requirement: Selection and details
+A reader SHALL be able to select a node or a line. The viewer SHALL then show its name, kind, qualified name, type, multiplicity, documentation, owner and relationships, as far as the element has them.
+
+#### Scenario: Select a part
+- **WHEN** a reader selects a part that has documentation
+- **THEN** the documentation and the part's relationships are shown
+
+### Requirement: Find
+A reader SHALL be able to find nodes of the open diagram by a part of their label.
+
+#### Scenario: Two matches
+- **WHEN** a reader searches for a text that two nodes contain
+- **THEN** each can be brought into view in turn
+
+### Requirement: Data prepared in advance
+The data of the viewer SHALL be computed when a case is added to the gallery and published as static files. Preparing the same case twice SHALL give the same files.
+
+#### Scenario: Diagram that cannot be built
+- **WHEN** a diagram file of the case cannot be read
+- **THEN** the preparation fails and names the file
+
+#### Scenario: Allocation lines
+- **WHEN** a diagram shows both ends of an `@Allocation` record
+- **THEN** the viewer draws the allocation line, as the editor does
+
+### Requirement: Links
+Each diagram, and each node and line in it, SHALL have an address. Opening the address SHALL show the diagram with the item selected and in view.
 
 #### Scenario: Shared link
-- **WHEN** a link to an element is opened in a new tab
-- **THEN** the element's diagram opens with the element selected and its details shown
+- **WHEN** a link to a node is opened in a new tab
+- **THEN** its diagram opens with the node selected and its details shown
 
-#### Scenario: Stale link
-- **WHEN** a link names a diagram the release does not contain
-- **THEN** a message and the diagram list appear, not a blank page
+### Requirement: Back and Forward
+Opening another diagram SHALL add one step to the browser history. Selecting an item SHALL change the address without adding a step.
+
+#### Scenario: Back
+- **WHEN** a reader opens a diagram, selects three nodes, opens another diagram and presses Back
+- **THEN** the first diagram is shown with the last selected node selected
+
+### Requirement: Links that do not match
+An address that does not match the release SHALL show a message and a way to the diagrams that exist.
+
+#### Scenario: Unknown diagram
+- **WHEN** a link names a diagram the case does not contain
+- **THEN** a message and the list of the case's diagrams appear
 
 ### Requirement: One level per view
-The viewer SHALL show one diagram at a time and SHALL follow the drill-down rules of `add-diagram-drill-down`: a node with a diagram of its own is marked, Enter opens it, Shift+Enter goes up with the node the user came from selected, and a breadcrumb above the canvas lists the owners of the diagram's root with links where a diagram exists.
+The viewer SHALL show one diagram at a time, mark each node that has a diagram of its own, open that diagram on Enter, and go up on Shift+Enter with the node the reader came from selected.
 
-#### Scenario: Open inside
-- **WHEN** a user selects a node that has a diagram and presses Enter
-- **THEN** that diagram opens and the breadcrumb shows the path
+#### Scenario: Open and go up
+- **WHEN** a reader presses Enter on a marked node and then Shift+Enter
+- **THEN** the inner diagram is shown, then the outer one with the node selected and in view
 
-#### Scenario: Go up
-- **WHEN** a user presses Shift+Enter in that diagram
-- **THEN** the parent diagram opens with the node they came from selected and in view
+### Requirement: Breadcrumb
+The viewer SHALL show the owners of the open diagram's root, with a link for each that has a diagram.
 
-### Requirement: Viewer choices without creating diagrams
-A usage without a diagram of its own SHALL open its definition's diagram, several diagrams for one element SHALL open a chooser, and an element with no diagram SHALL show its details only. The viewer SHALL NOT create diagrams, and the marker SHALL NOT appear in exported SVG.
+#### Scenario: Usage shown through its definition
+- **WHEN** a reader opens a usage that has no diagram and whose definition has one
+- **THEN** the definition's diagram opens and the path shows the usage
 
-#### Scenario: Usage
-- **WHEN** a usage has no diagram and its definition has one
-- **THEN** the definition's diagram opens and the path still shows the usage
-
-#### Scenario: No diagram
-- **WHEN** a user presses Enter on a node with no diagram
-- **THEN** its details are shown and no diagram is created
+### Requirement: Several diagrams or none
+When an element has several diagrams the viewer SHALL let the reader choose, with the kind of each. When it has none, the viewer SHALL show its details and create nothing.
 
 #### Scenario: Several
-- **WHEN** an element has two diagrams
-- **THEN** a chooser lists each with its kind
+- **WHEN** a reader opens an element with two diagrams
+- **THEN** both are offered with their kinds
+
+#### Scenario: None
+- **WHEN** a reader presses Enter on a node without a diagram
+- **THEN** its details are shown
 
 ### Requirement: Outline as text version
-The viewer SHALL show the open diagram's outline as an HTML list: nodes as nested items followed by their lines, with unresolved items listed as unresolved, so that all of the diagram's content is available without the canvas. Selecting a row SHALL select the item in the drawing and bring it into view, and selecting an item in the drawing SHALL mark its row. The list SHALL come from the shared outline content function, not from a second description code.
+The viewer SHALL show every node and line of the open diagram as a nested text list, unresolved ones marked as unresolved. Selecting a row SHALL select the item in the drawing and bring it into view, and selecting in the drawing SHALL mark the row.
 
-#### Scenario: Text only
-- **WHEN** a screen reader user reads the outline
-- **THEN** every node and every line of the diagram is present
+#### Scenario: Screen reader
+- **WHEN** a reader uses only the list
+- **THEN** every node and every line of the diagram can be read and selected
 
-#### Scenario: Select from the list
-- **WHEN** a row is activated
-- **THEN** the item is selected in the drawing and in view
-
-### Requirement: Colour modes, touch and keyboard
-The viewer SHALL support light, dark and forced-colours modes, with forced colours using system colours and conveying selection and focus without relying on colour alone. Every interactive control SHALL be at least 44 by 44 CSS pixels or have 44 pixels of spacing. All functions SHALL be available by keyboard with a visible focus.
+### Requirement: Colours
+The viewer SHALL be readable in light, dark and forced colours. Selection and focus SHALL not depend on colour alone.
 
 #### Scenario: Forced colours
 - **WHEN** the browser has forced colours on
-- **THEN** text, lines and the selection use system colours and the selection stays distinguishable
+- **THEN** text, lines and the selection use system colours and the selection has a thicker outline
 
-#### Scenario: Touch
-- **WHEN** the viewer is opened on a touch device
-- **THEN** pan, pinch zoom and every control work, and no control is smaller than 44 pixels
+### Requirement: Touch targets
+Each control outside the drawing SHALL be at least 44 by 44 CSS pixels, and every action offered on an item in the drawing SHALL also be offered by such a control.
+
+#### Scenario: Marker on a small screen
+- **WHEN** a reader on a phone selects a marked node
+- **THEN** a button of at least 44 by 44 pixels opens its diagram
 
 ### Requirement: Blocked storage
-The viewer SHALL work when `localStorage`, `sessionStorage`, cookies and IndexedDB are blocked or throw, and SHALL keep its state in the address.
+The viewer SHALL work when every access to browser storage fails.
 
 #### Scenario: Storage throws
-- **WHEN** every storage access throws
-- **THEN** the viewer loads, shows diagrams and links work
+- **WHEN** every storage access throws an error
+- **THEN** diagrams, links and the theme control work
 
-### Requirement: Pinned viewer version per release
-Each release's gallery SHALL carry its own viewer bundle and data, published together and never rebuilt for a later release, and its case pages SHALL link only to that viewer. Galleries of older releases SHALL keep working unchanged.
+### Requirement: Viewer kept with its release
+Each release's gallery SHALL be published with the viewer it was made with, and publishing a later release SHALL not change it.
 
-#### Scenario: Old release
+#### Scenario: Later release
 - **WHEN** a later release is published
-- **THEN** the earlier release's viewer bundle and data are byte-identical
+- **THEN** the viewer and data of the earlier release are byte-identical
 
-### Requirement: Size and external requests
-The viewer SHALL stay within a bundle size budget (TBR: 2 MB uncompressed and 600 KB gzip for the script) checked by a test, and SHALL make no request to any origin other than its own at run time, enforced by a content security policy that forbids `eval` and external origins.
+### Requirement: Galleries without viewer data
+The pages of a release that has no viewer data SHALL be the same as before this change.
 
-#### Scenario: Budget
-- **WHEN** the bundle grows beyond the budget
-- **THEN** the build test fails
+#### Scenario: v0.13.0
+- **WHEN** the gallery is built with the v0.13.0 case, which has no viewer data
+- **THEN** its page is byte-identical to before and has no link to a viewer
 
-#### Scenario: Same origin only
-- **WHEN** the viewer loads a diagram with a request interceptor
-- **THEN** every request is to the page's own origin
+### Requirement: Size limit
+The viewer's script SHALL be at most 2 MB, and at most 600 KB when compressed with gzip.
+
+#### Scenario: Limit exceeded
+- **WHEN** a change makes the script larger than the limit
+- **THEN** a test fails
+
+### Requirement: No other sites
+The viewer SHALL request files only from the site it was loaded from, and SHALL run under a content security policy that forbids `eval` and other origins.
+
+#### Scenario: Request log
+- **WHEN** the viewer loads a diagram while its requests are logged
+- **THEN** every request goes to the page's own origin
