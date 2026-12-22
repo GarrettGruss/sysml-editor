@@ -38,6 +38,7 @@ def words(s, cap=True):
     s = re.sub(r'(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])', ' ', s)
     w = [ACRONYMS.get(x.lower(), x) for x in s.split()]
     out = ' '.join([w[0]] + [x if (x.isupper() and len(x) > 1) or x in ACRONYMS.values() else x.lower() for x in w[1:]]) if w else s
+    out = re.sub(r'\bVs [Cc]ode\b', 'VS Code', out)
     return out
 
 
@@ -121,7 +122,7 @@ class Gen:
     def doc(s, e):
         return e.d.get('documentation') or ''
 
-    def add(s, family, path, kind, root, name, question, elements=None, lines=None, legend='', note='', **kw):
+    def add(s, family, path, kind, root, name, question, elements=None, lines=None, legend='', note='', hide=None, **kw):
         assert path not in s.paths, 'duplicate path ' + path
         s.paths.add(path)
         e = {'path': path, 'kind': kind, 'root': root}
@@ -129,16 +130,14 @@ class Gen:
             e['elements'] = elements
         if lines is not None:
             e['lines'] = lines
-        grp = kw.pop('_groups', None)
         e.update(kw)
-        kw['_groups'] = grp
         s.entries.append(e)
         fk = {'interconnection': 'ibd', 'general': 'bdd', 'requirements': 'req', 'actionFlow': 'act',
               'stateTransition': 'stm', 'sequence': 'sd'}[kind]
-        leg = 'Question: ' + question + ('\n' + legend if legend else '')
+        leg = '\n'.join(x for x in (question, legend) if x)
         s.titles[path] = {'title': name, 'kind': fk, 'legend': leg}
-        if kw.get('_groups'):
-            s.titles[path]['groups'] = kw.pop('_groups')
+        if hide:
+            s.titles[path]['hide'] = hide
         n = len(elements) if elements is not None else None
         s.info.append({'family': family, 'path': path, 'kind': kind, 'name': name, 'question': question,
                        'elements': n, 'note': note})
@@ -203,7 +202,7 @@ class Gen:
             if x.kind == 'port' and x.name == name:
                 for y in s.m.members(x):
                     if y.kind == 'doc':
-                        return first_sentence(re.sub(r'^\s*/\*|\*/\s*$', '', y.text), 300)
+                        return first_sentence(re.sub(r'^\s*(doc\s*)?/\*|\*/\s*$', '', y.text), 300)
                 return first_sentence(s.doc(x), 300)
         return ''
 
@@ -216,7 +215,7 @@ class Gen:
                 els = [s.part_qn(dd, p) for p in v['parts']]
                 for pn in v['ports']:
                     els.append(dd.qn + '::' + pn)
-                leg = '\n'.join(f"{pn}: {s.port_doc(v.get('sentences-from', ''), pn)}" for pn in v['ports'])
+                leg = '\n'.join(s.port_doc(v.get('sentences-from', ''), pn) for pn in v['ports'])
                 path = f"context/{v['id']}.sysmld"
                 s.view_lines[path] = [(f'bind {pn}', pn, pn) for pn in v['ports']]
                 s.view_defs[path] = dd.qn
@@ -224,15 +223,21 @@ class Gen:
                       note=f"{len(v['parts'])} subsystems with {len(v['ports'])} ports to the files")
                 continue
             s.interconnection('context', f"context/{v['id']}.sysmld", d, v['name'], v['question'], v['parts'],
-                              v.get('lines'), note=v.get('note', v.get('left-out', '')),
-                              legend=v.get('note', ''))
+                              v.get('lines'), note=v.get('note', v.get('left-out', '')))
 
     def system(s):
         for v in s.t['system']:
-            s.interconnection('system', f"system/{v['id']}.sysmld", s.sysdef, v['name'], v['question'], v['parts'],
-                              v.get('lines'), note=v.get('note', ''))
+            path = f"system/{v['id']}.sysmld"
+            if v.get('kind') == 'general':
+                # no frame round the parts: a group drawn as a dashed hull would be hidden behind the filled box of the root
+                els = [s.part_qn(s.sysdef, x) for x in v['parts']]
+                s.view_lines[path] = []
+                s.add('system', path, 'general', s.sysdef.qn, v['name'], v['question'], els, v.get('lines'), note=v.get('note', ''),
+                      hide={q: v['hide'] for q in els} if v.get('hide') else None)
+            else:
+                s.interconnection('system', path, s.sysdef, v['name'], v['question'], v['parts'], v.get('lines'), note=v.get('note', ''))
             if v.get('groups'):
-                s.titles[f"system/{v['id']}.sysmld"]['groups'] = [{'title': g['title'], 'members': [s.part_qn(s.sysdef, x) for x in g['parts']]} for g in v['groups']]
+                s.titles[path]['groups'] = [{'title': g['title'], 'members': [s.part_qn(s.sysdef, x) for x in g['parts']]} for g in v['groups']]
 
     def structure(s):
         splits = {x['def']: x for x in s.t.get('split', [])}
@@ -262,13 +267,13 @@ class Gen:
                 for v in splits[d.name]['view']:
                     p = f"{base}-{v['id']}.sysmld"
                     e = s.interconnection('structure', p, d, f"{words(d.name)}: {v['name']}", v['question'], v['parts'],
-                                          v.get('lines'), legend=f"Part of the structure of the {what} {words(d.name)}; the other views show the rest.")
+                                          v.get('lines'))
                     covered |= {n for n, a, b in s.view_lines[p]}
             else:
                 p = base + '.sysmld'
-                q = (f"Which parts is the {what} {words(d.name)} made of, and how do they work together?")
-                s.interconnection('structure', p, d, f"{words(d.name)}: structure", q, names,
-                                  legend=first_sentence(s.doc(d)))
+                nl = len([1 for n_, a_, b_ in s.edges(d)])
+                q = f"How do the parts of {words(d.name)} work together?" if nl else ''
+                s.interconnection('structure', p, d, f"{words(d.name)}: structure", q, names)
                 covered |= {n for n, a, b in s.view_lines[p]}
             alln = {n for n, a, b in s.edges(d)}
             s.struct_cover[d.qn] = sorted(alln - covered)
@@ -300,8 +305,8 @@ class Gen:
                 title = f'{nm}: groups of the interface' if gname is None else f'{nm}: {gname.lower()}'
                 path = f'surfaces/{kebab(suffix)}.sysmld' if gname is None else f'surfaces/{kebab(suffix)}-{kebab(gname)}.sysmld'
                 s.add('surfaces', path, 'general', pkg.qn, title,
-                      f'What does the {nm.lower()} interface offer' + ('' if gname is None else f' ({gname.lower()})') + f', in which groups? ({n_items} entries in {len(sel)} groups; the entries are in the documents.)',
-                      [x.qn for x in sel], [], legend=leg)
+                      f'What does the {nm} interface offer' + ('' if gname is None else f' ({gname.lower()})') + '?',
+                      [x.qn for x in sel], [], legend='Each box is a group of entries; the entries are in the documents.')
 
     def topic_of(s, pkgname):
         return re.sub(r'^(FnComposite|Flow|State)', '', pkgname)
@@ -336,10 +341,16 @@ class Gen:
                 parts = [p for p in s.parts(e)]
                 msgs = [x for x in m.members(e) if x.kind == 'message']
                 s.add('sequences', f'flows/{kt}/seq-{kebab(base)}.sysmld', 'sequence', e.qn, f'Sequence: {words(base)}',
-                      f'In which order do the {len(parts)} parts send their {len(msgs)} messages in "{words(base)}"?',
-                      legend=first_sentence(s.doc(e)), note=f'{len(parts)} lifelines, {len(msgs)} messages')
+                      '', legend=s.story(top, base) or first_sentence(s.doc(e)), note=f'{len(parts)} lifelines, {len(msgs)} messages')
                 s.topic_items[topic].append(('sequence', e, base))
         s.topic_index()
+
+    def story(s, pkg, base):
+        """The sentence of the use case of a flow (what the person does), or ''."""
+        for x in s.m.members(pkg):
+            if x.kind == 'use case def' and x.name == base:
+                return first_sentence(s.doc(x), 300)
+        return ''
 
     def flow_view(s, e, path, name, fam, base):
         m = s.m
@@ -357,11 +368,10 @@ class Gen:
             elif x.kind in ('decide', 'merge', 'fork', 'join') and x.name:
                 els.append(x.qn)
         els += [f'start of {e.qn}', f'done of {e.qn}']
-        q = (f'Who does each of the {steps} steps of "{words(base)}", and what passes between the {lanes} parts?' if fam == 'flow'
-             else f'What happens inside the step "{words(base)}", and who does each part of it?')
-        s.add('flows' if fam == 'flow' else 'details', path, 'actionFlow', e.qn, name, q,
+        story = s.story(s.top_of(e), base) if fam == 'flow' else ''
+        s.add('flows' if fam == 'flow' else 'details', path, 'actionFlow', e.qn, name, '',
               els if s.lim.get('flow-element-list', 'explicit') == 'explicit' else None,
-              legend=first_sentence(s.doc(e), 400), note=f'{steps} steps, {lanes} lanes (' + ', '.join(per) + ')', **{'exclude-lines': ['flow']},
+              legend=story, note=f'{steps} steps, {lanes} lanes (' + ', '.join(per) + ')', **{'exclude-lines': ['flow']},
               )
         s.flow_size[path] = steps + (len(els) - steps) + 1
 
@@ -406,7 +416,7 @@ class Gen:
                 p = f'flows/{kt}/index{gp}.sysmld'
                 nflow = sum(1 for it in sel if it[0] == 'flow')
                 s.add('flow-index', p, 'general', pkg.qn, nm,
-                      f'Which user flows, sequences and detail flows are there for {tname.lower()}? (Open one to see who does each step.)',
+                      f'Which flows are there for {tname.lower()}?',
                       els, [], legend=first_sentence(s.doc(pkg), 300), note=f'{nflow} flows, {len(sel) - nflow} sequences and details')
                 s.index_of.setdefault(pkg.qn, []).append(p)
 
@@ -420,8 +430,9 @@ class Gen:
                 trs = [x for x in m.members(e) if x.kind == 'transition']
                 base = e.name
                 s.add('states', f'states/{kebab(base)}.sysmld', 'stateTransition', e.qn, f'States: {words(base)}',
-                      f'Which states does "{words(base)}" go through, and what moves it from one to the next?',
-                      legend=first_sentence(s.doc(e), 400), note=f'{len(sts)} states, {len(trs)} transitions')
+                      f'Which states does {words(base)} go through, and what moves it from one to the next?',
+                      hide={e.qn: ['transitions']},   # the lines say it; the list of transitions only takes room
+                      note=f'{len(sts)} states, {len(trs)} transitions')
 
     def ownglobs(s, leaf):
         out = []
@@ -491,9 +502,7 @@ class Gen:
                 if more:
                     folders = collections.Counter(os.path.dirname(pth) or '.' for e, pth, n in ms[len(keep):])
                     top = ', '.join(f'{f} ({c})' for f, c in folders.most_common(3))
-                    leg.append(f'{words(l.name)}: {g} -- {len(ms)} modules; the {len(keep)} with most entry points are shown, {more} more in {top}')
-                else:
-                    leg.append(f'{words(l.name)}: {g} -- {len(ms)} modules')
+                    leg.append(f'{words(l.name)} owns {len(ms)} modules; the {len(keep)} with most entry points are shown, {more} more are in {top}.')
             return els, '\n'.join(leg)
 
         def emit(d, leaves, sub, suffix=None):
@@ -507,8 +516,8 @@ class Gen:
             shown = set(els)
             lines = [f'allocation {l.qn} -> {mm.qn}' for l in leaves for mm, pp, nn in s.leaf_modules(l) if mm.qn in shown] if EXPLICIT_ALLOC else ['allocation']
             s.add('allocation', base + '.sysmld', 'general', d.qn, nm,
-                  f'Which code does each leaf of {words(d.name)} own? (A line joins a leaf to a module of the physical model it owns.)',
-                  els, lines, legend=leg, note=f'{len(leaves)} leaves, {len([x for x in els if x.startswith("PhysicalModel::")])} modules')
+                  f'Which code does each leaf of {words(d.name)} own?',
+                  els, lines, legend=leg, hide={l.qn: ['ports', 'performs'] for l in leaves}, note=f'{len(leaves)} leaves, {len([x for x in els if x.startswith("PhysicalModel::")])} modules')
 
         def size(leaves):
             return len(leaves) + sum(min(len(s.leaf_modules(l)), K) for l in leaves)
@@ -620,9 +629,10 @@ class Gen:
                 # more theme views than a person can choose from: an index view of the capability whose boxes are the
                 # first requirement of each theme, and each theme view has that requirement as its root
                 firsts = [r.qn for tn, rs in themes for r in rs[:1]]
-                leg = f'{short}: {purpose}\n' + '\n'.join(f'{words(r.name)}: {tn}' for (tn, rs), r in zip(themes, [x[1][0] for x in themes]))
+                rows = sorted(((s.num(r) or 0, r.d['shortName'], tn) for (tn, rs), r in zip(themes, [x[1][0] for x in themes])))
+                leg = 'Each box stands for a theme; open it to see the theme. The number in the box is the number below:\n' + '\n'.join(f'{sn}: {tn}' for n_, sn, tn in rows)
                 s.add('requirements', f'requirements/{cd}/index.sysmld', 'requirements', cap.qn, f'{cn}: the themes',
-                      f'Which themes does "{cn.lower()}" have? (Each box is the first requirement of a theme: open it.)', firsts, [], legend=leg,
+                      f'Which themes does {cn.lower()} have?', firsts, [], legend=leg,
                       note=f'{len(themes)} themes')
             for tn, rs in themes:
                 if len(rs) > maxr:
@@ -640,12 +650,12 @@ class Gen:
                 p = f'requirements/{cd}.sysmld' if tn is None else f'requirements/{cd}/{kebab(tn)}.sysmld'
                 name = f'{cn}' if tn is None else f'{cn}: {tn[0].lower() + tn[1:] if not tn[:2].isupper() else tn}'
                 q = (f'What is required about {cn.lower()}, and which parts do it?' if tn is None
-                     else f'What is required about {tn.lower()} ({cn.lower()}), and which parts do it?')
+                     else f'What is required about {tn[0].lower() + tn[1:] if not tn[:2].isupper() else tn} ({cn.lower()}), and which parts do it?')
                 els = [r.qn for r in rs] + sorted(kept)
                 nl = sum(1 for r in links for t in links[r] if t in kept)
-                leg = f'{short}: {purpose}\n{len(rs)} requirements' + ('' if tn is None else f' of {len(s.reqs(cap))}') + ', each with the parts that satisfy it (lines "satisfy"); the scenarios of a requirement are in the requirements document.'
+                leg = f'{short}: {purpose}'
                 if dropped:
-                    leg += f'\nLeft out to keep the view readable ({len(dropped)} minor satisfiers): ' + ', '.join(words(x.split('::')[-1]) for x in dropped)
+                    leg += '\nLeft out because they only share the work: ' + ', '.join(words(x.split('::')[-1]) for x in dropped)
                     s.left_sat.append((p, len(dropped)))
                 s.add('requirements', p, 'requirements', rs[0].qn if many else cap.qn, name, q, els, ['satisfy'], legend=leg,
                       note=f'{len(rs)} requirements, {len(kept)} parts, {nl} lines' + (f', {len(dropped)} left out' if dropped else ''))
@@ -663,16 +673,29 @@ class Gen:
                 grp[c] = g
         s.sat_counts = {}
         s.cap_reached = set()
+        direct = collections.defaultdict(set)   # subsystem qn -> {capability qn} with a capability-level satisfy statement
+        subq = {x.qn for x in s.subsystems}
+        for e in m.els:
+            if e.kind == 'satisfy' and not e.doc.get('library') and len(e.ends) >= 2:
+                rq, tg = m.resolve(e, e.ends[0]), m.resolve(e, e.ends[1])
+                if rq is not None and tg is not None and rq.qn in caps and tg.qn in subq:
+                    direct[tg.qn].add(rq.qn)
         for sub in s.subsystems:
             n = collections.defaultdict(set)
             for rq, ts in sat.items():
                 if any(s.sub_of.get(t) is not None and s.sub_of[t].qn == sub.qn for t in ts):
                     n[capof[rq].qn].add(rq)
-            if not n:
+            if not n and not direct[sub.qn]:
                 continue
             s.sat_counts[sub.name] = (sum(len(v) for v in n.values()), len(n))
             subn, subk = words(sub.name), kebab(sub.name)
-            order = sorted(n, key=lambda q: caps[q].d['shortName'])
+            order = sorted(direct[sub.qn], key=lambda q: caps[q].d['shortName'])
+            others = sorted((q for q in n if q not in direct[sub.qn]), key=lambda q: caps[q].d['shortName'])
+            note_others = ''
+            if others:
+                note_others = f'{subn} also helps to satisfy ' + ', '.join(words(caps[q].name[:-len('Capability')]) for q in others) + ' through its leaves (see their requirement views).'
+            if not order:
+                continue
             parts = [(None, order)] if len(order) + 1 <= lim else None
             if parts is None:
                 bg = collections.defaultdict(list)
@@ -681,13 +704,12 @@ class Gen:
                 gname = {g['id']: g['name'] for g in s.t['capability-group']}
                 parts = [(gname.get(k, k), v) for k, v in bg.items()]
             for gname, qs in parts:
-                leg = '\n'.join(f"{caps[q].d['shortName']} {words(caps[q].name[:-len('Capability')])}: {len(n[q])} requirements" for q in qs)
                 path = f'satisfaction/{subk}.sysmld' if gname is None else f'satisfaction/{subk}-{kebab(gname)}.sysmld'
                 nm = f'{subn}: the capabilities it serves' + ('' if gname is None else f' ({gname.lower()})')
                 s.add('satisfaction', path, 'requirements', sub.qn, nm,
-                      f'Which capabilities of the editor does {subn} serve' + ('' if gname is None else f' in the area "{gname.lower()}"') + '?',
-                      [sub.qn] + qs, ['satisfy'], legend=leg + '\n(The requirements themselves, and the leaves that satisfy them, are in the requirement views of each capability.)',
-                      note=f'{len(qs)} capabilities, {sum(len(n[q]) for q in qs)} requirements')
+                      f'Which capabilities does {subn} serve' + ('' if gname is None else f' in the area {gname.lower()}') + '?',
+                      [sub.qn] + qs, ['satisfy'], legend=note_others,
+                      note=f'{len(qs)} capabilities')
                 s.cap_reached |= set(qs)
         rest = [c for c in s.capabilities() if c.qn not in s.cap_reached]
         if rest:

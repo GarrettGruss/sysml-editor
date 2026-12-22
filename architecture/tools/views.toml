@@ -72,8 +72,10 @@ lines = ["workflowHosting", "releaseDownload", "pagesHosting", "releaseTrigger"]
 # ---------------------------------------------------------------------------------------------
 [[system]]
 id = "s0-subsystems"
+hide = ["parts", "ports"]   # the boxes only name the subsystems; their parts and ports are in the structure views
+kind = "general"   # without the frame of SysMLEditor: its filled box would hide the dashed hulls of the groups
 name = "What runs where"
-question = "Which parts is the SysML Editor made of, and in which program does each run? (Open a subsystem to see its structure.)"
+question = "Which parts is the SysML Editor made of, and in which program does each run?"
 parts = ["rustCore", "languageServer", "cli", "sysmlPhysical", "extensionHost", "diagramWebview", "requirementsWebview", "markdownPreview", "webViewer", "mcpServer", "buildRelease"]
 lines = []
 groups = [
@@ -191,6 +193,21 @@ parts = ["toolHandlers", "api", "model", "analysis", "diagrams", "project"]
 lines = ["toolHandlersAnalysisCalls", "toolHandlersDiagramsCalls", "toolHandlersModelCalls", "apiAnalysisCalls", "apiModelCalls", "projectApiCalls", "toolHandlersApiCalls"]
 
 [[split]]
+def = "EditPlanner"
+[[split.view]]
+id = "base-and-simple-plans"
+name = "The base and the simple plans"
+question = "How do the simple plans use the base of the planner?"
+parts = ["planCore", "propertyEdits", "renameMove", "relationEdits", "diagramSync"]
+lines = ["renameMovePlanningToolkit", "propertyEditsPlanningToolkit", "relationEditsPlanningToolkit", "diagramSyncModelAccess", "relationRefactoringCalls", "renameMoveDiagramUpdates"]
+[[split.view]]
+id = "plans-that-build-on-others"
+name = "Plans that build on other plans"
+question = "Which plans are built from the relation and refactoring plans?"
+parts = ["behaviourEdits", "requirementEdits", "relationEdits", "renameMove", "planCore"]
+lines = ["behaviourEditsPlanningToolkit", "requirementEditsPlanningToolkit", "behaviourStatementWriting", "requirementStatementWriting", "behaviourRefactoringCalls", "requirementRefactoringCalls"]
+
+[[split]]
 def = "DiagramWebview"
 [[split.view]]
 id = "drawing"
@@ -217,10 +234,12 @@ lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rend
 # in no theme goes to a last theme "Other" (the generator reports it).
 # ---------------------------------------------------------------------------------------------
 [theme.DED]
-"Opening a diagram and its kinds" = "1,2,14-18,31,59-61"
+"Opening a diagram and the kinds of view" = "1,2,15-18,31"
+"What requirements, actors and interfaces look like" = "14,59-61"
 "Behaviour diagrams: editing" = "19-22,29,57,62,71-75"
 "Dragging and routing lines" = "8,23-25,80,83-86"
-"Labels, legend and display options" = "9,26-28,50-52,58,66-68,87"
+"Labels and line highlight" = "9,26-28,87"
+"Legend and display options" = "50-52,58,66-68"
 "Connecting elements" = "36-39,53,63,79,116,117"
 "Adding, removing and copying" = "3-5,10,11,40,46-48,70"
 "Editing in place and properties" = "12,13,30,41-43,45,64,69"
@@ -232,7 +251,8 @@ lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rend
 "Action Flow views: steps, flows, labels and types" = "120-125"
 
 [theme.ACC]
-"Keyboard operation" = "3-6,9-16"
+"Keys and focus" = "3-6,9-11"
+"Placing, connecting and reshaping by keyboard" = "12-16"
 "Lines, outline and selection" = "7,8,22-25,29,30"
 "Announcements and instructions" = "17-21,36-38"
 "Colour, size, motion and panels" = "1,2,26-28,31-35"
@@ -241,20 +261,26 @@ lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rend
 [theme.AGI]
 "Server and tool contract" = "1,2,5,13,45-47"
 "Reading the model" = "3,4,15,19,20,35,38,40,43"
-"Editing the model" = "14,16-18,36,37,39,41"
+"Editing elements" = "14,36,37,39"
+"Requirements, behaviour and use cases" = "16-18,41"
 "Diagram tools" = "6-11,21"
-"Editor context and UI control" = "12,22-29,42,44"
+"What the user is looking at" = "12,28,29,42"
+"The gate and the allowed commands" = "22,23,27"
+"Actions in the pages and the tree" = "24-26,44"
 "Tutor" = "30-34"
 
 [theme.RQE]
 "Requirements and their relationships" = "1-7,27"
 "The Document view" = "8-16"
-"Adding and arranging in the document" = "17-21,30-34"
-"The verification matrix" = "22-26,28,29"
+"Adding requirements in the document" = "17,19,20,30,31"
+"Arranging and showing the hierarchy" = "18,21,32-34"
+"Matrix cells and coverage" = "22-24"
+"Matrix rows, export and configurations" = "25,26,28,29"
 
 [theme.MTV]
 "The tree and what it shows" = "1-7,21,22,24-26"
-"Search, drag and editing from the tree" = "8,11,12,18-20,23,27"
+"Search and Shown In" = "8,20,27"
+"Editing from the tree" = "11,12,18,19,23"
 "Actions on files and diagrams" = "9,10,13-17"
 
 [theme.ARC]
@@ -277,7 +303,8 @@ lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rend
 "Diagram list, build and groups" = "9-16"
 
 [theme.WVW]
-"Viewing and navigating" = "1-5,7-12"
+"Looking at a diagram" = "1-5"
+"Links, levels and going back" = "7-12"
 "Page quality and release" = "6,13-20"
 
 [theme.PMF]
@@ -285,7 +312,8 @@ lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rend
 "Lock file, runs and interchange" = "7-15"
 
 [theme.DFI]
-"File format" = "1-6,13-15"
+"What a diagram file holds" = "1-4,6"
+"View state and unresolved references" = "5,13-15"
 "Creating and saving" = "7-12"
 
 [theme.MSY]

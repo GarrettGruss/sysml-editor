@@ -9,7 +9,7 @@
 #   flows/**   requirements/diagram-editor/*   structure/extension-host/*   context/c1-people-and-vs-code.sysmld
 # `layout` lays out only what misses the bar or is new; add FORCE=1 to lay out the chosen diagrams again, and REPLACE=1 to move nodes that
 # were placed by hand too. Flow diagrams need a sysml with the fix of #1009 (steps of parts inside the flow).
-set -e
+set -ef   # -f: a pattern like flows/** is for sysml, not for this shell
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT="$(dirname "$HERE")"
 step="$1"; shift || true
@@ -20,7 +20,11 @@ extra=()
 case "$step" in
   list)   python3 "$HERE/gen_diagram_list.py" --project "$PROJECT" --report ;;
   files)  sysml diagrams build --project "$PROJECT" $pattern || [ $? -eq 3 ]   # exit 3: files written, layout needs the editor
-          python3 "$HERE/apply_diagram_titles.py" --project "$PROJECT" ${pattern:+--only "${pattern//\*\*/*}"} ;;
+          tmp="$(mktemp)"
+          python3 "$HERE/apply_diagram_titles.py" --project "$PROJECT" --relayout-list "$tmp" ${pattern:+--only "${pattern//\*\*/*}"}
+          # with an editor open the build above has laid the files out already: what the frames, hidden compartments and groups changed is laid out again
+          if [ -s "$tmp" ]; then sysml diagrams build --project "$PROJECT" --force $(cat "$tmp") || [ $? -eq 3 ]; fi
+          rm -f "$tmp" ;;
   layout) sysml diagrams build --project "$PROJECT" "${extra[@]}" $pattern ;;
   check)  sysml diagrams check --project "$PROJECT" $pattern ;;
   test)   python3 "$HERE/check_views.py" --project "$PROJECT" ;;
