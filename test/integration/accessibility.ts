@@ -179,7 +179,9 @@ export function accessibilityTests(c: Ctx): Test[] {
       try {
         await c.eventually(async () => assert.ok(api.model.index.findByQualifiedName("AxePrev::Sys::link").length > 0), "AxePrev is in the model", 60000);
         await vscode.commands.executeCommand("markdown.showPreview", uriOf("tmp-axe-prev.md"));
-        await c.eventually(async () => { page ??= await Page.connect(".sysml-diagram-summary"); }, "the preview draws the diagram", 30000);
+        await c.eventually(async () => { 
+          try { page ??= await Page.connect(".sysml-diagram-summary"); } catch (e) { void vscode.commands.executeCommand("markdown.preview.refresh"); throw e; } // the model may have settled after the first render
+        }, "the preview draws the diagram", 30000);
         const src = axeSource();
         const bad = await inThemes("preview", page!, async () => {
           // The preview is drawn again with a theme: wait for the summary, and open it.
