@@ -162,6 +162,8 @@ export function buildState(index: ModelReader, scope: RequirementsScope, editabl
   const rel = buildRelations(index);
   const infos = scope.kind === "package" ? listRequirements(index, root!, rel) : listRequirements(index, scope.uri, rel);
   const matrix = buildMatrix(index, scope.kind === "package" ? root! : scope.uri, editable, rel);
+  const textOf = new Map(infos.map((i) => [i.qualifiedName, i.text]));
+  for (const r of matrix.rows) { const t = r.kind === "requirement" ? textOf.get(r.qn) : undefined; if (t) r.text = t; }
   const document = root ? documentVM(index, root, editable, rel) : undefined;
   if (document) {
     attachTraces(document, matrix.rows);

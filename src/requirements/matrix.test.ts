@@ -155,6 +155,13 @@ describe("verification matrix", () => {
     for (const r of rows) expect(r.number, r.qn).toBe(fromDoc.get(r.qn));
     expect(rows.map((r) => r.number)).toEqual(["1", "2", "2.1", "2.1.1", "3"]);
   });
+  test("matrix rows carry the requirement's doc text, as the document view does (#872)", async () => {
+    const ix = await setup("package P {\n  requirement <'A'> a { doc /* The A text. */ }\n  requirement <'B'> b;\n}");
+    const st = buildState(ix, { kind: "package", qualifiedName: "P" });
+    const rows = st.matrix!.rows;
+    expect(rows.find((r) => r.id === "A")!.text).toBe("The A text.");
+    expect(rows.find((r) => r.id === "B")!.text).toBeUndefined();
+  });
   test("the document items carry the matrix status and trace line, not a second calculation", async () => {
     const ix = await setup();
     const st = buildState(ix, { kind: "package", qualifiedName: "MiningSpec" });

@@ -122,7 +122,7 @@ function sectionRow(r: MatrixRow, c: MatrixContext): HTMLElement {
 function requirementRow(r: MatrixRow, c: MatrixContext): HTMLElement {
   const { h } = c;
   const tr = h("tr", { "data-testid": "mx-row", "data-qn": r.qn, "data-kind": "requirement", "data-status": r.status, class: r.qn === c.selected ? "selected" : "", "aria-selected": r.qn === c.selected ? "true" : "false" });
-  const name = h("a", { href: "#", class: "mx-link", title: `Go to ${r.qn}` }, [r.id, r.name].filter(Boolean).join(" ") || r.qn);
+  const name = h("a", { href: "#", class: "mx-link", title: `Go to ${r.qn}`, "data-text": r.text ?? "" }, [r.id, r.name].filter(Boolean).join(" ") || r.qn);
   name.addEventListener("click", (ev) => {
     ev.preventDefault();
     c.intent({ type: "navigate", qn: r.qn, to: "text" });
@@ -157,6 +157,7 @@ export function matrixMetrics(filter: MatrixFilter, selected: string | undefined
       number: num,
       depth: Number((tr.querySelector("td, th") as HTMLElement | null)?.dataset.depth ?? "0"),
       id: kind === "section" ? "" : t(tr.querySelector("[data-cell=requirement] a")),
+      text: kind === "section" ? "" : (tr.querySelector("[data-cell=requirement] a")?.getAttribute("data-text") ?? ""),
       satisfiedBy: items(tr, "mx-satisfy"),
       usages: t(tr.querySelector(".usages")),
       method: t(tr.querySelector("[data-cell=mx-method]")),

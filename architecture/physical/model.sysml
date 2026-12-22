@@ -919,7 +919,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__edit__expression {
-        // hash: b51cc8c8229a113d
+        // hash: 912acf3add66d6a9
         @CodeRef { path = "crates/sysml-core/src/edit/expression.rs"; symbol = "crates::sysml-core::edit::expression"; 'language' = "rust"; }
         action expression_text {
             // hash: 36f9a1dacc2daf9f
@@ -2383,8 +2383,12 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__validate {
-        // hash: ae381adb55413937
+        // hash: 905cd4b1efcb2f4e
         @CodeRef { path = "crates/sysml-core/src/validate.rs"; symbol = "crates::sysml-core::validate"; 'language' = "rust"; }
+        action unresolved_chain_member {
+            // hash: 1fe3b43ca08d8ba7
+            @CodeRef { path = "crates/sysml-core/src/validate.rs"; symbol = "crates::sysml-core::validate::unresolved_chain_member"; 'language' = "rust"; }
+        }
         action validate_document {
             // hash: a6504e4aa0dcf584
             @CodeRef { path = "crates/sysml-core/src/validate.rs"; symbol = "crates::sysml-core::validate::validate_document"; 'language' = "rust"; }
@@ -4895,7 +4899,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_matrix_shape {
-        // hash: 9033d7a216d5ebb4
+        // hash: 88109018fe39a34c
         @CodeRef { path = "src/requirements/matrix-shape.ts"; symbol = "src/requirements/matrix-shape"; 'language' = "typescript"; }
         action filterRows {
             // hash: 1e112c48964e2085
@@ -5015,10 +5019,10 @@ package PhysicalModel {
         }
     }
     part src_requirements_view_model {
-        // hash: 5151dcbbc2a9f9dc
+        // hash: 682c497343d9b54c
         @CodeRef { path = "src/requirements/view-model.ts"; symbol = "src/requirements/view-model"; 'language' = "typescript"; }
         action buildState {
-            // hash: ffb5591502407eeb
+            // hash: 4e4445abd813de83
             @CodeRef { path = "src/requirements/view-model.ts"; symbol = "src/requirements/view-model#buildState"; 'language' = "typescript"; }
         }
         action canExportDocument {
@@ -5559,7 +5563,7 @@ package PhysicalModel {
         }
     }
     part src_skills_bundle_generated {
-        // hash: b78099662ae257d7
+        // hash: 69f8b676472259f8
         @CodeRef { path = "src/skills/bundle.generated.ts"; symbol = "src/skills/bundle.generated"; 'language' = "typescript"; }
         @Infrastructure;
     }
@@ -7100,14 +7104,14 @@ package PhysicalModel {
         }
     }
     part src_webview_requirements_main {
-        // hash: 286e8fd034b024ba
+        // hash: de275eae4e55fa6a
         @CodeRef { path = "src/webview/requirements/main.ts"; symbol = "src/webview/requirements/main"; 'language' = "typescript"; }
     }
     part src_webview_requirements_matrix_view {
-        // hash: 72028421c4450fd3
+        // hash: cbce3effeee5c8f1
         @CodeRef { path = "src/webview/requirements/matrix-view.ts"; symbol = "src/webview/requirements/matrix-view"; 'language' = "typescript"; }
         action matrixMetrics {
-            // hash: 978b2008b3e5a0d1
+            // hash: 0c050d7f397d9c5e
             @CodeRef { path = "src/webview/requirements/matrix-view.ts"; symbol = "src/webview/requirements/matrix-view#matrixMetrics"; 'language' = "typescript"; }
         }
         action matrixView {
@@ -7117,6 +7121,14 @@ package PhysicalModel {
         action summaryText {
             // hash: 7bc634d04d01ed17
             @CodeRef { path = "src/webview/requirements/matrix-view.ts"; symbol = "src/webview/requirements/matrix-view#summaryText"; 'language' = "typescript"; }
+        }
+    }
+    part src_webview_requirements_selection {
+        // hash: 9c0497f10cd75181
+        @CodeRef { path = "src/webview/requirements/selection.ts"; symbol = "src/webview/requirements/selection"; 'language' = "typescript"; }
+        action reportSelection {
+            // hash: 69d59e9bdd8f4b1f
+            @CodeRef { path = "src/webview/requirements/selection.ts"; symbol = "src/webview/requirements/selection#reportSelection"; 'language' = "typescript"; }
         }
     }
     part src_webview_search_main {
@@ -10340,6 +10352,8 @@ package PhysicalModel {
     dependency import_src_webview_requirements_main_to_src_webview_requirements_doc_menu from src_webview_requirements_main to src_webview_requirements_doc_menu;
     /* import edge */
     dependency import_src_webview_requirements_main_to_src_webview_requirements_matrix_view from src_webview_requirements_main to src_webview_requirements_matrix_view;
+    /* import edge */
+    dependency import_src_webview_requirements_main_to_src_webview_requirements_selection from src_webview_requirements_main to src_webview_requirements_selection;
     /* import edge */
     dependency import_src_webview_requirements_main_to_src_webview_shared_highlight from src_webview_requirements_main to src_webview_shared_highlight;
     /* import edge */

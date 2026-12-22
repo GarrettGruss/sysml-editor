@@ -908,6 +908,9 @@ export function requirementsTests(c: Ctx): Test[] {
       await waitFor(async () => api.view.selection[0]?.id === safety.id, 15000, "the product reveal holds the tree selection");
       await api.surfaces.noteTree([safety]);
       await waitFor(async () => { const x = await ctxOf(); return x.lastSurface === "tree" && x.tree[0]?.qualifiedName === qn("Safety"); }, 10000, "the tree selection is the last surface again");
+      // clicking the requirement that is already selected makes the requirements editor the last surface again (#872)
+      await gesture(scope, { kind: "click", selector: `tr[data-qn="${qn("Safety::brakeDistance")}"]` });
+      await waitFor(async () => { const x = await ctxOf(); return x.lastSurface === "requirements" && x.requirements[0]?.qualifiedName === qn("Safety::brakeDistance"); }, 10000, "a re-click on the selected requirement reports it as the last surface");
     })],
 
     ["Matrix: Remove from table hides the row only in the table, it can be added back; Add sub-requirement writes a nested requirement at once; the hierarchy toggle flattens the table", scenario("ReqM4", async ({ file, scope, qn, m }) => {

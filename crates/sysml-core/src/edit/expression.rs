@@ -337,8 +337,21 @@ fn resolve_check(
         if known.contains(&head) || missing.contains(&x.name) {
             continue;
         }
-        if r.resolve(&x.name, from).is_none() {
-            missing.push(x.name.clone());
+        match r.resolve(&x.name, from) {
+            None => missing.push(x.name.clone()),
+            Some(head) => {
+                if let Some(m) = crate::validate::unresolved_chain_member(
+                    &scratch.ws,
+                    &r,
+                    &sdoc.text,
+                    head,
+                    x.span.end,
+                ) {
+                    if !missing.contains(&m) {
+                        missing.push(m);
+                    }
+                }
+            }
         }
     }
     if missing.is_empty() {
