@@ -91,7 +91,7 @@ package FnDiagramWebview {
             out item labelPlacements : LabelPlacements;
         }
         #SystemFunction action def SeparateOverlappingLines {
-            doc /* As the last step of the routes of an automatic layout, move a stretch of a line that lies on the same track as a stretch of another line over more than 2 px to the nearest free track, at least 8 px away where there is room; a stored route, a route of the user, a message and the branches of a tree of specialisations stay. */
+            doc /* As the last step of the routes of an automatic layout, move a stretch of a line that lies on the same track as another line, or nearer than 8 px beside it, to the nearest free track, at least 8 px away where there is room; a stored route, a route of the user, a message and the branches of a tree of specialisations stay. */
             @Code { glob = "src/webview/diagram/line-overlap.ts"; }
             out item lineRoutes : LineRoutes;
         }
