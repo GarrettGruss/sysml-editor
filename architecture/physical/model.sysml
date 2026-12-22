@@ -2948,7 +2948,7 @@ package PhysicalModel {
         @Infrastructure;
     }
     part src_agent_ui_driver {
-        // hash: 1226fe4cdc864d60
+        // hash: 61812b7a0e5fbcf8
         @CodeRef { path = "src/agent-ui-driver.ts"; symbol = "src/agent-ui-driver"; 'language' = "typescript"; }
     }
     part src_client_core_setting {
@@ -3111,8 +3111,12 @@ package PhysicalModel {
         // hash: 04ea1e7668199cdb
         @CodeRef { path = "src/client/supervisor.ts"; symbol = "src/client/supervisor"; 'language' = "typescript"; }
     }
+    part src_client_sync_open_documents {
+        // hash: 659adbda870bf326
+        @CodeRef { path = "src/client/sync-open-documents.ts"; symbol = "src/client/sync-open-documents"; 'language' = "typescript"; }
+    }
     part src_client_tool_routing {
-        // hash: 616d3f34006ef900
+        // hash: 5c670cd7307089df
         @CodeRef { path = "src/client/tool-routing.ts"; symbol = "src/client/tool-routing"; 'language' = "typescript"; }
         action isDiagramWriteTool {
             // hash: b702919a54242fd3
@@ -3127,7 +3131,7 @@ package PhysicalModel {
             @CodeRef { path = "src/client/tool-routing.ts"; symbol = "src/client/tool-routing#needsOpenEditor"; 'language' = "typescript"; }
         }
         action routeTool {
-            // hash: 9acb244d9a606c9e
+            // hash: 37a648e6de2d7b06
             @CodeRef { path = "src/client/tool-routing.ts"; symbol = "src/client/tool-routing#routeTool"; 'language' = "typescript"; }
         }
     }
@@ -4326,10 +4330,10 @@ package PhysicalModel {
         }
     }
     part src_extension {
-        // hash: b7c6a32545cb1ddd
+        // hash: 1f32358f3091bb02
         @CodeRef { path = "src/extension.ts"; symbol = "src/extension"; 'language' = "typescript"; }
         action activate {
-            // hash: 83413708c1ebcfcb
+            // hash: 1cdcf046979f47a1
             @CodeRef { path = "src/extension.ts"; symbol = "src/extension#activate"; 'language' = "typescript"; }
         }
         action deactivate {
@@ -5559,7 +5563,7 @@ package PhysicalModel {
         }
     }
     part src_skills_bundle_generated {
-        // hash: b78099662ae257d7
+        // hash: cbaf79a4641d43b4
         @CodeRef { path = "src/skills/bundle.generated.ts"; symbol = "src/skills/bundle.generated"; 'language' = "typescript"; }
         @Infrastructure;
     }
@@ -9314,6 +9318,8 @@ package PhysicalModel {
     dependency import_src_extension_to_src_client_reverse_requests from src_extension to src_client_reverse_requests;
     /* import edge */
     dependency import_src_extension_to_src_client_server_index from src_extension to src_client_server_index;
+    /* import edge */
+    dependency import_src_extension_to_src_client_sync_open_documents from src_extension to src_client_sync_open_documents;
     /* import edge */
     dependency import_src_extension_to_src_client_tool_routing from src_extension to src_client_tool_routing;
     /* import edge */

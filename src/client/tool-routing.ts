@@ -34,6 +34,11 @@ export interface ToolRouter {
    * only then, so two calls in a row (either channel) plan against the text and open diagrams the first one left.
    */
   settled?(): Promise<void>;
+  /**
+   * Brings open clean documents up to date with the disk before a tool reads or plans (#874). A reason string means the call is
+   * refused (an open document with unsaved edits was also changed on disk) and nothing is changed.
+   */
+  syncDocuments?(): Promise<string | undefined>;
   /** Workspace-relative paths of the diagrams open in an editor (their state in memory is the extension's, not the server's). */
   openDiagrams?(): readonly string[];
   /** The diagrams open in editors with the content they hold now (unsaved layout included), sent with every model tool call. */
@@ -67,6 +72,16 @@ export function needsOpenEditor(name: string, input: object, open: readonly stri
 }
 
 export async function routeTool(name: string, input: object, r: ToolRouter): Promise<ToolResult> {
+  // Files written from outside are picked up before any model tool reads or plans; the UI tools act on the editor as it is.
+  if (!name.startsWith("sysml_ui_") && r.syncDocuments) {
+    let refused: string | undefined;
+    try {
+      refused = await r.syncDocuments();
+    } catch (e) {
+      refused = `${name} failed while checking the open files against the disk: ${e instanceof Error ? e.message : String(e)}`;
+    }
+    if (refused) return { isError: true, text: refused };
+  }
   if (isLocalTool(name, input) || needsOpenEditor(name, input, r.openDiagrams?.() ?? [])) return r.local(name, input);
   // A plan that went stale before it was applied (an edit or a diagram follow-up landed meanwhile) is made once more.
   for (let attempt = 0; ; attempt++) {
@@ -118,7 +133,8 @@ async function planAndApply(name: string, input: object, r: ToolRouter, retry: b
     if (!applied.ok) return { isError: true, text: `The edit was not applied: ${applied.reason}` };
     placed = applied.placed === true;
     if (applied.unsaved?.length) {
-      const note = `Applied, but not saved: ${applied.unsaved.join(", ")}.`;
+      const files = applied.unsaved.map((u) => decodeURIComponent(u.split("/").pop() ?? u)).join(", ");
+      const note = `Applied, but not saved: ${applied.unsaved.join(", ")}. The edit is in the editor of ${files} as an unsaved change; the save did not complete (VS Code refused it, usually because the file also changed on disk, or it is read-only). Save the file from the editor or revert it, then check it with sysml check.`;
       text += `\n${note}`;
       structured = { ...(structured ?? {}), filesNotSaved: applied.unsaved, note };
     }
