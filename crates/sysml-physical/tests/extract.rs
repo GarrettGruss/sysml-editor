@@ -231,6 +231,111 @@ fn id_survives_rename() {
     assert!(a2.removed.is_empty());
 }
 
+// ---- Stale hashes (#779): the body changed after the model was generated, then a rename or move.
+
+const MAIN: &str = "from a import alpha\n\ndef main():\n    return alpha(1000)\n";
+/// `A` with another body.
+const A2: &str = "def alpha(x):\n    return x * 3000 - 5\n";
+
+fn stale_project() -> (tempfile::TempDir, Run) {
+    let d = tempfile::tempdir().unwrap();
+    write(d.path(), "a.py", &format!("{A}\n\n{B}"));
+    write(d.path(), "main.py", MAIN);
+    write(d.path(), "z.py", "def zeta(z):\n    return z * 77777\n");
+    let (r, _) = step(d.path(), None);
+    (d, r)
+}
+
+#[test]
+fn stale_hash_rename_is_matched_by_edges() {
+    let (d, r1) = stale_project();
+    let a = format!("{A2}\n\n{B}").replace("alpha", "gamma");
+    write(d.path(), "a.py", &a);
+    write(d.path(), "main.py", &MAIN.replace("alpha", "gamma"));
+    let (r2, a2) = step(d.path(), Some(&r1));
+    assert_eq!(id_of(&r2, "a.gamma"), id_of(&r1, "a.alpha"));
+    assert_eq!(a2.reused.len(), 1, "{:?}", a2.reused);
+    assert!(a2.reused[0].by_structure && a2.reused[0].change == Change::Renamed);
+    assert!(a2.removed.is_empty());
+}
+
+#[test]
+fn unrelated_replacement_and_ambiguous_rename_are_not_matched() {
+    // Nothing calls the new function, so it is not taken for the old one.
+    let (d, r1) = stale_project();
+    let new = "def gamma(q):\n    return q * 4000 - 9\n";
+    write(d.path(), "a.py", &format!("{new}\n\n{B}"));
+    write(d.path(), "main.py", "def main():\n    return 1000 + 1\n");
+    let (r2, a2) = step(d.path(), Some(&r1));
+    assert!(!r2.ids.contains(&id_of(&r1, "a.alpha")));
+    assert!(a2.reused.is_empty(), "{:?}", a2.reused);
+    assert_eq!(a2.removed[0].candidates[0].1, "a.gamma");
+    // Two functions appeared: no guess, both are candidates.
+    let (d, r1) = stale_project();
+    let two = format!("{new}\n\ndef delta(q):\n    return q * 5000 - 9\n\n{B}");
+    write(d.path(), "a.py", &two);
+    write(d.path(), "main.py", &MAIN.replace("alpha", "gamma"));
+    let (r2, a2) = step(d.path(), Some(&r1));
+    assert!(!r2.ids.contains(&id_of(&r1, "a.alpha")));
+    assert!(a2.reused.is_empty(), "{:?}", a2.reused);
+    assert_eq!(a2.removed.len(), 1);
+    assert_eq!(a2.removed[0].candidates.len(), 2);
+}
+
+#[test]
+fn stale_hash_function_move_is_matched_by_name_and_edges() {
+    let (d, r1) = stale_project();
+    write(d.path(), "a.py", B);
+    write(
+        d.path(),
+        "z.py",
+        &format!("def zeta(z):\n    return z * 77777\n\n{A2}"),
+    );
+    write(d.path(), "main.py", &MAIN.replace("from a", "from z"));
+    let (r2, a2) = step(d.path(), Some(&r1));
+    assert_eq!(id_of(&r2, "z.alpha"), id_of(&r1, "a.alpha"));
+    assert_eq!(a2.reused.len(), 1, "{:?}", a2.reused);
+    assert!(a2.reused[0].by_structure && a2.reused[0].change == Change::Moved);
+    // Moved, but without a caller there is no evidence: reported, not matched.
+    let (d, r1) = stale_project();
+    write(d.path(), "a.py", A);
+    write(d.path(), "y.py", "def beta(y):\n    return y - 90000\n");
+    let (_, a2) = step(d.path(), Some(&r1));
+    assert!(a2.reused.is_empty(), "{:?}", a2.reused);
+    assert_eq!(a2.removed[0].candidates[0].1, "y.beta");
+}
+
+#[test]
+fn stale_hash_file_move_keeps_module_and_function_ids() {
+    let (d, r1) = stale_project();
+    std::fs::remove_file(d.path().join("a.py")).unwrap();
+    write(d.path(), "c.py", &format!("{A2}\n\n{B}"));
+    write(d.path(), "main.py", &MAIN.replace("from a", "from c"));
+    let (r2, a2) = step(d.path(), Some(&r1));
+    for (new, old) in [("c", "a"), ("c.alpha", "a.alpha"), ("c.beta", "a.beta")] {
+        assert_eq!(id_of(&r2, new), id_of(&r1, old), "{new}");
+    }
+    let guessed = a2.reused.iter().filter(|r| r.by_structure).count();
+    assert_eq!((a2.reused.len(), guessed), (3, 2), "{:?}", a2.reused);
+    assert!(a2.removed.is_empty());
+}
+
+/// `A.b_c` and `A_b.c` are both the action `A_b_c`; the ID of one must not pass to the other.
+#[test]
+fn same_action_name_does_not_inherit_a_removed_id() {
+    let d = tempfile::tempdir().unwrap();
+    let class =
+        |c: &str, f: &str, n: u32| format!("class {c}:\n    def {f}(self):\n        return {n}\n");
+    write(d.path(), "a.py", &class("A", "b_c", 1000));
+    let (r1, _) = step(d.path(), None);
+    write(d.path(), "a.py", &class("A_b", "c", 2000));
+    let (r2, a2) = step(d.path(), Some(&r1));
+    let old = id_of(&r1, "a.A.b_c");
+    assert_ne!(id_of(&r2, "a.A_b.c"), old);
+    assert_eq!(a2.removed.len(), 1);
+    assert_eq!(a2.sidecar.tombstones[&old].entry.name(), "A_b_c");
+}
+
 #[test]
 fn removed_symbol_is_dropped_and_tombstoned() {
     let d = tempfile::tempdir().unwrap();

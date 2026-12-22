@@ -13,6 +13,7 @@ import { pointerTests } from "./pointer-tests.js";
 import { interactionTests } from "./diagram-interaction.js";
 import { architectureTests } from "./architecture-tools.js";
 import { foldersTests } from "./folders.js";
+import { drillDownTests } from "./drill-down.js";
 import { projectManifestTests } from "./project-manifest.js";
 import { dodafTests } from "./dodaf.js";
 import { editingTests } from "./editing.js";
@@ -755,6 +756,7 @@ export async function run(): Promise<void> {
     ...openBudgetTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...diagramTests(),
     ...interactionTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
+    ...drillDownTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...architectureTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...agentTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...editingTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
