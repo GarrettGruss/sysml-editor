@@ -510,7 +510,19 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const hullsAt = out.length;
   // Lanes stand under the nodes, but over the frame of a root drawn as a container.
   if (lanePlan?.frame === undefined) out += laneSvg;
-  for (const n of order) if (n.shape !== "port") { out += drawNode(n, abs.get(n.id)!, o, measure, selected.has(n.id)); if (n.id === lanePlan?.frame) out += laneSvg; }
+  // An outline of a group that lies inside a box stands above the fill of that box (the smallest one that holds it), under its members.
+  const holderOf = new Map<string, string>();
+  for (const h of hulls) {
+    let best: { id: string; area: number } | undefined;
+    for (const n of order) {
+      const b = abs.get(n.id);
+      if (n.shape === "port" || !b || b.x > h.box.x + 0.5 || b.y > h.box.y + 0.5 || b.x + b.w < h.box.x + h.box.w - 0.5 || b.y + b.h < h.box.y + h.box.h - 0.5) continue;
+      if (!best || b.w * b.h < best.area) best = { id: n.id, area: b.w * b.h };
+    }
+    if (best) holderOf.set(h.id, best.id);
+  }
+  const drawnAt = new Map<string, number>();
+  for (const n of order) if (n.shape !== "port") { out += drawNode(n, abs.get(n.id)!, o, measure, selected.has(n.id)); if (n.id === lanePlan?.frame) out += laneSvg; drawnAt.set(n.id, out.length); }
   const parentIds = new Set(vm.nodes.map((n) => n.parent).filter((x): x is string => x !== undefined));
   const headerBand = (n: VmNode): Box => { const b = abs.get(n.id)!; return { x: b.x, y: b.y, w: b.w, h: Math.min(b.h, describeBox(n, measure, b.w).bodyTop) }; };
   const routes = new Map<string, Pt[]>();
@@ -968,14 +980,15 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const containers = new Set(vm.nodes.map((n) => n.parent));
     const taken = [...order.map((n) => (containers.has(n.id) ? headerBand(n) : abs.get(n.id)!)), ...labels.values(), ...portLabels];
     const drawnRoutes = [...routes.values()];
-    let hullSvg = "";
+    const inserts = new Map<number, string>();
     for (const h of hulls) {
       const b = h.box, t = hullTitle(h, measure, { boxes: taken, routes: drawnRoutes });
       if (t) taken.push(t.box);
-      hullSvg += `<g data-group="${esc(h.id)}"${h.always ? "" : ' data-faint="true"'} pointer-events="none" role="img" aria-label="${esc(`group ${h.title}`)}"><rect x="${f(b.x)}" y="${f(b.y)}" width="${f(b.w)}" height="${f(b.h)}" rx="6" stroke-dasharray="6 4"${h.always ? "" : ' opacity="0.6"'}${paint(o, "none", "edge")}/>`
-        + (t ? text(o, t.x, t.y, t.text, "small", "subtext") : "") + "</g>";
+      const at = (holderOf.has(h.id) ? drawnAt.get(holderOf.get(h.id)!) : undefined) ?? hullsAt;
+      inserts.set(at, (inserts.get(at) ?? "") + `<g data-group="${esc(h.id)}"${h.always ? "" : ' data-faint="true"'} pointer-events="none" role="img" aria-label="${esc(`group ${h.title}`)}"><rect x="${f(b.x)}" y="${f(b.y)}" width="${f(b.w)}" height="${f(b.h)}" rx="6" stroke-dasharray="6 4"${h.always ? "" : ' opacity="0.6"'}${paint(o, "none", "edge")}/>`
+        + (t ? text(o, t.x, t.y, t.text, "small", "subtext") : "") + "</g>");
     }
-    out = out.slice(0, hullsAt) + hullSvg + out.slice(hullsAt);
+    for (const [at, svg] of [...inserts].sort((a, b) => b[0] - a[0])) out = out.slice(0, at) + svg + out.slice(at);
   }
   const shapes = [...abs.values(), ...lanes.map((l) => l.box), ...hulls.filter((h) => h.always).map((h) => h.box), ...labels.values(), ...portLabels, ...(seqCtx ? [{ x: seqCtx.x, y: seqCtx.y, w: seqCtx.w, h: seqCtx.h }] : [])];
   if (vm.legend) {

@@ -1255,3 +1255,10 @@ The description in a frame or box SHALL use the width of the box, at most three 
 #### Scenario: A wide frame
 - **WHEN** a frame is much wider than 250 px and holds a description that fits in two lines of that width
 - **THEN** the description is two lines, without an ellipsis
+
+### Requirement: The outline of a group is seen inside a box
+The outline of a layout group that lies inside a box SHALL be drawn above the fill of the smallest box that holds it and below the members of the group and the lines, in the editor, in exports, in the Markdown preview and in the web viewer, in every theme. Hit test and selection of the outline SHALL stay as they are.
+
+#### Scenario: Group inside a part definition
+- **WHEN** an Interconnection view shows a part definition as a frame with two groups of parts inside it
+- **THEN** the dashed outline of each group is visible on the fill of the frame, and the parts stand above it

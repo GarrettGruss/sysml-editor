@@ -85,6 +85,16 @@ export class VsCodeDiagramService implements DiagramService {
     return a !== undefined && s.active ? { active: { path: a, focused: s.active.focused, ...(s.active.hover !== undefined ? { hover: s.active.hover } : {}), selection: s.active.selection }, open } : { open };
   }
 
+  /** An editor still holds the document of a file that is gone from the disk: tools say nothing about such a file (it does not exist). */
+  private async gone(uri: vscode.Uri): Promise<boolean> {
+    return this.provider.openDocument(uri) !== undefined && !(await entryExists(uri.fsPath));
+  }
+
+  private noFile(path: string, uri: vscode.Uri): ToolError {
+    const dirty = this.provider.openDocument(uri)?.state.dirty;
+    return new ToolError(`No diagram file "${path}"${dirty ? " (its open editor still holds unsaved changes; save the editor to write the file again)" : ""}. Use sysml_list_diagrams for the available paths.`);
+  }
+
   async list(): Promise<DiagramFileInfo[]> {
     await this.files.ready;
     const uris = new Set([...this.files.index.allUris(), ...this.provider.openUris()]);
@@ -93,6 +103,7 @@ export class VsCodeDiagramService implements DiagramService {
       const uri = vscode.Uri.parse(key);
       const path = this.toPath(uri);
       if (path === undefined) continue;
+      if (await this.gone(uri)) continue;
       const open = this.provider.openDocument(uri);
       const doc = open ? open.state.doc : this.files.index.get(key);
       if (doc) out.push({ path, uri: key, open: open !== undefined, ...(open ? { unsaved: open.state.dirty } : {}), doc });
@@ -133,6 +144,7 @@ export class VsCodeDiagramService implements DiagramService {
 
   async read(path: string): Promise<DiagramContent> {
     const uri = await this.toUri(path);
+    if (await this.gone(uri)) throw this.noFile(path, uri);
     const open = this.provider.openDocument(uri);
     if (open) {
       const doc = open.state.doc;
@@ -165,8 +177,9 @@ export class VsCodeDiagramService implements DiagramService {
       if (request.path !== undefined) {
         uri = await this.toUri(request.path);
         if (await entryExists(uri.fsPath)) throw new ToolError(`"${request.path}" already exists; existing diagrams are never overwritten. Choose another path, or omit path.`);
-        // A file deleted on disk can still be open in an editor, which would keep its old content over the new file (#757).
-        if (this.provider.openDocument(uri)) throw new ToolError(`"${request.path}" is still open in a diagram editor (its file may have been deleted). Close the editor first, or choose another path.`);
+        // A file deleted on disk can still be open in an editor, which would keep its old content over the new file (#757): the file is
+        // written and the editor reads it again, unless the editor holds changes that would be lost.
+        if (this.provider.openDocument(uri)?.state.dirty) throw new ToolError(`"${request.path}" was deleted on disk but its open editor holds unsaved changes; save the editor to write the file again, or close it and discard them.`);
       } else {
         const target = diagramTargetFolder(request.root);
         if (!target) throw new ToolError("No workspace folder is open, so there is nowhere to create a diagram.");
@@ -183,6 +196,8 @@ export class VsCodeDiagramService implements DiagramService {
       if (await entryExists(uri.fsPath)) throw new ToolError(`"${path}" appeared in the meantime; nothing was written.`);
       await createDiagramFile(uri, encoder.encode(text));
       this.files.index.set(uri.toString(), text);
+      const stale = this.provider.openDocument(uri);
+      if (stale) await this.provider.revertCustomDocument(stale);
       return { applied: "file", doc, sourceOf, path };
     });
   }
@@ -191,6 +206,7 @@ export class VsCodeDiagramService implements DiagramService {
     return this.serial(async () => {
       const uri = await this.toUri(path);
       const sourceOf = sourceMapperFor(uri);
+      if (await this.gone(uri)) throw this.noFile(path, uri);
       for (;;) {
         const open = this.provider.openDocument(uri);
         if (open) {

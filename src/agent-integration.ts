@@ -7,7 +7,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { planChannels, type ChannelPlan } from "./agent-channels.js";
 import { callTool, toolDefinitions, ToolError, type BuildPlan, type BuildReport, type DiagramBuildHost, type DiagramService, type EditContext, type ToolContext, type ToolResult, type UiDriver } from "./agent-tools/index.js";
-import { fsPathToToolPath, toolPathToFsPath, type FolderInfo } from "./agent-paths.js";
+import { entryExists, fsPathToToolPath, toolPathToFsPath, type FolderInfo } from "./agent-paths.js";
 import { workspaceFiles } from "./dodaf/workspace-files.js";
 import { routeTool, runHere, type ToolRouter } from "./client/tool-routing.js";
 import { McpServerController } from "./mcp/server-controller.js";
@@ -94,7 +94,8 @@ export class AgentIntegration implements vscode.Disposable {
       plan: async (input): Promise<BuildPlan> => {
         await router.syncDocuments?.();
         await router.settled?.();
-        const diagrams = router.openContents?.() ?? [];
+        // A document that an editor still holds for a file that is gone from the disk is not a diagram of the project: the build writes the file again.
+        const diagrams = (await Promise.all((router.openContents?.() ?? []).map(async (d) => (!d.uri.startsWith("file:") || (await entryExists(vscode.Uri.parse(d.uri).fsPath)) ? [d] : [])))).flat();
         // The list of a project names its diagrams below the project's root; the editor knows them below the workspace folder.
         const root = input.project === undefined ? undefined : [{ name: "", fsPath: input.project }];
         const inProject = (p: string): string[] => { const fs = root && toolPathToFsPath(this.folders, p); const own = fs === undefined ? undefined : fsPathToToolPath(root!, fs); return root ? (own === undefined ? [] : [own]) : [p]; };

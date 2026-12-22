@@ -3256,7 +3256,7 @@ package PhysicalModel {
         }
     }
     part src_agent_integration {
-        // hash: 972b1dded20456cd
+        // hash: f55bdf2e5060f541
         @CodeRef { path = "src/agent-integration.ts"; symbol = "src/agent-integration"; 'language' = "typescript"; }
     }
     part src_agent_paths {
@@ -3772,7 +3772,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_agent_service {
-        // hash: 6ed0a552e2138c66
+        // hash: 1370f342b0ab094d
         @CodeRef { path = "src/diagram/agent-service.ts"; symbol = "src/diagram/agent-service"; 'language' = "typescript"; }
     }
     part src_diagram_agent_diagram_tools {
@@ -8612,14 +8612,14 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_svg {
-        // hash: ec84de01ddf984cb
+        // hash: 7fdfc4c7d04b4967
         @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg"; 'language' = "typescript"; }
         action applyNodeStyles {
             // hash: dce45c925aa9fbef
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#applyNodeStyles"; 'language' = "typescript"; }
         }
         action buildSvg {
-            // hash: 7b208193d7a343bd
+            // hash: c831e9b6b9c94cd7
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#buildSvg"; 'language' = "typescript"; }
         }
         action contextHighlightSvg {
