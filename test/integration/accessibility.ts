@@ -231,6 +231,29 @@ export function accessibilityTests(c: Ctx): Test[] {
       });
     }],
 
+    ["accessibility: a Satisfies row in Properties whose requirement is only on another diagram opens that diagram with the requirement selected", async () => {
+      const one = uriOf("tmp-axe-sat-a.sysmld"), two = uriOf("tmp-axe-sat-b.sysmld"), model = "tmp-axe-sat.sysml";
+      writeFileSync(uriOf(model).fsPath, "package AxeSat {\n  requirement range;\n  part engine;\n  satisfy range by engine;\n}\n");
+      const diagram = (ref: string) => JSON.stringify({ version: 1, kind: "general", root: "AxeSat", sources: [model], nodes: [{ id: "n1", ref }], edges: [] });
+      writeFileSync(one.fsPath, diagram("AxeSat::engine"));
+      writeFileSync(two.fsPath, diagram("AxeSat::range"));
+      try {
+        await c.eventually(async () => assert.ok(api.model.index.findByQualifiedName("AxeSat::range").length > 0), "AxeSat is in the model", 60000);
+        await api.diagram.open(one);
+        await c.eventually(async () => assert.strictEqual((await api.diagram.metrics(one)).nodes.length, 1), "the part is drawn");
+        await api.diagram.gesture(one, { kind: "select", id: "n1" });
+        // The rows come from the host after the selection.
+        await c.eventually(async () => {
+          if (api.diagram.activeUri() !== two.toString()) await api.diagram.gesture(one, { kind: "relationRow", text: "range (outside this diagram)" }).catch(() => undefined);
+          assert.strictEqual(api.diagram.activeUri(), two.toString());
+        }, "the diagram of the requirement is open", 30000);
+        await c.eventually(async () => assert.deepStrictEqual((await api.diagram.metrics(two)).selected, ["n1"]), "with the requirement selected", 20000);
+      } finally {
+        await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+        for (const u of [one, two, uriOf(model)]) rmSync(u.fsPath, { force: true });
+      }
+    }],
+
     ["accessibility: keyboard alone, a diagram from start to end: a node and a line are selected, a part is placed, two parts are connected, the inside is opened and left", async () => {
       const pkg = "AxeKb", model = "tmp-axe-kb.sysml", file = uriOf("tmp-axe-kb.sysmld");
       const read = () => readFileSync(uriOf(model).fsPath, "utf8");
