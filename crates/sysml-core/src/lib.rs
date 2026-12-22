@@ -10,6 +10,7 @@ pub mod dependencies;
 pub mod diagram;
 pub mod edit;
 pub mod engine;
+pub mod format;
 pub mod glob;
 pub mod ids;
 pub mod inlay;

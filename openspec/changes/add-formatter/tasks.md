@@ -3,9 +3,9 @@
 Each numbered group is one agent PR and names the files it touches. Do them in the stated order; 3 and 4 depend on 2 only and do not overlap; 5 depends on 4. Decisions D230 to D241 are in design.md. Every PR regenerates `architecture/physical/` and `architecture/.sysml/ids.json`; group 1 allocates the new module in `architecture/allocations.sysml` to the source formatter component.
 
 ## 1. Formatter core: spacing, indent, comments (`sysml-core`)
-- [ ] 1.1 `crates/sysml-core/src/format/` (`mod.rs`, `rules.rs`, `trivia.rs`): rules 1 to 9 and 11 to 14 of D231, comments and bodies (D232), indent option (D236, D237)
-- [ ] 1.2 Syntax error skip and the token and tree check (D233); `detect_indent_unit` skips comment lines (D237)
-- [ ] 1.3 `format/tests.rs`: rule examples, comment positions, line endings, KerML, all fixtures with IDs and a second run (D241)
+- [x] 1.1 `crates/sysml-core/src/format/` (`mod.rs`, `rules.rs`, `trivia.rs`): rules 1 to 9 and 11 to 14 of D231, comments and bodies (D232), indent option (D236, D237)
+- [x] 1.2 Syntax error skip and the token and tree check (D233); `detect_indent_unit` skips comment lines (D237)
+- [x] 1.3 `format/tests.rs`: rule examples, comment positions, line endings, KerML, all fixtures with IDs and a second run (D241)
 
 ## 2. Formatter core: one member per line and planner parity (`sysml-core`)
 - [ ] 2.1 Rule 10 of D231 with the kept forms; tests per form; fixture run again

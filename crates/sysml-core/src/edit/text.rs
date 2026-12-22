@@ -86,13 +86,31 @@ pub fn detect_eol(text: &str) -> &'static str {
     }
 }
 
+/// Numbers of the lines that start inside a block comment (the formatter does not touch them,
+/// so they must not decide the indent unit).
+fn block_comment_lines(text: &str) -> Vec<usize> {
+    let mut out = Vec::new();
+    if !text.contains("/*") {
+        return out;
+    }
+    for t in crate::lexer::lex(text) {
+        if t.kind == SyntaxKind::BlockComment {
+            let body = &text[t.start..t.end];
+            let first = text[..t.start].matches('\n').count();
+            out.extend((1..=body.matches('\n').count()).map(|i| first + i));
+        }
+    }
+    out
+}
+
 /// One indentation level: a tab, or the dominant width of indentation steps in spaces (default 4).
 pub fn detect_indent_unit(text: &str) -> String {
     let mut tabs = 0usize;
     let mut steps: Vec<(usize, usize)> = Vec::new(); // insertion ordered, like a JS Map
     let mut prev = 0usize;
-    for line in text.split('\n').take(2000) {
-        if line.trim().is_empty() {
+    let skip = block_comment_lines(text);
+    for (n, line) in text.split('\n').enumerate().take(2000) {
+        if line.trim().is_empty() || skip.binary_search(&n).is_ok() {
             continue;
         }
         let m: &str = &line[..line.len() - line.trim_start_matches([' ', '\t']).len()];
