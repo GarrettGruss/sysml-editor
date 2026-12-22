@@ -22,7 +22,9 @@ import { registerLibraryCommands } from "./tree/library-commands.js";
 import { makeSourceMapper } from "./diagram/resolve.js";
 import { isFolderNode, isLinkNode, linkTarget, nodeForElement, resolveNode, type ModelNode } from "./tree/tree-model.js";
 import { SurfaceTracker, textSelectionOf } from "./agent-tools/editor-surfaces.js";
+import { existsSync } from "node:fs";
 import { uriKey } from "./uri-key.js";
+import { isLibraryUri } from "./shared/model/library-uri.js";
 import { DiagramFiles, openShownPlace, registerDiagramCommands, shownPlaces } from "./diagram/commands.js";
 import { VsCodeDiagramService } from "./diagram/agent-service.js";
 import { AgentIntegration } from "./agent-integration.js";
@@ -45,6 +47,7 @@ import { runUiTool } from "./client/reverse-requests.js";
 import { refusePlan, type ServerToolReply, type SyncReport } from "./client/tool-routing.js";
 import { startRustClient, warnDeprecatedCore, type RustClient } from "./client/index.js";
 import { isDependencyUri } from "./client/project-options.js";
+import { toolPathToFsPath } from "./agent-paths.js";
 import { ModelReaders } from "./client/model-readers.js";
 import type { ModelReader } from "./shared/model/reader.js";
 
@@ -239,6 +242,14 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     const r = await docSync.sync();
     return r.ok ? { conflicts: (r.conflicts ?? []).map((c) => ({ uri: uriKey(vscode.Uri.parse(c.uri)), name: c.path.replace(/\\/g, "/").split("/").pop() ?? c.path })), notComparable: r.notComparable ?? [] } : { refused: r.reason };
   };
+  /** The project of the diagram or text the user works in. */
+  const activeProject = () => {
+    const folders = (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, fsPath: f.uri.fsPath }));
+    const active = diagramService.editorState().active?.path;
+    const fs = active !== undefined ? toolPathToFsPath(folders, active) : vscode.window.activeTextEditor?.document.uri.fsPath;
+    const root = fs === undefined ? undefined : serverIndex.projectOf(uriKey(vscode.Uri.file(fs)));
+    return serverIndex.projects().find((p) => p.root === root);
+  };
   // The agent channels (Language Model Tools and the MCP server, so the bridge too) send model tools to the server.
   agent.useServer({
       request: (p) => rustClient.requests.raw<ServerToolReply>("sysml/tool", p),
@@ -253,6 +264,18 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       syncDocuments,
       openDiagrams: () => { const s = diagramService.editorState(); return s.active ? [...s.open, s.active.path] : s.open; },
       openContents: () => diagrams.openContents(),
+      // Several projects: tools that run here name their project like those in the server (D244), and UI answers say which one they act on.
+      projects: () => {
+        const folders = (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, fsPath: f.uri.fsPath }));
+        return {
+          projects: serverIndex.projects(),
+          folders,
+          exists: existsSync,
+          projectOfFile: (fs) => serverIndex.projectOf(uriKey(vscode.Uri.file(fs))),
+          projectsOfElement: (qn) => [...new Set(serverIndex.findByQualifiedName(qn).flatMap((e) => (isLibraryUri(e.uri) ? [] : (serverIndex.projectOf(e) ?? []))))],
+        };
+      },
+      activeProject,
     });
   if (rustClient)
     rustClient.reverse = {
@@ -263,7 +286,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
         const r = await edit.applyExternalPlan({ ...plan, ok: true });
         return r.ok ? { ok: true, ...(r.saveError?.unsaved.length ? { unsaved: r.saveError.unsaved } : {}) } : { ok: false, reason: r.reason };
       },
-      uiTool: (p) => runUiTool(p, (name, input) => agent.callLocal(name, input)),
+      uiTool: (p) => runUiTool(p, (name, input) => agent.callHere(name, input)),
     };
   diagrams.revealInTree = (el, cause = "diagram selection", corr) => {
     const node = nodeForElement(treeIndex, el);
@@ -427,7 +450,13 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       supportsMultipleEditorsPerDocument: true,
     }),
     registerDodafCommands(context.extensionUri, agent, () => treeIndex, treeReady),
-    registerBuildCommand(agent, (p) => diagramService.uriForPath(p), () => { const f = vscode.workspace.workspaceFolders?.[0]; return f ? { command: rustClient.command, folder: f.uri.fsPath } : undefined; }),
+    registerBuildCommand(agent, (p) => diagramService.uriForPath(p), (project) => { const f = project ?? vscode.workspace.workspaceFolders?.[0]?.uri.fsPath; return f ? { command: rustClient.command, folder: f } : undefined; }, async () => {
+      const all = serverIndex.projects().flatMap((p) => (p.root === null ? [] : [p.root]));
+      if (all.length < 2) return { project: undefined };
+      const open = activeProject()?.root;
+      const root = open ?? (await vscode.window.showQuickPick(all.map((r) => ({ label: serverIndex.projectNameOf(r) ?? r, description: r })), { title: "Project to build the diagrams of" }))?.description;
+      return root === undefined ? undefined : { project: root };
+    }),
     registerProjectCommands(rustClient),
     registerFormatCommands(rustClient, async () => { const r = await syncDocuments(); return r.refused ? { refused: r.refused } : {}; }),
     registerCommand("sysml.tree.openRelated", (node?: ModelNode) => goToDefinition(treeIndex, node, logger, "sysml.tree.openRelated command")),
