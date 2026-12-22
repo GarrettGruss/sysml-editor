@@ -184,7 +184,7 @@ export class Page {
         c = await Cdp.open(t.webSocketDebuggerUrl);
         const contexts: number[] = [];
         c.on("Runtime.executionContextCreated", (p: { context: { id: number; auxData?: { isDefault?: boolean } } }) => { if (p.context.auxData?.isDefault !== false) contexts.push(p.context.id); });
-        await c.send("Runtime.enable");
+        await c.send("Runtime.enable", {}, 1500); // a target that does not answer is not the page
         await sleep(150);
         for (const id of contexts) {
           try {
@@ -219,8 +219,9 @@ export class Page {
     const def = KEYS[key];
     const printable = key.length === 1;
     const modifiers = modBits(mods);
+    const text = mods.includes("ctrl") ? undefined : printable ? key : key === "Enter" ? "\r" : undefined; // Enter activates a button only with its character
     const base = { key, code: def?.code ?? (printable ? `Key${key.toUpperCase()}` : key), windowsVirtualKeyCode: def?.vk ?? key.toUpperCase().charCodeAt(0), modifiers };
-    await this.cdp.send("Input.dispatchKeyEvent", { type: printable && !mods.includes("ctrl") ? "keyDown" : "rawKeyDown", ...base, ...(printable && !mods.includes("ctrl") ? { text: key } : {}) });
+    await this.cdp.send("Input.dispatchKeyEvent", { type: text !== undefined ? "keyDown" : "rawKeyDown", ...base, ...(text !== undefined ? { text } : {}) });
     await this.cdp.send("Input.dispatchKeyEvent", { type: "keyUp", ...base });
     await sleep(60);
   }
