@@ -106,7 +106,7 @@ async function build(host: DiagramBuildHost, svc: DiagramService, input: BuildIn
         continue;
       }
       try {
-        const out = await svc.layout(r.path, undefined, input.force === true || r.turned === true, input.replacePlaced === true, r.maxElements ?? maxElements, { keepGood: true, ...(r.maxCrossings !== undefined ? { maxCrossings: r.maxCrossings } : {}) });
+        const out = await svc.layout(r.path, undefined, input.force === true || r.turned === true, input.replacePlaced === true, r.maxElements ?? maxElements, { keepGood: true, ...(r.directed ? { keepDirection: true } : {}), ...(r.maxCrossings !== undefined ? { maxCrossings: r.maxCrossings } : {}) });
         await svc.saveOpen!(r.path);
         layoutDone(r, out);
       } catch (e) {

@@ -256,5 +256,24 @@ fn a_listed_line_with_a_shared_end_says_why_it_is_not_placed() {
     l.as_array_mut().unwrap().push(json!("P::System::w::s"));
     let c = answer(&run(&text, &[create(l)]), 0);
     let reason = "host1.open and host2.open are the same element Host::open, and its one node cannot say which part is meant";
-    assert_eq!(c["notPlaced"], json!([{"element": "P::System::w::s", "reason": reason}]));
+    assert_eq!(
+        c["notPlaced"],
+        json!([{"element": "P::System::w::s", "reason": reason}])
+    );
+    let text = one().replace(
+        "first b then host.open",
+        "succession s first b then nohost.open",
+    );
+    let mut l = listed();
+    l.as_array_mut().unwrap().push(json!("P::System::w::s"));
+    let add_s = add(json!(["P::System::w::s"]));
+    let r = run(&text, &[create(l), add_s]);
+    let c = answer(&r, 0);
+    assert_eq!(answer(&r, 1)["added"], 0);
+    let reason = "one of its ends names no element";
+    assert_eq!(
+        c["notPlaced"],
+        json!([{"element": "P::System::w::s", "reason": reason}])
+    );
+    assert_eq!(c["diagram"]["nodeCount"], 5);
 }

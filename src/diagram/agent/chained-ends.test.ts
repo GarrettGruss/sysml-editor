@@ -108,6 +108,10 @@ describe("elements outside the root and lines to a feature chain (#975)", () => 
   it("a listed line with a shared end says why it is not placed", async () => {
     const [c] = await run(TWO.replace("first b then", "succession s first b then"), [create([...LISTED, "P::System::w::s"])]);
     expect(c.notPlaced).toEqual([{ element: "P::System::w::s", reason: "host1.open and host2.open are the same element Host::open, and its one node cannot say which part is meant" }]);
+    const [d, again] = await run(ONE.replace("first b then host.open", "succession s first b then nohost.open"), [create([...LISTED, "P::System::w::s"]), add(["P::System::w::s"])]);
+    expect(again.added).toBe(0);
+    expect(d.notPlaced).toEqual([{ element: "P::System::w::s", reason: "one of its ends names no element" }]);
+    expect(d.diagram.nodeCount).toBe(5);
   });
   it("an analysis made before the part was known is not kept", async () => {
     const index = await modelOf({ "file:///w/m.sysml": ONE });

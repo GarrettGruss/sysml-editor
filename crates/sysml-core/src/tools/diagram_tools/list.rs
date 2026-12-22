@@ -1338,6 +1338,8 @@ pub(in crate::tools) fn build_tool(ctx: &ToolContext, a: &Value) -> super::Handl
                 if let Some(e) = list.entries.iter().find(|e| e.path == r.path) {
                     j["maxCrossings"] = json!(list.max_crossings_of(e));
                     j["maxElements"] = json!(list.max_elements_of(e));
+                    // Without it the layout may choose the direction; a listed one is kept.
+                    j["directed"] = json!(e.direction.is_some());
                 }
                 j["unmeasured"] = json!(run.unmeasured.contains(&r.path));
                 j["turned"] = json!(run.turned.contains(&r.path));

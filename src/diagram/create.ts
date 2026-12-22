@@ -239,6 +239,9 @@ export function createDiagram(index: ModelReader, rootOrName: string | Element, 
   return doc;
 }
 
+/** A statement of a line; asked where it has no relation, because an end of it names no element or a shared one. */
+const isUndrawnLine = (e: Element): boolean => e.kind === "succession" || e.kind === "transition";
+
 /** Why the line of a `SharedEnd` is not drawn. */
 const sharedReason = (s: SharedEnd): string => `${s.text} and ${s.other} are the same element ${s.definition.name ?? ""}::${s.feature.name ?? ""}, and its one node cannot say which part is meant`;
 
@@ -256,7 +259,7 @@ export function notPlaced(doc: DiagramDocument, index: ModelReader, names: reado
   for (const q of names) {
     const e = index.findByQualifiedName(q)[0];
     if (!e || shown.has(e)) continue;
-    const reason = isLibraryUri(e.uri) ? "it is in a library" : relationOf(e, index) ? (shared(e) ?? "its ends are not both on the diagram") : `a ${doc.kind} diagram has no place for a ${e.kind}`;
+    const reason = isLibraryUri(e.uri) ? "it is in a library" : relationOf(e, index) ? (shared(e) ?? "its ends are not both on the diagram") : isUndrawnLine(e) ? (shared(e) ?? "one of its ends names no element") : `a ${doc.kind} diagram has no place for a ${e.kind}`;
     out.push({ element: q, reason });
   }
   return out;
@@ -362,6 +365,8 @@ export function addElement(doc: DiagramDocument, index: ModelReader, element: El
     const edge: DiagramEdge = { id: nextId(doc, "e"), ...ref, source: from, target: to };
     return { doc: { ...doc, sources, edges: [...doc.edges, edge] }, id: edge.id, added: true };
   }
+  // A succession or transition with an end that leads nowhere is still a line, never a node.
+  if (isUndrawnLine(element)) return { doc, added: false };
   const node: DiagramNode = { id: nextId(doc, "n"), ...ref, ...(parentNodeId !== undefined ? { parent: parentNodeId } : {}) };
   return { doc: { ...doc, sources, nodes: [...doc.nodes, node] }, id: node.id, added: true };
 }

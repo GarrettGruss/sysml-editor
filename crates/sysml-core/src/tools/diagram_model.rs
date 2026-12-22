@@ -1046,6 +1046,10 @@ pub(super) fn add_element(
             added: true,
         });
     }
+    // A succession or transition with an end that leads nowhere is still a line, never a node.
+    if matches!(bm::kind(ctx.project, n), "succession" | "transition") {
+        return Ok(same(None));
+    }
     let id = next_id(doc, 'n');
     let mut node = Map::new();
     node.insert("id".into(), json!(id));
@@ -3093,12 +3097,20 @@ pub(super) fn not_placed(
         }
         let reason = if p.ws.is_library(e) {
             "it is in a library".to_string()
-        } else if relation_of(ctx, n).is_some() {
+        } else if relation_of(ctx, n).is_some()
+            || matches!(bm::kind(p, n), "succession" | "transition")
+        {
             let shared = p.ws.owner(e).map(|o| bm::analyze(p, o).shared);
             shared
-                .and_then(|s| s.into_iter().find(|s| s.statement == n && shown.contains(&N::El(s.feature))))
+                .and_then(|s| {
+                    s.into_iter()
+                        .find(|s| s.statement == n && shown.contains(&N::El(s.feature)))
+                })
                 .map_or_else(
-                    || "its ends are not both on the diagram".to_string(),
+                    || match relation_of(ctx, n) {
+                        Some(_) => "its ends are not both on the diagram".to_string(),
+                        None => "one of its ends names no element".to_string(),
+                    },
                     |s| shared_reason(p, &s),
                 )
         } else {
@@ -3114,7 +3126,7 @@ pub(super) fn not_placed(
 }
 
 /// Why the line of a [`bm::SharedEnd`] is not drawn.
-fn shared_reason(p: &Project, s: &bm::SharedEnd) -> String {
+fn shared_reason(p: &crate::edit::Project, s: &bm::SharedEnd) -> String {
     let name = |e: Eid| p.ws.el(e).name.clone().unwrap_or_default();
     format!(
         "{} and {} are the same element {}::{}, and its one node cannot say which part is meant",
