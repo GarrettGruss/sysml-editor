@@ -285,6 +285,8 @@ export interface DiagramMetrics {
   /** The pan and zoom, and the size of the canvas in px. */
   view: { x: number; y: number; k: number };
   canvas: { w: number; h: number };
+  /** The part of the canvas that the palette and Properties leave free (canvas px): where a drawing is fitted. */
+  freeCanvas: { left: number; right: number };
   /** Selected-line highlight strokes drawn. */
   highlights: number;
   /** Nodes not drawn because they are outside the visible area (diagrams of 300 nodes or more). */

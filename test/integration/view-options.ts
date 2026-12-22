@@ -15,7 +15,7 @@ export function viewOptionTests(c: Ctx): Test[] {
   return [
     ["The toggles, the zoom threshold and the focus change the view only: the diagram file stays byte for byte the same after Save, and the tab is never marked unsaved", async () => {
       const model = "tmp-viewopts.sysml", diagram = uriOf("tmp-viewopts.sysmld");
-      writeFileSync(uriOf(model).fsPath, "package ViewOpts {\n  part def Alpha { attribute mass : Real; }\n  part def Beta;\n  part def Gamma;\n  part def Delta;\n  part def Hub { part a : Alpha; part b : Beta; part c : Gamma; part d : Delta; connection l1 connect a to b; connection l2 connect c to d; }\n}\n");
+      writeFileSync(uriOf(model).fsPath, "package ViewOpts {\n  part def Alpha { attribute mass : Real; }\n  part def Beta;\n  part def Gamma;\n  part def Delta;\n  part def Hub { part a : Alpha { doc /* The first part. */ } part b : Beta; part c : Gamma; part d : Delta; connection l1 connect a to b; connection l2 connect c to d; }\n}\n");
       await api.model.ready;
       await c.eventually(async () => assert.ok(api.model.index.findByQualifiedName("ViewOpts::Hub").length > 0), "the model is read", 60000);
       const made = await viaLm("sysml_create_diagram", { root: "ViewOpts::Hub", kind: "interconnection", path: "tmp-viewopts.sysmld" });

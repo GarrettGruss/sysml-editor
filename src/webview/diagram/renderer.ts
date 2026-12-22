@@ -146,6 +146,8 @@ export class SvgRenderer implements DiagramRenderer {
   private lasso?: { pts: Pt[]; add: boolean; baseNodes: string[]; baseEdges: string[] };
   /** The view is still the automatic fit of the first open: a resize fits again, the first pan or zoom by the user ends it. */
   private autoFit = false;
+  /** Zooming out stops here: 10%, or the zoom at which a very large drawing fits. */
+  private minZoom = 0.1;
   /** Routes released by the user and drawn until the host confirms; a drawing that differs from them counts as a stale draw (a test measure). */
   private readonly pendingRoutes = new Map<string, Pt[]>();
   private staleDraws = 0;
@@ -418,7 +420,7 @@ export class SvgRenderer implements DiagramRenderer {
   private viewOptionMetrics(): NonNullable<Metrics["viewOptions"]> {
     const shown = (sel: string) => [...this.world.querySelectorAll(sel)].filter((e) => getComputedStyle(e).display !== "none").length;
     return {
-      zoomDetail: this.zdOn, lowDetail: this.zdLow, bigNames: shown(".zd-big"), detailHidden: this.world.querySelectorAll('[data-zd="d"]').length - shown('[data-zd="d"]'),
+      zoomDetail: this.zdOn, lowDetail: this.zdLow, bigNames: shown(".zd-big"), detailHidden: this.world.querySelectorAll('[data-zd="d"], [data-edge-label]').length - shown('[data-zd="d"], [data-edge-label]'),
       focus: this.focusOn, kept: this.world.querySelectorAll(".fc-keep").length, dimmed: this.world.querySelectorAll(".fc-dim").length,
     };
   }
@@ -1231,7 +1233,9 @@ export class SvgRenderer implements DiagramRenderer {
     // What is drawn round the nodes counts too: lane headers, the frame, the legend, and lines that go round.
     if (this.drawn.bounds) abs.push(this.drawn.bounds);
     for (const r of this.drawn.routes.values()) for (const p of r) abs.push({ ...p, w: 0, h: 0 });
-    this.setView(fitIn(boundsOf(abs), this.fitRect()));
+    const v = fitIn(boundsOf(abs), this.fitRect());
+    this.minZoom = Math.min(0.1, v.k);
+    this.setView(v);
     this.cb.onView(this.getView());
   }
 
@@ -1260,7 +1264,7 @@ export class SvgRenderer implements DiagramRenderer {
 
   private zoomAt(mx: number, my: number, factor: number): void {
     this.autoFit = false;
-    const k = Math.min(4, Math.max(0.1, this.view.k * factor));
+    const k = Math.min(4, Math.max(this.minZoom, this.view.k * factor));
     const s = k / this.view.k;
     this.view = { k, x: mx - (mx - this.view.x) * s, y: my - (my - this.view.y) * s };
     this.applyView();
@@ -3439,7 +3443,7 @@ export class SvgRenderer implements DiagramRenderer {
       nodes, edges, overlaps: countOverlaps(vm, abs), overflows, outsideParent: countOutsideParent(vm, abs), nodesOverCompartments: countOverCompartments(vm, abs, this.measure),
       ...checkEdges(vm, abs, this.drawn.routes, this.drawn.labels, this.drawn.laidOut),
       selected, selectedLines: [...this.lassoEdges], menu: [...document.querySelectorAll(".ctx-menu button")].map((b) => b.textContent ?? ""), selectedNamed: named, handles: this.overlay.querySelectorAll("[data-handle]").length, routeHandles: this.overlay.querySelectorAll("[data-route-handle]").length, labelHandles: this.overlay.querySelectorAll("[data-label-handle]").length, inheritedNodes: this.world.querySelectorAll('g[data-inherited="true"]').length,
-      focusable: this.svg.tabIndex >= 0, zoom: this.view.k, viewOptions: this.viewOptionMetrics(), ...this.viewMetrics(), ...this.tools.state(), ...this.connectMetrics(), inlineEditor: this.editor !== undefined, ...this.inlineMetrics(), snap: this.ia.snapping, helperLines: this.ia.helperLines, guides: this.overlay.querySelectorAll("[data-guide]").length, ...this.dropMetrics(), descriptions: this.vm?.descriptions !== false, ...(this.vm?.legend ? { legend: legendEntries(this.vm).nodes.map((n) => n.label).concat(legendEntries(this.vm).edges.map((e) => e.label)) } : {}), theme: themeOf(),
+      focusable: this.svg.tabIndex >= 0, zoom: this.view.k, freeCanvas: { left: this.freeRect().left, right: this.freeRect().right }, viewOptions: this.viewOptionMetrics(), ...this.viewMetrics(), ...this.tools.state(), ...this.connectMetrics(), inlineEditor: this.editor !== undefined, ...this.inlineMetrics(), snap: this.ia.snapping, helperLines: this.ia.helperLines, guides: this.overlay.querySelectorAll("[data-guide]").length, ...this.dropMetrics(), descriptions: this.vm?.descriptions !== false, ...(this.vm?.legend ? { legend: legendEntries(this.vm).nodes.map((n) => n.label).concat(legendEntries(this.vm).edges.map((e) => e.label)) } : {}), theme: themeOf(),
     };
   }
 

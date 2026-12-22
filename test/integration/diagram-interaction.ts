@@ -735,8 +735,8 @@ export function interactionTests(c: Ctx): Test[] {
           assert.ok(n.x * k + x >= -1 && n.y * k + y >= -1 && (n.x + n.w) * k + x <= m.canvas.w + 1 && (n.y + n.h) * k + y <= m.canvas.h + 1, `${n.id} is inside the window`);
         }
         const xs = m.nodes.filter((b) => b.parent === undefined);
-        const left = Math.min(...xs.map((b) => b.x * k + x)), right = m.canvas.w - Math.max(...xs.map((b) => (b.x + b.w) * k + x));
-        assert.ok(Math.abs(left - right) < 2, `centered horizontally (${left} / ${right})`);
+        const left = Math.min(...xs.map((b) => b.x * k + x)) - m.freeCanvas.left, right = m.freeCanvas.right - Math.max(...xs.map((b) => (b.x + b.w) * k + x));
+        assert.ok(Math.abs(left - right) < 2, `centered horizontally between the panels (${left} / ${right})`);
       }, "the content is fitted and centered");
     })],
 
