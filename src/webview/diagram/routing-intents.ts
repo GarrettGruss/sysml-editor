@@ -10,7 +10,7 @@ export const SETBACK = 16;
 /** Nodes nearer than this (the gap between their boxes) are too close to ask for the setback at both ends: 2 x SETBACK (TBR). */
 export const CLOSE_GAP = 2 * SETBACK;
 
-export type IntentId = "no-collision" | "no-frame-hugging" | "no-overlap" | "few-crossings" | "stay-on-canvas" | "no-straying" | "end-setback" | "few-bends" | "centred-ends" | "short";
+export type IntentId = "no-collision" | "no-frame-hugging" | "no-overlap" | "stay-on-canvas" | "no-straying" | "end-setback" | "few-bends" | "centred-ends" | "short";
 
 /** What an intent measures a route against; the router builds it once per line. */
 export interface IntentContext {
@@ -19,8 +19,6 @@ export interface IntentContext {
   collisions(r: Pt[], cap?: number): number;
   hugs(r: Pt[]): number;
   overlap(r: Pt[]): number;
-  /** Crossings with the other lines; only given for lines the router is asked to keep from crossing (lines across layout groups, D214). */
-  crossings?(r: Pt[]): number;
   onMargin(r: Pt[]): number;
   strays(r: Pt[]): number;
   offCentre(r: Pt[]): number;
@@ -61,14 +59,13 @@ export const ROUTE_INTENTS: readonly RouteIntent[] = [
   { id: "no-collision", priority: 1, description: "The line does not run through a node it does not end at.", reportable: true, applies: always, measure: (r, c, cap) => c.collisions(r, cap) },
   { id: "no-frame-hugging", priority: 2, description: "The line does not run along the border of a frame it crosses.", reportable: true, applies: always, measure: (r, c) => c.hugs(r) },
   { id: "no-overlap", priority: 3, description: "The line does not run on top of another line.", reportable: true, applies: always, measure: (r, c) => c.overlap(r) },
-  { id: "few-crossings", priority: 4, description: "The line crosses as few other lines as it can (asked for lines between layout groups).", reportable: false, applies: (c) => c.crossings !== undefined, measure: (r, c) => c.crossings!(r) },
-  { id: "stay-on-canvas", priority: 5, description: "The line stays among the nodes, not out on the margin of the drawing.", reportable: false, applies: always, measure: (r, c) => c.onMargin(r) },
-  { id: "no-straying", priority: 6, description: "The line does not loop far away from its two ends.", reportable: false, applies: always, measure: (r, c) => c.strays(r) },
+  { id: "stay-on-canvas", priority: 4, description: "The line stays among the nodes, not out on the margin of the drawing.", reportable: false, applies: always, measure: (r, c) => c.onMargin(r) },
+  { id: "no-straying", priority: 5, description: "The line does not loop far away from its two ends.", reportable: false, applies: always, measure: (r, c) => c.strays(r) },
   // Not for nodes nearer than CLOSE_GAP: a short gap cannot hold a setback at both ends.
-  { id: "end-setback", priority: 7, description: `The line runs at least ${SETBACK} px straight out of each node before it bends.`, reportable: true, applies: (c) => boxGap(c.a, c.b) >= CLOSE_GAP, measure: (r) => setbackShortfall(r) },
-  { id: "few-bends", priority: 8, description: "The line has as few bends as it can.", reportable: false, applies: always, measure: (r) => r.length },
-  { id: "centred-ends", priority: 9, description: "The ends are in the middle of their sides when nothing else differs.", reportable: false, applies: always, measure: (r, c) => c.offCentre(r) },
-  { id: "short", priority: 10, description: "The line is as short as it can be.", reportable: false, applies: always, measure: (r, c) => c.length(r) },
+  { id: "end-setback", priority: 6, description: `The line runs at least ${SETBACK} px straight out of each node before it bends.`, reportable: true, applies: (c) => boxGap(c.a, c.b) >= CLOSE_GAP, measure: (r) => setbackShortfall(r) },
+  { id: "few-bends", priority: 7, description: "The line has as few bends as it can.", reportable: false, applies: always, measure: (r) => r.length },
+  { id: "centred-ends", priority: 8, description: "The ends are in the middle of their sides when nothing else differs.", reportable: false, applies: always, measure: (r, c) => c.offCentre(r) },
+  { id: "short", priority: 9, description: "The line is as short as it can be.", reportable: false, applies: always, measure: (r, c) => c.length(r) },
 ];
 
 /** The measures of a route in priority order (0 for an intent that does not apply). */

@@ -155,36 +155,16 @@ export function runsOnTop(r: readonly Pt[], others: readonly (readonly Pt[])[], 
 /** Where a free end may attach along a side: the snap points of a three-point side (snap.ts), the middle first. */
 const ALONG = ((m) => [m[1]!, m[0]!, m[2]!])(fractions(3));
 
-/** Proper crossings (not touches, not shared runs) of the route with the other routes. */
-export function crossingsWith(r: readonly Pt[], others: readonly (readonly Pt[])[], otherBounds?: readonly (readonly [number, number, number, number])[]): number {
-  const rb = ptsBounds(r, 0);
-  let n = 0;
-  others.forEach((o, k) => {
-    if (otherBounds && !boxesMeet(rb, otherBounds[k]!)) return;
-    for (let i = 1; i < r.length; i++) for (let j = 1; j < o.length; j++) if (segmentsCross(r[i - 1]!, r[i]!, o[j - 1]!, o[j]!)) n++;
-  });
-  return n;
-}
-
 /**
  * An orthogonal route with one or two bends (more only when a port faces away from its target):
  * it leaves each end on the side facing the other (or on the given side) and stays outside both boxes.
  * Preference: no collisions with nodes, no overlap with the `others` (routes already drawn) and no shared attachment
  * point, then the fewest bends, then the shortest.
  */
-export function routeOrthogonal(a: Box, b: Box, aSide?: Side, bSide?: Side, obstacles: readonly Box[] = [], others: readonly (readonly Pt[])[] = [], frames: readonly Box[] = [], bound?: Box, fewCrossings = false): Pt[] {
+export function routeOrthogonal(a: Box, b: Box, aSide?: Side, bSide?: Side, obstacles: readonly Box[] = [], others: readonly (readonly Pt[])[] = [], frames: readonly Box[] = [], bound?: Box): Pt[] {
   const first = routeFacing(a, b, aSide, bSide);
   if (!obstacles.length && !others.length && !frames.length) return first;
-  let best = routeShapes(a, b, aSide, bSide, obstacles, others, frames, first, fewCrossings);
-  if (fewCrossings && others.length && crossingsWith(best, others) > 0) {
-    // A route among all the boxes that crosses fewer lines, when one exists (lines between layout groups, D214).
-    const all = [a, b, ...obstacles];
-    const x0 = Math.min(...all.map((o) => o.x)) - 20, y0 = Math.min(...all.map((o) => o.y)) - 20;
-    const wide: Box = { x: x0, y: y0, w: Math.max(...all.map((o) => o.x + o.w)) + 20 - x0, h: Math.max(...all.map((o) => o.y + o.h)) + 20 - y0 };
-    const grown = obstacles.map((o) => ({ x: o.x - 8, y: o.y - 8, w: o.w + 16, h: o.h + 16 }));
-    const m = mazeRoute(a, b, aSide, bSide, grown, wide, others, frames, true);
-    if (m && crossingsWith(m, others) < crossingsWith(best, others) && overlapsWith(m, others) <= overlapsWith(best, others) && !grown.some((o) => routeThroughBox(m, o))) best = m;
-  }
+  const best = routeShapes(a, b, aSide, bSide, obstacles, others, frames, first);
   if (!bound) return best;
   // A hard limit (issue 292): a route that leaves `bound` (its end containers and a margin) or crosses a node is replaced
   // by the best route inside it, whatever its bends, whenever one exists.
@@ -198,7 +178,7 @@ export function routeOrthogonal(a: Box, b: Box, aSide?: Side, bSide?: Side, obst
 }
 
 /** The measures the intents use for a line from `a` to `b` among `obstacles`, `frames` and the `others` already drawn. */
-function intentSetup(a: Box, b: Box, obstacles: readonly Box[], others: readonly (readonly Pt[])[], frames: readonly Box[], fewCrossings = false) {
+function intentSetup(a: Box, b: Box, obstacles: readonly Box[], others: readonly (readonly Pt[])[], frames: readonly Box[]) {
   // The drawing's extent: a route out on the canvas margin, outside every node, is worse than one that stays among them (issue 289).
   const all = [a, b, ...obstacles, ...frames];
   const ext = { x0: Math.min(...all.map((o) => o.x)), y0: Math.min(...all.map((o) => o.y)), x1: Math.max(...all.map((o) => o.x + o.w)), y1: Math.max(...all.map((o) => o.y + o.h)) };
@@ -225,7 +205,7 @@ function intentSetup(a: Box, b: Box, obstacles: readonly Box[], others: readonly
   const strays = (r: Pt[]) => Number(r.some((p) => p.x < area.x || p.y < area.y || p.x > area.x + area.w || p.y > area.y + area.h));
   const othersB = others.map((o) => ptsBounds(o, 0));
   // The goals of the router, in priority order (routing-intents.ts); a route is better when its measures compare lower in that order.
-  const ctx: IntentContext = { a, b, collisions: collisionsAll, hugs, overlap: (r) => overlapsWith(r, others, othersB), ...(fewCrossings ? { crossings: (r: Pt[]) => crossingsWith(r, others, othersB) } : {}), onMargin, strays, offCentre: (r) => offCentre(r[0]!, a) + offCentre(r[r.length - 1]!, b), length };
+  const ctx: IntentContext = { a, b, collisions: collisionsAll, hugs, overlap: (r) => overlapsWith(r, others, othersB), onMargin, strays, offCentre: (r) => offCentre(r[0]!, a) + offCentre(r[r.length - 1]!, b), length };
   return { ctx, obstacles, area, othersB, length };
 }
 
@@ -234,8 +214,8 @@ export function routeIntentFailures(pts: Pt[], a: Box, b: Box, obstacles: readon
   return failedIntents(pts, intentSetup(a, b, obstacles, others, frames).ctx);
 }
 
-function routeShapes(a: Box, b: Box, aSide: Side | undefined, bSide: Side | undefined, obstacles: readonly Box[], others: readonly (readonly Pt[])[], frames: readonly Box[], first: Pt[], fewCrossings = false): Pt[] {
-  const setup = intentSetup(a, b, obstacles, others, frames, fewCrossings);
+function routeShapes(a: Box, b: Box, aSide: Side | undefined, bSide: Side | undefined, obstacles: readonly Box[], others: readonly (readonly Pt[])[], frames: readonly Box[], first: Pt[]): Pt[] {
+  const setup = intentSetup(a, b, obstacles, others, frames);
   const { ctx, area, length } = setup;
   obstacles = setup.obstacles;
   const active = ROUTE_INTENTS.map((i) => i.applies(ctx));
@@ -255,8 +235,7 @@ function routeShapes(a: Box, b: Box, aSide: Side | undefined, bSide: Side | unde
   };
   let bestCost = cost(first);
   const setbackAt = ROUTE_INTENTS.findIndex((i) => i.id === "end-setback");
-  const crossAt = ROUTE_INTENTS.findIndex((i) => i.id === "few-crossings");
-  if (bestCost[0] === 0 && bestCost[1] === 0 && bestCost[2] === 0 && bestCost[crossAt] === 0 && bestCost[setbackAt] === 0) return first;
+  if (bestCost[0] === 0 && bestCost[1] === 0 && bestCost[2] === 0 && bestCost[setbackAt] === 0) return first;
   // Candidate lanes for the middle segment: halfway, and just outside every box that could be in the way.
   const boxes = [a, b, ...obstacles.filter((o) => rectsOverlap(o, area))];
   const lanesX = new Set<number>(), lanesY = new Set<number>();
@@ -313,10 +292,6 @@ function routeShapes(a: Box, b: Box, aSide: Side | undefined, bSide: Side | unde
   return best;
 }
 
-/** The largest grid mazeRoute searches when it counts crossings. */
-const MAZE_CELLS_CROSS = 40000;
-/** Cost of crossing another route in mazeRoute, in px of length (TBR): about ten bends; a crossing is a defect on the bar, a longer line is not. */
-const MAZE_CROSS = 400;
 /** Cost of a bend in mazeRoute, in px of length. */
 const MAZE_BEND = 40;
 /** Cost of an end off the middle of its side in mazeRoute. */
@@ -329,7 +304,7 @@ const MAZE_OFF_CENTRE = 20;
  * found and never loses to one around the whole drawing. Running along a frame's border or on top of another route
  * costs extra. Undefined when no route inside `bound` exists.
  */
-export function mazeRoute(a: Box, b: Box, aSide: Side | undefined, bSide: Side | undefined, obstacles: readonly Box[], bound: Box, others: readonly (readonly Pt[])[] = [], frames: readonly Box[] = [], cross = false): Pt[] | undefined {
+export function mazeRoute(a: Box, b: Box, aSide: Side | undefined, bSide: Side | undefined, obstacles: readonly Box[], bound: Box, others: readonly (readonly Pt[])[] = [], frames: readonly Box[] = []): Pt[] | undefined {
   const sides: Side[] = ["L", "R", "U", "D"];
   const ends = (box: Box, given: Side | undefined) => (given ? [given] : sides).flatMap((s) => (given ? [undefined] : ALONG).map((f) => {
     const p = anchor(box, s, f === undefined ? undefined : horiz(s) ? box.y + box.h * f : box.x + box.w * f);
@@ -342,8 +317,6 @@ export function mazeRoute(a: Box, b: Box, aSide: Side | undefined, bSide: Side |
   for (const o of [...obstacles, a, b]) { xsSet.add(o.x - LANE); xsSet.add(o.x + o.w + LANE); ysSet.add(o.y - LANE); ysSet.add(o.y + o.h + LANE); }
   for (const f of frames) for (const d of [-FRAME_CLEAR - LANE, FRAME_CLEAR + LANE]) { xsSet.add(f.x + d); xsSet.add(f.x + f.w + d); ysSet.add(f.y + d); ysSet.add(f.y + f.h + d); }
   for (const e of [...starts, ...goals]) { xsSet.add(e.p.x); ysSet.add(e.p.y); }
-  // To count crossings the grid has a line wherever another route has a segment, so every crossing is a grid point.
-  if (cross) for (const o of others) for (const q of o) { xsSet.add(q.x); ysSet.add(q.y); }
   const axis = (set: Set<number>, lo: number, hi: number) => {
     const v = [...set].map((x) => Math.round(x * 2) / 2).filter((x) => x >= lo - 0.01 && x <= hi + 0.01).sort((p, q) => p - q);
     const out: number[] = [];
@@ -353,7 +326,7 @@ export function mazeRoute(a: Box, b: Box, aSide: Side | undefined, bSide: Side |
   };
   const xs = axis(xsSet, bound.x, bound.x + bound.w), ys = axis(ysSet, bound.y, bound.y + bound.h);
   const W = xs.length, H = ys.length;
-  if (W * H > (cross ? MAZE_CELLS_CROSS : 10000)) return undefined;
+  if (W * H > 10000) return undefined;
   const idx = (i: number, j: number) => j * W + i;
   const nested = contains(a, b) || contains(b, a);
   const solid = nested ? obstacles : [...obstacles, a, b];
@@ -416,18 +389,6 @@ export function mazeRoute(a: Box, b: Box, aSide: Side | undefined, bSide: Side |
       for (let i = i0; i <= i1; i++) for (let j = Math.max(0, after(ys, lo) - 1); j + 1 < H && ys[j]! < hi; j++) if (Math.min(ys[j + 1]!, hi) - Math.max(ys[j]!, lo) > 0.5) vCost[j * W + i] = vCost[j * W + i]! + 200;
     }
   }
-  // Grid points inside another route's horizontal (hIn) or vertical (vIn) segment: going straight on through one is a crossing.
-  const hIn = new Uint8Array(cross ? W * H : 0), vIn = new Uint8Array(cross ? W * H : 0);
-  if (cross) for (const o of others) for (let m = 1; m < o.length; m++) {
-    const p = o[m - 1]!, q = o[m]!;
-    if (Math.abs(p.y - q.y) < 0.01) {
-      const j = ys.findIndex((y) => Math.abs(y - p.y) < 0.6), lo = Math.min(p.x, q.x), hi = Math.max(p.x, q.x);
-      if (j >= 0) for (let i = 0; i < W; i++) if (xs[i]! > lo + 0.5 && xs[i]! < hi - 0.5) hIn[idx(i, j)] = 1;
-    } else if (Math.abs(p.x - q.x) < 0.01) {
-      const i = xs.findIndex((x) => Math.abs(x - p.x) < 0.6), lo = Math.min(p.y, q.y), hi = Math.max(p.y, q.y);
-      if (i >= 0) for (let j = 0; j < H; j++) if (ys[j]! > lo + 0.5 && ys[j]! < hi - 0.5) vIn[idx(i, j)] = 1;
-    }
-  }
   // Directions: 0 R, 1 L, 2 D, 3 U.
   const DX = [1, -1, 0, 0], DY = [0, 0, 1, -1];
   const SIDE_DIR: Record<Side, number> = { R: 0, L: 1, D: 2, U: 3 };
@@ -467,7 +428,7 @@ export function mazeRoute(a: Box, b: Box, aSide: Side | undefined, bSide: Side |
       if (blocked[nk]) continue;
       const sc = stepCost(i, j, nd);
       if (sc === Infinity) continue;
-      const ns = nk * 4 + nd, nc = c + sc + (nd !== d ? MAZE_BEND : 0) + (cross && nd === d && (d < 2 ? vIn[k] : hIn[k]) ? MAZE_CROSS : 0);
+      const ns = nk * 4 + nd, nc = c + sc + (nd !== d ? MAZE_BEND : 0);
       if (nc < dist[ns]!) { dist[ns] = nc; prev[ns] = s; push(nc, ns); }
     }
   }
@@ -558,7 +519,7 @@ export function attachToHeader(route: Pt[], end: EdgeEnd, atStart: boolean, shif
 }
 
 /** The route to draw: the stored (or ELK) one while it fits, otherwise a computed orthogonal one. */
-export function edgeRoute(src: EdgeEnd, tgt: EdgeEnd, stored?: readonly Pt[], obstacles: readonly Box[] = [], others: readonly (readonly Pt[])[] = [], frames: readonly Box[] = [], bound?: Box, fewCrossings = false): Pt[] {
+export function edgeRoute(src: EdgeEnd, tgt: EdgeEnd, stored?: readonly Pt[], obstacles: readonly Box[] = [], others: readonly (readonly Pt[])[] = [], frames: readonly Box[] = [], bound?: Box): Pt[] {
   // The end that meets a side below the header moves up to it; where another line already ends, it takes a nearby height in the header instead.
   const header = (r: Pt[]) => {
     let best = attachToHeader(attachToHeader(r, src, true), tgt, false);
@@ -594,7 +555,7 @@ export function edgeRoute(src: EdgeEnd, tgt: EdgeEnd, stored?: readonly Pt[], ob
   const portSide = (e: EdgeEnd, other: EdgeEnd): Side | undefined => (e.owner ? (contains(e.owner, other.box) && other.owner !== e.owner ? opposite[outwardSide(e.box, e.owner)] : outwardSide(e.box, e.owner)) : e.side);
   const sa = portSide(src, tgt);
   const sb = portSide(tgt, src);
-  const routed = routeOrthogonal(src.box, tgt.box, sa, sb, obstacles, others, frames, bound, fewCrossings);
+  const routed = routeOrthogonal(src.box, tgt.box, sa, sb, obstacles, others, frames, bound);
   const moved = header(routed);
   // The move into the header bends a straight line in the middle: not through a node that the straight line passes.
   const through = (r: Pt[]) => obstacles.some((o) => routeThroughBox(r, o));

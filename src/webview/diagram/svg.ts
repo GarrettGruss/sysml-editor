@@ -11,10 +11,9 @@ import {
 import { nodeName } from "../../diagram/spoken.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
-import { groupOfNodes, hullBoxes } from "./group-lines.js";
 import { drawnCrossings, hopsEnabled, hopsOf, hoppedPath, type Crossing } from "./crossings.js";
 import { endOnSnap, hasFixedSnaps, middleSnap, planSnapSides, putEnd } from "./snap.js";
-import { alongBorder, crossingsWith, clean, contains, edgeRoute, endsAlongSide, separateEndLegs, squareEnds, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, labelOnRoute, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs, fanColumns, routeIntentFailures } from "./routing.js";
+import { clean, contains, edgeRoute, endsAlongSide, separateEndLegs, squareEnds, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, labelOnRoute, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs, fanColumns, routeIntentFailures } from "./routing.js";
 import { SETBACK, type IntentFailure } from "./routing-intents.js";
 import { SEQ_CTX_HEAD, sequenceContext, sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
@@ -497,10 +496,6 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const outermostId = (id: string) => { let cur = id; for (let i = 0; i < 100; i++) { const n = byId.get(cur); const up = n ? (n.attachedTo ?? n.parent) : undefined; if (up === undefined || !abs.has(up)) break; cur = up; } return cur; };
   const outermost = (id: string) => abs.get(outermostId(id))!;
   const routeOrder = [...vm.edges.filter((e) => !candidates.has(e.id)), ...vm.edges.filter((e) => candidates.has(e.id))];
-  // Lines between layout groups (D214): the router keeps them from crossing other lines, and off the dashed hulls.
-  const groupOf = groupOfNodes(vm);
-  const acrossGroups = (e: VmEdge) => groupOf.size > 0 && groupOf.get(e.source) !== groupOf.get(e.target);
-  const hulls = groupOf.size > 0 ? hullBoxes(vm, abs) : [];
   for (const e of routeOrder) {
     const s = abs.get(e.source);
     const t = abs.get(e.target);
@@ -548,10 +543,10 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     // The containers of the ends (not the ends themselves nor a port's owner): a computed route crosses their borders but keeps clear of them (#275).
     const ancestors = new Set<string>();
     for (const end of [e.source, e.target]) for (let cur = byId.get(end)?.parent, i = 0; cur !== undefined && i < 100; cur = byId.get(cur)?.parent, i++) ancestors.add(cur);
-    const frames = userRoute ? [] : [...[...ancestors].filter((id) => id !== e.source && id !== e.target && !portOwners.has(id) && abs.has(id)).map((id) => abs.get(id)!), ...hulls];
+    const frames = userRoute ? [] : [...ancestors].filter((id) => id !== e.source && id !== e.target && !portOwners.has(id) && abs.has(id)).map((id) => abs.get(id)!);
     // A computed route keeps within its end containers (the outermost ones) and a margin, when any route there exists (issue 292).
     const bound = userRoute || outermostId(e.source) === e.source || outermostId(e.target) === e.target ? undefined : grownBox(unionBox(outermost(e.source), outermost(e.target)), ROUTE_BOUND);
-    let pts = edgeRoute(endOf(e.source, `${e.id}:s`), endOf(e.target, `${e.id}:t`), kept ?? stored, obstacles, drawn.map((d) => d.pts), frames, bound, !userRoute && acrossGroups(e));
+    let pts = edgeRoute(endOf(e.source, `${e.id}:s`), endOf(e.target, `${e.id}:t`), kept ?? stored, obstacles, drawn.map((d) => d.pts), frames, bound);
     if (!userRoute && !e.points?.length) autoRouted.set(e.id, { obstacles, frames });
     // Edges between the same two ends are fanned: the n-th is offset 16 px sideways from the first one's route (D74, #215).
     const pair = [e.source, e.target].sort().join("\u0000");
@@ -584,46 +579,16 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     return (pts: Pt[]) => routeFits(pts, s, t) && !endsAlongSide(pts, s, t) && !mine.some((o) => routeThroughBox(pts, o));
   };
   const movable = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && !extras.overrides?.get(d.e.id)?.points);
-  // The lines are routed one after the other, so an early line cannot avoid a later one. A line between groups that crosses
-  // others is routed again among all the other lines and replaced when that crosses fewer (D214); two rounds.
-  if (groupOf.size > 0) {
-    for (let round = 0; round < 2; round++) {
-      let changed = false;
-      for (const d of movable) {
-        if (!acrossGroups(d.e)) continue;
-        const others = drawn.filter((o) => o !== d).map((o) => o.pts);
-        const now = crossingsWith(d.pts, others);
-        if (now === 0) continue;
-        const [sb, tb] = d.ends as [Box, Box];
-        const mine = allObstacles.filter((o) => !(contains(o, sb) || contains(o, tb) || contains(sb, o) || contains(tb, o)));
-        const cand = edgeRoute(endOf(d.e.source, `${d.e.id}:s`), endOf(d.e.target, `${d.e.id}:t`), undefined, mine, others, hulls, undefined, true);
-        if (cand.length < 2 || !okFor(d)(cand)) continue;
-        const next = crossingsWith(cand, others);
-        if (next < now && overlapsWith(cand, others) <= overlapsWith(d.pts, others)) { d.pts.splice(0, d.pts.length, ...cand); routes.set(d.e.id, d.pts); changed = true; }
-      }
-      if (!changed) break;
-    }
-  }
-  // Between layout groups a pass that adds a crossing is undone (D214): the passes below tidy ends and legs, not the crossings.
-  const crossTotal = () => drawnCrossings(new Map(drawn.map((d) => [d.e.id, d.pts])) as Map<string, Pt[]>).length;
-  /** Lines that run along a dashed hull (more than a hull may be followed, D214). */
-  const hugTotal = () => (hulls.length ? drawn.filter((d) => hulls.some((h) => alongBorder(d.pts, h))).length : 0);
-  const guarded = (pass: () => void): void => {
-    if (groupOf.size === 0) { pass(); return; }
-    const before = drawn.map((d) => d.pts.map((p) => ({ ...p }))), count = crossTotal(), hugs = hugTotal();
-    pass();
-    if (crossTotal() > count || hugTotal() > hugs) drawn.forEach((d, i) => d.pts.splice(0, d.pts.length, ...before[i]!));
-  };
-  guarded(() => spreadEnds(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo || keptBases.has(d.e.id), ok: okFor(d) }))));
+  spreadEnds(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo || keptBases.has(d.e.id), ok: okFor(d) })));
   // Lines fanning out of one node toward a column (or into it) are ordered by where they go so they do not cross (#764).
-  guarded(() => fanColumns(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo || keptBases.has(d.e.id), ok: okFor(d) }))));
+  fanColumns(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo || keptBases.has(d.e.id), ok: okFor(d) })));
   // Different pairs that still run on one channel are pulled apart (#227).
-  guarded(() => separateChannels(movable.map((d) => ({ pts: d.pts, pair: pairKey(d.e), ok: okFor(d) }))));
+  separateChannels(movable.map((d) => ({ pts: d.pts, pair: pairKey(d.e), ok: okFor(d) })));
   // Two lines whose middle legs cross in one gap trade those legs (issue 299).
-  guarded(() => uncrossLegs(movable.map((d) => ({ pts: d.pts, ok: okFor(d) }))));
+  uncrossLegs(movable.map((d) => ({ pts: d.pts, ok: okFor(d) })));
   // A bend right next to an end leaves no room for its diamond or head, and a line hugging the node it ends at (issue 248).
   const stub = (style: string, start: boolean) => (style === "composition" && start ? 24 : (style === "specialization" || style === "variant" || style === "portion") && !start ? 22 : SETBACK);
-  guarded(() => lengthenStubs(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, minStart: stub(d.e.style, true), minEnd: stub(d.e.style, false), ok: okFor(d) }))));
+  lengthenStubs(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, minStart: stub(d.e.style, true), minEnd: stub(d.e.style, false), ok: okFor(d) })));
   // An end on a compartment divider seems to attach to the compartment: it moves off it, into the header where it can (issue 253).
   const dividerEnd = (id: string) => {
     const n = byId.get(id);
@@ -631,7 +596,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const c = describeBox(n, measure);
     return c.dividers.length ? { box: abs.get(id)!, dividers: c.dividers, headerH: c.headerH } : undefined;
   };
-  guarded(() => moveOffDividers(movable.map((d) => ({ pts: d.pts, src: dividerEnd(d.e.source), tgt: dividerEnd(d.e.target), ok: okFor(d) }))));
+  moveOffDividers(movable.map((d) => ({ pts: d.pts, src: dividerEnd(d.e.source), tgt: dividerEnd(d.e.target), ok: okFor(d) })));
   // A composition from a whole that lists the part starts level with the part's row, not at the whole's header (issue 270).
   // A reference row of a definition (an association line) does the same (#473, D149): every line of the owner starts at its row.
   for (const d of movable) {
@@ -698,7 +663,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     }
   }
   // Rows that face each other at one height start their lines on top of each other: one bends before the other begins (issue 873).
-  guarded(() => separateEndLegs(movable.map((d) => ({ pts: d.pts, locked: d.e.style === "specialization" || !!d.e.points?.length, ok: okFor(d) }))));
+  separateEndLegs(movable.map((d) => ({ pts: d.pts, locked: d.e.style === "specialization" || !!d.e.points?.length, ok: okFor(d) })));
   // Specialisations into one parent share a trunk and one head (issue 258); a user's own route keeps out of the tree.
   const treeTails = new Set<string>();
   const treeHeads: { parent: string; end: Pt; join: Pt }[] = [];
@@ -731,7 +696,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
       if (okFor(d)(next)) d.pts.splice(0, d.pts.length, ...next);
     }
   }
-  guarded(() => squareEnds(movable.filter((d) => !treeTails.has(d.e.id)).map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, ok: okFor(d) }))));
+  squareEnds(movable.filter((d) => !treeTails.has(d.e.id)).map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, ok: okFor(d) })));
   for (const d of drawn) routes.set(d.e.id, d.pts);
   // Then the labels, which keep off every node, every other edge and every other label.
   const allNodes = [...order.map((n) => abs.get(n.id)!), ...vm.nodes.filter((n) => parentIds.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n))];
