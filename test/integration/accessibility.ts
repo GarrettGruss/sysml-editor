@@ -1,5 +1,5 @@
 import * as assert from "node:assert";
-import { copyFileSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import type { Ctx } from "./diagram-interaction.js";
@@ -96,7 +96,22 @@ export function accessibilityTests(c: Ctx): Test[] {
     }],
 
     ["accessibility (axe-core): the requirements editor, Document and Matrix views, in the four theme kinds, has no finding that docs/accessibility.md does not accept", async () => {
-      const scope: ReqScope = { kind: "package", qualifiedName: "Requirements" };
+      // A requirements package of its own, as the requirements tests make one: the fixture under another name.
+      const pkg = "AxeReq", file = "tmp-axe-req.sysml";
+      const text = readFileSync(path.join(root, "test", "fixtures", "requirements", "vehicle-spec.sysml"), "utf8").replace(/VehicleSpec/g, pkg);
+      writeFileSync(uriOf(file).fsPath, text);
+      const scope: ReqScope = { kind: "package", qualifiedName: pkg };
+      await vscode.workspace.openTextDocument(uriOf(file));
+      for (let attempt = 0; attempt < 4; attempt++) {
+        try {
+          await c.eventually(async () => assert.ok(api.model.index.findByQualifiedName(`${pkg}::Safety`).length > 0), `${pkg} is in the model`, 40000);
+          break;
+        } catch (e) {
+          if (attempt === 3) throw e;
+          writeFileSync(uriOf(file).fsPath, text); // ask again, as the requirements tests do
+        }
+      }
+      await c.eventually(async () => assert.ok(!api.model.index.getDocument(uriOf(file).toString())?.detailsPending), "details settled", 120000);
       await api.requirements.open(scope, "document");
       let page: Page | undefined;
       try {
@@ -117,7 +132,9 @@ export function accessibilityTests(c: Ctx): Test[] {
         assert.deepStrictEqual(api.requirements.errors(), [], "no webview errors");
       } finally {
         page?.close();
-        await api.requirements.close(scope);
+        await api.requirements.close(scope).catch(() => undefined);
+        await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+        rmSync(uriOf(file).fsPath, { force: true });
       }
     }],
 

@@ -17,10 +17,11 @@ describe("accepted axe findings", () => {
     expect(unaccepted(v, "diagram", acc).map((x) => x.id)).toEqual(["button-name"]);
     expect(unaccepted(v, "requirements", acc).map((x) => x.id)).toEqual(["color-contrast", "button-name"]);
   });
-  it("docs/accessibility.md lists each accepted finding once, on known surfaces, with a reason", () => {
+  it("docs/accessibility.md lists each rule once per surface, on known surfaces, with a reason", () => {
     const rows = parseAccepted(readFileSync(new URL("../docs/accessibility.md", import.meta.url), "utf8"));
     expect(rows.length).toBeGreaterThan(0);
-    expect(new Set(rows.map((r) => r.rule)).size).toBe(rows.length);
+    const pairs = rows.flatMap((r) => r.surfaces.map((x) => `${r.rule}/${x}`));
+    expect(new Set(pairs).size).toBe(pairs.length);
     for (const r of rows) {
       expect(r.reason.length, r.rule).toBeGreaterThan(10);
       for (const s of r.surfaces) expect(["all", ...SURFACES], `${r.rule}: ${s}`).toContain(s);

@@ -242,6 +242,7 @@ Surfaces: `diagram`, `requirements`, `properties`, or `all`. Open findings are a
 | `region` | all | The page is a panel inside VS Code, not a document; the toolbar, palette and panels are named regions of their own (`role="toolbar"`, `role="region"`). No WCAG criterion fails (best practice only) |
 | `landmark-one-main` | all | The same: VS Code supplies the window around a webview, which has no page-level `main` landmark (best practice only) |
 | `page-has-heading-one` | all | The same: a panel has no page title of its own (best practice only) |
+| `color-contrast` | properties | False positive of the check, dark theme only: the view has a transparent background over the side bar, and axe takes white behind it, so the foreground colour of the dark theme fails against it. The colours are the theme's own (`--vscode-foreground`); found in CI on 2026-12-22 |
 | `aria-allowed-attr` | requirements | Open: `aria-selected` on rows of the Matrix and on sections of the Document view, found in the harness on 2026-12-22. Group 11 (11.2) replaces it with `aria-current` in the Matrix; the Document sections are still open |
 | `color-contrast` | requirements | Open: the covered status label (11 px) has 3.8:1 in the dark theme and the muted text on a selected row 4.4:1 (4.5:1 needed), found in the harness on 2026-12-22 |
 | `link-in-text-block` | requirements | Open: links inside the "via" text differ from it by colour alone (1.09:1 in the dark theme), found in the harness on 2026-12-22 |
