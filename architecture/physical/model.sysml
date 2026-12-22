@@ -3736,7 +3736,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_commands {
-        // hash: e8fb3629e841b503
+        // hash: 5aff97c0e73665ad
         @CodeRef { path = "src/diagram/commands.ts"; symbol = "src/diagram/commands"; 'language' = "typescript"; }
         action addToActiveDiagram {
             // hash: 44c4bd57835d572f
