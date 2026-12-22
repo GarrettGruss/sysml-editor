@@ -6,7 +6,7 @@ package PhysicalModel {
         @CodeRef { path = ".github/workflows/deploy-branch-only.yml"; symbol = ".github/workflows/deploy-branch-only.yml"; 'language' = "file"; }
     }
     part crates__sysml_cli__apply_cmd {
-        // hash: f49c2efdf1b1ed17
+        // hash: 223f1e4dc22972ff
         @CodeRef { path = "crates/sysml-cli/src/apply_cmd.rs"; symbol = "crates::sysml-cli::apply_cmd"; 'language' = "rust"; }
         action run {
             // hash: e20bcb0ba5083b22
@@ -242,14 +242,14 @@ package PhysicalModel {
         @CodeRef { path = "crates/sysml-cli/src/main.rs"; symbol = "crates::sysml-cli"; 'language' = "rust"; }
     }
     part crates__sysml_cli__mcp {
-        // hash: 456d5ac7977f8f3f
+        // hash: 9911b8798b005b61
         @CodeRef { path = "crates/sysml-cli/src/mcp.rs"; symbol = "crates::sysml-cli::mcp"; 'language' = "rust"; }
         action apply_ops_once {
-            // hash: c4a8b1d23ad567c4
+            // hash: 9185b1b84de18287
             @CodeRef { path = "crates/sysml-cli/src/mcp.rs"; symbol = "crates::sysml-cli::mcp::apply_ops_once"; 'language' = "rust"; }
         }
         action call_once {
-            // hash: 0c282f1b7d0483d3
+            // hash: b83a4bedf3a83fd2
             @CodeRef { path = "crates/sysml-cli/src/mcp.rs"; symbol = "crates::sysml-cli::mcp::call_once"; 'language' = "rust"; }
         }
         action serve {
@@ -355,7 +355,7 @@ package PhysicalModel {
         @Infrastructure;
     }
     part crates__sysml_cli__verbs {
-        // hash: a405373b4ce32381
+        // hash: 997c51ec984555a6
         @CodeRef { path = "crates/sysml-cli/src/verbs.rs"; symbol = "crates::sysml-cli::verbs"; 'language' = "rust"; }
         action pick_server {
             // hash: 146f39c4b6532660

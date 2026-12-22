@@ -236,6 +236,13 @@ pub(crate) enum CallError {
     Server(String),
 }
 
+/// The folder a command was started in, spelled as the server spells its roots (without the
+/// `\\\\?\\` prefix `canonicalize` adds on Windows).
+fn folder_arg(p: &Path) -> String {
+    let p = crate::headless::canon(p).unwrap_or_else(|_| p.to_path_buf());
+    p.to_string_lossy().into_owned()
+}
+
 /// One call to the workspace server `rec` (the CLI verbs, #508): a fresh connection, `apply`
 /// false for a dry run so the server plans without writing.
 pub(crate) fn call_once(
@@ -255,7 +262,7 @@ pub(crate) fn call_once(
     let r = link
         .request_typed(
             "sysml/tool",
-            json!({ "name": name, "arguments": args, "apply": apply, "folder": folder.to_string_lossy() }),
+            json!({ "name": name, "arguments": args, "apply": apply, "folder": folder_arg(folder) }),
         )
         .map_err(|e| match e {
             LinkError::Lost(m) => CallError::OutcomeUnknown(format!(
@@ -294,7 +301,7 @@ pub(crate) fn apply_ops_once(
     let r = link
         .request_typed(
             "sysml/applyOps",
-            json!({ "ops": ops, "apply": true, "folder": folder.to_string_lossy() }),
+            json!({ "ops": ops, "apply": true, "folder": folder_arg(folder) }),
         )
         .map_err(|e| match e {
             LinkError::Lost(m) => CallError::OutcomeUnknown(format!(
@@ -368,7 +375,7 @@ impl Bridge {
         }
         // The server routes the plan: to the attached editor (reverse request `sysml/applyPlan`),
         // or to disk when no editor is attached. Trust is the editor's.
-        let params = json!({ "name": name, "arguments": args, "apply": true, "folder": self.ws.to_string_lossy() });
+        let params = json!({ "name": name, "arguments": args, "apply": true, "folder": folder_arg(&self.ws) });
         let link = self.link.as_mut().expect("link was just opened");
         match link.request("sysml/tool", params) {
             Ok(r) => Reply {
