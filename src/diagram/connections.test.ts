@@ -113,4 +113,10 @@ describe("insideLine", () => {
     expect(insideLine({ candidates: [], newKind: "general", nothing: false }, file)).toBe("Open Inside opens a new unsaved diagram");
     expect(insideLine({ candidates: [], nothing: true }, file)).toBe("Nothing is inside");
   });
+
+  it("does not offer the open diagram as its own inside", () => {
+    const own = { uri: "a/x.sysmld", kind: "general" as const, viaDefinition: false };
+    expect(insideLine({ candidates: [own], nothing: false }, file, "a/x.sysmld")).toBe("This diagram shows the inside");
+    expect(insideLine({ candidates: [own, { ...own, uri: "a/y.sysmld" }], nothing: false }, file, "a/x.sysmld")).toBe("y.sysmld");
+  });
 });

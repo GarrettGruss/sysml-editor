@@ -100,11 +100,13 @@ export function connectionsOf(index: ModelReader, el: Element, onDiagram: (e: El
   return groups;
 }
 
-/** The "Inside" line of a selected node: the diagram Open Inside would open, a new unsaved one, or nothing (D183). `file` names a diagram. */
-export function insideLine(inside: Inside, file: (uri: string) => string): string {
+/** The "Inside" line of a selected node of the diagram `here`: the diagram Open Inside would open, a new unsaved one, or nothing (D183). `file` names a diagram. */
+export function insideLine(inside: Inside, file: (uri: string) => string, here?: string): string {
   if (inside.nothing) return "Nothing is inside";
-  const first = inside.candidates[0];
+  const candidates = inside.candidates.filter((c) => c.uri !== here);
+  if (inside.candidates.length && !candidates.length) return "This diagram shows the inside";
+  const first = candidates[0];
   if (!first) return "Open Inside opens a new unsaved diagram";
-  if (inside.candidates.length > 1) return `Open Inside lets you choose one of ${inside.candidates.length} diagrams`;
+  if (candidates.length > 1) return `Open Inside lets you choose one of ${candidates.length} diagrams`;
   return first.viaDefinition ? `${file(first.uri)}, the diagram of its definition` : file(first.uri);
 }

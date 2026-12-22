@@ -1940,7 +1940,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       if (!d.doc.nodes.some((n) => n.id === node)) return; // a line: its panel lists no relations
       const el = d.elementOf(node);
       state = el
-        ? { node, inside: insideLine(insideOf(ctx.index, el, ctx.rootedAt), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri))), groups: connectionsOf(ctx.index, el, onDiagram) }
+        ? { node, inside: insideLine(insideOf(ctx.index, el, ctx.rootedAt), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)), doc.uri.toString()), groups: connectionsOf(ctx.index, el, onDiagram) }
         : { node, groups: [] };
     }
     const text = JSON.stringify(state);
