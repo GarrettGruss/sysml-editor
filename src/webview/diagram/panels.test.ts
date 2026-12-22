@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampWidth, dragWidth, initialHidden, MAX_WIDTH, MIN_CANVAS, MIN_WIDTH, stepWidth, widthOf } from "./panels.js";
+import { clampWidth, dragWidth, initialHidden, MAX_WIDTH, mergeUser, MIN_CANVAS, MIN_WIDTH, stepWidth, userView, widthOf } from "./panels.js";
 
 describe("panel widths (D199)", () => {
   it("clamp to the limits and to 40% of a narrow window", () => {
@@ -48,5 +48,22 @@ describe("panels at opening (D199)", () => {
   it("keep the choice of the user, whatever the room", () => {
     expect(initialHidden({ propsHidden: false, paletteHidden: false }, 500)).toEqual({ palette: false, props: false });
     expect(initialHidden({ propsHidden: true }, 1280)).toEqual({ palette: false, props: true });
+  });
+});
+
+describe("panel choices of the user (D199)", () => {
+  it("the user keeps the widths and the hidden panels; showing a panel in a narrow window holds for that view only", () => {
+    expect(userView({ paletteHidden: true, propsHidden: false, propsW: 300 })).toEqual({ paletteHidden: true, propsW: 300 });
+  });
+  it("another diagram and a restart start with them, and still leave room for the canvas", () => {
+    const v = mergeUser({}, userView({ paletteHidden: false, propsHidden: false, propsW: 300 }));
+    expect(v).toEqual({ propsW: 300 });
+    expect(initialHidden(v, 640).props).toBe(true);
+    expect(mergeUser({}, { paletteHidden: true })).toEqual({ paletteHidden: true });
+  });
+  it("an open view follows a panel hidden or shown elsewhere, and keeps one it shows on purpose", () => {
+    expect(mergeUser({ propsHidden: false }, { propsHidden: true }).propsHidden).toBe(true);
+    expect(mergeUser({ propsHidden: true }, {}).propsHidden).toBeUndefined();
+    expect(mergeUser({ propsHidden: false }, {}).propsHidden).toBe(false);
   });
 });

@@ -38,8 +38,8 @@ Files: new `src/webview/diagram/key-modes.ts` (+ test), `src/webview/diagram/{re
 
 ## 7. Outline
 Files: new `src/diagram/outline.ts` (+ test), new `src/tree/outline-view.ts`, `src/extension.ts` (registration), `src/diagram/diagram-editor.ts` (event for the active view model), `package.json` (view)
-- [ ] 7.1 Outline content without `vscode` (D197)
-- [ ] 7.2 The view; a row selects and brings into view
+- [x] 7.1 Outline content without `vscode` (D197)
+- [x] 7.2 The view; a row selects and brings into view
 
 ## 8. Relationships in Properties
 Files: `src/webview/diagram/tools.ts`, `src/diagram/connections.ts` (+ tests), `src/diagram/protocol.ts`, `src/diagram/diagram-editor.ts`

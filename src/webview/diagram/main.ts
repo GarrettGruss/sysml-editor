@@ -16,7 +16,7 @@ import type { VisibilityCommand } from "../../ui-gestures.js";
 import { SvgRenderer, type View } from "./renderer.js";
 import { hopsEnabled, setHopsEnabled } from "./crossings.js";
 import { exportBackground, mergeCandidates } from "./svg.js";
-import { Panels, type PanelSide, type PanelView } from "./panels.js";
+import { Panels, userView, type PanelSide, type PanelView } from "./panels.js";
 import { showShortcuts } from "./shortcuts.js";
 import { editWords, type EditWords } from "../../diagram/spoken.js";
 
@@ -159,7 +159,11 @@ function refreshEmpty(): void {
 const panelButtons = new Map<PanelSide, HTMLButtonElement>();
 const panels = new Panels({ palette: renderer.tools.palette, props: renderer.tools.props }, document.body, {
   get: () => vscode.getState() ?? {},
-  save: (patch) => vscode.setState({ ...vscode.getState(), ...patch }),
+  save: (view, fromUser) => {
+    const { paletteHidden: _a, propsHidden: _b, paletteW: _c, propsW: _d, ...rest } = vscode.getState() ?? {};
+    vscode.setState({ ...rest, ...view });
+    if (!fromUser) post({ type: "panels", view: userView(view) });
+  },
   changed: () => {
     for (const [side, b] of panelButtons) b.setAttribute("aria-pressed", String(!panels.hidden(side)));
     renderer.tools.dockNotice();
@@ -503,6 +507,9 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
   switch (m.type) {
     case "render":
       queue = queue.then(() => render(m.viewModel, m.generation)).catch(fail);
+      break;
+    case "panels":
+      panels.adopt(m.view);
       break;
     case "getMetrics":
       queue = queue.then(() => post({ type: "metricsResult", requestId: m.requestId, ...renderer.getMetrics(), ...(highlighter.shownText !== undefined ? { highlight: highlighter.shownText } : {}), ...(live.last ? { announcement: live.last } : {}) })).catch(fail);

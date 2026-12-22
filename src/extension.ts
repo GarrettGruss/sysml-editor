@@ -1,3 +1,4 @@
+import { DiagramOutlineProvider } from "./tree/outline-view.js";
 import { OpenDocumentSync, type OpenText } from "./client/sync-open-documents.js";
 import { stat as statFile, readFile as readFileBytes } from "node:fs/promises";
 import { createHash } from "node:crypto";
@@ -58,6 +59,8 @@ export interface TestApi {
   view: vscode.TreeView<ModelNode>;
   agent: AgentIntegration;
   diagram: DiagramTestApi;
+  /** The Diagram Outline view. */
+  outline: DiagramOutlineProvider["testApi"];
   /** How many model/plan requests the Rust planner has sent (rust core only). */
   planCount(): number;
   dnd: ModelTreeDragAndDrop;
@@ -119,6 +122,12 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   // Diagrams read the server's model (#618), so opening one needs no local index.
   const diagramReader = { get ready() { return serverIndex.ready; }, index: serverIndex };
   const diagrams = new DiagramEditorProvider(context.extensionUri, (m) => log.warn(m), logger, diagramReader);
+  diagrams.panelViews = {
+    get: () => context.globalState.get("sysml.diagram.panels", {}),
+    save: (v) => void context.globalState.update("sysml.diagram.panels", v),
+  };
+  const outline = new DiagramOutlineProvider(diagrams);
+  context.subscriptions.push(outline, outline.attach());
   const files = new DiagramFiles();
   const diagramDeps = { reader: diagramReader, diagrams, files };
   const modelHost = new VsCodeModelHost(diagrams, files, (m) => log.warn(m), logger, treeIndex);
@@ -473,7 +482,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   context.subscriptions.push(markdown);
   // With the server's model the tests read it through `model.index` and `model.ready`.
   const testModel = new Proxy(model, { get: (t, p) => (p === "index" ? serverIndex : p === "ready" ? serverIndex.ready : Reflect.get(t, p, t) as unknown) });
-  return { rustClient, rustTree, serverIndex, planCount: () => modelHost.planner?.count ?? 0, extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model: testModel, provider: testProvider, view, agent, diagram: diagrams.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
+  return { rustClient, rustTree, serverIndex, planCount: () => modelHost.planner?.count ?? 0, extendMarkdownIt: (md) => markdown.extendMarkdownIt(md), markdownPreview: markdown, model: testModel, provider: testProvider, view, agent, diagram: diagrams.testApi, outline: outline.testApi, dnd, edit, requirements: requirements.testApi, search: { post: (m) => search.handle(m), query: () => provider.query }, properties: { post: (m) => propertiesView.handle(m), state: () => propertiesView.lastState, select: (n) => properties.model.select(n, "tree") }, newEntry: newEntry.testApi, ui: uiDriver, surfaces: { noteTree: (nodes) => noteTreeSelection(nodes, false), noteText: noteTextSelection } };
 }
 
 export function deactivate(): void {}
