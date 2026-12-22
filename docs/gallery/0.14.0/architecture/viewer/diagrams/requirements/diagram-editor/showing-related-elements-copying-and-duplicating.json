@@ -1,0 +1,446 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 573
+    },
+    {
+     "x": 412,
+     "y": 573
+    },
+    {
+     "x": 412,
+     "y": 483
+    },
+    {
+     "x": 472,
+     "y": 483
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 450
+    },
+    {
+     "x": 472,
+     "y": 450
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 275,
+     "y": 70
+    },
+    {
+     "x": 467,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 607
+    },
+    {
+     "x": 472,
+     "y": 607
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 730
+    },
+    {
+     "x": 412,
+     "y": 730
+    },
+    {
+     "x": 412,
+     "y": 640
+    },
+    {
+     "x": 472,
+     "y": 640
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 330
+    },
+    {
+     "x": 412,
+     "y": 330
+    },
+    {
+     "x": 412,
+     "y": 223
+    },
+    {
+     "x": 472,
+     "y": 223
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 190
+    },
+    {
+     "x": 472,
+     "y": 190
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n10"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about showing related elements, copying and duplicating (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+  "title": "Diagram editor: showing related elements, copying and duplicating"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A node command SHALL list the direct parts and ports of the selected element, own and inherited, with a tick for each one drawn. Ticking adds the node and its lines; unticking removes only the node and its lines from the diagram. This is a layout edit; the model text SHALL NOT change.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 472,
+    "y": 417
+   },
+   "id": "n1",
+   "keyword": "«requirement»",
+   "label": "<DED-46> ShowAndHidePartsAndPorts",
+   "props": {
+    "documentation": "A node command SHALL list the direct parts and ports of the selected element, own and inherited, with a tick for each one drawn. Ticking adds the node and its lines; unticking removes only the node and its lines from the diagram. This is a layout edit; the model text SHALL NOT change.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ShowAndHidePartsAndPorts",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ShowAndHidePartsAndPorts",
+    "shortName": "DED-46"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram editor SHALL duplicate selected nodes and their elements from the node menu, the Duplicate command and with Ctrl+D as one saved model edit and one undo step.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 472,
+    "y": 157
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<DED-70> DuplicateNodes",
+   "props": {
+    "documentation": "The diagram editor SHALL duplicate selected nodes and their elements from the node menu, the Duplicate command and with Ctrl+D as one saved model edit and one undo step.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DuplicateNodes",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::DuplicateNodes",
+    "shortName": "DED-70"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 21,
+    "y": 400
+   },
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "Keyboard",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Keyboard",
+    "qualifiedName": "DiagramWebviewStructure::Keyboard"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 30,
+    "y": 680
+   },
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 280
+   },
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "DiagramEditorPanel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramEditorPanel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditorPanel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The planners of the diagram commands for style, visibility, layout groups and the clipboard; some ask the user to pick or name something (style, visibility), others ask nothing (Group for Layout, copy and paste). Each result is a layout edit that the editor applies.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "DiagramLayoutCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The planners of the diagram commands for style, visibility, layout groups and the clipboard; some ask the user to pick or name something (style, visibility), others ask nothing (Group for Layout, copy and paste). Each result is a layout edit that the editor applies.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramLayoutCommands",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramLayoutCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 540
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "DiagramState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramState",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 140
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "RenameMove",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RenameMove",
+    "qualifiedName": "RustCoreEditStructure::RenameMove"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Copy SHALL put references to the selected nodes and the lines among them on a clipboard shared by all open diagrams; paste SHALL add nodes for the same elements, offset from the copied position, skipping elements already drawn. Pasting SHALL NOT create model elements. Paste into a diagram whose kind cannot show an element SHALL skip it and report how many.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 467,
+    "y": 20
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<DED-48> CopyAndPasteNodes",
+   "props": {
+    "documentation": "Copy SHALL put references to the selected nodes and the lines among them on a clipboard shared by all open diagrams; paste SHALL add nodes for the same elements, offset from the copied position, skipping elements already drawn. Pasting SHALL NOT create model elements. Paste into a diagram whose kind cannot show an element SHALL skip it and report how many.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CopyAndPasteNodes",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::CopyAndPasteNodes",
+    "shortName": "DED-48"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A node command SHALL ask for relation kinds among those present for the selected element (connections, flows, specialization, typing, satisfy, verify, derivation, ownership) and add the related nodes and lines not yet drawn, laid out near the source. This is a layout edit.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 472,
+    "y": 573
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<DED-47> DisplayRelatedElements",
+   "props": {
+    "documentation": "A node command SHALL ask for relation kinds among those present for the selected element (connections, flows, specialization, typing, satisfy, verify, derivation, ownership) and add the related nodes and lines not yet drawn, laid out near the source. This is a layout edit.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DisplayRelatedElements",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::DisplayRelatedElements",
+    "shortName": "DED-47"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqDiagramEditor::DiagramEditorCapability::ShowAndHidePartsAndPorts"
+}

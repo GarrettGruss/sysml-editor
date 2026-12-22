@@ -1,0 +1,158 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "serverProjectLookup",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "serverLoop : ServerLoop"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "projectState : ProjectState"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "serverPlanRouting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "serverLoop : ServerLoop"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planService : PlanService"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "serverFormatRouting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "serverLoop : ServerLoop"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "formatService : FormatService"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "interface",
+  "name": "serverFollowRouting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "serverLoop : ServerLoop"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "followService : FollowService"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The request loop and the services it calls.",
+  "kind": "part def",
+  "name": "RequestServer",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::RequestServer"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "serverLoop",
+  "owner": "LanguageServerStructure::RequestServer",
+  "qualifiedName": "LanguageServerStructure::RequestServer::serverLoop",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "followService : FollowService"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "formatService : FormatService"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "planService : PlanService"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "projectState : ProjectState"
+   }
+  ],
+  "type": "ServerLoop"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "projectState",
+  "owner": "LanguageServerStructure::RequestServer",
+  "qualifiedName": "LanguageServerStructure::RequestServer::projectState",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "serverLoop : ServerLoop"
+   }
+  ],
+  "type": "ProjectState"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "planService",
+  "owner": "LanguageServerStructure::RequestServer",
+  "qualifiedName": "LanguageServerStructure::RequestServer::planService",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "serverLoop : ServerLoop"
+   }
+  ],
+  "type": "PlanService"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "formatService",
+  "owner": "LanguageServerStructure::RequestServer",
+  "qualifiedName": "LanguageServerStructure::RequestServer::formatService",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "serverLoop : ServerLoop"
+   }
+  ],
+  "type": "FormatService"
+ },
+ "n6": {
+  "kind": "part",
+  "name": "followService",
+  "owner": "LanguageServerStructure::RequestServer",
+  "qualifiedName": "LanguageServerStructure::RequestServer::followService",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "serverLoop : ServerLoop"
+   }
+  ],
+  "type": "FollowService"
+ }
+}

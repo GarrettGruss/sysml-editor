@@ -1,0 +1,292 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "What does the Agent tools (MCP) interface offer?\nEach box is a group of entries; the entries are in the documents.",
+  "title": "Agent tools (MCP): groups of the interface"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml_list_files : McpTool",
+      "sysml_get_element_tree : McpTool",
+      "sysml_get_element : McpTool",
+      "sysml_validate : McpTool",
+      "sysml_relationship_kinds : McpTool",
+      "sysml_related_elements : McpTool",
+      "sysml_delete_impact : McpTool",
+      "sysml_shown_in : McpTool",
+      "sysml_guide : McpTool"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Tools that read the model: files, elements, trees, relations, validation and guides.",
+   "geometry": {
+    "h": 250,
+    "w": 242,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«item def»",
+   "label": "McpReadTools",
+   "props": {
+    "documentation": "Tools that read the model: files, elements, trees, relations, validation and guides.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "McpReadTools",
+    "qualifiedName": "SurfaceMcp::McpReadTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml_create_element : McpTool",
+      "sysml_set_element_properties : McpTool",
+      "sysml_create_relationship : McpTool",
+      "sysml_rename_element : McpTool",
+      "sysml_delete_element : McpTool",
+      "sysml_duplicate_element : McpTool",
+      "sysml_redefine_feature : McpTool",
+      "sysml_repair_element : McpTool",
+      "sysml_set_visibility : McpTool",
+      "sysml_find_replace : McpTool",
+      "sysml_export_package : McpTool",
+      "sysml_set_expression : McpTool"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Tools that change the model: create, rename, delete, set, relate, repair and refactor.",
+   "geometry": {
+    "h": 314,
+    "w": 238,
+    "x": 302,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«item def»",
+   "label": "McpEditTools",
+   "props": {
+    "documentation": "Tools that change the model: create, rename, delete, set, relate, repair and refactor.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "McpEditTools",
+    "qualifiedName": "SurfaceMcp::McpEditTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml_set_transition : McpTool",
+      "sysml_state_action : McpTool",
+      "sysml_add_case_member : McpTool",
+      "sysml_create_variation : McpTool",
+      "sysml_set_variant : McpTool"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Tools that edit states, transitions, cases and variations.",
+   "geometry": {
+    "h": 186,
+    "w": 253,
+    "x": 580,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«item def»",
+   "label": "McpBehaviourTools",
+   "props": {
+    "documentation": "Tools that edit states, transitions, cases and variations.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "McpBehaviourTools",
+    "qualifiedName": "SurfaceMcp::McpBehaviourTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml_create_requirement : McpTool",
+      "sysml_requirement_part : McpTool",
+      "sysml_read_requirements_document : McpTool",
+      "sysml_read_verification_matrix : McpTool"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Tools that read and write requirements and their documents.",
+   "geometry": {
+    "h": 170,
+    "w": 273,
+    "x": 20,
+    "y": 374
+   },
+   "id": "n5",
+   "keyword": "«item def»",
+   "label": "McpRequirementsTools",
+   "props": {
+    "documentation": "Tools that read and write requirements and their documents.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "McpRequirementsTools",
+    "qualifiedName": "SurfaceMcp::McpRequirementsTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml_list_diagrams : McpTool",
+      "sysml_read_diagram : McpTool",
+      "sysml_create_diagram : McpTool",
+      "sysml_add_to_diagram : McpTool",
+      "sysml_remove_from_diagram : McpTool",
+      "sysml_layout_diagram : McpTool",
+      "sysml_diagram_view : McpTool",
+      "sysml_show_hide_diagram_members : McpTool",
+      "sysml_apply_diagram_aspect : McpTool",
+      "sysml_diagram_check : McpTool",
+      "sysml_build_diagrams : McpTool"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Tools that read, build, lay out and style diagrams.",
+   "geometry": {
+    "h": 282,
+    "w": 277,
+    "x": 333,
+    "y": 374
+   },
+   "id": "n6",
+   "keyword": "«item def»",
+   "label": "McpDiagramTools",
+   "props": {
+    "documentation": "Tools that read, build, lay out and style diagrams.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "McpDiagramTools",
+    "qualifiedName": "SurfaceMcp::McpDiagramTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml_dodaf_generate : McpTool",
+      "sysml_physical_extract : McpTool",
+      "sysml_physical_allocate : McpTool",
+      "sysml_physical_check : McpTool"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Tools that generate DoDAF documents and extract, allocate and check the physical model.",
+   "geometry": {
+    "h": 186,
+    "w": 251,
+    "x": 650,
+    "y": 374
+   },
+   "id": "n7",
+   "keyword": "«item def»",
+   "label": "McpDodafAndPhysicalTools",
+   "props": {
+    "documentation": "Tools that generate DoDAF documents and extract, allocate and check the physical model.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "McpDodafAndPhysicalTools",
+    "qualifiedName": "SurfaceMcp::McpDodafAndPhysicalTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml_get_editor_context : McpTool",
+      "sysml_ui_state : McpTool",
+      "sysml_ui_diagram : McpTool",
+      "sysml_ui_requirements : McpTool",
+      "sysml_ui_tree : McpTool",
+      "sysml_ui_screenshot : McpTool",
+      "sysml_ui_command : McpTool",
+      "sysml_ui_answer : McpTool",
+      "sysml_ui_highlight : McpTool",
+      "sysml_ui_wait_for_user : McpTool"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Tools that drive and read the open editor: state, screenshots, commands, prompts and highlights.",
+   "geometry": {
+    "h": 282,
+    "w": 257,
+    "x": 20,
+    "y": 696
+   },
+   "id": "n8",
+   "keyword": "«item def»",
+   "label": "McpEditorTools",
+   "props": {
+    "documentation": "Tools that drive and read the open editor: state, screenshots, commands, prompts and highlights.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "McpEditorTools",
+    "qualifiedName": "SurfaceMcp::McpEditorTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "SurfaceMcp"
+}

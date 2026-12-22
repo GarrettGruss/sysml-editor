@@ -1,0 +1,335 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-16> EditRequirements"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-16> EditRequirements"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-16> EditRequirements"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-17> AgentToolsCoverBehaviourDiagrams"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-17> AgentToolsCoverBehaviourDiagrams"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-18> AgentToolsEditBehaviour"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-18> AgentToolsEditBehaviour"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-41> UseCaseTools"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-41> UseCaseTools"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Agent tools SHALL include tools to create a requirement and to add satisfy, verify, and derivation relationships, producing the same text as the requirements editor.",
+  "kind": "requirement",
+  "name": "EditRequirements",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::EditRequirements",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsTools"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "Agent tools SHALL be able to create and delete actions, states, successions, transitions, and messages, producing the same text as the behaviour diagrams.",
+  "kind": "requirement",
+  "name": "AgentToolsEditBehaviour",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::AgentToolsEditBehaviour",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelEditTools"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "Agent tools SHALL create `use case def`, `use case`, `actor`, `subject` and `include use case`, and `sysml_relationship_kinds` SHALL report `include` where the target is a use case.",
+  "kind": "requirement",
+  "name": "UseCaseTools",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::UseCaseTools",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RelationEdits"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The diagram service for the agent tools in the open editor: the diagram tools that need the open editor (writes, images, the editor context), the render queue, the image size cap, the descriptions of diagrams and the build steps.",
+  "kind": "part def",
+  "name": "DiagramAgentService",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramAgentService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-17> AgentToolsCoverBehaviourDiagrams"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Plans and reading for behaviour: successions, transitions, state actions, messages, use cases and variability.",
+  "kind": "part def",
+  "name": "BehaviourEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::BehaviourEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-18> AgentToolsEditBehaviour"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-41> UseCaseTools"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+  "kind": "part def",
+  "name": "DiagramTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::DiagramTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-17> AgentToolsCoverBehaviourDiagrams"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The write tools: create, set properties, relationships, repair, redefine, duplicate, transitions, state actions, case members, variations, requirement parts, expressions, package export and find and replace.",
+  "kind": "part def",
+  "name": "ModelEditTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::ModelEditTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-18> AgentToolsEditBehaviour"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+  "kind": "part def",
+  "name": "RelationEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RelationEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-16> EditRequirements"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-41> UseCaseTools"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Plans for the requirements editor: verify and derivation links, sections and paragraphs of a requirements document, and the parts of a requirement.",
+  "kind": "part def",
+  "name": "RequirementEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RequirementEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-16> EditRequirements"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The requirements tools and the requirements model they read: a package as a specification document, creating a requirement, the verification matrix and the Markdown export of a requirements package.",
+  "kind": "part def",
+  "name": "RequirementsTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RequirementsTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-16> EditRequirements"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The diagram tools (list, read as JSON and PNG, generate, add, remove, re-run layout) SHALL work for Action Flow, State Transition, and Sequence views. The JSON description SHALL include successions, transitions with their trigger, guard, and effect, and messages with their order.",
+  "kind": "requirement",
+  "name": "AgentToolsCoverBehaviourDiagrams",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::AgentToolsCoverBehaviourDiagrams",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramTools"
+   }
+  ]
+ }
+}

@@ -1,0 +1,190 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n2",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 271,
+     "y": 129
+    },
+    {
+     "x": 469,
+     "y": 129
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n2"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n3",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 271,
+     "y": 154
+    },
+    {
+     "x": 287,
+     "y": 154
+    },
+    {
+     "x": 287,
+     "y": 215
+    },
+    {
+     "x": 469,
+     "y": 215
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n3"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 271,
+     "y": 104
+    },
+    {
+     "x": 287,
+     "y": 104
+    },
+    {
+     "x": 287,
+     "y": 43
+    },
+    {
+     "x": 469,
+     "y": 43
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Tool handlers own?\nDoDAF tools owns 4 modules; the 3 with most entry points are shown, 1 more are in crates/sysml-core/src/tools (1).",
+  "title": "Code ownership: Tool handlers: DoDAF tools"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 271,
+    "x": 469,
+    "y": 106
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__tools__dodaf_checks",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__tools__dodaf_checks",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__tools__dodaf_checks"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 251,
+    "x": 469,
+    "y": 192
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__tools__dodaf_gen",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__tools__dodaf_gen",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__tools__dodaf_gen"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 265,
+    "x": 469,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__tools__dodaf_tables",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__tools__dodaf_tables",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__tools__dodaf_tables"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The DoDAF tool: the library copy, the plan with its checks and the generation of views, tables and the document.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 20,
+    "y": 79
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "DodafTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The DoDAF tool: the library copy, the plan with its checks and the generation of views, tables and the document.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DodafTools",
+    "qualifiedName": "RustCoreEditStructure::DodafTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "RustCoreEditStructure::ToolHandlers"
+}

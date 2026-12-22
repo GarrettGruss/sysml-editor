@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "MarkdownPreviewStructure::MarkdownPreview",
+  "sources": [
+    "logical/structure/markdown-preview.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "MarkdownPreviewStructure::PreviewPlugin",
+      "x": 20,
+      "y": 140,
+      "w": 255,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "MarkdownPreviewStructure::PreviewResolve",
+      "x": 20,
+      "y": 20,
+      "w": 255,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "MarkdownPreviewStructure::PreviewScript",
+      "x": 20,
+      "y": 302,
+      "w": 258,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::src_markdown_plugin",
+      "x": 473,
+      "y": 150,
+      "w": 148,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::src_markdown_preview",
+      "x": 473,
+      "y": 236,
+      "w": 157,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::src_markdown_resolve",
+      "x": 473,
+      "y": 47,
+      "w": 154,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "PhysicalModel::src_webview_markdown_preview",
+      "x": 476,
+      "y": 399,
+      "w": 213,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "PhysicalModel::src_webview_markdown_serial",
+      "x": 476,
+      "y": 313,
+      "w": 199,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n2:n5": {
+      "points": [
+        {
+          "x": 275,
+          "y": 173
+        },
+        {
+          "x": 473,
+          "y": 173
+        }
+      ]
+    },
+    "d:allocation:n2:n6": {
+      "points": [
+        {
+          "x": 275,
+          "y": 207
+        },
+        {
+          "x": 291,
+          "y": 207
+        },
+        {
+          "x": 291,
+          "y": 259
+        },
+        {
+          "x": 473,
+          "y": 259
+        }
+      ]
+    },
+    "d:allocation:n3:n7": {
+      "points": [
+        {
+          "x": 275,
+          "y": 70
+        },
+        {
+          "x": 473,
+          "y": 70
+        }
+      ]
+    },
+    "d:allocation:n4:n8": {
+      "points": [
+        {
+          "x": 278,
+          "y": 369
+        },
+        {
+          "x": 294,
+          "y": 369
+        },
+        {
+          "x": 294,
+          "y": 422
+        },
+        {
+          "x": 476,
+          "y": 422
+        }
+      ]
+    },
+    "d:allocation:n4:n9": {
+      "points": [
+        {
+          "x": 278,
+          "y": 336
+        },
+        {
+          "x": 476,
+          "y": 336
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Markdown preview own?",
+    "title": "Code ownership: Markdown preview"
+  }
+}

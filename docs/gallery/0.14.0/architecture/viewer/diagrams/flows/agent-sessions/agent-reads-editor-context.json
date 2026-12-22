@@ -1,0 +1,829 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 222
+    },
+    {
+     "x": 146,
+     "y": 222
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "answerToAgent : ToolResult",
+   "points": [
+    {
+     "x": 1213,
+     "y": 932
+    },
+    {
+     "x": 1340,
+     "y": 932
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e11",
+   "points": [
+    {
+     "x": 1340,
+     "y": 964
+    },
+    {
+     "x": 1236,
+     "y": 964
+    },
+    {
+     "x": 1236,
+     "y": 1020
+    },
+    {
+     "x": 84,
+     "y": 1020
+    },
+    {
+     "x": 84,
+     "y": 942
+    },
+    {
+     "x": 66,
+     "y": 942
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "selectionMade : UserAction",
+   "points": [
+    {
+     "x": 406,
+     "y": 222
+    },
+    {
+     "x": 542,
+     "y": 222
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "selectionNoted : EditorContext",
+   "points": [
+    {
+     "x": 799,
+     "y": 222
+    },
+    {
+     "x": 961,
+     "y": 222
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 1213,
+     "y": 212
+    },
+    {
+     "x": 1342,
+     "y": 212
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e5",
+   "label": "contextCall : ToolCall",
+   "points": [
+    {
+     "x": 1342,
+     "y": 244
+    },
+    {
+     "x": 1236,
+     "y": 244
+    },
+    {
+     "x": 1236,
+     "y": 332
+    },
+    {
+     "x": 1216,
+     "y": 332
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "points": [
+    {
+     "x": 1086.5,
+     "y": 460
+    },
+    {
+     "x": 1086.5,
+     "y": 500
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "points": [
+    {
+     "x": 1086.5,
+     "y": 648
+    },
+    {
+     "x": 1086.5,
+     "y": 688
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e8",
+   "label": "askContext : ToolCall",
+   "points": [
+    {
+     "x": 963,
+     "y": 762
+    },
+    {
+     "x": 815,
+     "y": 762
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "contextAnswer : EditorContext",
+   "points": [
+    {
+     "x": 815,
+     "y": 788
+    },
+    {
+     "x": 940,
+     "y": 788
+    },
+    {
+     "x": 940,
+     "y": 892
+    },
+    {
+     "x": 960,
+     "y": 892
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n11"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "An AI agent asks what the user is looking at and gets the open surface and the selected elements.",
+  "title": "Flow: Agent reads editor context"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor notes each selection of the user; when the agent calls sysml_get_editor_context the hosted server checks who calls, the router sends the tool to the extension, the input is checked against the schema, and the extension joins the noted selection with the open diagram.",
+   "geometry": {
+    "h": 1032,
+    "w": 1636,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "AgentReadsEditorContextFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The editor notes each selection of the user; when the agent calls sysml_get_editor_context the hosted server checks who calls, the router sends the tool to the extension, the input is checked against the schema, and the extension joins the noted selection with the open diagram.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "AgentReadsEditorContextFlow",
+    "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tool layer checks the input against the schema of the tool before the handler sees it.",
+   "geometry": {
+    "h": 148,
+    "w": 248,
+    "x": 943,
+    "y": 668
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "checkInput : CheckToolInput",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The tool layer checks the input against the schema of the tool before the handler sees it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkInput",
+    "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer::checkInput",
+    "type": "FnMcpServer::UiTools::CheckToolInput"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The hosted server returns the answer to the agent.",
+   "geometry": {
+    "h": 132,
+    "w": 253,
+    "x": 940,
+    "y": 856
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "replyToAgent : ServeMcpTools",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The hosted server returns the answer to the agent.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "replyToAgent",
+    "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer::replyToAgent",
+    "type": "FnMcpServer::Hosting::ServeMcpTools"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 192
+   },
+   "id": "n12",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 909
+   },
+   "id": "n13",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler selects an element in the Model view, a diagram or the requirements editor.",
+   "geometry": {
+    "h": 84,
+    "w": 260,
+    "x": 126,
+    "y": 160
+   },
+   "id": "n2",
+   "keyword": "«perform»",
+   "label": "selectElement",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentReadsEditorContextFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler selects an element in the Model view, a diagram or the requirements editor.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "selectElement",
+    "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::modeler::selectElement"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent calls sysml_get_editor_context over HTTP.",
+   "geometry": {
+    "h": 84,
+    "w": 241,
+    "x": 1322,
+    "y": 160
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "askContext",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentReadsEditorContextFlow::aiAgent",
+    "path": "aiAgent",
+    "type": "AiAgent"
+   },
+   "props": {
+    "documentation": "The agent calls sysml_get_editor_context over HTTP.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askContext",
+    "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::aiAgent::askContext"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent reads the surface, the selection and the open diagram.",
+   "geometry": {
+    "h": 84,
+    "w": 245,
+    "x": 1320,
+    "y": 880
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "readContext",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentReadsEditorContextFlow::aiAgent",
+    "path": "aiAgent",
+    "type": "AiAgent"
+   },
+   "props": {
+    "documentation": "The agent reads the surface, the selection and the open diagram.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readContext",
+    "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::aiAgent::readContext"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension remembers which tree nodes, text range, diagram items and requirements are selected.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 522,
+    "y": 152
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "noteSelection : TrackEditorSelection",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentReadsEditorContextFlow::extensionHost",
+    "path": "extensionHost",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension remembers which tree nodes, text range, diagram items and requirements are selected.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "noteSelection",
+    "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::extensionHost::noteSelection",
+    "type": "FnExtensionHost::Lifecycle::TrackEditorSelection"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension joins the noted selection with the diagram that is open and answers.",
+   "geometry": {
+    "h": 84,
+    "w": 290,
+    "x": 505,
+    "y": 700
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "joinWithOpenDiagram : ReadEditorContextTool",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentReadsEditorContextFlow::extensionHost",
+    "path": "extensionHost",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension joins the noted selection with the diagram that is open and answers.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "joinWithOpenDiagram",
+    "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::extensionHost::joinWithOpenDiagram",
+    "type": "FnExtensionHostDiagram::Agent::ReadEditorContextTool"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tool layer keeps which surface the user used last and what is selected in it.",
+   "geometry": {
+    "h": 84,
+    "w": 252,
+    "x": 941,
+    "y": 160
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "keepSelection : ReadEditorContext",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The tool layer keeps which surface the user used last and what is selected in it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "keepSelection",
+    "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer::keepSelection",
+    "type": "FnMcpServer::UiTools::ReadEditorContext"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The hosted server accepts the call only from the loopback address, with the right host name and the secret token, and not from a browser.",
+   "geometry": {
+    "h": 148,
+    "w": 259,
+    "x": 937,
+    "y": 292
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "acceptCall : ServeMcpTools",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The hosted server accepts the call only from the loopback address, with the right host name and the secret token, and not from a browser.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "acceptCall",
+    "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer::acceptCall",
+    "type": "FnMcpServer::Hosting::ServeMcpTools"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The router keeps this tool in the extension, because only the extension knows the open diagram.",
+   "geometry": {
+    "h": 148,
+    "w": 253,
+    "x": 940,
+    "y": 480
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "routeCall : RouteToolCall",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The router keeps this tool in the extension, because only the extension knows the open diagram.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "routeCall",
+    "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer::routeCall",
+    "type": "FnMcpServer::AgentHosting::RouteToolCall"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::UiTools::CheckToolInput"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::UiTools::CheckToolInput::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::UiTools::CheckToolInput::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from CheckToolInput)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::UiTools::CheckToolInput"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::UiTools::CheckToolInput::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::UiTools::CheckToolInput::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from CheckToolInput)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::Hosting::ServeMcpTools"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from ServeMcpTools)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::Hosting::ServeMcpTools"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from ServeMcpTools)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::Hosting::ServeMcpTools"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from ServeMcpTools)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::Hosting::ServeMcpTools"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from ServeMcpTools)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::AgentHosting::RouteToolCall"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from RouteToolCall)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::AgentHosting::RouteToolCall"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from RouteToolCall)"
+  }
+ ],
+ "root": "FlowAgentSessions::AgentReadsEditorContextFlow",
+ "swimlanes": true
+}

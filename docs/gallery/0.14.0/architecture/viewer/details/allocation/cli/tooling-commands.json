@@ -1,0 +1,131 @@
+{
+ "d:allocation:n2:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PhysicalCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_cli__physical_cmd"
+   }
+  ]
+ },
+ "d:allocation:n3:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ServerCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_cli__server_cmd"
+   }
+  ]
+ },
+ "d:allocation:n4:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SkillsInstall"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_cli__skills_cmd"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "physical extract, allocate and check on the command line.",
+  "kind": "part def",
+  "name": "PhysicalCommands",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::PhysicalCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_cli__physical_cmd"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "server --stdio, which runs the language server in this process, and server status, which lists the running ones.",
+  "kind": "part def",
+  "name": "ServerCommands",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::ServerCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_cli__server_cmd"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Installs the agent skills embedded in the binary.",
+  "kind": "part def",
+  "name": "SkillsInstall",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::SkillsInstall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_cli__skills_cmd"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "crates__sysml_cli__physical_cmd",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_cli__physical_cmd",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "PhysicalCommands"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "crates__sysml_cli__server_cmd",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_cli__server_cmd",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ServerCommands"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "crates__sysml_cli__skills_cmd",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_cli__skills_cmd",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "SkillsInstall"
+   }
+  ]
+ }
+}

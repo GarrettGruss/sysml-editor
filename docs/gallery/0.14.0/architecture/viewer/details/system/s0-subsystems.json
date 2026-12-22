@@ -1,0 +1,118 @@
+{
+ "n10": {
+  "documentation": "The gallery viewer: a read-only page for a browser that shows the diagrams of an acceptance run, and the scripts that build the gallery of all runs.",
+  "kind": "part",
+  "name": "webViewer",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::webViewer",
+  "type": "WebViewer"
+ },
+ "n11": {
+  "documentation": "The agent server: it offers the model tools to AI agents over MCP, through a bridge or over HTTP (see AgentToolBridge and AgentToolHttp in Context), registers its tools with VS Code's own agent features, and also holds the tools that drive the editor's own pages for tests and the tutor. The extension host creates this server, and the commands of the whole extension register through its file src/command-events.ts.",
+  "kind": "part",
+  "name": "mcpServer",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::mcpServer",
+  "type": "McpServer"
+ },
+ "n12": {
+  "documentation": "The build and release tooling: the bundler, the packaging, the install script, the parser parity gate and the workflows that run on GitHub.",
+  "kind": "part",
+  "name": "buildRelease",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::buildRelease",
+  "type": "BuildRelease"
+ },
+ "n13": {
+  "documentation": "The extension side of the preview: the plugin that marks diagram links and the code that resolves them against the model.",
+  "kind": "part def",
+  "name": "PreviewExtensionSide",
+  "owner": "MarkdownPreviewStructure",
+  "qualifiedName": "MarkdownPreviewStructure::PreviewExtensionSide"
+ },
+ "n14": {
+  "documentation": "The Node program an agent starts (dist/mcp-bridge.js): it forwards the MCP messages on standard input to the server hosted by the extension over HTTP, finds that server from its discovery record and keeps running when the server goes away.",
+  "kind": "part def",
+  "name": "NodeBridge",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::NodeBridge"
+ },
+ "n15": {
+  "documentation": "The sysml mcp command, written in Rust: it answers an agent on standard input as an MCP server, sends tool calls to the live language server over its socket or runs them on the files, writes the entry for itself into the agent configuration and shows whether a server is live. The command line verbs use its socket calls to reach a running server.",
+  "kind": "part def",
+  "name": "SysmlMcpCommand",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::SysmlMcpCommand"
+ },
+ "n16": {
+  "documentation": "The scripts that export a model's diagrams and details as viewer data and build and extend the gallery.",
+  "kind": "part def",
+  "name": "GalleryBuild",
+  "owner": "WebViewerStructure",
+  "qualifiedName": "WebViewerStructure::GalleryBuild"
+ },
+ "n2": {
+  "documentation": "The core: the Rust library that reads SysML text, holds the model, checks it, plans edits and runs the agent tools. It has no user interface.",
+  "kind": "part",
+  "name": "rustCore",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::rustCore",
+  "type": "RustCore"
+ },
+ "n3": {
+  "documentation": "The language server: one program for each VS Code window (several can serve one folder), which the extension host starts and which answers the editor about the files that are open, including text not yet saved. It is the binary sysml run as sysml server.",
+  "kind": "part",
+  "name": "languageServer",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::languageServer",
+  "type": "LanguageServer"
+ },
+ "n4": {
+  "documentation": "The command line: the same model operations as the editor, as the program sysml, for people, scripts, pipelines and agents.",
+  "kind": "part",
+  "name": "cli",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::cli",
+  "type": "Cli"
+ },
+ "n5": {
+  "documentation": "The physical tool: it reads the source code into a physical model, that is a model of the code as modules and dependencies, and links the logical model to it.",
+  "kind": "part",
+  "name": "sysmlPhysical",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::sysmlPhysical",
+  "type": "SysmlPhysical"
+ },
+ "n6": {
+  "documentation": "The extension host: the part of the VS Code extension that runs as a Node.js program inside VS Code. It owns the commands, the model tree and the editors, and it opens the pages. It also creates the agent server when it activates, and every command of the extension registers through src/command-events.ts, which the agent server's UI driver owns.",
+  "kind": "part",
+  "name": "extensionHost",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::extensionHost",
+  "type": "ExtensionHost"
+ },
+ "n7": {
+  "documentation": "The diagram page: a page, that is a web program in a sandboxed window with no access to the model, which draws a diagram and sends what the user does to the extension host.",
+  "kind": "part",
+  "name": "diagramWebview",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::diagramWebview",
+  "type": "DiagramWebview"
+ },
+ "n8": {
+  "documentation": "The requirements page: a page that draws the requirements document and tables and sends what the user does to the extension host.",
+  "kind": "part",
+  "name": "requirementsWebview",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::requirementsWebview",
+  "type": "RequirementsWebview"
+ },
+ "n9": {
+  "documentation": "The Markdown preview support: it draws diagrams that a Markdown file links, inside the Markdown preview of VS Code.",
+  "kind": "part",
+  "name": "markdownPreview",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::markdownPreview",
+  "type": "MarkdownPreview"
+ }
+}

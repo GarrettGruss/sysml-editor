@@ -328,8 +328,11 @@ package ReqProjectServers {
     satisfy ProjectServersCapability::EqualNamesInAProjectAndItsDependency by ExtensionHostDiagramStructure::DiagramState;
     satisfy ProjectServersCapability::EqualNamesInAProjectAndItsDependency by ExtensionHostDiagramStructure::DiagramLint;
     satisfy ProjectServersCapability::EqualNamesInAProjectAndItsDependency by RustCoreStructure::CheckReport;
+    satisfy ProjectServersCapability::EqualNamesInAProjectAndItsDependency by RustCoreEditStructure::RenameMove;
+    satisfy ProjectServersCapability::EqualNamesInAProjectAndItsDependency by RustCoreEditStructure::PlanCore;
     satisfy ProjectServersCapability::DependencyFilesInADiagram by ExtensionHostDiagramStructure::DiagramState;
-    satisfy ProjectServersCapability::DependencyFilesInADiagram by RustCoreEditStructure::DiagramSync;
+    satisfy ProjectServersCapability::DependencyFilesInADiagram by LanguageServerStructure::ServerLoop;
+    satisfy ProjectServersCapability::DependencyFilesInADiagram by RustCoreEditStructure::DiagramTools;
     satisfy ProjectServersCapability::DeleteAcrossOpenProjects by LanguageServerStructure::FollowService;
     satisfy ProjectServersCapability::DeleteAcrossOpenProjects by RustCoreEditStructure::RenameMove;
     satisfy ProjectServersCapability::DeleteAcrossOpenProjects by ExtensionHostStructure::ModelEditHost;
@@ -345,7 +348,7 @@ package ReqProjectServers {
     satisfy ProjectServersCapability::ManifestsCreatedAndDeleted by ExtensionHostStructure::ServerLink;
     satisfy ProjectServersCapability::ModelViewWithSeveralProjects by ExtensionHostStructure::ModelTreeView;
     satisfy ProjectServersCapability::OneProjectUnchanged by LanguageServerStructure::ProjectState;
-    // derived from 20 of 27 requirements (leaves of LanguageServer satisfy them); not a judgement of its own
+    // derived from 21 of 27 requirements (leaves of LanguageServer satisfy them); not a judgement of its own
     satisfy ProjectServersCapability by LanguageServerStructure::LanguageServer;
     // derived from 12 of 27 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
     satisfy ProjectServersCapability by ExtensionHostStructure::ExtensionHost;

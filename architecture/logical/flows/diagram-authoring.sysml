@@ -637,7 +637,7 @@ package FlowDiagramAuthoring {
         if severalDiagrams then modeler.chooseDiagram;
         if oneDiagram then host.openDiagram;
         else host.makeDiagram;
-        flow nothingInside of ContextInterfaces::ScreenUpdate from host.findInside to modeler.seeResult {
+        flow nothingInsideNotice of ContextInterfaces::ScreenUpdate from host.findInside to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         flow diagramList of ContextInterfaces::ScreenUpdate from host.findInside to modeler.chooseDiagram {

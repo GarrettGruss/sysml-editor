@@ -1,0 +1,249 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 79
+    },
+    {
+     "x": 325,
+     "y": 79
+    },
+    {
+     "x": 325,
+     "y": 210
+    },
+    {
+     "x": 469,
+     "y": 210
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 95.67
+    },
+    {
+     "x": 311,
+     "y": 95.67
+    },
+    {
+     "x": 311,
+     "y": 322
+    },
+    {
+     "x": 469,
+     "y": 322
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 109
+    },
+    {
+     "x": 303,
+     "y": 109
+    },
+    {
+     "x": 303,
+     "y": 347
+    },
+    {
+     "x": 469,
+     "y": 347
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 129
+    },
+    {
+     "x": 293,
+     "y": 129
+    },
+    {
+     "x": 293,
+     "y": 372
+    },
+    {
+     "x": 469,
+     "y": 372
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 69
+    },
+    {
+     "x": 469,
+     "y": 69
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "Which capabilities does Rust core serve in the area agents, command line and viewing?\nRust core also helps to satisfy Accessibility through its leaves (see their requirement views).",
+  "title": "Rust core: the capabilities it serves (agents, command line and viewing)"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Rust library that holds everything about SysML text: it reads text into a syntax tree, keeps the model of all files, checks it, plans edits as text changes, formats, reads project manifests, handles diagram files and runs the agent tools. It reads the model, manifest and diagram files of a workspace itself and writes sysml.lock, the ID file and migrated diagram files. It has no user interface and knows nothing of VS Code or the language server protocol.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 45
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "RustCore",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Rust library that holds everything about SysML text: it reads text into a syntax tree, keeps the model of all files, checks it, plans edits as text changes, formats, reads project manifests, handles diagram files and runs the agent tools. It reads the model, manifest and diagram files of a workspace itself and writes sysml.lock, the ID file and migrated diagram files. It has no user interface and knows nothing of VS Code or the language server protocol.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RustCore",
+    "qualifiedName": "RustCoreStructure::RustCore"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 469,
+    "y": 160
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<AGI> AgentIntegrationCapability",
+   "props": {
+    "documentation": "The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AgentIntegrationCapability",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability",
+    "shortName": "AGI"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 469,
+    "y": 300
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<ARC> ArchitectureConstraintsCapability",
+   "props": {
+    "documentation": "The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ArchitectureConstraintsCapability",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+    "shortName": "ARC"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The `sysml` command line: parse, validate, edit, query and tool commands that work with or without a running server.",
+   "geometry": {
+    "h": 100,
+    "w": 249,
+    "x": 469,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<CLI> CliCapability",
+   "props": {
+    "documentation": "The `sysml` command line: parse, validate, edit, query and tool commands that work with or without a running server.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CliCapability",
+    "qualifiedName": "ReqCli::CliCapability",
+    "shortName": "CLI"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "RustCoreStructure::RustCore"
+}

@@ -1,0 +1,156 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runViewerBuild"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "runScript : AcceptanceRun",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runViewerBuild"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "bundleViewerPage : BundleViewerPage"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "scriptReport : GalleryAddReport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "bundleViewerPage : BundleViewerPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readReport"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readReport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Without the viewer page of its version a case cannot be published: the site build stops with an error that tells the maintainer to run this script.",
+  "kind": "action def",
+  "name": "BuildViewerPageForVersionFlow",
+  "owner": "FlowReleaseAndGallery",
+  "qualifiedName": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow"
+ },
+ "n2": {
+  "documentation": "The maintainer runs gallery-viewer for the version.",
+  "kind": "perform",
+  "name": "runViewerBuild",
+  "owner": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::maintainer",
+  "qualifiedName": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::maintainer::runViewerBuild",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "bundleViewerPage : BundleViewerPage"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The maintainer sees which files the script wrote.",
+  "kind": "perform",
+  "name": "readReport",
+  "owner": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::maintainer",
+  "qualifiedName": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::maintainer::readReport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "bundleViewerPage : BundleViewerPage"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The bundler turns the viewer page and the diagram page's style into one script and one style sheet in the folder of the version.",
+  "kind": "perform",
+  "name": "bundleViewerPage",
+  "owner": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::buildRelease",
+  "qualifiedName": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::buildRelease::bundleViewerPage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readReport"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "runViewerBuild"
+   }
+  ],
+  "type": "FnBuildRelease::Packaging::BundleViewerPage"
+ },
+ "n5": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "runViewerBuild"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readReport"
+   }
+  ]
+ },
+ "pin:n4:webBundle": {
+  "kind": "item",
+  "name": "webBundle",
+  "owner": "FnBuildRelease::Packaging::BundleViewerPage",
+  "qualifiedName": "FnBuildRelease::Packaging::BundleViewerPage::webBundle",
+  "type": "WebBundle"
+ }
+}

@@ -4,9 +4,9 @@ import json,re,subprocess,sys,glob,os
 W=os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))   # the repository root (this folder is architecture/tools/requirements)
 PRE={'accessibility':'ACC','agent-acceptance':'AAC','agent-integration':'AGI','cli':'CLI','diagram-editor':'DED','diagram-files':'DFI','diagram-swimlanes':'DSW','dodaf-document':'DDC','dodaf-library':'DLB','dodaf-tables':'DTB','formatter':'FMT','language-server':'LSP','markdown-preview':'MDP','model-editing':'MED','model-synchronization':'MSY','model-tree-view':'MTV','physical-model':'PHM','project-manifest':'PMF','project-servers':'PSV','requirements-editor':'RQE','text-first-authoring':'TFA','web-viewer':'WVW','diagram-layout':'DLY'}
 def w(s): return ' '.join(s.split())
-def blocks(path):
+def blocks(path,text=None):
     """split a spec file at '### Requirement:' headers, then at '#### Scenario:' headers"""
-    t=open(path).read()
+    t=text if text is not None else open(path).read()
     res=[]
     for chunk in re.split(r'(?m)^### Requirement: ',t)[1:]:
         head,rest=chunk.split('\n',1)
@@ -22,19 +22,23 @@ spec={}   # capability -> (purpose, {requirement title: (statement, {scenario ti
 def add(cap,reqs,purpose):
     spec[cap]=(w(purpose),{h:(st,{sh:sx for sh,sx in sc}) for h,st,sc in reqs})
     if len({h for h,_,_ in reqs})!=len(reqs): print('DUPLICATE requirement title in',cap)
+deltas={}   # capability -> requirements of changes that are not archived yet: (kind, blocks)
+for path in sorted(glob.glob(f'{W}/openspec/changes/*/specs/*/spec.md')):
+    parts=re.split(r'(?m)^## (ADDED|MODIFIED|REMOVED|RENAMED) Requirements\n',open(path).read())
+    for kind,body in zip(parts[1::2],parts[2::2]):
+        if kind in ('REMOVED','RENAMED'): raise SystemExit(f'{path}: {kind} is not handled')
+        deltas.setdefault(path.split('/')[-2],[]).append((kind,blocks(None,body)))
 for cap in PRE:
-    if cap=='diagram-layout': continue
     path=f'{W}/openspec/specs/{cap}/spec.md'
     t=open(path).read(); pur=re.search(r'(?s)## Purpose\n(.*?)\n## Requirements',t).group(1)
     reqs=blocks(path)
-    if cap=='diagram-editor':
-        d=blocks(f'{W}/openspec/changes/refine-quick-handles/specs/diagram-editor/spec.md')
-        mod=[x for x in d if x[0]=='Quick-connect handles']; assert len(mod)==1
-        i=[j for j,x in enumerate(reqs) if x[0]=='Quick-connect handles']; assert len(i)==1
-        reqs[i[0]]=mod[0]
-        reqs+= [x for x in d if x[0]!='Quick-connect handles']
+    for kind,more in deltas.get(cap,[]):
+        for x in more:
+            at=[k for k,y in enumerate(reqs) if y[0]==x[0]]
+            if kind=='MODIFIED': assert len(at)==1,x[0]; reqs[at[0]]=x
+            else: assert not at,x[0]; reqs.append(x)
     add(cap,reqs,pur)
-add('diagram-layout',blocks(f'{W}/openspec/changes/add-layout-groups/specs/diagram-layout/spec.md'),'The goal is 80% less agent effort on layout. The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.')
+assert set(deltas)<=set(PRE), 'a change adds a capability without a prefix in PRE: '+', '.join(set(deltas)-set(PRE))
 HERE=os.path.dirname(os.path.abspath(__file__))
 arc=[l.split(' | ',1) for l in open(HERE+'/arc.txt').read().split('\n') if l.strip()]
 spec['architecture-constraints']=('The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.',{t:(w(x),{}) for t,x in arc})
@@ -46,7 +50,7 @@ tid={r[0]:r for r in table}
 exp={}; extitle={}; bad=0
 for p in PRE.values(): pass
 for cap,(pur,reqs) in spec.items():
-    exp[PRE[cap]]=pur; extitle[PRE[cap]]={'diagram-layout':'Why and New Capabilities','architecture-constraints':'Architecture constraints'}.get(cap,'Purpose')
+    exp[PRE[cap]]=pur; extitle[PRE[cap]]={'architecture-constraints':'Architecture constraints'}.get(cap,'Purpose')
 for rid,cap,title,state in table:
     if state=='retired': continue
     if cap not in spec: print('TABLE row of unknown capability',rid,cap);bad+=1;continue

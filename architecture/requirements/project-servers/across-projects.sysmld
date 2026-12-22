@@ -14,144 +14,144 @@
     {
       "id": "n10",
       "ref": "ReqProjectServers::ProjectServersCapability::OtherEditsStayInOneProject",
-      "x": 1187,
-      "y": 20,
+      "x": 51,
+      "y": 650,
       "w": 257,
       "h": 100
     },
     {
       "id": "n11",
       "ref": "ReqProjectServers::ProjectServersCapability::UndoWithSeveralProjects",
-      "x": 1273,
-      "y": 840,
+      "x": 51,
+      "y": 230,
       "w": 258,
       "h": 100
     },
     {
       "id": "n12",
       "ref": "ExtensionHostDiagramStructure::DiagramState",
-      "x": 20,
-      "y": 420,
+      "x": 415,
+      "y": 440,
       "w": 260,
       "h": 100
     },
     {
       "id": "n13",
       "ref": "ExtensionHostStructure::ModelEditHost",
-      "x": 814,
-      "y": 616,
+      "x": 417,
+      "y": 20,
       "w": 257,
       "h": 100
     },
     {
       "id": "n14",
       "ref": "LanguageServerStructure::FollowService",
-      "x": 812,
-      "y": 310,
+      "x": 416,
+      "y": 160,
       "w": 259,
       "h": 100
     },
     {
       "id": "n15",
       "ref": "LanguageServerStructure::PlanService",
-      "x": 20,
-      "y": 20,
+      "x": 765,
+      "y": 790,
       "w": 259,
       "h": 100
     },
     {
       "id": "n16",
       "ref": "LanguageServerStructure::ProjectState",
-      "x": 741,
-      "y": 37,
+      "x": 418,
+      "y": 580,
       "w": 254,
-      "h": 100
-    },
-    {
-      "id": "n17",
-      "ref": "RustCoreEditStructure::DiagramSync",
-      "x": 34,
-      "y": 560,
-      "w": 246,
       "h": 100
     },
     {
       "id": "n18",
       "ref": "RustCoreEditStructure::RenameMove",
-      "x": 811,
-      "y": 462,
+      "x": 415,
+      "y": 300,
       "w": 260,
       "h": 100
     },
     {
       "id": "n19",
       "ref": "RustCoreStructure::CheckReport",
-      "x": 23,
-      "y": 280,
+      "x": 417,
+      "y": 720,
       "w": 257,
       "h": 100
     },
     {
       "id": "n2",
       "ref": "ReqProjectServers::ProjectServersCapability::DependenciesBetweenOpenProjects",
-      "x": 1187,
-      "y": 160,
+      "x": 751,
+      "y": 650,
       "w": 287,
+      "h": 100
+    },
+    {
+      "id": "n20",
+      "ref": "RustCoreEditStructure::PlanCore",
+      "x": 419,
+      "y": 860,
+      "w": 252,
       "h": 100
     },
     {
       "id": "n3",
       "ref": "ReqProjectServers::ProjectServersCapability::EditingAnOpenDependency",
-      "x": 471,
-      "y": 20,
+      "x": 420,
+      "y": 1000,
       "w": 250,
       "h": 100
     },
     {
       "id": "n4",
       "ref": "ReqProjectServers::ProjectServersCapability::RenameAcrossOpenProjects",
-      "x": 1273,
-      "y": 420,
+      "x": 766,
+      "y": 510,
       "w": 257,
       "h": 100
     },
     {
       "id": "n5",
       "ref": "ReqProjectServers::ProjectServersCapability::FindAndReplaceAcrossOpenProjects",
-      "x": 1273,
-      "y": 560,
+      "x": 34,
+      "y": 370,
       "w": 292,
       "h": 100
     },
     {
       "id": "n6",
       "ref": "ReqProjectServers::ProjectServersCapability::EqualNamesInAProjectAndItsDependency",
-      "x": 472,
-      "y": 297,
+      "x": 20,
+      "y": 790,
       "w": 319,
       "h": 100
     },
     {
       "id": "n7",
       "ref": "ReqProjectServers::ProjectServersCapability::DependencyFilesInADiagram",
-      "x": 472,
-      "y": 453,
+      "x": 51,
+      "y": 510,
       "w": 257,
       "h": 100
     },
     {
       "id": "n8",
       "ref": "ReqProjectServers::ProjectServersCapability::DeleteAcrossOpenProjects",
-      "x": 1273,
-      "y": 700,
+      "x": 765,
+      "y": 370,
       "w": 259,
       "h": 100
     },
     {
       "id": "n9",
       "ref": "ReqProjectServers::ProjectServersCapability::DependentsThatAreNotOpen",
-      "x": 1273,
-      "y": 280,
+      "x": 765,
+      "y": 230,
       "w": 259,
       "h": 100
     }
@@ -171,20 +171,20 @@
       "target": "n2",
       "points": [
         {
-          "x": 995,
-          "y": 103
+          "x": 672,
+          "y": 660
         },
         {
-          "x": 1011,
-          "y": 103
+          "x": 732,
+          "y": 660
         },
         {
-          "x": 1011,
-          "y": 210
+          "x": 732,
+          "y": 668
         },
         {
-          "x": 1187,
-          "y": 210
+          "x": 751,
+          "y": 668
         }
       ]
     },
@@ -202,12 +202,20 @@
       "target": "n3",
       "points": [
         {
-          "x": 279,
-          "y": 70
+          "x": 765,
+          "y": 868
         },
         {
-          "x": 471,
-          "y": 70
+          "x": 692,
+          "y": 868
+        },
+        {
+          "x": 692,
+          "y": 1020
+        },
+        {
+          "x": 670,
+          "y": 1020
         }
       ]
     },
@@ -225,20 +233,24 @@
       "target": "n4",
       "points": [
         {
-          "x": 1071,
-          "y": 350
+          "x": 675,
+          "y": 210
         },
         {
-          "x": 1141,
-          "y": 350
+          "x": 1036,
+          "y": 210
         },
         {
-          "x": 1141,
-          "y": 453
+          "x": 1036,
+          "y": 490
         },
         {
-          "x": 1273,
-          "y": 453
+          "x": 1004,
+          "y": 490
+        },
+        {
+          "x": 1004,
+          "y": 510
         }
       ]
     },
@@ -256,12 +268,24 @@
       "target": "n4",
       "points": [
         {
-          "x": 1071,
-          "y": 487
+          "x": 659,
+          "y": 400
         },
         {
-          "x": 1273,
-          "y": 487
+          "x": 659,
+          "y": 420
+        },
+        {
+          "x": 748,
+          "y": 420
+        },
+        {
+          "x": 748,
+          "y": 532
+        },
+        {
+          "x": 766,
+          "y": 532
         }
       ]
     },
@@ -279,28 +303,20 @@
       "target": "n5",
       "points": [
         {
-          "x": 1071,
-          "y": 370
+          "x": 416,
+          "y": 244
         },
         {
-          "x": 1131,
-          "y": 370
+          "x": 354,
+          "y": 244
         },
         {
-          "x": 1131,
-          "y": 518
+          "x": 354,
+          "y": 417
         },
         {
-          "x": 1213,
-          "y": 518
-        },
-        {
-          "x": 1213,
-          "y": 585
-        },
-        {
-          "x": 1273,
-          "y": 585
+          "x": 326,
+          "y": 417
         }
       ]
     },
@@ -318,20 +334,20 @@
       "target": "n5",
       "points": [
         {
-          "x": 1071,
-          "y": 512
+          "x": 415,
+          "y": 380
         },
         {
-          "x": 1113,
-          "y": 512
+          "x": 366,
+          "y": 380
         },
         {
-          "x": 1113,
-          "y": 610
+          "x": 366,
+          "y": 442
         },
         {
-          "x": 1273,
-          "y": 610
+          "x": 326,
+          "y": 442
         }
       ]
     },
@@ -349,20 +365,20 @@
       "target": "n5",
       "points": [
         {
-          "x": 1071,
-          "y": 641
+          "x": 417,
+          "y": 104
         },
         {
-          "x": 1219,
-          "y": 641
+          "x": 342,
+          "y": 104
         },
         {
-          "x": 1219,
-          "y": 635
+          "x": 342,
+          "y": 392
         },
         {
-          "x": 1273,
-          "y": 635
+          "x": 326,
+          "y": 392
         }
       ]
     },
@@ -380,20 +396,16 @@
       "target": "n6",
       "points": [
         {
-          "x": 280,
-          "y": 453
+          "x": 415,
+          "y": 490
         },
         {
-          "x": 412,
-          "y": 453
+          "x": 36,
+          "y": 490
         },
         {
-          "x": 412,
-          "y": 363
-        },
-        {
-          "x": 472,
-          "y": 363
+          "x": 36,
+          "y": 790
         }
       ]
     },
@@ -411,12 +423,20 @@
       "target": "n6",
       "points": [
         {
-          "x": 280,
-          "y": 330
+          "x": 417,
+          "y": 804
         },
         {
-          "x": 472,
-          "y": 330
+          "x": 356,
+          "y": 804
+        },
+        {
+          "x": 356,
+          "y": 812
+        },
+        {
+          "x": 339,
+          "y": 812
         }
       ]
     },
@@ -434,43 +454,20 @@
       "target": "n7",
       "points": [
         {
-          "x": 280,
-          "y": 487
+          "x": 415,
+          "y": 524
         },
         {
-          "x": 472,
-          "y": 487
-        }
-      ]
-    },
-    {
-      "id": "e21",
-      "locator": {
-        "owner": "ReqProjectServers",
-        "kind": "satisfy",
-        "ends": [
-          "ProjectServersCapability::DependencyFilesInADiagram",
-          "RustCoreEditStructure::DiagramSync"
-        ]
-      },
-      "source": "n17",
-      "target": "n7",
-      "points": [
-        {
-          "x": 280,
-          "y": 610
+          "x": 324,
+          "y": 524
         },
         {
-          "x": 412,
-          "y": 610
+          "x": 324,
+          "y": 532
         },
         {
-          "x": 412,
-          "y": 520
-        },
-        {
-          "x": 472,
-          "y": 520
+          "x": 308,
+          "y": 532
         }
       ]
     },
@@ -488,28 +485,28 @@
       "target": "n8",
       "points": [
         {
-          "x": 1071,
-          "y": 390
+          "x": 652,
+          "y": 260
         },
         {
-          "x": 1121,
-          "y": 390
+          "x": 652,
+          "y": 284
         },
         {
-          "x": 1121,
-          "y": 672
+          "x": 748,
+          "y": 284
         },
         {
-          "x": 1213,
-          "y": 672
+          "x": 748,
+          "y": 350
         },
         {
-          "x": 1213,
-          "y": 725
+          "x": 788,
+          "y": 350
         },
         {
-          "x": 1273,
-          "y": 725
+          "x": 788,
+          "y": 370
         }
       ]
     },
@@ -527,20 +524,20 @@
       "target": "n8",
       "points": [
         {
-          "x": 1071,
-          "y": 537
+          "x": 675,
+          "y": 380
         },
         {
-          "x": 1105,
-          "y": 537
+          "x": 748,
+          "y": 380
         },
         {
-          "x": 1105,
-          "y": 750
+          "x": 748,
+          "y": 388
         },
         {
-          "x": 1273,
-          "y": 750
+          "x": 765,
+          "y": 388
         }
       ]
     },
@@ -558,28 +555,32 @@
       "target": "n8",
       "points": [
         {
-          "x": 1071,
-          "y": 666
+          "x": 674,
+          "y": 100
         },
         {
-          "x": 1097,
-          "y": 666
+          "x": 1036,
+          "y": 100
         },
         {
-          "x": 1097,
-          "y": 781
+          "x": 1036,
+          "y": 204
         },
         {
-          "x": 1213,
-          "y": 781
+          "x": 1052,
+          "y": 204
         },
         {
-          "x": 1213,
-          "y": 775
+          "x": 1052,
+          "y": 340
         },
         {
-          "x": 1273,
-          "y": 775
+          "x": 1004,
+          "y": 340
+        },
+        {
+          "x": 1004,
+          "y": 370
         }
       ]
     },
@@ -597,12 +598,20 @@
       "target": "n9",
       "points": [
         {
-          "x": 1071,
-          "y": 330
+          "x": 675,
+          "y": 244
         },
         {
-          "x": 1273,
-          "y": 330
+          "x": 748,
+          "y": 244
+        },
+        {
+          "x": 748,
+          "y": 252
+        },
+        {
+          "x": 765,
+          "y": 252
         }
       ]
     },
@@ -620,12 +629,20 @@
       "target": "n10",
       "points": [
         {
-          "x": 995,
-          "y": 70
+          "x": 418,
+          "y": 660
         },
         {
-          "x": 1187,
-          "y": 70
+          "x": 332,
+          "y": 660
+        },
+        {
+          "x": 332,
+          "y": 668
+        },
+        {
+          "x": 308,
+          "y": 668
         }
       ]
     },
@@ -643,27 +660,93 @@
       "target": "n11",
       "points": [
         {
-          "x": 1071,
-          "y": 691
+          "x": 417,
+          "y": 72
         },
         {
-          "x": 1087,
-          "y": 691
+          "x": 292,
+          "y": 72
         },
         {
-          "x": 1087,
-          "y": 890
+          "x": 292,
+          "y": 230
+        }
+      ]
+    },
+    {
+      "id": "e28",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::EqualNamesInAProjectAndItsDependency",
+          "RustCoreEditStructure::RenameMove"
+        ]
+      },
+      "source": "n18",
+      "target": "n6",
+      "points": [
+        {
+          "x": 431,
+          "y": 400
         },
         {
-          "x": 1273,
-          "y": 890
+          "x": 431,
+          "y": 428
+        },
+        {
+          "x": 684,
+          "y": 428
+        },
+        {
+          "x": 684,
+          "y": 564
+        },
+        {
+          "x": 316,
+          "y": 564
+        },
+        {
+          "x": 316,
+          "y": 790
+        }
+      ]
+    },
+    {
+      "id": "e29",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability::EqualNamesInAProjectAndItsDependency",
+          "RustCoreEditStructure::PlanCore"
+        ]
+      },
+      "source": "n20",
+      "target": "n6",
+      "points": [
+        {
+          "x": 419,
+          "y": 876
+        },
+        {
+          "x": 356,
+          "y": 876
+        },
+        {
+          "x": 356,
+          "y": 868
+        },
+        {
+          "x": 339,
+          "y": 868
         }
       ]
     }
   ],
   "frame": {
     "kind": "req",
-    "legend": "What is required about across projects (project servers), and which parts do it?\nPSV: Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs.\nLeft out because they only share the work: Diagram lint, Model service, Model tree view",
+    "legend": "What is required about across projects (project servers), and which parts do it?\nPSV: Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs.\nLeft out because they only share the work: Diagram lint, Model service, Model tree view, Server loop, Diagram tools",
     "title": "Project servers: across projects"
   }
 }

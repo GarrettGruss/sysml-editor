@@ -1,0 +1,751 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 727
+    },
+    {
+     "x": 469,
+     "y": 727
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 768
+    },
+    {
+     "x": 293,
+     "y": 768
+    },
+    {
+     "x": 293,
+     "y": 990
+    },
+    {
+     "x": 469,
+     "y": 990
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 1023
+    },
+    {
+     "x": 469,
+     "y": 1023
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 309
+    },
+    {
+     "x": 469,
+     "y": 309
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 672
+    },
+    {
+     "x": 293,
+     "y": 672
+    },
+    {
+     "x": 293,
+     "y": 355
+    },
+    {
+     "x": 469,
+     "y": 355
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 210
+    },
+    {
+     "x": 405,
+     "y": 210
+    },
+    {
+     "x": 405,
+     "y": 103
+    },
+    {
+     "x": 465,
+     "y": 103
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 70
+    },
+    {
+     "x": 465,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 688
+    },
+    {
+     "x": 303,
+     "y": 688
+    },
+    {
+     "x": 303,
+     "y": 450
+    },
+    {
+     "x": 469,
+     "y": 450
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 704
+    },
+    {
+     "x": 313,
+     "y": 704
+    },
+    {
+     "x": 313,
+     "y": 574
+    },
+    {
+     "x": 469,
+     "y": 574
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1002,
+     "y": 70
+    },
+    {
+     "x": 1194,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1002,
+     "y": 103
+    },
+    {
+     "x": 1018,
+     "y": 103
+    },
+    {
+     "x": 1018,
+     "y": 210
+    },
+    {
+     "x": 1194,
+     "y": 210
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 883
+    },
+    {
+     "x": 469,
+     "y": 883
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 752
+    },
+    {
+     "x": 303,
+     "y": 752
+    },
+    {
+     "x": 303,
+     "y": 850
+    },
+    {
+     "x": 469,
+     "y": 850
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n14"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about reading the model (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+  "title": "Agent integration: reading the model"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Agent tools SHALL include tools to list SysML files, browse the element hierarchy, and get an element's details (kind, qualified name, type, multiplicity, documentation, owned members, relationships, source location) as structured JSON.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 469,
+    "y": 677
+   },
+   "id": "n1",
+   "keyword": "«requirement»",
+   "label": "<AGI-03> ReadModelStructure",
+   "props": {
+    "documentation": "Agent tools SHALL include tools to list SysML files, browse the element hierarchy, and get an element's details (kind, qualified name, type, multiplicity, documentation, owned members, relationships, source location) as structured JSON.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ReadModelStructure",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure",
+    "shortName": "AGI-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml_get_element` SHALL report the relationships of an element and, for a usage, its inherited features with their declaring definition.",
+   "geometry": {
+    "h": 84,
+    "w": 401,
+    "x": 469,
+    "y": 429
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<AGI-38> ElementReadReportsRelationshipsAndInheritedFeatures",
+   "props": {
+    "documentation": "`sysml_get_element` SHALL report the relationships of an element and, for a usage, its inherited features with their declaring definition.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ElementReadReportsRelationshipsAndInheritedFeatures",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ElementReadReportsRelationshipsAndInheritedFeatures",
+    "shortName": "AGI-38"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Agent read tools SHALL report the direction (`in`, `out`, `inout`) of features.",
+   "geometry": {
+    "h": 84,
+    "w": 253,
+    "x": 469,
+    "y": 553
+   },
+   "id": "n11",
+   "keyword": "«requirement»",
+   "label": "<AGI-19> FeatureDirectionInReadTools",
+   "props": {
+    "documentation": "Agent read tools SHALL report the direction (`in`, `out`, `inout`) of features.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FeatureDirectionInReadTools",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::FeatureDirectionInReadTools",
+    "shortName": "AGI-19"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Agent tools SHALL include a tool that returns the document view of a package as Markdown (headings with generated numbers, table of contents, paragraphs, requirement items, appendices), with each heading and requirement annotated by its qualified name.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 1194,
+    "y": 20
+   },
+   "id": "n12",
+   "keyword": "«requirement»",
+   "label": "<AGI-15> ReadRequirementsDocument",
+   "props": {
+    "documentation": "Agent tools SHALL include a tool that returns the document view of a package as Markdown (headings with generated numbers, table of contents, paragraphs, requirement items, appendices), with each heading and requirement annotated by its qualified name.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ReadRequirementsDocument",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ReadRequirementsDocument",
+    "shortName": "AGI-15"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent tool `sysml_read_verification_matrix` SHALL return the matrix for a scope with the same rows, columns, and status as the editor.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 1194,
+    "y": 160
+   },
+   "id": "n13",
+   "keyword": "«requirement»",
+   "label": "<AGI-20> ReadVerificationMatrixTool",
+   "props": {
+    "documentation": "The agent tool `sysml_read_verification_matrix` SHALL return the matrix for a scope with the same rows, columns, and status as the editor.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ReadVerificationMatrixTool",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ReadVerificationMatrixTool",
+    "shortName": "AGI-20"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml_relationship_kinds` SHALL return the valid relationship kinds for a source and target and the reason each other kind is refused. It SHALL NOT change the model.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 469,
+    "y": 817
+   },
+   "id": "n14",
+   "keyword": "«requirement»",
+   "label": "<AGI-35> RelationshipKindsQuery",
+   "props": {
+    "documentation": "`sysml_relationship_kinds` SHALL return the valid relationship kinds for a source and target and the reason each other kind is refused. It SHALL NOT change the model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RelationshipKindsQuery",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::RelationshipKindsQuery",
+    "shortName": "AGI-35"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Agent tools SHALL include a validate tool that reports syntax errors and unresolved names for one file or the whole workspace, each with file, line, and message. It SHALL reflect unsaved editor content, and files changed on disk by an agent SHALL be included without the agent doing anything else.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 469,
+    "y": 957
+   },
+   "id": "n15",
+   "keyword": "«requirement»",
+   "label": "<AGI-04> ValidateModel",
+   "props": {
+    "documentation": "Agent tools SHALL include a validate tool that reports syntax errors and unresolved names for one file or the whole workspace, each with file, line, and message. It SHALL reflect unsaved editor content, and files changed on disk by an agent SHALL be included without the agent doing anything else.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ValidateModel",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ValidateModel",
+    "shortName": "AGI-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml_validate` SHALL report specification rule diagnostics with the element and the rule, and one error for an incomplete redefinition.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 469,
+    "y": 289
+   },
+   "id": "n16",
+   "keyword": "«requirement»",
+   "label": "<AGI-40> ValidationReportsRules",
+   "props": {
+    "documentation": "`sysml_validate` SHALL report specification rule diagnostics with the element and the rule, and one error for an incomplete redefinition.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ValidationReportsRules",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ValidationReportsRules",
+    "shortName": "AGI-40"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram service for the agent tools in the open editor: the diagram tools that need the open editor (writes, images, the editor context), the render queue, the image size cap, the descriptions of diagrams and the build steps.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "DiagramAgentService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The diagram service for the agent tools in the open editor: the diagram tools that need the open editor (writes, images, the editor context), the render queue, the image size cap, the descriptions of diagrams and the build steps.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramAgentService",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramAgentService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Warns about diagrams that are too large, have idle lifelines or routes that fail the routing goals, and publishes diagram problems to the Problems view.",
+   "geometry": {
+    "h": 100,
+    "w": 238,
+    "x": 35,
+    "y": 160
+   },
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "DiagramLint",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Warns about diagrams that are too large, have idle lifelines or routes that fail the routing goals, and publishes diagram problems to the Problems view.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramLint",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramLint"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The local socket (Unix socket or Windows named pipe) on which the MCP bridge and other local tools work on the same model as the editor, unsaved text included.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 26,
+    "y": 973
+   },
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "SocketHub",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The local socket (Unix socket or Windows named pipe) on which the MCP bridge and other local tools work on the same model as the editor, unsaved text included.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SocketHub",
+    "qualifiedName": "LanguageServerStructure::SocketHub"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+   "geometry": {
+    "h": 100,
+    "w": 232,
+    "x": 45,
+    "y": 833
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "RelationEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RelationEdits",
+    "qualifiedName": "RustCoreEditStructure::RelationEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The requirements tools and the requirements model they read: a package as a specification document, creating a requirement, the verification matrix and the Markdown export of a requirements package.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 742,
+    "y": 37
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "RequirementsTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The requirements tools and the requirements model they read: a package as a specification document, creating a requirement, the verification matrix and the Markdown export of a requirements package.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsTools",
+    "qualifiedName": "RustCoreEditStructure::RequirementsTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 670
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "ToolDispatch",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ToolDispatch",
+    "qualifiedName": "RustCoreEditStructure::ToolDispatch"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Finds syntax errors, unresolved names and breaks of the specification rules in a file.",
+   "geometry": {
+    "h": 84,
+    "w": 251,
+    "x": 26,
+    "y": 280
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "Validator",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Finds syntax errors, unresolved names and breaks of the specification rules in a file.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Validator",
+    "qualifiedName": "RustCoreStructure::Validator"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml_validate` and `sysml_read_diagram` SHALL report the line crossings of an open diagram as pairs of lines, and the Problems panel SHALL show one `edge-crossings` warning per diagram, governed by `sysml.diagram.lint.crossings` (`off`, `info`, `warning`; default `warning`) and a minimum count.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 465,
+    "y": 37
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<AGI-43> CrossingsInValidation",
+   "props": {
+    "documentation": "`sysml_validate` and `sysml_read_diagram` SHALL report the line crossings of an open diagram as pairs of lines, and the Problems panel SHALL show one `edge-crossings` warning per diagram, governed by `sysml.diagram.lint.crossings` (`off`, `info`, `warning`; default `warning`) and a minimum count.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CrossingsInValidation",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::CrossingsInValidation",
+    "shortName": "AGI-43"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure"
+}

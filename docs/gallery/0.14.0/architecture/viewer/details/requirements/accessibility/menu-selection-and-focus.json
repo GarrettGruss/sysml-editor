@@ -1,0 +1,221 @@
+{
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-09> ContextMenuByKeyboard"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-09> ContextMenuByKeyboard"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-10> AddToTheSelectionByKeyboard"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-10> AddToTheSelectionByKeyboard"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PageEntry"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-11> TheCurrentItemIsVisible"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-11> TheCurrentItemIsVisible"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Shift+F10 and the Menu key SHALL open the context menu of the selected node or line, also when several items are selected.",
+  "kind": "requirement",
+  "name": "ContextMenuByKeyboard",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::ContextMenuByKeyboard",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Keyboard"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Shift+Space SHALL let the user build a selection of several items: after it, Tab SHALL move to other items without changing the selection, and Shift+Space SHALL add or remove the item reached. A menu command SHALL do the same.",
+  "kind": "requirement",
+  "name": "AddToTheSelectionByKeyboard",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::AddToTheSelectionByKeyboard",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "While Tab moves without selecting, the item reached SHALL be marked with a focus ring that differs from the mark of a selected item (2.4.7).",
+  "kind": "requirement",
+  "name": "TheCurrentItemIsVisible",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::TheCurrentItemIsVisible",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PageEntry"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+  "kind": "part def",
+  "name": "Gestures",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Gestures",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-09> ContextMenuByKeyboard"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-11> TheCurrentItemIsVisible"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+  "kind": "part def",
+  "name": "Keyboard",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Keyboard",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-09> ContextMenuByKeyboard"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-10> AddToTheSelectionByKeyboard"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The entry point of the diagram bundle: receives messages from the host, owns the page state, lays out on request, shows the toolbar and posts intents back.",
+  "kind": "part def",
+  "name": "PageEntry",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::PageEntry",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-11> TheCurrentItemIsVisible"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-10> AddToTheSelectionByKeyboard"
+   }
+  ]
+ }
+}

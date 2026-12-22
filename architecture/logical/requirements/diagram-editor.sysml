@@ -225,15 +225,15 @@ package ReqDiagramEditor {
             }
         }
         requirement <'DED-121'> FlowsBetweenSteps {
-            doc /* An Action Flow View SHALL draw a `flow`, a `succession flow` and a `message` whose ends are steps of the action, or features of these steps, from step to step or from pin to pin, with the item as label. An end that goes through the part usages of the action to an action they own (`user.press`) SHALL be read as that step. A `succession flow` SHALL be a line kind of its own, `succession-flow`: a solid line with an open arrow and the label `«succession flow»` above the item. `lines` and `exclude-lines` of a diagram list SHALL treat `flow` and `succession-flow` as two kinds. A `flow` or a `succession flow` between the same two steps as a succession SHALL be drawn on the line of the succession, unless the user routed it. The ends of a `succession flow` SHALL be movable by the same rules as those of a flow. */
+            doc /* An Action Flow View SHALL draw a `flow`, a `succession flow` and a `message` whose ends are steps of the action, or features of these steps, from step to step or from pin to pin, with the item as label. An end that goes through the part usages of the action to an action they own (`user.press`) SHALL be read as that step. A `succession flow` SHALL be a line kind of its own, `succession-flow`; how the two kinds look is said in "Labels of lines keep off boxes and their text". `lines` and `exclude-lines` of a diagram list SHALL treat `flow` and `succession-flow` as two kinds. A `flow` or a `succession flow` between the same two steps as a succession SHALL be drawn on the line of the succession, unless the user routed it. The ends of a `succession flow` SHALL be movable by the same rules as those of a flow. */
             @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Flows between steps"; }
             @Status { value = "implemented"; }
             requirement <'DED-121.1'> FlowBetweenPerformedSteps {
-                doc /* WHEN the action holds `flow click of Click from user.press to host.save;` THEN a dashed line labelled `click : Click` runs from `press` to `save` */
+                doc /* WHEN the action holds `flow click of Click from user.press to host.save;` THEN a solid line labelled `click : Click` runs from `press` to `save` */
                 @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Flows between steps: Flow between performed steps"; }
             }
             requirement <'DED-121.2'> SuccessionAndSuccessionFlowOfOnePair {
-                doc /* WHEN the action holds `first a then b;` and `succession flow of Item from a to b;` THEN one line is drawn from `a` to `b`, labelled `«succession flow»` and `Item` */
+                doc /* WHEN the action holds `first a then b;` and `succession flow of Item from a to b;` THEN one dashed line with the label `Item` is drawn from `a` to `b` */
                 @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Flows between steps: Succession and succession flow of one pair"; }
             }
             requirement <'DED-121.3'> PlainFlowsLeftOut {
@@ -1793,6 +1793,7 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::DrillDownStateForAgents by McpServerStructure::AgentTools;
     satisfy DiagramEditorCapability::DrillDownInTheMarkdownPreview by MarkdownPreviewStructure::PreviewScript;
     satisfy DiagramEditorCapability::LabelsOfLinesKeepOffBoxesAndTheirText by DiagramWebviewStructure::Renderer;
+    satisfy DiagramEditorCapability::LabelsOfLinesKeepOffBoxesAndTheirText by DiagramWebviewStructure::EdgeRouting;
     satisfy DiagramEditorCapability::AParameterIsDrawnOnce by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramEditorCapability::ADiagramShowsTheLastNameOfAType by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramEditorCapability::ADiagramShowsTheLastNameOfAType by DiagramWebviewStructure::Keyboard;
@@ -1801,6 +1802,7 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::TheOutlineOfAGroupIsSeenInsideABox by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack by DiagramWebviewStructure::EdgeRouting;
     satisfy DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack by RustCoreStructure::DiagramCheck;
+    satisfy DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::QuickHandleClickAndKeyboard by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::QuickHandleClickAndKeyboard by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramEditorCapability::SequenceViewQuickHandles by DiagramWebviewStructure::Renderer;

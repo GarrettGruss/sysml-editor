@@ -1,0 +1,145 @@
+{
+ "context": {
+  "id": "n1",
+  "keyword": "«part def»",
+  "label": "RenameAcrossProjectsSequence",
+  "props": {
+   "documentation": "The order of the messages when a rename is planned in one project and followed into its dependents.",
+   "isUsage": false,
+   "kind": "part def",
+   "name": "RenameAcrossProjectsSequence",
+   "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsSequence"
+  },
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsSequence"
+ },
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e1",
+   "label": "askRename : LspMessage",
+   "order": 0,
+   "resolved": true,
+   "source": "n2",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e2",
+   "label": "askPlan : CoreRequest",
+   "order": 1,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n4",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e3",
+   "label": "askFollow : CoreRequest",
+   "order": 2,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n4",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e4",
+   "label": "plannedEverywhere : CoreResult",
+   "order": 3,
+   "reply": true,
+   "resolved": true,
+   "source": "n4",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e5",
+   "label": "workspaceEdit : LspReply",
+   "order": 4,
+   "reply": true,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n2",
+   "unordered": true
+  }
+ ],
+ "frame": {
+  "kind": "sd",
+  "legend": "The modeler renames an element in a project that other open projects depend on, and the references in the dependent projects change with it, saved at once.",
+  "title": "Sequence: Rename across projects"
+ },
+ "kind": "sequence",
+ "nodes": [
+  {
+   "id": "n2",
+   "label": "extensionHost : ExtensionHost",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "extensionHost",
+    "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsSequence::extensionHost",
+    "type": "ExtensionHost"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n3",
+   "label": "languageServer : LanguageServer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "languageServer",
+    "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsSequence::languageServer",
+    "type": "LanguageServer"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n4",
+   "label": "rustCore : RustCore",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "rustCore",
+    "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsSequence::rustCore",
+    "type": "RustCore"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  }
+ ],
+ "root": "FlowProjectManifest::RenameAcrossProjectsSequence"
+}

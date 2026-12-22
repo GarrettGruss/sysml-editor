@@ -1,0 +1,533 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "pressKey"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editModel : EditModelFromDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sayResult : AnnounceEditResult"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "announcement : DiagramToDraw",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sayResult : AnnounceEditResult"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "speak : AnnounceToScreenReader"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "editApplied : DiagramToDraw",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editLayout : EditDiagramLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "speak : AnnounceToScreenReader"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession flow",
+  "name": "spokenResult : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "speak : AnnounceToScreenReader"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "hear"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "hear"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "key : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "pressKey"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "resolveKey : ResolveKeyAction"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "resolveKey : ResolveKeyAction"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "enterMode : EditByKeyboardMode"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "enterMode : EditByKeyboardMode"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sayFocus : AnnounceSelection"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sayFocus : AnnounceSelection"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendEdit : PostIntentToHost"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendEdit : PostIntentToHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "changesModel"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[editChangesTheModel]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "changesModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editModel : EditModelFromDiagram"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "changesModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editLayout : EditDiagramLayout"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The page turns keys into actions through one key map, enters a mode that replaces dragging and says what is selected; the edit it ends in is the same one a drag sends. A model edit is put in words by the host, a layout edit by the page itself.",
+  "kind": "action def",
+  "name": "EditByKeyboardAloneFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow"
+ },
+ "n10": {
+  "documentation": "A connection or a nesting is a model edit: it goes the way of Edit Model From Diagram and is saved at once.",
+  "kind": "perform",
+  "name": "editModel",
+  "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::host::editModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "changesModel"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "sayResult : AnnounceEditResult"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram"
+ },
+ "n11": {
+  "documentation": "The extension tells the page in words what the model edit did.",
+  "kind": "perform",
+  "name": "sayResult",
+  "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::host::sayResult",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "editModel : EditModelFromDiagram"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "speak : AnnounceToScreenReader"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::AnnounceEditResult"
+ },
+ "n12": {
+  "documentation": "A move or a resize changes only the layout; the host answers that the edit was applied.",
+  "kind": "perform",
+  "name": "editLayout",
+  "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::host::editLayout",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "changesModel"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "speak : AnnounceToScreenReader"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::State::EditDiagramLayout"
+ },
+ "n13": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "pressKey"
+   }
+  ]
+ },
+ "n14": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "hear"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "changesModel",
+  "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow",
+  "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::changesModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "editLayout : EditDiagramLayout"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "editModel : EditModelFromDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "sendEdit : PostIntentToHost"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler presses a key: Tab to reach a node, a letter for a mode, the arrow keys, Enter to finish.",
+  "kind": "perform",
+  "name": "pressKey",
+  "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::modeler::pressKey",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "resolveKey : ResolveKeyAction"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler hears the result with a screen reader and sees the diagram change.",
+  "kind": "perform",
+  "name": "hear",
+  "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::modeler::hear",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "speak : AnnounceToScreenReader"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The page turns the key press into an action through the one key map from which the shortcut list is also made.",
+  "kind": "perform",
+  "name": "resolveKey",
+  "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page",
+  "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page::resolveKey",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "enterMode : EditByKeyboardMode"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "pressKey"
+   }
+  ],
+  "type": "FnDiagramWebview::Keys::ResolveKeyAction"
+ },
+ "n6": {
+  "documentation": "A mode (move, resize, connect, nest or pick) replaces dragging and says what it does.",
+  "kind": "perform",
+  "name": "enterMode",
+  "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page",
+  "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page::enterMode",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "resolveKey : ResolveKeyAction"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "sayFocus : AnnounceSelection"
+   }
+  ],
+  "type": "FnDiagramWebview::Keys::EditByKeyboardMode"
+ },
+ "n7": {
+  "documentation": "The page says the item reached: its name, lane, place in the Tab order, number of lines and layout group.",
+  "kind": "perform",
+  "name": "sayFocus",
+  "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page",
+  "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page::sayFocus",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "enterMode : EditByKeyboardMode"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "sendEdit : PostIntentToHost"
+   }
+  ],
+  "type": "FnDiagramWebview::Keys::AnnounceSelection"
+ },
+ "n8": {
+  "documentation": "The mode ends in the same intent that a drag sends.",
+  "kind": "perform",
+  "name": "sendEdit",
+  "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page",
+  "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page::sendEdit",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "changesModel"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "sayFocus : AnnounceSelection"
+   }
+  ],
+  "type": "FnDiagramWebview::Page::PostIntentToHost"
+ },
+ "n9": {
+  "documentation": "The page says it in a hidden live region without moving focus: the words of the host, or its own prepared text for a layout edit.",
+  "kind": "perform",
+  "name": "speak",
+  "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page",
+  "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page::speak",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "editLayout : EditDiagramLayout"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "hear"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sayResult : AnnounceEditResult"
+   }
+  ],
+  "type": "FnDiagramWebview::Support::AnnounceToScreenReader"
+ },
+ "pin:n10:diagramIntent": {
+  "kind": "item",
+  "name": "diagramIntent",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram::diagramIntent",
+  "type": "InterfacesL1::DiagramIntent"
+ },
+ "pin:n11:announcementText": {
+  "kind": "item",
+  "name": "announcementText",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::AnnounceEditResult",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::AnnounceEditResult::announcementText",
+  "type": "InterfacesL1::AnnouncementText"
+ },
+ "pin:n12:diagramSnapshot": {
+  "kind": "item",
+  "name": "diagramSnapshot",
+  "owner": "FnExtensionHostDiagram::State::EditDiagramLayout",
+  "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::diagramSnapshot",
+  "type": "DiagramSnapshot"
+ },
+ "pin:n12:layoutEdit": {
+  "kind": "item",
+  "name": "layoutEdit",
+  "owner": "FnExtensionHostDiagram::State::EditDiagramLayout",
+  "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::layoutEdit",
+  "type": "LayoutEdit"
+ },
+ "pin:n5:keyAction": {
+  "kind": "item",
+  "name": "keyAction",
+  "owner": "FnDiagramWebview::Keys::ResolveKeyAction",
+  "qualifiedName": "FnDiagramWebview::Keys::ResolveKeyAction::keyAction",
+  "type": "KeyAction"
+ },
+ "pin:n5:keyInput": {
+  "kind": "item",
+  "name": "keyInput",
+  "owner": "FnDiagramWebview::Keys::ResolveKeyAction",
+  "qualifiedName": "FnDiagramWebview::Keys::ResolveKeyAction::keyInput",
+  "type": "KeyInput"
+ },
+ "pin:n6:keyAction": {
+  "kind": "item",
+  "name": "keyAction",
+  "owner": "FnDiagramWebview::Keys::EditByKeyboardMode",
+  "qualifiedName": "FnDiagramWebview::Keys::EditByKeyboardMode::keyAction",
+  "type": "KeyAction"
+ },
+ "pin:n6:keyInput": {
+  "kind": "item",
+  "name": "keyInput",
+  "owner": "FnDiagramWebview::Keys::EditByKeyboardMode",
+  "qualifiedName": "FnDiagramWebview::Keys::EditByKeyboardMode::keyInput",
+  "type": "KeyInput"
+ },
+ "pin:n7:announcementText": {
+  "kind": "item",
+  "name": "announcementText",
+  "owner": "FnDiagramWebview::Keys::AnnounceSelection",
+  "qualifiedName": "FnDiagramWebview::Keys::AnnounceSelection::announcementText",
+  "type": "InterfacesL1::AnnouncementText"
+ },
+ "pin:n8:diagramIntent": {
+  "kind": "item",
+  "name": "diagramIntent",
+  "owner": "FnDiagramWebview::Page::PostIntentToHost",
+  "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+  "type": "InterfacesL1::DiagramIntent"
+ },
+ "pin:n9:announcementText": {
+  "kind": "item",
+  "name": "announcementText",
+  "owner": "FnDiagramWebview::Support::AnnounceToScreenReader",
+  "qualifiedName": "FnDiagramWebview::Support::AnnounceToScreenReader::announcementText",
+  "type": "InterfacesL1::AnnouncementText"
+ }
+}

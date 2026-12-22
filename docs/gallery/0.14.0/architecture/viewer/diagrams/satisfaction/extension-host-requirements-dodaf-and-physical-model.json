@@ -1,0 +1,246 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 106
+    },
+    {
+     "x": 302,
+     "y": 106
+    },
+    {
+     "x": 302,
+     "y": 289
+    },
+    {
+     "x": 468,
+     "y": 289
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 126
+    },
+    {
+     "x": 292,
+     "y": 126
+    },
+    {
+     "x": 292,
+     "y": 413
+    },
+    {
+     "x": 468,
+     "y": 413
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 66
+    },
+    {
+     "x": 468,
+     "y": 66
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 86
+    },
+    {
+     "x": 312,
+     "y": 86
+    },
+    {
+     "x": 312,
+     "y": 165
+    },
+    {
+     "x": 468,
+     "y": 165
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "Which capabilities does Extension host serve in the area requirements, dodaf and physical model?\nExtension host also helps to satisfy Project manifest through its leaves (see their requirement views).",
+  "title": "Extension host: the capabilities it serves (requirements, dodaf and physical model)"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 20,
+    "y": 42
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "ExtensionHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ExtensionHost",
+    "qualifiedName": "ExtensionHostStructure::ExtensionHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Generation of the DoDAF 2.02 architecture description document from the model.",
+   "geometry": {
+    "h": 84,
+    "w": 249,
+    "x": 468,
+    "y": 268
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<DDC> DodafDocumentCapability",
+   "props": {
+    "documentation": "Generation of the DoDAF 2.02 architecture description document from the model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DodafDocumentCapability",
+    "qualifiedName": "ReqDodafDocument::DodafDocumentCapability",
+    "shortName": "DDC"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The library of SysML v2 definitions used to tag model elements for DoDAF views.",
+   "geometry": {
+    "h": 84,
+    "w": 247,
+    "x": 468,
+    "y": 392
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<DLB> DodafLibraryCapability",
+   "props": {
+    "documentation": "The library of SysML v2 definitions used to tag model elements for DoDAF views.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DodafLibraryCapability",
+    "qualifiedName": "ReqDodafLibrary::DodafLibraryCapability",
+    "shortName": "DLB"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tabular DoDAF views derived from the tagged model.",
+   "geometry": {
+    "h": 84,
+    "w": 247,
+    "x": 468,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<DTB> DodafTablesCapability",
+   "props": {
+    "documentation": "The tabular DoDAF views derived from the tagged model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DodafTablesCapability",
+    "qualifiedName": "ReqDodafTables::DodafTablesCapability",
+    "shortName": "DTB"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The requirements document and verification matrix editor.",
+   "geometry": {
+    "h": 84,
+    "w": 255,
+    "x": 468,
+    "y": 144
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<RQE> RequirementsEditorCapability",
+   "props": {
+    "documentation": "The requirements document and verification matrix editor.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RequirementsEditorCapability",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability",
+    "shortName": "RQE"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ExtensionHostStructure::ExtensionHost"
+}

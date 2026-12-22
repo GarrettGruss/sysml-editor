@@ -1,0 +1,557 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowAgentSessions::AgentRefactorsWithToolFlow",
+  "sources": [
+    "logical/flows/agent-sessions.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1698,
+      "h": 1332
+    },
+    {
+      "id": "n10",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer::runTool",
+      "x": 977,
+      "y": 412,
+      "w": 240,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer::handPlanToEditor",
+      "x": 967,
+      "y": 780,
+      "w": 260,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer::bringBackAnswer",
+      "x": 967,
+      "y": 968,
+      "w": 260,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer::writePlanToDisk",
+      "x": 970,
+      "y": 1172,
+      "w": 255,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow::rustCore::callTool",
+      "x": 1371,
+      "y": 412,
+      "w": 248,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow::rustCore::planRename",
+      "x": 1367,
+      "y": 592,
+      "w": 255,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 208,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n17",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1209,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow::liveCheck",
+      "x": 647,
+      "y": 324,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow::editorCheck",
+      "x": 1475,
+      "y": 834,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow::aiAgent::callRenameTool",
+      "x": 135,
+      "y": 176,
+      "w": 257,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow::aiAgent::readAnswer",
+      "x": 139,
+      "y": 1180,
+      "w": 248,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer::takeToolCall",
+      "x": 537,
+      "y": 152,
+      "w": 259,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer::sendToLiveServer",
+      "x": 543,
+      "y": 404,
+      "w": 248,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer::runOnFiles",
+      "x": 537,
+      "y": 592,
+      "w": 260,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer::replyToAgent",
+      "x": 553,
+      "y": 1156,
+      "w": 227,
+      "h": 132,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "aiAgent.callRenameTool"
+        ]
+      },
+      "source": "n16",
+      "target": "n4",
+      "points": [
+        {
+          "x": 63,
+          "y": 238
+        },
+        {
+          "x": 155,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow",
+        "kind": "succession",
+        "ends": [
+          "rustCore.planRename",
+          "editorCheck"
+        ]
+      },
+      "source": "n15",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1514.5,
+          "y": 760
+        },
+        {
+          "x": 1514.5,
+          "y": 854
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow",
+        "kind": "succession",
+        "ends": [
+          "editorCheck",
+          "languageServer.handPlanToEditor"
+        ]
+      },
+      "source": "n3",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1495,
+          "y": 874
+        },
+        {
+          "x": 1247,
+          "y": 874
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow",
+        "kind": "succession",
+        "ends": [
+          "editorCheck",
+          "languageServer.writePlanToDisk"
+        ]
+      },
+      "source": "n3",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1535,
+          "y": 874
+        },
+        {
+          "x": 1556,
+          "y": 874
+        },
+        {
+          "x": 1556,
+          "y": 1212
+        },
+        {
+          "x": 1245,
+          "y": 1212
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow",
+        "kind": "succession",
+        "ends": [
+          "languageServer.handPlanToEditor",
+          "languageServer.bringBackAnswer"
+        ]
+      },
+      "source": "n11",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1117,
+          "y": 948
+        },
+        {
+          "x": 1117,
+          "y": 988
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow::answerFromEditor",
+      "source": "n12",
+      "target": "n9",
+      "points": [
+        {
+          "x": 987,
+          "y": 1084
+        },
+        {
+          "x": 820,
+          "y": 1084
+        },
+        {
+          "x": 820,
+          "y": 1196
+        },
+        {
+          "x": 800,
+          "y": 1196
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow::answerFromDisk",
+      "source": "n13",
+      "target": "n9",
+      "points": [
+        {
+          "x": 990,
+          "y": 1242
+        },
+        {
+          "x": 800,
+          "y": 1242
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow::answerToAgent",
+      "source": "n9",
+      "target": "n5",
+      "points": [
+        {
+          "x": 573,
+          "y": 1242
+        },
+        {
+          "x": 407,
+          "y": 1242
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow",
+        "kind": "succession",
+        "ends": [
+          "aiAgent.readAnswer",
+          "done"
+        ]
+      },
+      "source": "n5",
+      "target": "n17",
+      "points": [
+        {
+          "x": 159,
+          "y": 1242
+        },
+        {
+          "x": 66,
+          "y": 1242
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow::toolCallFromAgent",
+      "source": "n4",
+      "target": "n6",
+      "points": [
+        {
+          "x": 412,
+          "y": 238
+        },
+        {
+          "x": 557,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow",
+        "kind": "succession",
+        "ends": [
+          "mcpServer.takeToolCall",
+          "liveCheck"
+        ]
+      },
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 686.5,
+          "y": 304
+        },
+        {
+          "x": 686.5,
+          "y": 344
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow",
+        "kind": "succession",
+        "ends": [
+          "liveCheck",
+          "mcpServer.sendToLiveServer"
+        ]
+      },
+      "source": "n2",
+      "target": "n7",
+      "points": [
+        {
+          "x": 707,
+          "y": 364
+        },
+        {
+          "x": 724,
+          "y": 364
+        },
+        {
+          "x": 724,
+          "y": 424
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow",
+        "kind": "succession",
+        "ends": [
+          "liveCheck",
+          "mcpServer.runOnFiles"
+        ]
+      },
+      "source": "n2",
+      "target": "n8",
+      "points": [
+        {
+          "x": 667,
+          "y": 364
+        },
+        {
+          "x": 540,
+          "y": 364
+        },
+        {
+          "x": 540,
+          "y": 628
+        },
+        {
+          "x": 557,
+          "y": 628
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow",
+        "kind": "succession",
+        "ends": [
+          "mcpServer.runOnFiles",
+          "mcpServer.replyToAgent"
+        ]
+      },
+      "source": "n8",
+      "target": "n9",
+      "points": [
+        {
+          "x": 660,
+          "y": 760
+        },
+        {
+          "x": 660,
+          "y": 1176
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow::toolCall",
+      "source": "n7",
+      "target": "n10",
+      "points": [
+        {
+          "x": 811,
+          "y": 498
+        },
+        {
+          "x": 997,
+          "y": 498
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow::askTool",
+      "source": "n10",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1237,
+          "y": 498
+        },
+        {
+          "x": 1391,
+          "y": 498
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow",
+        "kind": "succession",
+        "ends": [
+          "rustCore.callTool",
+          "rustCore.planRename"
+        ]
+      },
+      "source": "n14",
+      "target": "n15",
+      "points": [
+        {
+          "x": 1514.5,
+          "y": 564
+        },
+        {
+          "x": 1514.5,
+          "y": 612
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "An AI agent renames an element with a model tool; the server plans it and the open editor applies it to all files, or the server writes the files itself when no editor is attached.",
+    "title": "Flow: Agent refactors with tool"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

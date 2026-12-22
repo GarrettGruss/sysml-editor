@@ -1,0 +1,109 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "RustCoreEditStructure::ToolHandlers",
+  "sources": [
+    "logical/structure/rust-core-edit.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "PhysicalModel::crates__sysml_core__tools__dodaf_checks",
+      "x": 469,
+      "y": 106,
+      "w": 271,
+      "h": 46
+    },
+    {
+      "id": "n3",
+      "ref": "PhysicalModel::crates__sysml_core__tools__dodaf_gen",
+      "x": 469,
+      "y": 192,
+      "w": 251,
+      "h": 46
+    },
+    {
+      "id": "n4",
+      "ref": "PhysicalModel::crates__sysml_core__tools__dodaf_tables",
+      "x": 469,
+      "y": 20,
+      "w": 265,
+      "h": 46
+    },
+    {
+      "id": "n5",
+      "ref": "RustCoreEditStructure::DodafTools",
+      "x": 20,
+      "y": 79,
+      "w": 251,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n5:n2": {
+      "points": [
+        {
+          "x": 271,
+          "y": 129
+        },
+        {
+          "x": 469,
+          "y": 129
+        }
+      ]
+    },
+    "d:allocation:n5:n3": {
+      "points": [
+        {
+          "x": 271,
+          "y": 154
+        },
+        {
+          "x": 287,
+          "y": 154
+        },
+        {
+          "x": 287,
+          "y": 215
+        },
+        {
+          "x": 469,
+          "y": 215
+        }
+      ]
+    },
+    "d:allocation:n5:n4": {
+      "points": [
+        {
+          "x": 271,
+          "y": 104
+        },
+        {
+          "x": 287,
+          "y": 104
+        },
+        {
+          "x": 287,
+          "y": 43
+        },
+        {
+          "x": 469,
+          "y": 43
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Tool handlers own?\nDoDAF tools owns 4 modules; the 3 with most entry points are shown, 1 more are in crates/sysml-core/src/tools (1).",
+    "title": "Code ownership: Tool handlers: DoDAF tools"
+  }
+}

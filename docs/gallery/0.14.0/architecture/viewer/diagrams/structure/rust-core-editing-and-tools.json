@@ -1,0 +1,450 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e10",
+   "label": "analysisEditPlannerCalls",
+   "points": [
+    {
+     "x": 434,
+     "y": 242
+    },
+    {
+     "x": 248,
+     "y": 242
+    },
+    {
+     "x": 248,
+     "y": 454
+    },
+    {
+     "x": 220,
+     "y": 454
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e11",
+   "label": "editPlannerDiagramsCalls",
+   "points": [
+    {
+     "x": 220,
+     "y": 530
+    },
+    {
+     "x": 236,
+     "y": 530
+    },
+    {
+     "x": 236,
+     "y": 637
+    },
+    {
+     "x": 423,
+     "y": 637
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "interface",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e12",
+   "label": "projectEditPlannerCalls",
+   "points": [
+    {
+     "x": 450,
+     "y": 328
+    },
+    {
+     "x": 260,
+     "y": 328
+    },
+    {
+     "x": 260,
+     "y": 470
+    },
+    {
+     "x": 220,
+     "y": 470
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e13",
+   "label": "toolHandlersEditPlannerCalls",
+   "points": [
+    {
+     "x": 108,
+     "y": 180
+    },
+    {
+     "x": 108,
+     "y": 452
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "interface",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e14",
+   "label": "apiEditPlannerCalls",
+   "points": [
+    {
+     "x": 468,
+     "y": 172
+    },
+    {
+     "x": 468,
+     "y": 196
+    },
+    {
+     "x": 172,
+     "y": 196
+    },
+    {
+     "x": 172,
+     "y": 452
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "interface",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e15",
+   "label": "toolHandlersApiCalls",
+   "points": [
+    {
+     "x": 230,
+     "y": 153
+    },
+    {
+     "x": 448,
+     "y": 153
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "interface",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e8",
+   "label": "editPlannerModelCalls",
+   "points": [
+    {
+     "x": 220,
+     "y": 486
+    },
+    {
+     "x": 272,
+     "y": 486
+    },
+    {
+     "x": 272,
+     "y": 472
+    },
+    {
+     "x": 423,
+     "y": 472
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e9",
+   "label": "editPlannerSyntaxCalls",
+   "points": [
+    {
+     "x": 220,
+     "y": 514
+    },
+    {
+     "x": 248,
+     "y": 514
+    },
+    {
+     "x": 248,
+     "y": 558
+    },
+    {
+     "x": 423,
+     "y": 558
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "interface",
+   "target": "n2"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How does the core plan edits and run the agent tools?\n13 more interfaces between these parts are drawn in: Rust core: From text to answers; Rust core: What the tools and the API read.",
+  "title": "Rust core: Planning edits and running tools"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Rust library that holds everything about SysML text: it reads text into a syntax tree, keeps the model of all files, checks it, plans edits as text changes, formats, reads project manifests, handles diagram files and runs the agent tools. It reads the model, manifest and diagram files of a workspace itself and writes sysml.lock, the ID file and migrated diagram files. It has no user interface and knows nothing of VS Code or the language server protocol.",
+   "geometry": {
+    "h": 657,
+    "w": 572,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "RustCore",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Rust library that holds everything about SysML text: it reads text into a syntax tree, keeps the model of all files, checks it, plans edits as text changes, formats, reads project manifests, handles diagram files and runs the agent tools. It reads the model, manifest and diagram files of a workspace itself and writes sysml.lock, the ID file and migrated diagram files. It has no user interface and knows nothing of VS Code or the language server protocol.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RustCore",
+    "qualifiedName": "RustCoreStructure::RustCore"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 109,
+    "x": 403,
+    "y": 515
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "syntax : Syntax",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "syntax",
+    "qualifiedName": "RustCoreStructure::RustCore::syntax",
+    "type": "Syntax"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 101,
+    "x": 403,
+    "y": 429
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "model : Model",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "model",
+    "qualifiedName": "RustCoreStructure::RustCore::model",
+    "type": "Model"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 128,
+    "x": 414,
+    "y": 192
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "analysis : Analysis",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "analysis",
+    "qualifiedName": "RustCoreStructure::RustCore::'analysis'",
+    "type": "Analysis"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 112,
+    "x": 430,
+    "y": 278
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "project : Project",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "project",
+    "qualifiedName": "RustCoreStructure::RustCore::project",
+    "type": "Project"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 139,
+    "x": 403,
+    "y": 601
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "diagrams : Diagrams",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagrams",
+    "qualifiedName": "RustCoreStructure::RustCore::diagrams",
+    "type": "Diagrams"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 80,
+    "w": 163,
+    "x": 37,
+    "y": 432
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "editPlanner : EditPlanner",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "editPlanner",
+    "qualifiedName": "RustCoreStructure::RustCore::editPlanner",
+    "type": "EditPlanner"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 180,
+    "x": 30,
+    "y": 114
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "toolHandlers : ToolHandlers",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "toolHandlers",
+    "qualifiedName": "RustCoreStructure::RustCore::toolHandlers",
+    "type": "ToolHandlers"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 90,
+    "x": 428,
+    "y": 106
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "api : Api",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "api",
+    "qualifiedName": "RustCoreStructure::RustCore::api",
+    "type": "Api"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "RustCoreStructure::RustCore"
+}

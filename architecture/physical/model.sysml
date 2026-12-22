@@ -3256,7 +3256,7 @@ package PhysicalModel {
         @CodeRef { path = "scripts/test-install.sh"; symbol = "scripts/test-install.sh"; 'language' = "file"; }
     }
     part scripts_viewer_data {
-        // hash: de1161f7adc07ad8
+        // hash: 77b70f950b70c991
         @CodeRef { path = "scripts/viewer-data.ts"; symbol = "scripts/viewer-data"; 'language' = "typescript"; }
         action stableJson {
             // hash: 8fc84daeea23a6ff

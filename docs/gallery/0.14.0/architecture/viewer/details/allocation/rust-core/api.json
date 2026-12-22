@@ -1,0 +1,131 @@
+{
+ "d:allocation:n5:n3": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "BatchApply"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__apply"
+   }
+  ]
+ },
+ "d:allocation:n6:n2": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Facade"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core"
+   }
+  ]
+ },
+ "d:allocation:n7:n4": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelApi"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__model_api"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "part",
+  "name": "crates__sysml_core",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Facade"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "part",
+  "name": "crates__sysml_core__apply",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__apply",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "BatchApply"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "part",
+  "name": "crates__sysml_core__model_api",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__model_api",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ModelApi"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Runs many tool operations as one all-or-nothing transaction over one snapshot.",
+  "kind": "part def",
+  "name": "BatchApply",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::BatchApply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__apply"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The crate root: the list of its public modules and the small shared types for a position, a severity and a diagnostic.",
+  "kind": "part def",
+  "name": "Facade",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::Facade",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The model requests of the language server in plain JSON: tree by ID, element details, validation and the whole model of documents.",
+  "kind": "part def",
+  "name": "ModelApi",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::ModelApi",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__model_api"
+   }
+  ]
+ }
+}

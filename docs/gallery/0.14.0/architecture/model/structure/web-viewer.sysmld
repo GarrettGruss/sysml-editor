@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "WebViewerStructure::WebViewer",
+  "sources": [
+    "logical/structure/web-viewer.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "WebViewerStructure::WebViewer",
+      "x": 20,
+      "y": 20,
+      "w": 486,
+      "h": 162
+    },
+    {
+      "id": "n2",
+      "ref": "WebViewerStructure::WebViewer::viewerUi",
+      "x": 325,
+      "y": 106,
+      "w": 131,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "WebViewerStructure::WebViewer::galleryBuild",
+      "x": 30,
+      "y": 106,
+      "w": 171,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "WebViewerStructure::WebViewer::viewerDataFiles",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 221,
+          "y": 149
+        },
+        {
+          "x": 345,
+          "y": 149
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do the parts of Web viewer work together?\nThe code of the leaves is in: Code ownership: Web viewer.",
+    "title": "Web viewer: structure"
+  }
+}

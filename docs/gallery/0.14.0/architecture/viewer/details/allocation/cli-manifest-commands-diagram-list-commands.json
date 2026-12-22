@@ -1,0 +1,122 @@
+{
+ "d:allocation:n2:n4": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramListCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_cli__diagram_check_cmd"
+   }
+  ]
+ },
+ "d:allocation:n2:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramListCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_cli__diagrams_cmd"
+   }
+  ]
+ },
+ "d:allocation:n3:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ManifestCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_cli__project_cmd"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "diagram check, and diagrams init, check and build. The list and the file steps run here without the editor; the layout step needs the editor of the project.",
+  "kind": "part def",
+  "name": "DiagramListCommands",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::DiagramListCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_cli__diagram_check_cmd"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_cli__diagrams_cmd"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "init, add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project.",
+  "kind": "part def",
+  "name": "ManifestCommands",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::ManifestCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_cli__project_cmd"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "part",
+  "name": "crates__sysml_cli__diagram_check_cmd",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_cli__diagram_check_cmd",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramListCommands"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "crates__sysml_cli__diagrams_cmd",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_cli__diagrams_cmd",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramListCommands"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "crates__sysml_cli__project_cmd",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_cli__project_cmd",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ManifestCommands"
+   }
+  ]
+ }
+}

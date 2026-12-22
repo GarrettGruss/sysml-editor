@@ -1,6 +1,6 @@
 # Layout benchmark
 
-Goal of #775: 80% less agent effort on diagram layout. This folder is the measuring set (change `openspec/changes/add-layout-groups`, D221). It uses only what v0.13.0 has, so the same files measure v0.13.0 (baseline) and v0.14.0.
+Goal of #775: 80% less agent effort on diagram layout. This folder is the measuring set (change `openspec/changes/archive/2026-12-22-add-layout-groups`, D221). It uses only what v0.13.0 has, so the same files measure v0.13.0 (baseline) and v0.14.0.
 
 | File | What |
 |---|---|
@@ -38,11 +38,27 @@ Run the commands from the root of this repository. `RUN` is a new folder for eac
 9. `node test/benchmark/layout/record.mjs --transcript SESSION.jsonl --grade RUN/grade.json > RUN/record.json`. Look at `suspect`: a run that reached the old diagrams is void and is repeated.
 10. Move the pointer back and `git worktree remove --force RUN/repo`.
 
-Do each task three times. Write the runs and their medians to `baseline.json` (v0.13.0) or `result.json` (v0.14.0), shaped by `record.schema.json`.
+Do each task three times (at least twice, see Result). Write the runs and their medians to `baseline.json` (v0.13.0) or `result.json` (v0.14.0), shaped by `record.schema.json`.
 
 ## Target
 
 For each task: median tool calls and median tokens at most 20% of the baseline, with at least 29 of 30 diagrams meeting the bar in the median run. Size is reported (`overCap`), not graded.
+
+## Result (v0.14.0, 2026-12-22)
+
+Two runs for each task on each build, not three: the runs of v0.13.0 took up to 52 minutes each, and the distance between the builds is far larger than the spread within one.
+
+| Median | v0.13.0 | v0.14.0 | Of the baseline |
+|---|---:|---:|---:|
+| Full build: tool calls | 187.5 | 10.5 | 6 % |
+| Full build: tokens | 351,497 | 64,540 | 18 % |
+| Full build: time | 33 min | 1 min | 3 % |
+| Refresh: tool calls | 124 | 9 | 7 % |
+| Refresh: tokens | 315,314 | 56,264 | 18 % |
+| Refresh: time | 14 min | 51 s | 6 % |
+| Diagrams that meet the bar | 29 and 29.5 of 30 | 30 of 30 | |
+
+Both tasks meet the target. About 34,000 of the tokens of a run are the start of an agent session (system prompt, tool and skill descriptions) and do not depend on the build. Against the better one of the two baseline runs alone, the tokens are down by 75 % and 77 %, the calls by 94 % and 91 %. In all runs the agent reads the list, writes `diagrams.toml` with `sysml diagrams init --from` and calls `sysml_build_diagrams` once.
 
 ## Rules
 

@@ -1,0 +1,282 @@
+{
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-18> RequirementHierarchy"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-18> RequirementHierarchy"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-21> ReorderAndNestByDragging"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-21> ReorderAndNestByDragging"
+   }
+  ]
+ },
+ "e32": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-32> HideAndShowChildren"
+   }
+  ]
+ },
+ "e33": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-33> TreeLinesAndSpacing"
+   }
+  ]
+ },
+ "e34": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-34> StatusTintAndLegend"
+   }
+  ]
+ },
+ "e35": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE-34> StatusTintAndLegend"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "A requirement that owns requirements SHALL be a heading with its requirements as sub-headings at any depth. Numbers SHALL be computed from nesting and order and never stored. The TOC SHALL include requirement headings.",
+  "kind": "requirement",
+  "name": "RequirementHierarchy",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::RequirementHierarchy",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsPage"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Dragging a requirement SHALL use the same ghost and live gaps. Dropping between items SHALL move the declaration with its leading comments (model edit, saved at once, undoable); dropping onto a requirement SHALL nest it, creating `{ }` if needed; dragging out SHALL un-nest. A move that would change what a name resolves to SHALL be refused with a reason. \"Move up\" and \"Move down\" SHALL be available from the keyboard and menu.",
+  "kind": "requirement",
+  "name": "ReorderAndNestByDragging",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::ReorderAndNestByDragging",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsPage"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Hide children and Show children SHALL hide and reveal the nested requirements of a requirement in the view only; nothing SHALL be written to the model or a file.",
+  "kind": "requirement",
+  "name": "HideAndShowChildren",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::HideAndShowChildren",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsPage"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Nesting in the document view SHALL be shown with tree lines (branch, elbow and continuing vertical lines), 16 px per level, with no expand markers. The number, ID and title SHALL be 6 px apart and the description SHALL be aligned under the ID.",
+  "kind": "requirement",
+  "name": "TreeLinesAndSpacing",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::TreeLinesAndSpacing",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsPage"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The trace status of a requirement SHALL be shown as a light tint over its whole block (title row and text) with a 3 px left border flush to the list's left edge: red when not satisfied, amber when partly satisfied, blue when satisfied without verification, and none when covered. There SHALL be no separate \"not satisfied\" label. A legend panel SHALL explain the colours and be collapsible.",
+  "kind": "requirement",
+  "name": "StatusTintAndLegend",
+  "owner": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::StatusTintAndLegend",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsPage"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+  "kind": "part def",
+  "name": "RequirementsModel",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::RequirementsModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-18> RequirementHierarchy"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-34> StatusTintAndLegend"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+  "kind": "part def",
+  "name": "RequirementsPage",
+  "owner": "RequirementsWebviewStructure",
+  "qualifiedName": "RequirementsWebviewStructure::RequirementsPage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-18> RequirementHierarchy"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-21> ReorderAndNestByDragging"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-32> HideAndShowChildren"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-33> TreeLinesAndSpacing"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-34> StatusTintAndLegend"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+  "kind": "part def",
+  "name": "RenameMove",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RenameMove",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE-21> ReorderAndNestByDragging"
+   }
+  ]
+ }
+}

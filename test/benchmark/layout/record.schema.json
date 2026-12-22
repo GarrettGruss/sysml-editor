@@ -19,7 +19,7 @@
       "type": "object",
       "required": ["runs", "median"],
       "properties": {
-        "runs": { "type": "array", "minItems": 3, "items": { "$ref": "#/$defs/run" }, "description": "The output of record.mjs, one per run" },
+        "runs": { "type": "array", "minItems": 2, "items": { "$ref": "#/$defs/run" }, "description": "The output of record.mjs, one per run" },
         "median": {
           "type": "object",
           "required": ["toolCalls", "tokens", "wallSeconds", "metBar"],

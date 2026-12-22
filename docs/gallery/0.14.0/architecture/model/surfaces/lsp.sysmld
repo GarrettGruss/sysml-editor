@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "SurfaceLsp",
+  "sources": [
+    "logical/surfaces/lsp.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "SurfaceLsp::LspLifecycleMessages",
+      "x": 20,
+      "y": 20,
+      "w": 209,
+      "h": 170
+    },
+    {
+      "id": "n3",
+      "ref": "SurfaceLsp::LspDocumentSyncMessages",
+      "x": 269,
+      "y": 20,
+      "w": 296,
+      "h": 218
+    },
+    {
+      "id": "n4",
+      "ref": "SurfaceLsp::LspLanguageFeatureRequests",
+      "x": 605,
+      "y": 20,
+      "w": 275,
+      "h": 330
+    },
+    {
+      "id": "n5",
+      "ref": "SurfaceLsp::LspModelRequests",
+      "x": 20,
+      "y": 390,
+      "w": 255,
+      "h": 298
+    },
+    {
+      "id": "n6",
+      "ref": "SurfaceLsp::LspServerMessages",
+      "x": 315,
+      "y": 390,
+      "w": 255,
+      "h": 218
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "What does the Language server protocol interface offer?\nEach box is a group of entries; the entries are in the documents.",
+    "title": "Language server protocol: groups of the interface"
+  }
+}

@@ -1,0 +1,335 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowDodafAndPreview::AddDodafLibraryFlow",
+  "sources": [
+    "logical/flows/dodaf-and-preview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowDodafAndPreview::AddDodafLibraryFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1608,
+      "h": 618
+    },
+    {
+      "id": "n10",
+      "locator": {
+        "owner": "FlowDodafAndPreview::AddDodafLibraryFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 192,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "locator": {
+        "owner": "FlowDodafAndPreview::AddDodafLibraryFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 506,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowDodafAndPreview::AddDodafLibraryFlow::libraryIsThere",
+      "x": 619,
+      "y": 338,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDodafAndPreview::AddDodafLibraryFlow::modeler::runAdd",
+      "x": 128,
+      "y": 152,
+      "w": 256,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDodafAndPreview::AddDodafLibraryFlow::modeler::seeLibrary",
+      "x": 130,
+      "y": 469,
+      "w": 253,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDodafAndPreview::AddDodafLibraryFlow::host::addLibrary",
+      "x": 510,
+      "y": 152,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDodafAndPreview::AddDodafLibraryFlow::host::copyModel",
+      "x": 514,
+      "y": 464,
+      "w": 251,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowDodafAndPreview::AddDodafLibraryFlow::server::takeFileEvent",
+      "x": 917,
+      "y": 311,
+      "w": 253,
+      "h": 94,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowDodafAndPreview::AddDodafLibraryFlow::server::announceModel",
+      "x": 913,
+      "y": 464,
+      "w": 260,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowDodafAndPreview::AddDodafLibraryFlow::core::readNewFiles",
+      "x": 1294,
+      "y": 292,
+      "w": 245,
+      "h": 132,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowDodafAndPreview::AddDodafLibraryFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.runAdd"
+        ]
+      },
+      "source": "n10",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 222
+        },
+        {
+          "x": 148,
+          "y": 222
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowDodafAndPreview::AddDodafLibraryFlow::modelChanged",
+      "source": "n8",
+      "target": "n6",
+      "points": [
+        {
+          "x": 933,
+          "y": 539
+        },
+        {
+          "x": 785,
+          "y": 539
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowDodafAndPreview::AddDodafLibraryFlow::libraryFiles",
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 534,
+          "y": 539
+        },
+        {
+          "x": 403,
+          "y": 539
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowDodafAndPreview::AddDodafLibraryFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeLibrary",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n11",
+      "points": [
+        {
+          "x": 150,
+          "y": 539
+        },
+        {
+          "x": 66,
+          "y": 539
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowDodafAndPreview::AddDodafLibraryFlow::addCommand",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 404,
+          "y": 222
+        },
+        {
+          "x": 530,
+          "y": 222
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowDodafAndPreview::AddDodafLibraryFlow",
+        "kind": "succession",
+        "ends": [
+          "host.addLibrary",
+          "libraryIsThere"
+        ]
+      },
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 659,
+          "y": 272
+        },
+        {
+          "x": 659,
+          "y": 358
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowDodafAndPreview::AddDodafLibraryFlow",
+        "kind": "succession",
+        "ends": [
+          "server.takeFileEvent"
+        ]
+      },
+      "source": "n2",
+      "target": "n7",
+      "points": [
+        {
+          "x": 679,
+          "y": 378
+        },
+        {
+          "x": 937,
+          "y": 378
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowDodafAndPreview::AddDodafLibraryFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeLibrary"
+        ]
+      },
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 639,
+          "y": 378
+        },
+        {
+          "x": 420,
+          "y": 378
+        },
+        {
+          "x": 420,
+          "y": 508
+        },
+        {
+          "x": 403,
+          "y": 508
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "FlowDodafAndPreview::AddDodafLibraryFlow::filesToRead",
+      "source": "n7",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1190,
+          "y": 378
+        },
+        {
+          "x": 1314,
+          "y": 378
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowDodafAndPreview::AddDodafLibraryFlow::newFiles",
+      "source": "n9",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1314,
+          "y": 396
+        },
+        {
+          "x": 1212,
+          "y": 396
+        },
+        {
+          "x": 1212,
+          "y": 500
+        },
+        {
+          "x": 1193,
+          "y": 500
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler adds the DoDAF annotation library to the workspace (SysML: Add DoDAF Library) so that elements can be tagged with the DoDAF stereotypes; a copy that is already there is left as it is.",
+    "title": "Flow: Add DoDAF library"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

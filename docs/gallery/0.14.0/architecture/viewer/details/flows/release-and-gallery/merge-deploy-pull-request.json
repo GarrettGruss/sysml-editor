@@ -1,0 +1,278 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "openPullRequest"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "requestCheck : ReleaseRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "openPullRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "startCheck"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "runWorkflow : WorkflowRun",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "startCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkBranchName : EnforceDeployBranchOnly"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkBranchName : EnforceDeployBranchOnly"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "branchCheck"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "name": "[branchIsDeploy]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "branchCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "mergePullRequest"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "name": "[not branchIsDeploy]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "branchCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "blockMerge : EnforceDeployBranchOnly"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "mergePullRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "blockMerge : EnforceDeployBranchOnly"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Opening or changing a pull request into main starts the workflow deploy-branch-only, which passes only when the branch is named deploy/...; a pass lets the maintainer merge it (agents never merge into main), a failure blocks the merge.",
+  "kind": "action def",
+  "name": "MergeDeployPullRequestFlow",
+  "owner": "FlowReleaseAndGallery",
+  "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow"
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "branchCheck",
+  "owner": "FlowReleaseAndGallery::MergeDeployPullRequestFlow",
+  "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::branchCheck",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "blockMerge : EnforceDeployBranchOnly"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkBranchName : EnforceDeployBranchOnly"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "mergePullRequest"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The maintainer opens the pull request of the deploy branch into main.",
+  "kind": "perform",
+  "name": "openPullRequest",
+  "owner": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::maintainer",
+  "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::maintainer::openPullRequest",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "startCheck"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The check has passed, so the merge button is open: the maintainer merges the pull request into main. Only a person merges; agents never do.",
+  "kind": "perform",
+  "name": "mergePullRequest",
+  "owner": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::maintainer",
+  "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::maintainer::mergePullRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "branchCheck"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "GitHub starts the workflow deploy-branch-only for the pull request.",
+  "kind": "perform",
+  "name": "startCheck",
+  "owner": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::gitHub",
+  "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::gitHub::startCheck",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "checkBranchName : EnforceDeployBranchOnly"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "openPullRequest"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The workflow reads the name of the head branch of the pull request.",
+  "kind": "perform",
+  "name": "checkBranchName",
+  "owner": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::workflows",
+  "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::workflows::checkBranchName",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "branchCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "startCheck"
+   }
+  ],
+  "type": "FnBuildRelease::Pipelines::EnforceDeployBranchOnly"
+ },
+ "n7": {
+  "documentation": "The workflow prints that pull requests into main must come from a deploy branch, and fails; the required status check keeps the merge closed.",
+  "kind": "perform",
+  "name": "blockMerge",
+  "owner": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::workflows",
+  "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::workflows::blockMerge",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "branchCheck"
+   }
+  ],
+  "type": "FnBuildRelease::Pipelines::EnforceDeployBranchOnly"
+ },
+ "n8": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "openPullRequest"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "blockMerge : EnforceDeployBranchOnly"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "mergePullRequest"
+   }
+  ]
+ }
+}

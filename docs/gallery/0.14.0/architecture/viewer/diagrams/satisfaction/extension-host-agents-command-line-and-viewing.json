@@ -1,0 +1,196 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 54
+    },
+    {
+     "x": 468,
+     "y": 54
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 81
+    },
+    {
+     "x": 324,
+     "y": 81
+    },
+    {
+     "x": 324,
+     "y": 182
+    },
+    {
+     "x": 468,
+     "y": 182
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 101
+    },
+    {
+     "x": 308,
+     "y": 101
+    },
+    {
+     "x": 308,
+     "y": 207
+    },
+    {
+     "x": 468,
+     "y": 207
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 121
+    },
+    {
+     "x": 292,
+     "y": 121
+    },
+    {
+     "x": 292,
+     "y": 232
+    },
+    {
+     "x": 468,
+     "y": 232
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "Which capabilities does Extension host serve in the area agents, command line and viewing?\nExtension host also helps to satisfy Project manifest through its leaves (see their requirement views).",
+  "title": "Extension host: the capabilities it serves (agents, command line and viewing)"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 20,
+    "y": 37
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "ExtensionHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ExtensionHost",
+    "qualifiedName": "ExtensionHostStructure::ExtensionHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 468,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<AGI> AgentIntegrationCapability",
+   "props": {
+    "documentation": "The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AgentIntegrationCapability",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability",
+    "shortName": "AGI"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 468,
+    "y": 160
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<ARC> ArchitectureConstraintsCapability",
+   "props": {
+    "documentation": "The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ArchitectureConstraintsCapability",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+    "shortName": "ARC"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ExtensionHostStructure::ExtensionHost"
+}

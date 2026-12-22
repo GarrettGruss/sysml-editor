@@ -1,0 +1,714 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "callRenameTool"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planRename : PlanRename"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editorCheck"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "name": "[editorIsAttached]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editorCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "handPlanToEditor : RelayReverseRequest"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "name": "[not editorIsAttached]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editorCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "writePlanToDisk : WritePlanToDisk"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "handPlanToEditor : RelayReverseRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "bringBackAnswer : RelayReverseRequest"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "succession flow",
+  "name": "answerFromEditor : ToolResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "bringBackAnswer : RelayReverseRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "replyToAgent : ServeMcpOnStdio"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "succession flow",
+  "name": "answerFromDisk : ToolResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "writePlanToDisk : WritePlanToDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "replyToAgent : ServeMcpOnStdio"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "succession flow",
+  "name": "answerToAgent : ToolResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "replyToAgent : ServeMcpOnStdio"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readAnswer"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readAnswer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "toolCallFromAgent : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "callRenameTool"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeToolCall : ServeMcpOnStdio"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takeToolCall : ServeMcpOnStdio"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "liveCheck"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "name": "[serverIsLive]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "liveCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendToLiveServer : CallLiveServerOnce"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "name": "[not serverIsLive]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "liveCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runOnFiles : RunToolHeadless"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runOnFiles : RunToolHeadless"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "replyToAgent : ServeMcpOnStdio"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession flow",
+  "name": "toolCall : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendToLiveServer : CallLiveServerOnce"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runTool : RunToolRequest"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "askTool : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runTool : RunToolRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "callTool : CallTool"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "callTool : CallTool"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planRename : PlanRename"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The agent starts sysml mcp, which sends the tool call to the live language server over its local socket. The core plans the rename. With an editor attached the server hands the plan to it and waits for its answer (EditorAppliesAgentPlan); without one the server writes the files itself. The answer goes back to the agent.",
+  "kind": "action def",
+  "name": "AgentRefactorsWithToolFlow",
+  "owner": "FlowAgentSessions",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow"
+ },
+ "n10": {
+  "documentation": "The server runs the tool on its live model, with the text of the open buffers.",
+  "kind": "perform",
+  "name": "runTool",
+  "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer::runTool",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "callTool : CallTool"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendToLiveServer : CallLiveServerOnce"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::RunToolRequest"
+ },
+ "n11": {
+  "documentation": "The server passes the plan to the editor as a request of its own and waits for the editor's answer.",
+  "kind": "perform",
+  "name": "handPlanToEditor",
+  "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer::handPlanToEditor",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "bringBackAnswer : RelayReverseRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "editorCheck"
+   }
+  ],
+  "type": "FnLanguageServer::Sockets::RelayReverseRequest"
+ },
+ "n12": {
+  "documentation": "The server takes the editor's answer, that the plan was applied or why not, back to the socket client.",
+  "kind": "perform",
+  "name": "bringBackAnswer",
+  "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer::bringBackAnswer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "handPlanToEditor : RelayReverseRequest"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "replyToAgent : ServeMcpOnStdio"
+   }
+  ],
+  "type": "FnLanguageServer::Sockets::RelayReverseRequest"
+ },
+ "n13": {
+  "documentation": "With no editor attached the server writes the plan to the files itself, all or none, and loads them again.",
+  "kind": "perform",
+  "name": "writePlanToDisk",
+  "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer::writePlanToDisk",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "editorCheck"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "replyToAgent : ServeMcpOnStdio"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::WritePlanToDisk"
+ },
+ "n14": {
+  "documentation": "The core finds the tool by name, checks its input and runs it on the model snapshot.",
+  "kind": "perform",
+  "name": "callTool",
+  "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow::rustCore",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::rustCore::callTool",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "planRename : PlanRename"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "runTool : RunToolRequest"
+   }
+  ],
+  "type": "FnRustCoreEdit::Dispatch::CallTool"
+ },
+ "n15": {
+  "documentation": "The core plans the rename of the element and of every reference to it, or refuses when a name would then resolve to something else.",
+  "kind": "perform",
+  "name": "planRename",
+  "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow::rustCore",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::rustCore::planRename",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "callTool : CallTool"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "editorCheck"
+   }
+  ],
+  "type": "FnRustCoreEdit::Refactoring::PlanRename"
+ },
+ "n16": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "callRenameTool"
+   }
+  ]
+ },
+ "n17": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readAnswer"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "liveCheck",
+  "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::liveCheck",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "runOnFiles : RunToolHeadless"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "sendToLiveServer : CallLiveServerOnce"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "takeToolCall : ServeMcpOnStdio"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "decide",
+  "name": "editorCheck",
+  "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::editorCheck",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "handPlanToEditor : RelayReverseRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "planRename : PlanRename"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "writePlanToDisk : WritePlanToDisk"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The agent calls sysml_rename_element with the qualified name and the new name.",
+  "kind": "perform",
+  "name": "callRenameTool",
+  "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow::aiAgent",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::aiAgent::callRenameTool",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takeToolCall : ServeMcpOnStdio"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The agent reads what was changed, or the reason why nothing was.",
+  "kind": "perform",
+  "name": "readAnswer",
+  "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow::aiAgent",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::aiAgent::readAnswer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "replyToAgent : ServeMcpOnStdio"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The command sysml mcp takes the tools/call message from the agent on standard input.",
+  "kind": "perform",
+  "name": "takeToolCall",
+  "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer::takeToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "liveCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "callRenameTool"
+   }
+  ],
+  "type": "FnMcpServer::Bridging::ServeMcpOnStdio"
+ },
+ "n7": {
+  "documentation": "The command finds the live server of the workspace from its discovery record and sends the call over the local socket.",
+  "kind": "perform",
+  "name": "sendToLiveServer",
+  "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer::sendToLiveServer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "liveCheck"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "runTool : RunToolRequest"
+   }
+  ],
+  "type": "FnMcpServer::Bridging::CallLiveServerOnce"
+ },
+ "n8": {
+  "documentation": "No live server (the usual case without VS Code): the command runs the tool on the files of the workspace itself, applies the plan to the files and refuses the tools that need the editor.",
+  "kind": "perform",
+  "name": "runOnFiles",
+  "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer::runOnFiles",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "liveCheck"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "replyToAgent : ServeMcpOnStdio"
+   }
+  ],
+  "type": "FnMcpServer::Bridging::RunToolHeadless"
+ },
+ "n9": {
+  "documentation": "The command writes the answer to the agent on standard output.",
+  "kind": "perform",
+  "name": "replyToAgent",
+  "owner": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer::replyToAgent",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "runOnFiles : RunToolHeadless"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "bringBackAnswer : RelayReverseRequest"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readAnswer"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "writePlanToDisk : WritePlanToDisk"
+   }
+  ],
+  "type": "FnMcpServer::Bridging::ServeMcpOnStdio"
+ },
+ "pin:n10:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnLanguageServer::Serving::RunToolRequest",
+  "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n10:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnLanguageServer::Serving::RunToolRequest",
+  "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n11:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnLanguageServer::Sockets::RelayReverseRequest",
+  "qualifiedName": "FnLanguageServer::Sockets::RelayReverseRequest::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n11:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnLanguageServer::Sockets::RelayReverseRequest",
+  "qualifiedName": "FnLanguageServer::Sockets::RelayReverseRequest::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n12:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnLanguageServer::Sockets::RelayReverseRequest",
+  "qualifiedName": "FnLanguageServer::Sockets::RelayReverseRequest::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n12:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnLanguageServer::Sockets::RelayReverseRequest",
+  "qualifiedName": "FnLanguageServer::Sockets::RelayReverseRequest::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n14:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnRustCoreEdit::Dispatch::CallTool",
+  "qualifiedName": "FnRustCoreEdit::Dispatch::CallTool::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n14:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnRustCoreEdit::Dispatch::CallTool",
+  "qualifiedName": "FnRustCoreEdit::Dispatch::CallTool::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n15:operation": {
+  "kind": "item",
+  "name": "operation",
+  "owner": "FnRustCoreEdit::Refactoring::PlanRename",
+  "qualifiedName": "FnRustCoreEdit::Refactoring::PlanRename::operation",
+  "type": "EditOperation"
+ },
+ "pin:n15:plan": {
+  "kind": "item",
+  "name": "plan",
+  "owner": "FnRustCoreEdit::Refactoring::PlanRename",
+  "qualifiedName": "FnRustCoreEdit::Refactoring::PlanRename::plan",
+  "type": "EditPlan"
+ },
+ "pin:n6:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::Bridging::ServeMcpOnStdio",
+  "qualifiedName": "FnMcpServer::Bridging::ServeMcpOnStdio::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n6:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::Bridging::ServeMcpOnStdio",
+  "qualifiedName": "FnMcpServer::Bridging::ServeMcpOnStdio::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n7:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::Bridging::CallLiveServerOnce",
+  "qualifiedName": "FnMcpServer::Bridging::CallLiveServerOnce::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n7:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::Bridging::CallLiveServerOnce",
+  "qualifiedName": "FnMcpServer::Bridging::CallLiveServerOnce::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n8:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::Bridging::RunToolHeadless",
+  "qualifiedName": "FnMcpServer::Bridging::RunToolHeadless::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n8:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::Bridging::RunToolHeadless",
+  "qualifiedName": "FnMcpServer::Bridging::RunToolHeadless::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n9:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::Bridging::ServeMcpOnStdio",
+  "qualifiedName": "FnMcpServer::Bridging::ServeMcpOnStdio::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n9:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::Bridging::ServeMcpOnStdio",
+  "qualifiedName": "FnMcpServer::Bridging::ServeMcpOnStdio::toolResult",
+  "type": "ToolResult"
+ }
+}

@@ -1,0 +1,648 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqModelSynchronization::ModelSynchronizationCapability",
+  "sources": [
+    "logical/requirements/model-synchronization.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/language-server.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "ExtensionHostStructure::EditRequests",
+      "x": 22,
+      "y": 20,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ExtensionHostStructure::ModelEditHost",
+      "x": 22,
+      "y": 440,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ExtensionHostStructure::ModelMirror",
+      "x": 22,
+      "y": 580,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ExtensionHostStructure::ModelService",
+      "x": 28,
+      "y": 300,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "LanguageServerStructure::PlanService",
+      "x": 21,
+      "y": 160,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "LanguageServerStructure::ServerLoop",
+      "x": 21,
+      "y": 720,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "RustCoreEditStructure::DiagramSync",
+      "x": 27,
+      "y": 1140,
+      "w": 246,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "RustCoreEditStructure::PlanCore",
+      "x": 24,
+      "y": 860,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n18",
+      "ref": "RustCoreEditStructure::PropertyEdits",
+      "x": 22,
+      "y": 1000,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n19",
+      "ref": "RustCoreEditStructure::RenameMove",
+      "x": 20,
+      "y": 1280,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqModelSynchronization::ModelSynchronizationCapability::TextEditsPropagateToViews",
+      "x": 419,
+      "y": 580,
+      "w": 244,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqModelSynchronization::ModelSynchronizationCapability::GUIEditsProduceMinimalTextEdits",
+      "x": 402,
+      "y": 860,
+      "w": 277,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqModelSynchronization::ModelSynchronizationCapability::UndoAndRedoAcrossViews",
+      "x": 414,
+      "y": 300,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqModelSynchronization::ModelSynchronizationCapability::EditsBlockedOnSyntaxErrors",
+      "x": 411,
+      "y": 720,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqModelSynchronization::ModelSynchronizationCapability::RenameRefactoring",
+      "x": 424,
+      "y": 1140,
+      "w": 233,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqModelSynchronization::ModelSynchronizationCapability::EditorsAndTextStayInSync",
+      "x": 413,
+      "y": 440,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqModelSynchronization::ModelSynchronizationCapability::ReferencesInGeneratedText",
+      "x": 421,
+      "y": 1000,
+      "w": 239,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqModelSynchronization::ModelSynchronizationCapability::EditsFlowThroughTheServer",
+      "x": 414,
+      "y": 160,
+      "w": 253,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::EditsBlockedOnSyntaxErrors",
+          "RustCoreEditStructure::PlanCore"
+        ]
+      },
+      "source": "n17",
+      "target": "n5",
+      "points": [
+        {
+          "x": 276,
+          "y": 876
+        },
+        {
+          "x": 388,
+          "y": 876
+        },
+        {
+          "x": 388,
+          "y": 804
+        },
+        {
+          "x": 411,
+          "y": 804
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::EditsBlockedOnSyntaxErrors",
+          "ExtensionHostStructure::ModelEditHost"
+        ]
+      },
+      "source": "n11",
+      "target": "n5",
+      "points": [
+        {
+          "x": 279,
+          "y": 524
+        },
+        {
+          "x": 396,
+          "y": 524
+        },
+        {
+          "x": 396,
+          "y": 564
+        },
+        {
+          "x": 676,
+          "y": 564
+        },
+        {
+          "x": 676,
+          "y": 700
+        },
+        {
+          "x": 652,
+          "y": 700
+        },
+        {
+          "x": 652,
+          "y": 720
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::RenameRefactoring",
+          "RustCoreEditStructure::RenameMove"
+        ]
+      },
+      "source": "n19",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 1300
+        },
+        {
+          "x": 404,
+          "y": 1300
+        },
+        {
+          "x": 404,
+          "y": 1220
+        },
+        {
+          "x": 424,
+          "y": 1220
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::RenameRefactoring",
+          "RustCoreEditStructure::DiagramSync"
+        ]
+      },
+      "source": "n16",
+      "target": "n6",
+      "points": [
+        {
+          "x": 273,
+          "y": 1190
+        },
+        {
+          "x": 424,
+          "y": 1190
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::EditorsAndTextStayInSync",
+          "ExtensionHostStructure::ModelEditHost"
+        ]
+      },
+      "source": "n11",
+      "target": "n7",
+      "points": [
+        {
+          "x": 279,
+          "y": 490
+        },
+        {
+          "x": 413,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::EditorsAndTextStayInSync",
+          "ExtensionHostStructure::ModelService"
+        ]
+      },
+      "source": "n13",
+      "target": "n7",
+      "points": [
+        {
+          "x": 273,
+          "y": 380
+        },
+        {
+          "x": 396,
+          "y": 380
+        },
+        {
+          "x": 396,
+          "y": 460
+        },
+        {
+          "x": 413,
+          "y": 460
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::ReferencesInGeneratedText",
+          "RustCoreEditStructure::PlanCore"
+        ]
+      },
+      "source": "n17",
+      "target": "n8",
+      "points": [
+        {
+          "x": 276,
+          "y": 948
+        },
+        {
+          "x": 380,
+          "y": 948
+        },
+        {
+          "x": 380,
+          "y": 1036
+        },
+        {
+          "x": 421,
+          "y": 1036
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::EditsFlowThroughTheServer",
+          "LanguageServerStructure::PlanService"
+        ]
+      },
+      "source": "n14",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 210
+        },
+        {
+          "x": 414,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::EditsFlowThroughTheServer",
+          "ExtensionHostStructure::EditRequests"
+        ]
+      },
+      "source": "n10",
+      "target": "n9",
+      "points": [
+        {
+          "x": 279,
+          "y": 100
+        },
+        {
+          "x": 396,
+          "y": 100
+        },
+        {
+          "x": 396,
+          "y": 180
+        },
+        {
+          "x": 414,
+          "y": 180
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::EditsFlowThroughTheServer",
+          "ExtensionHostStructure::ModelEditHost"
+        ]
+      },
+      "source": "n11",
+      "target": "n9",
+      "points": [
+        {
+          "x": 44,
+          "y": 440
+        },
+        {
+          "x": 44,
+          "y": 420
+        },
+        {
+          "x": 20,
+          "y": 420
+        },
+        {
+          "x": 20,
+          "y": 276
+        },
+        {
+          "x": 396,
+          "y": 276
+        },
+        {
+          "x": 396,
+          "y": 244
+        },
+        {
+          "x": 414,
+          "y": 244
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::TextEditsPropagateToViews",
+          "LanguageServerStructure::ServerLoop"
+        ]
+      },
+      "source": "n15",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 740
+        },
+        {
+          "x": 396,
+          "y": 740
+        },
+        {
+          "x": 396,
+          "y": 660
+        },
+        {
+          "x": 419,
+          "y": 660
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::TextEditsPropagateToViews",
+          "ExtensionHostStructure::ModelMirror"
+        ]
+      },
+      "source": "n12",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 630
+        },
+        {
+          "x": 419,
+          "y": 630
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::GUIEditsProduceMinimalTextEdits",
+          "RustCoreEditStructure::PlanCore"
+        ]
+      },
+      "source": "n17",
+      "target": "n3",
+      "points": [
+        {
+          "x": 276,
+          "y": 910
+        },
+        {
+          "x": 402,
+          "y": 910
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::GUIEditsProduceMinimalTextEdits",
+          "ExtensionHostStructure::ModelEditHost"
+        ]
+      },
+      "source": "n11",
+      "target": "n3",
+      "points": [
+        {
+          "x": 260,
+          "y": 540
+        },
+        {
+          "x": 260,
+          "y": 564
+        },
+        {
+          "x": 300,
+          "y": 564
+        },
+        {
+          "x": 300,
+          "y": 844
+        },
+        {
+          "x": 372,
+          "y": 844
+        },
+        {
+          "x": 372,
+          "y": 892
+        },
+        {
+          "x": 402,
+          "y": 892
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::GUIEditsProduceMinimalTextEdits",
+          "RustCoreEditStructure::PropertyEdits"
+        ]
+      },
+      "source": "n18",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 1020
+        },
+        {
+          "x": 364,
+          "y": 1020
+        },
+        {
+          "x": 364,
+          "y": 940
+        },
+        {
+          "x": 402,
+          "y": 940
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::UndoAndRedoAcrossViews",
+          "ExtensionHostStructure::ModelService"
+        ]
+      },
+      "source": "n13",
+      "target": "n4",
+      "points": [
+        {
+          "x": 273,
+          "y": 350
+        },
+        {
+          "x": 414,
+          "y": 350
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about edits and views (model synchronization), and which parts do it?\nMSY: Parsing the workspace and keeping the model index and edits in sync with the SysML text.\nLeft out because they only share the work: Diagram state",
+    "title": "Model synchronization: edits and views"
+  }
+}

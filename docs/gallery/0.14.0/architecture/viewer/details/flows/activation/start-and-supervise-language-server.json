@@ -1,0 +1,662 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "openWindow"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "socketListens : ServerListening",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "openSocket : ListenOnLocalSocket"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "publishRecord : WriteServerRecord"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "serverReady : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "answerInitialize : RunLanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "watchServer : SuperviseServer"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "watchServer : SuperviseServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "serverCheck"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession",
+  "name": "[serverStaysUp]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "serverCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeStatus"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession",
+  "name": "[not serverStaysUp]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "serverCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "restartWithDelay : SuperviseServer"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "succession flow",
+  "name": "messageShown : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "refuseProgram : CheckServerVersion"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeStatus"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "publishRecord : WriteServerRecord"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e18": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "restartWithDelay : SuperviseServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e19": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeStatus"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "openedFolder : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "openWindow"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkVersion : CheckServerVersion"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkVersion : CheckServerVersion"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "programCheck"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "name": "[programIsUsable]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "programCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "startClient : StartLanguageClient"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "name": "[not programIsUsable]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "programCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "refuseProgram : CheckServerVersion"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession flow",
+  "name": "spawnServer : CommandArguments",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "startClient : StartLanguageClient"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runServerCommand : RunServerCommand"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession flow",
+  "name": "runServer : ServerStartRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runServerCommand : RunServerCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "answerInitialize : RunLanguageServer"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "answerInitialize : RunLanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "loadWorkspace : RunLanguageServer"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "loadWorkspace : RunLanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "openSocket : ListenOnLocalSocket"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The extension finds the sysml program and checks that it reports the version of the extension; a missing or foreign program is not started and the user gets a message. Otherwise it starts sysml server --stdio with the settings the server reads once; the server loads the workspace and opens its local socket, the command publishes the discovery record, and the extension watches the server: when it stops by itself the extension starts it again with growing delays (see LanguageServerLifecycle).",
+  "kind": "action def",
+  "name": "StartAndSuperviseLanguageServerFlow",
+  "owner": "FlowActivation",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow"
+ },
+ "n10": {
+  "documentation": "The server stopped by itself: the extension waits 0.5, 1 or 2 seconds and starts it again, up to three times in 60 seconds.",
+  "kind": "perform",
+  "name": "restartWithDelay",
+  "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost::restartWithDelay",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "serverCheck"
+   }
+  ],
+  "type": "FnExtensionHost::Server::SuperviseServer"
+ },
+ "n11": {
+  "documentation": "The command sysml server runs the language server inside its own process on standard input and output.",
+  "kind": "perform",
+  "name": "runServerCommand",
+  "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow::cli",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::cli::runServerCommand",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "answerInitialize : RunLanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "startClient : StartLanguageClient"
+   }
+  ],
+  "type": "FnCli::Servers::RunServerCommand"
+ },
+ "n12": {
+  "documentation": "Once the socket listens the command writes the discovery record of the workspace: process, socket, version; it removes it when the server leaves.",
+  "kind": "perform",
+  "name": "publishRecord",
+  "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow::cli",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::cli::publishRecord",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "openSocket : ListenOnLocalSocket"
+   }
+  ],
+  "type": "FnCli::Access::WriteServerRecord"
+ },
+ "n13": {
+  "documentation": "The server takes the options of the client and answers initialize at once, before any file is loaded; the client may ask for the model and is answered when the files are there.",
+  "kind": "perform",
+  "name": "answerInitialize",
+  "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow::languageServer",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::languageServer::answerInitialize",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "loadWorkspace : RunLanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "runServerCommand : RunServerCommand"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "watchServer : SuperviseServer"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::RunLanguageServer"
+ },
+ "n14": {
+  "documentation": "After the answer the server loads the files of the workspace folders and indexes them.",
+  "kind": "perform",
+  "name": "loadWorkspace",
+  "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow::languageServer",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::languageServer::loadWorkspace",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "answerInitialize : RunLanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "openSocket : ListenOnLocalSocket"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::RunLanguageServer"
+ },
+ "n15": {
+  "documentation": "The server opens a socket for the user only, on which sysml mcp and the command line reach it.",
+  "kind": "perform",
+  "name": "openSocket",
+  "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow::languageServer",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::languageServer::openSocket",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "loadWorkspace : RunLanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "publishRecord : WriteServerRecord"
+   }
+  ],
+  "type": "FnLanguageServer::Sockets::ListenOnLocalSocket"
+ },
+ "n16": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "openWindow"
+   }
+  ]
+ },
+ "n17": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "publishRecord : WriteServerRecord"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "restartWithDelay : SuperviseServer"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeStatus"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "programCheck",
+  "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::programCheck",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkVersion : CheckServerVersion"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "refuseProgram : CheckServerVersion"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "startClient : StartLanguageClient"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "decide",
+  "name": "serverCheck",
+  "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::serverCheck",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "restartWithDelay : SuperviseServer"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "seeStatus"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "watchServer : SuperviseServer"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler opens a window on a folder with SysML files.",
+  "kind": "perform",
+  "name": "openWindow",
+  "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow::modeler",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::modeler::openWindow",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "checkVersion : CheckServerVersion"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The modeler sees SysML running in the status bar and gets the language features, or sees the message.",
+  "kind": "perform",
+  "name": "seeStatus",
+  "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow::modeler",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::modeler::seeStatus",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "serverCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "refuseProgram : CheckServerVersion"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The extension looks for the sysml program (the setting sysml.server.path, the platform build in the package, or in a development window the cargo build), runs it with --version and compares the answer with its own version.",
+  "kind": "perform",
+  "name": "checkVersion",
+  "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost::checkVersion",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "programCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "openWindow"
+   }
+  ],
+  "type": "FnExtensionHost::Server::CheckServerVersion"
+ },
+ "n7": {
+  "documentation": "No program, or one of another version: the server is not started, the status bar says so, and the user gets the install link or Open log.",
+  "kind": "perform",
+  "name": "refuseProgram",
+  "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost::refuseProgram",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "programCheck"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeStatus"
+   }
+  ],
+  "type": "FnExtensionHost::Server::CheckServerVersion"
+ },
+ "n8": {
+  "documentation": "The extension passes the settings the server reads once, spawns sysml server --stdio and opens the language client on it.",
+  "kind": "perform",
+  "name": "startClient",
+  "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost::startClient",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "programCheck"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "runServerCommand : RunServerCommand"
+   }
+  ],
+  "type": "FnExtensionHost::Server::StartLanguageClient"
+ },
+ "n9": {
+  "documentation": "The extension watches the server process and its state.",
+  "kind": "perform",
+  "name": "watchServer",
+  "owner": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost",
+  "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost::watchServer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "serverCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "answerInitialize : RunLanguageServer"
+   }
+  ],
+  "type": "FnExtensionHost::Server::SuperviseServer"
+ },
+ "pin:n11:serverStartRequest": {
+  "kind": "item",
+  "name": "serverStartRequest",
+  "owner": "FnCli::Servers::RunServerCommand",
+  "qualifiedName": "FnCli::Servers::RunServerCommand::serverStartRequest",
+  "type": "ServerStartRequest"
+ },
+ "pin:n13:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::RunLanguageServer",
+  "qualifiedName": "FnLanguageServer::Serving::RunLanguageServer::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n13:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::RunLanguageServer",
+  "qualifiedName": "FnLanguageServer::Serving::RunLanguageServer::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n14:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::RunLanguageServer",
+  "qualifiedName": "FnLanguageServer::Serving::RunLanguageServer::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n14:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::RunLanguageServer",
+  "qualifiedName": "FnLanguageServer::Serving::RunLanguageServer::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n8:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnExtensionHost::Server::StartLanguageClient",
+  "qualifiedName": "FnExtensionHost::Server::StartLanguageClient::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n8:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnExtensionHost::Server::StartLanguageClient",
+  "qualifiedName": "FnExtensionHost::Server::StartLanguageClient::lspReply",
+  "type": "LspReply"
+ }
+}

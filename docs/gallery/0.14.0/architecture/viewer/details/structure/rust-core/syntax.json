@@ -1,0 +1,114 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "formatterLexerCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "formatter : Formatter"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "lexer : Lexer"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "parserLexerCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "parser : Parser"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "lexer : Lexer"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "formatterParserCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "formatter : Formatter"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "parser : Parser"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Turns SysML and KerML text into a lossless syntax tree and lays text out again in one style.",
+  "kind": "part def",
+  "name": "Syntax",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Syntax"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "lexer",
+  "owner": "RustCoreStructure::Syntax",
+  "qualifiedName": "RustCoreStructure::Syntax::lexer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "formatter : Formatter"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "parser : Parser"
+   }
+  ],
+  "type": "Lexer"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "parser",
+  "owner": "RustCoreStructure::Syntax",
+  "qualifiedName": "RustCoreStructure::Syntax::parser",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "formatter : Formatter"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "lexer : Lexer"
+   }
+  ],
+  "type": "Parser"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "formatter",
+  "owner": "RustCoreStructure::Syntax",
+  "qualifiedName": "RustCoreStructure::Syntax::formatter",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "lexer : Lexer"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "parser : Parser"
+   }
+  ],
+  "type": "Formatter"
+ }
+}

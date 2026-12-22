@@ -34,6 +34,7 @@ L MTV-25 | ModelTreeView | src/tree/options.ts | TreeSort | sort order, qualifie
 L MTV-26 | ModelTreeView | src/tree/tree-model.ts | expressionText | expression text on attributes, constraints, successions and transitions @@ Expressions in the tree
 L MTV-27 | ModelTreeView | src/tree/tree-model.ts | parseSearchQuery | under: scope in the search @@ Scoped search and shown-in
 L MTV-27 | DiagramState | src/diagram/shown-in.ts | DiagramEntry | the list of diagrams and tables showing an element @@ Scoped search and shown-in
+L MTV-27 | DiagramCommands | src/diagram/commands.ts | shownInList | the diagram file is deleted from the list @@ Scoped search and shown-in
 L MTV-18 | RelationEdits | crates/sysml-core/src/edit/connect.rs | plan_connect | the relationship text written by the planner @@ Create Relationship in the tree
 L MTV-18 | ModelService | src/model-service/service.ts | relate | the same operation as the diagram action @@ Create Relationship in the tree
 L MTV-23 | RenameMove | crates/sysml-core/src/edit/move_member.rs | plan_move_member | the planner that moves the declaration @@ Drag and drop move

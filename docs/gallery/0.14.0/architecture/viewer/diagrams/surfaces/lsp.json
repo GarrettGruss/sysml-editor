@@ -1,0 +1,216 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "What does the Language server protocol interface offer?\nEach box is a group of entries; the entries are in the documents.",
+  "title": "Language server protocol: groups of the interface"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "initialize : LspEntry",
+      "initialized : LspEntry",
+      "shutdown : LspEntry",
+      "exit : LspEntry"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "The messages that start and stop a language server session.",
+   "geometry": {
+    "h": 170,
+    "w": 209,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«item def»",
+   "label": "LspLifecycleMessages",
+   "props": {
+    "documentation": "The messages that start and stop a language server session.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "LspLifecycleMessages",
+    "qualifiedName": "SurfaceLsp::LspLifecycleMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "textDocument/didOpen : LspEntry",
+      "textDocument/didChange : LspEntry",
+      "textDocument/didClose : LspEntry",
+      "textDocument/didSave : LspEntry",
+      "workspace/didChangeWorkspaceFolders : LspEntry",
+      "workspace/didChangeWatchedFiles : LspEntry",
+      "sysml/trust : LspEntry"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "The messages by which the editor tells the server about open text, files and trust.",
+   "geometry": {
+    "h": 218,
+    "w": 296,
+    "x": 269,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«item def»",
+   "label": "LspDocumentSyncMessages",
+   "props": {
+    "documentation": "The messages by which the editor tells the server about open text, files and trust.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "LspDocumentSyncMessages",
+    "qualifiedName": "SurfaceLsp::LspDocumentSyncMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "textDocument/definition : LspEntry",
+      "textDocument/references : LspEntry",
+      "textDocument/prepareRename : LspEntry",
+      "textDocument/rename : LspEntry",
+      "textDocument/hover : LspEntry",
+      "textDocument/completion : LspEntry",
+      "textDocument/formatting : LspEntry",
+      "textDocument/rangeFormatting : LspEntry",
+      "textDocument/inlayHint : LspEntry",
+      "textDocument/semanticTokens/full : LspEntry",
+      "textDocument/semanticTokens/range : LspEntry",
+      "textDocument/documentSymbol : LspEntry",
+      "workspace/symbol : LspEntry"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "The standard requests that give the editor hover, completion, navigation, rename, formatting, hints and colours.",
+   "geometry": {
+    "h": 330,
+    "w": 275,
+    "x": 605,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«item def»",
+   "label": "LspLanguageFeatureRequests",
+   "props": {
+    "documentation": "The standard requests that give the editor hover, completion, navigation, rename, formatting, hints and colours.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "LspLanguageFeatureRequests",
+    "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml/projects : LspEntry",
+      "sysml/unsaved : LspEntry",
+      "sysml/tool : LspEntry",
+      "sysml/applyOps : LspEntry",
+      "sysml/format : LspEntry",
+      "model/documents : LspEntry",
+      "model/tree : LspEntry",
+      "model/element : LspEntry",
+      "model/validate : LspEntry",
+      "model/plan : LspEntry",
+      "model/preview : LspEntry",
+      "model/diagram : LspEntry"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "The requests of this product that read, plan and change the model: sysml/* and model/*.",
+   "geometry": {
+    "h": 298,
+    "w": 255,
+    "x": 20,
+    "y": 390
+   },
+   "id": "n5",
+   "keyword": "«item def»",
+   "label": "LspModelRequests",
+   "props": {
+    "documentation": "The requests of this product that read, plan and change the model: sysml/* and model/*.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "LspModelRequests",
+    "qualifiedName": "SurfaceLsp::LspModelRequests"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "textDocument/publishDiagnostics : LspEntry",
+      "model/changed : LspEntry",
+      "window/showMessage : LspEntry",
+      "window/logMessage : LspEntry",
+      "client/registerCapability : LspEntry",
+      "sysml/applyPlan : LspEntry",
+      "sysml/uiTool : LspEntry"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "The messages the server sends to the editor.",
+   "geometry": {
+    "h": 218,
+    "w": 255,
+    "x": 315,
+    "y": 390
+   },
+   "id": "n6",
+   "keyword": "«item def»",
+   "label": "LspServerMessages",
+   "props": {
+    "documentation": "The messages the server sends to the editor.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "LspServerMessages",
+    "qualifiedName": "SurfaceLsp::LspServerMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "SurfaceLsp"
+}

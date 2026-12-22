@@ -1,0 +1,1194 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 238
+    },
+    {
+     "x": 164,
+     "y": 238
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e10",
+   "points": [
+    {
+     "x": 1100.5,
+     "y": 852
+    },
+    {
+     "x": 1100.5,
+     "y": 946
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e11",
+   "label": "[archiveIsValid]",
+   "points": [
+    {
+     "x": 1081,
+     "y": 966
+    },
+    {
+     "x": 830,
+     "y": 966
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e12",
+   "label": "[not archiveIsValid]",
+   "points": [
+    {
+     "x": 1121,
+     "y": 966
+    },
+    {
+     "x": 1140,
+     "y": 966
+    },
+    {
+     "x": 1140,
+     "y": 1100
+    },
+    {
+     "x": 829,
+     "y": 1100
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e15",
+   "label": "importOutput : Envelope",
+   "points": [
+    {
+     "x": 581,
+     "y": 988
+    },
+    {
+     "x": 396,
+     "y": 988
+    },
+    {
+     "x": 396,
+     "y": 1120
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e16",
+   "label": "refusalOutput : Envelope",
+   "points": [
+    {
+     "x": 582,
+     "y": 1154
+    },
+    {
+     "x": 418,
+     "y": 1154
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e17",
+   "points": [
+    {
+     "x": 168,
+     "y": 1154
+    },
+    {
+     "x": 66,
+     "y": 1154
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "typedExport : CommandArguments",
+   "points": [
+    {
+     "x": 422,
+     "y": 238
+    },
+    {
+     "x": 581,
+     "y": 238
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "askManifest : CoreRequest",
+   "points": [
+    {
+     "x": 829,
+     "y": 238
+    },
+    {
+     "x": 977,
+     "y": 238
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 1100.5,
+     "y": 293
+    },
+    {
+     "x": 1100.5,
+     "y": 344
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "points": [
+    {
+     "x": 1100.5,
+     "y": 476
+    },
+    {
+     "x": 1100.5,
+     "y": 516
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e6",
+   "label": "archiveBytes : CoreResult",
+   "points": [
+    {
+     "x": 971,
+     "y": 590
+    },
+    {
+     "x": 831,
+     "y": 590
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "points": [
+    {
+     "x": 579,
+     "y": 580
+    },
+    {
+     "x": 423,
+     "y": 580
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e8",
+   "label": "typedImport : CommandArguments",
+   "points": [
+    {
+     "x": 423,
+     "y": 612
+    },
+    {
+     "x": 556,
+     "y": 612
+    },
+    {
+     "x": 556,
+     "y": 732
+    },
+    {
+     "x": 579,
+     "y": 732
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "askArchive : CoreRequest",
+   "points": [
+    {
+     "x": 832,
+     "y": 778
+    },
+    {
+     "x": 971,
+     "y": 778
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n14"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler packs a project into one .kpar archive for someone else and that person unpacks it into a new folder.",
+  "title": "Flow: Share project as archive"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "sysml export --kpar collects the model files of the project into an archive with checksums; sysml import checks every entry and checksum and writes the project into an empty folder, all or nothing.",
+   "geometry": {
+    "h": 1252,
+    "w": 1281,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "ShareProjectAsArchiveFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "sysml export --kpar collects the model files of the project into an archive with checksums; sysml import checks every entry and checksum and writes the project into an empty folder, all or nothing.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "ShareProjectAsArchiveFlow",
+    "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command prints each problem of the archive, says that nothing was written, and exits with 1.",
+   "geometry": {
+    "h": 148,
+    "w": 247,
+    "x": 562,
+    "y": 1060
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "refuseArchive : WrapInEnvelope",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command prints each problem of the archive, says that nothing was written, and exits with 1.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "refuseArchive",
+    "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli::refuseArchive",
+    "type": "FnCli::Commands::WrapInEnvelope"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core reads and checks the manifest of the project.",
+   "geometry": {
+    "h": 110,
+    "w": 247,
+    "x": 957,
+    "y": 163
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "readManifest : ParseManifest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core reads and checks the manifest of the project.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readManifest",
+    "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore::readManifest",
+    "type": "FnRustCore::Manifests::ParseManifest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core lists the model files that the scope of the project selects.",
+   "geometry": {
+    "h": 132,
+    "w": 251,
+    "x": 955,
+    "y": 324
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "selectFiles : SelectProjectFiles",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core lists the model files that the scope of the project selects.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "selectFiles",
+    "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore::selectFiles",
+    "type": "FnRustCore::Scoping::SelectProjectFiles"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core packs the files with a project record and the checksum of each file, the same bytes for the same input.",
+   "geometry": {
+    "h": 148,
+    "w": 259,
+    "x": 951,
+    "y": 496
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "writeArchive : ExportKparArchive",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core packs the files with a project record and the checksum of each file, the same bytes for the same input.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "writeArchive",
+    "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore::writeArchive",
+    "type": "FnRustCore::Archive::ExportKparArchive"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core checks every entry, path and checksum of the archive and returns the files to write.",
+   "geometry": {
+    "h": 148,
+    "w": 259,
+    "x": 951,
+    "y": 684
+   },
+   "id": "n14",
+   "keyword": "«perform»",
+   "label": "readArchive : ImportKparArchive",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core checks every entry, path and checksum of the archive and returns the files to write.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readArchive",
+    "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore::readArchive",
+    "type": "FnRustCore::Archive::ImportKparArchive"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 208
+   },
+   "id": "n15",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 1121
+   },
+   "id": "n16",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1061,
+    "y": 926
+   },
+   "id": "n2",
+   "label": "archiveCheck",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "archiveCheck",
+    "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::archiveCheck"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler types sysml export --kpar in the project folder.",
+   "geometry": {
+    "h": 84,
+    "w": 258,
+    "x": 144,
+    "y": 176
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "typeExportCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::ShareProjectAsArchiveFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler types sysml export --kpar in the project folder.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "typeExportCommand",
+    "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::modeler::typeExportCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler, or the person who received the file, types sysml import with the archive.",
+   "geometry": {
+    "h": 84,
+    "w": 259,
+    "x": 144,
+    "y": 528
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "typeImportCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::ShareProjectAsArchiveFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler, or the person who received the file, types sysml import with the archive.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "typeImportCommand",
+    "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::modeler::typeImportCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler reads what the import printed.",
+   "geometry": {
+    "h": 68,
+    "w": 250,
+    "x": 148,
+    "y": 1100
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "readOutcome",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::ShareProjectAsArchiveFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler reads what the import printed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readOutcome",
+    "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::modeler::readOutcome"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "sysml export --kpar reads the manifest and asks the core for the archive.",
+   "geometry": {
+    "h": 132,
+    "w": 248,
+    "x": 561,
+    "y": 152
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "packArchive : ExportKparCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "sysml export --kpar reads the manifest and asks the core for the archive.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "packArchive",
+    "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli::packArchive",
+    "type": "FnCli::Manifests::ExportKparCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command writes the archive file next to the project, named after the project and its version.",
+   "geometry": {
+    "h": 148,
+    "w": 252,
+    "x": 559,
+    "y": 496
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "saveArchive : ExportKparCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command writes the archive file next to the project, named after the project and its version.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "saveArchive",
+    "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli::saveArchive",
+    "type": "FnCli::Manifests::ExportKparCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "sysml import reads the archive file and asks the core to check it.",
+   "geometry": {
+    "h": 132,
+    "w": 253,
+    "x": 559,
+    "y": 692
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "unpackArchive : ImportKparCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "sysml import reads the archive file and asks the core to check it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "unpackArchive",
+    "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli::unpackArchive",
+    "type": "FnCli::Manifests::ImportKparCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command writes the project into a new or empty folder through a staging folder, so that a failure leaves nothing behind, and prints what it imported.",
+   "geometry": {
+    "h": 148,
+    "w": 249,
+    "x": 561,
+    "y": 872
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "printImported : WrapInEnvelope",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command writes the project into a new or empty folder through a staging folder, so that a failure leaves nothing behind, and prints what it imported.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "printImported",
+    "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli::printImported",
+    "type": "FnCli::Commands::WrapInEnvelope"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in cliCommandOutcome : CliCommandOutcome (inherited from WrapInEnvelope)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:envelope",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "envelope",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "envelope",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out envelope : Envelope (inherited from WrapInEnvelope)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:projectManifest",
+   "inherited": {
+    "from": "FnRustCore::Manifests::ParseManifest"
+   },
+   "label": "projectManifest",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Manifests::ParseManifest::projectManifest",
+    "type": "ProjectManifest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "projectManifest",
+    "qualifiedName": "FnRustCore::Manifests::ParseManifest::projectManifest",
+    "type": "ProjectManifest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out projectManifest : ProjectManifest (inherited from ParseManifest)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:projectManifest",
+   "inherited": {
+    "from": "FnRustCore::Scoping::SelectProjectFiles"
+   },
+   "label": "projectManifest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Scoping::SelectProjectFiles::projectManifest",
+    "type": "ProjectManifest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "projectManifest",
+    "qualifiedName": "FnRustCore::Scoping::SelectProjectFiles::projectManifest",
+    "type": "ProjectManifest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in projectManifest : ProjectManifest (inherited from SelectProjectFiles)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:projectFileList",
+   "inherited": {
+    "from": "FnRustCore::Scoping::SelectProjectFiles"
+   },
+   "label": "projectFileList",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Scoping::SelectProjectFiles::projectFileList",
+    "type": "ProjectFileList"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "projectFileList",
+    "qualifiedName": "FnRustCore::Scoping::SelectProjectFiles::projectFileList",
+    "type": "ProjectFileList"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out projectFileList : ProjectFileList (inherited from SelectProjectFiles)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:projectFileList",
+   "inherited": {
+    "from": "FnRustCore::Archive::ExportKparArchive"
+   },
+   "label": "projectFileList",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Archive::ExportKparArchive::projectFileList",
+    "type": "ProjectFileList"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "projectFileList",
+    "qualifiedName": "FnRustCore::Archive::ExportKparArchive::projectFileList",
+    "type": "ProjectFileList"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in projectFileList : ProjectFileList (inherited from ExportKparArchive)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:kparArchive",
+   "inherited": {
+    "from": "FnRustCore::Archive::ExportKparArchive"
+   },
+   "label": "kparArchive",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Archive::ExportKparArchive::kparArchive",
+    "type": "KparArchive"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "kparArchive",
+    "qualifiedName": "FnRustCore::Archive::ExportKparArchive::kparArchive",
+    "type": "KparArchive"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out kparArchive : KparArchive (inherited from ExportKparArchive)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:kparArchive",
+   "inherited": {
+    "from": "FnRustCore::Archive::ImportKparArchive"
+   },
+   "label": "kparArchive",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Archive::ImportKparArchive::kparArchive",
+    "type": "KparArchive"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "kparArchive",
+    "qualifiedName": "FnRustCore::Archive::ImportKparArchive::kparArchive",
+    "type": "KparArchive"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in kparArchive : KparArchive (inherited from ImportKparArchive)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:projectFileList",
+   "inherited": {
+    "from": "FnRustCore::Archive::ImportKparArchive"
+   },
+   "label": "projectFileList",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Archive::ImportKparArchive::projectFileList",
+    "type": "ProjectFileList"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "projectFileList",
+    "qualifiedName": "FnRustCore::Archive::ImportKparArchive::projectFileList",
+    "type": "ProjectFileList"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out projectFileList : ProjectFileList (inherited from ImportKparArchive)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:commandArguments",
+   "inherited": {
+    "from": "FnCli::Manifests::ExportKparCommand"
+   },
+   "label": "commandArguments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Manifests::ExportKparCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "commandArguments",
+    "qualifiedName": "FnCli::Manifests::ExportKparCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in commandArguments : CommandArguments (inherited from ExportKparCommand)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Manifests::ExportKparCommand"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Manifests::ExportKparCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Manifests::ExportKparCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliCommandOutcome : CliCommandOutcome (inherited from ExportKparCommand)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:commandArguments",
+   "inherited": {
+    "from": "FnCli::Manifests::ExportKparCommand"
+   },
+   "label": "commandArguments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Manifests::ExportKparCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "commandArguments",
+    "qualifiedName": "FnCli::Manifests::ExportKparCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in commandArguments : CommandArguments (inherited from ExportKparCommand)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Manifests::ExportKparCommand"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Manifests::ExportKparCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Manifests::ExportKparCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliCommandOutcome : CliCommandOutcome (inherited from ExportKparCommand)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:commandArguments",
+   "inherited": {
+    "from": "FnCli::Manifests::ImportKparCommand"
+   },
+   "label": "commandArguments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Manifests::ImportKparCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "commandArguments",
+    "qualifiedName": "FnCli::Manifests::ImportKparCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in commandArguments : CommandArguments (inherited from ImportKparCommand)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Manifests::ImportKparCommand"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Manifests::ImportKparCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Manifests::ImportKparCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliCommandOutcome : CliCommandOutcome (inherited from ImportKparCommand)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in cliCommandOutcome : CliCommandOutcome (inherited from WrapInEnvelope)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:envelope",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "envelope",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "envelope",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out envelope : Envelope (inherited from WrapInEnvelope)"
+  }
+ ],
+ "root": "FlowProjectManifest::ShareProjectAsArchiveFlow",
+ "swimlanes": true
+}

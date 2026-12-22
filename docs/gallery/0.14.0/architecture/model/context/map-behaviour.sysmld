@@ -1,0 +1,132 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Context::Modeler",
+  "sources": [
+    "logical/context.sysml",
+    "logical/flows/activation.sysml",
+    "logical/flows/agent-sessions.sysml",
+    "logical/flows/behaviour-and-requirements.sysml",
+    "logical/flows/ci-and-physical.sysml",
+    "logical/flows/diagram-authoring.sysml",
+    "logical/flows/dodaf-and-preview.sysml",
+    "logical/flows/project-manifest.sysml",
+    "logical/flows/release-and-gallery.sysml",
+    "logical/flows/text-editing.sysml",
+    "logical/flows/workspace-and-tree.sysml",
+    "logical/states/diagram-document.sysml",
+    "logical/states/server-and-bridge.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "FlowTextEditing",
+      "x": 20,
+      "y": 20,
+      "w": 256,
+      "h": 82
+    },
+    {
+      "id": "n11",
+      "ref": "FlowWorkspaceAndTree",
+      "x": 20,
+      "y": 142,
+      "w": 250,
+      "h": 82
+    },
+    {
+      "id": "n12",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle",
+      "x": 316,
+      "y": 20,
+      "w": 255,
+      "h": 218
+    },
+    {
+      "id": "n13",
+      "ref": "StateServerAndBridge::LanguageServerLifecycle",
+      "x": 20,
+      "y": 278,
+      "w": 252,
+      "h": 272
+    },
+    {
+      "id": "n14",
+      "ref": "StateServerAndBridge::McpBridgeConnection",
+      "x": 312,
+      "y": 278,
+      "w": 257,
+      "h": 202
+    },
+    {
+      "id": "n2",
+      "ref": "FlowActivation",
+      "x": 609,
+      "y": 278,
+      "w": 258,
+      "h": 82
+    },
+    {
+      "id": "n3",
+      "ref": "FlowAgentSessions",
+      "x": 907,
+      "y": 278,
+      "w": 235,
+      "h": 82
+    },
+    {
+      "id": "n4",
+      "ref": "FlowCiAndPhysical",
+      "x": 609,
+      "y": 400,
+      "w": 258,
+      "h": 82
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDiagramAuthoring",
+      "x": 20,
+      "y": 590,
+      "w": 259,
+      "h": 82
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDodafAndPreview",
+      "x": 319,
+      "y": 590,
+      "w": 237,
+      "h": 82
+    },
+    {
+      "id": "n7",
+      "ref": "FlowProjectManifest",
+      "x": 596,
+      "y": 590,
+      "w": 259,
+      "h": 82
+    },
+    {
+      "id": "n8",
+      "ref": "FlowReleaseAndGallery",
+      "x": 895,
+      "y": 590,
+      "w": 257,
+      "h": 82
+    },
+    {
+      "id": "n9",
+      "ref": "FlowRequirementsAndBehaviour",
+      "x": 20,
+      "y": 712,
+      "w": 259,
+      "h": 82
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "What does the SysML Editor do for its users, topic by topic, and which states do its long-lived parts go through?\nOpen a topic to see its user flows; open a state machine to see its states.",
+    "title": "Map: what the editor does"
+  }
+}

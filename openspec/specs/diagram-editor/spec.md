@@ -196,15 +196,15 @@ A new Action Flow View SHALL hold, besides the actions that its root owns, the a
 - **THEN** `open` stands outside the frame of the action
 
 ### Requirement: Flows between steps
-An Action Flow View SHALL draw a `flow`, a `succession flow` and a `message` whose ends are steps of the action, or features of these steps, from step to step or from pin to pin, with the item as label. An end that goes through the part usages of the action to an action they own (`user.press`) SHALL be read as that step. A `succession flow` SHALL be a line kind of its own, `succession-flow`: a solid line with an open arrow and the label `«succession flow»` above the item. `lines` and `exclude-lines` of a diagram list SHALL treat `flow` and `succession-flow` as two kinds. A `flow` or a `succession flow` between the same two steps as a succession SHALL be drawn on the line of the succession, unless the user routed it. The ends of a `succession flow` SHALL be movable by the same rules as those of a flow.
+An Action Flow View SHALL draw a `flow`, a `succession flow` and a `message` whose ends are steps of the action, or features of these steps, from step to step or from pin to pin, with the item as label. An end that goes through the part usages of the action to an action they own (`user.press`) SHALL be read as that step. A `succession flow` SHALL be a line kind of its own, `succession-flow`; how the two kinds look is said in "Labels of lines keep off boxes and their text". `lines` and `exclude-lines` of a diagram list SHALL treat `flow` and `succession-flow` as two kinds. A `flow` or a `succession flow` between the same two steps as a succession SHALL be drawn on the line of the succession, unless the user routed it. The ends of a `succession flow` SHALL be movable by the same rules as those of a flow.
 
 #### Scenario: Flow between performed steps
 - **WHEN** the action holds `flow click of Click from user.press to host.save;`
-- **THEN** a dashed line labelled `click : Click` runs from `press` to `save`
+- **THEN** a solid line labelled `click : Click` runs from `press` to `save`
 
 #### Scenario: Succession and succession flow of one pair
 - **WHEN** the action holds `first a then b;` and `succession flow of Item from a to b;`
-- **THEN** one line is drawn from `a` to `b`, labelled `«succession flow»` and `Item`
+- **THEN** one dashed line with the label `Item` is drawn from `a` to `b`
 
 #### Scenario: Plain flows left out
 - **WHEN** a diagram list has `exclude-lines = ["flow"]` for the view

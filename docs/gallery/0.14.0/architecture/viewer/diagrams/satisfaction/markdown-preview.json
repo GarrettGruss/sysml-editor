@@ -1,0 +1,87 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 49
+    },
+    {
+     "x": 465,
+     "y": 49
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "Which capabilities does Markdown preview serve?\nMarkdown preview also helps to satisfy Accessibility, Diagram editor, Web viewer through its leaves (see their requirement views).",
+  "title": "Markdown preview: the capabilities it serves"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Markdown preview support: a markdown-it plugin turns links to .sysmld diagrams into read-only drawings in the VS Code Markdown preview, laid out and drawn with the same code as the diagram page.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "MarkdownPreview",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Markdown preview support: a markdown-it plugin turns links to .sysmld diagrams into read-only drawings in the VS Code Markdown preview, laid out and drawn with the same code as the diagram page.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "MarkdownPreview",
+    "qualifiedName": "MarkdownPreviewStructure::MarkdownPreview"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Diagrams in the Markdown preview: linked diagram blocks and inline error display.",
+   "geometry": {
+    "h": 84,
+    "w": 246,
+    "x": 465,
+    "y": 28
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<MDP> MarkdownPreviewCapability",
+   "props": {
+    "documentation": "Diagrams in the Markdown preview: linked diagram blocks and inline error display.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "MarkdownPreviewCapability",
+    "qualifiedName": "ReqMarkdownPreview::MarkdownPreviewCapability",
+    "shortName": "MDP"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "MarkdownPreviewStructure::MarkdownPreview"
+}

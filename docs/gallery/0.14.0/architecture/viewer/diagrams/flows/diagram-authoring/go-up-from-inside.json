@@ -1,0 +1,600 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 222
+    },
+    {
+     "x": 148,
+     "y": 222
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "parentDiagram : ScreenUpdate",
+   "points": [
+    {
+     "x": 538,
+     "y": 571
+    },
+    {
+     "x": 403,
+     "y": 571
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e11",
+   "points": [
+    {
+     "x": 153,
+     "y": 571
+    },
+    {
+     "x": 66,
+     "y": 571
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "goUp : UserAction",
+   "points": [
+    {
+     "x": 408,
+     "y": 222
+    },
+    {
+     "x": 557,
+     "y": 222
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "goUpIntent : DiagramIntent",
+   "points": [
+    {
+     "x": 748,
+     "y": 222
+    },
+    {
+     "x": 905,
+     "y": 222
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 1026.5,
+     "y": 272
+    },
+    {
+     "x": 1026.5,
+     "y": 312
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "label": "[parentKnown]",
+   "points": [
+    {
+     "x": 1047,
+     "y": 332
+    },
+    {
+     "x": 1068,
+     "y": 332
+    },
+    {
+     "x": 1068,
+     "y": 392
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 1007,
+     "y": 332
+    },
+    {
+     "x": 420,
+     "y": 332
+    },
+    {
+     "x": 420,
+     "y": 540
+    },
+    {
+     "x": 403,
+     "y": 540
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "points": [
+    {
+     "x": 1026.5,
+     "y": 476
+    },
+    {
+     "x": 1026.5,
+     "y": 516
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "pathAndMarks : DiagramToDraw",
+   "points": [
+    {
+     "x": 901,
+     "y": 571
+    },
+    {
+     "x": 767,
+     "y": 571
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler presses Go Up in a diagram that was opened from another, and returns to that diagram with the node he came from selected.",
+  "title": "Flow: Go up from inside"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page sends Go Up, the extension finds where the tab came from (or the diagram that holds the root element) and opens it with the node selected; the page shows the path again.",
+   "geometry": {
+    "h": 650,
+    "w": 1208,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "GoUpFromInsideFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page sends Go Up, the extension finds where the tab came from (or the diagram that holds the root element) and opens it with the node selected; the page shows the path again.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "GoUpFromInsideFlow",
+    "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 192
+   },
+   "id": "n10",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 538
+   },
+   "id": "n11",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 987,
+    "y": 292
+   },
+   "id": "n2",
+   "label": "hasParent",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "hasParent",
+    "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::hasParent"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler presses Go Up in the path strip, or runs Go Up; with several parents he chooses one in a list.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 128,
+    "y": 152
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "pressGoUp",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::GoUpFromInsideFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler presses Go Up in the path strip, or runs Go Up; with several parents he chooses one in a list.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "pressGoUp",
+    "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::modeler::pressGoUp"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the parent diagram with the node selected, or the message that this diagram has no parent.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 133,
+    "y": 501
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "seeResult",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::GoUpFromInsideFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the parent diagram with the node selected, or the message that this diagram has no parent.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeResult",
+    "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::modeler::seeResult"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page sends Go Up.",
+   "geometry": {
+    "h": 94,
+    "w": 191,
+    "x": 537,
+    "y": 155
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "sendGoUp : PostIntentToHost",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::GoUpFromInsideFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page sends Go Up.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendGoUp",
+    "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::page::sendGoUp",
+    "type": "FnDiagramWebview::Page::PostIntentToHost"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page shows the path of the parent.",
+   "geometry": {
+    "h": 94,
+    "w": 229,
+    "x": 518,
+    "y": 504
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "showPath : ShowDrillDownPath",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::GoUpFromInsideFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page shows the path of the parent.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "showPath",
+    "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::page::showPath",
+    "type": "FnDiagramWebview::PanelContent::ShowDrillDownPath"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension looks up the origin remembered for this tab: the diagram and the node it was opened from.",
+   "geometry": {
+    "h": 100,
+    "w": 244,
+    "x": 885,
+    "y": 152
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "findParent : RememberDrillDownOrigin",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::GoUpFromInsideFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension looks up the origin remembered for this tab: the diagram and the node it was opened from.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "findParent",
+    "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::host::findParent",
+    "type": "FnExtensionHostDiagram::DiagramEditing::RememberDrillDownOrigin"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension shows the parent diagram, with the node selected, or opens it first.",
+   "geometry": {
+    "h": 84,
+    "w": 241,
+    "x": 886,
+    "y": 372
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "openParent : NavigateDrillDown",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::GoUpFromInsideFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension shows the parent diagram, with the node selected, or opens it first.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "openParent",
+    "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::host::openParent",
+    "type": "FnExtensionHostDiagram::DiagramEditing::NavigateDrillDown"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension tells the page the path of the parent diagram.",
+   "geometry": {
+    "h": 110,
+    "w": 251,
+    "x": 881,
+    "y": 496
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "sendPath : SendDrillDownState",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::GoUpFromInsideFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension tells the page the path of the parent diagram.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendPath",
+    "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::host::sendPath",
+    "type": "FnExtensionHostDiagram::DiagramEditing::SendDrillDownState"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:diagramIntent",
+   "inherited": {
+    "from": "FnDiagramWebview::Page::PostIntentToHost"
+   },
+   "label": "diagramIntent",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+    "shownType": "DiagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramIntent",
+    "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramIntent : InterfacesL1::DiagramIntent (inherited from PostIntentToHost)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:panelState",
+   "inherited": {
+    "from": "FnDiagramWebview::PanelContent::ShowDrillDownPath"
+   },
+   "label": "panelState",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::PanelContent::ShowDrillDownPath::panelState",
+    "type": "PanelState"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "panelState",
+    "qualifiedName": "FnDiagramWebview::PanelContent::ShowDrillDownPath::panelState",
+    "type": "PanelState"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in panelState : PanelState (inherited from ShowDrillDownPath)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:diagramViewModel",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::SendDrillDownState"
+   },
+   "label": "diagramViewModel",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::SendDrillDownState::diagramViewModel",
+    "shownType": "DiagramToDraw",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramViewModel",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::SendDrillDownState::diagramViewModel",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramViewModel : InterfacesL1::DiagramToDraw (inherited from SendDrillDownState)"
+  }
+ ],
+ "root": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+ "swimlanes": true
+}

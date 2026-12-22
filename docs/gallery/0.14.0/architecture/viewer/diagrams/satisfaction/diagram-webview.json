@@ -1,0 +1,433 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 265,
+     "y": 60
+    },
+    {
+     "x": 361,
+     "y": 60
+    },
+    {
+     "x": 361,
+     "y": 41
+    },
+    {
+     "x": 457,
+     "y": 41
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 265,
+     "y": 68
+    },
+    {
+     "x": 457,
+     "y": 68
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 265,
+     "y": 76
+    },
+    {
+     "x": 331,
+     "y": 76
+    },
+    {
+     "x": 331,
+     "y": 210
+    },
+    {
+     "x": 457,
+     "y": 210
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 265,
+     "y": 92
+    },
+    {
+     "x": 321,
+     "y": 92
+    },
+    {
+     "x": 321,
+     "y": 350
+    },
+    {
+     "x": 457,
+     "y": 350
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 265,
+     "y": 108
+    },
+    {
+     "x": 311,
+     "y": 108
+    },
+    {
+     "x": 311,
+     "y": 461
+    },
+    {
+     "x": 457,
+     "y": 461
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 265,
+     "y": 124
+    },
+    {
+     "x": 301,
+     "y": 124
+    },
+    {
+     "x": 301,
+     "y": 614
+    },
+    {
+     "x": 457,
+     "y": 614
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 265,
+     "y": 140
+    },
+    {
+     "x": 291,
+     "y": 140
+    },
+    {
+     "x": 291,
+     "y": 754
+    },
+    {
+     "x": 457,
+     "y": 754
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 265,
+     "y": 156
+    },
+    {
+     "x": 281,
+     "y": 156
+    },
+    {
+     "x": 281,
+     "y": 894
+    },
+    {
+     "x": 457,
+     "y": 894
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n8"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "Which capabilities does Diagram webview serve?\nDiagram webview also helps to satisfy Architecture constraints, Model synchronization, Model tree view through its leaves (see their requirement views).",
+  "title": "Diagram webview: the capabilities it serves"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The browser page of a diagram: it lays out nodes, routes lines, draws the SysML notation as SVG and turns pointer and keyboard input into intents for the extension host. It never reads the model itself and runs in a sandbox that talks to the host only by messages.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 20,
+    "y": 58
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "DiagramWebview",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The browser page of a diagram: it lays out nodes, routes lines, draws the SysML notation as SVG and turns pointer and keyboard input into intents for the extension host. It never reads the model itself and runs in a sandbox that talks to the host only by messages.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramWebview",
+    "qualifiedName": "DiagramWebviewStructure::DiagramWebview"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 457,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<ACC> AccessibilityCapability",
+   "props": {
+    "documentation": "The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AccessibilityCapability",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability",
+    "shortName": "ACC"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 457,
+    "y": 160
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<AGI> AgentIntegrationCapability",
+   "props": {
+    "documentation": "The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AgentIntegrationCapability",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability",
+    "shortName": "AGI"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 457,
+    "y": 300
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<DED> DiagramEditorCapability",
+   "props": {
+    "documentation": "The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramEditorCapability",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability",
+    "shortName": "DED"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The .sysmld diagram file format and how diagram files are stored, loaded, and saved.",
+   "geometry": {
+    "h": 84,
+    "w": 254,
+    "x": 457,
+    "y": 440
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<DFI> DiagramFilesCapability",
+   "props": {
+    "documentation": "The .sysmld diagram file format and how diagram files are stored, loaded, and saved.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramFilesCapability",
+    "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability",
+    "shortName": "DFI"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The goal is 80% less agent effort on layout. The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 457,
+    "y": 564
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<DLY> DiagramLayoutCapability",
+   "props": {
+    "documentation": "The goal is 80% less agent effort on layout. The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramLayoutCapability",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability",
+    "shortName": "DLY"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Swimlanes in action diagrams: how actions are grouped into lanes by the part that performs them, and how lanes are drawn, edited and stored.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 457,
+    "y": 704
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<DSW> DiagramSwimlanesCapability",
+   "props": {
+    "documentation": "Swimlanes in action diagrams: how actions are grouped into lanes by the part that performs them, and how lanes are drawn, edited and stored.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramSwimlanesCapability",
+    "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+    "shortName": "DSW"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A read-only web page in the gallery that draws a release's diagrams in a browser, without VS Code or a language server.",
+   "geometry": {
+    "h": 100,
+    "w": 238,
+    "x": 457,
+    "y": 844
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<WVW> WebViewerCapability",
+   "props": {
+    "documentation": "A read-only web page in the gallery that draws a release's diagrams in a browser, without VS Code or a language server.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "WebViewerCapability",
+    "qualifiedName": "ReqWebViewer::WebViewerCapability",
+    "shortName": "WVW"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "DiagramWebviewStructure::DiagramWebview"
+}

@@ -1,0 +1,503 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "openFolder"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "documents : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendDocuments : AnswerDocumentsRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "drawTree : BuildModelTree"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "modelView : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "drawTree : BuildModelTree"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeTree"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeTree"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "workspaceFolder : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "openFolder"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "startServer : StartLanguageClient"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "initialize : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "startServer : StartLanguageClient"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "indexFolders : RunLanguageServer"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession flow",
+  "name": "filesToRead : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "indexFolders : RunLanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readFiles : IndexWorkspace"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "startServer : StartLanguageClient"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "copyModel : MirrorServerModel"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession flow",
+  "name": "documentsRequest : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "copyModel : MirrorServerModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeDocumentsRequest : AnswerDocumentsRequest"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession flow",
+  "name": "indexedFiles : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readFiles : IndexWorkspace"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeDocumentsRequest : AnswerDocumentsRequest"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "elementsRequest : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takeDocumentsRequest : AnswerDocumentsRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "describeElements : AnswerModelDocuments"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "elements : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "describeElements : AnswerModelDocuments"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendDocuments : AnswerDocumentsRequest"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The extension starts the server and, without waiting for it, asks for the documents until the server answers; the server answers when the core has indexed the files, and the extension builds the tree from its copy.",
+  "kind": "action def",
+  "name": "BrowseModelTreeFlow",
+  "owner": "FlowWorkspaceAndTree",
+  "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow"
+ },
+ "n10": {
+  "documentation": "The core reads and parses the project files on all cores and indexes their elements by name.",
+  "kind": "perform",
+  "name": "readFiles",
+  "owner": "FlowWorkspaceAndTree::BrowseModelTreeFlow::core",
+  "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::core::readFiles",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "indexFolders : RunLanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takeDocumentsRequest : AnswerDocumentsRequest"
+   }
+  ],
+  "type": "FnRustCore::Indexing::IndexWorkspace"
+ },
+ "n11": {
+  "documentation": "The core describes every element of the documents with its kind, names, owner and members.",
+  "kind": "perform",
+  "name": "describeElements",
+  "owner": "FlowWorkspaceAndTree::BrowseModelTreeFlow::core",
+  "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::core::describeElements",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendDocuments : AnswerDocumentsRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takeDocumentsRequest : AnswerDocumentsRequest"
+   }
+  ],
+  "type": "FnRustCoreEdit::ModelRequests::AnswerModelDocuments"
+ },
+ "n12": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "openFolder"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeTree"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The modeler opens a folder in VS Code.",
+  "kind": "perform",
+  "name": "openFolder",
+  "owner": "FlowWorkspaceAndTree::BrowseModelTreeFlow::modeler",
+  "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::modeler::openFolder",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "startServer : StartLanguageClient"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler sees the Model view with the root packages of the project and can expand, search and open elements.",
+  "kind": "perform",
+  "name": "seeTree",
+  "owner": "FlowWorkspaceAndTree::BrowseModelTreeFlow::modeler",
+  "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::modeler::seeTree",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "drawTree : BuildModelTree"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The extension starts the language server for the folder and opens the language client on it.",
+  "kind": "perform",
+  "name": "startServer",
+  "owner": "FlowWorkspaceAndTree::BrowseModelTreeFlow::host",
+  "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::host::startServer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "copyModel : MirrorServerModel"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "indexFolders : RunLanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "openFolder"
+   }
+  ],
+  "type": "FnExtensionHost::Server::StartLanguageClient"
+ },
+ "n5": {
+  "documentation": "The extension keeps its own copy of the model, one index for each project, and asks for the documents again until the server answers.",
+  "kind": "perform",
+  "name": "copyModel",
+  "owner": "FlowWorkspaceAndTree::BrowseModelTreeFlow::host",
+  "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::host::copyModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "startServer : StartLanguageClient"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takeDocumentsRequest : AnswerDocumentsRequest"
+   }
+  ],
+  "type": "FnExtensionHost::Mirror::MirrorServerModel"
+ },
+ "n6": {
+  "documentation": "The extension computes the tree nodes from its copy of the model and the tree settings, and VS Code draws the Model view.",
+  "kind": "perform",
+  "name": "drawTree",
+  "owner": "FlowWorkspaceAndTree::BrowseModelTreeFlow::host",
+  "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::host::drawTree",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeTree"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendDocuments : AnswerDocumentsRequest"
+   }
+  ],
+  "type": "FnExtensionHost::Tree::BuildModelTree"
+ },
+ "n7": {
+  "documentation": "The server answers initialize and indexes the workspace folders; it publishes the first problems and does not announce the model.",
+  "kind": "perform",
+  "name": "indexFolders",
+  "owner": "FlowWorkspaceAndTree::BrowseModelTreeFlow::server",
+  "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::server::indexFolders",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readFiles : IndexWorkspace"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "startServer : StartLanguageClient"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::RunLanguageServer"
+ },
+ "n8": {
+  "documentation": "The server takes the request for the elements of the documents; it answers when the index is ready.",
+  "kind": "perform",
+  "name": "takeDocumentsRequest",
+  "owner": "FlowWorkspaceAndTree::BrowseModelTreeFlow::server",
+  "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::server::takeDocumentsRequest",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "copyModel : MirrorServerModel"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "describeElements : AnswerModelDocuments"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "readFiles : IndexWorkspace"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::AnswerDocumentsRequest"
+ },
+ "n9": {
+  "documentation": "The server answers with the element model of the documents.",
+  "kind": "perform",
+  "name": "sendDocuments",
+  "owner": "FlowWorkspaceAndTree::BrowseModelTreeFlow::server",
+  "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::server::sendDocuments",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "describeElements : AnswerModelDocuments"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "drawTree : BuildModelTree"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::AnswerDocumentsRequest"
+ },
+ "pin:n10:projectFileList": {
+  "kind": "item",
+  "name": "projectFileList",
+  "owner": "FnRustCore::Indexing::IndexWorkspace",
+  "qualifiedName": "FnRustCore::Indexing::IndexWorkspace::projectFileList",
+  "type": "ProjectFileList"
+ },
+ "pin:n4:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnExtensionHost::Server::StartLanguageClient",
+  "qualifiedName": "FnExtensionHost::Server::StartLanguageClient::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n4:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnExtensionHost::Server::StartLanguageClient",
+  "qualifiedName": "FnExtensionHost::Server::StartLanguageClient::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n5:modelDocuments": {
+  "kind": "item",
+  "name": "modelDocuments",
+  "owner": "FnExtensionHost::Mirror::MirrorServerModel",
+  "qualifiedName": "FnExtensionHost::Mirror::MirrorServerModel::modelDocuments",
+  "type": "ModelDocuments"
+ },
+ "pin:n6:elementFacts": {
+  "kind": "item",
+  "name": "elementFacts",
+  "owner": "FnExtensionHost::Tree::BuildModelTree",
+  "qualifiedName": "FnExtensionHost::Tree::BuildModelTree::elementFacts",
+  "type": "ElementFacts"
+ },
+ "pin:n7:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::RunLanguageServer",
+  "qualifiedName": "FnLanguageServer::Serving::RunLanguageServer::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n7:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::RunLanguageServer",
+  "qualifiedName": "FnLanguageServer::Serving::RunLanguageServer::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n8:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::AnswerDocumentsRequest",
+  "qualifiedName": "FnLanguageServer::Serving::AnswerDocumentsRequest::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n8:modelDocuments": {
+  "kind": "item",
+  "name": "modelDocuments",
+  "owner": "FnLanguageServer::Serving::AnswerDocumentsRequest",
+  "qualifiedName": "FnLanguageServer::Serving::AnswerDocumentsRequest::modelDocuments",
+  "type": "ModelDocuments"
+ },
+ "pin:n9:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::AnswerDocumentsRequest",
+  "qualifiedName": "FnLanguageServer::Serving::AnswerDocumentsRequest::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n9:modelDocuments": {
+  "kind": "item",
+  "name": "modelDocuments",
+  "owner": "FnLanguageServer::Serving::AnswerDocumentsRequest",
+  "qualifiedName": "FnLanguageServer::Serving::AnswerDocumentsRequest::modelDocuments",
+  "type": "ModelDocuments"
+ }
+}

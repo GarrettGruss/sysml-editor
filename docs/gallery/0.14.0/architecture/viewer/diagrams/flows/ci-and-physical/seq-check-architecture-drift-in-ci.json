@@ -1,0 +1,216 @@
+{
+ "context": {
+  "id": "n1",
+  "keyword": "«part def»",
+  "label": "CheckArchitectureDriftInCiSequence",
+  "props": {
+   "documentation": "The order of the calls between the pipeline, the command line, the physical tool and the core when the drift check runs.",
+   "isUsage": false,
+   "kind": "part def",
+   "name": "CheckArchitectureDriftInCiSequence",
+   "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence"
+  },
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence"
+ },
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e1",
+   "label": "runExtractCheck : CommandArguments",
+   "order": 0,
+   "resolved": true,
+   "source": "n2",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e2",
+   "label": "askRegeneration : PhysicalRequest",
+   "order": 1,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n4",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e3",
+   "label": "structureReport : PhysicalReport",
+   "order": 2,
+   "reply": true,
+   "resolved": true,
+   "source": "n4",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e4",
+   "label": "askLogicalProblems : CoreRequest",
+   "order": 3,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n5",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e5",
+   "label": "modelChecked : Envelope",
+   "order": 4,
+   "reply": true,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n2",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e6",
+   "label": "runDriftCheck : CommandArguments",
+   "order": 5,
+   "resolved": true,
+   "source": "n2",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e7",
+   "label": "askDriftCheck : PhysicalRequest",
+   "order": 6,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n4",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e8",
+   "label": "driftReport : PhysicalReport",
+   "order": 7,
+   "reply": true,
+   "resolved": true,
+   "source": "n4",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e9",
+   "label": "exitCodeOne : Envelope",
+   "order": 8,
+   "reply": true,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n2",
+   "unordered": true
+  }
+ ],
+ "frame": {
+  "kind": "sd",
+  "legend": "The build pipeline of this repository fails a change when the architecture model no longer matches the code: a changed structure, a model with problems, a function or code without allocation, or a code dependency without an interface.",
+  "title": "Sequence: Check architecture drift in CI"
+ },
+ "kind": "sequence",
+ "nodes": [
+  {
+   "id": "n2",
+   "label": "buildRelease : BuildRelease",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "buildRelease",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::buildRelease",
+    "type": "BuildRelease"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n3",
+   "label": "cli : Cli",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "cli",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::cli",
+    "type": "Cli"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n4",
+   "label": "sysmlPhysical : SysmlPhysical",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "sysmlPhysical",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::sysmlPhysical",
+    "type": "SysmlPhysical"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n5",
+   "label": "rustCore : RustCore",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "rustCore",
+    "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::rustCore",
+    "type": "RustCore"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  }
+ ],
+ "root": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence"
+}

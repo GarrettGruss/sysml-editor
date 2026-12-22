@@ -78,6 +78,14 @@ describe("viewer-data", () => {
     expect(Object.keys(tree(path.join(tmp, "case8", "viewer"))).sort()).toEqual(["details/docs/own.json", "diagrams/docs/own.json", "manifest.json"]);
   });
 
+  it("lists the diagrams in the order of diagrams.toml, the others after them by path", async () => {
+    const dir = run("ordered", { "b.sysmld": v1, "a.sysmld": v1, "z/first.sysmld": v1, "c.sysmld": v1 });
+    writeFileSync(path.join(dir, "diagrams.toml"), '[[diagram]]\npath = "z/first.sysmld"\nroot = "L"\n\n[[diagram]]\npath = "c.sysmld"\nroot = "L"\n');
+    const to = path.join(tmp, "case-ordered");
+    await viewerData(dir, to);
+    const m = JSON.parse(readFileSync(path.join(to, "viewer", "manifest.json"), "utf8")) as { diagrams: { id: string }[] };
+    expect(m.diagrams.map((d) => d.id)).toEqual(["z/first", "c", "a", "b"]);
+  });
   it("gives the same files for two equal runs", async () => {
     const a = path.join(tmp, "case-a"), b = path.join(tmp, "case-a2");
     await viewerData(run("run2", diagrams), a);

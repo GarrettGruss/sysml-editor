@@ -1,0 +1,72 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "SurfaceMcp",
+  "sources": [
+    "logical/surfaces/mcp.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "SurfaceMcp::McpReadTools",
+      "x": 20,
+      "y": 20,
+      "w": 242,
+      "h": 250
+    },
+    {
+      "id": "n3",
+      "ref": "SurfaceMcp::McpEditTools",
+      "x": 302,
+      "y": 20,
+      "w": 238,
+      "h": 314
+    },
+    {
+      "id": "n4",
+      "ref": "SurfaceMcp::McpBehaviourTools",
+      "x": 580,
+      "y": 20,
+      "w": 253,
+      "h": 186
+    },
+    {
+      "id": "n5",
+      "ref": "SurfaceMcp::McpRequirementsTools",
+      "x": 20,
+      "y": 374,
+      "w": 273,
+      "h": 170
+    },
+    {
+      "id": "n6",
+      "ref": "SurfaceMcp::McpDiagramTools",
+      "x": 333,
+      "y": 374,
+      "w": 277,
+      "h": 282
+    },
+    {
+      "id": "n7",
+      "ref": "SurfaceMcp::McpDodafAndPhysicalTools",
+      "x": 650,
+      "y": 374,
+      "w": 251,
+      "h": 186
+    },
+    {
+      "id": "n8",
+      "ref": "SurfaceMcp::McpEditorTools",
+      "x": 20,
+      "y": 696,
+      "w": 257,
+      "h": 282
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "What does the Agent tools (MCP) interface offer?\nEach box is a group of entries; the entries are in the documents.",
+    "title": "Agent tools (MCP): groups of the interface"
+  }
+}

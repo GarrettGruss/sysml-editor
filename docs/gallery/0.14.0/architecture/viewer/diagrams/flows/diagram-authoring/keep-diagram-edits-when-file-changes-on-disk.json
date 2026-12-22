@@ -1,0 +1,777 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 235
+    },
+    {
+     "x": 157,
+     "y": 235
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "warning : ScreenUpdate",
+   "points": [
+    {
+     "x": 417,
+     "y": 572
+    },
+    {
+     "x": 548,
+     "y": 572
+    },
+    {
+     "x": 548,
+     "y": 636
+    },
+    {
+     "x": 1388,
+     "y": 636
+    },
+    {
+     "x": 1388,
+     "y": 580
+    },
+    {
+     "x": 1405,
+     "y": 580
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "reloaded : ScreenUpdate",
+   "points": [
+    {
+     "x": 1268,
+     "y": 546
+    },
+    {
+     "x": 1405,
+     "y": 546
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e12",
+   "points": [
+    {
+     "x": 1428,
+     "y": 596
+    },
+    {
+     "x": 1428,
+     "y": 652
+    },
+    {
+     "x": 532,
+     "y": 652
+    },
+    {
+     "x": 532,
+     "y": 628
+    },
+    {
+     "x": 84,
+     "y": 628
+    },
+    {
+     "x": 84,
+     "y": 546
+    },
+    {
+     "x": 66,
+     "y": 546
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "diagramQuery : DiagramSnapshot",
+   "points": [
+    {
+     "x": 417,
+     "y": 235
+    },
+    {
+     "x": 580,
+     "y": 235
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 707,
+     "y": 290
+    },
+    {
+     "x": 707,
+     "y": 365
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "label": "[diagramIsClean]",
+   "points": [
+    {
+     "x": 687,
+     "y": 385
+    },
+    {
+     "x": 556,
+     "y": 385
+    },
+    {
+     "x": 556,
+     "y": 372
+    },
+    {
+     "x": 418,
+     "y": 372
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 727,
+     "y": 385
+    },
+    {
+     "x": 748,
+     "y": 385
+    },
+    {
+     "x": 748,
+     "y": 428
+    },
+    {
+     "x": 436,
+     "y": 428
+    },
+    {
+     "x": 436,
+     "y": 500
+    },
+    {
+     "x": 417,
+     "y": 500
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e8",
+   "label": "reloadedText : LayoutEdit",
+   "points": [
+    {
+     "x": 418,
+     "y": 396
+    },
+    {
+     "x": 548,
+     "y": 396
+    },
+    {
+     "x": 548,
+     "y": 492
+    },
+    {
+     "x": 571,
+     "y": 492
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "reconciled : ViewModelRequest",
+   "points": [
+    {
+     "x": 843,
+     "y": 546
+    },
+    {
+     "x": 1021,
+     "y": 546
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n9"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "A diagram file changes on disk (a pull, an agent, a script) while it is open.  A diagram without unsaved changes follows the file; one with unsaved changes keeps them and warns, and the next save asks what to do.",
+  "title": "Flow: Keep diagram edits when file changes on disk"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The file watcher tells the editor, the state decides by the unsaved count whether the diagram may be reloaded, and a reload is checked against the model and drawn again.",
+   "geometry": {
+    "h": 644,
+    "w": 1698,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "KeepDiagramEditsWhenFileChangesOnDiskFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The file watcher tells the editor, the state decides by the unsaved count whether the diagram may be reloaded, and a reload is checked against the model and drawn again.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "KeepDiagramEditsWhenFileChangesOnDiskFlow",
+    "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 205
+   },
+   "id": "n10",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 513
+   },
+   "id": "n11",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 667,
+    "y": 345
+   },
+   "id": "n2",
+   "label": "hasUnsavedChanges",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "hasUnsavedChanges",
+    "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::hasUnsavedChanges"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the diagram as the file has it, or his own unsaved diagram with a warning that the file changed.",
+   "geometry": {
+    "h": 100,
+    "w": 241,
+    "x": 1385,
+    "y": 476
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "seeResult",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the diagram as the file has it, or his own unsaved diagram with a warning that the file changed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeResult",
+    "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::modeler::seeResult"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The open editor watches the file of its own diagram and takes the change; the watcher of the diagram list only serves the index.",
+   "geometry": {
+    "h": 126,
+    "w": 260,
+    "x": 137,
+    "y": 152
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "watchFile : ReloadDiagramOnDiskChange",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::panel",
+    "path": "panel",
+    "type": "DiagramEditorPanel"
+   },
+   "props": {
+    "documentation": "The open editor watches the file of its own diagram and takes the change; the watcher of the diagram list only serves the index.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "watchFile",
+    "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::panel::watchFile",
+    "type": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A clean diagram is read again from the file.",
+   "geometry": {
+    "h": 94,
+    "w": 262,
+    "x": 136,
+    "y": 318
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "reloadFile : ReloadDiagramOnDiskChange",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::panel",
+    "path": "panel",
+    "type": "DiagramEditorPanel"
+   },
+   "props": {
+    "documentation": "A clean diagram is read again from the file.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "reloadFile",
+    "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::panel::reloadFile",
+    "type": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A diagram with unsaved changes is kept as it is and the user is warned once; the next save asks to overwrite or revert.",
+   "geometry": {
+    "h": 126,
+    "w": 260,
+    "x": 137,
+    "y": 463
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "warnUser : ReloadDiagramOnDiskChange",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::panel",
+    "path": "panel",
+    "type": "DiagramEditorPanel"
+   },
+   "props": {
+    "documentation": "A diagram with unsaved changes is kept as it is and the user is warned once; the next save asks to overwrite or revert.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "warnUser",
+    "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::panel::warnUser",
+    "type": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The state says whether the diagram is clean or has unsaved changes.",
+   "geometry": {
+    "h": 110,
+    "w": 255,
+    "x": 560,
+    "y": 160
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "checkDirty : TrackDiagramDirtyState",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::diagramState",
+    "path": "diagramState",
+    "type": "DiagramState"
+   },
+   "props": {
+    "documentation": "The state says whether the diagram is clean or has unsaved changes.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkDirty",
+    "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::diagramState::checkDirty",
+    "type": "FnExtensionHostDiagram::State::TrackDiagramDirtyState"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Entries are linked to the model again, renames are found and entries whose element is gone are marked unresolved.",
+   "geometry": {
+    "h": 148,
+    "w": 272,
+    "x": 551,
+    "y": 452
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "reconcile : ReconcileDiagramWithModel",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::diagramState",
+    "path": "diagramState",
+    "type": "DiagramState"
+   },
+   "props": {
+    "documentation": "Entries are linked to the model again, renames are found and entries whose element is gone are marked unresolved.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "reconcile",
+    "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::diagramState::reconcile",
+    "type": "FnExtensionHostDiagram::State::ReconcileDiagramWithModel"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The view model of the reloaded diagram is computed.",
+   "geometry": {
+    "h": 132,
+    "w": 247,
+    "x": 1001,
+    "y": 460
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "buildView : BuildViewModel",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::views",
+    "path": "views",
+    "type": "DiagramViewModel"
+   },
+   "props": {
+    "documentation": "The view model of the reloaded diagram is computed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "buildView",
+    "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::views::buildView",
+    "type": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n4",
+   "id": "pin:n4:diagramSnapshot",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange"
+   },
+   "label": "diagramSnapshot",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramSnapshot",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramSnapshot : DiagramSnapshot (inherited from ReloadDiagramOnDiskChange)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:diagramSnapshot",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange"
+   },
+   "label": "diagramSnapshot",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramSnapshot",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramSnapshot : DiagramSnapshot (inherited from ReloadDiagramOnDiskChange)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:diagramSnapshot",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange"
+   },
+   "label": "diagramSnapshot",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramSnapshot",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramSnapshot : DiagramSnapshot (inherited from ReloadDiagramOnDiskChange)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:diagramSnapshot",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::TrackDiagramDirtyState"
+   },
+   "label": "diagramSnapshot",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::State::TrackDiagramDirtyState::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramSnapshot",
+    "qualifiedName": "FnExtensionHostDiagram::State::TrackDiagramDirtyState::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramSnapshot : DiagramSnapshot (inherited from TrackDiagramDirtyState)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:diagramDocumentContent",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::ReconcileDiagramWithModel"
+   },
+   "label": "diagramDocumentContent",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::State::ReconcileDiagramWithModel::diagramDocumentContent",
+    "type": "DiagramDocumentContent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramDocumentContent",
+    "qualifiedName": "FnExtensionHostDiagram::State::ReconcileDiagramWithModel::diagramDocumentContent",
+    "type": "DiagramDocumentContent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in diagramDocumentContent : DiagramDocumentContent (inherited from ReconcileDiagramWithModel)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:diagramSnapshot",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::ReconcileDiagramWithModel"
+   },
+   "label": "diagramSnapshot",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::State::ReconcileDiagramWithModel::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramSnapshot",
+    "qualifiedName": "FnExtensionHostDiagram::State::ReconcileDiagramWithModel::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramSnapshot : DiagramSnapshot (inherited from ReconcileDiagramWithModel)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:viewModelRequest",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+   },
+   "label": "viewModelRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::viewModelRequest",
+    "type": "ViewModelRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "viewModelRequest",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::viewModelRequest",
+    "type": "ViewModelRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in viewModelRequest : ViewModelRequest (inherited from BuildViewModel)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:diagramViewModel",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+   },
+   "label": "diagramViewModel",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::diagramViewModel",
+    "shownType": "DiagramToDraw",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramViewModel",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::diagramViewModel",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramViewModel : InterfacesL1::DiagramToDraw (inherited from BuildViewModel)"
+  }
+ ],
+ "root": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow",
+ "swimlanes": true
+}

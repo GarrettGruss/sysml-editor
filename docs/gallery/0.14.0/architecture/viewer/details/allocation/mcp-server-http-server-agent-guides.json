@@ -1,0 +1,455 @@
+{
+ "d:allocation:n2:n17": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentGuides"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_skills_bundle_generated"
+   }
+  ]
+ },
+ "d:allocation:n2:n18": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentGuides"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_skills_instructions"
+   }
+  ]
+ },
+ "d:allocation:n3:n10": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_agent_tools_ui_support"
+   }
+  ]
+ },
+ "d:allocation:n3:n8": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_agent_tools"
+   }
+  ]
+ },
+ "d:allocation:n3:n9": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_agent_tools_test_support"
+   }
+  ]
+ },
+ "d:allocation:n4:n14": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "HttpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_mcp_discovery"
+   }
+  ]
+ },
+ "d:allocation:n4:n15": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "HttpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_mcp_server"
+   }
+  ]
+ },
+ "d:allocation:n4:n16": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "HttpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_mcp_tool_contract"
+   }
+  ]
+ },
+ "d:allocation:n5:n11": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "NodeBridge"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_mcp_bridge"
+   }
+  ]
+ },
+ "d:allocation:n5:n12": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "NodeBridge"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_mcp_bridge_core"
+   }
+  ]
+ },
+ "d:allocation:n5:n13": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "NodeBridge"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_mcp_bridge_main"
+   }
+  ]
+ },
+ "d:allocation:n6:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SysmlMcpCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_cli__mcp"
+   }
+  ]
+ },
+ "n10": {
+  "kind": "part",
+  "name": "src_agent_tools_ui_support",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_agent_tools_ui_support",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "AgentTools"
+   }
+  ]
+ },
+ "n11": {
+  "kind": "part",
+  "name": "src_mcp_bridge",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_mcp_bridge",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "NodeBridge"
+   }
+  ]
+ },
+ "n12": {
+  "kind": "part",
+  "name": "src_mcp_bridge_core",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_mcp_bridge_core",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "NodeBridge"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "part",
+  "name": "src_mcp_bridge_main",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_mcp_bridge_main",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "NodeBridge"
+   }
+  ]
+ },
+ "n14": {
+  "kind": "part",
+  "name": "src_mcp_discovery",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_mcp_discovery",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "HttpServer"
+   }
+  ]
+ },
+ "n15": {
+  "kind": "part",
+  "name": "src_mcp_server",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_mcp_server",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "HttpServer"
+   }
+  ]
+ },
+ "n16": {
+  "kind": "part",
+  "name": "src_mcp_tool_contract",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_mcp_tool_contract",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "HttpServer"
+   }
+  ]
+ },
+ "n17": {
+  "kind": "part",
+  "name": "src_skills_bundle_generated",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_skills_bundle_generated",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "AgentGuides"
+   }
+  ]
+ },
+ "n18": {
+  "kind": "part",
+  "name": "src_skills_instructions",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_skills_instructions",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "AgentGuides"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+  "kind": "part def",
+  "name": "AgentGuides",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::AgentGuides",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_skills_bundle_generated"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_skills_instructions"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The tool layer in TypeScript: the tool list built from the contract file, the check of every input against its schema, the UI-control tools (run a command, answer prompts, read the UI state, screenshots, highlights) and the reader of what the user selected.",
+  "kind": "part def",
+  "name": "AgentTools",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::AgentTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_agent_tools"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_agent_tools_test_support"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_agent_tools_ui_support"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The MCP server the extension hosts: it serves the agent tools over streamable HTTP on loopback with a per-session token, offers the bundled skills as prompts, loads the published tool contract and writes the discovery record that lets clients find the server.",
+  "kind": "part def",
+  "name": "HttpServer",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::HttpServer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_mcp_discovery"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_mcp_server"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_mcp_tool_contract"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The Node program an agent starts (dist/mcp-bridge.js): it forwards the MCP messages on standard input to the server hosted by the extension over HTTP, finds that server from its discovery record and keeps running when the server goes away.",
+  "kind": "part def",
+  "name": "NodeBridge",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::NodeBridge",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_mcp_bridge"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_mcp_bridge_core"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_mcp_bridge_main"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The sysml mcp command, written in Rust: it answers an agent on standard input as an MCP server, sends tool calls to the live language server over its socket or runs them on the files, writes the entry for itself into the agent configuration and shows whether a server is live. The command line verbs use its socket calls to reach a running server.",
+  "kind": "part def",
+  "name": "SysmlMcpCommand",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::SysmlMcpCommand",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_cli__mcp"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "crates__sysml_cli__mcp",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_cli__mcp",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "SysmlMcpCommand"
+   }
+  ]
+ },
+ "n8": {
+  "kind": "part",
+  "name": "src_agent_tools",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_agent_tools",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "AgentTools"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "part",
+  "name": "src_agent_tools_test_support",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_agent_tools_test_support",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "AgentTools"
+   }
+  ]
+ }
+}

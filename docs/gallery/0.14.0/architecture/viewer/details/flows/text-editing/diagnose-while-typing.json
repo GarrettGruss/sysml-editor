@@ -1,0 +1,679 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "typeText"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "publishProblems : PublishDiagnostics"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "announceModel : AnnounceModelChange"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "publishedProblems : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "publishProblems : PublishDiagnostics"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "showProblems : ForwardEditorRequests"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "modelChanged : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "announceModel : AnnounceModelChange"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "copyModel : MirrorServerModel"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession flow",
+  "name": "dependentFiles : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "announceModel : AnnounceModelChange"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkDependents : DiagnoseChangedDocuments"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession flow",
+  "name": "laterProblems : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkDependents : DiagnoseChangedDocuments"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "publishLater : PublishDiagnostics"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "succession flow",
+  "name": "publishedLater : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "publishLater : PublishDiagnostics"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "showProblems : ForwardEditorRequests"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "succession flow",
+  "name": "squiggles : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "showProblems : ForwardEditorRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeProblems"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeProblems"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e19": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "copyModel : MirrorServerModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "keystrokes : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "typeText"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "relayText : RelayEditorText"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "typedText : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "relayText : RelayEditorText"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeEdit : ApplyEditorTextChanges"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession flow",
+  "name": "newText : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takeEdit : ApplyEditorTextChanges"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "updateText : UpdateDocument"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "updateText : UpdateDocument"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "findProblems : DiagnoseChangedDocuments"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "findProblems : DiagnoseChangedDocuments"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "problemsChanged"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[problemsDiffer]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "problemsChanged"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "publishProblems : PublishDiagnostics"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "problemsChanged"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "announceModel : AnnounceModelChange"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "VS Code sends each change to the server; the core parses the changed file and checks it at once, and the server publishes the problems only when they differ; the files that depend on it are checked later, when the server is idle, which keeps typing fast.",
+  "kind": "action def",
+  "name": "DiagnoseWhileTypingFlow",
+  "owner": "FlowTextEditing",
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingFlow"
+ },
+ "n10": {
+  "documentation": "The server tells the client which documents changed, with the new revision.",
+  "kind": "perform",
+  "name": "announceModel",
+  "owner": "FlowTextEditing::DiagnoseWhileTypingFlow::server",
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingFlow::server::announceModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "problemsChanged"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "publishProblems : PublishDiagnostics"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "checkDependents : DiagnoseChangedDocuments"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "copyModel : MirrorServerModel"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::AnnounceModelChange"
+ },
+ "n11": {
+  "documentation": "The server sends the problems of those files.",
+  "kind": "perform",
+  "name": "publishLater",
+  "owner": "FlowTextEditing::DiagnoseWhileTypingFlow::server",
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingFlow::server::publishLater",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "checkDependents : DiagnoseChangedDocuments"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "showProblems : ForwardEditorRequests"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::PublishDiagnostics"
+ },
+ "n12": {
+  "documentation": "The core replaces the text of that one file, parses only it and refreshes the name indexes it touches.",
+  "kind": "perform",
+  "name": "updateText",
+  "owner": "FlowTextEditing::DiagnoseWhileTypingFlow::core",
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingFlow::core::updateText",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "findProblems : DiagnoseChangedDocuments"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takeEdit : ApplyEditorTextChanges"
+   }
+  ],
+  "type": "FnRustCore::Indexing::UpdateDocument"
+ },
+ "n13": {
+  "documentation": "The core checks the changed file at once.",
+  "kind": "perform",
+  "name": "findProblems",
+  "owner": "FlowTextEditing::DiagnoseWhileTypingFlow::core",
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingFlow::core::findProblems",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "problemsChanged"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "updateText : UpdateDocument"
+   }
+  ],
+  "type": "FnRustCore::Indexing::DiagnoseChangedDocuments"
+ },
+ "n14": {
+  "documentation": "Later, when the server is idle, the core checks the files whose names can change with the edit.",
+  "kind": "perform",
+  "name": "checkDependents",
+  "owner": "FlowTextEditing::DiagnoseWhileTypingFlow::core",
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingFlow::core::checkDependents",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "announceModel : AnnounceModelChange"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "publishLater : PublishDiagnostics"
+   }
+  ],
+  "type": "FnRustCore::Indexing::DiagnoseChangedDocuments"
+ },
+ "n15": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "typeText"
+   }
+  ]
+ },
+ "n16": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "copyModel : MirrorServerModel"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeProblems"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "problemsChanged",
+  "owner": "FlowTextEditing::DiagnoseWhileTypingFlow",
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingFlow::problemsChanged",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "announceModel : AnnounceModelChange"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "findProblems : DiagnoseChangedDocuments"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "publishProblems : PublishDiagnostics"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler types or deletes text in a .sysml or .kerml file.",
+  "kind": "perform",
+  "name": "typeText",
+  "owner": "FlowTextEditing::DiagnoseWhileTypingFlow::modeler",
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingFlow::modeler::typeText",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "relayText : RelayEditorText"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler sees the problems as squiggles in the text and in the Problems view, first of the file he is typing in, a moment later of the files that depend on it.",
+  "kind": "perform",
+  "name": "seeProblems",
+  "owner": "FlowTextEditing::DiagnoseWhileTypingFlow::modeler",
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingFlow::modeler::seeProblems",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "showProblems : ForwardEditorRequests"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The language client sends the changed text to the server as it happens, saved or not.",
+  "kind": "perform",
+  "name": "relayText",
+  "owner": "FlowTextEditing::DiagnoseWhileTypingFlow::host",
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingFlow::host::relayText",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takeEdit : ApplyEditorTextChanges"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "typeText"
+   }
+  ],
+  "type": "FnExtensionHost::Server::RelayEditorText"
+ },
+ "n6": {
+  "documentation": "The extension takes the changed documents into its copy of the model, so that the tree and open diagrams follow the text.",
+  "kind": "perform",
+  "name": "copyModel",
+  "owner": "FlowTextEditing::DiagnoseWhileTypingFlow::host",
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingFlow::host::copyModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "announceModel : AnnounceModelChange"
+   }
+  ],
+  "type": "FnExtensionHost::Mirror::MirrorServerModel"
+ },
+ "n7": {
+  "documentation": "The language client hands the published problems to VS Code.",
+  "kind": "perform",
+  "name": "showProblems",
+  "owner": "FlowTextEditing::DiagnoseWhileTypingFlow::host",
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingFlow::host::showProblems",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "publishLater : PublishDiagnostics"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "publishProblems : PublishDiagnostics"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeProblems"
+   }
+  ],
+  "type": "FnExtensionHost::Server::ForwardEditorRequests"
+ },
+ "n8": {
+  "documentation": "The server takes the new text as the newest version of the file and marks the file unsaved.",
+  "kind": "perform",
+  "name": "takeEdit",
+  "owner": "FlowTextEditing::DiagnoseWhileTypingFlow::server",
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingFlow::server::takeEdit",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "relayText : RelayEditorText"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "updateText : UpdateDocument"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::ApplyEditorTextChanges"
+ },
+ "n9": {
+  "documentation": "The server sends the problems of the changed file, when they differ from the last ones sent.",
+  "kind": "perform",
+  "name": "publishProblems",
+  "owner": "FlowTextEditing::DiagnoseWhileTypingFlow::server",
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingFlow::server::publishProblems",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "announceModel : AnnounceModelChange"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "problemsChanged"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "showProblems : ForwardEditorRequests"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::PublishDiagnostics"
+ },
+ "pin:n10:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::AnnounceModelChange",
+  "qualifiedName": "FnLanguageServer::Serving::AnnounceModelChange::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n11:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::PublishDiagnostics",
+  "qualifiedName": "FnLanguageServer::Serving::PublishDiagnostics::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n12:documentsToCheck": {
+  "kind": "item",
+  "name": "documentsToCheck",
+  "owner": "FnRustCore::Indexing::UpdateDocument",
+  "qualifiedName": "FnRustCore::Indexing::UpdateDocument::documentsToCheck",
+  "type": "DocumentsToCheck"
+ },
+ "pin:n12:sourceText": {
+  "kind": "item",
+  "name": "sourceText",
+  "owner": "FnRustCore::Indexing::UpdateDocument",
+  "qualifiedName": "FnRustCore::Indexing::UpdateDocument::sourceText",
+  "type": "SourceText"
+ },
+ "pin:n13:diagnostics": {
+  "kind": "item",
+  "name": "diagnostics",
+  "owner": "FnRustCore::Indexing::DiagnoseChangedDocuments",
+  "qualifiedName": "FnRustCore::Indexing::DiagnoseChangedDocuments::diagnostics",
+  "type": "Diagnostics"
+ },
+ "pin:n13:documentsToCheck": {
+  "kind": "item",
+  "name": "documentsToCheck",
+  "owner": "FnRustCore::Indexing::DiagnoseChangedDocuments",
+  "qualifiedName": "FnRustCore::Indexing::DiagnoseChangedDocuments::documentsToCheck",
+  "type": "DocumentsToCheck"
+ },
+ "pin:n14:diagnostics": {
+  "kind": "item",
+  "name": "diagnostics",
+  "owner": "FnRustCore::Indexing::DiagnoseChangedDocuments",
+  "qualifiedName": "FnRustCore::Indexing::DiagnoseChangedDocuments::diagnostics",
+  "type": "Diagnostics"
+ },
+ "pin:n14:documentsToCheck": {
+  "kind": "item",
+  "name": "documentsToCheck",
+  "owner": "FnRustCore::Indexing::DiagnoseChangedDocuments",
+  "qualifiedName": "FnRustCore::Indexing::DiagnoseChangedDocuments::documentsToCheck",
+  "type": "DocumentsToCheck"
+ },
+ "pin:n5:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnExtensionHost::Server::RelayEditorText",
+  "qualifiedName": "FnExtensionHost::Server::RelayEditorText::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n6:modelDocuments": {
+  "kind": "item",
+  "name": "modelDocuments",
+  "owner": "FnExtensionHost::Mirror::MirrorServerModel",
+  "qualifiedName": "FnExtensionHost::Mirror::MirrorServerModel::modelDocuments",
+  "type": "ModelDocuments"
+ },
+ "pin:n7:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n7:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n8:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::ApplyEditorTextChanges",
+  "qualifiedName": "FnLanguageServer::Serving::ApplyEditorTextChanges::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n9:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::PublishDiagnostics",
+  "qualifiedName": "FnLanguageServer::Serving::PublishDiagnostics::lspReply",
+  "type": "LspReply"
+ }
+}

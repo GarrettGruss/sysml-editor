@@ -1,0 +1,429 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 210
+    },
+    {
+     "x": 412,
+     "y": 210
+    },
+    {
+     "x": 412,
+     "y": 103
+    },
+    {
+     "x": 472,
+     "y": 103
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 70
+    },
+    {
+     "x": 472,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e23",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 593
+    },
+    {
+     "x": 412,
+     "y": 593
+    },
+    {
+     "x": 412,
+     "y": 495
+    },
+    {
+     "x": 472,
+     "y": 495
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e24",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 470
+    },
+    {
+     "x": 472,
+     "y": 470
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e25",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 330
+    },
+    {
+     "x": 412,
+     "y": 330
+    },
+    {
+     "x": 412,
+     "y": 445
+    },
+    {
+     "x": 472,
+     "y": 445
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 750
+    },
+    {
+     "x": 412,
+     "y": 750
+    },
+    {
+     "x": 412,
+     "y": 660
+    },
+    {
+     "x": 472,
+     "y": 660
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 627
+    },
+    {
+     "x": 472,
+     "y": 627
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n2"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about search and Shown In (model tree view), and which parts do it?\nMTV: The Model tree view of the workspace: browsing, selecting, and acting on elements and files.",
+  "title": "Model tree view: search and Shown In"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 23,
+    "y": 280
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "DiagramCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramCommands",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The view container SHALL show a single-line search box above the tree. Typing SHALL filter the active view to the nodes whose name matches the text, case-insensitively, plus the path leading to each match, expanded, including folders never expanded before. Clearing the box SHALL restore the unfiltered tree.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 472,
+    "y": 593
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<MTV-08> SearchAboveTheTree",
+   "props": {
+    "documentation": "The view container SHALL show a single-line search box above the tree. Typing SHALL filter the active view to the nodes whose name matches the text, case-insensitively, plus the path leading to each match, expanded, including folders never expanded before. Clearing the box SHALL restore the unfiltered tree.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SearchAboveTheTree",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::SearchAboveTheTree",
+    "shortName": "MTV-08"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tree view and Command Palette SHALL offer \"Find and Replace in Model...\" that shows a preview before applying.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 472,
+    "y": 37
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<MTV-20> FindAndReplaceInModel",
+   "props": {
+    "documentation": "The tree view and Command Palette SHALL offer \"Find and Replace in Model...\" that shows a preview before applying.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FindAndReplaceInModel",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::FindAndReplaceInModel",
+    "shortName": "MTV-20"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Search SHALL accept an `under:` scope, and a Shown In list SHALL list the diagrams and tables showing the selected element and open or delete one with confirmation, removing only the diagram file.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 472,
+    "y": 420
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<MTV-27> ScopedSearchAndShownIn",
+   "props": {
+    "documentation": "Search SHALL accept an `under:` scope, and a Shown In list SHALL list the diagrams and tables showing the selected element and open or delete one with confirmation, removing only the diagram file.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ScopedSearchAndShownIn",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::ScopedSearchAndShownIn",
+    "shortName": "MTV-27"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 420
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "DiagramState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramState",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 23,
+    "y": 160
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "ModelEditHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelEditHost",
+    "qualifiedName": "ExtensionHostStructure::ModelEditHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Model view: maps the model to tree nodes, filters and sorts them, shows inheritance, structure and related branches and project roots, searches, moves by drop, offers dragged elements to diagrams and keeps the selection across refreshes.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 25,
+    "y": 560
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "ModelTreeView",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Model view: maps the model to tree nodes, filters and sorts them, shows inheritance, structure and related branches and project roots, searches, moves by drop, offers dragged elements to diagrams and keeps the selection across refreshes.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelTreeView",
+    "qualifiedName": "ExtensionHostStructure::ModelTreeView"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Diagram Outline view, the Properties view and the search box above the tree, with their small web pages.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 22,
+    "y": 700
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "SidebarViews",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Diagram Outline view, the Properties view and the search box above the tree, with their small web pages.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SidebarViews",
+    "qualifiedName": "ExtensionHostStructure::SidebarViews"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "RenameMove",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RenameMove",
+    "qualifiedName": "RustCoreEditStructure::RenameMove"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqModelTreeView::ModelTreeViewCapability"
+}

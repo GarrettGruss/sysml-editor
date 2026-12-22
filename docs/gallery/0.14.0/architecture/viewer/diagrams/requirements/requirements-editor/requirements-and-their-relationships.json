@@ -1,0 +1,914 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 260,
+     "y": 440
+    },
+    {
+     "x": 260,
+     "y": 420
+    },
+    {
+     "x": 380,
+     "y": 420
+    },
+    {
+     "x": 380,
+     "y": 244
+    },
+    {
+     "x": 422,
+     "y": 244
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 807,
+     "y": 804
+    },
+    {
+     "x": 692,
+     "y": 804
+    },
+    {
+     "x": 692,
+     "y": 876
+    },
+    {
+     "x": 673,
+     "y": 876
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 804
+    },
+    {
+     "x": 396,
+     "y": 804
+    },
+    {
+     "x": 396,
+     "y": 876
+    },
+    {
+     "x": 414,
+     "y": 876
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 828,
+     "y": 820
+    },
+    {
+     "x": 828,
+     "y": 1020
+    },
+    {
+     "x": 666,
+     "y": 1020
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 260,
+     "y": 820
+    },
+    {
+     "x": 260,
+     "y": 1020
+    },
+    {
+     "x": 421,
+     "y": 1020
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 490
+    },
+    {
+     "x": 415,
+     "y": 490
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 596
+    },
+    {
+     "x": 340,
+     "y": 596
+    },
+    {
+     "x": 340,
+     "y": 524
+    },
+    {
+     "x": 415,
+     "y": 524
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 828,
+     "y": 440
+    },
+    {
+     "x": 828,
+     "y": 420
+    },
+    {
+     "x": 708,
+     "y": 420
+    },
+    {
+     "x": 708,
+     "y": 332
+    },
+    {
+     "x": 676,
+     "y": 332
+    },
+    {
+     "x": 676,
+     "y": 276
+    },
+    {
+     "x": 644,
+     "y": 276
+    },
+    {
+     "x": 644,
+     "y": 260
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 460
+    },
+    {
+     "x": 396,
+     "y": 460
+    },
+    {
+     "x": 396,
+     "y": 380
+    },
+    {
+     "x": 424,
+     "y": 380
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 811,
+     "y": 460
+    },
+    {
+     "x": 692,
+     "y": 460
+    },
+    {
+     "x": 692,
+     "y": 380
+    },
+    {
+     "x": 664,
+     "y": 380
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e44",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 807,
+     "y": 748
+    },
+    {
+     "x": 748,
+     "y": 748
+    },
+    {
+     "x": 748,
+     "y": 644
+    },
+    {
+     "x": 731,
+     "y": 644
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e45",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 811,
+     "y": 524
+    },
+    {
+     "x": 748,
+     "y": 524
+    },
+    {
+     "x": 748,
+     "y": 596
+    },
+    {
+     "x": 731,
+     "y": 596
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 36,
+     "y": 440
+    },
+    {
+     "x": 36,
+     "y": 420
+    },
+    {
+     "x": 20,
+     "y": 420
+    },
+    {
+     "x": 20,
+     "y": 104
+    },
+    {
+     "x": 415,
+     "y": 104
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 316
+    },
+    {
+     "x": 364,
+     "y": 316
+    },
+    {
+     "x": 364,
+     "y": 72
+    },
+    {
+     "x": 415,
+     "y": 72
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 811,
+     "y": 316
+    },
+    {
+     "x": 692,
+     "y": 316
+    },
+    {
+     "x": 692,
+     "y": 100
+    },
+    {
+     "x": 673,
+     "y": 100
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 770
+    },
+    {
+     "x": 416,
+     "y": 770
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 821,
+     "y": 660
+    },
+    {
+     "x": 780,
+     "y": 660
+    },
+    {
+     "x": 780,
+     "y": 740
+    },
+    {
+     "x": 671,
+     "y": 740
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about requirements and their relationships (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor.",
+  "title": "Requirements editor: requirements and their relationships"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The client's copy of the server's element model, one index per project, read by the tree, the Properties panel and the diagram, requirements and DoDAF code. It also holds the request adapters for model/tree, model/element and model/validate, which only tests use.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 22,
+    "y": 580
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "ModelMirror",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The client's copy of the server's element model, one index per project, read by the tree, the Properties panel and the diagram, requirements and DoDAF code. It also holds the request adapters for model/tree, model/element and model/validate, which only tests use.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelMirror",
+    "qualifiedName": "ExtensionHostStructure::ModelMirror"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 28,
+    "y": 300
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "ModelService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelService",
+    "qualifiedName": "ExtensionHostStructure::ModelService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor panel: opens the Table, Document and Configurations views, checks and runs every request of the page through the model service, exports the document and the matrix and copies the document annotations library.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 440
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "RequirementsHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The editor panel: opens the Table, Document and Configurations views, checks and runs every request of the page through the model service, exports the document and the matrix and copies the document annotations library.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsHost",
+    "qualifiedName": "ExtensionHostStructure::RequirementsHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 22,
+    "y": 720
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "RequirementsModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsModel",
+    "qualifiedName": "ExtensionHostStructure::RequirementsModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 811,
+    "y": 440
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "RequirementsPage",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsPage",
+    "qualifiedName": "RequirementsWebviewStructure::RequirementsPage"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 811,
+    "y": 300
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "PlanCore",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PlanCore",
+    "qualifiedName": "RustCoreEditStructure::PlanCore"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+   "geometry": {
+    "h": 100,
+    "w": 232,
+    "x": 821,
+    "y": 580
+   },
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "RelationEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RelationEdits",
+    "qualifiedName": "RustCoreEditStructure::RelationEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans for the requirements editor: verify and derivation links, sections and paragraphs of a requirements document, and the parts of a requirement.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 807,
+    "y": 720
+   },
+   "id": "n17",
+   "keyword": "«part def»",
+   "label": "RequirementEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans for the requirements editor: verify and derivation links, sections and paragraphs of a requirements document, and the parts of a requirement.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementEdits",
+    "qualifiedName": "RustCoreEditStructure::RequirementEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension SHALL provide a requirements editor that shows the requirement definitions and usages of a selected scope (a package or a file) in two views, Matrix and Document, switched with tabs.",
+   "geometry": {
+    "h": 100,
+    "w": 243,
+    "x": 422,
+    "y": 160
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<RQE-01> RequirementsEditorViews",
+   "props": {
+    "documentation": "The extension SHALL provide a requirements editor that shows the requirement definitions and usages of a selected scope (a package or a file) in two views, Matrix and Document, switched with tabs.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RequirementsEditorViews",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::RequirementsEditorViews",
+    "shortName": "RQE-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The user SHALL be able to edit a requirement's id (short name), name, and documentation text in the requirements editor; each edit SHALL modify the corresponding SysML text.",
+   "geometry": {
+    "h": 100,
+    "w": 240,
+    "x": 424,
+    "y": 300
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<RQE-02> EditRequirementProperties",
+   "props": {
+    "documentation": "The user SHALL be able to edit a requirement's id (short name), name, and documentation text in the requirements editor; each edit SHALL modify the corresponding SysML text.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EditRequirementProperties",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::EditRequirementProperties",
+    "shortName": "RQE-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The user SHALL be able to add a new requirement usage to the current scope and delete an existing requirement, with changes applied to the SysML text.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 415,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<RQE-03> CreateAndDeleteRequirements",
+   "props": {
+    "documentation": "The user SHALL be able to add a new requirement usage to the current scope and delete an existing requirement, with changes applied to the SysML text.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CreateAndDeleteRequirements",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::CreateAndDeleteRequirements",
+    "shortName": "RQE-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The user SHALL be able to view, add, and remove `satisfy` relationships between a requirement and model elements from the requirements editor.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 416,
+    "y": 720
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<RQE-04> SatisfyRelationships",
+   "props": {
+    "documentation": "The user SHALL be able to view, add, and remove `satisfy` relationships between a requirement and model elements from the requirements editor.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SatisfyRelationships",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::SatisfyRelationships",
+    "shortName": "RQE-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The user SHALL be able to view, add, and remove verification of a requirement. Because SysML v2 allows `verify` only inside a verification case, adding one SHALL require choosing an existing verification case or creating a new one, and SHALL place the `verify` statement in that case's objective.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 414,
+    "y": 860
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<RQE-05> VerifyRelationships",
+   "props": {
+    "documentation": "The user SHALL be able to view, add, and remove verification of a requirement. Because SysML v2 allows `verify` only inside a verification case, adding one SHALL require choosing an existing verification case or creating a new one, and SHALL place the `verify` statement in that case's objective.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "VerifyRelationships",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::VerifyRelationships",
+    "shortName": "RQE-05"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The user SHALL be able to view, add, and remove derivation between requirements. Derivation SHALL be written as a `#derivation connection` with `#original` and `#derive` ends, as defined by the standard `RequirementDerivation` library, and the import of that library SHALL be added if it is missing.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 421,
+    "y": 1000
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<RQE-06> DerivationRelationships",
+   "props": {
+    "documentation": "The user SHALL be able to view, add, and remove derivation between requirements. Derivation SHALL be written as a `#derivation connection` with `#original` and `#derive` ends, as defined by the standard `RequirementDerivation` library, and the import of that library SHALL be added if it is missing.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DerivationRelationships",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::DerivationRelationships",
+    "shortName": "RQE-06"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Selecting a requirement in the editor SHALL be able to reveal it in the tree, text, and diagrams; edits made elsewhere SHALL be reflected in the open requirements editor.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 415,
+    "y": 440
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<RQE-07> NavigationAndConsistency",
+   "props": {
+    "documentation": "Selecting a requirement in the editor SHALL be able to reveal it in the tree, text, and diagrams; edits made elsewhere SHALL be reflected in the open requirements editor.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NavigationAndConsistency",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::NavigationAndConsistency",
+    "shortName": "RQE-07"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The requirements editor SHALL create and remove `require constraint`, `assume constraint`, `stakeholder` (picking an existing part usage) and `frame concern` members, shown in compartments. The document view SHALL add all four from the action palette of the requirement.",
+   "geometry": {
+    "h": 100,
+    "w": 375,
+    "x": 356,
+    "y": 580
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<RQE-27> RequirementConstraintsStakeholdersAndConcerns",
+   "props": {
+    "documentation": "The requirements editor SHALL create and remove `require constraint`, `assume constraint`, `stakeholder` (picking an existing part usage) and `frame concern` members, shown in compartments. The document view SHALL add all four from the action palette of the requirement.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RequirementConstraintsStakeholdersAndConcerns",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::RequirementConstraintsStakeholdersAndConcerns",
+    "shortName": "RQE-27"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqRequirementsEditor::RequirementsEditorCapability"
+}

@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "RustCoreStructure::Analysis",
+  "sources": [
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "RustCoreStructure::Analysis",
+      "x": 20,
+      "y": 20,
+      "w": 582,
+      "h": 268
+    },
+    {
+      "id": "n2",
+      "ref": "RustCoreStructure::Analysis::validator",
+      "x": 410,
+      "y": 212,
+      "w": 132,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "RustCoreStructure::Analysis::checkReport",
+      "x": 30,
+      "y": 212,
+      "w": 179,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "RustCoreStructure::Analysis::navigation",
+      "x": 399,
+      "y": 106,
+      "w": 153,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "RustCoreStructure::Analysis::assist",
+      "x": 69,
+      "y": 106,
+      "w": 101,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "RustCoreStructure::Analysis::assistNavigationCalls",
+      "source": "n5",
+      "target": "n4",
+      "points": [
+        {
+          "x": 190,
+          "y": 149
+        },
+        {
+          "x": 419,
+          "y": 149
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "RustCoreStructure::Analysis::checkReportValidatorCalls",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 229,
+          "y": 255
+        },
+        {
+          "x": 430,
+          "y": 255
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do the parts of Analysis work together?\nThe code of the leaves is in: Code ownership: Analysis.",
+    "title": "Analysis: structure"
+  }
+}

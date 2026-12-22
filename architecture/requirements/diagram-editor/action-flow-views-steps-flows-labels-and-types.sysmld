@@ -14,7 +14,7 @@
       "id": "n1",
       "ref": "ReqDiagramEditor::DiagramEditorCapability::StepsPerformedByPartsOfTheAction",
       "x": 472,
-      "y": 873,
+      "y": 1181,
       "w": 297,
       "h": 100
     },
@@ -22,15 +22,15 @@
       "id": "n10",
       "ref": "RustCoreEditStructure::DiagramTools",
       "x": 21,
-      "y": 1120,
+      "y": 1287,
       "w": 259,
       "h": 100
     },
     {
       "id": "n11",
       "ref": "ReqDiagramEditor::DiagramEditorCapability::ADescriptionUsesTheWidthOfItsBox",
-      "x": 468,
-      "y": 20,
+      "x": 472,
+      "y": 314,
       "w": 295,
       "h": 100
     },
@@ -38,7 +38,7 @@
       "id": "n12",
       "ref": "ReqDiagramEditor::DiagramEditorCapability::ADiagramShowsTheLastNameOfAType",
       "x": 472,
-      "y": 157,
+      "y": 454,
       "w": 309,
       "h": 100
     },
@@ -46,7 +46,7 @@
       "id": "n13",
       "ref": "ReqDiagramEditor::DiagramEditorCapability::AParameterIsDrawnOnce",
       "x": 472,
-      "y": 297,
+      "y": 594,
       "w": 254,
       "h": 100
     },
@@ -54,7 +54,7 @@
       "id": "n14",
       "ref": "ReqDiagramEditor::DiagramEditorCapability::FlowsBetweenSteps",
       "x": 472,
-      "y": 567,
+      "y": 734,
       "w": 257,
       "h": 100
     },
@@ -62,14 +62,14 @@
       "id": "n15",
       "ref": "ReqDiagramEditor::DiagramEditorCapability::LabelsOfLinesKeepOffBoxesAndTheirText",
       "x": 472,
-      "y": 1013,
+      "y": 20,
       "w": 329,
       "h": 100
     },
     {
       "id": "n2",
       "ref": "DiagramWebviewStructure::EdgeRouting",
-      "x": 20,
+      "x": 24,
       "y": 20,
       "w": 256,
       "h": 100
@@ -78,7 +78,7 @@
       "id": "n3",
       "ref": "DiagramWebviewStructure::Gestures",
       "x": 26,
-      "y": 700,
+      "y": 867,
       "w": 254,
       "h": 100
     },
@@ -86,7 +86,7 @@
       "id": "n4",
       "ref": "DiagramWebviewStructure::Keyboard",
       "x": 21,
-      "y": 140,
+      "y": 160,
       "w": 259,
       "h": 100
     },
@@ -94,7 +94,7 @@
       "id": "n5",
       "ref": "DiagramWebviewStructure::Renderer",
       "x": 30,
-      "y": 980,
+      "y": 300,
       "w": 250,
       "h": 100
     },
@@ -102,7 +102,7 @@
       "id": "n6",
       "ref": "ExtensionHostDiagramStructure::DiagramState",
       "x": 20,
-      "y": 840,
+      "y": 1147,
       "w": 260,
       "h": 100
     },
@@ -110,7 +110,7 @@
       "id": "n7",
       "ref": "ExtensionHostDiagramStructure::DiagramViewModel",
       "x": 24,
-      "y": 280,
+      "y": 496,
       "w": 256,
       "h": 100
     },
@@ -118,7 +118,7 @@
       "id": "n8",
       "ref": "ExtensionHostStructure::ModelReader",
       "x": 40,
-      "y": 420,
+      "y": 727,
       "w": 240,
       "h": 100
     },
@@ -126,7 +126,7 @@
       "id": "n9",
       "ref": "RustCoreEditStructure::BehaviourEdits",
       "x": 55,
-      "y": 560,
+      "y": 1007,
       "w": 225,
       "h": 100
     }
@@ -147,11 +147,11 @@
       "points": [
         {
           "x": 280,
-          "y": 907
+          "y": 1214
         },
         {
           "x": 472,
-          "y": 907
+          "y": 1214
         }
       ]
     },
@@ -170,27 +170,27 @@
       "points": [
         {
           "x": 280,
-          "y": 355
+          "y": 571
         },
         {
-          "x": 296,
-          "y": 355
+          "x": 292,
+          "y": 571
         },
         {
-          "x": 296,
-          "y": 378
+          "x": 292,
+          "y": 706
         },
         {
-          "x": 422,
-          "y": 378
+          "x": 412,
+          "y": 706
         },
         {
-          "x": 422,
-          "y": 569
+          "x": 412,
+          "y": 752
         },
         {
           "x": 472,
-          "y": 569
+          "y": 752
         }
       ]
     },
@@ -209,19 +209,27 @@
       "points": [
         {
           "x": 280,
-          "y": 1013
+          "y": 367
         },
         {
-          "x": 434,
-          "y": 1013
+          "x": 300,
+          "y": 367
         },
         {
-          "x": 434,
-          "y": 665
+          "x": 300,
+          "y": 675
+        },
+        {
+          "x": 422,
+          "y": 675
+        },
+        {
+          "x": 422,
+          "y": 736
         },
         {
           "x": 472,
-          "y": 665
+          "y": 736
         }
       ]
     },
@@ -240,19 +248,19 @@
       "points": [
         {
           "x": 280,
-          "y": 750
+          "y": 917
         },
         {
           "x": 412,
-          "y": 750
+          "y": 917
         },
         {
           "x": 412,
-          "y": 633
+          "y": 800
         },
         {
           "x": 472,
-          "y": 633
+          "y": 800
         }
       ]
     },
@@ -271,19 +279,42 @@
       "points": [
         {
           "x": 280,
-          "y": 1047
+          "y": 333
         },
         {
-          "x": 296,
-          "y": 1047
+          "x": 320,
+          "y": 333
         },
         {
-          "x": 296,
-          "y": 1063
+          "x": 320,
+          "y": 95
         },
         {
           "x": 472,
-          "y": 1063
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::LabelsOfLinesKeepOffBoxesAndTheirText",
+          "DiagramWebviewStructure::EdgeRouting"
+        ]
+      },
+      "source": "n2",
+      "target": "n15",
+      "points": [
+        {
+          "x": 280,
+          "y": 53
+        },
+        {
+          "x": 472,
+          "y": 53
         }
       ]
     },
@@ -302,19 +333,19 @@
       "points": [
         {
           "x": 280,
-          "y": 1170
+          "y": 1337
         },
         {
-          "x": 442,
-          "y": 1170
+          "x": 412,
+          "y": 1337
         },
         {
-          "x": 442,
-          "y": 940
+          "x": 412,
+          "y": 1247
         },
         {
           "x": 472,
-          "y": 940
+          "y": 1247
         }
       ]
     },
@@ -332,12 +363,20 @@
       "target": "n11",
       "points": [
         {
-          "x": 276,
-          "y": 70
+          "x": 280,
+          "y": 87
         },
         {
-          "x": 468,
-          "y": 70
+          "x": 412,
+          "y": 87
+        },
+        {
+          "x": 412,
+          "y": 364
+        },
+        {
+          "x": 472,
+          "y": 364
         }
       ]
     },
@@ -356,19 +395,11 @@
       "points": [
         {
           "x": 280,
-          "y": 305
-        },
-        {
-          "x": 418,
-          "y": 305
-        },
-        {
-          "x": 418,
-          "y": 223
+          "y": 521
         },
         {
           "x": 472,
-          "y": 223
+          "y": 521
         }
       ]
     },
@@ -387,11 +418,19 @@
       "points": [
         {
           "x": 280,
-          "y": 190
+          "y": 210
+        },
+        {
+          "x": 310,
+          "y": 210
+        },
+        {
+          "x": 310,
+          "y": 488
         },
         {
           "x": 472,
-          "y": 190
+          "y": 488
         }
       ]
     },
@@ -410,19 +449,19 @@
       "points": [
         {
           "x": 280,
-          "y": 330
+          "y": 546
         },
         {
-          "x": 296,
-          "y": 330
+          "x": 332,
+          "y": 546
         },
         {
-          "x": 296,
-          "y": 347
+          "x": 332,
+          "y": 644
         },
         {
           "x": 472,
-          "y": 347
+          "y": 644
         }
       ]
     },
@@ -441,19 +480,19 @@
       "points": [
         {
           "x": 280,
-          "y": 873
+          "y": 1181
         },
         {
-          "x": 422,
-          "y": 873
+          "x": 432,
+          "y": 1181
         },
         {
-          "x": 422,
-          "y": 649
+          "x": 432,
+          "y": 832
         },
         {
           "x": 472,
-          "y": 649
+          "y": 832
         }
       ]
     },
@@ -472,19 +511,11 @@
       "points": [
         {
           "x": 280,
-          "y": 470
-        },
-        {
-          "x": 412,
-          "y": 470
-        },
-        {
-          "x": 412,
-          "y": 585
+          "y": 777
         },
         {
           "x": 472,
-          "y": 585
+          "y": 777
         }
       ]
     },
@@ -503,11 +534,19 @@
       "points": [
         {
           "x": 280,
-          "y": 610
+          "y": 1057
+        },
+        {
+          "x": 422,
+          "y": 1057
+        },
+        {
+          "x": 422,
+          "y": 816
         },
         {
           "x": 472,
-          "y": 610
+          "y": 816
         }
       ]
     }

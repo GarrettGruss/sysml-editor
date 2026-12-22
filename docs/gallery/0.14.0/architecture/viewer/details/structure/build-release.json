@@ -1,0 +1,88 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "pipelineBuildSteps",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "release : Release"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "bundling : Bundling"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "pipelineParityRuns",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "release : Release"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "parserGate : ParserGate"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Builds, checks and releases the product: bundling the extension, the web pages and the bridge, packaging a build for each platform, the installer, the parser parity gate, and the CI, release and deploy-branch workflows on GitHub.",
+  "kind": "part def",
+  "name": "BuildRelease",
+  "owner": "BuildReleaseStructure",
+  "qualifiedName": "BuildReleaseStructure::BuildRelease"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "bundling",
+  "owner": "BuildReleaseStructure::BuildRelease",
+  "qualifiedName": "BuildReleaseStructure::BuildRelease::bundling",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "release : Release"
+   }
+  ],
+  "type": "Bundling"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "release",
+  "owner": "BuildReleaseStructure::BuildRelease",
+  "qualifiedName": "BuildReleaseStructure::BuildRelease::release",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "bundling : Bundling"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "parserGate : ParserGate"
+   }
+  ],
+  "type": "Release"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "parserGate",
+  "owner": "BuildReleaseStructure::BuildRelease",
+  "qualifiedName": "BuildReleaseStructure::BuildRelease::parserGate",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "release : Release"
+   }
+  ],
+  "type": "ParserGate"
+ }
+}

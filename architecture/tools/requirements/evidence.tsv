@@ -472,6 +472,7 @@ DED-121	ExtensionHostDiagramStructure::DiagramState	src/diagram/relations.ts	rel
 DED-121	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	EDGE_STYLES	348	succession flow is the line kind succession-flow
 DED-121	ExtensionHostStructure::ModelReader	src/shared/model/behavior.ts	analyze	304	a flow end through the performing parts is the step
 DED-121	RustCoreEditStructure::BehaviourEdits	crates/sysml-core/src/edit/behavior_model.rs	analyze	645	the same reading in the Rust core
+DED-122	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/label-on-line.ts	labelOnOwnLine	40	a label without room beside its line stands on it
 DED-122	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	drawEdgeLabel	390	label text on a ground that covers no node or arrow head
 DED-122	DiagramWebviewStructure::Renderer	src/webview/diagram/swimlanes.ts	gapNeeds	124	the gap between lanes is wide enough for the labels
 DED-123	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	addPins	480	a parameter with a pin is not listed again in items
@@ -483,6 +484,7 @@ DED-126	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.t
 DED-127	DiagramWebviewStructure::Renderer	src/webview/diagram/group-hulls.ts	groupHulls	24	the outline above the fill of the boxes of its members
 DED-128	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/bar.ts	barProblems	34	the bar names lines on one track
 DED-128	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/line-overlap.ts	separateOverlaps	146	a stretch on another line's track moves to a free track
+DED-128	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	buildSvg	484	the separation is the last step of the routes of a drawing
 DED-128	RustCoreStructure::DiagramCheck	crates/sysml-core/src/diagram/check.rs	overlap_pairs	202	the same rule in the Rust check (line-overlap)
 DFI-01	ExtensionHostStructure::SharedFormat	src/shared/diagram-format.ts	DiagramDocument	85	DiagramDocument types hold presentation state and references only
 DFI-01	RustCoreStructure::DiagramFile	crates/sysml-core/src/diagram/mod.rs	Diagram	96	the .sysmld document in the Rust core
@@ -738,6 +740,7 @@ MTV-23	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/move_member.
 MTV-24	ExtensionHostStructure::ModelTreeView	src/tree/related.ts	RelatedGroupKey	11	structure and Related elements branches
 MTV-25	ExtensionHostStructure::ModelTreeView	src/tree/options.ts	TreeSort	4	sort order, qualified names, relations branch
 MTV-26	ExtensionHostStructure::ModelTreeView	src/tree/tree-model.ts	expressionText	329	expression text on attributes, constraints, successions and transitions
+MTV-27	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/commands.ts	shownInList	262	the diagram file is deleted from the list
 MTV-27	ExtensionHostDiagramStructure::DiagramState	src/diagram/shown-in.ts	DiagramEntry	12	the list of diagrams and tables showing an element
 MTV-27	ExtensionHostStructure::ModelTreeView	src/tree/tree-model.ts	parseSearchQuery	718	under: scope in the search
 PHM-01	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/run.rs	extract_to_disk	254	writes the generated file
@@ -820,9 +823,12 @@ PSV-24	LanguageServerStructure::FollowService	crates/sysml-ls/src/follow.rs	find
 PSV-24	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/find_replace.rs	plan_find_replace	532	the names replaced in references, diagrams and lists; documentation text only in the project itself
 PSV-25	ExtensionHostDiagramStructure::DiagramLint	src/diagram/lint.ts	shadowedNames	71	the problem on a diagram that shows the project own element beside the dependency file
 PSV-25	ExtensionHostDiagramStructure::DiagramState	src/diagram/resolve.ts	shadowedBy	191	the project own element wins over the dependency element of the same name
+PSV-25	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/mod.rs	own_first	904	the planner looks in the own project first
+PSV-25	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/rename.rs	plan_rename	268	a name of the project means its own element
 PSV-25	RustCoreStructure::CheckReport	crates/sysml-core/src/check.rs	shadow_problems	329	the problem on the project package that has the name of a dependency package
 PSV-26	ExtensionHostDiagramStructure::DiagramState	src/diagram/resolve.ts	makeSourceMapper	26	a file of another project named as manifest name and path inside the project
-PSV-26	RustCoreEditStructure::DiagramSync	crates/sysml-core/src/edit/diagrams.rs	source_of	229	the source entry written by the planner
+PSV-26	LanguageServerStructure::ServerLoop	crates/sysml-ls/src/lib.rs	stable_dependency_file	1539	the server names the file of a dependency by its project
+PSV-26	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_model.rs	source_file	912	sources of a diagram written with the name of the project
 PSV-27	ExtensionHostStructure::ServerLink	src/client/index.ts	reloadIfChanged	261	the folders, manifest and setting changes that start the check
 PSV-27	ExtensionHostStructure::ServerLink	src/client/project-options.ts	layoutNotice	78	asks once to reload; not at start; keeps the layout until then
 RQE-01	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	REQUIREMENTS_VIEW_TYPE	20	the editor panel with Table and Document views

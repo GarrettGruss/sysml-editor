@@ -1,0 +1,1060 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 246
+    },
+    {
+     "x": 149,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "userIntent : DiagramIntent",
+   "points": [
+    {
+     "x": 1338,
+     "y": 678
+    },
+    {
+     "x": 1184,
+     "y": 678
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession-flow",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "userActed : ToolResult",
+   "points": [
+    {
+     "x": 946,
+     "y": 678
+    },
+    {
+     "x": 784,
+     "y": 678
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e12",
+   "points": [
+    {
+     "x": 656.5,
+     "y": 728
+    },
+    {
+     "x": 656.5,
+     "y": 784
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e13",
+   "label": "eventToAgent : ToolResult",
+   "points": [
+    {
+     "x": 529,
+     "y": 868
+    },
+    {
+     "x": 420,
+     "y": 868
+    },
+    {
+     "x": 420,
+     "y": 988
+    },
+    {
+     "x": 398,
+     "y": 988
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e14",
+   "label": "refusalToAgent : ToolResult",
+   "points": [
+    {
+     "x": 523,
+     "y": 1022
+    },
+    {
+     "x": 398,
+     "y": 1022
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e15",
+   "points": [
+    {
+     "x": 147,
+     "y": 1022
+    },
+    {
+     "x": 66,
+     "y": 1022
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "highlightCall : ToolCall",
+   "points": [
+    {
+     "x": 396,
+     "y": 246
+    },
+    {
+     "x": 531,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 656.5,
+     "y": 320
+    },
+    {
+     "x": 656.5,
+     "y": 360
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "label": "[tutorAllowed]",
+   "points": [
+    {
+     "x": 637,
+     "y": 380
+    },
+    {
+     "x": 620,
+     "y": 380
+    },
+    {
+     "x": 620,
+     "y": 440
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "label": "[not tutorAllowed]",
+   "points": [
+    {
+     "x": 677,
+     "y": 380
+    },
+    {
+     "x": 812,
+     "y": 380
+    },
+    {
+     "x": 812,
+     "y": 972
+    },
+    {
+     "x": 790,
+     "y": 972
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e6",
+   "label": "highlightRequest : ToolCall",
+   "points": [
+    {
+     "x": 774,
+     "y": 506
+    },
+    {
+     "x": 947,
+     "y": 506
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e7",
+   "label": "showHighlight : DiagramToDraw",
+   "points": [
+    {
+     "x": 1182,
+     "y": 506
+    },
+    {
+     "x": 1335,
+     "y": 506
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "points": [
+    {
+     "x": 1593,
+     "y": 506
+    },
+    {
+     "x": 1708,
+     "y": 506
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "click : UserAction",
+   "points": [
+    {
+     "x": 1708,
+     "y": 532
+    },
+    {
+     "x": 1612,
+     "y": 532
+    },
+    {
+     "x": 1612,
+     "y": 628
+    },
+    {
+     "x": 1590,
+     "y": 628
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession-flow",
+   "target": "n13"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "An AI agent teaches the user by highlighting an element of the open diagram and waiting until the user acts on it.",
+  "title": "Flow: Tutor guides user"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Highlight and wait are two tool calls of the agent. The highlight passes the gate (the tutor setting or UI control, in a trusted workspace) and is drawn on the diagram page; the user's click goes back to the extension and is noted as a user event, which ends the agent's wait. The wait can also time out.",
+   "geometry": {
+    "h": 1112,
+    "w": 1993,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "TutorGuidesUserFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Highlight and wait are two tool calls of the agent. The highlight passes the gate (the tutor setting or UI control, in a trusted workspace) and is drawn on the diagram page; the user's click goes back to the extension and is noted as a user event, which ends the agent's wait. The wait can also time out.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "TutorGuidesUserFlow",
+    "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram editor asks the page to dim itself and spotlight the node.",
+   "geometry": {
+    "h": 84,
+    "w": 235,
+    "x": 927,
+    "y": 444
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "sendHighlight : ShowTutorHighlight",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::TutorGuidesUserFlow::extensionHost",
+    "path": "extensionHost",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The diagram editor asks the page to dim itself and spotlight the node.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendHighlight",
+    "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::extensionHost::sendHighlight",
+    "type": "FnExtensionHostDiagram::DiagramEditing::ShowTutorHighlight"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram editor takes what the user asked for on the page and tells the driver that the user did something.",
+   "geometry": {
+    "h": 126,
+    "w": 238,
+    "x": 926,
+    "y": 595
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "takeUserIntent : HandleWebviewIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::TutorGuidesUserFlow::extensionHost",
+    "path": "extensionHost",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The diagram editor takes what the user asked for on the page and tells the driver that the user did something.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takeUserIntent",
+    "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::extensionHost::takeUserIntent",
+    "type": "FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page draws the dimmed backdrop, the frame around the node and the callout with a close button.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 1315,
+    "y": 436
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "drawHighlight : HighlightForTutor",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::TutorGuidesUserFlow::diagramWebview",
+    "path": "diagramWebview",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page draws the dimmed backdrop, the frame around the node and the callout with a close button.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "drawHighlight",
+    "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::diagramWebview::drawHighlight",
+    "type": "FnDiagramWebview::Support::HighlightForTutor"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page takes the user's click on the node as a selection.",
+   "geometry": {
+    "h": 132,
+    "w": 252,
+    "x": 1318,
+    "y": 592
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "takeUserClick : SelectAndMoveNodes",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::TutorGuidesUserFlow::diagramWebview",
+    "path": "diagramWebview",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page takes the user's click on the node as a selection.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takeUserClick",
+    "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::diagramWebview::takeUserClick",
+    "type": "FnDiagramWebview::PointerGestures::SelectAndMoveNodes"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler tries the step that the callout asks for.",
+   "geometry": {
+    "h": 84,
+    "w": 241,
+    "x": 1688,
+    "y": 444
+   },
+   "id": "n14",
+   "keyword": "«perform»",
+   "label": "clickHighlightedNode",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::TutorGuidesUserFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler tries the step that the callout asks for.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "clickHighlightedNode",
+    "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::modeler::clickHighlightedNode"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 216
+   },
+   "id": "n15",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 989
+   },
+   "id": "n16",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 617,
+    "y": 340
+   },
+   "id": "n2",
+   "label": "gate",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "gate",
+    "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::gate"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent calls sysml_ui_highlight with a short callout, then sysml_ui_wait_for_user.",
+   "geometry": {
+    "h": 84,
+    "w": 247,
+    "x": 129,
+    "y": 184
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "callHighlightTool",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::TutorGuidesUserFlow::aiAgent",
+    "path": "aiAgent",
+    "type": "AiAgent"
+   },
+   "props": {
+    "documentation": "The agent calls sysml_ui_highlight with a short callout, then sysml_ui_wait_for_user.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "callHighlightTool",
+    "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::aiAgent::callHighlightTool"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent reads the kind and id of what the user did, or that the wait timed out, and checks the model before it goes on.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 127,
+    "y": 952
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "readEvent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::TutorGuidesUserFlow::aiAgent",
+    "path": "aiAgent",
+    "type": "AiAgent"
+   },
+   "props": {
+    "documentation": "The agent reads the kind and id of what the user did, or that the wait timed out, and checks the model before it goes on.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readEvent",
+    "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::aiAgent::readEvent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tool layer checks that the tutor or UI control setting is on and that the workspace is trusted.",
+   "geometry": {
+    "h": 148,
+    "w": 251,
+    "x": 511,
+    "y": 152
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "checkGate : GateUiControl",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::TutorGuidesUserFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The tool layer checks that the tutor or UI control setting is on and that the workspace is trusted.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkGate",
+    "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::mcpServer::checkGate",
+    "type": "FnMcpServer::UiTools::GateUiControl"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tool layer refuses and names the setting to change.",
+   "geometry": {
+    "h": 132,
+    "w": 267,
+    "x": 503,
+    "y": 936
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "sayWhichSettingToChange : GateUiControl",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::TutorGuidesUserFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The tool layer refuses and names the setting to change.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sayWhichSettingToChange",
+    "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::mcpServer::sayWhichSettingToChange",
+    "type": "FnMcpServer::UiTools::GateUiControl"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tool layer asks the diagram editor to highlight the node with the callout.",
+   "geometry": {
+    "h": 132,
+    "w": 235,
+    "x": 519,
+    "y": 420
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "askForHighlight : GuideUser",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::TutorGuidesUserFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The tool layer asks the diagram editor to highlight the node with the callout.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askForHighlight",
+    "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::mcpServer::askForHighlight",
+    "type": "FnMcpServer::UiTools::GuideUser"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The driver notes the kind and id of what the user did, and leaves out the agent's own actions.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 510,
+    "y": 608
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "noteUserAction : RecordUserCommands",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::TutorGuidesUserFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The driver notes the kind and id of what the user did, and leaves out the agent's own actions.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "noteUserAction",
+    "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::mcpServer::noteUserAction",
+    "type": "FnMcpServer::AgentHosting::RecordUserCommands"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The waiting call returns the event, or reports a time-out after the time the agent allowed.",
+   "geometry": {
+    "h": 132,
+    "w": 255,
+    "x": 509,
+    "y": 764
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "endWait : GuideUser",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::TutorGuidesUserFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The waiting call returns the event, or reports a time-out after the time the agent allowed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "endWait",
+    "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::mcpServer::endWait",
+    "type": "FnMcpServer::UiTools::GuideUser"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:diagramIntent",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent"
+   },
+   "label": "diagramIntent",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent::diagramIntent",
+    "shownType": "DiagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramIntent",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent::diagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in diagramIntent : InterfacesL1::DiagramIntent (inherited from HandleWebviewIntent)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:pointerInput",
+   "inherited": {
+    "from": "FnDiagramWebview::PointerGestures::SelectAndMoveNodes"
+   },
+   "label": "pointerInput",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::PointerGestures::SelectAndMoveNodes::pointerInput",
+    "type": "PointerInput"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "pointerInput",
+    "qualifiedName": "FnDiagramWebview::PointerGestures::SelectAndMoveNodes::pointerInput",
+    "type": "PointerInput"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in pointerInput : PointerInput (inherited from SelectAndMoveNodes)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:gesturePlan",
+   "inherited": {
+    "from": "FnDiagramWebview::PointerGestures::SelectAndMoveNodes"
+   },
+   "label": "gesturePlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::PointerGestures::SelectAndMoveNodes::gesturePlan",
+    "type": "GesturePlan"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "gesturePlan",
+    "qualifiedName": "FnDiagramWebview::PointerGestures::SelectAndMoveNodes::gesturePlan",
+    "type": "GesturePlan"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out gesturePlan : GesturePlan (inherited from SelectAndMoveNodes)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::UiTools::GateUiControl"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::UiTools::GateUiControl::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::UiTools::GateUiControl::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from GateUiControl)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::UiTools::GateUiControl"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::UiTools::GateUiControl::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::UiTools::GateUiControl::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from GateUiControl)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::UiTools::GateUiControl"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::UiTools::GateUiControl::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::UiTools::GateUiControl::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from GateUiControl)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::UiTools::GateUiControl"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::UiTools::GateUiControl::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::UiTools::GateUiControl::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from GateUiControl)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::UiTools::GuideUser"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::UiTools::GuideUser::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::UiTools::GuideUser::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from GuideUser)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::UiTools::GuideUser"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::UiTools::GuideUser::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::UiTools::GuideUser::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from GuideUser)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::UiTools::GuideUser"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::UiTools::GuideUser::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::UiTools::GuideUser::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from GuideUser)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::UiTools::GuideUser"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::UiTools::GuideUser::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::UiTools::GuideUser::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from GuideUser)"
+  }
+ ],
+ "root": "FlowAgentSessions::TutorGuidesUserFlow",
+ "swimlanes": true
+}

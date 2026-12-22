@@ -1,0 +1,344 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "searching"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "transition",
+  "name": "agentLeavesDisconnected: agentClosedInput",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "disconnected"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "closed"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "transition",
+  "name": "agentLeavesReconnecting: agentClosedInput",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "reconnecting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "closed"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "transition",
+  "name": "firstConnect: serverFound",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "searching"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "connected"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "transition",
+  "name": "noServerAtStart: noServerFound",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "searching"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "closed"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "transition",
+  "name": "upstreamLost: upstreamClosed",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "connected"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "disconnected"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "transition",
+  "name": "sendFails: sendFailed",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "connected"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "reconnecting"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "transition",
+  "name": "nextMessage: agentMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "disconnected"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "reconnecting"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "transition",
+  "name": "reconnected: initializeReplayed",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "reconnecting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "connected"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "transition",
+  "name": "stillNoServer: noServerFound",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "reconnecting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "disconnected"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "transition",
+  "name": "agentLeavesConnected: agentClosedInput",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "connected"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "closed"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The connection of the Node bridge to the MCP server that the editor hosts: it must find the server at its start, stays up when the server goes away, and finds the live server again, at once when a send fails and otherwise on the next message of the agent, replaying the agent's start-up messages to it.",
+  "kind": "state def",
+  "name": "McpBridgeConnection",
+  "owner": "StateServerAndBridge",
+  "qualifiedName": "StateServerAndBridge::McpBridgeConnection"
+ },
+ "n2": {
+  "documentation": "The bridge has started and reads the discovery records of the workspace to find the server.",
+  "kind": "state",
+  "name": "searching",
+  "owner": "StateServerAndBridge::McpBridgeConnection",
+  "qualifiedName": "StateServerAndBridge::McpBridgeConnection::searching",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "closed"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "connected"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "An upstream connection is open; each message of the agent is forwarded and each answer comes back.",
+  "kind": "state",
+  "name": "connected",
+  "owner": "StateServerAndBridge::McpBridgeConnection",
+  "qualifiedName": "StateServerAndBridge::McpBridgeConnection::connected",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "closed"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "disconnected"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "reconnecting"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "reconnecting"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "searching"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The server closed the connection or reported an error; the bridge keeps running and waits for the next message of the agent.",
+  "kind": "state",
+  "name": "disconnected",
+  "owner": "StateServerAndBridge::McpBridgeConnection",
+  "qualifiedName": "StateServerAndBridge::McpBridgeConnection::disconnected",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "closed"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "connected"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "reconnecting"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "reconnecting"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The bridge looks for the live server of the workspace again, opens a new connection and replays the agent's initialize to it before it sends the message that is waiting. It tries this once for each message; when it fails the agent gets an error answer that says that VS Code must be open or that the server entry is stale.",
+  "kind": "state",
+  "name": "reconnecting",
+  "owner": "StateServerAndBridge::McpBridgeConnection",
+  "qualifiedName": "StateServerAndBridge::McpBridgeConnection::reconnecting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "closed"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "connected"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "connected"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "disconnected"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "disconnected"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The bridge has ended: the agent closed its input, or no server could be found at the start.",
+  "kind": "state",
+  "name": "closed",
+  "owner": "StateServerAndBridge::McpBridgeConnection",
+  "qualifiedName": "StateServerAndBridge::McpBridgeConnection::closed",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "connected"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "disconnected"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "reconnecting"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "searching"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "searching"
+   }
+  ]
+ }
+}

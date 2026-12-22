@@ -1,0 +1,335 @@
+{
+ "d:allocation:n11:n3": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Formatter"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__format"
+   }
+  ]
+ },
+ "d:allocation:n11:n4": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Formatter"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__format__rules"
+   }
+  ]
+ },
+ "d:allocation:n11:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Formatter"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__format__trivia"
+   }
+  ]
+ },
+ "d:allocation:n12:n10": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Lexer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__syntax_kind"
+   }
+  ]
+ },
+ "d:allocation:n12:n2": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Lexer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__cst"
+   }
+  ]
+ },
+ "d:allocation:n12:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Lexer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__lexer"
+   }
+  ]
+ },
+ "d:allocation:n13:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Parser"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__parser"
+   }
+  ]
+ },
+ "d:allocation:n13:n8": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Parser"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__parser__grammar"
+   }
+  ]
+ },
+ "d:allocation:n13:n9": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Parser"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__parser__grammar__behavior"
+   }
+  ]
+ },
+ "n10": {
+  "kind": "part",
+  "name": "crates__sysml_core__syntax_kind",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__syntax_kind",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Lexer"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "Lays out whole SysML or KerML texts in one style (spacing, indent, one member per line) while keeping every token, comment and quoted name; it refuses a text with syntax errors.",
+  "kind": "part def",
+  "name": "Formatter",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Formatter",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__format"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__format__rules"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__format__trivia"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "Splits text into tokens without losing a byte and keeps them in the syntax tree that can rebuild the text exactly.",
+  "kind": "part def",
+  "name": "Lexer",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Lexer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__cst"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__lexer"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__syntax_kind"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "Reads the full SysML v2 and KerML grammar by recursive descent and builds the syntax tree, reporting syntax errors.",
+  "kind": "part def",
+  "name": "Parser",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Parser",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__parser"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__parser__grammar"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__parser__grammar__behavior"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "part",
+  "name": "crates__sysml_core__cst",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__cst",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Lexer"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "part",
+  "name": "crates__sysml_core__format",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__format",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Formatter"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "part",
+  "name": "crates__sysml_core__format__rules",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__format__rules",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Formatter"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "crates__sysml_core__format__trivia",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__format__trivia",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Formatter"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "crates__sysml_core__lexer",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__lexer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Lexer"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "crates__sysml_core__parser",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__parser",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Parser"
+   }
+  ]
+ },
+ "n8": {
+  "kind": "part",
+  "name": "crates__sysml_core__parser__grammar",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__parser__grammar",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Parser"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "part",
+  "name": "crates__sysml_core__parser__grammar__behavior",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__parser__grammar__behavior",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Parser"
+   }
+  ]
+ }
+}

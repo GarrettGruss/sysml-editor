@@ -1,0 +1,236 @@
+{
+ "e10": {
+  "kind": "interface",
+  "name": "treeNodeResolutionModelEditing",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "modelEditing : ModelEditing"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "modelTree : ModelTree"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "interface",
+  "name": "treeNodeResolutionRequirementsEditor",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "requirementsEditor : RequirementsEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "modelTree : ModelTree"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "interface",
+  "name": "treeNodeResolutionDiagramEditor",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramEditor : DiagramEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "modelTree : ModelTree"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "interface",
+  "name": "editPlanRequests",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "modelEditing : ModelEditing"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runtime : Runtime"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "interface",
+  "name": "modelEditCallsModelTree",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "modelTree : ModelTree"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "modelEditing : ModelEditing"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "interface",
+  "name": "modelEditCallsRequirementsEditor",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "requirementsEditor : RequirementsEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "modelEditing : ModelEditing"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "interface",
+  "name": "modelEditCallsDiagramEditor",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramEditor : DiagramEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "modelEditing : ModelEditing"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface.",
+  "kind": "part def",
+  "name": "ExtensionHost",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "runtime",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::runtime",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "modelEditing : ModelEditing"
+   }
+  ],
+  "type": "Runtime"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "modelEditing",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::modelEditing",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramEditor : DiagramEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "modelTree : ModelTree"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "modelTree : ModelTree"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "requirementsEditor : RequirementsEditor"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "runtime : Runtime"
+   }
+  ],
+  "type": "ModelEditing"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "modelTree",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::modelTree",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramEditor : DiagramEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "modelEditing : ModelEditing"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "modelEditing : ModelEditing"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "requirementsEditor : RequirementsEditor"
+   }
+  ],
+  "type": "ModelTree"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "requirementsEditor",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::requirementsEditor",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "modelEditing : ModelEditing"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "modelTree : ModelTree"
+   }
+  ],
+  "type": "RequirementsEditor"
+ },
+ "n6": {
+  "kind": "part",
+  "name": "diagramEditor",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::diagramEditor",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "modelEditing : ModelEditing"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "modelTree : ModelTree"
+   }
+  ],
+  "type": "DiagramEditor"
+ }
+}

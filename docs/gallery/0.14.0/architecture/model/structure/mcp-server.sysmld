@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "McpServerStructure::McpServer",
+  "sources": [
+    "logical/structure/mcp-server.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "McpServerStructure::McpServer",
+      "x": 20,
+      "y": 20,
+      "w": 674,
+      "h": 374
+    },
+    {
+      "id": "n2",
+      "ref": "McpServerStructure::McpServer::httpServer",
+      "x": 464,
+      "y": 106,
+      "w": 153,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "McpServerStructure::McpServer::nodeBridge",
+      "x": 80,
+      "y": 212,
+      "w": 166,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "McpServerStructure::McpServer::sysmlMcpCommand",
+      "x": 30,
+      "y": 106,
+      "w": 266,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "McpServerStructure::McpServer::agentTools",
+      "x": 461,
+      "y": 212,
+      "w": 159,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "McpServerStructure::McpServer::agentGuides",
+      "x": 451,
+      "y": 318,
+      "w": 179,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "McpServerStructure::McpServer::integration",
+      "x": 86,
+      "y": 318,
+      "w": 155,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "McpServerStructure::McpServer::hostedServerLink",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 266,
+          "y": 255
+        },
+        {
+          "x": 367,
+          "y": 255
+        },
+        {
+          "x": 367,
+          "y": 154
+        },
+        {
+          "x": 484,
+          "y": 154
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "McpServerStructure::McpServer::mcpServerHosting",
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 261,
+          "y": 361
+        },
+        {
+          "x": 375,
+          "y": 361
+        },
+        {
+          "x": 375,
+          "y": 170
+        },
+        {
+          "x": 484,
+          "y": 170
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "McpServerStructure::McpServer::mcpToolCalls",
+      "source": "n2",
+      "target": "n5",
+      "points": [
+        {
+          "x": 560.5,
+          "y": 172
+        },
+        {
+          "x": 560.5,
+          "y": 232
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "McpServerStructure::McpServer::mcpToolRouting",
+      "source": "n7",
+      "target": "n5",
+      "points": [
+        {
+          "x": 213,
+          "y": 338
+        },
+        {
+          "x": 213,
+          "y": 306
+        },
+        {
+          "x": 497,
+          "y": 306
+        },
+        {
+          "x": 497,
+          "y": 278
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "McpServerStructure::McpServer::mcpUiDriving",
+      "source": "n5",
+      "target": "n7",
+      "points": [
+        {
+          "x": 529,
+          "y": 278
+        },
+        {
+          "x": 529,
+          "y": 322
+        },
+        {
+          "x": 245,
+          "y": 322
+        },
+        {
+          "x": 245,
+          "y": 338
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "McpServerStructure::McpServer::mcpGuideReading",
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 637,
+          "y": 149
+        },
+        {
+          "x": 666,
+          "y": 149
+        },
+        {
+          "x": 666,
+          "y": 361
+        },
+        {
+          "x": 650,
+          "y": 361
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do the parts of MCP server work together?\nSysML MCP command has no interface with the other parts shown here.\nThe code of the leaves is in: Code ownership: MCP server: HTTP server, Node bridge, SysML MCP command, Agent tools and Agent guides.",
+    "title": "MCP server: structure"
+  }
+}

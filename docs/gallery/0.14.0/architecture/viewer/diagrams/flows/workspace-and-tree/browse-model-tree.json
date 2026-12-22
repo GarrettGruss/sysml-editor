@@ -1,0 +1,908 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 246
+    },
+    {
+     "x": 157,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "documents : LspReply",
+   "points": [
+    {
+     "x": 991,
+     "y": 598
+    },
+    {
+     "x": 797,
+     "y": 598
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "modelView : ScreenUpdate",
+   "points": [
+    {
+     "x": 538,
+     "y": 598
+    },
+    {
+     "x": 397,
+     "y": 598
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e12",
+   "points": [
+    {
+     "x": 152,
+     "y": 598
+    },
+    {
+     "x": 66,
+     "y": 598
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "workspaceFolder : UserAction",
+   "points": [
+    {
+     "x": 392,
+     "y": 246
+    },
+    {
+     "x": 540,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "initialize : LspMessage",
+   "points": [
+    {
+     "x": 795,
+     "y": 246
+    },
+    {
+     "x": 1002,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e4",
+   "label": "filesToRead : CoreRequest",
+   "points": [
+    {
+     "x": 1262,
+     "y": 246
+    },
+    {
+     "x": 1451,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "points": [
+    {
+     "x": 667.5,
+     "y": 320
+    },
+    {
+     "x": 667.5,
+     "y": 363
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e6",
+   "label": "documentsRequest : LspMessage",
+   "points": [
+    {
+     "x": 794,
+     "y": 426
+    },
+    {
+     "x": 970,
+     "y": 426
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e7",
+   "label": "indexedFiles : CoreResult",
+   "points": [
+    {
+     "x": 1451,
+     "y": 292
+    },
+    {
+     "x": 1316,
+     "y": 292
+    },
+    {
+     "x": 1316,
+     "y": 380
+    },
+    {
+     "x": 1294,
+     "y": 380
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e8",
+   "label": "elementsRequest : CoreRequest",
+   "points": [
+    {
+     "x": 1294,
+     "y": 426
+    },
+    {
+     "x": 1436,
+     "y": 426
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "elements : CoreResult",
+   "points": [
+    {
+     "x": 1436,
+     "y": 460
+    },
+    {
+     "x": 1316,
+     "y": 460
+    },
+    {
+     "x": 1316,
+     "y": 548
+    },
+    {
+     "x": 1272,
+     "y": 548
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n9"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler opens a folder with SysML files and sees its model as a tree in the Model view, ready to open, search and edit.",
+  "title": "Flow: Browse model tree"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension starts the server and, without waiting for it, asks for the documents until the server answers; the server answers when the core has indexed the files, and the extension builds the tree from its copy.",
+   "geometry": {
+    "h": 688,
+    "w": 1769,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "BrowseModelTreeFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension starts the server and, without waiting for it, asks for the documents until the server answers; the server answers when the core has indexed the files, and the extension builds the tree from its copy.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "BrowseModelTreeFlow",
+    "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core reads and parses the project files on all cores and indexes their elements by name.",
+   "geometry": {
+    "h": 126,
+    "w": 248,
+    "x": 1431,
+    "y": 163
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "readFiles : IndexWorkspace",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::BrowseModelTreeFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core reads and parses the project files on all cores and indexes their elements by name.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readFiles",
+    "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::core::readFiles",
+    "type": "FnRustCore::Indexing::IndexWorkspace"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core describes every element of the documents with its kind, names, owner and members.",
+   "geometry": {
+    "h": 100,
+    "w": 277,
+    "x": 1416,
+    "y": 356
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "describeElements : AnswerModelDocuments",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::BrowseModelTreeFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core describes every element of the documents with its kind, names, owner and members.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "describeElements",
+    "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::core::describeElements",
+    "type": "FnRustCoreEdit::ModelRequests::AnswerModelDocuments"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 216
+   },
+   "id": "n12",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 565
+   },
+   "id": "n13",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler opens a folder in VS Code.",
+   "geometry": {
+    "h": 68,
+    "w": 235,
+    "x": 137,
+    "y": 192
+   },
+   "id": "n2",
+   "keyword": "«perform»",
+   "label": "openFolder",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::BrowseModelTreeFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler opens a folder in VS Code.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "openFolder",
+    "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::modeler::openFolder"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the Model view with the root packages of the project and can expand, search and open elements.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 132,
+    "y": 528
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "seeTree",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::BrowseModelTreeFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the Model view with the root packages of the project and can expand, search and open elements.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeTree",
+    "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::modeler::seeTree"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension starts the language server for the folder and opens the language client on it.",
+   "geometry": {
+    "h": 148,
+    "w": 255,
+    "x": 520,
+    "y": 152
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "startServer : StartLanguageClient",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::BrowseModelTreeFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension starts the language server for the folder and opens the language client on it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "startServer",
+    "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::host::startServer",
+    "type": "FnExtensionHost::Server::StartLanguageClient"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension keeps its own copy of the model, one index for each project, and asks for the documents again until the server answers.",
+   "geometry": {
+    "h": 126,
+    "w": 253,
+    "x": 521,
+    "y": 343
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "copyModel : MirrorServerModel",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::BrowseModelTreeFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension keeps its own copy of the model, one index for each project, and asks for the documents again until the server answers.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "copyModel",
+    "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::host::copyModel",
+    "type": "FnExtensionHost::Mirror::MirrorServerModel"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension computes the tree nodes from its copy of the model and the tree settings, and VS Code draws the Model view.",
+   "geometry": {
+    "h": 126,
+    "w": 259,
+    "x": 518,
+    "y": 515
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "drawTree : BuildModelTree",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::BrowseModelTreeFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension computes the tree nodes from its copy of the model and the tree settings, and VS Code draws the Model view.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "drawTree",
+    "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::host::drawTree",
+    "type": "FnExtensionHost::Tree::BuildModelTree"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server answers initialize and indexes the workspace folders; it publishes the first problems and does not announce the model.",
+   "geometry": {
+    "h": 148,
+    "w": 260,
+    "x": 982,
+    "y": 152
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "indexFolders : RunLanguageServer",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::BrowseModelTreeFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server answers initialize and indexes the workspace folders; it publishes the first problems and does not announce the model.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "indexFolders",
+    "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::server::indexFolders",
+    "type": "FnLanguageServer::Serving::RunLanguageServer"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server takes the request for the elements of the documents; it answers when the index is ready.",
+   "geometry": {
+    "h": 132,
+    "w": 324,
+    "x": 950,
+    "y": 340
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "takeDocumentsRequest : AnswerDocumentsRequest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::BrowseModelTreeFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server takes the request for the elements of the documents; it answers when the index is ready.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takeDocumentsRequest",
+    "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::server::takeDocumentsRequest",
+    "type": "FnLanguageServer::Serving::AnswerDocumentsRequest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server answers with the element model of the documents.",
+   "geometry": {
+    "h": 132,
+    "w": 281,
+    "x": 971,
+    "y": 512
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "sendDocuments : AnswerDocumentsRequest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::BrowseModelTreeFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server answers with the element model of the documents.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendDocuments",
+    "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::server::sendDocuments",
+    "type": "FnLanguageServer::Serving::AnswerDocumentsRequest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:projectFileList",
+   "inherited": {
+    "from": "FnRustCore::Indexing::IndexWorkspace"
+   },
+   "label": "projectFileList",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Indexing::IndexWorkspace::projectFileList",
+    "type": "ProjectFileList"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "projectFileList",
+    "qualifiedName": "FnRustCore::Indexing::IndexWorkspace::projectFileList",
+    "type": "ProjectFileList"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out projectFileList : ProjectFileList (inherited from IndexWorkspace)"
+  },
+  {
+   "attachedTo": "n4",
+   "id": "pin:n4:lspMessage",
+   "inherited": {
+    "from": "FnExtensionHost::Server::StartLanguageClient"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Server::StartLanguageClient::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnExtensionHost::Server::StartLanguageClient::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspMessage : LspMessage (inherited from StartLanguageClient)"
+  },
+  {
+   "attachedTo": "n4",
+   "id": "pin:n4:lspReply",
+   "inherited": {
+    "from": "FnExtensionHost::Server::StartLanguageClient"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Server::StartLanguageClient::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnExtensionHost::Server::StartLanguageClient::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspReply : LspReply (inherited from StartLanguageClient)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:modelDocuments",
+   "inherited": {
+    "from": "FnExtensionHost::Mirror::MirrorServerModel"
+   },
+   "label": "modelDocuments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Mirror::MirrorServerModel::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelDocuments",
+    "qualifiedName": "FnExtensionHost::Mirror::MirrorServerModel::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in modelDocuments : ModelDocuments (inherited from MirrorServerModel)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:elementFacts",
+   "inherited": {
+    "from": "FnExtensionHost::Tree::BuildModelTree"
+   },
+   "label": "elementFacts",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Tree::BuildModelTree::elementFacts",
+    "type": "ElementFacts"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "elementFacts",
+    "qualifiedName": "FnExtensionHost::Tree::BuildModelTree::elementFacts",
+    "type": "ElementFacts"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in elementFacts : ElementFacts (inherited from BuildModelTree)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:lspMessage",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RunLanguageServer"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::RunLanguageServer::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnLanguageServer::Serving::RunLanguageServer::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspMessage : LspMessage (inherited from RunLanguageServer)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:lspReply",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RunLanguageServer"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::RunLanguageServer::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnLanguageServer::Serving::RunLanguageServer::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspReply : LspReply (inherited from RunLanguageServer)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:lspMessage",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::AnswerDocumentsRequest"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerDocumentsRequest::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerDocumentsRequest::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspMessage : LspMessage (inherited from AnswerDocumentsRequest)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:modelDocuments",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::AnswerDocumentsRequest"
+   },
+   "label": "modelDocuments",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerDocumentsRequest::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelDocuments",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerDocumentsRequest::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out modelDocuments : ModelDocuments (inherited from AnswerDocumentsRequest)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:lspMessage",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::AnswerDocumentsRequest"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerDocumentsRequest::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerDocumentsRequest::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspMessage : LspMessage (inherited from AnswerDocumentsRequest)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:modelDocuments",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::AnswerDocumentsRequest"
+   },
+   "label": "modelDocuments",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerDocumentsRequest::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelDocuments",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerDocumentsRequest::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out modelDocuments : ModelDocuments (inherited from AnswerDocumentsRequest)"
+  }
+ ],
+ "root": "FlowWorkspaceAndTree::BrowseModelTreeFlow",
+ "swimlanes": true
+}

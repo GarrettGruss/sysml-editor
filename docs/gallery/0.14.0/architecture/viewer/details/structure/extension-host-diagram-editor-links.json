@@ -1,0 +1,245 @@
+{
+ "e15": {
+  "kind": "interface",
+  "name": "diagramChangeForcing",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "modelEditing : ModelEditing"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramEditor : DiagramEditor"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "interface",
+  "name": "treeDiagramExchange",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "modelTree : ModelTree"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramEditor : DiagramEditor"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "interface",
+  "name": "userQuestionsRequirementsEditor",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "requirementsEditor : RequirementsEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramEditor : DiagramEditor"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "interface",
+  "name": "userQuestionsModelEditing",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "modelEditing : ModelEditing"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramEditor : DiagramEditor"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "interface",
+  "name": "dodafDiagramBuilding",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dodafGenerator : DodafGenerator"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramEditor : DiagramEditor"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "interface",
+  "name": "modelMirrorReadingModelTree",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "modelTree : ModelTree"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runtime : Runtime"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "interface",
+  "name": "modelMirrorReadingDodafGenerator",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dodafGenerator : DodafGenerator"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runtime : Runtime"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface.",
+  "kind": "part def",
+  "name": "ExtensionHost",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "runtime",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::runtime",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "dodafGenerator : DodafGenerator"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "modelTree : ModelTree"
+   }
+  ],
+  "type": "Runtime"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "modelEditing",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::modelEditing",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramEditor : DiagramEditor"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramEditor : DiagramEditor"
+   }
+  ],
+  "type": "ModelEditing"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "modelTree",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::modelTree",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramEditor : DiagramEditor"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "runtime : Runtime"
+   }
+  ],
+  "type": "ModelTree"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "requirementsEditor",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::requirementsEditor",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramEditor : DiagramEditor"
+   }
+  ],
+  "type": "RequirementsEditor"
+ },
+ "n6": {
+  "kind": "part",
+  "name": "dodafGenerator",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::dodafGenerator",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramEditor : DiagramEditor"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "runtime : Runtime"
+   }
+  ],
+  "type": "DodafGenerator"
+ },
+ "n7": {
+  "kind": "part",
+  "name": "diagramEditor",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::diagramEditor",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "dodafGenerator : DodafGenerator"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "modelEditing : ModelEditing"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "modelEditing : ModelEditing"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "modelTree : ModelTree"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "requirementsEditor : RequirementsEditor"
+   }
+  ],
+  "type": "DiagramEditor"
+ }
+}

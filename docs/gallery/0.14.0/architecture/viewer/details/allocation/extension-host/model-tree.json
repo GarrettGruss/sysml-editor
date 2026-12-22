@@ -1,0 +1,335 @@
+{
+ "d:allocation:n2:n11": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_tree_tree_model"
+   }
+  ]
+ },
+ "d:allocation:n2:n12": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_tree_tree_provider"
+   }
+  ]
+ },
+ "d:allocation:n2:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_tree_filters"
+   }
+  ]
+ },
+ "d:allocation:n3:n13": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SidebarViews"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_properties_render"
+   }
+  ]
+ },
+ "d:allocation:n3:n8": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SidebarViews"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_tree_outline_view"
+   }
+  ]
+ },
+ "d:allocation:n3:n9": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SidebarViews"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_tree_properties_view"
+   }
+  ]
+ },
+ "d:allocation:n4:n10": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "TreeActions"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_tree_templates"
+   }
+  ]
+ },
+ "d:allocation:n4:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "TreeActions"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_tree_create_relationship"
+   }
+  ]
+ },
+ "d:allocation:n4:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "TreeActions"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_tree_new_entry"
+   }
+  ]
+ },
+ "n10": {
+  "kind": "part",
+  "name": "src_tree_templates",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_tree_templates",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "TreeActions"
+   }
+  ]
+ },
+ "n11": {
+  "kind": "part",
+  "name": "src_tree_tree_model",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_tree_tree_model",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ModelTreeView"
+   }
+  ]
+ },
+ "n12": {
+  "kind": "part",
+  "name": "src_tree_tree_provider",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_tree_tree_provider",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ModelTreeView"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "part",
+  "name": "src_webview_properties_render",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_properties_render",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "SidebarViews"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The Model view: maps the model to tree nodes, filters and sorts them, shows inheritance, structure and related branches and project roots, searches, moves by drop, offers dragged elements to diagrams and keeps the selection across refreshes.",
+  "kind": "part def",
+  "name": "ModelTreeView",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelTreeView",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_tree_filters"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_tree_tree_model"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_tree_tree_provider"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The Diagram Outline view, the Properties view and the search box above the tree, with their small web pages.",
+  "kind": "part def",
+  "name": "SidebarViews",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::SidebarViews",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_tree_outline_view"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_tree_properties_view"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_properties_render"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "New file and folder typed in place in the tree, bundled file templates, create relationship from a tree item, add library folder and the helper of workspace symbol search.",
+  "kind": "part def",
+  "name": "TreeActions",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::TreeActions",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_tree_create_relationship"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_tree_new_entry"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_tree_templates"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "src_tree_create_relationship",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_tree_create_relationship",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "TreeActions"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "src_tree_filters",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_tree_filters",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ModelTreeView"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "src_tree_new_entry",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_tree_new_entry",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "TreeActions"
+   }
+  ]
+ },
+ "n8": {
+  "kind": "part",
+  "name": "src_tree_outline_view",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_tree_outline_view",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "SidebarViews"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "part",
+  "name": "src_tree_properties_view",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_tree_properties_view",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "SidebarViews"
+   }
+  ]
+ }
+}

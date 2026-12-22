@@ -1,0 +1,473 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqWebViewer::WebViewerCapability",
+  "sources": [
+    "logical/requirements/web-viewer.sysml",
+    "logical/structure/build-release.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/markdown-preview.sysml",
+    "logical/structure/web-viewer.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 694,
+      "y": 292,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "MarkdownPreviewStructure::PreviewScript",
+      "x": 690,
+      "y": 152,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "WebViewerStructure::GalleryBuild",
+      "x": 696,
+      "y": 432,
+      "w": 246,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "WebViewerStructure::ViewerPage",
+      "x": 21,
+      "y": 362,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqWebViewer::WebViewerCapability::ReadOnlyViewer",
+      "x": 356,
+      "y": 20,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqWebViewer::WebViewerCapability::SameDrawingAsTheEditor",
+      "x": 356,
+      "y": 160,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqWebViewer::WebViewerCapability::NavigationInADiagram",
+      "x": 355,
+      "y": 300,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqWebViewer::WebViewerCapability::SelectionAndDetails",
+      "x": 356,
+      "y": 440,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqWebViewer::WebViewerCapability::Find",
+      "x": 357,
+      "y": 580,
+      "w": 256,
+      "h": 84
+    },
+    {
+      "id": "n7",
+      "ref": "BuildReleaseStructure::Bundling",
+      "x": 21,
+      "y": 82,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "DiagramWebviewStructure::AutoLayout",
+      "x": 35,
+      "y": 222,
+      "w": 229,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "DiagramWebviewStructure::Keyboard",
+      "x": 20,
+      "y": 502,
+      "w": 259,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::ReadOnlyViewer",
+          "WebViewerStructure::ViewerPage"
+        ]
+      },
+      "source": "n13",
+      "target": "n2",
+      "points": [
+        {
+          "x": 44,
+          "y": 362
+        },
+        {
+          "x": 44,
+          "y": 342
+        },
+        {
+          "x": 20,
+          "y": 342
+        },
+        {
+          "x": 20,
+          "y": 196
+        },
+        {
+          "x": 340,
+          "y": 196
+        },
+        {
+          "x": 340,
+          "y": 140
+        },
+        {
+          "x": 372,
+          "y": 140
+        },
+        {
+          "x": 372,
+          "y": 120
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::SelectionAndDetails",
+          "WebViewerStructure::GalleryBuild"
+        ]
+      },
+      "source": "n12",
+      "target": "n5",
+      "points": [
+        {
+          "x": 696,
+          "y": 490
+        },
+        {
+          "x": 614,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::Find",
+          "WebViewerStructure::ViewerPage"
+        ]
+      },
+      "source": "n13",
+      "target": "n6",
+      "points": [
+        {
+          "x": 260,
+          "y": 462
+        },
+        {
+          "x": 260,
+          "y": 482
+        },
+        {
+          "x": 340,
+          "y": 482
+        },
+        {
+          "x": 340,
+          "y": 552
+        },
+        {
+          "x": 380,
+          "y": 552
+        },
+        {
+          "x": 380,
+          "y": 580
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::Find",
+          "DiagramWebviewStructure::Keyboard"
+        ]
+      },
+      "source": "n9",
+      "target": "n6",
+      "points": [
+        {
+          "x": 279,
+          "y": 580
+        },
+        {
+          "x": 340,
+          "y": 580
+        },
+        {
+          "x": 340,
+          "y": 596
+        },
+        {
+          "x": 357,
+          "y": 596
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::ReadOnlyViewer",
+          "BuildReleaseStructure::Bundling"
+        ]
+      },
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 278,
+          "y": 100
+        },
+        {
+          "x": 356,
+          "y": 100
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::SameDrawingAsTheEditor",
+          "WebViewerStructure::ViewerPage"
+        ]
+      },
+      "source": "n13",
+      "target": "n3",
+      "points": [
+        {
+          "x": 260,
+          "y": 362
+        },
+        {
+          "x": 260,
+          "y": 342
+        },
+        {
+          "x": 340,
+          "y": 342
+        },
+        {
+          "x": 340,
+          "y": 276
+        },
+        {
+          "x": 372,
+          "y": 276
+        },
+        {
+          "x": 372,
+          "y": 260
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::SameDrawingAsTheEditor",
+          "MarkdownPreviewStructure::PreviewScript"
+        ]
+      },
+      "source": "n11",
+      "target": "n3",
+      "points": [
+        {
+          "x": 690,
+          "y": 210
+        },
+        {
+          "x": 614,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::SameDrawingAsTheEditor",
+          "DiagramWebviewStructure::AutoLayout"
+        ]
+      },
+      "source": "n8",
+      "target": "n3",
+      "points": [
+        {
+          "x": 264,
+          "y": 244
+        },
+        {
+          "x": 356,
+          "y": 244
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::SameDrawingAsTheEditor",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n10",
+      "target": "n3",
+      "points": [
+        {
+          "x": 694,
+          "y": 308
+        },
+        {
+          "x": 636,
+          "y": 308
+        },
+        {
+          "x": 636,
+          "y": 244
+        },
+        {
+          "x": 614,
+          "y": 244
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::NavigationInADiagram",
+          "WebViewerStructure::ViewerPage"
+        ]
+      },
+      "source": "n13",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 380
+        },
+        {
+          "x": 355,
+          "y": 380
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::NavigationInADiagram",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n10",
+      "target": "n4",
+      "points": [
+        {
+          "x": 694,
+          "y": 350
+        },
+        {
+          "x": 614,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::SelectionAndDetails",
+          "WebViewerStructure::ViewerPage"
+        ]
+      },
+      "source": "n13",
+      "target": "n5",
+      "points": [
+        {
+          "x": 279,
+          "y": 444
+        },
+        {
+          "x": 340,
+          "y": 444
+        },
+        {
+          "x": 340,
+          "y": 460
+        },
+        {
+          "x": 356,
+          "y": 460
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about looking at a diagram (web viewer), and which parts do it?\nWVW: A read-only web page in the gallery that draws a release's diagrams in a browser, without VS Code or a language server.",
+    "title": "Web viewer: looking at a diagram"
+  }
+}

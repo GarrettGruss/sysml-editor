@@ -1,0 +1,271 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "serverProjectLookup",
+   "points": [
+    {
+     "x": 213,
+     "y": 138
+    },
+    {
+     "x": 239,
+     "y": 138
+    },
+    {
+     "x": 239,
+     "y": 289
+    },
+    {
+     "x": 379,
+     "y": 289
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "serverPlanRouting",
+   "points": [
+    {
+     "x": 213,
+     "y": 152
+    },
+    {
+     "x": 229,
+     "y": 152
+    },
+    {
+     "x": 229,
+     "y": 375
+    },
+    {
+     "x": 379,
+     "y": 375
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "serverFormatRouting",
+   "points": [
+    {
+     "x": 213,
+     "y": 110
+    },
+    {
+     "x": 379,
+     "y": 110
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e4",
+   "label": "serverFollowRouting",
+   "points": [
+    {
+     "x": 213,
+     "y": 124
+    },
+    {
+     "x": 249,
+     "y": 124
+    },
+    {
+     "x": 249,
+     "y": 203
+    },
+    {
+     "x": 379,
+     "y": 203
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the parts of Request server work together?\nThe code of the leaves is in: Code ownership: Language server.",
+  "title": "Request server: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The request loop and the services it calls.",
+   "geometry": {
+    "h": 388,
+    "w": 584,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "RequestServer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The request loop and the services it calls.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequestServer",
+    "qualifiedName": "LanguageServerStructure::RequestServer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 163,
+    "x": 30,
+    "y": 88
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "serverLoop : ServerLoop",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "serverLoop",
+    "qualifiedName": "LanguageServerStructure::RequestServer::serverLoop",
+    "type": "ServerLoop"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 171,
+    "x": 359,
+    "y": 246
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "projectState : ProjectState",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "projectState",
+    "qualifiedName": "LanguageServerStructure::RequestServer::projectState",
+    "type": "ProjectState"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 167,
+    "x": 359,
+    "y": 332
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "planService : PlanService",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "planService",
+    "qualifiedName": "LanguageServerStructure::RequestServer::planService",
+    "type": "PlanService"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 195,
+    "x": 359,
+    "y": 74
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "formatService : FormatService",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "formatService",
+    "qualifiedName": "LanguageServerStructure::RequestServer::formatService",
+    "type": "FormatService"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 189,
+    "x": 359,
+    "y": 160
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "followService : FollowService",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "followService",
+    "qualifiedName": "LanguageServerStructure::RequestServer::followService",
+    "type": "FollowService"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "LanguageServerStructure::RequestServer"
+}

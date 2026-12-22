@@ -1,0 +1,44 @@
+{
+ "n2": {
+  "documentation": "How agent acceptance cases are defined, run by builder subagents and graded, so that agent behaviour on a whole task can be measured and compared.",
+  "kind": "requirement",
+  "name": "AgentAcceptanceCapability",
+  "owner": "ReqAgentAcceptance",
+  "qualifiedName": "ReqAgentAcceptance::AgentAcceptanceCapability"
+ },
+ "n3": {
+  "documentation": "The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+  "kind": "requirement",
+  "name": "AgentIntegrationCapability",
+  "owner": "ReqAgentIntegration",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability"
+ },
+ "n4": {
+  "documentation": "The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.",
+  "kind": "requirement",
+  "name": "ArchitectureConstraintsCapability",
+  "owner": "ReqArchitectureConstraints",
+  "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability"
+ },
+ "n5": {
+  "documentation": "The `sysml` command line: parse, validate, edit, query and tool commands that work with or without a running server.",
+  "kind": "requirement",
+  "name": "CliCapability",
+  "owner": "ReqCli",
+  "qualifiedName": "ReqCli::CliCapability"
+ },
+ "n6": {
+  "documentation": "Diagrams in the Markdown preview: linked diagram blocks and inline error display.",
+  "kind": "requirement",
+  "name": "MarkdownPreviewCapability",
+  "owner": "ReqMarkdownPreview",
+  "qualifiedName": "ReqMarkdownPreview::MarkdownPreviewCapability"
+ },
+ "n7": {
+  "documentation": "A read-only web page in the gallery that draws a release's diagrams in a browser, without VS Code or a language server.",
+  "kind": "requirement",
+  "name": "WebViewerCapability",
+  "owner": "ReqWebViewer",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability"
+ }
+}

@@ -220,6 +220,7 @@ L DED-121 | Renderer | src/webview/diagram/svg.ts | drawEdge | the line and the 
 L DED-121 | Gestures | src/webview/diagram/connect.ts | lineRelation | the end of a succession flow joins features, not control nodes @@ Flows between steps
 L DED-122 | Renderer | src/webview/diagram/svg.ts | drawEdgeLabel | label text on a ground that covers no node or arrow head @@ Labels of lines keep off boxes and their text
 L DED-122 | Renderer | src/webview/diagram/swimlanes.ts | gapNeeds | the gap between lanes is wide enough for the labels @@ Labels of lines keep off boxes and their text
+L DED-122 | EdgeRouting | src/webview/diagram/label-on-line.ts | labelOnOwnLine | a label without room beside its line stands on it @@ Labels of lines keep off boxes and their text
 L DED-123 | DiagramViewModel | src/diagram/view-model.ts | addPins | a parameter with a pin is not listed again in items @@ A parameter is drawn once
 L DED-124 | DiagramViewModel | src/diagram/type-names.ts | typeNamer | the last name of a type, the owner only where two types end alike @@ A diagram shows the last name of a type
 L DED-124 | Keyboard | src/webview/diagram/find.ts | findMatches | Find still matches the whole path of a type @@ A diagram shows the last name of a type
@@ -235,6 +236,7 @@ L DED-127 | Renderer | src/webview/diagram/group-hulls.ts | groupHulls | the out
 L DED-128 | EdgeRouting | src/webview/diagram/line-overlap.ts | separateOverlaps | a stretch on another line's track moves to a free track @@ Lines of an automatic layout do not lie on one track
 L DED-128 | EdgeRouting | src/webview/diagram/bar.ts | barProblems | the bar names lines on one track @@ Lines of an automatic layout do not lie on one track
 L DED-128 | DiagramCheck | crates/sysml-core/src/diagram/check.rs | overlap_pairs | the same rule in the Rust check (line-overlap) @@ Lines of an automatic layout do not lie on one track
+L DED-128 | Renderer | src/webview/diagram/svg.ts | buildSvg | the separation is the last step of the routes of a drawing @@ Lines of an automatic layout do not lie on one track
 L DED-09 | EdgeRouting | src/webview/diagram/label-on-line.ts | COVER | a label that finds no clear place beside its line stands on it @@ Adjustable labels
 L DED-09 | EdgeRouting | src/webview/diagram/loops.ts | loopHeight | room for the loops and labels on one side of a node @@ Adjustable labels
 L DED-62 | DiagramViewModel | src/diagram/view-model.ts | repliesOf | a message is a reply by the order of the calls it answers @@ Alternatives in the Sequence View

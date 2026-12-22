@@ -174,30 +174,6 @@
       ]
     },
     {
-      "id": "e10",
-      "ref": "FlowDiagramAuthoring::DrillDownFlow::nothingInside",
-      "source": "n10",
-      "target": "n6",
-      "points": [
-        {
-          "x": 932,
-          "y": 444
-        },
-        {
-          "x": 132,
-          "y": 444
-        },
-        {
-          "x": 132,
-          "y": 996
-        },
-        {
-          "x": 149,
-          "y": 996
-        }
-      ]
-    },
-    {
       "id": "e12",
       "locator": {
         "owner": "FlowDiagramAuthoring::DrillDownFlow",

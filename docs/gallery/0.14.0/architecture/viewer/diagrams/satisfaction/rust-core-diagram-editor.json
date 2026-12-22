@@ -1,0 +1,246 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 110
+    },
+    {
+     "x": 303,
+     "y": 110
+    },
+    {
+     "x": 303,
+     "y": 350
+    },
+    {
+     "x": 469,
+     "y": 350
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 130
+    },
+    {
+     "x": 293,
+     "y": 130
+    },
+    {
+     "x": 293,
+     "y": 461
+    },
+    {
+     "x": 469,
+     "y": 461
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 70
+    },
+    {
+     "x": 469,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 90
+    },
+    {
+     "x": 313,
+     "y": 90
+    },
+    {
+     "x": 313,
+     "y": 210
+    },
+    {
+     "x": 469,
+     "y": 210
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "Which capabilities does Rust core serve in the area diagram editor?\nRust core also helps to satisfy Accessibility through its leaves (see their requirement views).",
+  "title": "Rust core: the capabilities it serves (diagram editor)"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Rust library that holds everything about SysML text: it reads text into a syntax tree, keeps the model of all files, checks it, plans edits as text changes, formats, reads project manifests, handles diagram files and runs the agent tools. It reads the model, manifest and diagram files of a workspace itself and writes sysml.lock, the ID file and migrated diagram files. It has no user interface and knows nothing of VS Code or the language server protocol.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 50
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "RustCore",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Rust library that holds everything about SysML text: it reads text into a syntax tree, keeps the model of all files, checks it, plans edits as text changes, formats, reads project manifests, handles diagram files and runs the agent tools. It reads the model, manifest and diagram files of a workspace itself and writes sysml.lock, the ID file and migrated diagram files. It has no user interface and knows nothing of VS Code or the language server protocol.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RustCore",
+    "qualifiedName": "RustCoreStructure::RustCore"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 469,
+    "y": 300
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<DED> DiagramEditorCapability",
+   "props": {
+    "documentation": "The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramEditorCapability",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability",
+    "shortName": "DED"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The .sysmld diagram file format and how diagram files are stored, loaded, and saved.",
+   "geometry": {
+    "h": 84,
+    "w": 254,
+    "x": 469,
+    "y": 440
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<DFI> DiagramFilesCapability",
+   "props": {
+    "documentation": "The .sysmld diagram file format and how diagram files are stored, loaded, and saved.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramFilesCapability",
+    "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability",
+    "shortName": "DFI"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The goal is 80% less agent effort on layout. The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 469,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<DLY> DiagramLayoutCapability",
+   "props": {
+    "documentation": "The goal is 80% less agent effort on layout. The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramLayoutCapability",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability",
+    "shortName": "DLY"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Swimlanes in action diagrams: how actions are grouped into lanes by the part that performs them, and how lanes are drawn, edited and stored.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 469,
+    "y": 160
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<DSW> DiagramSwimlanesCapability",
+   "props": {
+    "documentation": "Swimlanes in action diagrams: how actions are grouped into lanes by the part that performs them, and how lanes are drawn, edited and stored.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramSwimlanesCapability",
+    "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+    "shortName": "DSW"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "RustCoreStructure::RustCore"
+}

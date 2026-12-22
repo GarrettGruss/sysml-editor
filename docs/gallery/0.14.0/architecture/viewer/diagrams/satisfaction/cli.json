@@ -1,0 +1,603 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 582
+    },
+    {
+     "x": 292,
+     "y": 582
+    },
+    {
+     "x": 292,
+     "y": 54
+    },
+    {
+     "x": 468,
+     "y": 54
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 603.33
+    },
+    {
+     "x": 316,
+     "y": 603.33
+    },
+    {
+     "x": 316,
+     "y": 210
+    },
+    {
+     "x": 468,
+     "y": 210
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 614
+    },
+    {
+     "x": 324,
+     "y": 614
+    },
+    {
+     "x": 324,
+     "y": 350
+    },
+    {
+     "x": 468,
+     "y": 350
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 624.67
+    },
+    {
+     "x": 332,
+     "y": 624.67
+    },
+    {
+     "x": 332,
+     "y": 490
+    },
+    {
+     "x": 468,
+     "y": 490
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 582
+    },
+    {
+     "x": 300,
+     "y": 582
+    },
+    {
+     "x": 300,
+     "y": 79
+    },
+    {
+     "x": 468,
+     "y": 79
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 592.67
+    },
+    {
+     "x": 308,
+     "y": 592.67
+    },
+    {
+     "x": 308,
+     "y": 104
+    },
+    {
+     "x": 468,
+     "y": 104
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 634.36
+    },
+    {
+     "x": 378,
+     "y": 634.36
+    },
+    {
+     "x": 378,
+     "y": 632
+    },
+    {
+     "x": 468,
+     "y": 632
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 643.09
+    },
+    {
+     "x": 378,
+     "y": 643.09
+    },
+    {
+     "x": 378,
+     "y": 664
+    },
+    {
+     "x": 468,
+     "y": 664
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 651.82
+    },
+    {
+     "x": 322,
+     "y": 651.82
+    },
+    {
+     "x": 322,
+     "y": 770
+    },
+    {
+     "x": 468,
+     "y": 770
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 660.55
+    },
+    {
+     "x": 312,
+     "y": 660.55
+    },
+    {
+     "x": 312,
+     "y": 881
+    },
+    {
+     "x": 468,
+     "y": 881
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 669.27
+    },
+    {
+     "x": 302,
+     "y": 669.27
+    },
+    {
+     "x": 302,
+     "y": 1034
+    },
+    {
+     "x": 468,
+     "y": 1034
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 678
+    },
+    {
+     "x": 292,
+     "y": 678
+    },
+    {
+     "x": 292,
+     "y": 1174
+    },
+    {
+     "x": 468,
+     "y": 1174
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n7"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "Which capabilities does CLI serve?\nCLI also helps to satisfy Agent integration, Project servers through its leaves (see their requirement views).",
+  "title": "CLI: the capabilities it serves"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The sysml command line: the same model operations as the editor, for scripts, CI and agents, with a JSON envelope and fixed exit codes.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 20,
+    "y": 580
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "Cli",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The sysml command line: the same model operations as the editor, for scripts, CI and agents, with a JSON envelope and fixed exit codes.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Cli",
+    "qualifiedName": "CliStructure::Cli"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "How agents write new model content as SysML text and verify it with `sysml check` and `sysml apply`, with the tools kept for refactors.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 468,
+    "y": 440
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<TFA> TextFirstAuthoringCapability",
+   "props": {
+    "documentation": "How agents write new model content as SysML text and verify it with `sysml check` and `sysml apply`, with the tools kept for refactors.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TextFirstAuthoringCapability",
+    "qualifiedName": "ReqTextFirstAuthoring::TextFirstAuthoringCapability",
+    "shortName": "TFA"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 468,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<ARC> ArchitectureConstraintsCapability",
+   "props": {
+    "documentation": "The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ArchitectureConstraintsCapability",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+    "shortName": "ARC"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The `sysml` command line: parse, validate, edit, query and tool commands that work with or without a running server.",
+   "geometry": {
+    "h": 100,
+    "w": 249,
+    "x": 468,
+    "y": 580
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<CLI> CliCapability",
+   "props": {
+    "documentation": "The `sysml` command line: parse, validate, edit, query and tool commands that work with or without a running server.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CliCapability",
+    "qualifiedName": "ReqCli::CliCapability",
+    "shortName": "CLI"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The goal is 80% less agent effort on layout. The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 468,
+    "y": 720
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<DLY> DiagramLayoutCapability",
+   "props": {
+    "documentation": "The goal is 80% less agent effort on layout. The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramLayoutCapability",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability",
+    "shortName": "DLY"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Generation of the DoDAF 2.02 architecture description document from the model.",
+   "geometry": {
+    "h": 84,
+    "w": 249,
+    "x": 468,
+    "y": 860
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<DDC> DodafDocumentCapability",
+   "props": {
+    "documentation": "Generation of the DoDAF 2.02 architecture description document from the model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DodafDocumentCapability",
+    "qualifiedName": "ReqDodafDocument::DodafDocumentCapability",
+    "shortName": "DDC"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning.",
+   "geometry": {
+    "h": 100,
+    "w": 241,
+    "x": 468,
+    "y": 984
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<FMT> FormatterCapability",
+   "props": {
+    "documentation": "The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FormatterCapability",
+    "qualifiedName": "ReqFormatter::FormatterCapability",
+    "shortName": "FMT"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Rust language server and core (`sysml server`): parsing, the model index, stable IDs, edit planning and diagnostics for the extension, the CLI and agents.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 468,
+    "y": 1124
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<LSP> LanguageServerCapability",
+   "props": {
+    "documentation": "The Rust language server and core (`sysml server`): parsing, the model index, stable IDs, edit planning and diagnostics for the extension, the CLI and agents.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LanguageServerCapability",
+    "qualifiedName": "ReqLanguageServer::LanguageServerCapability",
+    "shortName": "LSP"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 468,
+    "y": 160
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<PHM> PhysicalModelCapability",
+   "props": {
+    "documentation": "The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "PhysicalModelCapability",
+    "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability",
+    "shortName": "PHM"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The `sysml.toml` project manifest: project root discovery, scope, dependencies and library resolution for the editor, language server and CLI.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 468,
+    "y": 300
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<PMF> ProjectManifestCapability",
+   "props": {
+    "documentation": "The `sysml.toml` project manifest: project root discovery, scope, dependencies and library resolution for the editor, language server and CLI.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ProjectManifestCapability",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability",
+    "shortName": "PMF"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "CliStructure::Cli"
+}

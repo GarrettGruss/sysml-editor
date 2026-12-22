@@ -2113,7 +2113,7 @@
  "requirements/project-servers/across-projects.sysmld": {
   "title": "Project servers: across projects",
   "kind": "req",
-  "legend": "What is required about across projects (project servers), and which parts do it?\nPSV: Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs.\nLeft out because they only share the work: Diagram lint, Model service, Model tree view"
+  "legend": "What is required about across projects (project servers), and which parts do it?\nPSV: Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs.\nLeft out because they only share the work: Diagram lint, Model service, Model tree view, Server loop, Diagram tools"
  },
  "requirements/requirements-editor/requirements-and-their-relationships.sysmld": {
   "title": "Requirements editor: requirements and their relationships",

@@ -1,0 +1,9 @@
+{
+ "n2": {
+  "documentation": "How agent acceptance cases are defined, run by builder subagents and graded, so that agent behaviour on a whole task can be measured and compared.",
+  "kind": "requirement",
+  "name": "AgentAcceptanceCapability",
+  "owner": "ReqAgentAcceptance",
+  "qualifiedName": "ReqAgentAcceptance::AgentAcceptanceCapability"
+ }
+}

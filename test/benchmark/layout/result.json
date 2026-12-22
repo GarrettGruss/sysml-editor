@@ -1,0 +1,127 @@
+{
+  "build": "0.14.0 be7d949d",
+  "model": "claude-sonnet-5-5",
+  "effort": "high",
+  "tasks": {
+    "full-build": {
+      "runs": [
+        {
+          "toolCalls": 8,
+          "byTool": {
+            "Bash": 4,
+            "ToolSearch": 1,
+            "mcp__sysml__sysml_build_diagrams": 1,
+            "mcp__sysml__sysml_diagram_check": 1,
+            "SubagentHandback": 1
+          },
+          "tokens": {
+            "input": 66099,
+            "output": 3031,
+            "cacheRead": 312236,
+            "total": 69130
+          },
+          "wallSeconds": 50,
+          "metBar": 30,
+          "overCap": 7,
+          "crossings": 34,
+          "changed": 30,
+          "failed": [],
+          "suspect": []
+        },
+        {
+          "toolCalls": 13,
+          "byTool": {
+            "Bash": 9,
+            "ToolSearch": 1,
+            "mcp__sysml__sysml_build_diagrams": 1,
+            "mcp__sysml__sysml_diagram_check": 1,
+            "SubagentHandback": 1
+          },
+          "tokens": {
+            "input": 53893,
+            "output": 6054,
+            "cacheRead": 561186,
+            "total": 59947
+          },
+          "wallSeconds": 71,
+          "metBar": 30,
+          "overCap": 7,
+          "crossings": 34,
+          "changed": 30,
+          "failed": [],
+          "suspect": []
+        }
+      ],
+      "median": {
+        "toolCalls": 10.5,
+        "tokens": 64538.5,
+        "wallSeconds": 60.5,
+        "metBar": 30.0
+      },
+      "ratioToBaseline": {
+        "toolCalls": 0.056,
+        "tokens": 0.184
+      }
+    },
+    "refresh": {
+      "runs": [
+        {
+          "toolCalls": 7,
+          "byTool": {
+            "Bash": 3,
+            "ToolSearch": 1,
+            "mcp__sysml__sysml_build_diagrams": 1,
+            "mcp__sysml__sysml_diagram_check": 1,
+            "SubagentHandback": 1
+          },
+          "tokens": {
+            "input": 45078,
+            "output": 2711,
+            "cacheRead": 245850,
+            "total": 47789
+          },
+          "wallSeconds": 43,
+          "metBar": 30,
+          "overCap": 7,
+          "crossings": 40,
+          "changed": 8,
+          "failed": [],
+          "suspect": []
+        },
+        {
+          "toolCalls": 11,
+          "byTool": {
+            "Bash": 6,
+            "ToolSearch": 2,
+            "mcp__sysml__sysml_list_diagrams": 1,
+            "mcp__sysml__sysml_build_diagrams": 1,
+            "SubagentHandback": 1
+          },
+          "tokens": {
+            "input": 61057,
+            "output": 3682,
+            "cacheRead": 507732,
+            "total": 64739
+          },
+          "wallSeconds": 59,
+          "metBar": 30,
+          "overCap": 7,
+          "crossings": 40,
+          "changed": 8,
+          "failed": [],
+          "suspect": []
+        }
+      ],
+      "median": {
+        "toolCalls": 9.0,
+        "tokens": 56264.0,
+        "wallSeconds": 51.0,
+        "metBar": 30.0
+      },
+      "ratioToBaseline": {
+        "toolCalls": 0.073,
+        "tokens": 0.178
+      }
+    }
+  }
+}

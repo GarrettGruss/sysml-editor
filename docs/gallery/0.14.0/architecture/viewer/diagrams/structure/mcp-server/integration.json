@@ -1,0 +1,137 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "channelRouting",
+   "points": [
+    {
+     "x": 173,
+     "y": 238
+    },
+    {
+     "x": 173,
+     "y": 286
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the parts of Integration work together?\neditor UI driver has no interface with the other parts shown here.\nThe code of the leaves is in: Code ownership: Integration.",
+  "title": "Integration: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The VS Code side of the agent tools: the channels and the hosted server, the routing of each tool call, and the driver of the editor's UI.",
+   "geometry": {
+    "h": 322,
+    "w": 305,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "Integration",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The VS Code side of the agent tools: the channels and the hosted server, the routing of each tool call, and the driver of the editor's UI.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Integration",
+    "qualifiedName": "McpServerStructure::Integration"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 245,
+    "x": 30,
+    "y": 172
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "agentChannelHost : AgentChannelHost",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "agentChannelHost",
+    "qualifiedName": "McpServerStructure::Integration::agentChannelHost",
+    "type": "AgentChannelHost"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 199,
+    "x": 53,
+    "y": 266
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "toolCallRouter : ToolCallRouter",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "toolCallRouter",
+    "qualifiedName": "McpServerStructure::Integration::toolCallRouter",
+    "type": "ToolCallRouter"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 193,
+    "x": 30,
+    "y": 106
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "editorUiDriver : EditorUiDriver",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "editorUiDriver",
+    "qualifiedName": "McpServerStructure::Integration::editorUiDriver",
+    "type": "EditorUiDriver"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "McpServerStructure::Integration"
+}

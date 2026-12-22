@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "FlowWorkspaceAndTree",
+  "sources": [
+    "logical/flows/workspace-and-tree.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow",
+      "x": 20,
+      "y": 20,
+      "w": 253,
+      "h": 186
+    },
+    {
+      "id": "n3",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeSequence",
+      "x": 313,
+      "y": 20,
+      "w": 255,
+      "h": 170
+    },
+    {
+      "id": "n4",
+      "ref": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow",
+      "x": 608,
+      "y": 20,
+      "w": 257,
+      "h": 262
+    },
+    {
+      "id": "n5",
+      "ref": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow",
+      "x": 20,
+      "y": 322,
+      "w": 259,
+      "h": 262
+    },
+    {
+      "id": "n6",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow",
+      "x": 319,
+      "y": 322,
+      "w": 260,
+      "h": 262
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which flows are there for workspace and tree?\nHow a modeler opens a folder and gets the Model tree, and how the model is changed from the tree and the Properties panel: delete with impact, change a property, find and replace.",
+    "title": "Workspace and tree: flows"
+  }
+}

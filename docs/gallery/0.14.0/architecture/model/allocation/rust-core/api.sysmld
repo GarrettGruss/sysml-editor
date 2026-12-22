@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "RustCoreEditStructure::Api",
+  "sources": [
+    "logical/structure/rust-core-edit.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "PhysicalModel::crates__sysml_core",
+      "x": 467,
+      "y": 151,
+      "w": 135,
+      "h": 46
+    },
+    {
+      "id": "n3",
+      "ref": "PhysicalModel::crates__sysml_core__apply",
+      "x": 476,
+      "y": 39,
+      "w": 180,
+      "h": 46
+    },
+    {
+      "id": "n4",
+      "ref": "PhysicalModel::crates__sysml_core__model_api",
+      "x": 467,
+      "y": 271,
+      "w": 208,
+      "h": 46
+    },
+    {
+      "id": "n5",
+      "ref": "RustCoreEditStructure::BatchApply",
+      "x": 20,
+      "y": 20,
+      "w": 258,
+      "h": 84,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n6",
+      "ref": "RustCoreEditStructure::Facade",
+      "x": 20,
+      "y": 124,
+      "w": 249,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n7",
+      "ref": "RustCoreEditStructure::ModelApi",
+      "x": 20,
+      "y": 244,
+      "w": 249,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n5:n3": {
+      "points": [
+        {
+          "x": 278,
+          "y": 41
+        },
+        {
+          "x": 476,
+          "y": 41
+        }
+      ]
+    },
+    "d:allocation:n6:n2": {
+      "points": [
+        {
+          "x": 269,
+          "y": 174
+        },
+        {
+          "x": 467,
+          "y": 174
+        }
+      ]
+    },
+    "d:allocation:n7:n4": {
+      "points": [
+        {
+          "x": 269,
+          "y": 294
+        },
+        {
+          "x": 467,
+          "y": 294
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Api own?",
+    "title": "Code ownership: Api"
+  }
+}

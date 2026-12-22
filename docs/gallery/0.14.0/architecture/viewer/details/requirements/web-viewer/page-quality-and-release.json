@@ -1,0 +1,379 @@
+{
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-13> OutlineAsTextVersion"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-14> Colours"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-15> TouchTargets"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-16> BlockedStorage"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Bundling"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-17> ViewerKeptWithItsRelease"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Workflows"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-17> ViewerKeptWithItsRelease"
+   }
+  ]
+ },
+ "e21": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "GalleryBuild"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-18> GalleriesWithoutViewerData"
+   }
+  ]
+ },
+ "e22": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Bundling"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-19> SizeLimit"
+   }
+  ]
+ },
+ "e23": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-20> NoOtherSites"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "GalleryBuild"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-06> DataPreparedInAdvance"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The viewer SHALL request files only from the site it was loaded from, and SHALL run under a content security policy that forbids `eval` and other origins.",
+  "kind": "requirement",
+  "name": "NoOtherSites",
+  "owner": "ReqWebViewer::WebViewerCapability",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability::NoOtherSites",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerPage"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The bundler for the extension host, the bridge script and the web pages, the generated skill and manifest files, the viewer page bundler of the gallery, the platform package script and the package check, the development launcher and the workspace-wide build settings.",
+  "kind": "part def",
+  "name": "Bundling",
+  "owner": "BuildReleaseStructure",
+  "qualifiedName": "BuildReleaseStructure::Bundling",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-17> ViewerKeptWithItsRelease"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-19> SizeLimit"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The GitHub workflows: continuous integration on every pull request and push, the release that builds binaries, packages and publishes assets and the gallery, and the rule that only deploy branches go to main.",
+  "kind": "part def",
+  "name": "Workflows",
+  "owner": "BuildReleaseStructure",
+  "qualifiedName": "BuildReleaseStructure::Workflows",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-17> ViewerKeptWithItsRelease"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The scripts that export a model's diagrams and details as viewer data and build and extend the gallery.",
+  "kind": "part def",
+  "name": "GalleryBuild",
+  "owner": "WebViewerStructure",
+  "qualifiedName": "WebViewerStructure::GalleryBuild",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-06> DataPreparedInAdvance"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-18> GalleriesWithoutViewerData"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "The page: the drawing with pan and zoom, the details panel, the outline beside the drawing, the list of diagrams, search, and the choice of a level to open.",
+  "kind": "part def",
+  "name": "ViewerPage",
+  "owner": "WebViewerStructure",
+  "qualifiedName": "WebViewerStructure::ViewerPage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-13> OutlineAsTextVersion"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-14> Colours"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-15> TouchTargets"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-16> BlockedStorage"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-20> NoOtherSites"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The data of the viewer SHALL be computed when a case is added to the gallery and published as static files. Preparing the same case twice SHALL give the same files.",
+  "kind": "requirement",
+  "name": "DataPreparedInAdvance",
+  "owner": "ReqWebViewer::WebViewerCapability",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability::DataPreparedInAdvance",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "GalleryBuild"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The viewer SHALL show every node and line of the open diagram as a nested text list, unresolved ones marked as unresolved. Selecting a row SHALL select the item in the drawing and bring it into view, and selecting in the drawing SHALL mark the row.",
+  "kind": "requirement",
+  "name": "OutlineAsTextVersion",
+  "owner": "ReqWebViewer::WebViewerCapability",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability::OutlineAsTextVersion",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerPage"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The viewer SHALL be readable in light, dark and forced colours. Selection and focus SHALL not depend on colour alone.",
+  "kind": "requirement",
+  "name": "Colours",
+  "owner": "ReqWebViewer::WebViewerCapability",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability::Colours",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerPage"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Each control outside the drawing SHALL be at least 44 by 44 CSS pixels, and every action offered on an item in the drawing SHALL also be offered by such a control.",
+  "kind": "requirement",
+  "name": "TouchTargets",
+  "owner": "ReqWebViewer::WebViewerCapability",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability::TouchTargets",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerPage"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The viewer SHALL work when every access to browser storage fails.",
+  "kind": "requirement",
+  "name": "BlockedStorage",
+  "owner": "ReqWebViewer::WebViewerCapability",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability::BlockedStorage",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerPage"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Each release's gallery SHALL be published with the viewer it was made with, and publishing a later release SHALL not change it.",
+  "kind": "requirement",
+  "name": "ViewerKeptWithItsRelease",
+  "owner": "ReqWebViewer::WebViewerCapability",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability::ViewerKeptWithItsRelease",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Bundling"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Workflows"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The pages of a release that has no viewer data SHALL be the same as before this change.",
+  "kind": "requirement",
+  "name": "GalleriesWithoutViewerData",
+  "owner": "ReqWebViewer::WebViewerCapability",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability::GalleriesWithoutViewerData",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "GalleryBuild"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The viewer's script SHALL be at most 2 MB, and at most 600 KB when compressed with gzip.",
+  "kind": "requirement",
+  "name": "SizeLimit",
+  "owner": "ReqWebViewer::WebViewerCapability",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability::SizeLimit",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Bundling"
+   }
+  ]
+ }
+}

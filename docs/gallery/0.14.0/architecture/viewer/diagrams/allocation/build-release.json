@@ -1,0 +1,568 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 273,
+     "y": 674
+    },
+    {
+     "x": 289,
+     "y": 674
+    },
+    {
+     "x": 289,
+     "y": 735
+    },
+    {
+     "x": 471,
+     "y": 735
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 273,
+     "y": 649
+    },
+    {
+     "x": 471,
+     "y": 649
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 273,
+     "y": 624
+    },
+    {
+     "x": 289,
+     "y": 624
+    },
+    {
+     "x": 289,
+     "y": 563
+    },
+    {
+     "x": 471,
+     "y": 563
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n8"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n14",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 279,
+     "y": 70
+    },
+    {
+     "x": 477,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n14"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n10",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 411
+    },
+    {
+     "x": 475,
+     "y": 411
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n10"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n11",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 436
+    },
+    {
+     "x": 293,
+     "y": 436
+    },
+    {
+     "x": 293,
+     "y": 497
+    },
+    {
+     "x": 475,
+     "y": 497
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n11"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n9",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 386
+    },
+    {
+     "x": 293,
+     "y": 386
+    },
+    {
+     "x": 293,
+     "y": 325
+    },
+    {
+     "x": 475,
+     "y": 325
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n9"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n12",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 278,
+     "y": 173
+    },
+    {
+     "x": 476,
+     "y": 173
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n12"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n13",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 278,
+     "y": 207
+    },
+    {
+     "x": 294,
+     "y": 207
+    },
+    {
+     "x": 294,
+     "y": 259
+    },
+    {
+     "x": 476,
+     "y": 259
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n13"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Build release own?\nBundling owns 7 modules; the 3 with most entry points are shown, 4 more are in scripts (4).",
+  "title": "Code ownership: Build release"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 131,
+    "x": 475,
+    "y": 388
+   },
+   "id": "n10",
+   "keyword": "«part»",
+   "label": "scripts_check_vsix",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "scripts_check_vsix",
+    "qualifiedName": "PhysicalModel::scripts_check_vsix"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 149,
+    "x": 475,
+    "y": 474
+   },
+   "id": "n11",
+   "keyword": "«part»",
+   "label": "scripts_gallery_viewer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "scripts_gallery_viewer",
+    "qualifiedName": "PhysicalModel::scripts_gallery_viewer"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 122,
+    "x": 476,
+    "y": 150
+   },
+   "id": "n12",
+   "keyword": "«part»",
+   "label": "scripts_install_sh",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "scripts_install_sh",
+    "qualifiedName": "PhysicalModel::scripts_install_sh"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 150,
+    "x": 476,
+    "y": 236
+   },
+   "id": "n13",
+   "keyword": "«part»",
+   "label": "scripts_test_install_sh",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "scripts_test_install_sh",
+    "qualifiedName": "PhysicalModel::scripts_test_install_sh"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 185,
+    "x": 477,
+    "y": 47
+   },
+   "id": "n14",
+   "keyword": "«part»",
+   "label": "tools_parser_reference_gate",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "tools_parser_reference_gate",
+    "qualifiedName": "PhysicalModel::tools_parser_reference_gate"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The bundler for the extension host, the bridge script and the web pages, the generated skill and manifest files, the viewer page bundler of the gallery, the platform package script and the package check, the development launcher and the workspace-wide build settings.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 361
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "Bundling",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The bundler for the extension host, the bridge script and the web pages, the generated skill and manifest files, the viewer page bundler of the gallery, the platform package script and the package check, the development launcher and the workspace-wide build settings.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Bundling",
+    "qualifiedName": "BuildReleaseStructure::Bundling"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The install script that fetches a release, checks its checksums and sets up the binary and, when VS Code is present, the extension, and the script that tests it.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 20,
+    "y": 140
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "Installer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The install script that fetches a release, checks its checksums and sets up the binary and, when VS Code is present, the extension, and the script that tests it.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Installer",
+    "qualifiedName": "BuildReleaseStructure::Installer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Compares the Rust parser with the vendored ANTLR grammar as oracle on a corpus and holds the recorded result and the lists of allowed differences.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 20
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "ParserGate",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Compares the Rust parser with the vendored ANTLR grammar as oracle on a corpus and holds the recorded result and the lists of allowed differences.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ParserGate",
+    "qualifiedName": "BuildReleaseStructure::ParserGate"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The GitHub workflows: continuous integration on every pull request and push, the release that builds binaries, packages and publishes assets and the gallery, and the rule that only deploy branches go to main.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 20,
+    "y": 599
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "Workflows",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The GitHub workflows: continuous integration on every pull request and push, the release that builds binaries, packages and publishes assets and the gallery, and the rule that only deploy branches go to main.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Workflows",
+    "qualifiedName": "BuildReleaseStructure::Workflows"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 173,
+    "x": 471,
+    "y": 712
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "_github_workflows_ci_yml",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "_github_workflows_ci_yml",
+    "qualifiedName": "PhysicalModel::_github_workflows_ci_yml"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 280,
+    "x": 471,
+    "y": 626
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "_github_workflows_deploy_branch_only_yml",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "_github_workflows_deploy_branch_only_yml",
+    "qualifiedName": "PhysicalModel::_github_workflows_deploy_branch_only_yml"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 205,
+    "x": 471,
+    "y": 540
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "_github_workflows_release_yml",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "_github_workflows_release_yml",
+    "qualifiedName": "PhysicalModel::_github_workflows_release_yml"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 90,
+    "x": 475,
+    "y": 302
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "esbuild_mjs",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "esbuild_mjs",
+    "qualifiedName": "PhysicalModel::esbuild_mjs"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "BuildReleaseStructure::BuildRelease"
+}

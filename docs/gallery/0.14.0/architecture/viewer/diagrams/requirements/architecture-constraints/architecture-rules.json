@@ -1,0 +1,810 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1001,
+     "y": 573
+    },
+    {
+     "x": 1177,
+     "y": 573
+    },
+    {
+     "x": 1177,
+     "y": 521
+    },
+    {
+     "x": 1193,
+     "y": 521
+    }
+   ],
+   "resolved": true,
+   "source": "n19",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 450
+    },
+    {
+     "x": 405,
+     "y": 450
+    },
+    {
+     "x": 405,
+     "y": 338
+    },
+    {
+     "x": 465,
+     "y": 338
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 997,
+     "y": 190
+    },
+    {
+     "x": 1189,
+     "y": 190
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 552,
+     "y": 70
+    },
+    {
+     "x": 744,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 190
+    },
+    {
+     "x": 472,
+     "y": 190
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1001,
+     "y": 467
+    },
+    {
+     "x": 1165,
+     "y": 467
+    },
+    {
+     "x": 1165,
+     "y": 490
+    },
+    {
+     "x": 1193,
+     "y": 490
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1001,
+     "y": 335
+    },
+    {
+     "x": 1177,
+     "y": 335
+    },
+    {
+     "x": 1177,
+     "y": 469
+    },
+    {
+     "x": 1193,
+     "y": 469
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1001,
+     "y": 293
+    },
+    {
+     "x": 1193,
+     "y": 293
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1001,
+     "y": 433
+    },
+    {
+     "x": 1133,
+     "y": 433
+    },
+    {
+     "x": 1133,
+     "y": 327
+    },
+    {
+     "x": 1193,
+     "y": 327
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1001,
+     "y": 607
+    },
+    {
+     "x": 1133,
+     "y": 607
+    },
+    {
+     "x": 1133,
+     "y": 705
+    },
+    {
+     "x": 1193,
+     "y": 705
+    }
+   ],
+   "resolved": true,
+   "source": "n19",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1001,
+     "y": 870
+    },
+    {
+     "x": 1133,
+     "y": 870
+    },
+    {
+     "x": 1133,
+     "y": 755
+    },
+    {
+     "x": 1193,
+     "y": 755
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1001,
+     "y": 730
+    },
+    {
+     "x": 1193,
+     "y": 730
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 310
+    },
+    {
+     "x": 465,
+     "y": 310
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about architecture rules (architecture constraints), and which parts do it?\nARC: The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.\nARC-14 Fixtures are read only: not satisfied by a part (out of scope: Test data rule: fixtures/ is read-only test data and ships nowhere.).\nLeft out because they only share the work: Parser gate, Auto layout, Page entry, Diagram view model, Edit requests, Edit support, Extension host, Model reader",
+  "title": "Architecture constraints: architecture rules"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The sysml command line: the same model operations as the editor, for scripts, CI and agents, with a JSON envelope and fixed exit codes.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 745,
+    "y": 260
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "Cli",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The sysml command line: the same model operations as the editor, for scripts, CI and agents, with a JSON envelope and fixed exit codes.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Cli",
+    "qualifiedName": "CliStructure::Cli"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 747,
+    "y": 140
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram file format in TypeScript: types, a validating parser, a canonical writer, layout groups, stable keys of element references, the shorthand label grammar and small helpers that the host and the pages share.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 742,
+    "y": 680
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "SharedFormat",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The diagram file format in TypeScript: types, a validating parser, a canonical writer, layout groups, stable keys of element references, the shorthand label grammar and small helpers that the host and the pages share.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SharedFormat",
+    "qualifiedName": "ExtensionHostStructure::SharedFormat"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The language server (sysml server --stdio): one process per workspace that answers the editor over the language server protocol, keeps the model of every open project in step with the editor's unsaved text, plans edits, and serves local clients such as the MCP bridge on a socket.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 742,
+    "y": 400
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "LanguageServer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The language server (sysml server --stdio): one process per workspace that answers the editor over the language server protocol, keeps the model of every open project in step with the editor's unsaved text, plans edits, and serves local clients such as the MCP bridge on a socket.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "LanguageServer",
+    "qualifiedName": "LanguageServerStructure::LanguageServer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tool layer in TypeScript: the tool list built from the contract file, the check of every input against its schema, the UI-control tools (run a command, answer prompts, read the UI state, screenshots, highlights) and the reader of what the user selected.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 741,
+    "y": 820
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "AgentTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The tool layer in TypeScript: the tool list built from the contract file, the check of every input against its schema, the UI-control tools (run a command, answer prompts, read the UI state, screenshots, highlights) and the reader of what the user selected.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AgentTools",
+    "qualifiedName": "McpServerStructure::AgentTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Gives AI agents and other clients the model tools: the MCP server hosted in the extension, the Node bridge and the sysml mcp command an agent starts, the TypeScript tool layer for the editor's UI, the guides agents read and the integration with VS Code's agent features.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 20,
+    "y": 260
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "McpServer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Gives AI agents and other clients the model tools: the MCP server hosted in the extension, the Node bridge and the sysml mcp command an agent starts, the TypeScript tool layer for the editor's UI, the guides agents read and the integration with VS Code's agent features.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "McpServer",
+    "qualifiedName": "McpServerStructure::McpServer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The sysml mcp command, written in Rust: it answers an agent on standard input as an MCP server, sends tool calls to the live language server over its socket or runs them on the files, writes the entry for itself into the agent configuration and shows whether a server is live. The command line verbs use its socket calls to reach a running server.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 20,
+    "y": 400
+   },
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "SysmlMcpCommand",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The sysml mcp command, written in Rust: it answers an agent on standard input as an MCP server, sends tool calls to the live language server over its socket or runs them on the files, writes the entry for itself into the agent configuration and shows whether a server is live. The command line verbs use its socket calls to reach a running server.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SysmlMcpCommand",
+    "qualifiedName": "McpServerStructure::SysmlMcpCommand"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The messages between the host and the requirements page, and the shapes of the view models they carry, including those of the matrix and the configurations table. The host and the agent UI driver depend on this leaf.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 298,
+    "y": 20
+   },
+   "id": "n17",
+   "keyword": "«part def»",
+   "label": "RequirementsProtocol",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The messages between the host and the requirements page, and the shapes of the view models they carry, including those of the matrix and the configurations table. The host and the agent UI driver depend on this leaf.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsProtocol",
+    "qualifiedName": "RequirementsWebviewStructure::RequirementsProtocol"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Reads the full SysML v2 and KerML grammar by recursive descent and builds the syntax tree, reporting syntax errors.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 140
+   },
+   "id": "n18",
+   "keyword": "«part def»",
+   "label": "Parser",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reads the full SysML v2 and KerML grammar by recursive descent and builds the syntax tree, reporting syntax errors.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Parser",
+    "qualifiedName": "RustCoreStructure::Parser"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Rust library that holds everything about SysML text: it reads text into a syntax tree, keeps the model of all files, checks it, plans edits as text changes, formats, reads project manifests, handles diagram files and runs the agent tools. It reads the model, manifest and diagram files of a workspace itself and writes sysml.lock, the ID file and migrated diagram files. It has no user interface and knows nothing of VS Code or the language server protocol.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 744,
+    "y": 540
+   },
+   "id": "n19",
+   "keyword": "«part def»",
+   "label": "RustCore",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Rust library that holds everything about SysML text: it reads text into a syntax tree, keeps the model of all files, checks it, plans edits as text changes, formats, reads project manifests, handles diagram files and runs the agent tools. It reads the model, manifest and diagram files of a workspace itself and writes sysml.lock, the ID file and migrated diagram files. It has no user interface and knows nothing of VS Code or the language server protocol.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RustCore",
+    "qualifiedName": "RustCoreStructure::RustCore"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core, language server and CLI are Rust, built with cargo.",
+   "geometry": {
+    "h": 84,
+    "w": 258,
+    "x": 1193,
+    "y": 453
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<ARC-08> RustCoreServerAndCLI",
+   "props": {
+    "documentation": "The core, language server and CLI are Rust, built with cargo.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RustCoreServerAndCLI",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::RustCoreServerAndCLI",
+    "shortName": "ARC-08"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The VS Code extension is the only user interface. The CLI and language server run without VS Code but add no UI of their own; every feature must still be reachable from the extension.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 1193,
+    "y": 260
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<ARC-09> ExtensionIsTheOnlyInterface",
+   "props": {
+    "documentation": "The VS Code extension is the only user interface. The CLI and language server run without VS Code but add no UI of their own; every feature must still be reachable from the extension.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ExtensionIsTheOnlyInterface",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::ExtensionIsTheOnlyInterface",
+    "shortName": "ARC-09"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Parser, model index, edit planner, diagram serialization, and agent tool handlers must not import `vscode`, so they can be unit tested without it. These live in `crates/sysml-core` and must not depend on LSP or VS Code types; the TypeScript copies must stay vscode-free until removed.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 1193,
+    "y": 680
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<ARC-10> CoreIndependentOfVSCode",
+   "props": {
+    "documentation": "Parser, model index, edit planner, diagram serialization, and agent tool handlers must not import `vscode`, so they can be unit tested without it. These live in `crates/sysml-core` and must not depend on LSP or VS Code types; the TypeScript copies must stay vscode-free until removed.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CoreIndependentOfVSCode",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::CoreIndependentOfVSCode",
+    "shortName": "ARC-10"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "This project is a VS Code extension. It hosts an MCP server for agents.",
+   "geometry": {
+    "h": 84,
+    "w": 256,
+    "x": 465,
+    "y": 282
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<ARC-11> MCPServerForAgents",
+   "props": {
+    "documentation": "This project is a VS Code extension. It hosts an MCP server for agents.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "MCPServerForAgents",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::MCPServerForAgents",
+    "shortName": "ARC-11"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Diagrams are laid out and drawn only in the webview; do not add a second renderer in the extension host.",
+   "geometry": {
+    "h": 100,
+    "w": 282,
+    "x": 1189,
+    "y": 140
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<ARC-12> DiagramsDrawnOnlyInTheWebview",
+   "props": {
+    "documentation": "Diagrams are laid out and drawn only in the webview; do not add a second renderer in the extension host.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramsDrawnOnlyInTheWebview",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::DiagramsDrawnOnlyInTheWebview",
+    "shortName": "ARC-12"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Webviews run in a browser sandbox and communicate with the extension host only through `postMessage`; the extension forwards intents to the language server.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 744,
+    "y": 20
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<ARC-13> WebviewsTalkByPostMessage",
+   "props": {
+    "documentation": "Webviews run in a browser sandbox and communicate with the extension host only through `postMessage`; the extension forwards intents to the language server.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "WebviewsTalkByPostMessage",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::WebviewsTalkByPostMessage",
+    "shortName": "ARC-13"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`fixtures/` holds the official SysML v2 release and example models. Treat them as read-only test data.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<ARC-14> FixturesAreReadOnly",
+   "props": {
+    "documentation": "`fixtures/` holds the official SysML v2 release and example models. Treat them as read-only test data.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FixturesAreReadOnly",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::FixturesAreReadOnly",
+    "shortName": "ARC-14"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The parser accepts the full official SysML v2 and KerML grammar and passes `gate:parser`. Do not write a subset grammar. The vendored ANTLR4 grammar is the reference for the gate.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 472,
+    "y": 140
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<ARC-16> FullGrammar",
+   "props": {
+    "documentation": "The parser accepts the full official SysML v2 and KerML grammar and passes `gate:parser`. Do not write a subset grammar. The vendored ANTLR4 grammar is the reference for the gate.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FullGrammar",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::FullGrammar",
+    "shortName": "ARC-16"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqArchitectureConstraints::ArchitectureConstraintsCapability"
+}

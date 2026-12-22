@@ -1,0 +1,166 @@
+{
+ "e1": {
+  "kind": "message",
+  "name": "askRename : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "extensionHost : ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "languageServer : LanguageServer"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "message",
+  "name": "askPlan : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "rustCore : RustCore"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "message",
+  "name": "askFollow : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "rustCore : RustCore"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "message",
+  "name": "plannedEverywhere : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "rustCore : RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "languageServer : LanguageServer"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "message",
+  "name": "workspaceEdit : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "extensionHost : ExtensionHost"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The order of the messages when a rename is planned in one project and followed into its dependents.",
+  "kind": "part def",
+  "name": "RenameAcrossProjectsSequence",
+  "owner": "FlowProjectManifest",
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsSequence"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "extensionHost",
+  "owner": "FlowProjectManifest::RenameAcrossProjectsSequence",
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsSequence::extensionHost",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "languageServer : LanguageServer"
+   }
+  ],
+  "type": "ExtensionHost"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "languageServer",
+  "owner": "FlowProjectManifest::RenameAcrossProjectsSequence",
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsSequence::languageServer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "extensionHost : ExtensionHost"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "extensionHost : ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "rustCore : RustCore"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "rustCore : RustCore"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "rustCore : RustCore"
+   }
+  ],
+  "type": "LanguageServer"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "rustCore",
+  "owner": "FlowProjectManifest::RenameAcrossProjectsSequence",
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsSequence::rustCore",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "languageServer : LanguageServer"
+   }
+  ],
+  "type": "RustCore"
+ }
+}

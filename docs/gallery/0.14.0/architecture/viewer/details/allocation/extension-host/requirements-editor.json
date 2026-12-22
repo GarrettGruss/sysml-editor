@@ -1,0 +1,224 @@
+{
+ "d:allocation:n2:n4": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_requirements_commands"
+   }
+  ]
+ },
+ "d:allocation:n2:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_requirements_controller"
+   }
+  ]
+ },
+ "d:allocation:n2:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_requirements_document_markdown"
+   }
+  ]
+ },
+ "d:allocation:n3:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_requirements_matrix"
+   }
+  ]
+ },
+ "d:allocation:n3:n8": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_requirements_relations"
+   }
+  ]
+ },
+ "d:allocation:n3:n9": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_requirements_view_model"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The editor panel: opens the Table, Document and Configurations views, checks and runs every request of the page through the model service, exports the document and the matrix and copies the document annotations library.",
+  "kind": "part def",
+  "name": "RequirementsHost",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::RequirementsHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_requirements_commands"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_requirements_controller"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_requirements_document_markdown"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+  "kind": "part def",
+  "name": "RequirementsModel",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::RequirementsModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_requirements_matrix"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_requirements_relations"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_requirements_view_model"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "part",
+  "name": "src_requirements_commands",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_requirements_commands",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "RequirementsHost"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "src_requirements_controller",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_requirements_controller",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "RequirementsHost"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "src_requirements_document_markdown",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_requirements_document_markdown",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "RequirementsHost"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "src_requirements_matrix",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_requirements_matrix",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "RequirementsModel"
+   }
+  ]
+ },
+ "n8": {
+  "kind": "part",
+  "name": "src_requirements_relations",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_requirements_relations",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "RequirementsModel"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "part",
+  "name": "src_requirements_view_model",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_requirements_view_model",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "RequirementsModel"
+   }
+  ]
+ }
+}

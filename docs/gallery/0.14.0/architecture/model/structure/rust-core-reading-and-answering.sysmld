@@ -1,0 +1,206 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "RustCoreStructure::RustCore",
+  "sources": [
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "RustCoreStructure::RustCore",
+      "x": 20,
+      "y": 20,
+      "w": 528,
+      "h": 374
+    },
+    {
+      "id": "n2",
+      "ref": "RustCoreStructure::RustCore::syntax",
+      "x": 342,
+      "y": 212,
+      "w": 109,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "RustCoreStructure::RustCore::model",
+      "x": 346,
+      "y": 106,
+      "w": 101,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "RustCoreStructure::RustCore::'analysis'",
+      "x": 36,
+      "y": 212,
+      "w": 128,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "RustCoreStructure::RustCore::project",
+      "x": 44,
+      "y": 318,
+      "w": 112,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "RustCoreStructure::RustCore::diagrams",
+      "x": 30,
+      "y": 106,
+      "w": 139,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "RustCoreStructure::RustCore::modelSyntaxCalls",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 416.5,
+          "y": 172
+        },
+        {
+          "x": 416.5,
+          "y": 232
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "RustCoreStructure::RustCore::analysisSyntaxCalls",
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 184,
+          "y": 255
+        },
+        {
+          "x": 362,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "RustCoreStructure::RustCore::diagramsSyntaxCalls",
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 189,
+          "y": 162
+        },
+        {
+          "x": 259.5,
+          "y": 162
+        },
+        {
+          "x": 259.5,
+          "y": 242
+        },
+        {
+          "x": 362,
+          "y": 242
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "RustCoreStructure::RustCore::analysisModelCalls",
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 184,
+          "y": 234
+        },
+        {
+          "x": 275.5,
+          "y": 234
+        },
+        {
+          "x": 275.5,
+          "y": 170
+        },
+        {
+          "x": 366,
+          "y": 170
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "RustCoreStructure::RustCore::diagramsModelCalls",
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 189,
+          "y": 137.5
+        },
+        {
+          "x": 366,
+          "y": 137.5
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "RustCoreStructure::RustCore::projectModelCalls",
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 176,
+          "y": 361
+        },
+        {
+          "x": 483,
+          "y": 361
+        },
+        {
+          "x": 483,
+          "y": 149
+        },
+        {
+          "x": 467,
+          "y": 149
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "RustCoreStructure::RustCore::diagramsAnalysisCalls",
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 120,
+          "y": 172
+        },
+        {
+          "x": 120,
+          "y": 232
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How does the core turn text into a model and answer questions about it?",
+    "title": "Rust core: From text to answers"
+  }
+}

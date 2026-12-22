@@ -41,7 +41,10 @@ L PSV-24 | ModelEditHost | src/model-service/interactive.ts | findReplaceOthers 
 L PSV-25 | DiagramState | src/diagram/resolve.ts | shadowedBy | the project own element wins over the dependency element of the same name @@ Equal names in a project and its dependency
 L PSV-25 | DiagramLint | src/diagram/lint.ts | shadowedNames | the problem on a diagram that shows the project own element beside the dependency file @@ Equal names in a project and its dependency
 L PSV-25 | CheckReport | crates/sysml-core/src/check.rs | shadow_problems | the problem on the project package that has the name of a dependency package @@ Equal names in a project and its dependency
+L PSV-25 | RenameMove | crates/sysml-core/src/edit/rename.rs | plan_rename | a name of the project means its own element @@ Equal names in a project and its dependency
+L PSV-25 | PlanCore | crates/sysml-core/src/edit/mod.rs | own_first | the planner looks in the own project first @@ Equal names in a project and its dependency
 L PSV-26 | DiagramState | src/diagram/resolve.ts | makeSourceMapper | a file of another project named as manifest name and path inside the project @@ Dependency files in a diagram
-L PSV-26 | DiagramSync | crates/sysml-core/src/edit/diagrams.rs | source_of | the source entry written by the planner @@ Dependency files in a diagram
+L PSV-26 | ServerLoop | crates/sysml-ls/src/lib.rs | stable_dependency_file | the server names the file of a dependency by its project @@ Dependency files in a diagram
+L PSV-26 | DiagramTools | crates/sysml-core/src/tools/diagram_model.rs | source_file | sources of a diagram written with the name of the project @@ Dependency files in a diagram
 L PSV-27 | ServerLink | src/client/project-options.ts | layoutNotice | asks once to reload; not at start; keeps the layout until then @@ From one project to several and back
 L PSV-27 | ServerLink | src/client/index.ts | reloadIfChanged | the folders, manifest and setting changes that start the check @@ From one project to several and back

@@ -1547,7 +1547,7 @@ lines = ["satisfy"]
 path = "requirements/model-tree-view/search-and-shown-in.sysmld"
 kind = "requirements"
 root = "ReqModelTreeView::ModelTreeViewCapability"
-elements = ["ReqModelTreeView::ModelTreeViewCapability::SearchAboveTheTree", "ReqModelTreeView::ModelTreeViewCapability::FindAndReplaceInModel", "ReqModelTreeView::ModelTreeViewCapability::ScopedSearchAndShownIn", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostStructure::ModelEditHost", "ExtensionHostStructure::ModelTreeView", "ExtensionHostStructure::SidebarViews", "RustCoreEditStructure::RenameMove"]
+elements = ["ReqModelTreeView::ModelTreeViewCapability::SearchAboveTheTree", "ReqModelTreeView::ModelTreeViewCapability::FindAndReplaceInModel", "ReqModelTreeView::ModelTreeViewCapability::ScopedSearchAndShownIn", "ExtensionHostDiagramStructure::DiagramCommands", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostStructure::ModelEditHost", "ExtensionHostStructure::ModelTreeView", "ExtensionHostStructure::SidebarViews", "RustCoreEditStructure::RenameMove"]
 lines = ["satisfy"]
 
 [[diagram]]
@@ -1603,7 +1603,7 @@ lines = ["satisfy"]
 path = "requirements/project-servers/across-projects.sysmld"
 kind = "requirements"
 root = "ReqProjectServers::ProjectServersCapability"
-elements = ["ReqProjectServers::ProjectServersCapability::DependenciesBetweenOpenProjects", "ReqProjectServers::ProjectServersCapability::EditingAnOpenDependency", "ReqProjectServers::ProjectServersCapability::RenameAcrossOpenProjects", "ReqProjectServers::ProjectServersCapability::FindAndReplaceAcrossOpenProjects", "ReqProjectServers::ProjectServersCapability::EqualNamesInAProjectAndItsDependency", "ReqProjectServers::ProjectServersCapability::DependencyFilesInADiagram", "ReqProjectServers::ProjectServersCapability::DeleteAcrossOpenProjects", "ReqProjectServers::ProjectServersCapability::DependentsThatAreNotOpen", "ReqProjectServers::ProjectServersCapability::OtherEditsStayInOneProject", "ReqProjectServers::ProjectServersCapability::UndoWithSeveralProjects", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostStructure::ModelEditHost", "LanguageServerStructure::FollowService", "LanguageServerStructure::PlanService", "LanguageServerStructure::ProjectState", "RustCoreEditStructure::DiagramSync", "RustCoreEditStructure::RenameMove", "RustCoreStructure::CheckReport"]
+elements = ["ReqProjectServers::ProjectServersCapability::DependenciesBetweenOpenProjects", "ReqProjectServers::ProjectServersCapability::EditingAnOpenDependency", "ReqProjectServers::ProjectServersCapability::RenameAcrossOpenProjects", "ReqProjectServers::ProjectServersCapability::FindAndReplaceAcrossOpenProjects", "ReqProjectServers::ProjectServersCapability::EqualNamesInAProjectAndItsDependency", "ReqProjectServers::ProjectServersCapability::DependencyFilesInADiagram", "ReqProjectServers::ProjectServersCapability::DeleteAcrossOpenProjects", "ReqProjectServers::ProjectServersCapability::DependentsThatAreNotOpen", "ReqProjectServers::ProjectServersCapability::OtherEditsStayInOneProject", "ReqProjectServers::ProjectServersCapability::UndoWithSeveralProjects", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostStructure::ModelEditHost", "LanguageServerStructure::FollowService", "LanguageServerStructure::PlanService", "LanguageServerStructure::ProjectState", "RustCoreEditStructure::PlanCore", "RustCoreEditStructure::RenameMove", "RustCoreStructure::CheckReport"]
 lines = ["satisfy"]
 
 [[diagram]]

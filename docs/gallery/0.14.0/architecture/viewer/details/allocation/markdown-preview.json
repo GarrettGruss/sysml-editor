@@ -1,0 +1,199 @@
+{
+ "d:allocation:n2:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PreviewPlugin"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_markdown_plugin"
+   }
+  ]
+ },
+ "d:allocation:n2:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PreviewPlugin"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_markdown_preview"
+   }
+  ]
+ },
+ "d:allocation:n3:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PreviewResolve"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_markdown_resolve"
+   }
+  ]
+ },
+ "d:allocation:n4:n8": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PreviewScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_markdown_preview"
+   }
+  ]
+ },
+ "d:allocation:n4:n9": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PreviewScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_markdown_serial"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The markdown-it plugin and the preview glue: it keeps a link to a diagram file and adds a placeholder after it, reads the linked diagram file from disk, and draws the preview again when a diagram or the model changes.",
+  "kind": "part def",
+  "name": "PreviewPlugin",
+  "owner": "MarkdownPreviewStructure",
+  "qualifiedName": "MarkdownPreviewStructure::PreviewPlugin",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_markdown_plugin"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_markdown_preview"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Takes the text of a linked diagram file and resolves it against the workspace model like the diagram editor; it is also used by the gallery scripts.",
+  "kind": "part def",
+  "name": "PreviewResolve",
+  "owner": "MarkdownPreviewStructure",
+  "qualifiedName": "MarkdownPreviewStructure::PreviewResolve",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_markdown_resolve"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Draws each placeholder read-only, one pass at a time, with the diagram page's layout and drawing code, and adds a text summary under each drawing.",
+  "kind": "part def",
+  "name": "PreviewScript",
+  "owner": "MarkdownPreviewStructure",
+  "qualifiedName": "MarkdownPreviewStructure::PreviewScript",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_markdown_preview"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_markdown_serial"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "src_markdown_plugin",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_markdown_plugin",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "PreviewPlugin"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "src_markdown_preview",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_markdown_preview",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "PreviewPlugin"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "src_markdown_resolve",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_markdown_resolve",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "PreviewResolve"
+   }
+  ]
+ },
+ "n8": {
+  "kind": "part",
+  "name": "src_webview_markdown_preview",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_markdown_preview",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "PreviewScript"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "part",
+  "name": "src_webview_markdown_serial",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_markdown_serial",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "PreviewScript"
+   }
+  ]
+ }
+}

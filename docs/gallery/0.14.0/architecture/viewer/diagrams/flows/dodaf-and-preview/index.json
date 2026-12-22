@@ -1,0 +1,478 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which flows are there for dodaf and preview?\nThe flows of DoDAF (add the library, tag, plan, generate) and of the Markdown preview of a diagram.",
+  "title": "DoDAF and preview: flows"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "attributes",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "host : ExtensionHost",
+      "server : LanguageServer",
+      "core : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::host"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "server",
+        "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::server",
+        "type": "LanguageServerStructure::LanguageServer"
+       },
+       "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::server"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "core",
+        "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::core",
+        "type": "RustCoreStructure::RustCore"
+       },
+       "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::core"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "copyIsMissing : Boolean"
+     ],
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "libraryIsThere"
+     ],
+     "title": "decides"
+    }
+   ],
+   "doc": "The extension copies the library files into the workspace, or the chosen project, without replacing a copy; the server reads the new files so that completion and checks know the DoDAF names.",
+   "geometry": {
+    "h": 262,
+    "w": 259,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«action def»",
+   "label": "AddDodafLibraryFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension copies the library files into the workspace, or the chosen project, without replacing a copy; the server reads the new files so that completion and checks know the DoDAF names.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "AddDodafLibraryFlow",
+    "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "host : ExtensionHost",
+      "server : LanguageServer",
+      "core : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::host"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "server",
+        "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::server",
+        "type": "LanguageServerStructure::LanguageServer"
+       },
+       "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::server"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "core",
+        "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::core",
+        "type": "RustCoreStructure::RustCore"
+       },
+       "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::core"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The completion list is built by the core from the library files; the tag is then text like any other, checked while typing; the plan of the views is a separate step (Plan Dodaf Views).",
+   "geometry": {
+    "h": 186,
+    "w": 259,
+    "x": 319,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«action def»",
+   "label": "TagElementForDodafFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The completion list is built by the core from the library files; the tag is then text like any other, checked while typing; the plan of the views is a separate step (Plan Dodaf Views).",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "TagElementForDodafFlow",
+    "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "agent : AiAgent",
+      "router : ToolCallRouter",
+      "generate : DodafGenerate",
+      "plan : DodafPlan"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "agent",
+        "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::agent",
+        "type": "Context::AiAgent"
+       },
+       "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::agent"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "router",
+        "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::router",
+        "type": "McpServerStructure::ToolCallRouter"
+       },
+       "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::router"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "generate",
+        "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::generate",
+        "type": "ExtensionHostStructure::DodafGenerate"
+       },
+       "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::generate"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "plan",
+        "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::plan",
+        "type": "ExtensionHostStructure::DodafPlan"
+       },
+       "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::plan"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The tool call is routed to the editor, where the plan reads the tags, says which views can be made and reports the gaps; nothing is written.",
+   "geometry": {
+    "h": 186,
+    "w": 260,
+    "x": 618,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«action def»",
+   "label": "PlanDodafViewsFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The tool call is routed to the editor, where the plan reads the tags, says which views can be made and reports the gaps; nothing is written.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "PlanDodafViewsFlow",
+    "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "attributes",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "generate : DodafGenerate",
+      "router : ToolCallRouter",
+      "plan : DodafPlan",
+      "images : DiagramAgentService"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "generate",
+        "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::generate",
+        "type": "ExtensionHostStructure::DodafGenerate"
+       },
+       "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::generate"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "router",
+        "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::router",
+        "type": "McpServerStructure::ToolCallRouter"
+       },
+       "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::router"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "plan",
+        "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::plan",
+        "type": "ExtensionHostStructure::DodafPlan"
+       },
+       "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::plan"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "images",
+        "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::images",
+        "type": "ExtensionHostDiagramStructure::DiagramAgentService"
+       },
+       "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::images"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "hasDodafLibrary : Boolean",
+      "addChosen : Boolean"
+     ],
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "libraryPresent",
+      "offerAnswer"
+     ],
+     "title": "decides"
+    }
+   ],
+   "doc": "The command asks for the root and the folder and routes the generate tool to its handler in the editor; the plan decides the views from the tags; the diagram service draws each diagram and its image through the page; then the tables and the document are written.",
+   "geometry": {
+    "h": 310,
+    "w": 253,
+    "x": 20,
+    "y": 322
+   },
+   "id": "n5",
+   "keyword": "«action def»",
+   "label": "GenerateDodafDocumentFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The command asks for the root and the folder and routes the generate tool to its handler in the editor; the plan decides the views from the tags; the diagram service draws each diagram and its image through the page; then the tables and the document are written.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "GenerateDodafDocumentFlow",
+    "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "attributes",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "preview : MarkdownPreview",
+      "host : ExtensionHost",
+      "page : DiagramWebview"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "preview",
+        "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::preview",
+        "type": "MarkdownPreviewStructure::MarkdownPreview"
+       },
+       "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::preview"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::host"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "page",
+        "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::page",
+        "type": "DiagramWebviewStructure::DiagramWebview"
+       },
+       "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::page"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "fileIsInWorkspace : Boolean"
+     ],
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "linkResolves"
+     ],
+     "title": "decides"
+    }
+   ],
+   "doc": "The preview plugin keeps the link and adds a placeholder; the extension side resolves the diagram against the model like the diagram editor; the preview script lays the diagram out and draws it with the code of the diagram page.",
+   "geometry": {
+    "h": 262,
+    "w": 251,
+    "x": 313,
+    "y": 322
+   },
+   "id": "n6",
+   "keyword": "«action def»",
+   "label": "PreviewDiagramInMarkdownFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The preview plugin keeps the link and adds a placeholder; the extension side resolves the diagram against the model like the diagram editor; the preview script lays the diagram out and draws it with the code of the diagram page.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "PreviewDiagramInMarkdownFlow",
+    "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "FlowDodafAndPreview"
+}

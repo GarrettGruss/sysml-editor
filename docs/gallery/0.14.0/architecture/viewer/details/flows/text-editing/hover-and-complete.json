@@ -1,0 +1,522 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "pointOrType"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "candidates : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "listNames : ProvideCompletion"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "answerCompletion : AnswerCompletion"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "hoverAnswer : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "answerHover : AnswerHover"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "bringBack : ForwardEditorRequests"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "completionAnswer : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "answerCompletion : AnswerCompletion"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "bringBack : ForwardEditorRequests"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "hoverOrList : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "bringBack : ForwardEditorRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeAnswer"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeAnswer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "position : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "pointOrType"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askServer : ForwardEditorRequests"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "request : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askServer : ForwardEditorRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "routeQuery : AnswerLanguageQuery"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "routeQuery : AnswerLanguageQuery"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "requestKind"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "name": "[isHover]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "requestKind"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readElement : ProvideHover"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "requestKind"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "listNames : ProvideCompletion"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "elementFacts : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readElement : ProvideHover"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "answerHover : AnswerHover"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The server turns the editor position into a text position and asks the core, which looks the element up or lists what fits; VS Code shows the answer.",
+  "kind": "action def",
+  "name": "HoverAndCompleteFlow",
+  "owner": "FlowTextEditing",
+  "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow"
+ },
+ "n10": {
+  "documentation": "The core says what the element under the cursor is: kind, qualified name, type and documentation.",
+  "kind": "perform",
+  "name": "readElement",
+  "owner": "FlowTextEditing::HoverAndCompleteFlow::core",
+  "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::core::readElement",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "requestKind"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "answerHover : AnswerHover"
+   }
+  ],
+  "type": "FnRustCore::Assistance::ProvideHover"
+ },
+ "n11": {
+  "documentation": "The core offers the names, keywords and members that fit at the cursor, at most 200.",
+  "kind": "perform",
+  "name": "listNames",
+  "owner": "FlowTextEditing::HoverAndCompleteFlow::core",
+  "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::core::listNames",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "requestKind"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "answerCompletion : AnswerCompletion"
+   }
+  ],
+  "type": "FnRustCore::Assistance::ProvideCompletion"
+ },
+ "n12": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "pointOrType"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeAnswer"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "requestKind",
+  "owner": "FlowTextEditing::HoverAndCompleteFlow",
+  "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::requestKind",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "listNames : ProvideCompletion"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "readElement : ProvideHover"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "routeQuery : AnswerLanguageQuery"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler rests the pointer on a name, or types in a place where a name is expected.",
+  "kind": "perform",
+  "name": "pointOrType",
+  "owner": "FlowTextEditing::HoverAndCompleteFlow::modeler",
+  "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::modeler::pointOrType",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "askServer : ForwardEditorRequests"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler reads the hover text, or picks a name from the list.",
+  "kind": "perform",
+  "name": "seeAnswer",
+  "owner": "FlowTextEditing::HoverAndCompleteFlow::modeler",
+  "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::modeler::seeAnswer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "bringBack : ForwardEditorRequests"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The language client sends the hover or completion request with the position.",
+  "kind": "perform",
+  "name": "askServer",
+  "owner": "FlowTextEditing::HoverAndCompleteFlow::host",
+  "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::host::askServer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "pointOrType"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "routeQuery : AnswerLanguageQuery"
+   }
+  ],
+  "type": "FnExtensionHost::Server::ForwardEditorRequests"
+ },
+ "n6": {
+  "documentation": "The language client hands the answer to VS Code.",
+  "kind": "perform",
+  "name": "bringBack",
+  "owner": "FlowTextEditing::HoverAndCompleteFlow::host",
+  "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::host::bringBack",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "answerCompletion : AnswerCompletion"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "answerHover : AnswerHover"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeAnswer"
+   }
+  ],
+  "type": "FnExtensionHost::Server::ForwardEditorRequests"
+ },
+ "n7": {
+  "documentation": "The server finds the project of the file and turns the editor position into a position in the text.",
+  "kind": "perform",
+  "name": "routeQuery",
+  "owner": "FlowTextEditing::HoverAndCompleteFlow::server",
+  "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::server::routeQuery",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "requestKind"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askServer : ForwardEditorRequests"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::AnswerLanguageQuery"
+ },
+ "n8": {
+  "documentation": "The server lays out what the core found (kind, relations, multiplicity, documentation) as Markdown and answers the hover.",
+  "kind": "perform",
+  "name": "answerHover",
+  "owner": "FlowTextEditing::HoverAndCompleteFlow::server",
+  "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::server::answerHover",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "bringBack : ForwardEditorRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "readElement : ProvideHover"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::AnswerHover"
+ },
+ "n9": {
+  "documentation": "The server turns the offered names into completion items and answers.",
+  "kind": "perform",
+  "name": "answerCompletion",
+  "owner": "FlowTextEditing::HoverAndCompleteFlow::server",
+  "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::server::answerCompletion",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "bringBack : ForwardEditorRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "listNames : ProvideCompletion"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::AnswerCompletion"
+ },
+ "pin:n10:hoverText": {
+  "kind": "item",
+  "name": "hoverText",
+  "owner": "FnRustCore::Assistance::ProvideHover",
+  "qualifiedName": "FnRustCore::Assistance::ProvideHover::hoverText",
+  "type": "HoverText"
+ },
+ "pin:n10:textPosition": {
+  "kind": "item",
+  "name": "textPosition",
+  "owner": "FnRustCore::Assistance::ProvideHover",
+  "qualifiedName": "FnRustCore::Assistance::ProvideHover::textPosition",
+  "type": "TextPosition"
+ },
+ "pin:n11:completionList": {
+  "kind": "item",
+  "name": "completionList",
+  "owner": "FnRustCore::Assistance::ProvideCompletion",
+  "qualifiedName": "FnRustCore::Assistance::ProvideCompletion::completionList",
+  "type": "CompletionList"
+ },
+ "pin:n11:textPosition": {
+  "kind": "item",
+  "name": "textPosition",
+  "owner": "FnRustCore::Assistance::ProvideCompletion",
+  "qualifiedName": "FnRustCore::Assistance::ProvideCompletion::textPosition",
+  "type": "TextPosition"
+ },
+ "pin:n5:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n5:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n6:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n6:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n7:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::AnswerLanguageQuery",
+  "qualifiedName": "FnLanguageServer::Serving::AnswerLanguageQuery::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n7:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::AnswerLanguageQuery",
+  "qualifiedName": "FnLanguageServer::Serving::AnswerLanguageQuery::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n8:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::AnswerHover",
+  "qualifiedName": "FnLanguageServer::Serving::AnswerHover::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n8:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::AnswerHover",
+  "qualifiedName": "FnLanguageServer::Serving::AnswerHover::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n9:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::AnswerCompletion",
+  "qualifiedName": "FnLanguageServer::Serving::AnswerCompletion::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n9:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::AnswerCompletion",
+  "qualifiedName": "FnLanguageServer::Serving::AnswerCompletion::lspReply",
+  "type": "LspReply"
+ }
+}

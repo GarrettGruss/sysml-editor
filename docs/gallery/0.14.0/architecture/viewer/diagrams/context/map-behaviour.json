@@ -1,0 +1,416 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "What does the SysML Editor do for its users, topic by topic, and which states do its long-lived parts go through?\nOpen a topic to see its user flows; open a state machine to see its states.",
+  "title": "Map: what the editor does"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The flows of editing SysML text: problems while typing, hover and completion, rename, formatting a file and a project, and a file that changes on disk.",
+   "geometry": {
+    "h": 82,
+    "w": 256,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n10",
+   "label": "FlowTextEditing",
+   "nest": {
+    "family": "package",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The flows of editing SysML text: problems while typing, hover and completion, rename, formatting a file and a project, and a file that changes on disk.",
+    "isUsage": false,
+    "kind": "package",
+    "name": "FlowTextEditing",
+    "qualifiedName": "FlowTextEditing"
+   },
+   "resolved": true,
+   "shape": "package"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "How a modeler opens a folder and gets the Model tree, and how the model is changed from the tree and the Properties panel: delete with impact, change a property, find and replace.",
+   "geometry": {
+    "h": 82,
+    "w": 250,
+    "x": 20,
+    "y": 142
+   },
+   "id": "n11",
+   "label": "FlowWorkspaceAndTree",
+   "nest": {
+    "family": "package",
+    "movable": false
+   },
+   "props": {
+    "documentation": "How a modeler opens a folder and gets the Model tree, and how the model is changed from the tree and the Properties panel: delete with impact, change a property, find and replace.",
+    "isUsage": false,
+    "kind": "package",
+    "name": "FlowWorkspaceAndTree",
+    "qualifiedName": "FlowWorkspaceAndTree"
+   },
+   "resolved": true,
+   "shape": "package"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "states"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "opening",
+      "newDiagram",
+      "clean",
+      "dirty",
+      "saved",
+      "changedOnDisk"
+     ],
+     "title": "states"
+    }
+   ],
+   "doc": "The life of one open diagram document. Layout and style changes are held in memory and reach the file only on a save; a model edit made from the diagram never saves them. A change of the file on disk never overwrites unsaved changes: the document then waits in the state changedOnDisk (the stale state of the case; in the code it is the flag conflicted of a dirty document) until the user decides.",
+   "geometry": {
+    "h": 218,
+    "w": 255,
+    "x": 316,
+    "y": 20
+   },
+   "id": "n12",
+   "keyword": "«state def»",
+   "label": "DiagramDocumentLifecycle",
+   "nest": {
+    "family": "state",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The life of one open diagram document. Layout and style changes are held in memory and reach the file only on a save; a model edit made from the diagram never saves them. A change of the file on disk never overwrites unsaved changes: the document then waits in the state changedOnDisk (the stale state of the case; in the code it is the flag conflicted of a dirty document) until the user decides.",
+    "isUsage": false,
+    "kind": "state def",
+    "name": "DiagramDocumentLifecycle",
+    "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "attributes",
+    "states"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "crashesInWindow : Integer"
+     ],
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "checkingProgram",
+      "starting",
+      "running",
+      "restarting",
+      "failed",
+      "stopping",
+      "stopped"
+     ],
+     "title": "states"
+    }
+   ],
+   "doc": "The life of the language server in a window: the extension looks for the program and checks its version, starts the server, the server loads the workspace and answers, a crash starts it again with growing delays up to three times in 60 seconds, and the fourth crash leaves plain text editing until the user chooses Restart. A change of a setting that the server reads once restarts it from every state and forgets the counted crashes, as Restart does.",
+   "geometry": {
+    "h": 272,
+    "w": 252,
+    "x": 20,
+    "y": 278
+   },
+   "id": "n13",
+   "keyword": "«state def»",
+   "label": "LanguageServerLifecycle",
+   "nest": {
+    "family": "state",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The life of the language server in a window: the extension looks for the program and checks its version, starts the server, the server loads the workspace and answers, a crash starts it again with growing delays up to three times in 60 seconds, and the fourth crash leaves plain text editing until the user chooses Restart. A change of a setting that the server reads once restarts it from every state and forgets the counted crashes, as Restart does.",
+    "isUsage": false,
+    "kind": "state def",
+    "name": "LanguageServerLifecycle",
+    "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "states"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "searching",
+      "connected",
+      "disconnected",
+      "reconnecting",
+      "closed"
+     ],
+     "title": "states"
+    }
+   ],
+   "doc": "The connection of the Node bridge to the MCP server that the editor hosts: it must find the server at its start, stays up when the server goes away, and finds the live server again, at once when a send fails and otherwise on the next message of the agent, replaying the agent's start-up messages to it.",
+   "geometry": {
+    "h": 202,
+    "w": 257,
+    "x": 312,
+    "y": 278
+   },
+   "id": "n14",
+   "keyword": "«state def»",
+   "label": "McpBridgeConnection",
+   "nest": {
+    "family": "state",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The connection of the Node bridge to the MCP server that the editor hosts: it must find the server at its start, stays up when the server goes away, and finds the live server again, at once when a send fails and otherwise on the next message of the agent, replaying the agent's start-up messages to it.",
+    "isUsage": false,
+    "kind": "state def",
+    "name": "McpBridgeConnection",
+    "qualifiedName": "StateServerAndBridge::McpBridgeConnection"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The flows that start the parts of the editor: the language server under the supervision of the extension, and the hosted MCP server that an agent's bridge finds.",
+   "geometry": {
+    "h": 82,
+    "w": 258,
+    "x": 609,
+    "y": 278
+   },
+   "id": "n2",
+   "label": "FlowActivation",
+   "nest": {
+    "family": "package",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The flows that start the parts of the editor: the language server under the supervision of the extension, and the hosted MCP server that an agent's bridge finds.",
+    "isUsage": false,
+    "kind": "package",
+    "name": "FlowActivation",
+    "qualifiedName": "FlowActivation"
+   },
+   "resolved": true,
+   "shape": "package"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The flows of an AI agent that works on a model through the tools of the editor: a refactor and how the editor applies it, reading what the user looks at, reading unsaved text from the command line, the editor following the agent's text, driving the editor, and teaching the user. An agent writes SysML text itself and runs sysml check, which reads only the files on disk (see CheckModelInCi); the tools are for refactors, diagrams and what only the editor knows.",
+   "geometry": {
+    "h": 82,
+    "w": 235,
+    "x": 907,
+    "y": 278
+   },
+   "id": "n3",
+   "label": "FlowAgentSessions",
+   "nest": {
+    "family": "package",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The flows of an AI agent that works on a model through the tools of the editor: a refactor and how the editor applies it, reading what the user looks at, reading unsaved text from the command line, the editor following the agent's text, driving the editor, and teaching the user. An agent writes SysML text itself and runs sysml check, which reads only the files on disk (see CheckModelInCi); the tools are for refactors, diagrams and what only the editor knows.",
+    "isUsage": false,
+    "kind": "package",
+    "name": "FlowAgentSessions",
+    "qualifiedName": "FlowAgentSessions"
+   },
+   "resolved": true,
+   "shape": "package"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The flows of the build pipeline and of the physical model: the check that runs without an editor, the update of the physical model, the record of an allocation, and the drift check that fails a change.",
+   "geometry": {
+    "h": 82,
+    "w": 258,
+    "x": 609,
+    "y": 400
+   },
+   "id": "n4",
+   "label": "FlowCiAndPhysical",
+   "nest": {
+    "family": "package",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The flows of the build pipeline and of the physical model: the check that runs without an editor, the update of the physical model, the record of an allocation, and the drift check that fails a change.",
+    "isUsage": false,
+    "kind": "package",
+    "name": "FlowCiAndPhysical",
+    "qualifiedName": "FlowCiAndPhysical"
+   },
+   "resolved": true,
+   "shape": "package"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The flows of creating and editing diagrams: create, save, move, edit the model from a diagram, undo, arrange, groups, drill-down, build the list, keyboard and a file that changes on disk.",
+   "geometry": {
+    "h": 82,
+    "w": 259,
+    "x": 20,
+    "y": 590
+   },
+   "id": "n5",
+   "label": "FlowDiagramAuthoring",
+   "nest": {
+    "family": "package",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The flows of creating and editing diagrams: create, save, move, edit the model from a diagram, undo, arrange, groups, drill-down, build the list, keyboard and a file that changes on disk.",
+    "isUsage": false,
+    "kind": "package",
+    "name": "FlowDiagramAuthoring",
+    "qualifiedName": "FlowDiagramAuthoring"
+   },
+   "resolved": true,
+   "shape": "package"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The flows of DoDAF (add the library, tag, plan, generate) and of the Markdown preview of a diagram.",
+   "geometry": {
+    "h": 82,
+    "w": 237,
+    "x": 319,
+    "y": 590
+   },
+   "id": "n6",
+   "label": "FlowDodafAndPreview",
+   "nest": {
+    "family": "package",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The flows of DoDAF (add the library, tag, plan, generate) and of the Markdown preview of a diagram.",
+    "isUsage": false,
+    "kind": "package",
+    "name": "FlowDodafAndPreview",
+    "qualifiedName": "FlowDodafAndPreview"
+   },
+   "resolved": true,
+   "shape": "package"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "How a project is set up, locked, shared as an archive, opened next to other projects and renamed across a dependency: the flows of the project manifest sysml.toml.",
+   "geometry": {
+    "h": 82,
+    "w": 259,
+    "x": 596,
+    "y": 590
+   },
+   "id": "n7",
+   "label": "FlowProjectManifest",
+   "nest": {
+    "family": "package",
+    "movable": false
+   },
+   "props": {
+    "documentation": "How a project is set up, locked, shared as an archive, opened next to other projects and renamed across a dependency: the flows of the project manifest sysml.toml.",
+    "isUsage": false,
+    "kind": "package",
+    "name": "FlowProjectManifest",
+    "qualifiedName": "FlowProjectManifest"
+   },
+   "resolved": true,
+   "shape": "package"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The flows of the release and of the gallery: the rule for the deploy pull request, a version going from tag to published release, the gallery site built on the same tag, a curated case added to the gallery, and a reader browsing a case in the web viewer.",
+   "geometry": {
+    "h": 82,
+    "w": 257,
+    "x": 895,
+    "y": 590
+   },
+   "id": "n8",
+   "label": "FlowReleaseAndGallery",
+   "nest": {
+    "family": "package",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The flows of the release and of the gallery: the rule for the deploy pull request, a version going from tag to published release, the gallery site built on the same tag, a curated case added to the gallery, and a reader browsing a case in the web viewer.",
+    "isUsage": false,
+    "kind": "package",
+    "name": "FlowReleaseAndGallery",
+    "qualifiedName": "FlowReleaseAndGallery"
+   },
+   "resolved": true,
+   "shape": "package"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The flows of the requirements editor (create, trace, matrix, Markdown export) and of the behaviour diagrams (state machine, action flow, sequence).",
+   "geometry": {
+    "h": 82,
+    "w": 259,
+    "x": 20,
+    "y": 712
+   },
+   "id": "n9",
+   "label": "FlowRequirementsAndBehaviour",
+   "nest": {
+    "family": "package",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The flows of the requirements editor (create, trace, matrix, Markdown export) and of the behaviour diagrams (state machine, action flow, sequence).",
+    "isUsage": false,
+    "kind": "package",
+    "name": "FlowRequirementsAndBehaviour",
+    "qualifiedName": "FlowRequirementsAndBehaviour"
+   },
+   "resolved": true,
+   "shape": "package"
+  }
+ ],
+ "root": "Context::Modeler"
+}

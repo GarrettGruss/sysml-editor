@@ -1,0 +1,462 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "commandLineInvocation",
+   "points": [
+    {
+     "x": 324,
+     "y": 471
+    },
+    {
+     "x": 441.5,
+     "y": 471
+    },
+    {
+     "x": 441.5,
+     "y": 184
+    },
+    {
+     "x": 559,
+     "y": 184
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e10",
+   "label": "webpageHelpers",
+   "points": [
+    {
+     "x": 339,
+     "y": 656
+    },
+    {
+     "x": 535,
+     "y": 656
+    },
+    {
+     "x": 535,
+     "y": 370
+    },
+    {
+     "x": 551,
+     "y": 370
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "viewerCommandLineInvocation",
+   "points": [
+    {
+     "x": 323,
+     "y": 151
+    },
+    {
+     "x": 559,
+     "y": 151
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "diagramPageMessages",
+   "points": [
+    {
+     "x": 324,
+     "y": 496
+    },
+    {
+     "x": 523,
+     "y": 496
+    },
+    {
+     "x": 523,
+     "y": 350
+    },
+    {
+     "x": 551,
+     "y": 350
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e4",
+   "label": "requirementsPageMessages",
+   "points": [
+    {
+     "x": 194.5,
+     "y": 546
+    },
+    {
+     "x": 194.5,
+     "y": 606
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e5",
+   "label": "previewDiagramResolution",
+   "points": [
+    {
+     "x": 194,
+     "y": 386
+    },
+    {
+     "x": 194,
+     "y": 446
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e6",
+   "label": "viewerModelReading",
+   "points": [
+    {
+     "x": 65,
+     "y": 176
+    },
+    {
+     "x": 49,
+     "y": 176
+    },
+    {
+     "x": 49,
+     "y": 496
+    },
+    {
+     "x": 65,
+     "y": 496
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e7",
+   "label": "viewerPreviewResolution",
+   "points": [
+    {
+     "x": 194,
+     "y": 226
+    },
+    {
+     "x": 194,
+     "y": 286
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "interface",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e8",
+   "label": "viewerDrawing",
+   "points": [
+    {
+     "x": 323,
+     "y": 176
+    },
+    {
+     "x": 535,
+     "y": 176
+    },
+    {
+     "x": 535,
+     "y": 302
+    },
+    {
+     "x": 551,
+     "y": 302
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e9",
+   "label": "previewDrawing",
+   "points": [
+    {
+     "x": 317,
+     "y": 322
+    },
+    {
+     "x": 551,
+     "y": 322
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "interface",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "Which parts draw diagrams and requirements, and who sends them what?",
+  "title": "Pages that draw"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The SysML Editor lets people and AI agents write, check and draw SysML v2 models in VS Code or from a command line. SysML v2 is the modelling language of systems engineering; a model is shown as text, diagrams and requirements tables. One principle governs every change to a model: the server plans it as text edits, the editor applies them (without an editor, the server, the command line or the bridge write the files themselves) and the text is saved at once, so the text and the graphical editors never disagree; only the layout and style of a diagram stay in memory until the diagram is saved. It is made of eleven subsystems that run in a few programs. Five parts are one program, the binary sysml: the core library, the language server, the command line, the physical tool and the Rust bridge of the agent server. VS Code's extension starts it as the language server, once for each VS Code window; a person, script, pipeline or agent starts it for one command, or an agent starts it as the bridge (sysml mcp). The extension host and most of the agent server are one Node.js program in each VS Code window. The pages run in sandboxed windows: the host opens four (the diagram and requirements pages, which are subsystems, and the Properties and Search views, which belong to the host), VS Code itself opens the Markdown preview and loads the plugin and script that the extension adds, and the gallery viewer is a page in a browser. The Node bridge (dist/mcp-bridge.js) is a small separate program that an agent starts. Building and releasing run on GitHub and on a developer's computer.",
+   "geometry": {
+    "h": 696,
+    "w": 820,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "SysMLEditor",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The SysML Editor lets people and AI agents write, check and draw SysML v2 models in VS Code or from a command line. SysML v2 is the modelling language of systems engineering; a model is shown as text, diagrams and requirements tables. One principle governs every change to a model: the server plans it as text edits, the editor applies them (without an editor, the server, the command line or the bridge write the files themselves) and the text is saved at once, so the text and the graphical editors never disagree; only the layout and style of a diagram stay in memory until the diagram is saved. It is made of eleven subsystems that run in a few programs. Five parts are one program, the binary sysml: the core library, the language server, the command line, the physical tool and the Rust bridge of the agent server. VS Code's extension starts it as the language server, once for each VS Code window; a person, script, pipeline or agent starts it for one command, or an agent starts it as the bridge (sysml mcp). The extension host and most of the agent server are one Node.js program in each VS Code window. The pages run in sandboxed windows: the host opens four (the diagram and requirements pages, which are subsystems, and the Properties and Search views, which belong to the host), VS Code itself opens the Markdown preview and loads the plugin and script that the extension adds, and the gallery viewer is a page in a browser. The Node bridge (dist/mcp-bridge.js) is a small separate program that an agent starts. Building and releasing run on GitHub and on a developer's computer.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SysMLEditor",
+    "qualifiedName": "SystemStructure::SysMLEditor"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command line: the same model operations as the editor, as the program sysml, for people, scripts, pipelines and agents.",
+   "geometry": {
+    "h": 100,
+    "w": 242,
+    "x": 539,
+    "y": 106
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "cli : Cli",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The command line: the same model operations as the editor, as the program sysml, for people, scripts, pipelines and agents.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "cli",
+    "qualifiedName": "SystemStructure::SysMLEditor::cli",
+    "type": "Cli"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension host: the part of the VS Code extension that runs as a Node.js program inside VS Code. It owns the commands, the model tree and the editors, and it opens the pages. It also creates the agent server when it activates, and every command of the extension registers through src/command-events.ts, which the agent server's UI driver owns.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 45,
+    "y": 426
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "extensionHost : ExtensionHost",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The extension host: the part of the VS Code extension that runs as a Node.js program inside VS Code. It owns the commands, the model tree and the editors, and it opens the pages. It also creates the agent server when it activates, and every command of the extension registers through src/command-events.ts, which the agent server's UI driver owns.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "extensionHost",
+    "qualifiedName": "SystemStructure::SysMLEditor::extensionHost",
+    "type": "ExtensionHost"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram page: a page, that is a web program in a sandboxed window with no access to the model, which draws a diagram and sends what the user does to the extension host.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 531,
+    "y": 266
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "diagramWebview : DiagramWebview",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The diagram page: a page, that is a web program in a sandboxed window with no access to the model, which draws a diagram and sends what the user does to the extension host.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramWebview",
+    "qualifiedName": "SystemStructure::SysMLEditor::diagramWebview",
+    "type": "DiagramWebview"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The requirements page: a page that draws the requirements document and tables and sends what the user does to the extension host.",
+   "geometry": {
+    "h": 100,
+    "w": 289,
+    "x": 30,
+    "y": 586
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "requirementsWebview : RequirementsWebview",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The requirements page: a page that draws the requirements document and tables and sends what the user does to the extension host.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "requirementsWebview",
+    "qualifiedName": "SystemStructure::SysMLEditor::requirementsWebview",
+    "type": "RequirementsWebview"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Markdown preview support: it draws diagrams that a Markdown file links, inside the Markdown preview of VS Code.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 51,
+    "y": 266
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "markdownPreview : MarkdownPreview",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The Markdown preview support: it draws diagrams that a Markdown file links, inside the Markdown preview of VS Code.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "markdownPreview",
+    "qualifiedName": "SystemStructure::SysMLEditor::markdownPreview",
+    "type": "MarkdownPreview"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The gallery viewer: a read-only page for a browser that shows the diagrams of an acceptance run, and the scripts that build the gallery of all runs.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 45,
+    "y": 106
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "webViewer : WebViewer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The gallery viewer: a read-only page for a browser that shows the diagrams of an acceptance run, and the scripts that build the gallery of all runs.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "webViewer",
+    "qualifiedName": "SystemStructure::SysMLEditor::webViewer",
+    "type": "WebViewer"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "SystemStructure::SysMLEditor"
+}

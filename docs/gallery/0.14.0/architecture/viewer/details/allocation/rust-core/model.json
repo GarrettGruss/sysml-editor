@@ -1,0 +1,455 @@
+{
+ "d:allocation:n14:n4": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ElementIds"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__ids"
+   }
+  ]
+ },
+ "d:allocation:n14:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ElementIds"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__ids__live"
+   }
+  ]
+ },
+ "d:allocation:n14:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ElementIds"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__ids__migrate"
+   }
+  ]
+ },
+ "d:allocation:n15:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ElementModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__model"
+   }
+  ]
+ },
+ "d:allocation:n15:n8": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ElementModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__model__names"
+   }
+  ]
+ },
+ "d:allocation:n16:n11": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "LibrarySnapshot"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__snapshot"
+   }
+  ]
+ },
+ "d:allocation:n16:n12": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "LibrarySnapshot"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__snapshot_codec"
+   }
+  ]
+ },
+ "d:allocation:n16:n2": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "LibrarySnapshot"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__cache"
+   }
+  ]
+ },
+ "d:allocation:n17:n10": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "NameResolution"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__resolve"
+   }
+  ]
+ },
+ "d:allocation:n18:n13": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "WorkspaceIndex"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__workspace"
+   }
+  ]
+ },
+ "d:allocation:n18:n3": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "WorkspaceIndex"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__engine"
+   }
+  ]
+ },
+ "d:allocation:n18:n9": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "WorkspaceIndex"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__pipeline"
+   }
+  ]
+ },
+ "n10": {
+  "kind": "part",
+  "name": "crates__sysml_core__resolve",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__resolve",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "NameResolution"
+   }
+  ]
+ },
+ "n11": {
+  "kind": "part",
+  "name": "crates__sysml_core__snapshot",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__snapshot",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "LibrarySnapshot"
+   }
+  ]
+ },
+ "n12": {
+  "kind": "part",
+  "name": "crates__sysml_core__snapshot_codec",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__snapshot_codec",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "LibrarySnapshot"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "part",
+  "name": "crates__sysml_core__workspace",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__workspace",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "WorkspaceIndex"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "Gives every element an ID that survives renames and moves and keeps the IDs in the project's ids file.",
+  "kind": "part def",
+  "name": "ElementIds",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::ElementIds",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__ids"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__ids__live"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__ids__migrate"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "The tree of named elements (kind, names, qualified names, owner, children, unresolved relationship targets) derived from the syntax tree.",
+  "kind": "part def",
+  "name": "ElementModel",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::ElementModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__model"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__model__names"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "Holds the standard library parsed at build time and a per-file parse cache so that start-up is fast; also owns the crate manifest and build script.",
+  "kind": "part def",
+  "name": "LibrarySnapshot",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::LibrarySnapshot",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__cache"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__snapshot"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__snapshot_codec"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "Looks names up the way SysML defines it: outward through scopes, then imports, inherited members and typing.",
+  "kind": "part def",
+  "name": "NameResolution",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::NameResolution",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__resolve"
+   }
+  ]
+ },
+ "n18": {
+  "documentation": "Keeps the element trees of all project files and the standard library, reads and parses files on all cores, and refreshes only what changed together with the files that depend on it.",
+  "kind": "part def",
+  "name": "WorkspaceIndex",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::WorkspaceIndex",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__engine"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__pipeline"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__workspace"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "part",
+  "name": "crates__sysml_core__cache",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__cache",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "LibrarySnapshot"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "part",
+  "name": "crates__sysml_core__engine",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__engine",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "WorkspaceIndex"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "part",
+  "name": "crates__sysml_core__ids",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__ids",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ElementIds"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "crates__sysml_core__ids__live",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__ids__live",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ElementIds"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "crates__sysml_core__ids__migrate",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__ids__migrate",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ElementIds"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "crates__sysml_core__model",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__model",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ElementModel"
+   }
+  ]
+ },
+ "n8": {
+  "kind": "part",
+  "name": "crates__sysml_core__model__names",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__model__names",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ElementModel"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "part",
+  "name": "crates__sysml_core__pipeline",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__pipeline",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "WorkspaceIndex"
+   }
+  ]
+ }
+}

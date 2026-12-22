@@ -1,0 +1,65 @@
+{
+ "n10": {
+  "documentation": "Highlight and wait are two tool calls of the agent. The highlight passes the gate (the tutor setting or UI control, in a trusted workspace) and is drawn on the diagram page; the user's click goes back to the extension and is noted as a user event, which ends the agent's wait. The wait can also time out.",
+  "kind": "action def",
+  "name": "TutorGuidesUserFlow",
+  "owner": "FlowAgentSessions",
+  "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow"
+ },
+ "n2": {
+  "documentation": "The agent starts sysml mcp, which sends the tool call to the live language server over its local socket. The core plans the rename. With an editor attached the server hands the plan to it and waits for its answer (EditorAppliesAgentPlan); without one the server writes the files itself. The answer goes back to the agent.",
+  "kind": "action def",
+  "name": "AgentRefactorsWithToolFlow",
+  "owner": "FlowAgentSessions",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow"
+ },
+ "n3": {
+  "documentation": "The extension brings its open documents up to date with the disk; a plan that edits a file with unsaved text that also changed on disk is refused, and so is a plan made for text that has changed since. The user sees the edit appear, saved; a refusal is only a reason that goes back to the agent.",
+  "kind": "action def",
+  "name": "EditorAppliesAgentPlanFlow",
+  "owner": "FlowAgentSessions",
+  "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow"
+ },
+ "n4": {
+  "documentation": "The order of the messages between the command sysml mcp, the server, the core and the editor when an agent renames an element.",
+  "kind": "part def",
+  "name": "AgentRefactorsWithToolSequence",
+  "owner": "FlowAgentSessions",
+  "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence"
+ },
+ "n5": {
+  "documentation": "The editor notes each selection of the user; when the agent calls sysml_get_editor_context the hosted server checks who calls, the router sends the tool to the extension, the input is checked against the schema, and the extension joins the noted selection with the open diagram.",
+  "kind": "action def",
+  "name": "AgentReadsEditorContextFlow",
+  "owner": "FlowAgentSessions",
+  "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow"
+ },
+ "n6": {
+  "documentation": "sysml query and sysml validate look for the live server of the folder. When one answers they ask it which open documents have unsaved edits and read those texts over the files; without a server they read the files alone. Several servers and no choice (--pid), or a server that does not answer within 10 seconds, end with exit code 4. (sysml check does not do this: it reads only the disk.)",
+  "kind": "action def",
+  "name": "QueryWithUnsavedEditorTextFlow",
+  "owner": "FlowAgentSessions",
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow"
+ },
+ "n7": {
+  "documentation": "The order of the calls when sysml query asks a running editor for its unsaved text.",
+  "kind": "part def",
+  "name": "QueryWithUnsavedEditorTextSequence",
+  "owner": "FlowAgentSessions",
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence"
+ },
+ "n8": {
+  "documentation": "The agent writes the file with its own tools, outside the editor. The server sees the change on disk, reparses that file and checks it at once, sends its problems and announces the change so that the editor refreshes its model; the files that depend on it are checked afterwards, when the server has nothing else to do, which keeps typing fast.",
+  "kind": "action def",
+  "name": "EditorFollowsAgentTextEditsFlow",
+  "owner": "FlowAgentSessions",
+  "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow"
+ },
+ "n9": {
+  "documentation": "One tool call: the hosted server accepts it, the router keeps it in the extension, the input is checked against the schema, and the gate (a user setting and a trusted workspace) lets it pass or answers with the setting to change. Then the driver sends the gesture to the diagram editor, which posts it to the page; the result goes back the same way.",
+  "kind": "action def",
+  "name": "AgentDrivesEditorUiFlow",
+  "owner": "FlowAgentSessions",
+  "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow"
+ }
+}

@@ -1,0 +1,661 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowDiagramAuthoring::SaveDiagramFlow",
+  "sources": [
+    "logical/flows/diagram-authoring.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow",
+      "x": 20,
+      "y": 20,
+      "w": 855,
+      "h": 1548
+    },
+    {
+      "id": "n10",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow::host::saveNew",
+      "x": 521,
+      "y": 730,
+      "w": 242,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow::host::askConflict",
+      "x": 515,
+      "y": 896,
+      "w": 253,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow::host::serialise",
+      "x": 512,
+      "y": 1062,
+      "w": 260,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow::host::writeFile",
+      "x": 506,
+      "y": 1228,
+      "w": 272,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow::host::revertToDisk",
+      "x": 521,
+      "y": 1394,
+      "w": 242,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::SaveDiagramFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 213,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::SaveDiagramFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1436,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow::whatToSave",
+      "x": 622,
+      "y": 484,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow::conflictAnswer",
+      "x": 242,
+      "y": 1105,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow::modeler::pressSave",
+      "x": 138,
+      "y": 173,
+      "w": 248,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow::modeler::chooseOption",
+      "x": 139,
+      "y": 917,
+      "w": 246,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow::modeler::seeResult",
+      "x": 134,
+      "y": 1399,
+      "w": 257,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow::host::saveDiagram",
+      "x": 525,
+      "y": 168,
+      "w": 233,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow::host::decideSave",
+      "x": 512,
+      "y": 318,
+      "w": 260,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow::host::refuseSave",
+      "x": 518,
+      "y": 564,
+      "w": 247,
+      "h": 126,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::SaveDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.pressSave"
+        ]
+      },
+      "source": "n15",
+      "target": "n4",
+      "points": [
+        {
+          "x": 63,
+          "y": 243
+        },
+        {
+          "x": 158,
+          "y": 243
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow::newFile",
+      "source": "n10",
+      "target": "n6",
+      "points": [
+        {
+          "x": 541,
+          "y": 820
+        },
+        {
+          "x": 132,
+          "y": 820
+        },
+        {
+          "x": 132,
+          "y": 1436
+        },
+        {
+          "x": 154,
+          "y": 1436
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow::conflictQuestion",
+      "source": "n11",
+      "target": "n5",
+      "points": [
+        {
+          "x": 535,
+          "y": 979
+        },
+        {
+          "x": 405,
+          "y": 979
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::SaveDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.chooseOption",
+          "conflictAnswer"
+        ]
+      },
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 282,
+          "y": 1021
+        },
+        {
+          "x": 282,
+          "y": 1125
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::SaveDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.serialise"
+        ],
+        "index": 1
+      },
+      "source": "n3",
+      "target": "n12",
+      "points": [
+        {
+          "x": 302,
+          "y": 1145
+        },
+        {
+          "x": 532,
+          "y": 1145
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::SaveDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.revertToDisk"
+        ]
+      },
+      "source": "n3",
+      "target": "n14",
+      "points": [
+        {
+          "x": 282,
+          "y": 1165
+        },
+        {
+          "x": 282,
+          "y": 1260
+        },
+        {
+          "x": 500,
+          "y": 1260
+        },
+        {
+          "x": 500,
+          "y": 1436
+        },
+        {
+          "x": 541,
+          "y": 1436
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::SaveDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeResult"
+        ]
+      },
+      "source": "n3",
+      "target": "n6",
+      "points": [
+        {
+          "x": 262,
+          "y": 1145
+        },
+        {
+          "x": 244,
+          "y": 1145
+        },
+        {
+          "x": 244,
+          "y": 1419
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::SaveDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.serialise",
+          "host.writeFile"
+        ]
+      },
+      "source": "n12",
+      "target": "n13",
+      "points": [
+        {
+          "x": 661.5,
+          "y": 1208
+        },
+        {
+          "x": 661.5,
+          "y": 1248
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow::saved",
+      "source": "n13",
+      "target": "n6",
+      "points": [
+        {
+          "x": 798,
+          "y": 1356
+        },
+        {
+          "x": 820,
+          "y": 1356
+        },
+        {
+          "x": 820,
+          "y": 1540
+        },
+        {
+          "x": 428,
+          "y": 1540
+        },
+        {
+          "x": 428,
+          "y": 1500
+        },
+        {
+          "x": 411,
+          "y": 1500
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow::saveCommand",
+      "source": "n4",
+      "target": "n7",
+      "points": [
+        {
+          "x": 406,
+          "y": 243
+        },
+        {
+          "x": 545,
+          "y": 243
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow::reloaded",
+      "source": "n14",
+      "target": "n6",
+      "points": [
+        {
+          "x": 541,
+          "y": 1469
+        },
+        {
+          "x": 411,
+          "y": 1469
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::SaveDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeResult",
+          "done"
+        ]
+      },
+      "source": "n6",
+      "target": "n16",
+      "points": [
+        {
+          "x": 154,
+          "y": 1469
+        },
+        {
+          "x": 66,
+          "y": 1469
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::SaveDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.saveDiagram",
+          "host.decideSave"
+        ]
+      },
+      "source": "n7",
+      "target": "n8",
+      "points": [
+        {
+          "x": 661.5,
+          "y": 298
+        },
+        {
+          "x": 661.5,
+          "y": 338
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::SaveDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.decideSave",
+          "whatToSave"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 661.5,
+          "y": 464
+        },
+        {
+          "x": 661.5,
+          "y": 504
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::SaveDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.refuseSave"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 642,
+          "y": 524
+        },
+        {
+          "x": 620,
+          "y": 524
+        },
+        {
+          "x": 620,
+          "y": 584
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::SaveDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.saveNew"
+        ]
+      },
+      "source": "n2",
+      "target": "n10",
+      "points": [
+        {
+          "x": 682,
+          "y": 524
+        },
+        {
+          "x": 740,
+          "y": 524
+        },
+        {
+          "x": 740,
+          "y": 516
+        },
+        {
+          "x": 836,
+          "y": 516
+        },
+        {
+          "x": 836,
+          "y": 772
+        },
+        {
+          "x": 783,
+          "y": 772
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::SaveDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.askConflict"
+        ]
+      },
+      "source": "n2",
+      "target": "n11",
+      "points": [
+        {
+          "x": 661.5,
+          "y": 544
+        },
+        {
+          "x": 661.5,
+          "y": 564
+        },
+        {
+          "x": 804,
+          "y": 564
+        },
+        {
+          "x": 804,
+          "y": 932
+        },
+        {
+          "x": 788,
+          "y": 932
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::SaveDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.serialise"
+        ],
+        "index": 0
+      },
+      "source": "n2",
+      "target": "n12",
+      "points": [
+        {
+          "x": 661.5,
+          "y": 544
+        },
+        {
+          "x": 661.5,
+          "y": 572
+        },
+        {
+          "x": 692,
+          "y": 572
+        },
+        {
+          "x": 692,
+          "y": 548
+        },
+        {
+          "x": 820,
+          "y": 548
+        },
+        {
+          "x": 820,
+          "y": 1100
+        },
+        {
+          "x": 792,
+          "y": 1100
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowDiagramAuthoring::SaveDiagramFlow::notSaved",
+      "source": "n9",
+      "target": "n6",
+      "points": [
+        {
+          "x": 538,
+          "y": 668
+        },
+        {
+          "x": 116,
+          "y": 668
+        },
+        {
+          "x": 116,
+          "y": 1452
+        },
+        {
+          "x": 154,
+          "y": 1452
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler saves the open diagram and its layout and style go to the diagram file.  A new diagram gets its file now; a file that changed on disk meanwhile is never overwritten unseen: the modeler chooses Overwrite or Revert, and dismissing the question cancels the save and keeps the changes.",
+    "title": "Flow: Save diagram"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

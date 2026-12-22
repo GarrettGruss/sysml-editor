@@ -1,0 +1,165 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "treeNodeResolutionSidebarViews",
+   "points": [
+    {
+     "x": 349,
+     "y": 172
+    },
+    {
+     "x": 349,
+     "y": 188
+    },
+    {
+     "x": 201,
+     "y": 188
+    },
+    {
+     "x": 201,
+     "y": 220
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "treeNodeResolutionTreeActions",
+   "points": [
+    {
+     "x": 133,
+     "y": 172
+    },
+    {
+     "x": 133,
+     "y": 220
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n2"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the parts of Model tree work together?\nThe code of the leaves is in: Code ownership: Model tree.",
+  "title": "Model tree: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Model view in the sidebar with the actions on its items, the search box and the Diagram Outline and Properties views.",
+   "geometry": {
+    "h": 256,
+    "w": 529,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "ModelTree",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Model view in the sidebar with the actions on its items, the search box and the Diagram Outline and Properties views.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelTree",
+    "qualifiedName": "ExtensionHostStructure::ModelTree"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 205,
+    "x": 45,
+    "y": 200
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "modelTreeView : ModelTreeView",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "modelTreeView",
+    "qualifiedName": "ExtensionHostStructure::ModelTree::modelTreeView",
+    "type": "ModelTreeView"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 166,
+    "x": 30,
+    "y": 106
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "treeActions : TreeActions",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "treeActions",
+    "qualifiedName": "ExtensionHostStructure::ModelTree::treeActions",
+    "type": "TreeActions"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 185,
+    "x": 236,
+    "y": 106
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "sidebarViews : SidebarViews",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "sidebarViews",
+    "qualifiedName": "ExtensionHostStructure::ModelTree::sidebarViews",
+    "type": "SidebarViews"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "ExtensionHostStructure::ModelTree"
+}

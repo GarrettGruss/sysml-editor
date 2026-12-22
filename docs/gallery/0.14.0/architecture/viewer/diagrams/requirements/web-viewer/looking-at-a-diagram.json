@@ -1,0 +1,655 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 44,
+     "y": 362
+    },
+    {
+     "x": 44,
+     "y": 342
+    },
+    {
+     "x": 20,
+     "y": 342
+    },
+    {
+     "x": 20,
+     "y": 196
+    },
+    {
+     "x": 340,
+     "y": 196
+    },
+    {
+     "x": 340,
+     "y": 140
+    },
+    {
+     "x": 372,
+     "y": 140
+    },
+    {
+     "x": 372,
+     "y": 120
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 696,
+     "y": 490
+    },
+    {
+     "x": 614,
+     "y": 490
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 260,
+     "y": 462
+    },
+    {
+     "x": 260,
+     "y": 482
+    },
+    {
+     "x": 340,
+     "y": 482
+    },
+    {
+     "x": 340,
+     "y": 552
+    },
+    {
+     "x": 380,
+     "y": 552
+    },
+    {
+     "x": 380,
+     "y": 580
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 580
+    },
+    {
+     "x": 340,
+     "y": 580
+    },
+    {
+     "x": 340,
+     "y": 596
+    },
+    {
+     "x": 357,
+     "y": 596
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 100
+    },
+    {
+     "x": 356,
+     "y": 100
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 260,
+     "y": 362
+    },
+    {
+     "x": 260,
+     "y": 342
+    },
+    {
+     "x": 340,
+     "y": 342
+    },
+    {
+     "x": 340,
+     "y": 276
+    },
+    {
+     "x": 372,
+     "y": 276
+    },
+    {
+     "x": 372,
+     "y": 260
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 690,
+     "y": 210
+    },
+    {
+     "x": 614,
+     "y": 210
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 264,
+     "y": 244
+    },
+    {
+     "x": 356,
+     "y": 244
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 694,
+     "y": 308
+    },
+    {
+     "x": 636,
+     "y": 308
+    },
+    {
+     "x": 636,
+     "y": 244
+    },
+    {
+     "x": 614,
+     "y": 244
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 380
+    },
+    {
+     "x": 355,
+     "y": 380
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 694,
+     "y": 350
+    },
+    {
+     "x": 614,
+     "y": 350
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 444
+    },
+    {
+     "x": 340,
+     "y": 444
+    },
+    {
+     "x": 340,
+     "y": 460
+    },
+    {
+     "x": 356,
+     "y": 460
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about looking at a diagram (web viewer), and which parts do it?\nWVW: A read-only web page in the gallery that draws a release's diagrams in a browser, without VS Code or a language server.",
+  "title": "Web viewer: looking at a diagram"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 694,
+    "y": 292
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Draws each placeholder read-only, one pass at a time, with the diagram page's layout and drawing code, and adds a text summary under each drawing.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 690,
+    "y": 152
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "PreviewScript",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Draws each placeholder read-only, one pass at a time, with the diagram page's layout and drawing code, and adds a text summary under each drawing.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PreviewScript",
+    "qualifiedName": "MarkdownPreviewStructure::PreviewScript"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The scripts that export a model's diagrams and details as viewer data and build and extend the gallery.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 696,
+    "y": 432
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "GalleryBuild",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The scripts that export a model's diagrams and details as viewer data and build and extend the gallery.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "GalleryBuild",
+    "qualifiedName": "WebViewerStructure::GalleryBuild"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page: the drawing with pan and zoom, the details panel, the outline beside the drawing, the list of diagrams, search, and the choice of a level to open.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 21,
+    "y": 362
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "ViewerPage",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page: the drawing with pan and zoom, the details panel, the outline beside the drawing, the list of diagrams, search, and the choice of a level to open.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ViewerPage",
+    "qualifiedName": "WebViewerStructure::ViewerPage"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The gallery SHALL offer a page that draws a release's `.sysmld` diagrams in a browser, without VS Code and without a language server. The page SHALL offer no editing.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 356,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<WVW-01> ReadOnlyViewer",
+   "props": {
+    "documentation": "The gallery SHALL offer a page that draws a release's `.sysmld` diagrams in a browser, without VS Code and without a language server. The page SHALL offer no editing.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ReadOnlyViewer",
+    "qualifiedName": "ReqWebViewer::WebViewerCapability::ReadOnlyViewer",
+    "shortName": "WVW-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The viewer SHALL place nodes, lines and labels as the Markdown preview does for the same diagram and model.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 356,
+    "y": 160
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<WVW-02> SameDrawingAsTheEditor",
+   "props": {
+    "documentation": "The viewer SHALL place nodes, lines and labels as the Markdown preview does for the same diagram and model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SameDrawingAsTheEditor",
+    "qualifiedName": "ReqWebViewer::WebViewerCapability::SameDrawingAsTheEditor",
+    "shortName": "WVW-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A reader SHALL be able to pan, zoom and fit the diagram, by pointer, by touch and by keyboard.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 355,
+    "y": 300
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<WVW-03> NavigationInADiagram",
+   "props": {
+    "documentation": "A reader SHALL be able to pan, zoom and fit the diagram, by pointer, by touch and by keyboard.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NavigationInADiagram",
+    "qualifiedName": "ReqWebViewer::WebViewerCapability::NavigationInADiagram",
+    "shortName": "WVW-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A reader SHALL be able to select a node or a line. The viewer SHALL then show its name, kind, qualified name, type, multiplicity, documentation, owner and relationships, as far as the element has them.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 356,
+    "y": 440
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<WVW-04> SelectionAndDetails",
+   "props": {
+    "documentation": "A reader SHALL be able to select a node or a line. The viewer SHALL then show its name, kind, qualified name, type, multiplicity, documentation, owner and relationships, as far as the element has them.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SelectionAndDetails",
+    "qualifiedName": "ReqWebViewer::WebViewerCapability::SelectionAndDetails",
+    "shortName": "WVW-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A reader SHALL be able to find nodes of the open diagram by a part of their label.",
+   "geometry": {
+    "h": 84,
+    "w": 256,
+    "x": 357,
+    "y": 580
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<WVW-05> Find",
+   "props": {
+    "documentation": "A reader SHALL be able to find nodes of the open diagram by a part of their label.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "Find",
+    "qualifiedName": "ReqWebViewer::WebViewerCapability::Find",
+    "shortName": "WVW-05"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The bundler for the extension host, the bridge script and the web pages, the generated skill and manifest files, the viewer page bundler of the gallery, the platform package script and the package check, the development launcher and the workspace-wide build settings.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 21,
+    "y": 82
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "Bundling",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The bundler for the extension host, the bridge script and the web pages, the generated skill and manifest files, the viewer page bundler of the gallery, the platform package script and the package check, the development launcher and the workspace-wide build settings.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Bundling",
+    "qualifiedName": "BuildReleaseStructure::Bundling"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+   "geometry": {
+    "h": 100,
+    "w": 229,
+    "x": 35,
+    "y": 222
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "AutoLayout",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AutoLayout",
+    "qualifiedName": "DiagramWebviewStructure::AutoLayout"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 502
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "Keyboard",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Keyboard",
+    "qualifiedName": "DiagramWebviewStructure::Keyboard"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqWebViewer::WebViewerCapability"
+}

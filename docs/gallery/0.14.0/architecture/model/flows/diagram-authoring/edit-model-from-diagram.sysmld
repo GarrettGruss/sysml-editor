@@ -1,0 +1,479 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowDiagramAuthoring::EditModelFromDiagramFlow",
+  "sources": [
+    "logical/flows/diagram-authoring.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1991,
+      "h": 1078
+    },
+    {
+      "id": "n10",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host::askPlan",
+      "x": 909,
+      "y": 572,
+      "w": 244,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host::saveText",
+      "x": 910,
+      "y": 768,
+      "w": 243,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::server::takeIntent",
+      "x": 1312,
+      "y": 572,
+      "w": 231,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::server::sendPlan",
+      "x": 1300,
+      "y": 752,
+      "w": 254,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::core::planEdit",
+      "x": 1672,
+      "y": 564,
+      "w": 250,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 205,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 966,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::editAllowed",
+      "x": 1011,
+      "y": 484,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::modeler::dragFromPalette",
+      "x": 132,
+      "y": 165,
+      "w": 244,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::modeler::seeResult",
+      "x": 128,
+      "y": 929,
+      "w": 251,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::page::sendGesture",
+      "x": 516,
+      "y": 160,
+      "w": 229,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::page::drawDiagram",
+      "x": 509,
+      "y": 752,
+      "w": 243,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host::makeEdit",
+      "x": 905,
+      "y": 152,
+      "w": 253,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host::checkAllowed",
+      "x": 907,
+      "y": 318,
+      "w": 249,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host::tellRefusal",
+      "x": 919,
+      "y": 924,
+      "w": 225,
+      "h": 110,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.dragFromPalette"
+        ]
+      },
+      "source": "n15",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 235
+        },
+        {
+          "x": 152,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::operation",
+      "source": "n12",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1563,
+          "y": 658
+        },
+        {
+          "x": 1692,
+          "y": 658
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::plan",
+      "source": "n14",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1692,
+          "y": 684
+        },
+        {
+          "x": 1596,
+          "y": 684
+        },
+        {
+          "x": 1596,
+          "y": 788
+        },
+        {
+          "x": 1574,
+          "y": 788
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::planAnswer",
+      "source": "n13",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1320,
+          "y": 838
+        },
+        {
+          "x": 1173,
+          "y": 838
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::viewModel",
+      "source": "n11",
+      "target": "n6",
+      "points": [
+        {
+          "x": 930,
+          "y": 838
+        },
+        {
+          "x": 772,
+          "y": 838
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::newElement",
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 529,
+          "y": 852
+        },
+        {
+          "x": 420,
+          "y": 852
+        },
+        {
+          "x": 420,
+          "y": 972
+        },
+        {
+          "x": 399,
+          "y": 972
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeResult",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n16",
+      "points": [
+        {
+          "x": 148,
+          "y": 999
+        },
+        {
+          "x": 66,
+          "y": 999
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::gesture",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 396,
+          "y": 235
+        },
+        {
+          "x": 536,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::modelIntent",
+      "source": "n5",
+      "target": "n7",
+      "points": [
+        {
+          "x": 765,
+          "y": 235
+        },
+        {
+          "x": 925,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.makeEdit",
+          "host.checkAllowed"
+        ]
+      },
+      "source": "n7",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1051,
+          "y": 298
+        },
+        {
+          "x": 1051,
+          "y": 338
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.checkAllowed",
+          "editAllowed"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1051,
+          "y": 464
+        },
+        {
+          "x": 1051,
+          "y": 504
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.askPlan"
+        ]
+      },
+      "source": "n2",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1031,
+          "y": 524
+        },
+        {
+          "x": 1012,
+          "y": 524
+        },
+        {
+          "x": 1012,
+          "y": 592
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.tellRefusal"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1071,
+          "y": 524
+        },
+        {
+          "x": 1188,
+          "y": 524
+        },
+        {
+          "x": 1188,
+          "y": 964
+        },
+        {
+          "x": 1164,
+          "y": 964
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::refusal",
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 939,
+          "y": 999
+        },
+        {
+          "x": 399,
+          "y": 999
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowDiagramAuthoring::EditModelFromDiagramFlow::editIntent",
+      "source": "n10",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1173,
+          "y": 658
+        },
+        {
+          "x": 1332,
+          "y": 658
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler adds, connects, renames or deletes an element on a diagram.  The element is changed in the model and the text is saved at once; the diagram shows the result.  A refused edit changes nothing and says why.",
+    "title": "Flow: Edit model from diagram"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}
