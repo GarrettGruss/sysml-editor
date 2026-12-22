@@ -435,7 +435,7 @@ package PhysicalModel {
         @CodeRef { path = "crates/sysml-core/src/cache.rs"; symbol = "crates::sysml-core::cache"; 'language' = "rust"; }
     }
     part crates__sysml_core__check {
-        // hash: 1e1ef2602da9687b
+        // hash: e37072eb64ed0f53
         @CodeRef { path = "crates/sysml-core/src/check.rs"; symbol = "crates::sysml-core::check"; 'language' = "rust"; }
         action check_project {
             // hash: 1cf8e30f3b411cb2

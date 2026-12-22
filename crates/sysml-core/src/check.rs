@@ -208,36 +208,85 @@ fn walk_inherited(p: &Project, r: &Resolver, d: &Doc, el: Eid, out: &mut Vec<Pro
     }
 }
 
-/// Two definitions (or packages) of one package with the same name: later references resolve to
-/// one of them silently (SysML v2 requires owned member names to be distinguishable).
+/// The comparison class of a member for `duplicate-name`: two members clash only when they are of
+/// the same class (KerML `isDistinguishableFrom` also lets unrelated metaclasses share a name; when
+/// in doubt there is no warning). Definitions and packages share one class, directed parameters
+/// another (so `in x` and `out x` clash), other usages their kind. Unnamed members, imports,
+/// aliases, redefinitions and derived names are never compared.
+fn duplicate_class(p: &Project, m: Eid) -> Option<String> {
+    let me = p.el(m);
+    if me.name.is_none() && me.short_name.is_none() {
+        return None;
+    }
+    if me.name_implicit
+        || !me.redefines.is_empty()
+        || me.alias_for.is_some()
+        || me.import_info.is_some()
+        || matches!(me.kind.as_str(), "import" | "expose" | "alias" | "unknown")
+    {
+        return None;
+    }
+    if me.is_definition || me.kind.ends_with("package") {
+        Some("def".into())
+    } else if me.is_usage && me.ends.len() < 2 {
+        Some(if me.direction.is_some() {
+            "param".into()
+        } else {
+            me.kind.clone()
+        })
+    } else {
+        None
+    }
+}
+
+/// Two members of one element with the same name or short name (same comparison class): later
+/// references resolve to one of them silently (KerML requires owned memberships to be
+/// distinguishable). One problem per duplicate, at the later declaration; linear in the members.
 fn walk_duplicates(p: &Project, d: &Doc, el: Eid, out: &mut Vec<Problem>) {
-    let mut first: std::collections::HashMap<String, Eid> = std::collections::HashMap::new();
-    let owner_is_package = p.el(el).kind.ends_with("package");
+    let mut first: std::collections::HashMap<(String, String), Eid> =
+        std::collections::HashMap::new();
     for m in p.ws.members(el) {
         let me = p.el(m);
-        if owner_is_package && (me.is_definition || me.kind.ends_with("package")) {
-            if let Some(n) = &me.name {
-                if let Some(&f) = first.get(n) {
-                    let fe = p.el(f);
-                    let s = me.name_span.unwrap_or(me.span);
-                    out.push(Problem {
-                        file: d.file.clone(),
-                        line: s.start_pos.line,
-                        column: s.start_pos.column,
-                        end_line: s.end_pos.line,
-                        end_column: s.end_pos.column,
-                        severity: Severity::Warning,
-                        code: "duplicate-name".into(),
-                        message: format!(
-                            "'{n}' is already defined in '{}' at line {}; references to the name resolve to only one of them",
-                            p.el(el).qualified_name.clone().unwrap_or_default(),
-                            fe.span.start_pos.line + 1
-                        ),
-                        hint: "rename or remove one of the definitions".into(),
-                    });
-                } else {
-                    first.insert(n.clone(), m);
+        if let Some(class) = duplicate_class(p, m) {
+            let mut dup: Option<(String, Eid)> = None;
+            for n in [&me.name, &me.short_name].into_iter().flatten() {
+                match first.get(&(class.clone(), n.clone())) {
+                    Some(&f) if f != m => {
+                        if dup.is_none() {
+                            dup = Some((n.clone(), f));
+                        }
+                    }
+                    _ => {
+                        first.insert((class.clone(), n.clone()), m);
+                    }
                 }
+            }
+            if let Some((n, f)) = dup {
+                let fe = p.el(f);
+                let s = me.name_span.unwrap_or(me.span);
+                let owner = p.el(el).qualified_name.clone().unwrap_or_default();
+                let fix = if class == "param" {
+                    "rename one of them, or declare one parameter `inout` if it is both `in` and `out`"
+                } else if class == "def" {
+                    "rename or remove one of the definitions"
+                } else {
+                    "rename or remove one of the members"
+                };
+                out.push(Problem {
+                    file: d.file.clone(),
+                    line: s.start_pos.line,
+                    column: s.start_pos.column,
+                    end_line: s.end_pos.line,
+                    end_column: s.end_pos.column,
+                    severity: Severity::Warning,
+                    code: "duplicate-name".into(),
+                    message: format!(
+                        "'{n}' is already declared in '{owner}' at line {}; references to the name resolve to only one of them; this is line {}",
+                        fe.span.start_pos.line + 1,
+                        me.span.start_pos.line + 1
+                    ),
+                    hint: fix.into(),
+                });
             }
         }
         walk_duplicates(p, d, m, out);
