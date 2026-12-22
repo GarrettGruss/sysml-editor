@@ -398,6 +398,15 @@ pub fn documents(
             uri_of(ws.uri(slot))
         }
     };
+    // Into another workspace document also the target's qualified name: that document can be
+    // replaced without this one being sent again, and its element indices move then.
+    let target = |from: u32, t: Eid| {
+        if t.doc == from || ws.is_library_doc(t.doc) {
+            json!([client_uri(t.doc), t.el])
+        } else {
+            json!([client_uri(t.doc), t.el, ws.el(t).qualified_name])
+        }
+    };
     let docs: Vec<Value> = engine.with_resolver(|r| {
         slots
             .iter()
@@ -464,7 +473,7 @@ pub fn documents(
                                 continue;
                             }
                             if let Some(t) = r.resolve(&n, me) {
-                                resolved.insert(n, json!([client_uri(t.doc), t.el]));
+                                resolved.insert(n, target(slot, t));
                             }
                         }
                         // Metadata tags (`#Tag` prefixes, `@Tag { }` members) are not in the lists above; the
@@ -479,7 +488,7 @@ pub fn documents(
                                 continue;
                             }
                             if let Some(t) = r.resolve(&n, scope) {
-                                resolved.insert(n, json!([client_uri(t.doc), t.el]));
+                                resolved.insert(n, target(slot, t));
                             }
                         }
                         let visibility = e.visibility.map(|v| match v {

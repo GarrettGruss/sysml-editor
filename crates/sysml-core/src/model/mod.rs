@@ -121,6 +121,7 @@ pub fn element_referenced_names(e: &Element, out: &mut std::collections::HashSet
         &e.redefines,
         &e.references,
         &e.ends,
+        &e.payload_types,
     ] {
         for t in list {
             add(t);
