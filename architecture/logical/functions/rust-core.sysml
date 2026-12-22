@@ -1,106 +1,245 @@
 package FnRustCore {
     private import Arch::*;
     private import DoDAF::*;
-    doc /* The functions of RustCore, grouped by capability. Each function is performed by exactly one component, which names it in a perform line. */
+    private import InnerRustCore::*;
+    doc /* The functions of RustCore's syntax, model, analysis, project and diagram components, grouped by capability. Each function is performed by exactly one leaf component, which names it in a perform line. */
 
     package Reading {
-        doc /* Functions of Lexer, Parser about reading. */
+        doc /* Functions of Lexer and Parser about reading text. */
         #SystemFunction action def TokenizeSource {
-            doc /* Split source text into tokens, whitespace and comments included. */
+            doc /* Split source text into tokens, whitespace and comments included, so that every byte belongs to exactly one token; bad input becomes error tokens and never stops the run. */
+            @Code { glob = "crates/sysml-core/src/{lexer,syntax_kind}.rs"; }
+            in item sourceText : SourceText;
         }
         #SystemFunction action def BuildSyntaxTree {
-            doc /* Keep the tokens in a tree whose nodes know their parents, so the original text can be rebuilt exactly. */
+            doc /* Keep the tokens in a tree whose nodes know their parents and are read through cursors, so the original text can be rebuilt exactly from the tree. */
+            @Code { glob = "crates/sysml-core/src/cst.rs"; }
+            out item syntaxTree : SyntaxTree;
         }
         #SystemFunction action def ParseSource {
-            doc /* Parse the text of one SysML or KerML file into a syntax tree and a list of syntax errors. */
+            doc /* Parse the text of one SysML or KerML file into a syntax tree and a list of syntax errors, with the keyword set of the language the file extension names. */
+            in item sourceText : SourceText;
+            out item syntaxTree : SyntaxTree;
+            out item syntaxErrors : SyntaxErrors;
         }
         #SystemFunction action def RecoverFromSyntaxErrors {
-            doc /* Keep parsing after a mistake so that one error does not hide the rest of the file. */
+            doc /* Wrap text it cannot understand in an error node and resume at the next semicolon, closing brace or member keyword, so that one error does not hide the rest of the file. */
+            @Code { glob = "crates/sysml-core/src/parser/mod.rs"; }
+            out item syntaxErrors : SyntaxErrors;
         }
     }
 
     package Formatting {
         doc /* Functions of Formatter about formatting. */
         #SystemFunction action def FormatDocument {
-            doc /* Rewrite a whole file in the standard layout. */
+            doc /* Rewrite a whole file in the standard layout, keeping its indent unit and line ending, or refuse when the file has syntax errors. */
+            in item sourceText : SourceText;
+            in item formatSettings : FormatSettings;
+            out item formattedText : SourceText;
         }
-        #SystemFunction action def FormatRange {
-            doc /* Format only a selected range of a file. */
-        }
-        #SystemFunction action def CheckFormatDrift {
-            doc /* Tell whether a file would change when formatted, without changing it. */
+        #SystemFunction action def VerifyFormatResult {
+            doc /* Parse the formatted text again and compare its tokens and tree with the original, so that a formatting bug can never change the meaning of a file. */
+            @Code { glob = "crates/sysml-core/src/format/mod.rs"; }
+            in item formattedText : SourceText;
         }
     }
 
     package Elements {
         doc /* Functions of ElementModel about elements. */
         #SystemFunction action def BuildElementTree {
-            doc /* Derive the element tree of a file from its syntax tree. */
+            doc /* Derive the element tree of a file from its syntax tree: kind, names, qualified names, owner, children, positions and the relationship targets as written. */
+            @Code { glob = "crates/sysml-core/src/model/mod.rs"; }
+            in item syntaxTree : SyntaxTree;
+            out item elementTree : ElementTree;
         }
         #SystemFunction action def HandleQualifiedNames {
             doc /* Quote, unquote and split qualified names by the SysML rules. */
+            @Code { glob = "crates/sysml-core/src/model/names.rs"; }
+            in item qualifiedName : QualifiedName;
+        }
+        #SystemFunction action def ListDeclaredAndReferencedNames {
+            doc /* List the names a file declares and the names it refers to, so that the index knows which files a change can affect. */
+            @Code { glob = "crates/sysml-core/src/model/mod.rs"; }
+            in item elementTree : ElementTree;
         }
     }
 
     package Names {
         doc /* Functions of NameResolution about names. */
         #SystemFunction action def ResolveName {
-            doc /* Find the elements that a written name refers to from a given place. */
+            doc /* Find the elements that a written name refers to from a given place: outward through scopes, then imports, then inherited members, reusing earlier answers while the workspace is unchanged. */
+            in item elementQuery : ElementQuery;
+            out item elementAnswer : ElementAnswer;
         }
         #SystemFunction action def FindSupertypes {
             doc /* List the types and specialized elements that an element inherits from. */
+            in item elementQuery : ElementQuery;
+            out item elementAnswer : ElementAnswer;
+        }
+        #SystemFunction action def ListInheritedMembers {
+            doc /* List the members an element inherits through typing, specialization and subsetting, with the definition each comes from. */
+            in item elementQuery : ElementQuery;
+            out item elementAnswer : ElementAnswer;
+        }
+        #SystemFunction action def FindRedefinedFeature {
+            doc /* Find the inherited feature that a redefining feature stands for. */
+            in item elementQuery : ElementQuery;
+            out item elementAnswer : ElementAnswer;
         }
     }
 
     package Indexing {
         doc /* Functions of WorkspaceIndex about indexing. */
         #SystemFunction action def IndexWorkspace {
-            doc /* Load and parse project files in parallel and index them by name. */
+            doc /* Load and parse project files in parallel, with the per-file parse cache, and index their elements by name. */
+            out item projectFileList : ProjectFileList;
+        }
+        #SystemFunction action def ParseFileText {
+            doc /* Parse the text of one file by its extension and build its element tree. */
+            @Code { glob = "crates/sysml-core/src/pipeline.rs"; }
+            in item sourceText : SourceText;
+            out item elementTree : ElementTree;
+            out item syntaxErrors : SyntaxErrors;
         }
         #SystemFunction action def UpdateDocument {
-            doc /* Replace the text of one file and refresh the index incrementally. */
+            doc /* Replace the text of one file, reparse only that file and refresh the name indexes it touches. */
+            @Code { glob = "crates/sysml-core/src/{engine,workspace}.rs"; }
+            in item sourceText : SourceText;
+            out item documentsToCheck : DocumentsToCheck;
+        }
+        #SystemFunction action def RemoveDocument {
+            doc /* Forget a file and report the files that referred to it. */
+            @Code { glob = "crates/sysml-core/src/{engine,workspace}.rs"; }
+            out item documentsToCheck : DocumentsToCheck;
+        }
+        #SystemFunction action def FindDependentDocuments {
+            doc /* Find the files whose names or problems can change when a file changes, from the index of names to files. */
+            @Code { glob = "crates/sysml-core/src/workspace.rs"; }
+            out item documentsToCheck : DocumentsToCheck;
+        }
+        #SystemFunction action def DiagnoseChangedDocuments {
+            doc /* Ask the validator for the problems of the files a change may have affected, on all cores when there are many, with one resolver memo per worker. */
+            @Code { glob = "crates/sysml-core/src/engine.rs"; }
+            in item documentsToCheck : DocumentsToCheck;
+            out item diagnostics : Diagnostics;
         }
         #SystemFunction action def LookUpQualifiedName {
             doc /* Find an element by qualified name or root name across all files. */
+            @Code { glob = "crates/sysml-core/src/workspace.rs"; }
+            in item qualifiedName : QualifiedName;
+            out item elementAnswer : ElementAnswer;
         }
     }
 
     package Library {
-        doc /* Functions of LibrarySnapshot about library. */
+        doc /* Functions of LibrarySnapshot about the standard library and the parse cache. */
+        #SystemFunction action def BuildLibrarySnapshot {
+            doc /* At build time, parse the standard libraries with the crate's own parser and write them as one binary snapshot that the crate embeds. */
+            @Code { glob = "crates/sysml-core/{build.rs,src/snapshot_codec.rs}"; }
+            out item libraryDocuments : LibraryDocuments;
+        }
         #SystemFunction action def LoadLibrarySnapshot {
-            doc /* Decode the embedded standard library into element trees. */
+            doc /* Decode the embedded standard library into element trees with its name indexes, after checking its checksum; the library version comes with it. */
+            @Code { glob = "crates/sysml-core/src/{snapshot,snapshot_codec}.rs"; }
+            out item libraryDocuments : LibraryDocuments;
         }
         #SystemFunction action def CacheParsedFile {
-            doc /* Store and validate the parse result of a workspace file by its modification time. */
+            doc /* Store and validate the parse result of a workspace file in the per-user cache by modification time and size, and by content hash when those differ; a corrupt entry counts as a miss. */
+            @Code { glob = "crates/sysml-core/src/cache.rs"; }
+            in item sourceText : SourceText;
+            out item elementTree : ElementTree;
         }
     }
 
     package Identity {
         doc /* Functions of ElementIds about identity. */
         #SystemFunction action def MintElementId {
-            doc /* Create a new element ID. */
+            doc /* Create a new element ID: a prefix and twelve random base-32 characters. */
+            @Code { glob = "crates/sysml-core/src/ids/mod.rs"; }
+            out item idAssignment : IdAssignment;
+        }
+        #SystemFunction action def DeriveLibraryId {
+            doc /* Derive the ID of a library element from the library version and its qualified name, so that it is the same on every machine and never stored. */
+            @Code { glob = "crates/sysml-core/src/ids/mod.rs"; }
+            in item qualifiedName : QualifiedName;
+            out item idAssignment : IdAssignment;
         }
         #SystemFunction action def ReconcileElementIds {
-            doc /* Match the elements of a changed file to their old IDs so that IDs stay stable. */
+            doc /* Match the elements of a changed file to their old IDs by owner, kind, name and content, so that IDs stay stable across edits, renames and moves. */
+            @Code { glob = "crates/sysml-core/src/ids/reconcile.rs"; }
+            in item elementTree : ElementTree;
+            in item idFile : IdFile;
+            out item idAssignment : IdAssignment;
         }
         #SystemFunction action def TrackLiveIds {
-            doc /* Keep the ID table of a running server current for every changed file. */
+            doc /* Keep the ID table of a running server current: reconcile only the files a change touched, and keep the ID of an element that moves between files. */
+            @Code { glob = "crates/sysml-core/src/ids/live.rs"; }
+            in item documentsToCheck : DocumentsToCheck;
+            out item idAssignment : IdAssignment;
         }
         #SystemFunction action def SplitSharedIdFile {
-            doc /* Divide an old shared ID file among the projects of a workspace. */
+            doc /* Divide an old shared ID file among the projects of a workspace, keeping a backup so that a failure part way loses no entry. */
+            @Code { glob = "crates/sysml-core/src/ids/migrate.rs"; }
+            in item idFile : IdFile;
+        }
+        #SystemFunction action def ReadIdFile {
+            doc /* Read the ID file of a project; a corrupt file or one with git conflict markers is salvaged line by line, with a warning, and never stops the load. */
+            @Code { glob = "crates/sysml-core/src/ids/sidecar.rs"; }
+            out item idFile : IdFile;
+        }
+        #SystemFunction action def WriteIdFile {
+            doc /* Write the ID file in a fixed order, one element per line, so that it merges cleanly in git. */
+            @Code { glob = "crates/sysml-core/src/ids/sidecar.rs"; }
+            in item idFile : IdFile;
         }
     }
 
     package Problems {
-        doc /* Functions of Validator, CheckReport about problems. */
+        doc /* Functions of Validator and CheckReport about problems. */
         #SystemFunction action def ValidateDocument {
-            doc /* List the syntax errors, unresolved names and rule violations of a file. */
+            doc /* List the syntax errors of a file, or when it has none its unresolved names, then the rule violations; a library file has none. */
+            in item documentsToCheck : DocumentsToCheck;
+            out item diagnostics : Diagnostics;
+        }
+        #SystemFunction action def CheckSpecificationRules {
+            doc /* Apply the rules of the specification: multiplicity bounds, feature typing, direction and conjugation, connector ends, and what a redefinition or subsetting must keep. */
+            @Code { glob = "crates/sysml-core/src/validate.rs"; }
+            out item diagnostics : Diagnostics;
         }
         #SystemFunction action def CheckProject {
-            doc /* Produce the problem list of a project with hints and counts. */
+            doc /* Produce the sorted problem list of a project or of some files in it, each problem with a fix hint, from validation and the extra checks below. */
+            out item problemList : ProblemList;
+        }
+        #SystemFunction action def CheckInheritedFeatures {
+            doc /* Report a usage that changes a feature it inherits from its definition, with the advice to change the definition or redefine the feature. */
+            out item problemList : ProblemList;
+        }
+        #SystemFunction action def CheckSplitDuplicates {
+            doc /* Report a definition whose name is also used by a definition of the same package in another file. */
+            out item problemList : ProblemList;
+        }
+        #SystemFunction action def CheckShadowedPackages {
+            doc /* Report a workspace package that has the name of a dependency package, which makes the names of both ambiguous. */
+            out item problemList : ProblemList;
+        }
+        #SystemFunction action def CheckDodafPlan {
+            doc /* On request, report the DoDAF views that the model's tags do not yet fill, using the DoDAF plan tool. */
+            out item problemList : ProblemList;
+        }
+        #SystemFunction action def CheckFormatDrift {
+            doc /* Report each file that formatting would change as a problem on its first line, with the severity the project chose, without changing the file. */
+            in item formatSettings : FormatSettings;
+            out item problemList : ProblemList;
+        }
+        #SystemFunction action def ReportIdChanges {
+            doc /* Count the IDs the reconciler kept, added and orphaned in one check, and list probable renames. */
+            in item idFile : IdFile;
+            out item idAssignment : IdAssignment;
         }
         #SystemFunction action def DetectProbableRename {
-            doc /* Warn when an element looks renamed in text, which would lose its ID. */
+            doc /* Warn when an element looks renamed in text, which would lose its ID and make references and diagrams stale. */
+            in item idAssignment : IdAssignment;
+            out item problemList : ProblemList;
         }
     }
 
@@ -108,41 +247,89 @@ package FnRustCore {
         doc /* Functions of Navigation about navigating. */
         #SystemFunction action def FindDefinition {
             doc /* Find where the element under the cursor is declared. */
+            in item textPosition : TextPosition;
+            out item definitionLocation : DefinitionLocation;
         }
         #SystemFunction action def FindReferences {
-            doc /* List every reference to an element. */
+            doc /* List every reference to an element, with or without its declaration. */
+            in item elementQuery : ElementQuery;
+            out item referenceList : ReferenceList;
+        }
+        #SystemFunction action def PrepareRename {
+            doc /* Tell whether the name under the cursor can be renamed and which range the new name replaces. */
+            in item textPosition : TextPosition;
+            out item definitionLocation : DefinitionLocation;
         }
         #SystemFunction action def ComputeRenameEdits {
-            doc /* Compute the text edits of a rename done in the text editor. */
+            doc /* Compute the text edits of a rename done in the text editor, and refuse it when a reference would resolve to something else afterwards. */
+            in item textPosition : TextPosition;
+            out item renameEdits : RenameEdits;
         }
         #SystemFunction action def ListSymbols {
-            doc /* List the symbols of a document or search symbols of the workspace. */
+            doc /* List the symbols of one document as a tree, or search the symbols of the whole workspace by a query. */
+            out item symbolList : SymbolList;
+        }
+        #SystemFunction action def ComputeSemanticTokens {
+            doc /* Classify the names of a document or a range of it (namespace, type, property, function and so on, with declaration, definition, read-only and library flags) for syntax colouring. */
+            out item semanticTokens : SemanticTokens;
         }
     }
 
     package Assistance {
         doc /* Functions of Assist about assistance. */
         #SystemFunction action def ProvideHover {
-            doc /* Say what the element under the cursor is. */
+            doc /* Say what the element under the cursor is: its kind, qualified name, type and documentation. */
+            @Code { glob = "crates/sysml-core/src/assist.rs"; }
+            in item textPosition : TextPosition;
+            out item hoverText : HoverText;
         }
         #SystemFunction action def ProvideCompletion {
-            doc /* Offer names, keywords and members that fit at the cursor. */
+            doc /* Offer names, keywords and members that fit at the cursor, at most 200 at a time. */
+            @Code { glob = "crates/sysml-core/src/assist.rs"; }
+            in item textPosition : TextPosition;
+            out item completionList : CompletionList;
         }
         #SystemFunction action def ProvideInlayHints {
-            doc /* Show what a declaration means but does not say, such as an inherited type. */
+            doc /* Show what a declaration means but does not say: an inherited type, an implied library type, a default multiplicity or the full target of a short name. */
+            @Code { glob = "crates/sysml-core/src/inlay.rs"; }
+            in item textPosition : TextPosition;
+            out item inlayHints : InlayHints;
         }
     }
 
     package Manifests {
-        doc /* Functions of Manifest about manifests. */
+        doc /* Functions of Manifest about manifests and lock files. */
         #SystemFunction action def ParseManifest {
-            doc /* Read and validate a project manifest with diagnostics on the right key. */
+            doc /* Read and validate a project manifest, with each problem placed on the key it belongs to. */
+            @Code { glob = "crates/sysml-core/src/manifest.rs"; }
+            out item projectManifest : ProjectManifest;
+        }
+        #SystemFunction action def ListBundledLibraries {
+            doc /* List the libraries the editor ships (the standard library, DoDAF, NASA SE) with their versions, and say which can be named as a dependency. */
+            @Code { glob = "crates/sysml-core/src/manifest.rs"; }
+            out item projectManifest : ProjectManifest;
+        }
+        #SystemFunction action def HashPackageContent {
+            doc /* Compute the SHA-256 hash of a package's files in a fixed order, for the lock file and the archive checksums. */
+            @Code { glob = "crates/sysml-core/src/lock.rs"; }
+            out item lockFile : LockFile;
         }
         #SystemFunction action def WriteLockFile {
-            doc /* Write sysml.lock with the content hash of each resolved package. */
+            doc /* Write sysml.lock with the version, source and content hash of each resolved package, and leave the file as it is when nothing changed. */
+            @Code { glob = "crates/sysml-core/src/lock.rs"; }
+            in item dependencyResolution : DependencyResolution;
+            out item lockFile : LockFile;
+        }
+        #SystemFunction action def ReadLockFile {
+            doc /* Read sysml.lock, or report that it is missing or not valid. */
+            @Code { glob = "crates/sysml-core/src/lock.rs"; }
+            out item lockFile : LockFile;
         }
         #SystemFunction action def CheckLockFresh {
-            doc /* Report that sysml.lock no longer matches the manifest. */
+            doc /* Report that sysml.lock no longer matches the manifest, a package's content or the standard library of this build. */
+            @Code { glob = "crates/sysml-core/src/lock.rs"; }
+            in item lockFile : LockFile;
+            in item dependencyResolution : DependencyResolution;
         }
     }
 
@@ -150,58 +337,131 @@ package FnRustCore {
         doc /* Functions of Scope about scoping. */
         #SystemFunction action def FindProjectRoot {
             doc /* Find the nearest folder with a manifest above a file or folder. */
+            @Code { glob = "crates/sysml-core/src/project.rs"; }
+            out item projectManifest : ProjectManifest;
         }
         #SystemFunction action def SelectProjectFiles {
-            doc /* List the model files that the scope of a project selects. */
+            doc /* List the model files that the scope of a project selects, skipping build and hidden folders. */
+            @Code { glob = "crates/sysml-core/src/project.rs"; }
+            in item projectManifest : ProjectManifest;
+            out item projectFileList : ProjectFileList;
         }
         #SystemFunction action def ResolveDependencies {
-            doc /* Resolve dependencies by path, library folder or bundled project, one version per name. */
+            doc /* Resolve dependencies by path, library folder or bundled project, one version per name, with problems placed on the manifest key that leads to them. */
+            @Code { glob = "crates/sysml-core/src/resolver.rs"; }
+            in item projectManifest : ProjectManifest;
+            out item dependencyResolution : DependencyResolution;
+        }
+        #SystemFunction action def ListDependencySources {
+            doc /* Supply the files of every resolved dependency, including the bundled DoDAF and NASA SE texts, so that names and DoDAF checks see them like workspace files. */
+            @Code { glob = "crates/sysml-core/src/dependencies.rs"; }
+            in item dependencyResolution : DependencyResolution;
+            out item sourceFile : SourceFile;
         }
         #SystemFunction action def MatchGlob {
-            doc /* Match paths against glob patterns with braces and double stars. */
+            doc /* Match paths against glob patterns with braces, double stars and negation. */
+            @Code { glob = "crates/sysml-core/src/{glob,project}.rs"; }
+            in item globPattern : GlobPattern;
         }
     }
 
     package Archive {
-        doc /* Functions of Kpar about archive. */
+        doc /* Functions of Kpar about archives. */
         #SystemFunction action def ExportKparArchive {
-            doc /* Write the project's model files, project record and metadata into a .kpar archive. */
+            doc /* Write the project's model files (and on request its diagrams and ID file) with a project record and metadata with checksums into a .kpar archive that is the same for the same inputs. */
+            in item projectFileList : ProjectFileList;
+            out item kparArchive : KparArchive;
         }
         #SystemFunction action def ImportKparArchive {
-            doc /* Unpack a .kpar archive into a new folder. */
+            doc /* Read a .kpar archive: check its entries, paths and checksums, keep the model files and diagrams, and return the project files to write with a report. */
+            in item kparArchive : KparArchive;
+            out item projectFileList : ProjectFileList;
         }
     }
 
     package Files {
-        doc /* Functions of DiagramFile about files. */
+        doc /* Functions of DiagramFile about diagram files. */
         #SystemFunction action def ReadDiagramFile {
-            doc /* Read a .sysmld file of either version into a document. */
+            doc /* Read a .sysmld file of either version into a document, keeping items it cannot resolve and keys it does not know. */
+            @Code { glob = "crates/sysml-core/src/diagram/mod.rs"; }
+            in item diagramFileText : DiagramFileText;
+            out item parsedDiagram : ParsedDiagram;
+        }
+        #SystemFunction action def WriteDiagramFile {
+            doc /* Write a version 2 diagram in a fixed order with sorted keys and two-space indent, so that saves give clean diffs. */
+            @Code { glob = "crates/sysml-core/src/diagram/mod.rs"; }
+            in item parsedDiagram : ParsedDiagram;
+            out item diagramFileText : DiagramFileText;
         }
         #SystemFunction action def MigrateDiagramVersion {
-            doc /* Convert diagram files between version 1 and version 2 and keep a backup. */
+            doc /* Convert diagram files between version 1 (qualified names) and version 2 (stable IDs), keeping a backup. */
+            @Code { glob = "crates/sysml-core/src/diagram/migrate.rs"; }
+            in item parsedDiagram : ParsedDiagram;
+            in item idAssignment : IdAssignment;
+        }
+        #SystemFunction action def RecoverStaleDiagramReferences {
+            doc /* Find the element for a diagram item whose ID is gone, from its last known qualified name, and report what was rebound or left unresolved. */
+            @Code { glob = "crates/sysml-core/src/diagram/migrate.rs"; }
+            in item parsedDiagram : ParsedDiagram;
+            in item idAssignment : IdAssignment;
         }
         #SystemFunction action def ValidateLayoutGroups {
-            doc /* Check layout groups and remove a node from its group. */
+            doc /* Check the layout groups of a diagram: a group that is invalid, a member that is unknown or listed twice, groups that overlap and groups that contain each other in a cycle. */
+            @Code { glob = "crates/sysml-core/src/diagram/groups.rs"; }
+            in item layoutGroupList : LayoutGroupList;
+            out item diagramProblems : DiagramProblems;
+        }
+        #SystemFunction action def RemoveNodeFromGroup {
+            doc /* Take nodes out of their layout groups when they leave a diagram, and drop a group that this leaves empty. */
+            @Code { glob = "crates/sysml-core/src/diagram/groups.rs"; }
+            in item layoutGroupList : LayoutGroupList;
+        }
+        #SystemFunction action def JoinLayoutGroup {
+            doc /* Put nodes that were added to a diagram into the layout group that is named, or else into the innermost group that holds every line partner of the node. */
+            @Code { glob = "crates/sysml-core/src/diagram/groups.rs"; }
+            in item layoutGroupList : LayoutGroupList;
+        }
+        #SystemFunction action def ReadAllocationRecord {
+            doc /* Read the source, target and target glob of an allocation record from model text, the small shape that diagrams draw and the physical tool shares. */
+            @Code { glob = "crates/sysml-core/src/alloc_record.rs"; }
+            in item sourceText : SourceText;
+            out item allocationRecord : AllocationRecord;
         }
     }
 
     package Checking {
-        doc /* Functions of DiagramCheck about checking. */
+        doc /* Functions of DiagramCheck about diagram checks. */
         #SystemFunction action def CheckDiagramFiles {
-            doc /* List the problems of diagram files against the model. */
+            doc /* List the problems of diagram files: unreadable file, an item whose element is gone, a line without an end, stale routes, crossings and overlaps. */
+            in item parsedDiagram : ParsedDiagram;
+            out item diagramProblems : DiagramProblems;
+        }
+        #SystemFunction action def MeasureDiagramBar {
+            doc /* Measure a saved diagram against the bar of diagrams.toml: crossings, lines through nodes, overlapping nodes, unresolved items and missing layout. */
+            in item parsedDiagram : ParsedDiagram;
+            out item diagramProblems : DiagramProblems;
         }
     }
 
     package Listing {
-        doc /* Functions of DiagramList about listing. */
+        doc /* Functions of DiagramList about the diagram list. */
         #SystemFunction action def ReadDiagramList {
-            doc /* Read and validate diagrams.toml. */
+            doc /* Read and validate diagrams.toml, with its kinds, line kinds, layout strategies and limits per diagram. */
+            in item diagramListText : DiagramListText;
         }
         #SystemFunction action def ExpandListElements {
-            doc /* Match the element patterns of a list entry against the model. */
+            doc /* Match the element patterns of a list entry against qualified names, and suggest the nearest names for a pattern that matches nothing. */
+            in item diagramListText : DiagramListText;
+            out item listEntryMatch : ListEntryMatch;
         }
         #SystemFunction action def InitDiagramList {
-            doc /* Write diagrams.toml from existing diagram files or a JSON list. */
+            doc /* Write diagrams.toml from existing diagram files or a JSON list, merging into an existing list without losing its comments. */
+            out item diagramListText : DiagramListText;
+        }
+        #SystemFunction action def ReportDiagramBuildLines {
+            doc /* Format the one line per diagram that the diagram check and build commands answer with, as text and as JSON. */
+            in item diagramProblems : DiagramProblems;
+            out item diagramBuildLines : DiagramBuildLines;
         }
     }
 }

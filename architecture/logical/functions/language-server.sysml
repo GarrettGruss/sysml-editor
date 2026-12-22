@@ -1,81 +1,221 @@
 package FnLanguageServer {
     private import Arch::*;
     private import DoDAF::*;
+    private import InterfacesL1::*;
+    private import ContextInterfaces::*;
+    private import InnerLanguageServer::*;
     doc /* The functions of LanguageServer, grouped by capability. Each function is performed by exactly one component, which names it in a perform line. */
 
     package Serving {
         doc /* Functions of ServerLoop about serving. */
         #SystemFunction action def RunLanguageServer {
-            doc /* Start the server on stdio, index the workspace folders and answer requests until the client leaves. */
+            doc /* Start on standard input and output, take the options of the client (project mode, trust, bundled libraries), index the workspace folders, answer requests until shutdown, save the ID files on the way out and exit with 1 when the client leaves without shutdown. */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            in item lspMessage : LspMessage;
+            out item lspReply : LspReply;
         }
         #SystemFunction action def ApplyEditorTextChanges {
-            doc /* Take the editor's opened, changed and closed text as the newest version of each file. */
+            doc /* Take the editor's opened, changed and closed text as the newest version of each file, and mark a file clean when it is saved (textDocument/didOpen, didChange, didClose, didSave). */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            in item lspMessage : LspMessage;
+        }
+        #SystemFunction action def WatchWorkspaceFiles {
+            doc /* Watch the workspace folders on disk and take the client's watched-file and workspace-folder events, so that files and projects that change, appear or go away are loaded again (workspace/didChangeWatchedFiles, workspace/didChangeWorkspaceFolders). */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            in item lspMessage : LspMessage;
         }
         #SystemFunction action def PublishDiagnostics {
-            doc /* Send the problems of each changed file to the editor. */
+            doc /* Send the problems of each changed file to the editor, only when they differ from what was sent before (textDocument/publishDiagnostics). */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            out item lspReply : LspReply;
+        }
+        #SystemFunction action def AnnounceModelChange {
+            doc /* Tell the client after every change which documents changed and which others are affected, with the new revision of the model (model/changed). */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            out item lspReply : LspReply;
         }
         #SystemFunction action def AnswerLanguageQuery {
-            doc /* Answer hover, completion, definition, references, rename, symbols and inlay hints. */
+            doc /* Route a request of the standard text-document family to the model of its project, turn the position of the editor into a position in the text, and hand it to the matching answer; refuse bad parameters with an error. */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            in item lspMessage : LspMessage;
+            out item lspReply : LspReply;
+        }
+        #SystemFunction action def AnswerHover {
+            doc /* Answer what an element is at a position: its kind and name, qualified name, relations, multiplicity and documentation (textDocument/hover). */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            in item lspMessage : LspMessage;
+            out item lspReply : LspReply;
+        }
+        #SystemFunction action def AnswerCompletion {
+            doc /* Offer the names and keywords that fit at a position (textDocument/completion). */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            in item lspMessage : LspMessage;
+            out item lspReply : LspReply;
+        }
+        #SystemFunction action def FindDefinition {
+            doc /* Answer where the element named at a position is defined, also in a dependency (textDocument/definition). */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            in item lspMessage : LspMessage;
+            out item lspReply : LspReply;
+        }
+        #SystemFunction action def FindReferences {
+            doc /* Answer every place that refers to the element at a position (textDocument/references). */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            in item lspMessage : LspMessage;
+            out item lspReply : LspReply;
+        }
+        #SystemFunction action def RenameSymbol {
+            doc /* Check that the name at a position can be renamed and answer the edits that rename it and its references, refusing library elements (textDocument/prepareRename, textDocument/rename). */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            in item lspMessage : LspMessage;
+            out item lspReply : LspReply;
+        }
+        #SystemFunction action def ListSymbols {
+            doc /* Answer the outline of a document and the search over the symbols of the workspace (textDocument/documentSymbol, workspace/symbol). */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            in item lspMessage : LspMessage;
+            out item lspReply : LspReply;
+        }
+        #SystemFunction action def ShowInlayHints {
+            doc /* Answer the hints that the editor shows inline, such as inherited types and implicit specializations (textDocument/inlayHint). */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            in item lspMessage : LspMessage;
+            out item lspReply : LspReply;
+        }
+        #SystemFunction action def ColorSemanticTokens {
+            doc /* Answer the semantic tokens of a document or a range for syntax colouring (textDocument/semanticTokens/full, range). */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            in item lspMessage : LspMessage;
+            out item lspReply : LspReply;
         }
         #SystemFunction action def AnswerModelRequest {
-            doc /* Answer model/tree, model/element, model/validate and model/documents and announce model/changed. */
+            doc /* Answer the questions of the model tree, an element's details and the problems of a document from the live model (model/tree, model/element, model/validate). */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            in item lspMessage : LspMessage;
+            out item lspReply : LspReply;
+        }
+        #SystemFunction action def AnswerDocumentsRequest {
+            doc /* Answer the element model of the documents of the workspace, with the library documents they use when asked (model/documents). */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            in item lspMessage : LspMessage;
+            out item modelDocuments : ModelDocuments;
+        }
+        #SystemFunction action def ListProjects {
+            doc /* List the projects of the workspace and the folders of their dependencies, which the editor treats as read-only (sysml/projects). */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            in item lspMessage : LspMessage;
+            out item lspReply : LspReply;
         }
         #SystemFunction action def RunToolRequest {
-            doc /* Answer sysml/tool and sysml/applyOps by running tools or operations on the live model. */
+            doc /* Run an agent tool on the live model, with the text of the open buffers, and answer its result and plan (sysml/tool). */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
+        #SystemFunction action def RunOperationsRequest {
+            doc /* Run a list of tool operations as one all-or-nothing transaction on the live model and answer its plan and the IDs it ended with (sysml/applyOps). */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
+        #SystemFunction action def WritePlanToDisk {
+            doc /* Write a plan to the files, all or none, when no editor is attached to the server, and load the changed files again so that the IDs follow. */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+        }
+        #SystemFunction action def ReportUnsavedText {
+            doc /* Answer which open documents have unsaved edits, in every project of a folder, so that a command line or agent knows what the files on disk miss (sysml/unsaved). */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            in item lspMessage : LspMessage;
+            out item lspReply : LspReply;
+        }
+        #SystemFunction action def TrustWorkspace {
+            doc /* Take the editor's statement whether the workspace is trusted, which decides whether tools may write (sysml/trust). */
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; }
+            in item lspMessage : LspMessage;
         }
     }
-
     package Projects {
         doc /* Functions of ProjectState about projects. */
         #SystemFunction action def RouteFileToProject {
-            doc /* Decide which project a file or a tool call belongs to. */
+            doc /* Decide which project model a file, an element name or a tool call belongs to, or refuse with the names of the projects when it is ambiguous. */
+            in item serverProjectQuery : ServerProjectQuery;
+            out item serverProjectChoice : ServerProjectChoice;
         }
         #SystemFunction action def KeepProjectIds {
-            doc /* Keep each project's ID file in step with its files. */
+            doc /* Keep each project's ID file in step with its files and note when it must be saved. */
+        }
+        #SystemFunction action def RunToolInAllProjects {
+            doc /* Run a listing tool in every project of the workspace and join the answers. */
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
+        #SystemFunction action def LabelProjectReplies {
+            doc /* Name the project in a reply and in its problems when more than one project answers, so that the client can tell them apart. */
         }
     }
-
     package Planning {
         doc /* Functions of PlanService about planning. */
         #SystemFunction action def PlanEditIntent {
-            doc /* Turn an edit intent from the client into a plan of text edits. */
+            doc /* Turn an edit intent from the client into a plan of text edits with the versions it was planned against (model/plan). */
+            in item serverPlanRequest : ServerPlanRequest;
+            out item serverPlan : ServerPlan;
+        }
+        #SystemFunction action def PreviewEditIntent {
+            doc /* Show what an edit intent would change, without making a plan the client applies (model/preview). */
+            in item serverPlanRequest : ServerPlanRequest;
+            out item serverPlan : ServerPlan;
         }
         #SystemFunction action def ServeDiagramModel {
-            doc /* Answer a diagram request from the live model. */
+            doc /* Answer a diagram request from the live model: the elements and relations a diagram shows (model/diagram). */
+            in item serverPlanRequest : ServerPlanRequest;
+            out item serverPlan : ServerPlan;
         }
     }
-
     package Formatting {
         doc /* Functions of FormatService about formatting. */
         #SystemFunction action def AnswerFormatRequest {
-            doc /* Compute the format edits of a file, a range or all project files. */
+            doc /* Compute the line edits that format a whole file or a range of it from the text of the open buffer (textDocument/formatting, textDocument/rangeFormatting). */
+            in item serverFormatRequest : ServerFormatRequest;
+            out item serverFormatEdits : ServerFormatEdits;
+        }
+        #SystemFunction action def FormatProjectFiles {
+            doc /* Compute the format edits of all own files of a project, honouring its format settings (sysml/format). */
+            in item serverFormatRequest : ServerFormatRequest;
+            out item serverFormatEdits : ServerFormatEdits;
         }
     }
-
     package Following {
         doc /* Functions of FollowService about following. */
         #SystemFunction action def FollowIntoDependents {
-            doc /* Find the dependent projects and plan the change in each. */
+            doc /* Find the open projects that depend on an edited one and plan the rename or delete in each, and name the dependents that are only found on disk. */
+            in item serverFollowRequest : ServerFollowRequest;
+            out item serverFollowPlan : ServerFollowPlan;
         }
     }
-
     package Sockets {
         doc /* Functions of SocketHub about sockets. */
         #SystemFunction action def ListenOnLocalSocket {
-            doc /* Open the socket and accept local clients. */
+            doc /* Open the socket (a Unix socket for the user only, or a named pipe on Windows) and accept local clients, each with a reader that passes its messages to the loop. */
+            @Code { glob = "crates/sysml-ls/src/{socket,winpipe}.rs"; }
         }
         #SystemFunction action def ServeSocketClient {
-            doc /* Answer a socket client's requests on the live model. */
+            doc /* Answer a socket client's initialize, shutdown, unsaved-text, tool and operation requests, and the model requests, on the live model of the editor. */
+            @Code { glob = "crates/sysml-ls/src/hub.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def RelayReverseRequest {
-            doc /* Pass a request for the editor from the server to the extension and bring back the answer. */
+            doc /* Pass a plan to apply or a tool only the editor serves from the server to the extension as a request of the server, and bring back its answer to the socket client. */
+            @Code { glob = "crates/sysml-ls/src/hub.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
     }
-
     package Snapshots {
         doc /* Functions of DocumentsSnapshot about snapshots. */
         #SystemFunction action def SnapshotWorkspaceModel {
-            doc /* Build the same payload as the server from files on disk. */
+            doc /* Build the same element model of documents as the server from the files on disk, with a cache of library documents between requests. */
+            out item modelDocuments : ModelDocuments;
         }
     }
 }

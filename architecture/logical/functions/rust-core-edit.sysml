@@ -1,253 +1,566 @@
 package FnRustCoreEdit {
     private import Arch::*;
     private import DoDAF::*;
-    doc /* The functions of RustCore (Edit), grouped by capability. Each function is performed by exactly one component, which names it in a perform line. */
+    private import InterfacesL1::*;
+    private import InnerRustCoreEdit::*;
+    doc /* The functions of RustCore (Edit): the planner that turns an operation into text edits, the agent tools that call it, and the thin faces of the crate. Each function is performed by exactly one component, which names it in a perform line. */
 
     package Planning {
-        doc /* Functions of PlanCore about planning. */
+        doc /* Functions of PlanCore: building the model snapshot a plan is made from, planning, checking and writing declarations and references. */
+        #SystemFunction action def LoadEditProject {
+            doc /* Build the snapshot that plans are made from: parse the files, index them over the standard library, give every element its stable ID and hold the dependencies and loaded diagrams. */
+            @Code { glob = "crates/sysml-core/src/edit/mod.rs"; }
+        }
         #SystemFunction action def PlanEdit {
-            doc /* Turn one operation into text edits per file and ID changes. */
+            doc /* Turn one operation addressed by element ID into text edits per file, the ID changes, the diagram files that follow and the elements affected, or refuse with a reason. */
+            @Code { glob = "crates/sysml-core/src/edit/mod.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
+        }
+        #SystemFunction action def ValidatePlan {
+            doc /* Refuse a plan that edits library or KerML content, touches a file with a syntax error, overlaps its own edits or leaves more syntax errors than the text had. */
+            @Code { glob = "crates/sysml-core/src/edit/mod.rs"; }
+            in item plan : EditPlan;
+        }
+        #SystemFunction action def ApplyTextEdits {
+            doc /* Apply text edits to a text by byte offset and refuse edits that overlap; the language server and the batch runner use it to apply plans. */
+            @Code { glob = "crates/sysml-core/src/edit/text.rs"; }
+            in item editFragment : EditFragment;
         }
         #SystemFunction action def InsertMember {
-            doc /* Write a new declaration into an owner in the style of its file. */
+            doc /* Write a new declaration into an owner in the style of its file: its line ending, indent, position and a body where the owner has none. */
+            @Code { glob = "crates/sysml-core/src/edit/insert.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
+        }
+        #SystemFunction action def PlanAddElement {
+            doc /* Create a member whose type is an element, with the import the type needs, optional documentation, tags and a value, in one edit. */
+            @Code { glob = "crates/sysml-core/src/edit/add_element.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
+        }
+        #SystemFunction action def PlanAddMember {
+            doc /* Create a member of a given kind with a resolved type, the import it needs and an optional doc comment; the actor, subject and requirement tools use it. */
+            @Code { glob = "crates/sysml-core/src/edit/add_member.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
+        }
+        #SystemFunction action def LocateDeclaration {
+            doc /* Find where the declaration of an element starts and ends, with the comments attached to it and the token runs that name a reference. */
+            @Code { glob = "crates/sysml-core/src/edit/decl.rs"; }
+            in item planningRequest : PlanningRequest;
+            out item planningAnswer : PlanningAnswer;
+        }
+        #SystemFunction action def WriteReference {
+            doc /* Write a reference to an element as short as it still resolves and add the import that the reference needs. */
+            @Code { glob = "crates/sysml-core/src/edit/refs.rs"; }
+            in item planningRequest : PlanningRequest;
+            out item planningAnswer : PlanningAnswer;
         }
         #SystemFunction action def ScanReferences {
-            doc /* Find every reference to an element across all files. */
+            doc /* Find every reference to an element across all files by resolving each reference text. */
+            @Code { glob = "crates/sysml-core/src/edit/refscan.rs"; }
+            in item planningRequest : PlanningRequest;
+            out item planningAnswer : PlanningAnswer;
         }
         #SystemFunction action def PlanSetProperties {
-            doc /* Change name, short name, multiplicity, visibility, type or documentation of an element. */
+            doc /* Change the short name, multiplicity, visibility, type, direction, documentation or comment text of an element. */
+            @Code { glob = "crates/sysml-core/src/edit/{props,settype,direction,comment}.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
     }
 
     package Refactoring {
-        doc /* Functions of RenameMove about refactoring. */
+        doc /* Functions of RenameMove: edits that change many places at once and keep every name resolving. */
         #SystemFunction action def PlanRename {
-            doc /* Rename an element and every reference to it. */
+            doc /* Rename an element and every reference to it, and refuse when a name would then resolve to something else. */
+            @Code { glob = "crates/sysml-core/src/edit/rename.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
         #SystemFunction action def PlanMove {
-            doc /* Move a member to another owner, or nest it by drop, and rewrite the references that break. */
+            doc /* Cut a declaration with the comments attached to it and put it back at the start or end of its owner or next to a sibling; the requirements editor uses it to reorder requirements, sections and paragraphs. */
+            @Code { glob = "crates/sysml-core/src/edit/move_member.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
+        }
+        #SystemFunction action def PlanNest {
+            doc /* Move a state, action or part into another owner by drop and rewrite the references that would stop resolving, or refuse with the reason. */
+            @Code { glob = "crates/sysml-core/src/edit/nest.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
         #SystemFunction action def PlanDuplicate {
-            doc /* Copy declarations under a unique name. */
+            doc /* Copy declarations under a unique name, with or without their members and their own outgoing references. */
+            @Code { glob = "crates/sysml-core/src/edit/duplicate.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
         #SystemFunction action def PlanExportPackage {
-            doc /* Move or copy a package into its own file. */
+            doc /* Move or copy a package into its own file and rewrite references and imports so every name still resolves; also add the import of a package into an owner. */
+            @Code { glob = "crates/sysml-core/src/edit/export_package.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
         #SystemFunction action def PlanFindReplace {
-            doc /* Find and replace names and documentation, refusing name clashes. */
+            doc /* Find and replace names and documentation, give a preview of every match and refuse name clashes; names change through the rename plan. */
+            @Code { glob = "crates/sysml-core/src/edit/find_replace.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
         #SystemFunction action def PlanDelete {
-            doc /* Delete an element and what depends on it. */
+            doc /* Delete an element with its declaration, its attached comments and the imports and statements that point at it. */
+            @Code { glob = "crates/sysml-core/src/edit/delete.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
         #SystemFunction action def ListDeleteImpact {
-            doc /* Say what a delete would change before it is done. */
+            doc /* Say what a delete would change before it is done: the elements that go with it, the references that would break and the diagram nodes that would go. */
+            @Code { glob = "crates/sysml-core/src/edit/delete_impact.rs"; }
+            in item refactoringRequest : RefactoringRequest;
         }
         #SystemFunction action def PlanFollowDependents {
-            doc /* Follow a rename or delete into the open projects that depend on the edited one. */
+            doc /* Follow a rename or delete into the open projects that depend on the edited one, and refuse the whole change naming the project that cannot follow. */
+            @Code { glob = "crates/sysml-core/src/edit/follow.rs"; }
+            in item plan : EditPlan;
+            out item editFragment : EditFragment;
         }
     }
 
     package Relationships {
-        doc /* Functions of RelationEdits about relationships. */
+        doc /* Functions of RelationEdits about relationships and statements. */
         #SystemFunction action def ListRelationshipKinds {
-            doc /* Say which relationship kinds are valid between two elements and why others are not. */
+            doc /* Say which relationship kinds are valid between two elements and why the others are not. */
+            @Code { glob = "crates/sysml-core/src/edit/kinds.rs"; }
         }
         #SystemFunction action def PlanRelationship {
             doc /* Write a connection, interface, binding, flow, allocation, satisfy or dependency statement. */
+            @Code { glob = "crates/sysml-core/src/edit/connect.rs"; }
+            in item statementRequest : StatementRequest;
+            out item editFragment : EditFragment;
         }
         #SystemFunction action def PlanSpecialization {
             doc /* Make a definition specialize another or a usage subset another. */
+            @Code { glob = "crates/sysml-core/src/edit/specialize.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
         #SystemFunction action def PlanRedefinition {
-            doc /* Redefine an inherited feature inside a usage. */
+            doc /* Redefine an inherited feature inside a usage, by name or by a path through its parts; the file that declares the inherited feature is never edited. */
+            @Code { glob = "crates/sysml-core/src/edit/redefine.rs"; }
+            in item statementRequest : StatementRequest;
+            out item editFragment : EditFragment;
         }
         #SystemFunction action def PlanTagging {
-            doc /* Add or remove a tag or an annotation with values. */
+            doc /* Add or remove a tag or an annotation with values, and set the value of a feature. */
+            @Code { glob = "crates/sysml-core/src/edit/tagging.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
         #SystemFunction action def PlanExpressionEdit {
-            doc /* Change the value of a usage, a constraint body or a guard as text. */
+            doc /* Change the value of a usage, the body of a constraint or the guard of a succession or transition as text, and refuse a text with a name that does not resolve. */
+            @Code { glob = "crates/sysml-core/src/edit/expression.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
         #SystemFunction action def PlanRepair {
             doc /* Change a kind keyword, replace a reference or reverse a statement. */
+            @Code { glob = "crates/sysml-core/src/edit/repair.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
         #SystemFunction action def PlanShorthandLabel {
-            doc /* Apply the shorthand label grammar to a usage header. */
+            doc /* Read the shorthand label of a usage and write its subsetting and redefinition into the usage header. */
+            @Code { glob = "crates/sysml-core/src/edit/shorthand.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
     }
 
     package Behaviour {
         doc /* Functions of BehaviourEdits about behaviour. */
         #SystemFunction action def PlanSuccession {
-            doc /* Add or remove a succession or a control node in an action flow. */
+            doc /* Add a succession, a start, done or connected node to an action flow, move one end of a succession, transition or flow, or delete a node with the statements that connect it. */
+            @Code { glob = "crates/sysml-core/src/edit/behavior.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
         #SystemFunction action def PlanTransition {
-            doc /* Add or change a transition with trigger, guard and effect. */
+            doc /* Add or change a transition with trigger, guard and effect, written again from its parts. */
+            @Code { glob = "crates/sysml-core/src/edit/behavior.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
         #SystemFunction action def PlanStateAction {
-            doc /* Add an entry, do or exit action to a state. */
+            doc /* Add, change or remove an entry, do or exit action of a state. */
+            @Code { glob = "crates/sysml-core/src/edit/behavior.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
         #SystemFunction action def PlanMessage {
-            doc /* Add or change a message in a sequence. */
+            doc /* Add a message to a sequence, in time order, with an optional item type and a new part for its receiver. */
+            @Code { glob = "crates/sysml-core/src/edit/behavior.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
         #SystemFunction action def PlanUseCaseMember {
-            doc /* Add an actor, a subject or an included use case. */
+            doc /* Include a use case in another use case; actors and subjects are added as members by the member plan. */
+            @Code { glob = "crates/sysml-core/src/edit/use_case.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
         #SystemFunction action def PlanVariability {
-            doc /* Declare variations and variants and choose a variant in a usage. */
+            doc /* Declare variations and variants, mark an element as a variation or a variant, and choose a variant of a variation point in a usage. */
+            @Code { glob = "crates/sysml-core/src/edit/variability.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
         #SystemFunction action def ReadBehaviourModel {
-            doc /* Read successions, flows, states and interactions from the model. */
+            doc /* Read successions, flows, states, transitions and interactions, with the implied start and done nodes, from the text of an element. */
+            @Code { glob = "crates/sysml-core/src/edit/behavior_model.rs"; }
         }
     }
 
     package Requirements {
         doc /* Functions of RequirementEdits about requirements. */
         #SystemFunction action def PlanRequirementLink {
-            doc /* Add or remove a verify or derivation link. */
+            doc /* Add or remove a verify or derivation link, or remove a satisfy statement. */
+            @Code { glob = "crates/sysml-core/src/edit/requirements.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
-        #SystemFunction action def PlanRequirementMove {
-            doc /* Move a requirement, section or paragraph in the document order. */
+        #SystemFunction action def PlanDocumentBlock {
+            doc /* Add a section or a paragraph to a requirements document, above a given block or at the end. */
+            @Code { glob = "crates/sysml-core/src/edit/requirements.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
         #SystemFunction action def PlanRequirementPart {
-            doc /* Add or remove a require or assume constraint, a stakeholder or a concern. */
+            doc /* Add a require or assume constraint, a stakeholder or a framed concern to a requirement. */
+            @Code { glob = "crates/sysml-core/src/edit/requirement_parts.rs"; }
+            in item operation : EditOperation;
+            out item plan : EditPlan;
         }
     }
 
     package Synchronisation {
         doc /* Functions of DiagramSync about synchronisation. */
         #SystemFunction action def UpdateDiagramsAfterEdit {
-            doc /* Rewrite diagram files so they still name the elements that an edit changed. */
+            doc /* Rewrite the names in version 1 diagram files after an edit, and name the nodes and lines of version 2 diagrams that an edit removes. */
+            @Code { glob = "crates/sysml-core/src/edit/diagrams.rs"; }
+            in item changedNames : ChangedNames;
+            out item diagramFileUpdate : DiagramFileUpdate;
         }
         #SystemFunction action def UpdateDiagramListAfterEdit {
-            doc /* Rewrite the element names in diagrams.toml after a rename, move or delete. */
+            doc /* Rewrite the element names in diagrams.toml after a rename, move or delete, and report what a pattern no longer matches. */
+            @Code { glob = "crates/sysml-core/src/edit/list_names.rs"; }
+            in item changedNames : ChangedNames;
+            out item diagramFileUpdate : DiagramFileUpdate;
+        }
+        #SystemFunction action def RecordPlanSources {
+            doc /* Record a hash of the exact text of each file a plan read or edits, so that a client can tell that the plan was made from an older text. */
+            @Code { glob = "crates/sysml-core/src/edit/diagrams.rs"; }
+            out item plan : EditPlan;
         }
     }
 
     package Dispatch {
-        doc /* Functions of ToolDispatch about dispatch. */
+        doc /* Functions of ToolDispatch about running a tool by name, checking its input, the read tools, and the tools that rename, delete or set the visibility of any element. */
         #SystemFunction action def CallTool {
-            doc /* Run a tool by name on a model snapshot and return its result and plan. */
+            doc /* Run a tool by name on a model snapshot and return its result and, for a write tool, its plan. */
+            @Code { glob = "crates/sysml-core/src/tools/mod.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
+        #SystemFunction action def ListContractTools {
+            doc /* Say which tools the published contract has, with their schemas, which of them write, and which need the open editor and so are not served. */
+            @Code { glob = "crates/sysml-core/src/tools/mod.rs"; }
         }
         #SystemFunction action def ValidateToolInput {
             doc /* Check a tool call's input against its schema with the same messages everywhere. */
+            @Code { glob = "crates/sysml-core/src/tools/schema.rs"; }
+            in item toolCall : ToolCall;
+        }
+        #SystemFunction action def LocateToolTarget {
+            doc /* Find the element a tool names by qualified name, also through inheritance, and refuse library content and members that a usage only inherits. */
+            @Code { glob = "crates/sysml-core/src/tools/service.rs"; }
+            in item toolServiceRequest : ToolServiceRequest;
+            out item toolServiceAnswer : ToolServiceAnswer;
+        }
+        #SystemFunction action def ComposeToolPlan {
+            doc /* Plan one operation, or several steps one after the other on the result of the earlier ones, and join them into one plan with a summary for the result. */
+            @Code { glob = "crates/sysml-core/src/tools/service.rs"; }
+            in item toolServiceRequest : ToolServiceRequest;
+            out item toolServiceAnswer : ToolServiceAnswer;
         }
         #SystemFunction action def ListModelFiles {
             doc /* Answer sysml_list_files: files, root packages and syntax errors. */
+            @Code { glob = "crates/sysml-core/src/tools/read.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def ReadElementTree {
             doc /* Answer sysml_get_element_tree: a subtree by qualified name. */
+            @Code { glob = "crates/sysml-core/src/tools/read.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def ReadElement {
             doc /* Answer sysml_get_element: details, relationships, file and lines of one element. */
+            @Code { glob = "crates/sysml-core/src/tools/read.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def ValidateModelTool {
             doc /* Answer sysml_validate: syntax errors and unresolved names. */
+            @Code { glob = "crates/sysml-core/src/tools/read.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def ReadUsageGuide {
             doc /* Answer sysml_guide: the bundled usage guides. */
+            @Code { glob = "crates/sysml-core/src/tools/guide_tool.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def ReadRelatedElements {
-            doc /* Answer sysml_related_elements and sysml_shown_in. */
+            doc /* Answer sysml_related_elements: what the declaration of an element refers to and which elements refer to it. */
+            @Code { glob = "crates/sysml-core/src/tools/read.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
+        #SystemFunction action def ReadRelationshipKindsTool {
+            doc /* Answer sysml_relationship_kinds: the kinds that can go from one element to another. */
+            @Code { glob = "crates/sysml-core/src/tools/read.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
+        #SystemFunction action def ReadDeleteImpactTool {
+            doc /* Answer sysml_delete_impact: what deleting an element would change, without changing anything. */
+            @Code { glob = "crates/sysml-core/src/tools/read.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def SetVisibilityTool {
-            doc /* Answer sysml_set_visibility and the delete-impact read tool. */
+            doc /* Answer sysml_set_visibility: write or remove the visibility keyword of a member. */
+            @Code { glob = "crates/sysml-core/src/tools/write.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
+        #SystemFunction action def RenameElementTool {
+            doc /* Answer sysml_rename_element and sysml_delete_element, with the plan that the caller applies. */
+            @Code { glob = "crates/sysml-core/src/tools/write.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
     }
 
     package DiagramToolCalls {
-        doc /* Functions of DiagramTools about diagram tool calls. */
+        doc /* Functions of DiagramTools about diagram tool calls and the diagram model they share with the webview. */
         #SystemFunction action def ListDiagrams {
             doc /* Answer sysml_list_diagrams. */
+            @Code { glob = "crates/sysml-core/src/tools/diagram_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def ReadDiagram {
-            doc /* Answer sysml_read_diagram with nodes, lines, lanes and an optional image. */
+            doc /* Answer sysml_read_diagram with nodes, lines, lanes and positions; the image needs the open editor and is not served. */
+            @Code { glob = "crates/sysml-core/src/tools/diagram_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def CreateDiagram {
             doc /* Answer sysml_create_diagram for a root element and a kind. */
+            @Code { glob = "crates/sysml-core/src/tools/diagram_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def AddToDiagram {
             doc /* Answer sysml_add_to_diagram and sysml_remove_from_diagram. */
+            @Code { glob = "crates/sysml-core/src/tools/diagram_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def LayoutDiagram {
-            doc /* Answer sysml_layout_diagram: direction, groups, swimlanes. */
+            doc /* Answer sysml_layout_diagram: check the direction, strategy, groups and swimlanes asked for and refuse with a hint, because only the open diagram editor computes a layout. */
+            @Code { glob = "crates/sysml-core/src/tools/diagram_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def SetDiagramView {
             doc /* Answer sysml_diagram_view and sysml_show_hide_diagram_members: hide, show, fade, pin, frame, banner, style. */
+            @Code { glob = "crates/sysml-core/src/tools/diagram_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def ApplyDiagramAspect {
             doc /* Answer sysml_apply_diagram_aspect. */
+            @Code { glob = "crates/sysml-core/src/tools/diagram_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
+        #SystemFunction action def ReadShownIn {
+            doc /* Answer sysml_shown_in: the diagrams and tables that show an element. */
+            @Code { glob = "crates/sysml-core/src/tools/diagram_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def CheckDiagramTool {
-            doc /* Answer sysml_diagram_check. */
+            doc /* Answer sysml_diagram_check: the problems of diagram files against the model. */
+            @Code { glob = "crates/sysml-core/src/tools/diagram_tools/check.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def BuildDiagramListTool {
-            doc /* Answer sysml_build_diagrams: create, fill, check and save every diagram of the list. */
+            doc /* Answer sysml_build_diagrams: create the file of each diagram of diagrams.toml and bring its nodes and lines up to date with the model; the diagrams that need a layout are named for the editor. */
+            @Code { glob = "crates/sysml-core/src/tools/diagram_tools/list.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
+        #SystemFunction action def CheckDiagramList {
+            doc /* Check every entry of diagrams.toml against the model: unknown elements, a missing or stale diagram, lines the entry leaves out; this is the check of the diagrams commands. */
+            @Code { glob = "crates/sysml-core/src/tools/diagram_tools/list.rs"; }
+        }
+        #SystemFunction action def InitDiagramList {
+            doc /* Write diagrams.toml from the diagram files that exist or from a given list. */
+            @Code { glob = "crates/sysml-core/src/tools/diagram_tools/list.rs"; }
         }
         #SystemFunction action def ComputeDiagramRelations {
-            doc /* Decide which elements are drawn as lines, between which ends, and which lane each action is in. */
+            doc /* Decide which elements are drawn as lines, between which ends, which lane each action is in, and which nodes and lines a diagram document of each kind starts with. */
+            @Code { glob = "crates/sysml-core/src/tools/diagram_model.rs"; }
+            in item diagramBuildRequest : DiagramBuildRequest;
+            out item diagramDocument : DiagramDocument;
         }
     }
 
     package EditTools {
-        doc /* Functions of ModelEditTools about edit tools. */
+        doc /* Functions of ModelEditTools: the write tools of the structural, behaviour and package kinds. */
         #SystemFunction action def CreateElementTool {
             doc /* Answer sysml_create_element with the new declaration and its plan. */
-        }
-        #SystemFunction action def RenameElementTool {
-            doc /* Answer sysml_rename_element and sysml_delete_element. */
+            @Code { glob = "crates/sysml-core/src/tools/edit_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def SetPropertiesTool {
             doc /* Answer sysml_set_element_properties and sysml_set_expression. */
+            @Code { glob = "crates/sysml-core/src/tools/{edit_tools,behavior_tools}.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def CreateRelationshipTool {
             doc /* Answer sysml_create_relationship. */
+            @Code { glob = "crates/sysml-core/src/tools/edit_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def RepairElementTool {
             doc /* Answer sysml_repair_element and sysml_redefine_feature. */
+            @Code { glob = "crates/sysml-core/src/tools/edit_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def DuplicateElementTool {
             doc /* Answer sysml_duplicate_element. */
+            @Code { glob = "crates/sysml-core/src/tools/edit_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def SetTransitionTool {
             doc /* Answer sysml_set_transition and sysml_state_action. */
+            @Code { glob = "crates/sysml-core/src/tools/{edit_tools,behavior_tools}.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def AddCaseMemberTool {
             doc /* Answer sysml_add_case_member. */
+            @Code { glob = "crates/sysml-core/src/tools/behavior_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def CreateVariationTool {
             doc /* Answer sysml_create_variation and sysml_set_variant. */
+            @Code { glob = "crates/sysml-core/src/tools/behavior_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
+        #SystemFunction action def RequirementPartTool {
+            doc /* Answer sysml_requirement_part: add or remove a require or assume constraint, a stakeholder or a framed concern of a requirement. */
+            @Code { glob = "crates/sysml-core/src/tools/behavior_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def ExportPackageTool {
             doc /* Answer sysml_export_package. */
+            @Code { glob = "crates/sysml-core/src/tools/package_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def FindReplaceTool {
             doc /* Answer sysml_find_replace. */
+            @Code { glob = "crates/sysml-core/src/tools/package_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
     }
 
     package RequirementToolCalls {
-        doc /* Functions of RequirementsTools about requirement tool calls. */
+        doc /* Functions of RequirementsTools about requirement tool calls and the requirements model they read. */
         #SystemFunction action def ReadRequirementsDocument {
-            doc /* Answer sysml_read_requirements_document. */
+            doc /* Answer sysml_read_requirements_document: a package as a specification document in Markdown. */
+            @Code { glob = "crates/sysml-core/src/tools/{requirements_tools,requirements_model}.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def CreateRequirementTool {
-            doc /* Answer sysml_create_requirement and sysml_requirement_part. */
+            doc /* Answer sysml_create_requirement: a requirement or requirement definition with its ID and documentation. */
+            @Code { glob = "crates/sysml-core/src/tools/requirements_tools.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def ReadVerificationMatrix {
-            doc /* Answer sysml_read_verification_matrix. */
+            doc /* Answer sysml_read_verification_matrix: one row for each requirement with its verification status. */
+            @Code { glob = "crates/sysml-core/src/tools/{requirements_tools,requirements_model}.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
+        #SystemFunction action def ExportRequirementsDocument {
+            doc /* Write a requirements package as one Markdown document, with its verification matrix when asked; the export command and the editor's Export Document use it. */
+            @Code { glob = "crates/sysml-core/src/tools/{requirements_tools,requirements_model}.rs"; }
+        }
+        #SystemFunction action def ReadRequirementRelations {
+            doc /* Find which requirements are satisfied, verified or derived, by what and with which verification method, from the statements of the model. */
+            @Code { glob = "crates/sysml-core/src/tools/requirements_model.rs"; }
         }
     }
 
     package DodafToolCalls {
         doc /* Functions of DodafTools about dodaf tool calls. */
         #SystemFunction action def PlanDodafViewsTool {
-            doc /* Answer sysml_dodaf_generate with plan: which views, what is missing. */
+            doc /* Answer sysml_dodaf_generate with plan: which views would be made and what the model lacks for them. */
+            @Code { glob = "crates/sysml-core/src/tools/{dodaf_gen,dodaf_checks}.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def GenerateDodafTool {
-            doc /* Generate DoDAF tables and the document from tagged elements. */
+            doc /* Answer sysml_dodaf_generate: make the diagrams, tables and the Markdown document of the DoDAF views from tagged elements and return the files to write. */
+            @Code { glob = "crates/sysml-core/src/tools/{dodaf_gen,dodaf_tables}.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def AddDodafLibraryTool {
-            doc /* Copy the DoDAF library into the workspace. */
+            doc /* Answer sysml_dodaf_generate with addLibrary: copy the DoDAF library into the workspace. */
+            @Code { glob = "crates/sysml-core/src/tools/dodaf.rs"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
+        #SystemFunction action def CheckDodafPlan {
+            doc /* Find views that would be empty on purpose, a missing measurable requirement, a missing standard and weak SV-4 flows before generating. */
+            @Code { glob = "crates/sysml-core/src/tools/dodaf_checks.rs"; }
+        }
+        #SystemFunction action def BuildDodafTables {
+            doc /* Build the AV-1, AV-2, CV-1, OV-4, OV-5a, SV-4, SV-5a, StdV-1, DIV-2 and requirement trace tables from the tags of the model, and write them as Markdown. */
+            @Code { glob = "crates/sysml-core/src/tools/dodaf_tables.rs"; }
         }
     }
 
@@ -259,19 +572,34 @@ package FnRustCoreEdit {
         #SystemFunction action def AnswerModelElement {
             doc /* Answer the details of one element. */
         }
+        #SystemFunction action def AnswerModelValidate {
+            doc /* Answer the problems of one file or of the whole workspace in plain JSON, leaving out files without problems. */
+        }
+        #SystemFunction action def AnswerModelDocuments {
+            doc /* Answer the whole element model of the requested documents at once, and name the documents that are not in the workspace. */
+        }
+        #SystemFunction action def DescribeElementForDisplay {
+            doc /* Give an element its icon key, its one-line description and the text of its documentation, and say which kinds the tree hides. */
+        }
     }
 
     package Transactions {
         doc /* Functions of BatchApply about transactions. */
+        #SystemFunction action def ParseOperationList {
+            doc /* Read the list of tool operations from JSON and reject a list that is empty or names an unknown or editor-only tool. */
+        }
         #SystemFunction action def ApplyOperations {
             doc /* Run a list of tool operations in order, each seeing the result of the previous one, and write nothing if one fails. */
+        }
+        #SystemFunction action def FollowDependentsInBatch {
+            doc /* Follow each rename or delete of a batch into the open projects that depend on this one, and fail the operation that a dependent cannot follow. */
         }
     }
 
     package Exposure {
         doc /* Functions of Facade about exposure. */
         #SystemFunction action def ExposeCoreApi {
-            doc /* Expose the parser, model, planner and tools to the other crates. */
+            doc /* List the modules of the crate as its public interface: parser, model, planner, tools, project files and the small shared types for a position, a severity and a diagnostic. */
         }
     }
 }

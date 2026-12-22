@@ -3,8 +3,10 @@ package RustCoreEditStructure {
     private import DoDAF::*;
     private import InterfacesL1::*;
     private import ContextInterfaces::*;
+    private import InnerRustCore::*;
+    private import InnerRustCoreEdit::*;
     private import FnRustCoreEdit::*;
-    doc /* The parts of RustCore (Edit): its components and, below them, the leaf components that own the code. */
+    doc /* The parts of RustCore (Edit): the edit planner, the agent tool handlers and the thin faces of the crate, with their components and, below them, the leaf components that own the code. */
 
     #Component part def EditPlanner {
         doc /* Turns an operation on elements into a plan of text edits per file, without touching any file. */
@@ -14,13 +16,56 @@ package RustCoreEditStructure {
         part behaviourEdits : BehaviourEdits;
         part requirementEdits : RequirementEdits;
         part diagramSync : DiagramSync;
+        port editPlannerModelCalls : EditPlannerModelCallsPort;
+        bind editPlannerModelCalls = planCore.editPlannerModelCalls;
+        port editPlannerSyntaxCalls : EditPlannerSyntaxCallsPort;
+        bind editPlannerSyntaxCalls = planCore.editPlannerSyntaxCalls;
+        port editPlannerDiagramsCalls : EditPlannerDiagramsCallsPort;
+        bind editPlannerDiagramsCalls = diagramSync.editPlannerDiagramsCalls;
+        port analysisEditPlannerCalls : ~AnalysisEditPlannerCallsPort;
+        bind analysisEditPlannerCalls = planCore.analysisEditPlannerCalls;
+        port projectEditPlannerCalls : ~ProjectEditPlannerCallsPort;
+        bind projectEditPlannerCalls = planCore.projectEditPlannerCalls;
+        port toolHandlersEditPlannerCalls : ~ToolHandlersEditPlannerCallsPort;
+        bind toolHandlersEditPlannerCalls = planCore.toolHandlersEditPlannerCalls;
+        port apiEditPlannerCalls : ~ApiEditPlannerCallsPort;
+        bind apiEditPlannerCalls = planCore.apiEditPlannerCalls;
+        interface renameMovePlanningToolkit : PlanningToolkit connect renameMove.planningToolkit to planCore.toolkitForRenameMove;
+        interface relationEditsPlanningToolkit : PlanningToolkit connect relationEdits.planningToolkit to planCore.toolkitForRelationEdits;
+        interface behaviourEditsPlanningToolkit : PlanningToolkit connect behaviourEdits.planningToolkit to planCore.toolkitForBehaviourEdits;
+        interface requirementEditsPlanningToolkit : PlanningToolkit connect requirementEdits.planningToolkit to planCore.toolkitForRequirementEdits;
+        interface diagramSyncModelAccess : PlanningModelAccess connect diagramSync.planningModelAccess to planCore.modelAccessForDiagramSync;
+        interface behaviourStatementWriting : StatementWriting connect behaviourEdits.statementWriting to relationEdits.statementWritingForBehaviour;
+        interface requirementStatementWriting : StatementWriting connect requirementEdits.statementWriting to relationEdits.statementWritingForRequirements;
+        interface behaviourRefactoringCalls : RefactoringCalls connect behaviourEdits.refactoringCalls to renameMove.refactoringForBehaviour;
+        interface relationRefactoringCalls : RefactoringCalls connect relationEdits.refactoringCalls to renameMove.refactoringForRelations;
+        interface requirementRefactoringCalls : RefactoringCalls connect requirementEdits.refactoringCalls to renameMove.refactoringForRequirements;
+        interface renameMoveDiagramUpdates : DiagramUpdates connect renameMove.diagramUpdates to diagramSync.updatesFromRenameMove;
     }
 
     #Leaf part def PlanCore {
-        doc /* The base of the planner: ID-addressed operations in, a plan out; creating members, writing references with their imports, comments, properties and types. */
+        doc /* The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members, writes references with their imports, comments, properties and types. */
         @Owns { glob = "crates/sysml-core/src/edit/{mod,text,decl,insert,refs,refscan,comment,add_element,add_member,props,settype,direction}.rs"; }
+        port toolkitForRenameMove : ~PlanningToolkitPort;
+        port toolkitForRelationEdits : ~PlanningToolkitPort;
+        port toolkitForBehaviourEdits : ~PlanningToolkitPort;
+        port toolkitForRequirementEdits : ~PlanningToolkitPort;
+        port modelAccessForDiagramSync : ~PlanningModelAccessPort;
+        port editPlannerModelCalls : EditPlannerModelCallsPort;
+        port editPlannerSyntaxCalls : EditPlannerSyntaxCallsPort;
+        port analysisEditPlannerCalls : ~AnalysisEditPlannerCallsPort;
+        port projectEditPlannerCalls : ~ProjectEditPlannerCallsPort;
+        port toolHandlersEditPlannerCalls : ~ToolHandlersEditPlannerCallsPort;
+        port apiEditPlannerCalls : ~ApiEditPlannerCallsPort;
+        perform action loadEditProject : Planning::LoadEditProject;
         perform action planEdit : Planning::PlanEdit;
+        perform action validatePlan : Planning::ValidatePlan;
+        perform action applyTextEdits : Planning::ApplyTextEdits;
         perform action insertMember : Planning::InsertMember;
+        perform action planAddElement : Planning::PlanAddElement;
+        perform action planAddMember : Planning::PlanAddMember;
+        perform action locateDeclaration : Planning::LocateDeclaration;
+        perform action writeReference : Planning::WriteReference;
         perform action scanReferences : Planning::ScanReferences;
         perform action planSetProperties : Planning::PlanSetProperties;
     }
@@ -28,8 +73,14 @@ package RustCoreEditStructure {
     #Leaf part def RenameMove {
         doc /* Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects. */
         @Owns { glob = "crates/sysml-core/src/edit/{rename,move_member,nest,duplicate,export_package,find_replace,follow,delete,delete_impact}.rs"; }
+        port planningToolkit : PlanningToolkitPort;
+        port refactoringForBehaviour : ~RefactoringCallsPort;
+        port refactoringForRelations : ~RefactoringCallsPort;
+        port refactoringForRequirements : ~RefactoringCallsPort;
+        port diagramUpdates : DiagramUpdatesPort;
         perform action planRename : Refactoring::PlanRename;
         perform action planMove : Refactoring::PlanMove;
+        perform action planNest : Refactoring::PlanNest;
         perform action planDuplicate : Refactoring::PlanDuplicate;
         perform action planExportPackage : Refactoring::PlanExportPackage;
         perform action planFindReplace : Refactoring::PlanFindReplace;
@@ -41,6 +92,10 @@ package RustCoreEditStructure {
     #Leaf part def RelationEdits {
         doc /* Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs. */
         @Owns { glob = "crates/sysml-core/src/edit/{connect,kinds,specialize,redefine,shorthand,repair,tagging,expression}.rs"; }
+        port planningToolkit : PlanningToolkitPort;
+        port statementWritingForBehaviour : ~StatementWritingPort;
+        port statementWritingForRequirements : ~StatementWritingPort;
+        port refactoringCalls : RefactoringCallsPort;
         perform action listRelationshipKinds : Relationships::ListRelationshipKinds;
         perform action planRelationship : Relationships::PlanRelationship;
         perform action planSpecialization : Relationships::PlanSpecialization;
@@ -54,6 +109,9 @@ package RustCoreEditStructure {
     #Leaf part def BehaviourEdits {
         doc /* Plans and reading for behaviour: successions, transitions, state actions, messages, use cases and variability. */
         @Owns { glob = "crates/sysml-core/src/edit/{behavior,behavior_model,use_case,variability}.rs"; }
+        port planningToolkit : PlanningToolkitPort;
+        port statementWriting : StatementWritingPort;
+        port refactoringCalls : RefactoringCallsPort;
         perform action planSuccession : Behaviour::PlanSuccession;
         perform action planTransition : Behaviour::PlanTransition;
         perform action planStateAction : Behaviour::PlanStateAction;
@@ -64,18 +122,25 @@ package RustCoreEditStructure {
     }
 
     #Leaf part def RequirementEdits {
-        doc /* Plans for the requirements editor: verify and derivation links, moving requirements and sections, and the parts of a requirement. */
+        doc /* Plans for the requirements editor: verify and derivation links, sections and paragraphs of a requirements document, and the parts of a requirement. */
         @Owns { glob = "crates/sysml-core/src/edit/{requirements,requirement_parts}.rs"; }
+        port planningToolkit : PlanningToolkitPort;
+        port statementWriting : StatementWritingPort;
+        port refactoringCalls : RefactoringCallsPort;
         perform action planRequirementLink : Requirements::PlanRequirementLink;
-        perform action planRequirementMove : Requirements::PlanRequirementMove;
+        perform action planDocumentBlock : Requirements::PlanDocumentBlock;
         perform action planRequirementPart : Requirements::PlanRequirementPart;
     }
 
     #Leaf part def DiagramSync {
-        doc /* Keeps diagram files and diagrams.toml in step with model edits such as renames, moves and deletes. */
+        doc /* Keeps diagram files and diagrams.toml in step with model edits such as renames, moves and deletes, and records the text each plan was made from. */
         @Owns { glob = "crates/sysml-core/src/edit/{diagrams,list_names}.rs"; }
+        port planningModelAccess : PlanningModelAccessPort;
+        port updatesFromRenameMove : ~DiagramUpdatesPort;
+        port editPlannerDiagramsCalls : EditPlannerDiagramsCallsPort;
         perform action updateDiagramsAfterEdit : Synchronisation::UpdateDiagramsAfterEdit;
         perform action updateDiagramListAfterEdit : Synchronisation::UpdateDiagramListAfterEdit;
+        perform action recordPlanSources : Synchronisation::RecordPlanSources;
     }
 
     #Component part def ToolHandlers {
@@ -85,27 +150,62 @@ package RustCoreEditStructure {
         part modelEditTools : ModelEditTools;
         part requirementsTools : RequirementsTools;
         part dodafTools : DodafTools;
+        port bridgeCoreCalls : ~BridgeCoreCallsPort;
+        bind bridgeCoreCalls = toolDispatch.bridgeCoreCalls;
+        port toolHandlersEditPlannerCalls : ToolHandlersEditPlannerCallsPort;
+        bind toolHandlersEditPlannerCalls = modelEditTools.toolHandlersEditPlannerCalls;
+        port toolHandlersModelCalls : ToolHandlersModelCallsPort;
+        bind toolHandlersModelCalls = toolDispatch.toolHandlersModelCalls;
+        port toolHandlersApiCalls : ToolHandlersApiCallsPort;
+        bind toolHandlersApiCalls = toolDispatch.toolHandlersApiCalls;
+        port toolHandlersAnalysisCalls : ToolHandlersAnalysisCallsPort;
+        bind toolHandlersAnalysisCalls = toolDispatch.toolHandlersAnalysisCalls;
+        port toolHandlersDiagramsCalls : ToolHandlersDiagramsCallsPort;
+        bind toolHandlersDiagramsCalls = diagramTools.toolHandlersDiagramsCalls;
+        interface diagramToolRouting : ToolRouting connect toolDispatch.diagramToolRouting to diagramTools.toolRouting;
+        interface modelEditToolRouting : ToolRouting connect toolDispatch.modelEditToolRouting to modelEditTools.toolRouting;
+        interface requirementsToolRouting : ToolRouting connect toolDispatch.requirementsToolRouting to requirementsTools.toolRouting;
+        interface dodafToolServiceUse : ToolServiceUse connect dodafTools.toolServiceUse to toolDispatch.serviceForDodaf;
+        interface requirementsToolServiceUse : ToolServiceUse connect requirementsTools.writeToolHelpers to modelEditTools.helpersForRequirements;
+        interface dodafDiagramBuilding : DiagramBuilding connect dodafTools.diagramBuilding to diagramTools.diagramBuildingForDodaf;
     }
 
     #Leaf part def ToolDispatch {
-        doc /* Runs a named tool: checks its input against the contract, runs the read tools and returns the write tools' changes as a plan for the caller to apply. */
+        doc /* Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan. */
         @Owns { glob = "crates/sysml-core/src/tools/{mod,schema,service,write,read,guide_tool}.rs"; }
+        port diagramToolRouting : ToolRoutingPort;
+        port modelEditToolRouting : ToolRoutingPort;
+        port requirementsToolRouting : ToolRoutingPort;
+        port serviceForDodaf : ~ToolServiceUsePort;
+        port bridgeCoreCalls : ~BridgeCoreCallsPort;
+        port toolHandlersAnalysisCalls : ToolHandlersAnalysisCallsPort;
+        port toolHandlersModelCalls : ToolHandlersModelCallsPort;
+        port toolHandlersApiCalls : ToolHandlersApiCallsPort;
         perform action callTool : Dispatch::CallTool;
+        perform action listContractTools : Dispatch::ListContractTools;
         perform action validateToolInput : Dispatch::ValidateToolInput;
+        perform action locateToolTarget : Dispatch::LocateToolTarget;
+        perform action composeToolPlan : Dispatch::ComposeToolPlan;
         perform action listModelFiles : Dispatch::ListModelFiles;
         perform action readElementTree : Dispatch::ReadElementTree;
         perform action readElement : Dispatch::ReadElement;
         perform action validateModelTool : Dispatch::ValidateModelTool;
         perform action readUsageGuide : Dispatch::ReadUsageGuide;
         perform action readRelatedElements : Dispatch::ReadRelatedElements;
+        perform action readRelationshipKindsTool : Dispatch::ReadRelationshipKindsTool;
+        perform action readDeleteImpactTool : Dispatch::ReadDeleteImpactTool;
         perform action setVisibilityTool : Dispatch::SetVisibilityTool;
+        perform action renameElementTool : Dispatch::RenameElementTool;
     }
 
     #Leaf part def DiagramTools {
-        doc /* The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, layout, view, aspects, build list and checks, and which elements are drawn as lines and lanes. */
+        doc /* The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes. */
         @Owns { glob = "crates/sysml-core/src/tools/diagram_tools.rs"; }
         @Owns { glob = "crates/sysml-core/src/tools/diagram_tools/**"; }
         @Owns { glob = "crates/sysml-core/src/tools/diagram_model.rs"; }
+        port toolRouting : ~ToolRoutingPort;
+        port diagramBuildingForDodaf : ~DiagramBuildingPort;
+        port toolHandlersDiagramsCalls : ToolHandlersDiagramsCallsPort;
         perform action listDiagrams : DiagramToolCalls::ListDiagrams;
         perform action readDiagram : DiagramToolCalls::ReadDiagram;
         perform action createDiagram : DiagramToolCalls::CreateDiagram;
@@ -113,16 +213,21 @@ package RustCoreEditStructure {
         perform action layoutDiagram : DiagramToolCalls::LayoutDiagram;
         perform action setDiagramView : DiagramToolCalls::SetDiagramView;
         perform action applyDiagramAspect : DiagramToolCalls::ApplyDiagramAspect;
+        perform action readShownIn : DiagramToolCalls::ReadShownIn;
         perform action checkDiagramTool : DiagramToolCalls::CheckDiagramTool;
         perform action buildDiagramListTool : DiagramToolCalls::BuildDiagramListTool;
+        perform action checkDiagramList : DiagramToolCalls::CheckDiagramList;
+        perform action initDiagramList : DiagramToolCalls::InitDiagramList;
         perform action computeDiagramRelations : DiagramToolCalls::ComputeDiagramRelations;
     }
 
     #Leaf part def ModelEditTools {
-        doc /* The write tools: create, rename, delete, set properties, relationships, repair, redefine, duplicate, transitions, state actions, case members, variations, expressions, package export and find and replace. */
+        doc /* The write tools: create, set properties, relationships, repair, redefine, duplicate, transitions, state actions, case members, variations, requirement parts, expressions, package export and find and replace. */
         @Owns { glob = "crates/sysml-core/src/tools/{edit_tools,behavior_tools,package_tools}.rs"; }
+        port toolRouting : ~ToolRoutingPort;
+        port helpersForRequirements : ~ToolServiceUsePort;
+        port toolHandlersEditPlannerCalls : ToolHandlersEditPlannerCallsPort;
         perform action createElementTool : EditTools::CreateElementTool;
-        perform action renameElementTool : EditTools::RenameElementTool;
         perform action setPropertiesTool : EditTools::SetPropertiesTool;
         perform action createRelationshipTool : EditTools::CreateRelationshipTool;
         perform action repairElementTool : EditTools::RepairElementTool;
@@ -130,24 +235,33 @@ package RustCoreEditStructure {
         perform action setTransitionTool : EditTools::SetTransitionTool;
         perform action addCaseMemberTool : EditTools::AddCaseMemberTool;
         perform action createVariationTool : EditTools::CreateVariationTool;
+        perform action requirementPartTool : EditTools::RequirementPartTool;
         perform action exportPackageTool : EditTools::ExportPackageTool;
         perform action findReplaceTool : EditTools::FindReplaceTool;
     }
 
     #Leaf part def RequirementsTools {
-        doc /* The requirements tools and the requirements model they read: a package as a specification document, creating a requirement, the verification matrix and the requirement part tool. */
+        doc /* The requirements tools and the requirements model they read: a package as a specification document, creating a requirement, the verification matrix and the Markdown export of a requirements package. */
         @Owns { glob = "crates/sysml-core/src/tools/{requirements_model,requirements_tools}.rs"; }
+        port toolRouting : ~ToolRoutingPort;
+        port writeToolHelpers : ToolServiceUsePort;
         perform action readRequirementsDocument : RequirementToolCalls::ReadRequirementsDocument;
         perform action createRequirementTool : RequirementToolCalls::CreateRequirementTool;
         perform action readVerificationMatrix : RequirementToolCalls::ReadVerificationMatrix;
+        perform action exportRequirementsDocument : RequirementToolCalls::ExportRequirementsDocument;
+        perform action readRequirementRelations : RequirementToolCalls::ReadRequirementRelations;
     }
 
     #Leaf part def DodafTools {
         doc /* The DoDAF tool: the library copy, the plan with its checks and the generation of views, tables and the document. */
         @Owns { glob = "crates/sysml-core/src/tools/{dodaf,dodaf_checks,dodaf_gen,dodaf_tables}.rs"; }
+        port toolServiceUse : ToolServiceUsePort;
+        port diagramBuilding : DiagramBuildingPort;
         perform action planDodafViewsTool : DodafToolCalls::PlanDodafViewsTool;
         perform action generateDodafTool : DodafToolCalls::GenerateDodafTool;
         perform action addDodafLibraryTool : DodafToolCalls::AddDodafLibraryTool;
+        perform action checkDodafPlan : DodafToolCalls::CheckDodafPlan;
+        perform action buildDodafTables : DodafToolCalls::BuildDodafTables;
     }
 
     #Component part def Api {
@@ -155,24 +269,50 @@ package RustCoreEditStructure {
         part modelApi : ModelApi;
         part batchApply : BatchApply;
         part facade : Facade;
+        port cliCoreCalls : ~CliCoreCallsPort;
+        bind cliCoreCalls = facade.cliCoreCalls;
+        port serverCoreCalls : ~ServerCoreCallsPort;
+        bind serverCoreCalls = facade.serverCoreCalls;
+        port projectApiCalls : ~ProjectApiCallsPort;
+        bind projectApiCalls = facade.projectApiCalls;
+        port apiEditPlannerCalls : ApiEditPlannerCallsPort;
+        bind apiEditPlannerCalls = batchApply.apiEditPlannerCalls;
+        port toolHandlersApiCalls : ~ToolHandlersApiCallsPort;
+        bind toolHandlersApiCalls = modelApi.toolHandlersApiCalls;
+        port apiAnalysisCalls : ApiAnalysisCallsPort;
+        bind apiAnalysisCalls = modelApi.apiAnalysisCalls;
+        port apiModelCalls : ApiModelCallsPort;
+        bind apiModelCalls = modelApi.apiModelCalls;
     }
 
     #Leaf part def ModelApi {
-        doc /* The model requests of the language server in plain JSON: tree by ID, element details and validation. */
+        doc /* The model requests of the language server in plain JSON: tree by ID, element details, validation and the whole model of documents. */
         @Owns { glob = "crates/sysml-core/src/model_api.rs"; }
+        port toolHandlersApiCalls : ~ToolHandlersApiCallsPort;
+        port apiAnalysisCalls : ApiAnalysisCallsPort;
+        port apiModelCalls : ApiModelCallsPort;
         perform action answerModelTree : ModelRequests::AnswerModelTree;
         perform action answerModelElement : ModelRequests::AnswerModelElement;
+        perform action answerModelValidate : ModelRequests::AnswerModelValidate;
+        perform action answerModelDocuments : ModelRequests::AnswerModelDocuments;
+        perform action describeElementForDisplay : ModelRequests::DescribeElementForDisplay;
     }
 
     #Leaf part def BatchApply {
         doc /* Runs many tool operations as one all-or-nothing transaction over one snapshot. */
         @Owns { glob = "crates/sysml-core/src/apply.rs"; }
+        port apiEditPlannerCalls : ApiEditPlannerCallsPort;
+        perform action parseOperationList : Transactions::ParseOperationList;
         perform action applyOperations : Transactions::ApplyOperations;
+        perform action followDependentsInBatch : Transactions::FollowDependentsInBatch;
     }
 
     #Leaf part def Facade {
-        doc /* The crate's module list and public re-exports. */
+        doc /* The crate root: the list of its public modules and the small shared types for a position, a severity and a diagnostic. */
         @Owns { glob = "crates/sysml-core/src/lib.rs"; }
+        port cliCoreCalls : ~CliCoreCallsPort;
+        port serverCoreCalls : ~ServerCoreCallsPort;
+        port projectApiCalls : ~ProjectApiCallsPort;
         perform action exposeCoreApi : Exposure::ExposeCoreApi;
     }
 }

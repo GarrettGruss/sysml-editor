@@ -1,94 +1,402 @@
 package FnExtensionHostDiagram {
     private import Arch::*;
     private import DoDAF::*;
+    private import InterfacesL1::*;
+    private import InnerExtensionHostDiagram::*;
     doc /* The functions of ExtensionHost (Diagram), grouped by capability. Each function is performed by exactly one component, which names it in a perform line. */
 
     package DiagramEditing {
-        doc /* Functions of DiagramEditorPanel about diagram editing. */
+        doc /* Functions of DiagramEditorPanel and DiagramCommands about diagram editing: opening, intents, model and layout edits, saving, undo, navigation, commands. */
         #SystemFunction action def OpenDiagramEditor {
-            doc /* Open a diagram file in the editor and send the first view model. */
+            doc /* Open a diagram file in the custom editor: read it, resolve it against the model, and send the page its first view model. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
+            out item diagramViewModel : InterfacesL1::DiagramViewModel;
+        }
+        #SystemFunction action def TimeDiagramOpen {
+            doc /* Split the time of an open into phases (read, resolved, page ready, drawn) and write them to the log. */
+            @Code { glob = "src/diagram/open-phases.ts"; }
+        }
+        #SystemFunction action def ReloadDiagramOnDiskChange {
+            doc /* Watch the file of an open diagram and reload it when it changes on disk, or warn when unsaved changes would be overwritten. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
+            @Code { glob = "src/diagram/read-settled.ts"; }
+            out item diagramSnapshot : DiagramSnapshot;
         }
         #SystemFunction action def HandleWebviewIntent {
-            doc /* Check an intent from the page and change the model or the layout. */
+            doc /* Take a message from the page (a layout edit, a selection, a navigation, a request to save) and apply it to the document or pass it on. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
+            in item diagramIntent : InterfacesL1::DiagramIntent;
         }
-        #SystemFunction action def SaveDiagram {
-            doc /* Save the layout and style of a diagram atomically on request. */
+        #SystemFunction action def CheckPageIntent {
+            doc /* Check the shape of a model intent from the page, which is untrusted input, before it reaches the model. */
+            @Code { glob = "src/diagram/intent-check.ts"; }
+            in item diagramIntent : InterfacesL1::DiagramIntent;
         }
-        #SystemFunction action def CreateNewDiagram {
-            doc /* Make a diagram for a chosen element and kind (SysML: New Diagram). */
+        #SystemFunction action def EditModelFromDiagram {
+            doc /* Turn a gesture on the diagram into a model edit that is saved at once: add, connect, relate, reconnect, nest, rename, set properties, set a transition, a state action or a direction. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
+            in item diagramIntent : InterfacesL1::DiagramIntent;
         }
-        #SystemFunction action def BuildDiagramsCommand {
-            doc /* Create and lay out all diagrams of the list with progress (SysML: Build Diagrams). */
+        #SystemFunction action def DeleteDiagramSelectionFromModel {
+            doc /* Delete the selected elements from the model, after showing what depends on them when asked. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
         }
-        #SystemFunction action def RunDiagramMenuCommand {
-            doc /* Run style, visibility, group, filter, expose and display commands that ask the user a value. */
+        #SystemFunction action def DuplicateDiagramSelection {
+            doc /* Duplicate the selected elements in the model and show the copies. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
+        }
+        #SystemFunction action def RejectStaleEdit {
+            doc /* Drop an edit made on a render of an earlier load, tell the user it was not applied and draw again. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
+        }
+        #SystemFunction action def ApplyNodeCommand {
+            doc /* Apply a command on the selected nodes in the open diagram: ask for what it needs through a picker, then make one layout edit, one model edit or one change of the selection, and say what it did. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
+            in item panelRequest : PanelRequest;
+            out item layoutEdit : LayoutEdit;
+        }
+        #SystemFunction action def StyleDiagramNodes {
+            doc /* Ask for and apply the style of selected nodes and the frame, banner and legend text of a diagram, as layout edits. */
+            @Code { glob = "src/diagram/style-commands.ts"; }
+            out item layoutEdit : LayoutEdit;
+        }
+        #SystemFunction action def ControlNodeVisibility {
+            doc /* Hide, fade, pin, filter, expose a package, display paths between nodes, switch icons and inherited members, and select nodes of the same kind or owner, as layout edits. */
+            @Code { glob = "src/diagram/visibility-commands.ts"; }
+            out item layoutEdit : LayoutEdit;
+        }
+        #SystemFunction action def ManageLayoutGroups {
+            doc /* Group for Layout, Add to Group, Remove from Group, Ungroup, Rename Group, Set Group Layout and Set Layout Strategy: plan the new groups and hand one change to the editor, which lays the changed groups out in one undo step. */
+            @Code { glob = "src/diagram/group-commands.ts"; }
+            out item layoutEdit : LayoutEdit;
         }
         #SystemFunction action def CopyPasteDiagramNodes {
-            doc /* Copy nodes and lines as references and paste them as a layout edit. */
+            doc /* Copy nodes and lines as references, never as model text, and paste them into any open diagram as a layout edit. */
+            @Code { glob = "src/diagram/clipboard.ts"; }
+            out item layoutEdit : LayoutEdit;
+        }
+        #SystemFunction action def ToggleLegendAndSwimlanes {
+            doc /* Switch the legend and, in an Action Flow view, the swimlanes on or off as a style edit of the diagram. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
+            out item layoutEdit : LayoutEdit;
+        }
+        #SystemFunction action def ManageDiagramAspects {
+            doc /* Save the style of the diagram as a named aspect, apply one, clear the active one or delete one. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
+            out item layoutEdit : LayoutEdit;
+        }
+        #SystemFunction action def RelinkUnresolvedEntry {
+            doc /* Let the user pick a new element for a diagram entry whose element is gone and link the entry to it. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
+            out item layoutEdit : LayoutEdit;
+        }
+        #SystemFunction action def NameNewElement {
+            doc /* Choose a default name for an element made from the palette that no member of the owner already has. */
+            @Code { glob = "src/diagram/naming.ts"; }
+        }
+        #SystemFunction action def SaveDiagram {
+            doc /* Save the layout and style of a diagram atomically on request; a diagram from New Diagram gets its file at the first save. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
+            in item diagramSnapshot : DiagramSnapshot;
+        }
+        #SystemFunction action def WriteDiagramFile {
+            doc /* Write a diagram file so that a reader never sees an empty or partial file, and create a new file only when none exists. */
+            @Code { glob = "src/diagram/{write-file,write-uri}.ts"; }
+            in item diagramDocumentContent : DiagramDocumentContent;
+        }
+        #SystemFunction action def RevertDiagram {
+            doc /* Reload an open diagram from disk and drop its unsaved changes. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
+            out item diagramSnapshot : DiagramSnapshot;
+        }
+        #SystemFunction action def BackUpDiagram {
+            doc /* Keep a backup of unsaved diagram text for VS Code, so that a closed window restores it. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
+            in item diagramSnapshot : DiagramSnapshot;
+        }
+        #SystemFunction action def RecordDiagramUndoStep {
+            doc /* Make each user edit one step of the undo stack of VS Code, together with the model edit it made, and mark the diagram as changed. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
+            in item layoutEdit : LayoutEdit;
+        }
+        #SystemFunction action def NavigateDiagramHistory {
+            doc /* Go Back and Go Forward through the diagrams opened in one editor group. */
+            @Code { glob = "src/diagram/nav-history.ts"; }
+        }
+        #SystemFunction action def SendDrillDownState {
+            doc /* Tell the page which nodes have a diagram of their own, the path of the open diagram and the rows of the Properties panel for the selection, after each change. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
+            @Code { glob = "src/diagram/origins.ts"; }
+            out item diagramViewModel : InterfacesL1::DiagramViewModel;
+        }
+        #SystemFunction action def IndexDiagramFiles {
+            doc /* Keep an index of the diagram files of the workspace and which element each shows, parsed once and kept current. */
+            @Code { glob = "src/diagram/diagram-index.ts"; }
+        }
+        #SystemFunction action def FollowSelectionIntoTree {
+            doc /* Let a selection in a diagram select the same element in the Model tree only when the tree is showing, and the other way into open diagrams. */
+            @Code { glob = "src/diagram/selection-follow.ts"; }
+        }
+        #SystemFunction action def SaveDiagramAsImage {
+            doc /* Save the diagram as a PNG or SVG file, or copy it as an image, in the light export theme or the editor look. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
+        }
+        #SystemFunction action def AnnounceEditResult {
+            doc /* Tell the page in words what a model edit or a command did, so that a screen reader says it. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
+            out item announcementText : InterfacesL1::AnnouncementText;
+        }
+        #SystemFunction action def StoreDrawnCrossings {
+            doc /* Keep the line crossings and the readability bar that the page last measured, for the lint and the agent tools. */
+            @Code { glob = "src/diagram/crossing-store.ts"; }
+            in item drawnMeasures : DrawnMeasures;
+        }
+        #SystemFunction action def RememberPanelChoices {
+            doc /* Keep the sizes and hiding of the palette and the Properties panel for the user and send them to every open diagram. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
+        }
+        #SystemFunction action def ShowTutorHighlight {
+            doc /* Ask the page to dim itself and spotlight a node or element with a callout, for the tutor that the agent drives. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
+        }
+        #SystemFunction action def RedrawOpenDiagrams {
+            doc /* Draw the open diagrams again after the model, the settings or the documents change, and drop the entries whose element was deleted. */
+            @Code { glob = "src/diagram/diagram-editor.ts"; }
+            in item viewModelRequest : ViewModelRequest;
+            out item diagramViewModel : InterfacesL1::DiagramViewModel;
+        }
+        #SystemFunction action def CreateNewDiagram {
+            doc /* Make a diagram for a chosen element and kind (SysML: New Diagram), with a valid file name that is free. */
+            @Code { glob = "src/diagram/commands.ts"; }
+            @Code { glob = "src/diagram/new-diagram.ts"; }
+        }
+        #SystemFunction action def BuildDiagramsCommand {
+            doc /* Create and lay out all diagrams of the list with progress and a summary (SysML: Build Diagrams). */
+            @Code { glob = "src/diagram/build-command.ts"; }
+            in item buildInput : BuildInput;
+            out item buildAnswer : BuildAnswer;
+        }
+        #SystemFunction action def RunDiagramMenuCommand {
+            doc /* Register and run the diagram commands of the menus and the command palette that act on the selected nodes (Show or Hide Parts and Ports, Display Related Elements, style, hide, fade, pin, filter, groups, copy and paste), in the active diagram or in the one the Diagram Outline shows. */
+            @Code { glob = "src/diagram/commands.ts"; }
+            out item panelRequest : PanelRequest;
         }
         #SystemFunction action def NavigateDrillDown {
-            doc /* Open Inside, Go Up, Go Back and Go Forward with the origin remembered per tab. */
+            doc /* Open Inside and Go Up from the tree, the page or the command palette, with the origin of each tab remembered. */
+            @Code { glob = "src/diagram/commands.ts"; }
         }
         #SystemFunction action def ShowInDiagram {
-            doc /* Show an element in the diagrams that hold it and follow the selection into the tree. */
+            doc /* Show an element in the diagrams that hold it and list where an element is shown (Show in Diagram, Shown In). */
+            @Code { glob = "src/diagram/commands.ts"; }
+            in item elementQuery : ElementQuery;
+            out item diagramHits : DiagramHits;
+        }
+        #SystemFunction action def AddElementsToDiagram {
+            doc /* Add the elements chosen in the tree or dragged onto the page to the open diagram as a layout edit (Add to Diagram). */
+            @Code { glob = "src/diagram/commands.ts"; }
+            out item layoutEdit : LayoutEdit;
+        }
+        #SystemFunction action def RunDiagramPageCommand {
+            doc /* Pass a command that the page runs (Auto-layout, align, arrange, snap, helper lines, focus, zoom detail, palette, properties, shortcuts) to the active diagram. */
+            @Code { glob = "src/diagram/commands.ts"; }
+            in item pageCommand : PageCommand;
+        }
+        #SystemFunction action def WatchDiagramFiles {
+            doc /* Watch the diagram files of the workspace and tell the editor and the index when one is created, changed or deleted. */
+            @Code { glob = "src/diagram/commands.ts"; }
         }
     }
 
     package State {
-        doc /* Functions of DiagramState about state. */
+        doc /* Functions of DiagramState about state: the open document, reconciling, pure edits and lookups. */
         #SystemFunction action def ReconcileDiagramWithModel {
             doc /* Re-link entries, detect renames and mark unresolved entries after a model change. */
+            @Code { glob = "src/diagram/reconcile.ts"; }
+            in item diagramDocumentContent : DiagramDocumentContent;
+            out item diagramSnapshot : DiagramSnapshot;
+        }
+        #SystemFunction action def ResolveDiagramEntries {
+            doc /* Find the model element that each entry of a diagram stands for, and the lines to draw between them. */
+            @Code { glob = "src/diagram/{resolve,relations}.ts"; }
+            in item diagramDocumentContent : DiagramDocumentContent;
+            out item resolvedDiagram : InterfacesL1::ResolvedDiagram;
         }
         #SystemFunction action def EditDiagramLayout {
-            doc /* Change position, size, route, style, visibility or groups of nodes in the open document. */
+            doc /* Change position, size, route, style or visibility of nodes in the open document, as pure edits that never touch the model. */
+            @Code { glob = "src/diagram/edits.ts"; }
+            in item layoutEdit : LayoutEdit;
+            out item diagramSnapshot : DiagramSnapshot;
+        }
+        #SystemFunction action def ApplyStyleAndVisibility {
+            doc /* Keep hidden compartments, the legend, named aspects, hide, fade and pin flags, the exposed package and the view options in the diagram file. */
+            @Code { glob = "src/diagram/{style,visibility}.ts"; }
+            in item layoutEdit : LayoutEdit;
+            out item diagramSnapshot : DiagramSnapshot;
+        }
+        #SystemFunction action def EditLayoutGroups {
+            doc /* Make a group of selected nodes, add to and remove from a group, nest, dissolve, rename and set its arrangement; groups are view data and the model is not touched. */
+            @Code { glob = "src/diagram/groups.ts"; }
+            in item layoutEdit : LayoutEdit;
+            out item diagramSnapshot : DiagramSnapshot;
+        }
+        #SystemFunction action def ShowAndHideRelatedElements {
+            doc /* Show or hide the parts and ports of a node and pull related elements into the diagram, as layout edits. */
+            @Code { glob = "src/diagram/related.ts"; }
+            in item layoutEdit : LayoutEdit;
+            out item diagramSnapshot : DiagramSnapshot;
         }
         #SystemFunction action def CreateDiagramFromModel {
             doc /* Build a diagram document for a root element and add elements to it. */
+            @Code { glob = "src/diagram/create.ts"; }
+            out item diagramDocumentContent : DiagramDocumentContent;
         }
         #SystemFunction action def FindDiagramsInside {
-            doc /* Find which diagrams are inside an element and which element shows where. */
+            doc /* Find which diagrams are inside an element, the path and the parent of a diagram, and the remembered origin of a drill-down. */
+            @Code { glob = "src/diagram/inside.ts"; }
+            out item diagramHits : DiagramHits;
+        }
+        #SystemFunction action def FindWhereElementIsShown {
+            doc /* Find the diagrams and tables that show an element. */
+            @Code { glob = "src/diagram/shown-in.ts"; }
+            in item elementQuery : ElementQuery;
+            out item diagramHits : DiagramHits;
+        }
+        #SystemFunction action def ListNodeRelations {
+            doc /* List what is inside a node, what it is connected to and which flows it has, for the Properties panel. */
+            @Code { glob = "src/diagram/connections.ts"; }
         }
         #SystemFunction action def TrackDiagramDirtyState {
-            doc /* Count edits and say whether the diagram is clean, dirty, saved or stale. */
+            doc /* Count edits and say whether the diagram is clean, dirty, saved or stale; decide how a save and an outside change are handled. */
+            @Code { glob = "src/diagram/session.ts"; }
+            out item diagramSnapshot : DiagramSnapshot;
+        }
+        #SystemFunction action def FollowPlannedModelChange {
+            doc /* Take the nodes and lines that a planned model edit added or dropped into an open diagram, without its layout. */
+            @Code { glob = "src/diagram/planned-change.ts"; }
+            in item diagramDocumentContent : DiagramDocumentContent;
+            out item followedDocument : DiagramDocumentContent;
+        }
+        #SystemFunction action def DeriveAllocationLines {
+            doc /* Draw each allocation record as a derived line, as the Rust core does. */
+            @Code { glob = "src/diagram/allocation-lines.ts"; }
+            in item diagramDocumentContent : DiagramDocumentContent;
+        }
+        #SystemFunction action def ReportSwimlanes {
+            doc /* Decide whether an Action Flow view has lanes by default and list its lanes in an answer. */
+            @Code { glob = "src/diagram/lanes.ts"; }
         }
     }
 
     package ViewModel {
-        doc /* Functions of DiagramViewModel about view model. */
+        doc /* Functions of DiagramViewModel about the view model, the lane plan, the outline and the palette. */
         #SystemFunction action def BuildViewModel {
             doc /* Compute nodes, lines, compartments and lanes from a diagram document and the model. */
+            @Code { glob = "src/diagram/view-model.ts"; }
+            in item viewModelRequest : ViewModelRequest;
+            out item diagramViewModel : InterfacesL1::DiagramViewModel;
         }
         #SystemFunction action def PlanSwimlanes {
             doc /* Decide each action's lane and the order of lanes and nodes. */
+            @Code { glob = "src/diagram/lane-plan.ts"; }
+            in item viewModelRequest : ViewModelRequest;
         }
         #SystemFunction action def BuildDiagramOutline {
-            doc /* Write the diagram as nested text for screen readers and the outline view. */
+            doc /* Write the diagram as nested text for screen readers and the Diagram Outline view. */
+            @Code { glob = "src/diagram/outline.ts"; }
+            in item diagramViewModel : InterfacesL1::DiagramViewModel;
         }
         #SystemFunction action def ListPaletteKinds {
-            doc /* Say which element kinds a diagram kind can create. */
+            doc /* Say which element kinds and connection tools a diagram kind can create. */
+            @Code { glob = "src/diagram/{palette,authoring}.ts"; }
+        }
+        #SystemFunction action def SpeakDiagramItems {
+            doc /* Say what an item is and what an edit did in short text for people, the kind and the name first. */
+            @Code { glob = "src/diagram/spoken.ts"; }
+            out item announcementText : InterfacesL1::AnnouncementText;
+        }
+        #SystemFunction action def KeepOrDropStoredRoute {
+            doc /* Decide whether a stored line route still fits its nodes or must be drawn again. */
+            @Code { glob = "src/diagram/route-fit.ts"; }
         }
     }
 
     package Agent {
-        doc /* Functions of DiagramAgentService about agent. */
+        doc /* Functions of DiagramAgentService about the diagram tools of agents. */
         #SystemFunction action def ServeAgentDiagramCall {
-            doc /* Run a diagram tool call against an open or closed diagram. */
+            doc /* Give the agent tools the diagram service of the open editor: list, read, write, render and look at the editor state. */
+            @Code { glob = "src/diagram/agent-service.ts"; }
+            in item agentDiagramRequest : AgentDiagramRequest;
+            out item agentDiagramAnswer : AgentDiagramAnswer;
+        }
+        #SystemFunction action def ListDiagramsForAgent {
+            doc /* Answer sysml_list_diagrams: the diagram files of the workspace within a cap. */
+            @Code { glob = "src/diagram/agent/diagram-tools.ts"; }
+        }
+        #SystemFunction action def ReadDiagramForAgent {
+            doc /* Answer sysml_read_diagram: the content of a diagram as JSON or as a PNG image. */
+            @Code { glob = "src/diagram/agent/diagram-tools.ts"; }
+            out item agentDiagramAnswer : AgentDiagramAnswer;
+        }
+        #SystemFunction action def CheckDiagramForAgent {
+            doc /* Answer sysml_diagram_check: the problems of a diagram, such as crossings, unresolved entries and size. */
+            @Code { glob = "src/diagram/agent/diagram-tools.ts"; }
+        }
+        #SystemFunction action def CreateDiagramForAgent {
+            doc /* Answer sysml_create_diagram: make a diagram for an element and kind. */
+            @Code { glob = "src/diagram/agent/diagram-tools.ts"; }
+        }
+        #SystemFunction action def ChangeDiagramContentForAgent {
+            doc /* Answer sysml_add_to_diagram and sysml_remove_from_diagram: add elements and lines to a diagram or take them out. */
+            @Code { glob = "src/diagram/agent/diagram-tools.ts"; }
+        }
+        #SystemFunction action def LayoutDiagramForAgent {
+            doc /* Answer sysml_layout_diagram: lay a diagram out through the page and say how readable the result is. */
+            @Code { glob = "src/diagram/agent/diagram-tools.ts"; }
+        }
+        #SystemFunction action def ApplyDiagramViewForAgent {
+            doc /* Answer sysml_apply_diagram_aspect, sysml_show_hide_diagram_members and sysml_diagram_view: change the style, the members shown and the view options of a diagram. */
+            @Code { glob = "src/diagram/agent/diagram-tools.ts"; }
+        }
+        #SystemFunction action def ReadEditorContextTool {
+            doc /* Answer sysml_get_editor_context: the open diagrams, the selection and what the user sees. */
+            @Code { glob = "src/diagram/agent/diagram-tools.ts"; }
+        }
+        #SystemFunction action def BuildDiagramsForAgent {
+            doc /* Write the files of a build, lay out and save each diagram that needs it, skip a diagram open with unsaved changes and answer one line for each diagram that is not ok. */
+            @Code { glob = "src/diagram/build-diagrams.ts"; }
+            in item buildInput : BuildInput;
+            out item buildAnswer : BuildAnswer;
         }
         #SystemFunction action def DescribeDiagramForAgent {
             doc /* Give a bounded description of a diagram with its lanes and nodes. */
+            @Code { glob = "src/diagram/describe.ts"; }
+            out item agentDiagramAnswer : AgentDiagramAnswer;
         }
         #SystemFunction action def RenderDiagramImage {
-            doc /* Render a diagram image through the page within a size cap and a queue. */
+            doc /* Render a diagram image through the page, one at a time with a bounded queue and within a size cap. */
+            @Code { glob = "src/diagram/{agent-guards,agent-service}.ts"; }
+            out item agentDiagramAnswer : AgentDiagramAnswer;
+        }
+        #SystemFunction action def RunGestureForAgent {
+            doc /* Run a gesture that the agent drives and fail when the editor dropped its model edit for a stale generation. */
+            @Code { glob = "src/diagram/gesture-drop.ts"; }
         }
     }
 
     package Lint {
-        doc /* Functions of DiagramLint about lint. */
+        doc /* Functions of DiagramLint about the diagram linter and the Problems view. */
         #SystemFunction action def LintDiagram {
-            doc /* List size and lifeline warnings of a diagram. */
+            doc /* List size, idle lifeline and routing warnings of a diagram. */
+            @Code { glob = "src/diagram/lint.ts"; }
+            in item crossingMeasures : CrossingMeasures;
         }
         #SystemFunction action def PublishDiagramProblems {
-            doc /* Show diagram problems in the Problems view on a schedule. */
+            doc /* Show diagram problems in the Problems view for the saved diagram files, on a schedule. */
+            @Code { glob = "src/diagnostics/diagram-publisher.ts"; }
+        }
+        #SystemFunction action def PlanLintRuns {
+            doc /* Decide when the linter may read the index and which files to lint again after a change. */
+            @Code { glob = "src/diagnostics/lint-plan.ts"; }
         }
     }
 }

@@ -1,0 +1,265 @@
+package ReqProjectServers {
+    private import Arch::*;
+    requirement <'PSV'> ProjectServersCapability {
+        doc /* Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs. */
+        @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Purpose"; }
+        requirement <'PSV-01'> OneModelPerProject {
+            doc /* The language server SHALL keep a separate model for each project of the workspace in one server process. Names, references, renames, completion and diagnostics of a project SHALL use only that project's files, its declared dependencies and the standard library. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "One model per project"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-01.1'> SamePackageNameInTwoProjects {
+                doc /* WHEN two projects of one workspace each declare a package named `Vehicle` THEN each resolves and lists its own `Vehicle`, and renaming one changes no file of the other */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "One model per project: Same package name in two projects"; }
+            }
+        }
+        requirement <'PSV-02'> FoldersWithoutAManifest {
+            doc /* Workspace folders that have no `sysml.toml` at or above them SHALL share one model, in which names resolve between the folders. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Folders without a manifest"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-02.1'> TwoPlainFolders {
+                doc /* WHEN a workspace has two folders without a manifest and a file in one names a package of the other THEN the name resolves */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Folders without a manifest: Two plain folders"; }
+            }
+            requirement <'PSV-02.2'> RepositoryWithOneProjectInASubfolder {
+                doc /* WHEN the opened folder has no manifest and no model file outside one nested project THEN the workspace has one project */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Folders without a manifest: Repository with one project in a subfolder"; }
+            }
+        }
+        requirement <'PSV-03'> ProjectOfAFile {
+            doc /* A file SHALL belong to the project with the nearest root above it. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Project of a file"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-03.1'> NestedProject {
+                doc /* WHEN a file lies in a nested project below a workspace folder without a manifest THEN it belongs to the nested project only */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Project of a file: Nested project"; }
+            }
+        }
+        requirement <'PSV-04'> DocumentsOutsideEveryProject {
+            doc /* An open document that belongs to no project and to no dependency of one SHALL belong to the model of the folders without a manifest, and SHALL NOT appear in any project. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Documents outside every project"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-04.1'> FileFromElsewhere {
+                doc /* WHEN a user opens a file outside every workspace folder that declares a package of the same name as a project's THEN the project's names and diagnostics do not change */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Documents outside every project: File from elsewhere"; }
+            }
+        }
+        requirement <'PSV-05'> DiagramsOfAProject {
+            doc /* A diagram SHALL resolve in the project that contains its file. It SHALL show elements of another project only when that project is a declared dependency. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Diagrams of a project"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-05.1'> ElementOfASiblingProject {
+                doc /* WHEN a diagram names an element of an open project that is not a declared dependency THEN the node is shown as unresolved */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Diagrams of a project: Element of a sibling project"; }
+            }
+        }
+        requirement <'PSV-06'> ProjectOfACall {
+            doc /* A model request or agent tool call SHALL run in the project given by its `project` argument, else in the one project to which every file, diagram and element it names belongs, else in the only project. Any other call SHALL be refused with `project-ambiguous`, the names and roots of the projects, and no change. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Project of a call"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-06.1'> FileDecides {
+                doc /* WHEN an agent calls a tool with a file path inside the second project THEN the call runs in the second project */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Project of a call: File decides"; }
+            }
+            requirement <'PSV-06.2'> AmbiguousElement {
+                doc /* WHEN an agent calls a write tool with a qualified name that exists in both projects and no `project` THEN the call is refused with `project-ambiguous` and nothing changes */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Project of a call: Ambiguous element"; }
+            }
+            requirement <'PSV-06.3'> ActiveEditor {
+                doc /* WHEN the same call is made while a file of the first project is the active editor THEN it is refused in the same way */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Project of a call: Active editor"; }
+            }
+        }
+        requirement <'PSV-07'> CallsThatList {
+            doc /* A tool call that lists files, diagrams, elements or problems and names no project SHALL answer for every project, each result with its project. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Calls that list"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-07.1'> ListFiles {
+                doc /* WHEN `sysml_list_files` runs without arguments in a workspace with two projects THEN the files of both are returned, each with its project */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Calls that list: List files"; }
+            }
+        }
+        requirement <'PSV-08'> CommandLineInAnOpenWorkspace {
+            doc /* A CLI command that reaches a running server SHALL act on the project of the folder it was started in. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Command line in an open workspace"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-08.1'> RenameFromAProjectFolder {
+                doc /* WHEN `sysml rename` runs in the folder of the second project while VS Code has both open THEN the element of the second project is renamed */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Command line in an open workspace: Rename from a project folder"; }
+            }
+        }
+        requirement <'PSV-09'> IDFilePerProject {
+            doc /* Each project SHALL keep its element IDs in `.sysml/ids.json` at its own root, for its own files only, with paths relative to that root. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "ID file per project"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-09.1'> DeleteInOneProject {
+                doc /* WHEN a file of project B is deleted THEN project A's `.sysml/ids.json` is not written */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "ID file per project: Delete in one project"; }
+            }
+        }
+        requirement <'PSV-10'> MigrationOfASharedIDFile {
+            doc /* An ID file that holds entries of other open projects SHALL be divided when it is loaded, after a backup copy is made. Each entry SHALL be moved to the ID file of the project its file belongs to, with its ID unchanged. Where that ID file already has entries for the same file, those SHALL be kept instead. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Migration of a shared ID file"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-10.1'> TwoRoots {
+                doc /* WHEN a workspace with two projects has one ID file at the first root with files of both THEN after loading, each project's ID file holds its own entries with the same IDs, and a backup of the old file exists */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Migration of a shared ID file: Two roots"; }
+            }
+            requirement <'PSV-10.2'> ProjectHasItsOwnIDFile {
+                doc /* WHEN the second project already has an ID file with other IDs for the same elements THEN those IDs are kept, and diagrams that used the other IDs still show the elements they have a hint for */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Migration of a shared ID file: Project has its own ID file"; }
+            }
+        }
+        requirement <'PSV-11'> MigrationLosesNoEntry {
+            doc /* An entry SHALL be removed from the old ID file only after it was written to its new one, and an entry whose file belongs to no open project SHALL stay in the old file. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Migration loses no entry"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-11.1'> TargetCannotBeWritten {
+                doc /* WHEN the second project's folder is read-only THEN the old ID file keeps its entries */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Migration loses no entry: Target cannot be written"; }
+            }
+            requirement <'PSV-11.2'> FolderNotOpen {
+                doc /* WHEN the old ID file has entries of a folder that is not open now THEN they are unchanged after loading */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Migration loses no entry: Folder not open"; }
+            }
+        }
+        requirement <'PSV-12'> DependenciesBetweenOpenProjects {
+            doc /* The model of a project SHALL contain its `path` dependencies that are also open, with their unsaved edits, and SHALL update its diagnostics when they change. Problems in a file SHALL be shown once. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Dependencies between open projects"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-12.1'> DependencyChange {
+                doc /* WHEN a declaration in project B is deleted in the editor and project A refers to it THEN A's references show as unresolved without a restart */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Dependencies between open projects: Dependency change"; }
+            }
+        }
+        requirement <'PSV-13'> EditingAnOpenDependency {
+            doc /* An edit of an element of an open dependency, made from the dependent project, SHALL be made in the element's own project. Elements of dependencies that are not open SHALL be read-only. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Editing an open dependency"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-13.1'> EditFromADiagram {
+                doc /* WHEN a user changes the multiplicity of B's part on a diagram of project A, with both open THEN B's file is changed and saved */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Editing an open dependency: Edit from a diagram"; }
+            }
+        }
+        requirement <'PSV-14'> RenameAcrossOpenProjects {
+            doc /* Renaming an element SHALL update its references in the files and diagrams of every open project that depends on its project, directly or through other projects, in one edit that one undo reverses. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Rename across open projects"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-14.1'> RenameInADependency {
+                doc /* WHEN an element of B with two references and one diagram node in project A is renamed THEN B and A are changed and saved, nothing in A becomes unresolved, and one undo restores both */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Rename across open projects: Rename in a dependency"; }
+            }
+            requirement <'PSV-14.2'> RenameFromAReference {
+                doc /* WHEN a user presses F2 on a reference in A to an element of B THEN the result is the same */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Rename across open projects: Rename from a reference"; }
+            }
+            requirement <'PSV-14.3'> DependentCannotFollow {
+                doc /* WHEN the new name would make a name in A resolve to another element THEN the rename is refused, names project A, and changes nothing */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Rename across open projects: Dependent cannot follow"; }
+            }
+        }
+        requirement <'PSV-15'> DeleteAcrossOpenProjects {
+            doc /* Deleting an element SHALL list its uses in every open project that depends on its project, with the project of each, before the user confirms and in the result. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Delete across open projects"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-15.1'> ElementUsedInADependent {
+                doc /* WHEN a user deletes an element of B that A uses twice THEN the confirmation lists the two uses and names project A */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Delete across open projects: Element used in a dependent"; }
+            }
+        }
+        requirement <'PSV-16'> DependentsThatAreNotOpen {
+            doc /* The result of a rename or delete SHALL name each project inside the workspace folders that is not loaded and depends on the changed project, as not updated. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Dependents that are not open"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-16.1'> ProjectBelowAnotherProject {
+                doc /* WHEN an element of B is renamed and a folder inside project A holds a manifest with a dependency on B that is not loaded THEN the result names that project as not updated */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Dependents that are not open: Project below another project"; }
+            }
+        }
+        requirement <'PSV-17'> OtherEditsStayInOneProject {
+            doc /* An edit that would move or copy content from one project to another SHALL be refused with the names of both. The result of a move inside a project SHALL say how many references in which open dependents no longer resolve. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Other edits stay in one project"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-17.1'> MoveBetweenProjects {
+                doc /* WHEN a user drags an element from one project to a package of another THEN the move is refused and nothing changes */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Other edits stay in one project: Move between projects"; }
+            }
+        }
+        requirement <'PSV-18'> UndoWithSeveralProjects {
+            doc /* Undo of a model edit SHALL restore the files of that edit, whichever project was edited since. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Undo with several projects"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-18.1'> EditsInTwoProjects {
+                doc /* WHEN a user edits project A, then project B, and undoes both edits THEN both projects have their original text */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Undo with several projects: Edits in two projects"; }
+            }
+        }
+        requirement <'PSV-19'> AddingAndRemovingFolders {
+            doc /* Adding or removing a workspace folder SHALL add or remove its project without a restart of the server and without a change to other projects. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Adding and removing folders"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-19.1'> RemoveAFolder {
+                doc /* WHEN a workspace folder is removed THEN its problems disappear, its element IDs are saved, and other projects are unchanged */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Adding and removing folders: Remove a folder"; }
+            }
+        }
+        requirement <'PSV-20'> ManifestsCreatedAndDeleted {
+            doc /* Creating or deleting a `sysml.toml` SHALL move the files below it to the project they now belong to, keeping their element IDs and open buffers. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Manifests created and deleted"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-20.1'> NewManifest {
+                doc /* WHEN a `sysml.toml` is created in a subfolder of a workspace folder that has no manifest THEN the files below it form a project of their own and their element IDs are unchanged */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Manifests created and deleted: New manifest"; }
+            }
+        }
+        requirement <'PSV-21'> ModelViewWithSeveralProjects {
+            doc /* With two or more projects the Model view SHALL show one top-level node per project that contains that project's tree, and search results SHALL name their project. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Model view with several projects"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-21.1'> TwoProjects {
+                doc /* WHEN a workspace has two projects THEN the first level lists both by name, each with its own packages */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Model view with several projects: Two projects"; }
+            }
+        }
+        requirement <'PSV-22'> OneProjectUnchanged {
+            doc /* In a workspace with one project the requests, replies, Model view and diagnostics SHALL be the same as before this change. */
+            @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "One project unchanged"; }
+            @Status { value = "implemented"; }
+            requirement <'PSV-22.1'> OneProject {
+                doc /* WHEN a workspace has one project THEN the tree has no project node, tool replies have no `project` field and every existing golden output is byte-equal */
+                @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "One project unchanged: One project"; }
+            }
+        }
+    }
+    satisfy ProjectServersCapability::OneModelPerProject by LanguageServerStructure::ProjectState;
+    satisfy ProjectServersCapability::FoldersWithoutAManifest by LanguageServerStructure::ProjectState;
+    satisfy ProjectServersCapability::ProjectOfAFile by LanguageServerStructure::ProjectState;
+    satisfy ProjectServersCapability::ProjectOfAFile by RustCoreStructure::Scope;
+    satisfy ProjectServersCapability::DocumentsOutsideEveryProject by LanguageServerStructure::ProjectState;
+    satisfy ProjectServersCapability::DiagramsOfAProject by LanguageServerStructure::ProjectState;
+    satisfy ProjectServersCapability::DiagramsOfAProject by RustCoreStructure::DiagramFile;
+    satisfy ProjectServersCapability::ProjectOfACall by LanguageServerStructure::ProjectState;
+    satisfy ProjectServersCapability::ProjectOfACall by ExtensionHostStructure::ServerLink;
+    satisfy ProjectServersCapability::CallsThatList by LanguageServerStructure::ProjectState;
+    satisfy ProjectServersCapability::CommandLineInAnOpenWorkspace by CliStructure::HeadlessAccess;
+    satisfy ProjectServersCapability::IDFilePerProject by RustCoreStructure::ElementIds;
+    satisfy ProjectServersCapability::IDFilePerProject by LanguageServerStructure::ProjectState;
+    satisfy ProjectServersCapability::MigrationOfASharedIDFile by RustCoreStructure::ElementIds;
+    satisfy ProjectServersCapability::MigrationOfASharedIDFile by LanguageServerStructure::ProjectState;
+    satisfy ProjectServersCapability::MigrationLosesNoEntry by RustCoreStructure::ElementIds;
+    satisfy ProjectServersCapability::DependenciesBetweenOpenProjects by LanguageServerStructure::ProjectState;
+    satisfy ProjectServersCapability::EditingAnOpenDependency by LanguageServerStructure::PlanService;
+    satisfy ProjectServersCapability::RenameAcrossOpenProjects by LanguageServerStructure::FollowService;
+    satisfy ProjectServersCapability::RenameAcrossOpenProjects by RustCoreEditStructure::RenameMove;
+    satisfy ProjectServersCapability::DeleteAcrossOpenProjects by LanguageServerStructure::FollowService;
+    satisfy ProjectServersCapability::DeleteAcrossOpenProjects by RustCoreEditStructure::RenameMove;
+    satisfy ProjectServersCapability::DependentsThatAreNotOpen by LanguageServerStructure::FollowService;
+    satisfy ProjectServersCapability::OtherEditsStayInOneProject by LanguageServerStructure::ProjectState;
+    satisfy ProjectServersCapability::OtherEditsStayInOneProject by ExtensionHostStructure::ModelTreeView;
+    satisfy ProjectServersCapability::UndoWithSeveralProjects by ExtensionHostStructure::ModelService;
+    satisfy ProjectServersCapability::AddingAndRemovingFolders by ExtensionHostStructure::ServerLink;
+    satisfy ProjectServersCapability::AddingAndRemovingFolders by LanguageServerStructure::ProjectState;
+    satisfy ProjectServersCapability::ManifestsCreatedAndDeleted by LanguageServerStructure::ProjectState;
+    satisfy ProjectServersCapability::ManifestsCreatedAndDeleted by ExtensionHostStructure::ServerLink;
+    satisfy ProjectServersCapability::ModelViewWithSeveralProjects by ExtensionHostStructure::ModelTreeView;
+    satisfy ProjectServersCapability::OneProjectUnchanged by LanguageServerStructure::ProjectState;
+}

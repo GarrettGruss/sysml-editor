@@ -4,64 +4,164 @@ package ExtensionHostDiagramStructure {
     private import InterfacesL1::*;
     private import ContextInterfaces::*;
     private import FnExtensionHostDiagram::*;
+    private import InnerExtensionHostDiagram::*;
     doc /* The parts of ExtensionHost (Diagram): its components and, below them, the leaf components that own the code. */
 
     #Component part def DiagramEditor {
-        doc /* The host side of the diagram editor. */
+        doc /* The host side of the diagram editor: the custom editor for diagram files and its commands, the state of each open diagram, the view model sent to the page, the tools for agents and the diagram lint. */
         part diagramEditorPanel : DiagramEditorPanel;
+        part diagramCommands : DiagramCommands;
         part diagramState : DiagramState;
         part diagramViewModel : DiagramViewModel;
         part diagramAgentService : DiagramAgentService;
         part diagramLint : DiagramLint;
+        interface panelStateCalls : PanelStateCalls connect diagramEditorPanel.panelStateCalls to diagramState.panelStateCalls;
+        interface panelViewModelCalls : PanelViewModelCalls connect diagramEditorPanel.panelViewModelCalls to diagramViewModel.panelViewModelCalls;
+        interface agentPanelCalls : AgentPanelCalls connect diagramAgentService.agentPanelCalls to diagramEditorPanel.agentPanelCalls;
+        interface crossingMeasureReads : CrossingMeasureReads connect diagramLint.crossingMeasureReads to diagramEditorPanel.crossingMeasureReads;
+        interface commandsPanelCalls : CommandsPanelCalls connect diagramCommands.commandsPanelCalls to diagramEditorPanel.commandsPanelCalls;
+        interface commandsStateCalls : CommandsStateCalls connect diagramCommands.commandsStateCalls to diagramState.commandsStateCalls;
+        interface commandsAgentCalls : CommandsAgentCalls connect diagramCommands.commandsAgentCalls to diagramAgentService.commandsAgentCalls;
+        interface commandsViewModelCalls : CommandsViewModelCalls connect diagramCommands.commandsViewModelCalls to diagramViewModel.commandsViewModelCalls;
+        interface agentStateCalls : AgentStateCalls connect diagramAgentService.agentStateCalls to diagramState.agentStateCalls;
+        interface stateViewModelCalls : StateViewModelCalls connect diagramState.stateViewModelCalls to diagramViewModel.stateViewModelCalls;
+        interface lintStateCalls : LintStateCalls connect diagramLint.lintStateCalls to diagramState.lintStateCalls;
+        interface agentViewModelCalls : AgentViewModelCalls connect diagramAgentService.agentViewModelCalls to diagramViewModel.agentViewModelCalls;
+        interface lintViewModelCalls : LintViewModelCalls connect diagramLint.lintViewModelCalls to diagramViewModel.lintViewModelCalls;
     }
 
     #Leaf part def DiagramEditorPanel {
-        doc /* The custom editor for .sysmld files: owns documents and the messages with the page, the diagram commands, the clipboard, drill-down, undo and the file watcher, and writes files atomically. */
-        @Owns { glob = "src/diagram/{diagram-editor,commands,new-diagram,build-command,group-commands,style-commands,visibility-commands,write-file,write-uri,open-phases,nav-history,origins,clipboard,crossing-store,diagram-index,naming,selection-follow,read-settled,intent-check}.ts"; }
+        doc /* The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, drill-down origins, back and forward, the index of diagram files and the file watcher, and writes files atomically. */
+        @Owns { glob = "src/diagram/{diagram-editor,group-commands,style-commands,visibility-commands,clipboard,write-file,write-uri,open-phases,nav-history,origins,crossing-store,diagram-index,naming,selection-follow,read-settled,intent-check}.ts"; }
+        port panelStateCalls : PanelStateCallsPort;
+        port panelViewModelCalls : PanelViewModelCallsPort;
+        port agentPanelCalls : ~AgentPanelCallsPort;
+        port crossingMeasureReads : ~CrossingMeasureReadsPort;
+        port commandsPanelCalls : ~CommandsPanelCallsPort;
         perform action openDiagramEditor : DiagramEditing::OpenDiagramEditor;
+        perform action timeDiagramOpen : DiagramEditing::TimeDiagramOpen;
+        perform action reloadDiagramOnDiskChange : DiagramEditing::ReloadDiagramOnDiskChange;
         perform action handleWebviewIntent : DiagramEditing::HandleWebviewIntent;
+        perform action checkPageIntent : DiagramEditing::CheckPageIntent;
+        perform action editModelFromDiagram : DiagramEditing::EditModelFromDiagram;
+        perform action deleteDiagramSelectionFromModel : DiagramEditing::DeleteDiagramSelectionFromModel;
+        perform action duplicateDiagramSelection : DiagramEditing::DuplicateDiagramSelection;
+        perform action rejectStaleEdit : DiagramEditing::RejectStaleEdit;
+        perform action applyNodeCommand : DiagramEditing::ApplyNodeCommand;
+        perform action styleDiagramNodes : DiagramEditing::StyleDiagramNodes;
+        perform action controlNodeVisibility : DiagramEditing::ControlNodeVisibility;
+        perform action manageLayoutGroups : DiagramEditing::ManageLayoutGroups;
+        perform action copyPasteDiagramNodes : DiagramEditing::CopyPasteDiagramNodes;
+        perform action toggleLegendAndSwimlanes : DiagramEditing::ToggleLegendAndSwimlanes;
+        perform action manageDiagramAspects : DiagramEditing::ManageDiagramAspects;
+        perform action relinkUnresolvedEntry : DiagramEditing::RelinkUnresolvedEntry;
+        perform action nameNewElement : DiagramEditing::NameNewElement;
         perform action saveDiagram : DiagramEditing::SaveDiagram;
+        perform action writeDiagramFile : DiagramEditing::WriteDiagramFile;
+        perform action revertDiagram : DiagramEditing::RevertDiagram;
+        perform action backUpDiagram : DiagramEditing::BackUpDiagram;
+        perform action recordDiagramUndoStep : DiagramEditing::RecordDiagramUndoStep;
+        perform action navigateDiagramHistory : DiagramEditing::NavigateDiagramHistory;
+        perform action sendDrillDownState : DiagramEditing::SendDrillDownState;
+        perform action indexDiagramFiles : DiagramEditing::IndexDiagramFiles;
+        perform action followSelectionIntoTree : DiagramEditing::FollowSelectionIntoTree;
+        perform action saveDiagramAsImage : DiagramEditing::SaveDiagramAsImage;
+        perform action announceEditResult : DiagramEditing::AnnounceEditResult;
+        perform action storeDrawnCrossings : DiagramEditing::StoreDrawnCrossings;
+        perform action rememberPanelChoices : DiagramEditing::RememberPanelChoices;
+        perform action showTutorHighlight : DiagramEditing::ShowTutorHighlight;
+        perform action redrawOpenDiagrams : DiagramEditing::RedrawOpenDiagrams;
+    }
+
+    #Leaf part def DiagramCommands {
+        doc /* The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace. */
+        @Owns { glob = "src/diagram/{commands,new-diagram,build-command}.ts"; }
+        port commandsPanelCalls : CommandsPanelCallsPort;
+        port commandsStateCalls : CommandsStateCallsPort;
+        port commandsAgentCalls : CommandsAgentCallsPort;
+        port commandsViewModelCalls : CommandsViewModelCallsPort;
         perform action createNewDiagram : DiagramEditing::CreateNewDiagram;
         perform action buildDiagramsCommand : DiagramEditing::BuildDiagramsCommand;
         perform action runDiagramMenuCommand : DiagramEditing::RunDiagramMenuCommand;
-        perform action copyPasteDiagramNodes : DiagramEditing::CopyPasteDiagramNodes;
         perform action navigateDrillDown : DiagramEditing::NavigateDrillDown;
         perform action showInDiagram : DiagramEditing::ShowInDiagram;
+        perform action addElementsToDiagram : DiagramEditing::AddElementsToDiagram;
+        perform action runDiagramPageCommand : DiagramEditing::RunDiagramPageCommand;
+        perform action watchDiagramFiles : DiagramEditing::WatchDiagramFiles;
     }
 
     #Leaf part def DiagramState {
-        doc /* The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, layout-only edits (style, visibility, groups, related elements), creation from the model and lookup of what is inside or shown where. */
+        doc /* The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where. */
         @Owns { glob = "src/diagram/{session,edits,reconcile,style,visibility,groups,create,related,planned-change,resolve,relations,allocation-lines,lanes,inside,connections,shown-in}.ts"; }
+        port panelStateCalls : ~PanelStateCallsPort;
+        port commandsStateCalls : ~CommandsStateCallsPort;
+        port agentStateCalls : ~AgentStateCallsPort;
+        port stateViewModelCalls : StateViewModelCallsPort;
+        port lintStateCalls : ~LintStateCallsPort;
         perform action reconcileDiagramWithModel : State::ReconcileDiagramWithModel;
+        perform action resolveDiagramEntries : State::ResolveDiagramEntries;
         perform action editDiagramLayout : State::EditDiagramLayout;
+        perform action applyStyleAndVisibility : State::ApplyStyleAndVisibility;
+        perform action editLayoutGroups : State::EditLayoutGroups;
+        perform action showAndHideRelatedElements : State::ShowAndHideRelatedElements;
         perform action createDiagramFromModel : State::CreateDiagramFromModel;
         perform action findDiagramsInside : State::FindDiagramsInside;
+        perform action findWhereElementIsShown : State::FindWhereElementIsShown;
+        perform action listNodeRelations : State::ListNodeRelations;
         perform action trackDiagramDirtyState : State::TrackDiagramDirtyState;
+        perform action followPlannedModelChange : State::FollowPlannedModelChange;
+        perform action deriveAllocationLines : State::DeriveAllocationLines;
+        perform action reportSwimlanes : State::ReportSwimlanes;
     }
 
     #Leaf part def DiagramViewModel {
-        doc /* Computes the plain-JSON view model the page draws and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette. */
+        doc /* Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette. */
         @Owns { glob = "src/diagram/{view-model,protocol,lane-plan,spoken,palette,outline,route-fit,authoring}.ts"; }
+        port panelViewModelCalls : ~PanelViewModelCallsPort;
+        port commandsViewModelCalls : ~CommandsViewModelCallsPort;
+        port stateViewModelCalls : ~StateViewModelCallsPort;
+        port agentViewModelCalls : ~AgentViewModelCallsPort;
+        port lintViewModelCalls : ~LintViewModelCallsPort;
         perform action buildViewModel : ViewModel::BuildViewModel;
         perform action planSwimlanes : ViewModel::PlanSwimlanes;
         perform action buildDiagramOutline : ViewModel::BuildDiagramOutline;
         perform action listPaletteKinds : ViewModel::ListPaletteKinds;
+        perform action speakDiagramItems : ViewModel::SpeakDiagramItems;
+        perform action keepOrDropStoredRoute : ViewModel::KeepOrDropStoredRoute;
     }
 
     #Leaf part def DiagramAgentService {
-        doc /* The diagram service for agent tools in the open editor: the render queue, the image size cap, descriptions of diagrams and the build steps. */
+        doc /* The diagram service for the agent tools in the open editor: the twelve diagram tools, the render queue, the image size cap, the descriptions of diagrams and the build steps. */
         @Owns { glob = "src/diagram/{agent-service,agent-guards,build-diagrams,describe,gesture-drop}.ts"; }
         @Owns { glob = "src/diagram/agent/**"; }
+        port agentPanelCalls : AgentPanelCallsPort;
+        port commandsAgentCalls : ~CommandsAgentCallsPort;
+        port agentStateCalls : AgentStateCallsPort;
+        port agentViewModelCalls : AgentViewModelCallsPort;
         perform action serveAgentDiagramCall : Agent::ServeAgentDiagramCall;
+        perform action listDiagramsForAgent : Agent::ListDiagramsForAgent;
+        perform action readDiagramForAgent : Agent::ReadDiagramForAgent;
+        perform action checkDiagramForAgent : Agent::CheckDiagramForAgent;
+        perform action createDiagramForAgent : Agent::CreateDiagramForAgent;
+        perform action changeDiagramContentForAgent : Agent::ChangeDiagramContentForAgent;
+        perform action layoutDiagramForAgent : Agent::LayoutDiagramForAgent;
+        perform action applyDiagramViewForAgent : Agent::ApplyDiagramViewForAgent;
+        perform action readEditorContextTool : Agent::ReadEditorContextTool;
+        perform action buildDiagramsForAgent : Agent::BuildDiagramsForAgent;
         perform action describeDiagramForAgent : Agent::DescribeDiagramForAgent;
         perform action renderDiagramImage : Agent::RenderDiagramImage;
+        perform action runGestureForAgent : Agent::RunGestureForAgent;
     }
 
     #Leaf part def DiagramLint {
-        doc /* Warns about diagrams that are too large or have idle lifelines and publishes diagram problems to the Problems view. */
+        doc /* Warns about diagrams that are too large, have idle lifelines or routes that fail the routing goals, and publishes diagram problems to the Problems view. */
         @Owns { glob = "src/diagnostics/**"; }
         @Owns { glob = "src/diagram/lint.ts"; }
+        port crossingMeasureReads : CrossingMeasureReadsPort;
+        port lintStateCalls : LintStateCallsPort;
+        port lintViewModelCalls : LintViewModelCallsPort;
         perform action lintDiagram : Lint::LintDiagram;
         perform action publishDiagramProblems : Lint::PublishDiagramProblems;
+        perform action planLintRuns : Lint::PlanLintRuns;
     }
 }

@@ -3,6 +3,7 @@ package McpServerStructure {
     private import DoDAF::*;
     private import InterfacesL1::*;
     private import ContextInterfaces::*;
+    private import InnerMcpServer::*;
     private import FnMcpServer::*;
     doc /* The parts of McpServer: its components and, below them, the leaf components that own the code. */
 
@@ -21,45 +22,105 @@ package McpServerStructure {
         port requirementsGestureContract : RequirementsGestureContractPort;
         port toolContractCheck : ~ToolContractCheckPort;
         port agentToolChannel : ~AgentToolChannelPort;
+        bind bridgeCommandHosting = bridge.bridgeCommandHosting;
+        bind bridgeCoreCalls = bridge.bridgeCoreCalls;
+        bind bridgePhysicalCalls = bridge.bridgePhysicalCalls;
+        bind localSocketProtocol = bridge.localSocketProtocol;
+        bind agentToolHosting = integration.agentToolHosting;
+        bind uiGestureContract = tools.uiGestureContract;
+        bind requirementsGestureContract = integration.requirementsGestureContract;
+        bind toolContractCheck = hostedServer.toolContractCheck;
+        bind agentToolChannel = bridge.agentToolChannel;
+        interface mcpDiscoveryLookup : McpDiscoveryLookup connect bridge.mcpDiscoveryLookup to hostedServer.mcpDiscoveryLookup;
+        interface mcpServerHosting : McpServerHosting connect integration.mcpServerHosting to hostedServer.mcpServerHosting;
+        interface mcpToolCalls : McpToolCalls connect hostedServer.mcpToolCalls to tools.mcpToolCalls;
+        interface mcpToolRouting : McpToolRouting connect integration.mcpToolRouting to tools.mcpToolRouting;
     }
 
     #Component part def HostedServer {
         doc /* The hosted server. */
         part httpServer : HttpServer;
+        port toolContractCheck : ~ToolContractCheckPort;
+        port mcpDiscoveryLookup : ~McpDiscoveryLookupPort;
+        port mcpServerHosting : ~McpServerHostingPort;
+        port mcpToolCalls : McpToolCallsPort;
+        bind toolContractCheck = httpServer.toolContractCheck;
+        bind mcpDiscoveryLookup = httpServer.mcpDiscoveryLookup;
+        bind mcpServerHosting = httpServer.mcpServerHosting;
+        bind mcpToolCalls = httpServer.mcpToolCalls;
     }
 
     #Leaf part def HttpServer {
-        doc /* Serves the agent tools over streamable HTTP on loopback with a per-session token, loads the published tool contract and writes the discovery record that lets clients find the server. */
+        doc /* Serves the agent tools over streamable HTTP on loopback with a per-session token, offers the bundled skills as prompts, loads the published tool contract and writes the discovery record that lets clients find the server. */
         @Owns { glob = "src/mcp/{server,server-controller,discovery,tool-contract}.ts"; }
+        port toolContractCheck : ~ToolContractCheckPort;
+        port mcpDiscoveryLookup : ~McpDiscoveryLookupPort;
+        port mcpServerHosting : ~McpServerHostingPort;
+        port mcpToolCalls : McpToolCallsPort;
         perform action serveMcpTools : Hosting::ServeMcpTools;
+        perform action serveAgentGuides : Hosting::ServeAgentGuides;
         perform action publishServerDiscovery : Hosting::PublishServerDiscovery;
         perform action loadToolContract : Hosting::LoadToolContract;
+        perform action sequenceServerStartStop : Hosting::SequenceServerStartStop;
     }
 
     #Component part def Bridge {
-        doc /* The program an agent starts. */
+        doc /* The programs an agent starts. */
         part stdioBridge : StdioBridge;
+        port bridgeCommandHosting : BridgeCommandHostingPort;
+        port bridgeCoreCalls : BridgeCoreCallsPort;
+        port bridgePhysicalCalls : BridgePhysicalCallsPort;
+        port localSocketProtocol : LocalSocketProtocolPort;
+        port agentToolChannel : ~AgentToolChannelPort;
+        port mcpDiscoveryLookup : McpDiscoveryLookupPort;
+        bind bridgeCommandHosting = stdioBridge.bridgeCommandHosting;
+        bind bridgeCoreCalls = stdioBridge.bridgeCoreCalls;
+        bind bridgePhysicalCalls = stdioBridge.bridgePhysicalCalls;
+        bind localSocketProtocol = stdioBridge.localSocketProtocol;
+        bind agentToolChannel = stdioBridge.agentToolChannel;
+        bind mcpDiscoveryLookup = stdioBridge.mcpDiscoveryLookup;
     }
 
     #Leaf part def StdioBridge {
-        doc /* The program an agent starts (sysml mcp): it forwards MCP messages on stdio to the live server of the workspace, registers the server with an agent and keeps running when the server goes away. */
+        doc /* The two programs an agent starts to reach the model tools on standard input and output: the Node bridge (dist/mcp-bridge.js), which forwards MCP messages to the server hosted by the extension, and the subcommand sysml mcp, which sends tool calls to the live language server on its socket or runs them on the files. It also registers the server with an agent and shows whether one is live, and keeps running when the server goes away. */
         @Owns { glob = "src/mcp-bridge.ts"; }
         @Owns { glob = "src/mcp/{bridge-core,bridge-main}.ts"; }
         @Owns { glob = "crates/sysml-cli/src/mcp.rs"; }
+        port bridgeCommandHosting : BridgeCommandHostingPort;
+        port bridgeCoreCalls : BridgeCoreCallsPort;
+        port bridgePhysicalCalls : BridgePhysicalCallsPort;
+        port localSocketProtocol : LocalSocketProtocolPort;
+        port agentToolChannel : ~AgentToolChannelPort;
+        port mcpDiscoveryLookup : McpDiscoveryLookupPort;
         perform action bridgeMcpOverStdio : Bridging::BridgeMcpOverStdio;
         perform action findLiveServer : Bridging::FindLiveServer;
+        perform action serveMcpOnStdio : Bridging::ServeMcpOnStdio;
+        perform action callLiveServerOnce : Bridging::CallLiveServerOnce;
+        perform action runToolHeadless : Bridging::RunToolHeadless;
         perform action registerMcpWithAgent : Bridging::RegisterMcpWithAgent;
+        perform action showMcpStatus : Bridging::ShowMcpStatus;
     }
 
     #Component part def Tools {
         doc /* The tools in TypeScript. */
         part agentTools : AgentTools;
+        port uiGestureContract : UiGestureContractPort;
+        port mcpToolCalls : ~McpToolCallsPort;
+        port mcpToolRouting : ~McpToolRoutingPort;
+        bind uiGestureContract = agentTools.uiGestureContract;
+        bind mcpToolCalls = agentTools.mcpToolCalls;
+        bind mcpToolRouting = agentTools.mcpToolRouting;
     }
 
     #Leaf part def AgentTools {
-        doc /* The tool layer in TypeScript: the contract file, the UI-control tools (run a command, answer prompts, read the UI state, screenshots, highlights) and the reader of what the user selected. */
+        doc /* The tool layer in TypeScript: the tool list built from the contract file, the check of every input against its schema, the UI-control tools (run a command, answer prompts, read the UI state, screenshots, highlights) and the reader of what the user selected. */
         @Owns { glob = "src/agent-tools/**"; }
         @Owns { glob = "schemas/mcp-tools.schema.json"; }
+        port uiGestureContract : UiGestureContractPort;
+        port mcpToolCalls : ~McpToolCallsPort;
+        port mcpToolRouting : ~McpToolRoutingPort;
+        perform action checkToolInput : UiTools::CheckToolInput;
+        perform action gateUiControl : UiTools::GateUiControl;
         perform action runEditorCommand : UiTools::RunEditorCommand;
         perform action answerEditorPrompt : UiTools::AnswerEditorPrompt;
         perform action readUiState : UiTools::ReadUiState;
@@ -71,14 +132,28 @@ package McpServerStructure {
     #Component part def Integration {
         doc /* The VS Code side of the agent tools. */
         part agentIntegration : AgentIntegration;
+        port agentToolHosting : AgentToolHostingPort;
+        port requirementsGestureContract : RequirementsGestureContractPort;
+        port mcpServerHosting : McpServerHostingPort;
+        port mcpToolRouting : McpToolRoutingPort;
+        bind agentToolHosting = agentIntegration.agentToolHosting;
+        bind requirementsGestureContract = agentIntegration.requirementsGestureContract;
+        bind mcpServerHosting = agentIntegration.mcpServerHosting;
+        bind mcpToolRouting = agentIntegration.mcpToolRouting;
     }
 
     #Leaf part def AgentIntegration {
         doc /* The language model tools adapter, the registration of the hosted server, the choice of channels, the mapping of paths, the UI driver with its gate and audit, the record of commands the user runs, and the routing of each tool call to the Rust server or a TypeScript handler. */
         @Owns { glob = "src/{agent-integration,agent-channels,agent-paths,agent-ui-driver,command-events}.ts"; }
         @Owns { glob = "src/client/tool-routing.ts"; }
+        port agentToolHosting : AgentToolHostingPort;
+        port requirementsGestureContract : RequirementsGestureContractPort;
+        port mcpServerHosting : McpServerHostingPort;
+        port mcpToolRouting : McpToolRoutingPort;
         perform action routeToolCall : AgentHosting::RouteToolCall;
         perform action registerAgentChannels : AgentHosting::RegisterAgentChannels;
+        perform action registerHostedMcpServer : AgentHosting::RegisterHostedMcpServer;
+        perform action serveLanguageModelTools : AgentHosting::ServeLanguageModelTools;
         perform action mapAgentPaths : AgentHosting::MapAgentPaths;
         perform action driveEditorUi : AgentHosting::DriveEditorUi;
         perform action recordUserCommands : AgentHosting::RecordUserCommands;
