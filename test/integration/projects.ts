@@ -179,7 +179,7 @@ export async function run(): Promise<void> {
   console.log("ok - projects: Build Diagrams works on the list of the project it is given");
 
   // A move by drag and drop in the tree, onto an element that lib has too.
-  await call("sysml_create_element", { owner: "Vehicle", kind: "part def", name: "Hub", project: "other" });
+  await call("sysml_create_element", { owner: "Vehicle", kind: "part", name: "Hub", project: "other" });
   await api.serverIndex.settled();
   const tree = api as unknown as TestApi;
   const label = (n: ModelNode) => String(tree.provider.getTreeItem(n).label);
@@ -192,7 +192,7 @@ export async function run(): Promise<void> {
   const dt = new vscode.DataTransfer();
   tree.dnd.handleDrag([kid("Hub")], dt);
   await tree.dnd.handleDrop(kid("Wheel"), dt);
-  await until("the move in the copy", () => /part def Wheel \{[^}]*part def Hub/.test(disk("other/lib.sysml")), () => disk("other/lib.sysml"));
+  await until("the move in the copy", () => /part def Wheel \{[^}]*part Hub/.test(disk("other/lib.sysml")), () => disk("other/lib.sysml"));
   libUntouched("a move in the copy");
   await api.serverIndex.settled();
   console.log("ok - projects: a drop in the tree moves the element of the project it was dragged in");
