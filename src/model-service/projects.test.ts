@@ -81,6 +81,7 @@ describe("planning names the project of the edited element", () => {
     const readers = Object.assign(Object.create(inner) as ModelReader, {
       readerFor: () => inner,
       projectOf: (t: string | { uri: string }) => ((typeof t === "string" ? t : t.uri) === LIB ? "/w/lib" : "/w/app"),
+      projectName: () => undefined,
     } satisfies ProjectReaders);
     (host as { index: unknown }).index = readers;
     const seen: (string | undefined)[] = [];
@@ -109,6 +110,21 @@ describe("planning names the project of the edited element", () => {
   });
 });
 
+describe("the message after a rename or delete", () => {
+  const p = (name: string, over: object) => ({ name, root: `/w/${name}`, references: 0, uses: 0, imports: 0, unjudged: 0, ...over });
+  test("is right for one, few and many projects", async () => {
+    const { dependentsMessage } = await import("./support.js");
+    const text = (...a: Parameters<typeof dependentsMessage>) => dependentsMessage(...a)?.text;
+    expect(dependentsMessage([], [])).toBeUndefined();
+    expect(dependentsMessage([p("app", { references: 1 })], [])).toEqual({ text: "Also updated: app (1 reference). One undo restores everything.", warn: false });
+    expect(text([p("app", { references: 1 }), p("web", { references: 12 })], [])).toBe("Also updated: app (1 reference) and web (12 references). One undo restores everything.");
+    expect(text(["a", "b", "c", "d", "e"].map((n) => p(n, { references: 2 })), [])).toBe("Also updated: a (2 references), b (2 references), c (2 references) and 2 more. One undo restores everything.");
+    expect(dependentsMessage([p("app", { uses: 2, imports: 1 })], [])).toEqual({ text: "Also updated: app (1 import). One undo restores everything. No longer resolved in app (2 uses).", warn: true });
+    expect(text([p("app", { unjudged: 1 })], ["old (/w/old)"])).toBe("1 mention in app could not be checked. Not updated, because it is not open as a workspace folder: old (/w/old).");
+    expect(text([{ ...p("app", { references: 1 }), root: "/x/app" }, p("app", { references: 1 })], [])).toBe("Also updated: app in /x/app (1 reference) and app in /w/app (1 reference). One undo restores everything.");
+  });
+});
+
 describe("delete confirmation with dependents", () => {
   test("a use in a dependent alone asks, names the project and the projects not checked", async () => {
     const { confirmationText, needsConfirmation } = await import("./support.js");
@@ -116,7 +132,8 @@ describe("delete confirmation with dependents", () => {
     expect(needsConfirmation(impact)).toBe(true);
     const el = { kind: "part def", name: "Engine" } as never;
     const t = confirmationText(el, impact);
-    expect(t.detail).toContain("Project app uses it in 3 places and 1 diagram");
+    expect(t.detail).toContain("Other projects use it: app (2 uses, 1 import, 1 diagram). Its imports there are removed; the other uses stay and will no longer resolve.");
+    expect(t.detail).toContain("Not checked, because it is not open as a workspace folder: old (/w/old).");
     expect(t.detail).toContain("old (/w/old)");
     expect(needsConfirmation({ ownedMembers: 0, references: 0, unjudged: 0, locations: [] })).toBe(false);
   });

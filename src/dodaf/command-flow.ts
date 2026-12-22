@@ -1,45 +1,63 @@
 /** The picker flow of `SysML: Generate DoDAF Document`, without `vscode`, so it runs under test. */
 import { isLibraryUri } from "../shared/model/library-uri.js";
-import { type ModelReader } from "../shared/model/reader.js";
+import { projectName, projectOf, type ModelReader } from "../shared/model/reader.js";
 import type { ToolResult } from "../agent-tools/types.js";
 import { DEFAULT_FOLDER, MISSING_LIBRARY_MESSAGE } from "./generate.js";
 
+/** A package to describe; `project` (its root) is set with several projects, `description` then names it. */
+export interface RootChoice {
+  label: string;
+  description?: string;
+  project?: string;
+}
+
 /** What the flow needs from the editor. */
 export interface GenerateUi {
-  pickRoot(items: { label: string; description?: string }[]): Promise<string | undefined>;
+  pickRoot(items: RootChoice[]): Promise<RootChoice | undefined>;
+  /** With several projects the folder of the document is in the project of its root: `project` is that project's root. */
+  folderIn?(project: string): string;
   inputFolder(initial: string): Promise<string | undefined>;
   /** Runs `sysml_dodaf_generate`. */
   run(input: Record<string, unknown>): Promise<ToolResult>;
   info(message: string): void;
   warn(message: string): void;
   /** Shows the missing-library error with an "Add DoDAF Library" button; true when the library was added and the user wants to generate again. */
-  offerAddLibrary(message: string): Promise<boolean>;
+  offerAddLibrary(message: string, project?: string): Promise<boolean>;
 }
 
 /** Non-library top-level packages, as qualified names. */
 export function rootCandidates(index: ModelReader): string[] {
-  const out: string[] = [];
+  return rootChoices(index).map((c) => c.label);
+}
+
+function rootChoices(index: ModelReader): RootChoice[] {
+  const out: RootChoice[] = [];
   for (const uri of index.uris()) {
     if (isLibraryUri(uri) || index.isReadOnly(uri)) continue;
-    for (const e of index.getDocument(uri)?.model.roots ?? []) if (e.kind === "package" && e.qualifiedName && e.qualifiedName !== "DoDAF") out.push(e.qualifiedName);
+    for (const e of index.getDocument(uri)?.model.roots ?? []) if (e.kind === "package" && e.qualifiedName && e.qualifiedName !== "DoDAF") {
+      const project = projectOf(index, uri);
+      out.push({ label: e.qualifiedName, ...(project !== undefined ? { project, description: projectName(index, uri)! } : {}) });
+    }
   }
-  return out.sort();
+  return out.sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : (a.description ?? "") < (b.description ?? "") ? -1 : 1));
 }
 
 export async function runGenerateCommand(index: ModelReader, ui: GenerateUi): Promise<void> {
-  const roots = rootCandidates(index);
+  const roots = rootChoices(index);
   if (roots.length === 0) {
     ui.warn("No package found in the workspace to generate a DoDAF document from.");
     return;
   }
-  const root = await ui.pickRoot(roots.map((label) => ({ label })));
-  if (root === undefined) return;
-  const folder = await ui.inputFolder(DEFAULT_FOLDER);
+  const chosen = await ui.pickRoot(roots);
+  if (chosen === undefined) return;
+  const { label: root, project } = chosen;
+  const initial = (project !== undefined ? ui.folderIn?.(project) : undefined) ?? DEFAULT_FOLDER;
+  const folder = await ui.inputFolder(initial);
   if (folder === undefined) return;
-  const input = { root, folder: folder.trim() || DEFAULT_FOLDER };
+  const input = { root, folder: folder.trim() || initial, ...(project !== undefined ? { project } : {}) };
   let r = await ui.run(input);
   if (r.isError && r.text.includes(MISSING_LIBRARY_MESSAGE)) {
-    if (!(await ui.offerAddLibrary(r.text))) return;
+    if (!(await ui.offerAddLibrary(r.text, project))) return;
     r = await ui.run(input);
   }
   if (r.isError) {

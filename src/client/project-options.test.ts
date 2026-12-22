@@ -40,6 +40,11 @@ describe("project options", () => {
     expect(severalProjects(true, ["/w/a", "/w/plain"], has)).toBe(false);
     expect(severalProjects(true, [], has)).toBe(false);
     expect(severalProjects(false, ["/w/a", "/w/b"], has)).toBe(false);
+    const dirs: Record<string, string[]> = { "/w": ["/w/app", "/w/lib", "/w/node_modules", "/w/plain"], "/w/plain": ["/w/plain/deep"] };
+    const nested = (f: string) => (dirs[f] ?? []).filter((d) => !d.endsWith("node_modules"));
+    expect(severalProjects(true, ["/w"], (f) => f === "/w/app" || f === "/w/lib", nested)).toBe(true);
+    expect(severalProjects(true, ["/w"], (f) => f === "/w/app", nested)).toBe(false);
+    expect(severalProjects(true, ["/w"], (f) => f === "/w/app" || f === "/w/plain/deep", nested)).toBe(true);
     const base = { exclude: [], libraryPaths: [], ignoreManifest: false };
     expect(initializationOptions(base, { reverseRequests: true, trusted: true }, "/e", undefined, () => false)).not.toHaveProperty("projects");
     expect(initializationOptions({ ...base, projects: true }, { reverseRequests: true, trusted: true }, "/e", undefined, () => false)).toMatchObject({ projects: true });

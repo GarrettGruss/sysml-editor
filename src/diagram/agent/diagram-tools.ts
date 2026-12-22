@@ -1,4 +1,4 @@
-import { readerFor, type ModelReader } from "../../shared/model/reader.js";
+import { projectOf, readerFor, type ModelReader } from "../../shared/model/reader.js";
 /** The diagram tools: list, read (JSON and PNG), create, add, remove and lay out. Transport-free; the editor is reached through `ctx.diagrams`. */
 import { isLibraryUri } from "../../shared/model/library-uri.js";
 import { type Element } from "../../shared/model/types.js";
@@ -61,13 +61,14 @@ function writable(ctx: ToolContext): DiagramService {
   return svc;
 }
 
-function elementNamed(ctx: ToolContext, qn: string): Element | undefined {
-  return ctx.index.findByQualifiedName(qn)[0];
+function elementNamed(index: ModelReader, qn: string): Element | undefined {
+  return index.findByQualifiedName(qn)[0];
 }
 
-function workspaceElement(ctx: ToolContext, qn: string): Element {
-  const el = elementNamed(ctx, qn);
-  if (!el) throw new ToolError(`No element with qualified name "${qn}". Use sysml_get_element_tree to find qualified names.`);
+/** An element for a diagram; `index` is the model of the diagram's project, which says why it lacks an element of another one. */
+function workspaceElement(index: ModelReader, qn: string): Element {
+  const el = elementNamed(index, qn);
+  if (!el) throw new ToolError(index.explainMissing?.(qn) ?? `No element with qualified name "${qn}". Use sysml_get_element_tree to find qualified names.`);
   if (isLibraryUri(el.uri)) throw new ToolError(`"${qn}" is standard library content, which cannot be a diagram root or be added to a diagram.`);
   return el;
 }
@@ -107,7 +108,7 @@ const listDiagrams: ToolDefinition = {
       // Items whose element is gone from the model (a stale reference after a move, rename or delete outside the editor).
       let unresolved = 0;
       try {
-        unresolved = describeDiagram(i.doc, ctx.index).unresolved.length;
+        unresolved = describeDiagram(i.doc, i.uri !== undefined ? readerFor(ctx.index, i.uri) : ctx.index).unresolved.length;
       } catch {
         /* a hint */
       }
@@ -223,7 +224,7 @@ function pinItems(ctx: ToolContext, doc: DiagramDocument, sourceOf: SourceMapper
     for (const n of vm.nodes) {
       if (!n.pin || n.attachedTo === undefined) continue;
       const qn = n.pin.qualifiedName;
-      const el = qn !== undefined ? ctx.index.findByQualifiedName(qn)[0] : undefined;
+      const el = qn !== undefined ? scoped(ctx, sourceOf).findByQualifiedName(qn)[0] : undefined;
       out.set(n.id, {
         id: n.id, type: "node", pin: true, ...(stored.has(n.id) ? {} : { derived: true }), attachedTo: n.attachedTo,
         element: { kind: el?.kind ?? "reference usage", name: n.label, ...(qn !== undefined ? { qualifiedName: qn } : {}), direction: n.pin.direction, ...(n.pin.type ? { type: n.pin.type } : {}) },
@@ -306,18 +307,27 @@ const createDiagramTool: ToolDefinition = {
   readOnly: false,
   async handler(input, ctx) {
     const svc = writable(ctx);
-    const root = workspaceElement(ctx, input.root as string);
+    const named = workspaceElement(ctx.index, input.root as string);
     const kind = input.kind as DiagramKind;
     const elements = (input.elements as string[] | undefined) ?? undefined;
     if (elements && elements.length > DIAGRAM_ELEMENT_CAP) throw new ToolError(`At most ${DIAGRAM_ELEMENT_CAP} elements can be given; use fewer, or add more later with sysml_add_to_diagram.`);
     const path = typeof input.path === "string" ? checkedPath(input) : undefined;
-    const notFound = (elements ?? []).filter((q) => !elementNamed(ctx, q));
+    // Without a path the file goes beside the root's, so a root that several projects have needs one (D244).
+    const owners = [...new Set(ctx.index.findByQualifiedName(named.qualifiedName!).map((e) => projectOf(ctx.index, e)))];
+    if (path === undefined && owners.length > 1) throw new ToolError(`"${input.root as string}" exists in more than one project (${owners.join(", ")}): give \`path\`, in the project the diagram is for.`);
+    let notFound: string[] = [];
     const r = await svc.create({
       ...(path !== undefined ? { path } : {}),
-      root,
+      root: named,
       make: (sourceOf) => {
+        // The project of the file decides (D243): an element it does not have is refused, not drawn as unresolved.
+        const index = scoped(ctx, sourceOf);
+        const root = workspaceElement(index, input.root as string);
+        notFound = (elements ?? []).filter((q) => !elementNamed(index, q));
+        const why = notFound.map((q) => index.explainMissing?.(q)).find((w) => w !== undefined);
+        if (why !== undefined) throw new ToolError(why);
         try {
-          return createDiagram(readerFor(ctx.index, root), root.qualifiedName!, kind, { ...(elements ? { elements } : {}), sourceOf });
+          return createDiagram(index, root.qualifiedName!, kind, { ...(elements ? { elements } : {}), sourceOf });
         } catch (e) {
           throw new ToolError(e instanceof Error ? e.message : String(e));
         }
@@ -330,7 +340,7 @@ const createDiagramTool: ToolDefinition = {
 // ------------------------------------------------------------------ sysml_add_to_diagram
 
 /** The refusal for names that match nothing; a name that is the end of longer names lists a few of those (#889). As the Rust core words it. */
-function missingElements(ctx: ToolContext, names: readonly string[]): string {
+function missingElements(index: ModelReader, names: readonly string[]): string {
   const msg = `None of the elements exist: ${names.join(", ")}. Use sysml_get_element_tree to find qualified names.`;
   // A path written with dots (`unit.radio`) is the same name; a dot inside quotes stays.
   const tails = names.map((n) => `::${n.replace(/'(?:[^'\\]|\\.)*'|\./g, (m) => (m === "." ? "::" : m))}`);
@@ -340,7 +350,7 @@ function missingElements(ctx: ToolContext, names: readonly string[]): string {
     if (q !== undefined) tails.forEach((t, i) => { if (q.endsWith(t)) found[i]!.add(q); });
     for (const m of e.members) walk(m);
   };
-  for (const uri of ctx.index.uris()) if (!isLibraryUri(uri)) for (const r of ctx.index.getDocument(uri)?.model.roots ?? []) walk(r);
+  for (const uri of index.uris()) if (!isLibraryUri(uri)) for (const r of index.getDocument(uri)?.model.roots ?? []) walk(r);
   const shortest = (a: string, b: string): number => a.length - b.length || (a < b ? -1 : 1);
   const hints = [...new Set(found.flatMap((s) => [...s].sort(shortest).slice(0, 3)))].slice(0, 10);
   return hints.length ? `${msg} Names start at the root package. Did you mean: ${hints.join(", ")}?` : msg;
@@ -370,15 +380,19 @@ const addToDiagram: ToolDefinition = {
     const path = checkedPath(input);
     const names = input.elements as string[];
     if (names.length > DIAGRAM_ELEMENT_CAP) throw new ToolError(`At most ${DIAGRAM_ELEMENT_CAP} elements per call; split the request.`);
-    const notFound = names.filter((q) => !elementNamed(ctx, q));
-    const els = names.flatMap((q) => (elementNamed(ctx, q) ? [workspaceElement(ctx, q)] : []));
-    if (!els.length) throw new ToolError(missingElements(ctx, names));
+    let notFound: string[] = [];
     let added = 0;
     let drawn: string[] = [];
     let leftOut: Record<string, number> = {};
     const extra = Array.isArray(input.lines) ? (input.lines as unknown[]).filter((x): x is string => typeof x === "string") : [];
     const r = await svc.edit(path, "Add to Diagram", (doc, sourceOf) => {
-      const res = addElements(doc, scoped(ctx, sourceOf), els, { sourceOf, nest: true, lines: { extra } });
+      const index = scoped(ctx, sourceOf);
+      notFound = names.filter((q) => !elementNamed(index, q));
+      const why = notFound.map((q) => index.explainMissing?.(q)).find((w) => w !== undefined);
+      if (why !== undefined) throw new ToolError(why);
+      const els = names.flatMap((q) => (elementNamed(index, q) ? [workspaceElement(index, q)] : []));
+      if (!els.length) throw new ToolError(missingElements(index, names));
+      const res = addElements(doc, index, els, { sourceOf, nest: true, lines: { extra } });
       added = res.added.length;
       drawn = res.drawn ?? [];
       leftOut = res.leftOut ?? {};

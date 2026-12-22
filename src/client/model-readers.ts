@@ -12,7 +12,7 @@
  * Pure: no `vscode` import.
  */
 import type { DocumentState, Element } from "../shared/model/types.js";
-import type { Disposable, ModelChangeEvent, ModelReader, ProjectReaders } from "../shared/model/reader.js";
+import { elementIn, type Disposable, type ModelChangeEvent, type ModelReader, type ProjectReaders } from "../shared/model/reader.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { ServerIndex, type ServerIndexOptions, type ServerIndexSource } from "./server-index.js";
 
@@ -56,6 +56,8 @@ export class ModelReaders implements ModelReader, ProjectReaders {
   /** Bumped when indexes are replaced, so `revision` never goes back. */
   private base = 0;
   private refreshing: Promise<void> = Promise.resolve();
+  /** A refresh for an announcement is waiting to start: it answers for the later ones too. */
+  private asked = false;
 
   constructor(private readonly source: ServerIndexSource, private readonly opts: ModelReadersOptions) {
     if (!opts.listProjects) {
@@ -63,9 +65,12 @@ export class ModelReaders implements ModelReader, ProjectReaders {
       this.bootstrap = Promise.resolve();
     } else {
       this.bootstrap = this.refreshProjects();
-      // A restarted server may have another set of projects; the indexes reload themselves on the same notification.
-      this.unsubscribe = source.onChanged((e) => {
-        if (e.changed.length === 0 && e.affected.length === 0) void this.refreshProjects();
+      // Folders, manifests and a restarted server change the set of projects. Only the server knows when it has taken such a
+      // change in, and it then announces changed documents, so every announcement asks again (a small request).
+      this.unsubscribe = source.onChanged(() => {
+        if (this.asked) return;
+        this.asked = true;
+        void this.refreshProjects();
       });
     }
   }
@@ -77,6 +82,7 @@ export class ModelReaders implements ModelReader, ProjectReaders {
     if (this.opts.listProjects && info) index.explainMissing = (qn) => this.explain(qn, index);
     this.subs.push(
       index.onDidChange((e) => {
+        if (!this.entries.some((x) => x.index === index)) return; // still loading, not shown yet
         for (const l of [...this.listeners]) l(e);
       }),
     );
@@ -91,6 +97,7 @@ export class ModelReaders implements ModelReader, ProjectReaders {
    */
   refreshProjects(): Promise<void> {
     const run = async (): Promise<void> => {
+      this.asked = false;
       const list = this.opts.listProjects;
       if (!list || this.disposed) return;
       let models: ProjectModelInfo[] | undefined;
@@ -109,14 +116,28 @@ export class ModelReaders implements ModelReader, ProjectReaders {
         ? this.entries.length === wanted.length && this.entries.every((e, i) => e.info?.root === wanted[i]!.root)
         : this.entries.length === 1 && this.entries[0]!.info === undefined;
       if (same) return;
-      const before = this.uris();
       const old = this.entries;
-      this.base += old.reduce((n, e) => n + e.index.revision, 0) + 1;
-      for (const s of this.subs) s.dispose();
+      const oldSubs = this.subs;
       this.subs = [];
-      for (const e of old) e.index.dispose();
       const entries: Entry[] = [];
       for (const info of wanted ?? [undefined]) entries.push(this.make(info, entries[0]?.index));
+      if (old.length) {
+        // The old indexes answer until the new ones are loaded: a view must never see an empty model and drop what it shows.
+        try {
+          await Promise.all(entries.map((e) => e.index.whenReady()));
+        } catch (err) {
+          this.opts.log?.(`the projects could not be loaded: ${err instanceof Error ? err.message : String(err)}`);
+          for (const s of this.subs) s.dispose();
+          this.subs = oldSubs;
+          for (const e of entries) e.index.dispose();
+          return;
+        }
+        if (this.disposed) return void entries.forEach((e) => e.index.dispose());
+      }
+      const before = this.uris();
+      this.base += old.reduce((n, e) => n + e.index.revision, 0) + 1;
+      for (const s of oldSubs) s.dispose();
+      for (const e of old) e.index.dispose();
       this.entries = entries;
       if (old.length) {
         const all = [...new Set([...before, ...this.uris()])];
@@ -169,19 +190,60 @@ export class ModelReaders implements ModelReader, ProjectReaders {
     for (const e of this.entries) {
       if (e.index === own || !e.info) continue;
       if (e.index.findByQualifiedName(qn).some((x) => !isLibraryUri(x.uri) && this.owned(e.index, x.uri)))
-        return `${qn} belongs to project ${this.nameOf(e)}, which is not a dependency of ${me ? this.nameOf(me) : "this project"}`;
+        return this.notADependency(qn, e, me);
     }
     return undefined;
   }
 
+  /** Why `mine` cannot show `what` of project `other`, and what to do about it. */
+  private notADependency(what: string, other: Entry, mine: Entry | undefined): string {
+    const [a, b] = [this.nameOf(other), mine ? this.nameOf(mine) : "this project"];
+    const said = `${what} belongs to project ${a}, which is not a dependency of ${b}.`;
+    if (!mine) return said;
+    if (other.info?.shared) return `${said} The folder of ${a} has no sysml.toml, so it cannot be one: run \`sysml init\` there first.`;
+    if (mine.info?.shared) return `${said} The folder of ${b} has no sysml.toml, so it has no dependencies: run \`sysml init\` there first.`;
+    // Dependencies must not go round.
+    if (mine.prefix && other.index.uris().some((u) => u.startsWith(mine.prefix!) && this.owned(mine.index, u))) return `${said} It cannot be one, because ${a} depends on ${b}.`;
+    const from = (mine.info?.root ?? "").replace(/\\/g, "/").split("/"), to = (other.info?.root ?? "").replace(/\\/g, "/").split("/");
+    let same = 0;
+    while (same < from.length && same < to.length && from[same] === to[same]) same++;
+    const path = [...from.slice(same).map(() => ".."), ...to.slice(same)].join("/") || ".";
+    const quote = (t: string) => (/^[\w./@+-]+$/.test(t) ? t : `"${t}"`);
+    return `${said} To use it, run \`sysml add ${quote(other.info?.name ?? a)} --path ${quote(path)}\` in the folder of ${b}.`;
+  }
+
+  missingFrom(target: string | { uri: string }, e: Element): string | undefined {
+    if (this.entries.length < 2) return undefined;
+    const [mine, other] = [this.entryFor(target), this.entryFor(e)];
+    if (mine === other || elementIn(mine.index, e)) return undefined;
+    return this.notADependency(e.qualifiedName ?? e.name ?? e.kind, other, mine);
+  }
+
+  /** The name of a project, or its root when another one has the same name. */
   private nameOf(e: Entry): string {
-    const root = e.info?.root ?? "";
-    return e.info?.name ?? (root.replace(/[\\/]+$/, "").split(/[\\/]/).pop() || "project");
+    const root = (e.info?.root ?? "").replace(/[\\/]+$/, "");
+    const short = (x: Entry) => x.info?.name ?? ((x.info?.root ?? "").replace(/[\\/]+$/, "").split(/[\\/]/).pop() || "project");
+    return this.entries.filter((x) => short(x) === short(e)).length > 1 && root ? root : short(e);
+  }
+
+  /** The project with this root, or with this name when no other has it (D244). */
+  private entryOf(root: string): Entry | undefined {
+    const r = root.replace(/[\\/]+$/, "");
+    return this.entries.find((e) => typeof e.info?.root === "string" && e.info.root.replace(/[\\/]+$/, "") === r) ?? this.entries.find((e) => e.info && this.nameOf(e) === root);
   }
 
   readerForProject(root: string): ServerIndex | undefined {
-    const r = root.replace(/[\\/]+$/, "");
-    return this.entries.find((e) => e.info?.root !== undefined && e.info.root !== null && e.info.root.replace(/[\\/]+$/, "") === r)?.index;
+    return this.entryOf(root)?.index;
+  }
+
+  projectNameOf(root: string): string | undefined {
+    const e = this.entryOf(root);
+    return e && this.nameOf(e);
+  }
+
+  projectName(target: string | { uri: string }): string | undefined {
+    if (this.entries.length < 2) return undefined;
+    return this.nameOf(this.entryFor(target));
   }
 
   /** Every index, to ask each one (a change of a file reaches every model that holds it). */
@@ -210,7 +272,8 @@ export class ModelReaders implements ModelReader, ProjectReaders {
   }
 
   expectFiles(created: readonly string[], removed: readonly string[]): void {
-    for (const e of this.entries) e.index.expectFiles(created, removed);
+    // A new file is waited for in its own project only: the others may never hold it.
+    for (const e of this.entries) e.index.expectFiles(created.filter((u) => this.owned(e.index, u)), removed);
   }
 
   changedOnDisk(key: string): void {

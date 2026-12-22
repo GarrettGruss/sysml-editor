@@ -67,6 +67,10 @@ export interface FollowedProject {
   unjudged: number;
   /** Delete: diagram files there that show the element; their nodes stay, unresolved. */
   diagrams?: string[];
+  /** Files with syntax errors that hold the name: not examined, not changed. */
+  filesNotExamined?: string[];
+  /** Diagram files that could not be read and were not updated. */
+  skippedDiagrams?: string[];
 }
 
 export interface PlanOk {
