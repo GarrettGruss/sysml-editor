@@ -7,6 +7,7 @@ import type { VmEdge, VmNode, ViewModel } from "../../diagram/view-model.js";
 import { LABEL_MARGIN, labelSpots, routeChannels, type EndSide, type RouterEnd, type RouterLine, type Side } from "./channel-router.js";
 import { describeBox, type Box, type Measure, type Pt } from "./geometry.js";
 import { HULL_PAD } from "./layout-groups.js";
+import { laneFrames } from "./swimlanes.js";
 import { labelSize, loopSidesFor, planSelfLoops } from "./loops.js";
 import { boxRouteDist, contains, labelOnRoute, outwardSide, rectsOverlap } from "./routing.js";
 import { hasFixedSnaps, middleSnap, opposite, planSnapSides, snapPointAt } from "./snap.js";
@@ -96,7 +97,7 @@ export function routeTogether(vm: ViewModel, abs: ReadonlyMap<string, Box>, meas
   const ids = new Set(mine.map((e) => e.id));
   const res = routeChannels({
     obstacles: obstacles.map((o) => o.box), lines,
-    borders: [...vm.nodes.filter((n) => holders.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!), ...hullBoxes(vm, abs)],
+    borders: [...vm.nodes.filter((n) => holders.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!), ...hullBoxes(vm, abs, measure)],
     fixed: vm.edges.flatMap((e) => { const r = ids.has(e.id) || merged.has(e.id) ? undefined : (e.points?.length ? e.points : routes.get(e.id)); return r && r.length > 1 ? [r] : []; }),
     extent: { x, y, w: Math.max(...all.map((b) => b.x + b.w)) - x, h: Math.max(...all.map((b) => b.y + b.h)) - y },
   });
@@ -114,8 +115,9 @@ function memberNodes(vm: ViewModel, gid: string, seen = new Set<string>()): stri
 }
 
 /** The box of each dashed hull: its members' boxes grown by the hull padding. A line may cross it but should not run along it. */
-export function hullBoxes(vm: ViewModel, abs: ReadonlyMap<string, Box>): Box[] {
-  const out: Box[] = [];
+export function hullBoxes(vm: ViewModel, abs: ReadonlyMap<string, Box>, measure?: Measure): Box[] {
+  // The lanes of an Action Flow view are dashed hulls made on the fly (add-action-swimlanes D222).
+  const out: Box[] = measure && vm.swimlanes ? laneFrames(vm, abs, measure).map((f) => f.box) : [];
   for (const g of vm.groups ?? []) {
     if (g.hull !== "dashed") continue;
     const bs = memberNodes(vm, g.id).map((m) => abs.get(m)).filter((b): b is Box => b !== undefined);

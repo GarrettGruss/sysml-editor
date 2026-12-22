@@ -18,7 +18,7 @@ import { nestFamily } from "../shared/nest-family.js";
 import { unescapeTerminator } from "../shared/terminator.js";
 import { DOC_SHAPES } from "./authoring.js";
 import type { DiagramGroup } from "../shared/diagram-groups.js";
-import { bannerOf, frameOf, nodeStyleOf, exposedPackage, hidesInherited, isFlagged, showsIcons, hiddenCompartments, layoutDirectionOf, showsContainment, showsQuickHandles, showsSequenceContext, showsLegend, visibleDocument } from "./style.js";
+import { bannerOf, frameOf, nodeStyleOf, exposedPackage, hidesInherited, isFlagged, showsIcons, hiddenCompartments, layoutDirectionOf, showsContainment, showsQuickHandles, showsSequenceContext, showsSwimlanes, showsLegend, visibleDocument } from "./style.js";
 
 export type ShapeKind =
   | "definition" | "usage" | "package" | "requirement" | "port" | "unresolved"
@@ -73,6 +73,8 @@ export interface VmNode {
   pin?: { direction: string; qualifiedName?: string; type?: string };
   /** Tooltip text (a pin's type). */
   tooltip?: string;
+  /** An action of an Action Flow view: the part usage that owns its `perform action` (D223). Its `path` heads the lane, `type` follows the name. */
+  performer?: { id: string; path: string; type?: string };
   /** The control node kind (`fork`, `join`, `decide`, `merge`) or pseudostate (`start`, `done`). */
   variant?: string;
   /** A timeslice or snapshot: drawn with a dashed border. */
@@ -158,6 +160,8 @@ export interface ViewModel {
   containment?: boolean;
   /** Layout direction from the diagram style (D71); absent means the kind's default. */
   layoutDirection?: "down" | "right" | "left" | "up";
+  /** Action Flow view drawn with one lane per performer (`style.swimlanes`, D222). Off unless set. Lanes are computed from the nodes' `performer`; nothing about them is stored. */
+  swimlanes?: true;
   /** Layout groups of the diagram file (D210), as stored; the layout resolves them (`resolveGroups`). View data: they change nothing about what is drawn. */
   groups?: DiagramGroup[];
   /** Sequence views: alternatives over message rows (D75). */
@@ -463,6 +467,20 @@ function addPins(nodes: VmNode[], resolution: Resolution, index: ModelReader, re
   return out;
 }
 
+/**
+ * The performer of an action (D223): the part usage that owns its `perform action`, with the path through the part usages that own it
+ * (`part0.part1`) and its type. Undefined for an action nobody performs (owned by an action, a definition or a package).
+ */
+export function performerOf(el: Element): NodeVmPerformer | undefined {
+  const owner = el.owner;
+  if (!owner || !owner.isUsage || !/(^|\s)(part|item|actor|occurrence|individual)$/.test(owner.kind) || owner.name === undefined) return undefined;
+  const names: string[] = [];
+  for (let o: Element | undefined = owner; o?.isUsage && /(^|\s)(part|item|actor|occurrence|individual)$/.test(o.kind) && o.name !== undefined && names.length < 50; o = o.owner) names.unshift(o.name);
+  const type = owner.types[0];
+  return { id: owner.qualifiedName ?? names.join("."), path: names.join("."), ...(type ? { type } : {}) };
+}
+type NodeVmPerformer = NonNullable<VmNode["performer"]>;
+
 /** `readOnly` tells why an element's document must not be edited (see `ModelService.blockedReason`). */
 export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution, index: ModelReader, readOnly?: (uri: string) => string | undefined, elementOfId?: IdResolver): ViewModel {
   // An applied aspect (D49) shows only the nodes it lists, and the lines among them.
@@ -607,6 +625,10 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       if (fam && (shape !== "port")) out.nest = { family: fam, movable: el.isUsage && fam !== "package" && !isLibraryUri(el.uri) && !isSynthetic(el) && !blocked && el.name !== undefined };
     }
     out.props = propsOf(el, from !== undefined, blocked);
+    if (doc.kind === "actionFlow" && shape === "action") {
+      const perf = performerOf(el);
+      if (perf) out.performer = perf;
+    }
     if (shape === "port") {
       if (portOwner !== undefined) out.attachedTo = portOwner;
     } else if (n.parent !== undefined && doc.kind !== "sequence") out.parent = n.parent;
@@ -829,7 +851,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
   const ctxEl = hiddenRoot !== undefined && showsSequenceContext(doc) ? resolution.get(hiddenRoot) : undefined;
   const context = hiddenRoot !== undefined && ctxEl ? { id: hiddenRoot, keyword: `«${ctxEl.kind}»`, label: ctxEl.name ?? doc.root.split("::").pop() ?? doc.root, ...(ctxEl.qualifiedName !== undefined ? { qualifiedName: ctxEl.qualifiedName } : {}), props: propsOf(ctxEl, false, readOnly?.(ctxEl.uri)) } : undefined;
   const options = { ...(context ? { context } : {}), ...(showsQuickHandles(doc) ? {} : { quickHandles: false as const }), ...(showsIcons(doc) ? { icons: true } : {}), ...(hidesInherited(doc) ? { hideInherited: true } : {}), ...(exposedPackage(doc) ? { expose: exposedPackage(doc)! } : {}), ...(hiddenCount ? { hiddenCount } : {}) };
-  const vm: ViewModel = { kind: doc.kind, root: doc.root, nodes, edges, descriptions: showsDescriptions(doc), ...(showsLegend(doc) ? { legend: true } : {}), ...(showsContainment(doc) ? { containment: true } : {}), ...(layoutDirectionOf(doc) ? { layoutDirection: layoutDirectionOf(doc)! } : {}), ...(doc.groups?.length ? { groups: doc.groups } : {}), ...(fragments.length ? { fragments } : {}), ...(frameOf(doc) ? { frame: frameOf(doc)! } : {}), ...(bannerOf(doc) ? { banner: bannerOf(doc)! } : {}), ...options };
+  const vm: ViewModel = { kind: doc.kind, root: doc.root, nodes, edges, descriptions: showsDescriptions(doc), ...(showsLegend(doc) ? { legend: true } : {}), ...(showsContainment(doc) ? { containment: true } : {}), ...(layoutDirectionOf(doc) ? { layoutDirection: layoutDirectionOf(doc)! } : {}), ...(doc.groups?.length ? { groups: doc.groups } : {}), ...(showsSwimlanes(doc) ? { swimlanes: true as const } : {}), ...(fragments.length ? { fragments } : {}), ...(frameOf(doc) ? { frame: frameOf(doc)! } : {}), ...(bannerOf(doc) ? { banner: bannerOf(doc)! } : {}), ...options };
   return hidesInherited(doc) ? withoutInherited(vm) : vm;
 }
 
