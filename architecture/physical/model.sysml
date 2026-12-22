@@ -14,11 +14,11 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__args {
-        // hash: 39d34a704ec259e7
+        // hash: f57abaebc125d63a
         @CodeRef { path = "crates/sysml-cli/src/args.rs"; symbol = "crates::sysml-cli::args"; 'language' = "rust"; }
     }
     part crates__sysml_cli__check_cmd {
-        // hash: 6a583ebb819b81e0
+        // hash: c75b1394fa1436c9
         @CodeRef { path = "crates/sysml-cli/src/check_cmd.rs"; symbol = "crates::sysml-cli::check_cmd"; 'language' = "rust"; }
         action analyse {
             // hash: 6d32930d57aa587a
@@ -29,11 +29,11 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-cli/src/check_cmd.rs"; symbol = "crates::sysml-cli::check_cmd::io_error"; 'language' = "rust"; }
         }
         action 'render' {
-            // hash: dcaec433be29c90e
+            // hash: 22169894b4e26043
             @CodeRef { path = "crates/sysml-cli/src/check_cmd.rs"; symbol = "crates::sysml-cli::check_cmd::render"; 'language' = "rust"; }
         }
         action run {
-            // hash: cd9bef23aec32319
+            // hash: 82710599e84031b5
             @CodeRef { path = "crates/sysml-cli/src/check_cmd.rs"; symbol = "crates::sysml-cli::check_cmd::run"; 'language' = "rust"; }
         }
         action save_sidecar_if_clean {
@@ -46,18 +46,18 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__commands {
-        // hash: 5860ca5c5da153a9
+        // hash: 1151eb6219c6b215
         @CodeRef { path = "crates/sysml-cli/src/commands.rs"; symbol = "crates::sysml-cli::commands"; 'language' = "rust"; }
         action run {
-            // hash: a2d57317052d2d1d
+            // hash: b4e7b47d6d11b36a
             @CodeRef { path = "crates/sysml-cli/src/commands.rs"; symbol = "crates::sysml-cli::commands::run"; 'language' = "rust"; }
         }
     }
     part crates__sysml_cli__diagram_check_cmd {
-        // hash: 37d4c9524dc6234c
+        // hash: 8f559972c6511b6d
         @CodeRef { path = "crates/sysml-cli/src/diagram_check_cmd.rs"; symbol = "crates::sysml-cli::diagram_check_cmd"; 'language' = "rust"; }
         action run {
-            // hash: 5c6a223d909f8ddf
+            // hash: ff9cc83c8f87d7e4
             @CodeRef { path = "crates/sysml-cli/src/diagram_check_cmd.rs"; symbol = "crates::sysml-cli::diagram_check_cmd::run"; 'language' = "rust"; }
         }
     }
@@ -101,8 +101,20 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-cli/src/envelope.rs"; symbol = "crates::sysml-cli::envelope::build"; 'language' = "rust"; }
         }
     }
+    part crates__sysml_cli__fmt_cmd {
+        // hash: c90f0e30d1aa7047
+        @CodeRef { path = "crates/sysml-cli/src/fmt_cmd.rs"; symbol = "crates::sysml-cli::fmt_cmd"; 'language' = "rust"; }
+        action own_files {
+            // hash: 64d10c627969c41f
+            @CodeRef { path = "crates/sysml-cli/src/fmt_cmd.rs"; symbol = "crates::sysml-cli::fmt_cmd::own_files"; 'language' = "rust"; }
+        }
+        action run {
+            // hash: 1cc3e737045fd549
+            @CodeRef { path = "crates/sysml-cli/src/fmt_cmd.rs"; symbol = "crates::sysml-cli::fmt_cmd::run"; 'language' = "rust"; }
+        }
+    }
     part crates__sysml_cli__headless {
-        // hash: 0d806144fa1e182e
+        // hash: e0db84031e41386b
         @CodeRef { path = "crates/sysml-cli/src/headless.rs"; symbol = "crates::sysml-cli::headless"; 'language' = "rust"; }
         action apply {
             // hash: b6f13e783e08fc68
@@ -149,8 +161,12 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-cli/src/headless.rs"; symbol = "crates::sysml-cli::headless::load"; 'language' = "rust"; }
         }
         action load_with {
-            // hash: 85cd12c4be9effae
+            // hash: 94686ce88529cdb4
             @CodeRef { path = "crates/sysml-cli/src/headless.rs"; symbol = "crates::sysml-cli::headless::load_with"; 'language' = "rust"; }
+        }
+        action model_files {
+            // hash: b968ebf76848e874
+            @CodeRef { path = "crates/sysml-cli/src/headless.rs"; symbol = "crates::sysml-cli::headless::model_files"; 'language' = "rust"; }
         }
         action path_of {
             // hash: 90b82d834ccb9177
@@ -190,14 +206,14 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__help {
-        // hash: a8aea840cd7b76f7
+        // hash: 7dd2a9c15cd3b445
         @CodeRef { path = "crates/sysml-cli/src/help.rs"; symbol = "crates::sysml-cli::help"; 'language' = "rust"; }
         action examples {
             // hash: c039a19ca9abba03
             @CodeRef { path = "crates/sysml-cli/src/help.rs"; symbol = "crates::sysml-cli::help::examples"; 'language' = "rust"; }
         }
         action path {
-            // hash: 42295ca4b56160ee
+            // hash: 409d2407808ca4f2
             @CodeRef { path = "crates/sysml-cli/src/help.rs"; symbol = "crates::sysml-cli::help::path"; 'language' = "rust"; }
         }
         action 'render' {
@@ -218,7 +234,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli {
-        // hash: 8e6da5ce01c8fe5d
+        // hash: 7d71ddb5ae70490a
         @CodeRef { path = "crates/sysml-cli/src/main.rs"; symbol = "crates::sysml-cli"; 'language' = "rust"; }
     }
     part crates__sysml_cli__mcp {
@@ -411,11 +427,15 @@ package PhysicalModel {
         @CodeRef { path = "crates/sysml-core/src/cache.rs"; symbol = "crates::sysml-core::cache"; 'language' = "rust"; }
     }
     part crates__sysml_core__check {
-        // hash: 988fefb844952330
+        // hash: 1e1ef2602da9687b
         @CodeRef { path = "crates/sysml-core/src/check.rs"; symbol = "crates::sysml-core::check"; 'language' = "rust"; }
         action check_project {
             // hash: 1cf8e30f3b411cb2
             @CodeRef { path = "crates/sysml-core/src/check.rs"; symbol = "crates::sysml-core::check::check_project"; 'language' = "rust"; }
+        }
+        action format_drift {
+            // hash: cd6d33e28cf7eebb
+            @CodeRef { path = "crates/sysml-core/src/check.rs"; symbol = "crates::sysml-core::check::format_drift"; 'language' = "rust"; }
         }
         action has_errors {
             // hash: b885de73ca970b99
@@ -1479,7 +1499,7 @@ package PhysicalModel {
         @CodeRef { path = "crates/sysml-core/src/engine.rs"; symbol = "crates::sysml-core::engine"; 'language' = "rust"; }
     }
     part crates__sysml_core__format {
-        // hash: 3f5d7d196f1b60ac
+        // hash: 2b1b81ce0b42901b
         @CodeRef { path = "crates/sysml-core/src/format/mod.rs"; symbol = "crates::sysml-core::format"; 'language' = "rust"; }
         action format_text {
             // hash: d547ba0c30bcf372
@@ -1631,12 +1651,8 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core {
-        // hash: 5a94e69714ef3d03
+        // hash: 2209c06f960f7e16
         @CodeRef { path = "crates/sysml-core/src/lib.rs"; symbol = "crates::sysml-core"; 'language' = "rust"; }
-        action format_stub {
-            // hash: e81bc3a3be69581c
-            @CodeRef { path = "crates/sysml-core/src/lib.rs"; symbol = "crates::sysml-core::format_stub"; 'language' = "rust"; }
-        }
         action name {
             // hash: 59f231c4db25aca4
             @CodeRef { path = "crates/sysml-core/src/lib.rs"; symbol = "crates::sysml-core::name"; 'language' = "rust"; }
@@ -1743,7 +1759,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__model_api {
-        // hash: 2141d20d22acd0cb
+        // hash: 62fe1aba61fe971e
         @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api"; 'language' = "rust"; }
         action description {
             // hash: 2666e905e806dc85
@@ -1786,7 +1802,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api::validate"; 'language' = "rust"; }
         }
         action validate_without {
-            // hash: fde4b445fd9da570
+            // hash: 2d049601088829cb
             @CodeRef { path = "crates/sysml-core/src/model_api.rs"; symbol = "crates::sysml-core::model_api::validate_without"; 'language' = "rust"; }
         }
         action visible {
@@ -2503,7 +2519,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__validate {
-        // hash: 2c0b196d060794ac
+        // hash: 78d106e02cc8c52d
         @CodeRef { path = "crates/sysml-core/src/validate.rs"; symbol = "crates::sysml-core::validate"; 'language' = "rust"; }
         action unresolved_chain_member {
             // hash: 69db52534bb79a39
@@ -2538,12 +2554,20 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-ls/src/documents.rs"; symbol = "crates::sysml-ls::documents::model_documents_cached"; 'language' = "rust"; }
         }
     }
+    part crates__sysml_ls__format {
+        // hash: e609af6902137948
+        @CodeRef { path = "crates/sysml-ls/src/format.rs"; symbol = "crates::sysml-ls::format"; 'language' = "rust"; }
+        action line_edits {
+            // hash: eec65353b5368dee
+            @CodeRef { path = "crates/sysml-ls/src/format.rs"; symbol = "crates::sysml-ls::format::line_edits"; 'language' = "rust"; }
+        }
+    }
     part crates__sysml_ls__hub {
         // hash: daf72fc541edb1fb
         @CodeRef { path = "crates/sysml-ls/src/hub.rs"; symbol = "crates::sysml-ls::hub"; 'language' = "rust"; }
     }
     part crates__sysml_ls {
-        // hash: 0238e64515e53ad7
+        // hash: 0374d31df03b4180
         @CodeRef { path = "crates/sysml-ls/src/lib.rs"; symbol = "crates::sysml-ls"; 'language' = "rust"; }
         action contained {
             // hash: 21d977eb6999a037
@@ -2570,7 +2594,7 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-ls/src/lib.rs"; symbol = "crates::sysml-ls::run_stdio_with"; 'language' = "rust"; }
         }
         action run_with {
-            // hash: f19715611cb43391
+            // hash: 8328c77aff032645
             @CodeRef { path = "crates/sysml-ls/src/lib.rs"; symbol = "crates::sysml-ls::run_with"; 'language' = "rust"; }
         }
     }
@@ -7711,6 +7735,28 @@ package PhysicalModel {
     /* import edge */
     dependency import_crates__sysml_cli__discovery_to_crates__sysml_ls__winpipe from crates__sysml_cli__discovery to crates__sysml_ls__winpipe;
     /* import edge */
+    dependency import_crates__sysml_cli__fmt_cmd_to_crates__sysml_cli__check_cmd from crates__sysml_cli__fmt_cmd to crates__sysml_cli__check_cmd;
+    /* import edge */
+    dependency import_crates__sysml_cli__fmt_cmd_to_crates__sysml_cli__commands from crates__sysml_cli__fmt_cmd to crates__sysml_cli__commands;
+    /* import edge */
+    dependency import_crates__sysml_cli__fmt_cmd_to_crates__sysml_cli__envelope from crates__sysml_cli__fmt_cmd to crates__sysml_cli__envelope;
+    /* import edge */
+    dependency import_crates__sysml_cli__fmt_cmd_to_crates__sysml_cli__headless from crates__sysml_cli__fmt_cmd to crates__sysml_cli__headless;
+    /* import edge */
+    dependency import_crates__sysml_cli__fmt_cmd_to_crates__sysml_core__format from crates__sysml_cli__fmt_cmd to crates__sysml_core__format;
+    /* import edge */
+    dependency import_crates__sysml_cli__fmt_cmd_to_crates__sysml_core__ids from crates__sysml_cli__fmt_cmd to crates__sysml_core__ids;
+    /* import edge */
+    dependency import_crates__sysml_cli__fmt_cmd_to_crates__sysml_core__ids__live from crates__sysml_cli__fmt_cmd to crates__sysml_core__ids__live;
+    /* import edge */
+    dependency import_crates__sysml_cli__fmt_cmd_to_crates__sysml_core__manifest from crates__sysml_cli__fmt_cmd to crates__sysml_core__manifest;
+    /* import edge */
+    dependency import_crates__sysml_cli__fmt_cmd_to_crates__sysml_core__model from crates__sysml_cli__fmt_cmd to crates__sysml_core__model;
+    /* import edge */
+    dependency import_crates__sysml_cli__fmt_cmd_to_crates__sysml_core__parser from crates__sysml_cli__fmt_cmd to crates__sysml_core__parser;
+    /* import edge */
+    dependency import_crates__sysml_cli__fmt_cmd_to_crates__sysml_core__project from crates__sysml_cli__fmt_cmd to crates__sysml_core__project;
+    /* import edge */
     dependency import_crates__sysml_cli__headless_to_crates__sysml_core__dependencies from crates__sysml_cli__headless to crates__sysml_core__dependencies;
     /* import edge */
     dependency import_crates__sysml_cli__headless_to_crates__sysml_core__edit from crates__sysml_cli__headless to crates__sysml_core__edit;
@@ -8740,6 +8786,16 @@ package PhysicalModel {
     dependency import_crates__sysml_core__workspace_to_crates__sysml_core__model from crates__sysml_core__workspace to crates__sysml_core__model;
     /* import edge */
     dependency import_crates__sysml_core__workspace_to_crates__sysml_core__snapshot from crates__sysml_core__workspace to crates__sysml_core__snapshot;
+    /* import edge */
+    dependency import_crates__sysml_ls__format_to_crates__sysml_core__format from crates__sysml_ls__format to crates__sysml_core__format;
+    /* import edge */
+    dependency import_crates__sysml_ls__format_to_crates__sysml_core__manifest from crates__sysml_ls__format to crates__sysml_core__manifest;
+    /* import edge */
+    dependency import_crates__sysml_ls__format_to_crates__sysml_core__parser from crates__sysml_ls__format to crates__sysml_core__parser;
+    /* import edge */
+    dependency import_crates__sysml_ls__format_to_crates__sysml_core__project from crates__sysml_ls__format to crates__sysml_core__project;
+    /* import edge */
+    dependency import_crates__sysml_ls__format_to_crates__sysml_ls from crates__sysml_ls__format to crates__sysml_ls;
     /* import edge */
     dependency import_crates__sysml_ls__hub_to_crates__sysml_core__apply from crates__sysml_ls__hub to crates__sysml_core__apply;
     /* import edge */
@@ -10981,6 +11037,20 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_cli__diagrams_cmd_run_to_crates__sysml_cli__envelope_build from crates__sysml_cli__diagrams_cmd::run to crates__sysml_cli__envelope::build;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_cli__fmt_cmd_own_files_to_crates__sysml_cli__headless_canon from crates__sysml_cli__fmt_cmd::own_files to crates__sysml_cli__headless::canon;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_cli__fmt_cmd_own_files_to_crates__sysml_core__project_collect_project_files from crates__sysml_cli__fmt_cmd::own_files to crates__sysml_core__project::collect_project_files;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_cli__fmt_cmd_run_to_crates__sysml_cli__check_cmd_io_error from crates__sysml_cli__fmt_cmd::run to crates__sysml_cli__check_cmd::io_error;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_cli__fmt_cmd_run_to_crates__sysml_cli__check_cmd_usage from crates__sysml_cli__fmt_cmd::run to crates__sysml_cli__check_cmd::usage;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_cli__fmt_cmd_run_to_crates__sysml_cli__fmt_cmd_own_files from crates__sysml_cli__fmt_cmd::run to crates__sysml_cli__fmt_cmd::own_files;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_cli__fmt_cmd_run_to_crates__sysml_cli__headless_canon from crates__sysml_cli__fmt_cmd::run to crates__sysml_cli__headless::canon;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_cli__fmt_cmd_run_to_crates__sysml_cli__headless_rel from crates__sysml_cli__fmt_cmd::run to crates__sysml_cli__headless::rel;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_cli__headless_apply_to_crates__sysml_cli__headless_path_of from crates__sysml_cli__headless::apply to crates__sysml_cli__headless::path_of;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_cli__headless_apply_to_crates__sysml_cli__headless_write_all from crates__sysml_cli__headless::apply to crates__sysml_cli__headless::write_all;
@@ -11006,6 +11076,8 @@ package PhysicalModel {
     dependency call_crates__sysml_cli__headless_load_with_to_crates__sysml_cli__headless_dependency_files from crates__sysml_cli__headless::load_with to crates__sysml_cli__headless::dependency_files;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_cli__headless_load_with_to_crates__sysml_cli__headless_load from crates__sysml_cli__headless::load_with to crates__sysml_cli__headless::load;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_crates__sysml_cli__headless_load_with_to_crates__sysml_cli__headless_model_files from crates__sysml_cli__headless::load_with to crates__sysml_cli__headless::model_files;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_crates__sysml_cli__headless_load_with_to_crates__sysml_cli__headless_rel from crates__sysml_cli__headless::load_with to crates__sysml_cli__headless::rel;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

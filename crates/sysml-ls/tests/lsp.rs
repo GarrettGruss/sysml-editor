@@ -1293,7 +1293,7 @@ fn formatting_tells_once_why_a_file_was_refused() {
     let u = furi(&f);
     c.open(&u, "package P { part def A");
     // Requests are answered in order, so everything told is received before the answer to the last.
-    let mut told = |c: &mut Client| {
+    let told = |c: &mut Client| {
         for id in ["f1", "f2"] {
             c.conn
                 .sender
