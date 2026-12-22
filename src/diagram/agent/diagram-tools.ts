@@ -8,6 +8,7 @@ import { DIAGRAM_KINDS, type DiagramDocument, type DiagramKind } from "../../sha
 import { resolveDiagram, type SourceMapper } from "../resolve.js";
 import { buildViewModel } from "../view-model.js";
 import { findCrossings } from "../../webview/diagram/crossings.js";
+import type { BarSummary } from "../protocol.js";
 import type { IdResolver } from "../allocation-lines.js";
 import { activeAspect, applyAspect, applyBanner, applyFrame, applyNodeStyle, aspectsOf, isColor, type NodeStylePatch } from "../style.js";
 import { applyViewOptions, clearExpose, exposePackage, setNodeFlag, showAllHidden, type NodeFlag } from "../visibility.js";
@@ -153,11 +154,45 @@ function reportedCrossings(doc: DiagramDocument, lineIds: readonly string[]): Re
  * their routes); the new one is refused when it has more crossings, unless `force`. A diagram without stored positions has no
  * previous layout to keep.
  */
-export function layoutVerdict(before: DiagramDocument, next: DiagramDocument, force: boolean): { crossingsBefore: number; crossingsAfter: number; kept: boolean } {
+export function layoutVerdict(before: DiagramDocument, next: DiagramDocument, force: boolean, bars?: { before?: BarSummary; after?: BarSummary }): { crossingsBefore: number; crossingsAfter: number; kept: boolean } {
+  const placed = before.nodes.some((n) => n.x !== undefined && n.y !== undefined);
+  // Both layouts as drawn (D214, D216): when the editor measured both, the better one by the order of `compareBars` wins.
+  if (bars?.before && bars.after) return { crossingsBefore: bars.before.crossings, crossingsAfter: bars.after.crossings, kept: !force && placed && compareBars(bars.after, bars.before) > 0 };
   const crossingsBefore = savedCrossings(before).count;
   const crossingsAfter = savedCrossings(next).count;
-  const placed = before.nodes.some((n) => n.x !== undefined && n.y !== undefined);
   return { crossingsBefore, crossingsAfter, kept: !force && placed && crossingsAfter > crossingsBefore };
+}
+
+const otherProblems = (b: BarSummary): number => b.problems.filter((p) => p.code !== "crossings").reduce((s, p) => s + p.count, 0);
+
+const LINE_ITEMS = 3;
+/** One short line for an agent: "ok", or each problem with its number and the first elements concerned (`problems` names up to 10). */
+export function barLine(b: Pick<BarSummary, "meetsBar" | "problems">): string {
+  return b.meetsBar ? "ok" : b.problems.map((p) => `${p.code} (${p.count}): ${p.items.slice(0, LINE_ITEMS).join(", ")}${p.count > LINE_ITEMS ? `, and ${p.count - LINE_ITEMS} more` : ""}`).join("; ");
+}
+
+/** Why a layout was kept or replaced, for the note: the two measured by the order of `compareBars`. */
+export function barWords(b: BarSummary): string {
+  const other = otherProblems(b);
+  return `${b.crossings} crossings, ${other} other problem${other === 1 ? "" : "s"}, ${b.width} x ${b.height} px`;
+}
+
+/** D216 step 4: negative when `a` is the better layout: fewest problems other than crossings, then fewest crossings, then smallest area; two layouts that meet the bar and differ by 2 crossings or less (TBR) go by area. */
+export function compareBars(a: BarSummary, b: BarSummary): number {
+  const other = otherProblems(a) - otherProblems(b);
+  if (other !== 0) return other;
+  const crossings = a.crossings - b.crossings, area = a.width * a.height - b.width * b.height;
+  if (a.meetsBar && b.meetsBar && Math.abs(crossings) <= 2) return area;
+  return crossings !== 0 ? crossings : area;
+}
+
+/** `size` of the layout answer (D219): the elements shown against the limit, and the containers with at least 5 elements (TBR) that could become a detail diagram. */
+export function layoutSize(doc: DiagramDocument, max: number): { elements: number; max: number; over: boolean; split: string[] } {
+  const shown = doc.nodes.filter((n) => !(doc.kind === "sequence" && n.ref === doc.root));
+  const kids = new Map<string, number>();
+  for (const n of doc.nodes) if (n.parent) kids.set(n.parent, (kids.get(n.parent) ?? 0) + 1);
+  const split = doc.nodes.filter((n) => (kids.get(n.id) ?? 0) >= 5).sort((a, b) => kids.get(b.id)! - kids.get(a.id)!).slice(0, 5).map((n) => n.ref ?? n.id);
+  return { elements: shown.length, max, over: shown.length > max, split };
 }
 
 /** The refusal of a layout where no layout engine exists (the Rust core alone, #741); the same sentence as the Rust core. */
@@ -381,17 +416,18 @@ const removeFromDiagram: ToolDefinition = {
 const layoutDiagram: ToolDefinition = {
   name: "sysml_layout_diagram",
   description:
-    "Arrange all nodes and edges of a diagram again (automatic layout), discarding manual positions. If the diagram is open in an editor this runs the editor's Auto-layout command: " +
-    "the new layout is shown at once as an undoable, unsaved edit. If it is not open, no editor is opened: the stored positions and routes are cleared in the file (pinned nodes keep theirs) so that the layout is computed the next time the diagram is opened or rendered (the returned description then has no positions). Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is no layout engine and the call is refused, changing nothing. " +
-    "Returns JSON with `applied` (editor, file or none), the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept, note }: for an open diagram, when the new layout has more line crossings than the current one it is not applied " +
-    "(`kept: true`, the previous layout stays and nothing is left unsaved) unless `force` is true; a new `direction` always takes the new layout. Only the diagram changes. Not available in an untrusted workspace.",
+    "Arrange the nodes and edges of a diagram again (automatic layout). Pinned nodes and nodes the user placed by hand keep their position and size unless `replacePlaced` is true. " +
+    "If the diagram is open in an editor this runs the editor's Auto-layout command: the new layout is shown at once as an undoable, unsaved edit. If it is not open, no editor tab is opened: a temporary panel lays it out by the same rules and the file is saved with the positions, sizes and routes; the editor cannot undo that write, so commit the file first if you may want it back. Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is no layout engine and the call is refused, changing nothing. " +
+    "Returns JSON with `applied` (editor, file or none), the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept, note, meetsBar, problems, line, size, placedKept }: `line` is `ok` or exactly what is wrong with the elements concerned (codes crossings, line-through-node, node-overlap, label-over-node, outside, unresolved), counted on the lines as drawn; `problems` lists them with the items concerned; " +
+    "`size` is { elements, max, over, split }. When the new layout is worse than the current one (fewest problems other than crossings, then fewest crossings, then smallest area) it is not applied (`kept: true`) unless `force` is true; a new `direction` always takes the new layout. Only the diagram changes. Not available in an untrusted workspace.",
   inputSchema: {
     type: "object",
     properties: {
       full: fullProp,
       path: pathProp,
       direction: { type: "string", enum: ["down", "right", "left", "up"], description: "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom), right (left to right), left (right to left) or up (bottom to top). Omit to keep the current direction." },
-      force: { type: "boolean", description: "Apply the new layout even when it has more line crossings than the current one (default false: the previous layout is kept then)." },
+      force: { type: "boolean", description: "Apply the new layout even when it is worse than the current one (default false: the previous layout is kept then)." },
+      replacePlaced: { type: "boolean", description: "Also lay out the nodes the user placed by hand (default false: they keep their position and size, as pinned nodes do; the answer's `placedKept` counts them)." },
     },
     required: ["path"],
     additionalProperties: false,
@@ -402,7 +438,7 @@ const layoutDiagram: ToolDefinition = {
     const d = (input as { direction?: unknown }).direction;
     if (d !== undefined && d !== "down" && d !== "right" && d !== "left" && d !== "up") throw new ToolError('direction must be "down", "right", "left" or "up".');
     const path = checkedPath(input);
-    const r = await svc.layout(path, d, input.force === true);
+    const r = await svc.layout(path, d, input.force === true, input.replacePlaced === true, ctx.diagramMaxElements?.() ?? 20);
     return wrote(ctx, r, r.layout ? { layout: r.layout } : {}, input.full === true);
   },
 };

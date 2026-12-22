@@ -3,6 +3,7 @@
  * this class so the drawing technology can be replaced. This implementation is hand-built SVG,
  * with the interaction logic in `interaction.ts` and the drawing in `svg.ts`.
  */
+import { barProblems, type BarResult } from "./bar.js";
 import type { VisibilityCommand } from "../../ui-gestures.js";
 import { ELEMENT_MIME, type ConnectRelation, type DiagramEdit, type EdgePatch, type DiagramMetrics, type IntentFailureReport, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type RelationRow, type TestGesture } from "../../diagram/protocol.js";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
@@ -2607,6 +2608,9 @@ export class SvgRenderer implements DiagramRenderer {
 
   /** The route of a line as it is on the screen, after every drawing pass (issue 873). */
   drawnRoute(id: string): readonly Pt[] | undefined { return this.drawn.routes.get(id); }
+
+  /** The bar problems of the drawing as it is on the screen (D217): counted on the drawn routes, with no second draw. */
+  drawnBar(): BarResult | undefined { return this.vm ? barProblems(this.vm, absoluteBoxes(this.vm, this.rel), this.drawn.routes, this.drawn.labels, { sequence: this.vm.kind === "sequence" }) : undefined; }
 
   /** The line crossings of the current drawing, for the lint (D148). */
   /** The routing intents the auto-routed lines fail, named by their labels (issue 682). */

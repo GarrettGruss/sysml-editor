@@ -81,6 +81,8 @@ export interface VmNode {
   /** Drawn faded and pinned (D111): a pinned node keeps its place on auto layout. */
   faded?: boolean;
   pinned?: boolean;
+  /** Placed by hand (D217): an agent layout keeps its box unless asked to replace it. */
+  placed?: boolean;
   /** Fill, line and font the user set on the node (D112). */
   style?: { fill?: string; line?: string; fontColor?: string; bold?: boolean };
 }
@@ -503,7 +505,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     const el = resolution.get(n.id);
     const geometry: NonNullable<VmNode["geometry"]> = {};
     for (const k of ["x", "y", "w", "h"] as const) if (typeof n[k] === "number") geometry[k] = n[k];
-    const out: VmNode = { id: n.id, shape: "unresolved", label: "", resolved: !!el, ...(fadedWithAncestors(n) ? { faded: true } : {}), ...(isFlagged(n, "pinned") ? { pinned: true } : {}) };
+    const out: VmNode = { id: n.id, shape: "unresolved", label: "", resolved: !!el, ...(fadedWithAncestors(n) ? { faded: true } : {}), ...(isFlagged(n, "pinned") ? { pinned: true } : {}), ...(isFlagged(n, "placed") ? { placed: true } : {}) };
     const ns = nodeStyleOf(n);
     if (Object.keys(ns).length) out.style = ns;
     if (Object.keys(geometry).length) out.geometry = geometry;

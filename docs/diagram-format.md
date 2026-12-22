@@ -176,3 +176,7 @@ Trigger, guard and effect are never stored in the diagram file. They are read fr
 ## Frame, banner and node style
 
 `frame` is an optional object `{ "title": string, "kind": string, "legend": string }` (all optional): the diagram draws a frame round its content with a `kind title` tab, and the `legend` text once inside the frame below the drawing (no length limit; files without it load as before). Click the tab, the legend or the banner on the canvas to select it; double-click or F2 edits it in place, and Properties shows its fields. `banner` is an optional string drawn above and below the diagram, for example a classification marking. A node's `style` may hold `fill` and `line` (a colour) and `font` (`{ "color": colour, "bold": true }`). A colour is `#rgb`, `#rrggbb`, `#rrggbbaa` or a CSS colour name; any other value is ignored. They are layout: set from the "Set Diagram Frame...", "Set Diagram Banner..." and "Style..." commands, kept in memory until the diagram is saved, and never written by a model edit.
+
+## Nodes placed by hand
+
+A node's `style.placed: true` says the user moved, resized, aligned or arranged it in the editor. `sysml_layout_diagram` keeps the position and size of such a node, as it keeps a pinned one, and lays out the rest around it; `replacePlaced: true` lays it out too and removes the mark (a pinned node stays). The toolbar "Auto-layout" replaces placed nodes, because the user asks for it there. A file written before v0.14.0 has no mark, so only its pinned nodes keep their place.
