@@ -3,7 +3,7 @@ import { existsSync, statSync, readdirSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import { CloseAction, ErrorAction, LanguageClient, State, type LanguageClientOptions, type ServerOptions } from "vscode-languageclient/node";
-import { coreSettingWarning, serverCandidates, serverEnv, staleBinaryWarning } from "./core-setting.js";
+import { serverCandidates, serverEnv, staleBinaryWarning } from "./core-setting.js";
 import { ModelRequests, type ModelChanged } from "./model-requests.js";
 import type { ApplyPlanResult, ServerPlan, UiToolReply } from "./reverse-requests.js";
 import { affectsServerOptions, dependencyFolders, initializationOptions, severalProjects, type ProjectsReply } from "./project-options.js";
@@ -13,12 +13,6 @@ import { Supervisor, type ServerHandle, type SupState } from "./supervisor.js";
 
 /** Where the platform builds and the install script are published (the link of the missing-binary error). */
 export const INSTALL_URL = "https://github.com/GarrettGruss/sysml-editor#install";
-
-/** Logs once that the deprecated `sysml.core` setting is ignored (D3): the Rust core is the only one. */
-export function warnDeprecatedCore(log: (m: string) => void): void {
-  const w = coreSettingWarning(vscode.workspace.getConfiguration("sysml").get("core"));
-  if (w) log(w);
-}
 
 export interface RustClient extends vscode.Disposable {
   /** The current client; a restart replaces it. */

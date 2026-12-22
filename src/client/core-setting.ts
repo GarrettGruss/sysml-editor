@@ -1,8 +1,3 @@
-/** The deprecated `sysml.core` setting (D3): ignored, the Rust core is the only one. A warning for a value other than `rust`, else undefined. Pure, no `vscode` import. */
-export function coreSettingWarning(value: unknown): string | undefined {
-  return value === undefined || value === "rust" ? undefined : `sysml.core is deprecated and ignored (the value ${JSON.stringify(value)} has no effect): the Rust core is the only core. The setting is removed in v0.14.0.`;
-}
-
 /**
  * Candidate binary paths in order (D129): the `sysml.server.path` setting, the binary bundled in the per-platform vsix
  * (`bin/sysml[.exe]`), then, in a development host only, the cargo `target/{release,debug}` builds.

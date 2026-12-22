@@ -5293,7 +5293,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200,
-            "description": "The command id, e.g. sysml.createDiagram or undo."
+            "description": "The command id, e.g. sysml.newDiagram or undo."
           },
           "args": {
             "type": "array",

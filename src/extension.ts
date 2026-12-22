@@ -45,7 +45,7 @@ import { RustModelTree, type TreeNodeDto } from "./client/model-requests.js";
 import { ServerPlanner } from "./client/plan-requests.js";
 import { runUiTool } from "./client/reverse-requests.js";
 import { refusePlan, type ServerToolReply, type SyncReport } from "./client/tool-routing.js";
-import { startRustClient, warnDeprecatedCore, type RustClient } from "./client/index.js";
+import { startRustClient, type RustClient } from "./client/index.js";
 import { isDependencyUri } from "./client/project-options.js";
 import { toolPathToFsPath } from "./agent-paths.js";
 import { ModelReaders } from "./client/model-readers.js";
@@ -91,7 +91,6 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   const log = vscode.window.createOutputChannel("SysML", { log: true });
   const levelNo: Record<LogLevel, number> = { trace: vscode.LogLevel.Trace, debug: vscode.LogLevel.Debug, info: vscode.LogLevel.Info, warn: vscode.LogLevel.Warning, error: vscode.LogLevel.Error };
   const logger: Logger = { isEnabled: (l) => log.logLevel !== vscode.LogLevel.Off && log.logLevel <= levelNo[l], trace: (m) => log.trace(m), debug: (m) => log.debug(m), info: (m) => log.info(m), warn: (m) => log.warn(m), error: (m) => log.error(m) };
-  warnDeprecatedCore((m) => log.warn(m));
   // No sysml binary: the extension cannot run (the error with the install link is shown), there is no fallback (D4).
   const rustClient = startRustClient(context, (m) => log.info(m));
   if (!rustClient) throw new Error("SysML: no sysml binary was found. Set sysml.server.path or install the platform build of the extension.");

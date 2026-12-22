@@ -826,7 +826,7 @@ const diagramCheck: ToolDefinition = {
   },
   readOnly: true,
   handler: () => {
-    throw new ToolError("sysml_diagram_check runs in the SysML server (Rust core). It is not available with sysml.core = typescript.");
+    throw new ToolError("sysml_diagram_check runs in the SysML server (Rust core). It is not available without the server.");
   },
 };
 

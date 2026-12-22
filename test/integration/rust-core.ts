@@ -171,7 +171,7 @@ async function editsThroughTheServer(api: EditApi, folder: string, rc: Rc): Prom
   console.log("ok - rust core: a refusal changes nothing");
 }
 
-/** Runs with `sysml.core: rust` in the user settings (see runTest.ts): the Rust server must publish the diagnostics and survive crashes (D127). */
+/** Runs with the Rust core (see runTest.ts): the Rust server must publish the diagnostics and survive crashes (D127). */
 /** An edit, a relationship and a delete impact check go through the server (#617). */
 async function editServiceBuildsNoIndex(api: { serverIndex: { findByQualifiedName(qn: string): unknown[] }; edit: GroupApi["edit"]; agent: { call(name: string, input: object): Promise<{ text: string; isError?: boolean }> } }): Promise<void> {
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

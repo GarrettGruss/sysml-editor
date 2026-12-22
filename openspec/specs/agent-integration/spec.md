@@ -271,7 +271,7 @@ The UI-control tools SHALL be available only when the setting `sysml.agent.uiCon
 `sysml_ui_command` SHALL run only commands on a fixed allowlist: `sysml.*` (delete commands included) and core undo, redo, save, save all, back and forward. Other ids SHALL be refused; file-path arguments SHALL resolve inside the workspace. Prompts, including delete confirmations, SHALL be answered with `sysml_ui_answer` and logged.
 
 #### Scenario: Allowed command
-- **WHEN** an agent runs `sysml.createDiagram` with a package argument
+- **WHEN** an agent runs `sysml.newDiagram` with a package argument
 - **THEN** the command runs and the result lists any prompt now open
 
 #### Scenario: Delete confirmation
