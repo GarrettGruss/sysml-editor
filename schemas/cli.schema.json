@@ -111,7 +111,7 @@
         "import": { "const": "sysml import FILE.kpar [-d DIR]" },
         "project": { "const": "sysml project check" },
         "model": { "const": "sysml model documents ([PATH...] [--library] | --serve)" },
-        "physical": { "const": "sysml physical (extract [SRC] [--lang LANG]... [--out FILE] [--package NAME] [--check] | allocate LOGICAL PHYSICAL... [--remove] [--file FILE] | check [--strict])" }
+        "physical": { "const": "sysml physical (extract [SRC] [--lang LANG]... [--out FILE] [--package NAME] [--check] | allocate (LOGICAL PHYSICAL... | --batch FILE) [--glob GLOB]... [--remove] [--file FILE] | check [--strict])" }
       }
     },
     "HelpExample": {

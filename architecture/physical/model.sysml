@@ -222,7 +222,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__help {
-        // hash: a088e6c6edd33307
+        // hash: e43f3316007a7ca8
         @CodeRef { path = "crates/sysml-cli/src/help.rs"; symbol = "crates::sysml-cli::help"; 'language' = "rust"; }
         action examples {
             // hash: c039a19ca9abba03
@@ -254,7 +254,7 @@ package PhysicalModel {
         @CodeRef { path = "crates/sysml-cli/src/main.rs"; symbol = "crates::sysml-cli"; 'language' = "rust"; }
     }
     part crates__sysml_cli__mcp {
-        // hash: f52ee80069f0e60c
+        // hash: 851fd008b35d6e80
         @CodeRef { path = "crates/sysml-cli/src/mcp.rs"; symbol = "crates::sysml-cli::mcp"; 'language' = "rust"; }
         action apply_ops_once {
             // hash: 9185b1b84de18287
@@ -263,6 +263,10 @@ package PhysicalModel {
         action call_once {
             // hash: b83a4bedf3a83fd2
             @CodeRef { path = "crates/sysml-cli/src/mcp.rs"; symbol = "crates::sysml-cli::mcp::call_once"; 'language' = "rust"; }
+        }
+        action instructions {
+            // hash: 62071a774378b3da
+            @CodeRef { path = "crates/sysml-cli/src/mcp.rs"; symbol = "crates::sysml-cli::mcp::instructions"; 'language' = "rust"; }
         }
         action serve {
             // hash: fd98392734457028
@@ -3179,7 +3183,7 @@ package PhysicalModel {
         @CodeRef { path = "scripts/generate-manifest.ts"; symbol = "scripts/generate-manifest"; 'language' = "typescript"; }
     }
     part scripts_generate_skills {
-        // hash: c30d73051efb2def
+        // hash: 31957cf9c53c3287
         @CodeRef { path = "scripts/generate-skills.ts"; symbol = "scripts/generate-skills"; 'language' = "typescript"; }
     }
     part scripts_install_sh {
@@ -6619,12 +6623,12 @@ package PhysicalModel {
         }
     }
     part src_skills_bundle_generated {
-        // hash: 8afe67c8e752aa43
+        // hash: 2cf0708b9bce830e
         @CodeRef { path = "src/skills/bundle.generated.ts"; symbol = "src/skills/bundle.generated"; 'language' = "typescript"; }
         @Infrastructure;
     }
     part src_skills_instructions {
-        // hash: 07dae34733b7def9
+        // hash: f8b624dcf6bb331e
         @CodeRef { path = "src/skills/instructions.ts"; symbol = "src/skills/instructions"; 'language' = "typescript"; }
         @Infrastructure;
     }
@@ -9220,6 +9224,8 @@ package PhysicalModel {
     dependency import_crates__sysml_cli__index_cmd_to_crates__sysml_cli__headless from crates__sysml_cli__index_cmd to crates__sysml_cli__headless;
     /* import edge */
     dependency import_crates__sysml_cli__index_cmd_to_crates__sysml_core__ids from crates__sysml_cli__index_cmd to crates__sysml_core__ids;
+    /* import edge */
+    dependency import_crates__sysml_cli__mcp_to_crates__sysml_cli from crates__sysml_cli__mcp to crates__sysml_cli;
     /* import edge */
     dependency import_crates__sysml_cli__mcp_to_crates__sysml_cli__args from crates__sysml_cli__mcp to crates__sysml_cli__args;
     /* import edge */
@@ -12240,6 +12246,8 @@ package PhysicalModel {
     dependency import_src_shared_model_variability_to_src_shared_model_types from src_shared_model_variability to src_shared_model_types;
     /* import edge */
     dependency import_src_shared_reference_key_to_src_shared_diagram_format from src_shared_reference_key to src_shared_diagram_format;
+    /* import edge */
+    dependency import_src_skills_instructions_to_src_skills_bundle_generated from src_skills_instructions to src_skills_bundle_generated;
     /* import edge */
     dependency import_src_tree_create_relationship_to_src_model_service_service from src_tree_create_relationship to src_model_service_service;
     /* import edge */

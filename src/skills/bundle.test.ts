@@ -18,4 +18,8 @@ describe("skill bundle", () => {
     expect(SERVER_INSTRUCTIONS.split("\n").length).toBeLessThanOrEqual(15);
     expect(SERVER_INSTRUCTIONS).toContain("sysml_guide");
   });
+  it("instructions are the text of instructions.md, the source the Rust server embeds (run `npm run generate:skills`)", () => {
+    const src = readFileSync(join(__dirname, "instructions.md"), "utf8").replace(/\r\n/g, "\n").trimEnd();
+    expect(SERVER_INSTRUCTIONS).toBe(src.replace(/^@editor /gm, ""));
+  });
 });

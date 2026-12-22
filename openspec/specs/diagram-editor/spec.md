@@ -293,11 +293,11 @@ Drawing a transition or succession SHALL work when an end is a state or action n
 - **THEN** the message names the end and the reason
 
 ### Requirement: Directed features
-The model SHALL record the direction of `in`, `out`, and `inout` features. Compartments SHALL show them as "parameters" with the direction.
+The model SHALL record the direction of `in`, `out`, and `inout` features. The diagram SHALL draw a directed feature as a pin on the boundary of its element (inputs on the left, outputs on the right), labelled with its name, and its tooltip SHALL show the direction, name and type.
 
 #### Scenario: Directed feature compartment
 - **WHEN** a part definition has `in scanCommand : ShipCommand;`
-- **THEN** its "parameters" compartment shows `in scanCommand : ShipCommand`
+- **THEN** a pin `scanCommand` is drawn on its boundary and its tooltip shows `in scanCommand : ShipCommand`
 
 ### Requirement: Diagram root rules
 "New Diagram…" SHALL offer only the kinds that fit the root: Interconnection needs a part, item, interface, or connection definition or usage. Opening a diagram with an invalid root SHALL show a message with the actions "Change root" and "Convert to General".
