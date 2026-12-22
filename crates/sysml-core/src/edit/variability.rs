@@ -164,7 +164,7 @@ pub(crate) fn variant_name(p: &Project, e: Eid) -> Option<String> {
     })
 }
 
-pub(super) fn is_variant(p: &Project, e: Eid) -> bool {
+pub(crate) fn is_variant(p: &Project, e: Eid) -> bool {
     p.el(e).kind == "variant" || leading_words(p, e).iter().any(|w| w == "variant")
 }
 

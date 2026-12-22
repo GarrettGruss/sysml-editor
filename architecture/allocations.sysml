@@ -186,7 +186,7 @@ package Allocations {
         @Allocation { source = "e_2jzmfeg9mjdy"; target = "e_4p5xc65db7e1"; targetPath = "src/diagram/diagram-index.ts"; targetSymbol = "src/diagram/diagram-index"; }
     }
     allocation a_e_2jzmfeg9mjdy_1a69b454 {
-        @Allocation { source = "e_2jzmfeg9mjdy"; target = "e_c8hj7kngacp2"; targetPath = "src/diagram/inside.ts"; targetSymbol = "src/diagram/inside"; }
+        @Allocation { source = "e_2jzmfeg9mjdy"; target = "e_1h9n8r3n797q"; targetPath = "src/diagram/inside.ts"; targetSymbol = "src/diagram/inside"; }
     }
     allocation a_e_2jzmfeg9mjdy_d69f578e {
         @Allocation { source = "e_2jzmfeg9mjdy"; target = "e_ehc2tsh9w5t5"; targetPath = "src/diagram/shown-in.ts"; targetSymbol = "src/diagram/shown-in"; }
@@ -1313,6 +1313,12 @@ package Allocations {
     allocation a_e_hw5fvgxs5aae_5180f020 {
         @Allocation { source = "e_hw5fvgxs5aae"; target = "e_pd0ayq51afgf"; targetPath = "src/webview/diagram/routing.ts"; targetSymbol = "src/webview/diagram/routing"; }
     }
+    allocation a_e_hw5fvgxs5aae_d7a10873 {
+        @Allocation { source = "e_hw5fvgxs5aae"; target = "e_g618mkfh0whk"; targetPath = "src/webview/diagram/drawn-routes.ts"; targetSymbol = "src/webview/diagram/drawn-routes"; }
+    }
+    allocation a_e_hw5fvgxs5aae_d7a10874 {
+        @Allocation { source = "e_hw5fvgxs5aae"; target = "e_cqpyjyps1jvj"; targetPath = "src/webview/diagram/drawn-routes.ts"; targetSymbol = "src/webview/diagram/drawn-routes#drawnRoutes"; }
+    }
     allocation a_e_hw5fvgxs5aae_f18f1c0a {
         @Allocation { source = "e_hw5fvgxs5aae"; target = "e_q2978qmzjwas"; targetPath = "src/webview/diagram/labels.ts"; targetSymbol = "src/webview/diagram/labels"; }
     }
@@ -2377,5 +2383,17 @@ package Allocations {
     }
     allocation a_e_zzpf3rnaeg2t_8cc5a3f8 {
         @Allocation { source = "e_zzpf3rnaeg2t"; target = "e_w83xpxepe54m"; targetPath = "src/client/restart-policy.ts"; targetSymbol = "src/client/restart-policy"; }
+    }
+    allocation a_e_4aa32se8e28e_viewer01 {
+        @Allocation { source = "e_4aa32se8e28e"; targetGlob = "scripts/gallery-viewer**"; }
+    }
+    allocation a_e_re4bk4gm4xqz_viewer02 {
+        @Allocation { source = "e_re4bk4gm4xqz"; targetGlob = "src/webview/viewer/**"; }
+    }
+    allocation a_e_b0szwfzmncxs_viewer03 {
+        @Allocation { source = "e_b0szwfzmncxs"; targetGlob = "src/client/documents-index**"; }
+    }
+    allocation a_e_48m42xq044zf_viewer04 {
+        @Allocation { source = "e_48m42xq044zf"; targetGlob = "scripts/viewer-data**"; }
     }
 }

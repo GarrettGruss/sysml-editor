@@ -908,10 +908,77 @@ fn bundled_project_text_comes_from_the_extension_folder() {
         .unwrap()
         .ends_with("dodaf"));
     c.stop();
-    // Without the option the bundled text is not loaded.
+    // Without the option the bundled text is not a file of the tree.
     let mut c = Client::start(&dir.join("app"));
     assert!(!has(&c.tree(), &furi(&dir.join("res/dodaf/D.sysml"))));
     c.stop();
+}
+
+/// #813: without `bundledLibraries` a reference to a bundled project resolves in diagnostics and hover.
+#[test]
+fn bundled_project_resolves_without_a_client_folder() {
+    let dir = tmp("mf-bundled-mem");
+    manifest(&dir, "[dependencies]\ndodaf = \"*\"\n");
+    let text = "package Arch {\n  private import DoDAF::*;\n  #Capability part def Respond;\n  part def Other :> Nope;\n}\n";
+    std::fs::write(dir.join("m.sysml"), text).unwrap();
+    let mut c = Client::start(&dir);
+    let uri = furi(&dir.join("m.sysml"));
+    c.open(&uri, text);
+    let d = c.diags(&uri);
+    let msgs: Vec<String> = d.iter().map(|x| x["message"].to_string()).collect();
+    assert!(msgs.iter().any(|m| m.contains("Nope")), "{msgs:?}");
+    assert!(
+        !msgs
+            .iter()
+            .any(|m| m.contains("Capability") || m.contains("DoDAF")),
+        "{msgs:?}"
+    );
+    let h = c.request(
+        "textDocument/hover",
+        json!({"textDocument": {"uri": uri}, "position": pos_of(text, "DoDAF::*")}),
+    );
+    assert!(
+        h["contents"]["value"]
+            .as_str()
+            .unwrap_or("")
+            .contains("DoDAF"),
+        "{h}"
+    );
+    // Never listed, opened, renamed or announced as a file of the workspace.
+    let at = |needle: &str| json!({"textDocument": {"uri": uri}, "position": pos_of(text, needle)});
+    assert!(c
+        .try_request("textDocument/prepareRename", at("Capability"))
+        .is_err());
+    let mut p = at("Capability");
+    p["newName"] = json!("Ability");
+    assert!(c.try_request("textDocument/rename", p).is_err());
+    assert!(c
+        .request("textDocument/definition", at("Capability"))
+        .is_null());
+    for (m, p) in [
+        ("model/documents", json!({})),
+        ("model/validate", json!({})),
+        ("workspace/symbol", json!({"query": "Capability"})),
+    ] {
+        let r = c.request(m, p);
+        let files = r["documents"]
+            .as_array()
+            .or(r["files"].as_array())
+            .or(r.as_array());
+        assert!(
+            files.is_some_and(|f| !f.iter().any(|d| {
+                let u = d["uri"].as_str().or(d["location"]["uri"].as_str());
+                u.is_none_or(|u| u.contains("sysml-dependency"))
+            })),
+            "{m}: {r}"
+        );
+    }
+    // Not a file of the tree, and no sidecar entry for it.
+    assert!(!c.tree().iter().any(|(u, _)| u.contains("sysml-dependency")));
+    c.stop();
+    assert!(!std::fs::read_to_string(dir.join(".sysml/ids.json"))
+        .unwrap_or_default()
+        .contains("DoDAF"));
 }
 
 /// #728: a folder opened above a project (no manifest of its own) still loads that project's dependencies.

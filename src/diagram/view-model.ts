@@ -267,7 +267,7 @@ function compartmentsOf(e: Element, shown: Set<Element>, index: ModelReader, wit
   if (withOwn) {
     for (const m of e.members) {
       if (shown.has(m) || m.name === undefined || !m.isUsage || m.ends.length >= 2 || cited(m)) continue;
-      const g = group(m.direction ? "parameter" : m.kind);
+      const g = group(m.direction && m.kind !== "port" ? "parameter" : m.kind);
       // Lines of a node that is itself inherited (or lies beneath an inherited feature) are inherited too.
       if (inheritedOwner !== undefined) g.inherited[g.lines.length] = inheritedOwner;
       row(g, m, inheritedOwner);
@@ -277,7 +277,7 @@ function compartmentsOf(e: Element, shown: Set<Element>, index: ModelReader, wit
   // Features inherited through typing and specialization, after the own ones.
   for (const { member, declaredIn } of inheritedMembers(index, e)) {
     if (shown.has(member) || cited(member)) continue;
-    const g = group(member.direction ? "parameter" : member.kind);
+    const g = group(member.direction && member.kind !== "port" ? "parameter" : member.kind);
     g.inherited[g.lines.length] = declaredIn.qualifiedName ?? declaredIn.name ?? "";
     row(g, member, g.inherited[g.lines.length]);
     g.lines.push(directed(member) + member.name + typed(member));
@@ -725,20 +725,21 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       if (USE_CASE_KINDS.has(el.kind) || el.kind === "use case") {
         // `include use case x : X;`, `include x;`: the included use case is the typed definition, or the usage named.
         // D72: an `actor` usage that is not a node stands for its definition, shared by every use case that has the actor.
-        for (const m of el.members) {
-          if (m.kind !== "actor" || !m.isUsage || nodeOfElement.has(m)) continue;
+        // The subject first: when an actor has the same type, the one line between the two keeps its label.
+        for (const m of [...el.members.filter((x) => x.kind === "subject"), ...el.members.filter((x) => x.kind === "actor")]) {
+          if (!m.isUsage || nodeOfElement.has(m)) continue;
           for (const ty of m.typeNames) {
             const t = index.resolve(ty, m);
             const tid = t ? nodeOfElement.get(t) : undefined;
-            if (tid !== undefined) add("association", id, tid);
+            // The subject is joined to its use case with the «subject» label (issue 888), as a drawn subject usage is.
+            if (tid !== undefined) add("association", id, tid, m.kind === "subject" ? "«subject»" : undefined);
           }
         }
         for (const inc of el.members.filter((m) => m.kind === "include use case" || m.kind === "include")) {
-          const targets = [...inc.typeNames.map((t) => index.resolve(t, inc)), ...inc.ends.map((t) => index.resolve(t.replace(/\s+/g, "").split(".")[0]!, inc)), nodeOfElement.has(inc) ? inc : undefined];
-          for (const t of targets) {
-            const tid = t ? nodeOfElement.get(t) : undefined;
-            if (tid !== undefined) add("include", id, tid, "«include»");
-          }
+          const targets = [...inc.typeNames.map((t) => index.resolve(t, inc)), ...inc.ends.map((t) => index.resolve(t.replace(/\s+/g, "").split(".")[0]!, inc))];
+          // One line per include: to the included use case when it is drawn, else to the include usage's own node (#896).
+          const tid = [...targets, inc].map((t) => (t ? nodeOfElement.get(t) : undefined)).find((t) => t !== undefined);
+          if (tid !== undefined) add("include", id, tid, "«include»");
         }
       }
       if (el.isDefinition) {

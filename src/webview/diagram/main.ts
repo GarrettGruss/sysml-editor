@@ -6,6 +6,7 @@ import type { DiagramEdit, HostToWebview, InsideState, NodeBox, PngTheme, Webvie
 import type { ViewModel } from "../../diagram/view-model.js";
 import { FONT_FAMILY, FONT_SIZE, SMALL_SIZE, type Measure, type TextStyle } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
+import { drawnRoutes, drawnSelectionEdges } from "./drawn-routes.js";
 import { layoutSelection } from "./selection-layout.js";
 import { showMenu } from "./menu.js";
 import { fitPath, renderStrip } from "./path-strip.js";
@@ -163,7 +164,8 @@ async function render(vm: ViewModel, gen: number): Promise<void> {
     const nodes: NodeBox[] = [...layout.placed].map((id) => ({ id, ...layout.boxes.get(id)! }));
     // A flow drawn on its succession's line stores no route of its own, so it stays merged (issue 248).
     const merged = mergeCandidates(vm);
-    const edges = [...layout.routes].filter(([id]) => !merged.has(id) && vm.edges.some((e) => e.id === id)).map(([id, points]) => ({ id, points }));
+    // The routes as drawn, not the layout's own: the file and `sysml_read_diagram` must hold the line on the screen (issue 873).
+    const edges = [...layout.routes].filter(([id]) => !merged.has(id) && vm.edges.some((e) => e.id === id)).map(([id, points]) => ({ id, points: (renderer.drawnRoute(id) ?? points).map((p) => ({ x: p.x, y: p.y })) }));
     post({ type: "layoutChanged", nodes, edges });
   }
 }
@@ -178,7 +180,7 @@ async function autoLayout(whole = false): Promise<void> {
   const picked = renderer.ia.selection.filter((id) => !pinned.has(id));
   const part = whole || (renderer.ia.selection.length > 0 && picked.length === 0) ? undefined : await layoutSelection(vm, picked, lastBoxes, elk, measure);
   if (part) {
-    post({ type: "edit", edit: { kind: "autoLayout", boxes: part.boxes, edges: part.edges.filter((x) => !mergeCandidates(vm).has(x.id)) }, ...(gen !== undefined ? { generation: gen } : {}) });
+    post({ type: "edit", edit: { kind: "autoLayout", boxes: part.boxes, edges: drawnSelectionEdges(vm, lastBoxes, part, measure).filter((x) => !mergeCandidates(vm).has(x.id)) }, ...(gen !== undefined ? { generation: gen } : {}) });
     return;
   }
   const stripped: ViewModel = {
@@ -192,7 +194,8 @@ async function autoLayout(whole = false): Promise<void> {
     return kept ? [{ id: n.id, ...kept }] : layout.boxes.has(n.id) ? [{ id: n.id, ...layout.boxes.get(n.id)! }] : [];
   });
   const merged = mergeCandidates(stripped);
-  const edges = vm.edges.filter((e) => !merged.has(e.id) && layout.routes.has(e.id) && !pinned.has(e.source) && !pinned.has(e.target)).map((e) => ({ id: e.id, points: layout.routes.get(e.id)! }));
+  const drawn = drawnRoutes(stripped, layout, measure);
+  const edges = vm.edges.filter((e) => !merged.has(e.id) && layout.routes.has(e.id) && !pinned.has(e.source) && !pinned.has(e.target)).map((e) => ({ id: e.id, points: drawn.get(e.id) ?? layout.routes.get(e.id)! }));
   post({ type: "edit", edit: { kind: "autoLayout", boxes, edges }, ...(gen !== undefined ? { generation: gen } : {}) });
 }
 

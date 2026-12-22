@@ -475,3 +475,26 @@ export class ActionGrace {
 export function isDiagramPath(p: string): boolean {
   return p.toLowerCase().endsWith(".sysmld");
 }
+
+const CLOSE_ALL = /^workbench\.action\.(closeAllEditors|closeAllGroups|closeOtherEditors|closeEditorsInGroup|closeEditorsInOtherGroups|closeUnmodifiedEditors)$/;
+const CLOSE_ACTIVE = /^workbench\.action\.(closeActiveEditor|closeEditorInAllGroups|revertAndCloseActiveEditor)$/;
+
+/**
+ * VS Code gives an extension no way to read or answer its own modal dialogs, so the agent cannot click "Save" or "Don't Save".
+ * A command that would raise one ("Do you want to save the changes?") is refused up front, with what to do instead.
+ * `active` is the dirty active file (if any), `dirty` all dirty ones.
+ */
+export function modalRefusal(id: string, dirty: readonly string[], active: string | undefined): string | undefined {
+  const files = CLOSE_ALL.test(id) ? dirty : CLOSE_ACTIVE.test(id) && active !== undefined ? [active] : [];
+  if (!files.length) return undefined;
+  return `Not run: ${files.join(", ")} ${files.length === 1 ? "has" : "have"} unsaved changes, so ${id} would open VS Code's "Do you want to save the changes?" dialog, which no tool can answer. Save first (workbench.action.files.save or workbench.action.files.saveAll) and run the command again; to discard the changes instead, ask the user to answer the dialog.`;
+}
+
+/** What to tell the agent when a command hangs with no editor prompt open: which VS Code dialog is likely open and what the user must do. */
+export function nativeDialogNote(id: string, dirty: readonly string[]): string {
+  const base = "The command has not finished and no editor prompt is open. A VS Code modal dialog is probably waiting; VS Code gives extensions no access to its dialogs, so sysml_ui_answer cannot answer it and no tool can.";
+  const save = /save|close|revert/i.test(id);
+  const names = dirty.length ? ` ${dirty.join(", ")} ${dirty.length === 1 ? "has" : "have"} unsaved changes.` : "";
+  const which = save ? ` Most likely it is "Do you want to save the changes?" or "The file has changed on disk".${names}` : "";
+  return `${base}${which} Ask the user to answer it in the window (Save, Don't Save or Overwrite, Cancel), then call sysml_ui_state. Take a screenshot with sysml_ui_screenshot to confirm it is showing.`;
+}
