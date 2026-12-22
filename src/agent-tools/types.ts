@@ -91,7 +91,15 @@ export interface DiagramWriteResult {
   sourceOf: SourceMapper;
   path: string;
   /** A layout: the line crossings before and after, and `kept: true` when the previous layout was kept (the new one was worse, #769). */
-  layout?: { crossingsBefore?: number; crossingsAfter?: number; kept: boolean; note: string };
+  layout?: {
+    crossingsBefore?: number; crossingsAfter?: number; kept: boolean; note: string;
+    /** The bar of the drawing (D217): present when the layout was drawn. `problems` are `{ code, count, items, message }`, at most 10 items each. */
+    meetsBar?: boolean; problems?: { code: string; count: number; items: string[]; message: string }[]; line?: string;
+    /** The elements against the limit, and the containers that could become a detail diagram (D219). */
+    size?: { elements: number; max: number; over: boolean; split: string[] };
+    /** Nodes kept where the user placed them by hand (D217). */
+    placedKept?: number;
+  };
 }
 
 /** What the user is looking at, as the diagram editors report it. Ids are diagram node and edge ids. */
@@ -120,8 +128,8 @@ export interface DiagramService {
   editorState(): EditorState;
   /** The selections made in the Model tree, the requirements editor and a text editor, and the surface used last (#403). */
   surfaces?(): SurfaceSnapshot;
-  /** Open diagram: the Auto-layout command (undoable, unsaved); the previous layout is kept when the new one has more line crossings, unless `force`. Closed: stored positions are cleared in the file (the layout runs only in the editor). */
-  layout(path: string, direction?: "down" | "right" | "left" | "up", force?: boolean): Promise<DiagramWriteResult>;
+  /** Open diagram: the Auto-layout command (undoable, unsaved); the previous layout is kept when it is the better one, unless `force`. Closed: laid out in a temporary panel by the same rules, and the file is written. */
+  layout(path: string, direction?: "down" | "right" | "left" | "up", force?: boolean, replacePlaced?: boolean, maxElements?: number): Promise<DiagramWriteResult>;
   /** Open diagram without unsaved changes: reloads its editor from the file on disk (used after the file was recreated). False when not open, dirty or not reloaded. */
   reload?(path: string): Promise<boolean>;
 }

@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 import type { ModelReader } from "../shared/model/reader.js";
 import { DiagramState, refresh } from "../diagram/session.js";
 import { makeSourceMapper } from "../diagram/resolve.js";
+import { VERSION_2_MESSAGE } from "../shared/diagram-format.js";
 import { diagramPath, type LinkedDiagram } from "./plugin.js";
 import type { IdResolver } from "../diagram/allocation-lines.js";
 
@@ -51,7 +52,10 @@ export function resolveLinkedDiagram(href: string, ctx: LinkContext): LinkedDiag
   const text = ctx.readFile(target);
   if (text === undefined) return { ok: false, message: `Diagram not shown: ${name} was not found.` };
   const state = new DiagramState(text);
-  if (!state.doc) return { ok: false, message: `Diagram not shown: ${name} is not a valid diagram file.` };
+  if (!state.doc) {
+    const v2 = state.problems?.some((p) => p.message === VERSION_2_MESSAGE);
+    return { ok: false, message: v2 ? `Diagram not shown: ${name}: ${VERSION_2_MESSAGE}` : `Diagram not shown: ${name} is not a valid diagram file.` };
+  }
   if (!ctx.modelReady) return { ok: false, message: `Diagram not shown yet: the model is still loading.` };
   const r = refresh(state, ctx.index, { sourceOf: makeSourceMapper(ctx.rootUri), diagramUri: ctx.toUri(target) }, undefined, ctx.elementOfId);
   if (!r) return { ok: false, message: `Diagram not shown: ${name} could not be read.` };

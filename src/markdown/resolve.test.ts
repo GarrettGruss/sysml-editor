@@ -55,6 +55,8 @@ describe("linked diagram resolution", () => {
     expect(missing).toEqual({ ok: false, message: expect.stringContaining("nope.sysmld was not found") });
     const bad = resolveLinkedDiagram("../x.sysmld", ctx({ readFile: () => "{ not json" }));
     expect(bad.ok).toBe(false);
+    const v2 = resolveLinkedDiagram("../x.sysmld", ctx({ readFile: () => '{"version":2,"nodes":[],"edges":[]}' }));
+    expect(v2).toEqual({ ok: false, message: expect.stringContaining("migrate --to 1") });
     expect(resolveLinkedDiagram("../ports-general.sysmld", ctx({ modelReady: false })).ok).toBe(false);
   });
 

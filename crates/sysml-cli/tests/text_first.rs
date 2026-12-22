@@ -174,6 +174,10 @@ fn check_redefinition_of_an_inherited_feature_is_fine() {
 fn check_specification_rule_has_a_hint() {
     let ws = Ws::new("rule");
     ws.write(
+        "sysml.toml",
+        "[project]\nname = \"t\"\nversion = \"0.1.0\"\n\n[format]\ncheck = \"off\"\n",
+    );
+    ws.write(
         "r.sysml",
         "package R {\n  part def A { attribute n [5..2]; }\n}\n",
     );
@@ -495,6 +499,10 @@ fn apply_delete_tombstones_the_element() {
 #[test]
 fn check_inherited_rule_ignores_private_and_library_features() {
     let ws = Ws::new("inherit-scope");
+    ws.write(
+        "sysml.toml",
+        "[project]\nname = \"t\"\nversion = \"0.1.0\"\n\n[format]\ncheck = \"off\"\n",
+    );
     ws.write(
         "u.sysml",
         "package U {\n  part def Base { private attribute secret; attribute shown; }\n  part a : Base { attribute secret; }\n  part d : Parts::Part { attribute ownedStates; }\n  part b : Base { attribute shown; }\n}\n",

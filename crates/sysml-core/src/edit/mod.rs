@@ -24,7 +24,7 @@ mod expression;
 pub(crate) use comment::unescape_terminator;
 pub(crate) use expression::expression_text;
 pub(crate) use requirement_parts::requirement_part_kind;
-pub(crate) use variability::{is_variant, is_variation, variant_name, variants_of};
+pub(crate) use variability::{is_portion, is_variant, is_variation, variant_name, variants_of};
 mod find_replace;
 mod insert;
 mod kinds;
@@ -49,12 +49,14 @@ mod tests_behavior;
 #[cfg(test)]
 mod tests_diagrams;
 #[cfg(test)]
+mod tests_format;
+#[cfg(test)]
 mod tests_packages;
 #[cfg(test)]
 mod tests_requirements;
 #[cfg(test)]
 mod tests_structural;
-mod text;
+pub(crate) mod text;
 mod use_case;
 mod variability;
 

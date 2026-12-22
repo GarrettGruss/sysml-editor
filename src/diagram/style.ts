@@ -4,7 +4,7 @@
  */
 import type { DiagramDocument, DiagramNode } from "../shared/diagram-format.js";
 
-export type NodeFlag = "hidden" | "faded" | "pinned";
+export type NodeFlag = "hidden" | "faded" | "pinned" | "placed";
 export const isFlagged = (n: Pick<DiagramNode, "style">, flag: NodeFlag): boolean => n.style?.[flag] === true;
 export const showsIcons = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.icons === true;
 export const hidesInherited = (doc: Pick<DiagramDocument, "style">): boolean => doc.style?.hideInherited === true;

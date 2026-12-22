@@ -106,7 +106,11 @@ pub fn migrate(
         let (mut moved, mut dropped) = (0, 0);
         let mut changed = false;
         for (old_file, new_file) in mine {
-            let n = old.elements.values().filter(|e| &e.file == old_file).count()
+            let n = old
+                .elements
+                .values()
+                .filter(|e| &e.file == old_file)
+                .count()
                 + old
                     .tombstones
                     .values()
@@ -168,8 +172,7 @@ pub fn migrate(
     if !done.is_empty() {
         let mut rest = old;
         rest.elements.retain(|_, e| !done.contains(&e.file));
-        rest.tombstones
-            .retain(|_, t| !done.contains(&t.entry.file));
+        rest.tombstones.retain(|_, t| !done.contains(&t.entry.file));
         rest.save(&src)
             .map_err(|e| format!("{}: {e}", src.display()))?;
         if after(Step::Source) {
@@ -227,10 +230,16 @@ mod tests {
     /// Old file at `a` with two files of `a`, two of `b` (stored as `../b/...`), one of a closed folder.
     fn old_file(fx: &Fx) -> Sidecar {
         let mut sc = Sidecar::default();
-        sc.elements.insert("e_aaaaaaaaaaaa".into(), entry("m.sysml", "A"));
-        sc.elements.insert("e_bbbbbbbbbbbb".into(), entry("../b/x.sysml", "X"));
-        sc.elements.insert("e_cccccccccccc".into(), entry("../b/x.sysml", "Y"));
-        sc.elements.insert("e_dddddddddddd".into(), entry("file:///closed/z.sysml", "Z"));
+        sc.elements
+            .insert("e_aaaaaaaaaaaa".into(), entry("m.sysml", "A"));
+        sc.elements
+            .insert("e_bbbbbbbbbbbb".into(), entry("../b/x.sysml", "X"));
+        sc.elements
+            .insert("e_cccccccccccc".into(), entry("../b/x.sysml", "Y"));
+        sc.elements.insert(
+            "e_dddddddddddd".into(),
+            entry("file:///closed/z.sysml", "Z"),
+        );
         sc.tombstones.insert(
             "e_eeeeeeeeeeee".into(),
             crate::ids::sidecar::Tombstone {
@@ -254,7 +263,11 @@ mod tests {
     }
 
     fn ids(sc: &Sidecar) -> BTreeSet<String> {
-        sc.elements.keys().chain(sc.tombstones.keys()).cloned().collect()
+        sc.elements
+            .keys()
+            .chain(sc.tombstones.keys())
+            .cloned()
+            .collect()
     }
 
     #[test]
@@ -264,7 +277,12 @@ mod tests {
         let out = migrate(&fx.a(), &[fx.b()], &route, &mut |_| false).unwrap();
         assert_eq!((out.moved, out.dropped), (3, 0));
         let (a, b) = (load(&fx.a()), load(&fx.b()));
-        assert_eq!(ids(&a), ["e_aaaaaaaaaaaa", "e_dddddddddddd"].map(String::from).into());
+        assert_eq!(
+            ids(&a),
+            ["e_aaaaaaaaaaaa", "e_dddddddddddd"]
+                .map(String::from)
+                .into()
+        );
         assert_eq!(b.elements["e_bbbbbbbbbbbb"].file, "x.sysml");
         assert_eq!(b.elements["e_cccccccccccc"].file, "x.sysml");
         assert_eq!(b.tombstones["e_eeeeeeeeeeee"].entry.file, "old.sysml");
@@ -273,7 +291,10 @@ mod tests {
         assert_eq!(a.elements["e_dddddddddddd"], old.elements["e_dddddddddddd"]);
         assert!(a.tombstones.is_empty());
         let bak = Sidecar::path_for(&fx.a()).with_file_name("ids.json.bak");
-        assert_eq!(Sidecar::from_text(&std::fs::read_to_string(bak).unwrap()).unwrap(), old);
+        assert_eq!(
+            Sidecar::from_text(&std::fs::read_to_string(bak).unwrap()).unwrap(),
+            old
+        );
     }
 
     #[test]
@@ -281,7 +302,8 @@ mod tests {
         let fx = Fx::new("wins");
         old_file(&fx);
         let mut own = Sidecar::default();
-        own.elements.insert("e_ffffffffffff".into(), entry("x.sysml", "X"));
+        own.elements
+            .insert("e_ffffffffffff".into(), entry("x.sysml", "X"));
         own.save(&Sidecar::path_for(&fx.b())).unwrap();
         let out = migrate(&fx.a(), &[fx.b()], &route, &mut |_| false).unwrap();
         assert_eq!(out.dropped, 2);
@@ -325,7 +347,10 @@ mod tests {
             let old = old_file(&fx);
             let r = migrate(&fx.a(), &[fx.b()], &route, &mut |s| s == stop);
             assert!(r.is_err(), "{stop:?}");
-            let union: BTreeSet<String> = ids(&load(&fx.a())).union(&ids(&load(&fx.b()))).cloned().collect();
+            let union: BTreeSet<String> = ids(&load(&fx.a()))
+                .union(&ids(&load(&fx.b())))
+                .cloned()
+                .collect();
             assert_eq!(union, ids(&old), "{stop:?}");
             migrate(&fx.a(), &[fx.b()], &route, &mut |_| false).unwrap();
             let (a, b) = (load(&fx.a()), load(&fx.b()));
@@ -351,7 +376,8 @@ mod tests {
         let fx = Fx::new("clash");
         old_file(&fx);
         let mut own = Sidecar::default();
-        own.elements.insert("e_bbbbbbbbbbbb".into(), entry("other.sysml", "Q"));
+        own.elements
+            .insert("e_bbbbbbbbbbbb".into(), entry("other.sysml", "Q"));
         own.save(&Sidecar::path_for(&fx.b())).unwrap();
         migrate(&fx.a(), &[fx.b()], &route, &mut |_| false).unwrap();
         assert!(load(&fx.a()).elements.contains_key("e_bbbbbbbbbbbb"));
