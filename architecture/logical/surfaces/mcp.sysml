@@ -447,7 +447,7 @@ package SurfaceMcp {
         item 'sysml_ui_requirements' : McpTool {
             doc /* Act in the requirements editor of a package (`package`: qualified name) or a .sysml file (`file`), opening it when needed, and observe it. */
             :>> category = "editor";
-            :>> inputs = "package; file; action*; view; selector; value; event; key; alt; fromQn; ontoQn; position; type; at; dy; format; path";
+            :>> inputs = "package; project; file; action*; view; selector; value; event; key; alt; fromQn; ontoQn; position; type; at; dy; format; path";
             :>> outputs = "view*; scopeName; errors; items; matrixRows; outline; pendingEdits";
             :>> readOnly = "false";
             :>> runsWhen = "always in the extension: the server does not serve it and hands it over to the editor";

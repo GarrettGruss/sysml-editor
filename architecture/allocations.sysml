@@ -2432,8 +2432,8 @@ package Allocations {
     allocation a_e_je5femnhjjn6_a74eae18 {
         @Allocation { source = "e_je5femnhjjn6"; target = "e_jps28p3b4p0d"; targetPath = "crates/sysml-core/src/tools/diagram_tools.rs"; targetSymbol = "crates::sysml-core::tools::diagram_tools"; }
     }
-    allocation a_e_jgkawqdhtr43_431940b4 {
-        @Allocation { source = "e_jgkawqdhtr43"; targetGlob = "src/diagram/{write-file,write-uri,read-settled}.ts"; }
+    allocation a_e_jgkawqdhtr43_59256b5d {
+        @Allocation { source = "e_jgkawqdhtr43"; targetGlob = "src/diagram/{write-file,write-uri,read-settled,source-mapper}.ts"; }
     }
     allocation a_e_jk6yxdfk7qm8_7b3dd0ce {
         @Allocation { source = "e_jk6yxdfk7qm8"; target = "e_38jt2d0kgder"; targetPath = "src/tree/tree-provider.ts"; targetSymbol = "src/tree/tree-provider"; }

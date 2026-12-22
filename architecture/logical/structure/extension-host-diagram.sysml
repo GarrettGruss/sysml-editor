@@ -230,7 +230,7 @@ package ExtensionHostDiagramStructure {
 
     #Leaf part def DiagramState {
         doc /* The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where. */
-        @Owns { glob = "src/diagram/{session,edits,reconcile,style,visibility,groups,create,related,planned-change,resolve,relations,allocation-lines,lanes,inside,connections,shown-in}.ts"; }
+        @Owns { glob = "src/diagram/{session,edits,reconcile,style,visibility,groups,create,related,planned-change,resolve,source-mapper,relations,allocation-lines,lanes,inside,connections,shown-in}.ts"; }
         port componentSetup : ~ComponentSetupPort;
         port sharedModelUse : SharedModelUsePort;
         port modelEditCalls : ModelEditCallsPort;

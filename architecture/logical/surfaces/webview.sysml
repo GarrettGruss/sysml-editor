@@ -328,6 +328,12 @@ package SurfaceWebview {
             :>> direction = "pageToHost";
             :>> payload = "names, x?, y?";
         }
+        item 'diagram dropTreeRows' : WebviewMessage {
+            doc /* The dropTreeRows message of the diagram page (page to host). */
+            :>> page = "diagram";
+            :>> direction = "pageToHost";
+            :>> payload = "handles, x?, y?";
+        }
         item 'diagram pngResult' : WebviewMessage {
             doc /* The pngResult message of the diagram page (page to host). */
             :>> page = "diagram";
@@ -361,6 +367,7 @@ package SurfaceWebview {
         dependency from 'diagram nameCheck' to FnExtensionHostDiagram::DiagramEditing::NameNewElement;
         dependency from 'diagram typeSuggestions' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram dropElements' to FnExtensionHostDiagram::DiagramEditing::AddElementsToDiagram;
+        dependency from 'diagram dropTreeRows' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram pngResult' to FnExtensionHostDiagram::DiagramEditing::SaveDiagramAsImage;
         dependency from 'diagram pngResult' to FnExtensionHostDiagram::Agent::RenderDiagramImage;
         dependency from 'diagram copyResult' to FnExtensionHostDiagram::DiagramEditing::SaveDiagramAsImage;

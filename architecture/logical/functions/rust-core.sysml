@@ -194,8 +194,8 @@ package FnRustCore {
             out item idAssignment : IdAssignment;
         }
         #SystemFunction action def TrackLiveIds {
-            doc /* Keep the ID table of a running server current: reconcile only the files a change touched, and keep the ID of an element that moves between files. */
-            @Code { glob = "crates/sysml-core/src/ids/live.rs"; }
+            doc /* Keep the ID table of a running server current: reconcile only the files a change touched, and keep the ID of an element that moves between files. In a file with a syntax error the elements that can still be read keep their IDs, and those of the rest are kept back until the file can be read again. */
+            @Code { glob = "crates/sysml-core/src/ids/live.rs"; place = "IdTable::update"; }
             in item documentsToCheck : DocumentsToCheck;
             out item idAssignment : IdAssignment;
         }
