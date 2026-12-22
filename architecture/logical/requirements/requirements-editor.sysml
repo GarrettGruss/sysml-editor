@@ -3,6 +3,7 @@ package ReqRequirementsEditor {
     requirement <'RQE'> RequirementsEditorCapability {
         doc /* The requirements document and verification matrix editor. */
         @SpecRef { spec = "openspec/specs/requirements-editor/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'RQE-01'> RequirementsEditorViews {
             doc /* The extension SHALL provide a requirements editor that shows the requirement definitions and usages of a selected scope (a package or a file) in two views, Matrix and Document, switched with tabs. */
             @SpecRef { spec = "openspec/specs/requirements-editor/spec.md"; title = "Requirements editor views"; }
@@ -416,7 +417,7 @@ package ReqRequirementsEditor {
     satisfy RequirementsEditorCapability::RequirementConstraintsStakeholdersAndConcerns by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::MatrixRowActions by RequirementsWebviewStructure::MatrixTables;
     satisfy RequirementsEditorCapability::ConfigurationsTable by RequirementsWebviewStructure::MatrixTables;
-    satisfy RequirementsEditorCapability::ConfigurationsTable by ExtensionHostStructure::RequirementsHost;
+    satisfy RequirementsEditorCapability::ConfigurationsTable by ExtensionHostStructure::RequirementsModel;
     satisfy RequirementsEditorCapability::RequirementActionPalette by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::AddAndTraceMenusOfThePalette by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::HideAndShowChildren by RequirementsWebviewStructure::RequirementsPage;

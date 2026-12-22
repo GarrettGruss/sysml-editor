@@ -3,6 +3,7 @@ package ReqPhysicalModel {
     requirement <'PHM'> PhysicalModelCapability {
         doc /* The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model. */
         @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'PHM-01'> GeneratedPhysicalModel {
             doc /* The system SHALL generate a physical SysML model from a codebase, with a `part` or `action` per module and public entry point, each carrying `@CodeRef { path; symbol; language; }`. The generated file SHALL NOT be hand-edited. */
             @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Generated physical model"; }

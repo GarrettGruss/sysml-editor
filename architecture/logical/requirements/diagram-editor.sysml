@@ -3,6 +3,7 @@ package ReqDiagramEditor {
     requirement <'DED'> DiagramEditorCapability {
         doc /* The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model. */
         @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'DED-01'> DiagramEditorOpensDiagramFiles {
             doc /* Opening a `.sysmld` file SHALL open it in a graphical custom editor inside VS Code, which renders its referenced elements using live data from the SysML model. The editor SHALL participate in VS Code's dirty state, save, revert, undo, and redo. */
             @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Diagram editor opens diagram files"; }

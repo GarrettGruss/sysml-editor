@@ -3,6 +3,7 @@ package ReqWebViewer {
     requirement <'WVW'> WebViewerCapability {
         doc /* A read-only web page in the gallery that draws a release's diagrams in a browser, without VS Code or a language server. */
         @SpecRef { spec = "openspec/specs/web-viewer/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'WVW-01'> ReadOnlyViewer {
             doc /* The gallery SHALL offer a page that draws a release's `.sysmld` diagrams in a browser, without VS Code and without a language server. The page SHALL offer no editing. */
             @SpecRef { spec = "openspec/specs/web-viewer/spec.md"; title = "Read-only viewer"; }

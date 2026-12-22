@@ -3,6 +3,7 @@ package ReqLanguageServer {
     requirement <'LSP'> LanguageServerCapability {
         doc /* The Rust language server and core (`sysml server`): parsing, the model index, stable IDs, edit planning and diagnostics for the extension, the CLI and agents. */
         @SpecRef { spec = "openspec/specs/language-server/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'LSP-01'> LanguageServerProcess {
             doc /* The extension SHALL start one language server per workspace over stdio, and SHALL restart it after a crash up to three times in 60 seconds before reporting an error and keeping plain text editing available. */
             @SpecRef { spec = "openspec/specs/language-server/spec.md"; title = "Language server process"; }

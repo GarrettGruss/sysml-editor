@@ -3,6 +3,7 @@ package ReqProjectManifest {
     requirement <'PMF'> ProjectManifestCapability {
         doc /* The `sysml.toml` project manifest: project root discovery, scope, dependencies and library resolution for the editor, language server and CLI. */
         @SpecRef { spec = "openspec/specs/project-manifest/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'PMF-01'> ProjectManifestAndDiscovery {
             doc /* A folder containing a `sysml.toml` with a `[project]` table that has `name` and `version` SHALL be a project root. The editor, language server and CLI SHALL load only the `.sysml` and `.kerml` files selected by `[scope]` and the files of the transitive dependencies, whichever folder or file inside the project is opened. Files of a nested project SHALL belong to that project only. With no `sysml.toml` at or above the opened folder, behaviour SHALL be unchanged from before the manifest existed. */
             @SpecRef { spec = "openspec/specs/project-manifest/spec.md"; title = "Project manifest and discovery"; }

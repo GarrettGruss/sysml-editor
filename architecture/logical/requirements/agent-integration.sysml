@@ -3,6 +3,7 @@ package ReqAgentIntegration {
     requirement <'AGI'> AgentIntegrationCapability {
         doc /* The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI. */
         @SpecRef { spec = "openspec/specs/agent-integration/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'AGI-01'> ExtensionHostedMCPServer {
             doc /* The MCP server SHALL be served by `sysml mcp` through the workspace language server, exposing the published tool contract to any MCP-compliant agent on the same machine. Model tools SHALL work while VS Code is closed through a headless server; tools that need the editor UI SHALL require VS Code open on the workspace. The extension SHALL also host an MCP server of its own with the same tools, unless `sysml.agent.channels` is `lmTools`. */
             @SpecRef { spec = "openspec/specs/agent-integration/spec.md"; title = "Extension-hosted MCP server"; }

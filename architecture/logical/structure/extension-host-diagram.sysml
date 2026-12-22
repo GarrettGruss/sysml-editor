@@ -5,6 +5,7 @@ package ExtensionHostDiagramStructure {
     private import ContextInterfaces::*;
     private import FnExtensionHostDiagram::*;
     private import InnerExtensionHostDiagram::*;
+    private import InnerExtensionHost::*;
     doc /* The parts of ExtensionHost (Diagram): its components and, below them, the leaf components that own the code. */
 
     #Component part def DiagramEditor {
@@ -15,6 +16,58 @@ package ExtensionHostDiagramStructure {
         part diagramViewModel : DiagramViewModel;
         part diagramAgentService : DiagramAgentService;
         part diagramLint : DiagramLint;
+        port componentSetup : ~ComponentSetupPort;
+        bind componentSetup = diagramEditorPanel.componentSetup;
+        bind componentSetup = diagramState.componentSetup;
+        bind componentSetup = diagramAgentService.componentSetup;
+        bind componentSetup = diagramLint.componentSetup;
+        bind componentSetup = diagramCommands.componentSetup;
+        port sharedModelUse : SharedModelUsePort;
+        bind sharedModelUse = diagramEditorPanel.sharedModelUse;
+        bind sharedModelUse = diagramState.sharedModelUse;
+        bind sharedModelUse = diagramViewModel.sharedModelUse;
+        bind sharedModelUse = diagramAgentService.sharedModelUse;
+        bind sharedModelUse = diagramLint.sharedModelUse;
+        bind sharedModelUse = diagramCommands.sharedModelUse;
+        port modelEditCalls : ModelEditCallsPort;
+        bind modelEditCalls = diagramEditorPanel.modelEditCalls;
+        bind modelEditCalls = diagramState.modelEditCalls;
+        bind modelEditCalls = diagramViewModel.modelEditCalls;
+        port treeNodeResolution : TreeNodeResolutionPort;
+        bind treeNodeResolution = diagramEditorPanel.treeNodeResolution;
+        bind treeNodeResolution = diagramState.treeNodeResolution;
+        bind treeNodeResolution = diagramCommands.treeNodeResolution;
+        port diagramChangeForcing : ~DiagramChangeForcingPort;
+        bind diagramChangeForcing = diagramEditorPanel.diagramChangeForcing;
+        bind diagramChangeForcing = diagramState.diagramChangeForcing;
+        bind diagramChangeForcing = diagramCommands.diagramChangeForcing;
+        port treeDiagramExchange : ~TreeDiagramExchangePort;
+        bind treeDiagramExchange = diagramViewModel.treeDiagramExchange;
+        port userQuestionsRequirementsEditor : ~UserQuestionsPort;
+        bind userQuestionsRequirementsEditor = diagramEditorPanel.userQuestionsRequirementsEditor;
+        port userQuestionsModelEditing : ~UserQuestionsPort;
+        bind userQuestionsModelEditing = diagramEditorPanel.userQuestionsModelEditing;
+        port dodafDiagramBuilding : ~DodafDiagramBuildingPort;
+        bind dodafDiagramBuilding = diagramState.dodafDiagramBuilding;
+        bind dodafDiagramBuilding = diagramLint.dodafDiagramBuilding;
+        bind dodafDiagramBuilding = diagramViewModel.dodafDiagramBuilding;
+        port diagramPageMessages : DiagramPageMessagesPort;
+        bind diagramPageMessages = diagramEditorPanel.diagramPageMessages;
+        port previewDiagramResolution : ~PreviewDiagramResolutionPort;
+        bind previewDiagramResolution = diagramState.previewDiagramResolution;
+        bind previewDiagramResolution = diagramViewModel.previewDiagramResolution;
+        port viewerDataExport : ~ViewerDataExportPort;
+        bind viewerDataExport = diagramState.viewerDataExport;
+        bind viewerDataExport = diagramEditorPanel.viewerDataExport;
+        port agentToolHosting : ~AgentToolHostingPort;
+        bind agentToolHosting = diagramAgentService.agentToolHosting;
+        bind agentToolHosting = diagramEditorPanel.agentToolHosting;
+        bind agentToolHosting = diagramState.agentToolHosting;
+        bind agentToolHosting = diagramViewModel.agentToolHosting;
+        port modelerWorkbench : ~ModelerWorkbenchPort;
+        bind modelerWorkbench = diagramEditorPanel.modelerWorkbench;
+        port fileAccessExtensionHost : WorkspaceFileAccessPort;
+        bind fileAccessExtensionHost = diagramEditorPanel.fileAccessExtensionHost;
         interface panelStateCalls : PanelStateCalls connect diagramEditorPanel.panelStateCalls to diagramState.panelStateCalls;
         interface panelViewModelCalls : PanelViewModelCalls connect diagramEditorPanel.panelViewModelCalls to diagramViewModel.panelViewModelCalls;
         interface agentPanelCalls : AgentPanelCalls connect diagramAgentService.agentPanelCalls to diagramEditorPanel.agentPanelCalls;
@@ -33,6 +86,18 @@ package ExtensionHostDiagramStructure {
     #Leaf part def DiagramEditorPanel {
         doc /* The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, drill-down origins, back and forward, the index of diagram files and the file watcher, and writes files atomically. */
         @Owns { glob = "src/diagram/{diagram-editor,group-commands,style-commands,visibility-commands,clipboard,write-file,write-uri,open-phases,nav-history,origins,crossing-store,diagram-index,naming,selection-follow,read-settled,intent-check}.ts"; }
+        port componentSetup : ~ComponentSetupPort;
+        port sharedModelUse : SharedModelUsePort;
+        port modelEditCalls : ModelEditCallsPort;
+        port treeNodeResolution : TreeNodeResolutionPort;
+        port diagramChangeForcing : ~DiagramChangeForcingPort;
+        port userQuestionsRequirementsEditor : ~UserQuestionsPort;
+        port userQuestionsModelEditing : ~UserQuestionsPort;
+        port diagramPageMessages : DiagramPageMessagesPort;
+        port viewerDataExport : ~ViewerDataExportPort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        port modelerWorkbench : ~ModelerWorkbenchPort;
+        port fileAccessExtensionHost : WorkspaceFileAccessPort;
         port panelStateCalls : PanelStateCallsPort;
         port panelViewModelCalls : PanelViewModelCallsPort;
         port agentPanelCalls : ~AgentPanelCallsPort;
@@ -76,6 +141,10 @@ package ExtensionHostDiagramStructure {
     #Leaf part def DiagramCommands {
         doc /* The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace. */
         @Owns { glob = "src/diagram/{commands,new-diagram,build-command}.ts"; }
+        port componentSetup : ~ComponentSetupPort;
+        port sharedModelUse : SharedModelUsePort;
+        port treeNodeResolution : TreeNodeResolutionPort;
+        port diagramChangeForcing : ~DiagramChangeForcingPort;
         port commandsPanelCalls : CommandsPanelCallsPort;
         port commandsStateCalls : CommandsStateCallsPort;
         port commandsAgentCalls : CommandsAgentCallsPort;
@@ -93,6 +162,15 @@ package ExtensionHostDiagramStructure {
     #Leaf part def DiagramState {
         doc /* The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where. */
         @Owns { glob = "src/diagram/{session,edits,reconcile,style,visibility,groups,create,related,planned-change,resolve,relations,allocation-lines,lanes,inside,connections,shown-in}.ts"; }
+        port componentSetup : ~ComponentSetupPort;
+        port sharedModelUse : SharedModelUsePort;
+        port modelEditCalls : ModelEditCallsPort;
+        port treeNodeResolution : TreeNodeResolutionPort;
+        port diagramChangeForcing : ~DiagramChangeForcingPort;
+        port dodafDiagramBuilding : ~DodafDiagramBuildingPort;
+        port previewDiagramResolution : ~PreviewDiagramResolutionPort;
+        port viewerDataExport : ~ViewerDataExportPort;
+        port agentToolHosting : ~AgentToolHostingPort;
         port panelStateCalls : ~PanelStateCallsPort;
         port commandsStateCalls : ~CommandsStateCallsPort;
         port agentStateCalls : ~AgentStateCallsPort;
@@ -117,6 +195,12 @@ package ExtensionHostDiagramStructure {
     #Leaf part def DiagramViewModel {
         doc /* Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette. */
         @Owns { glob = "src/diagram/{view-model,protocol,lane-plan,spoken,palette,outline,route-fit,authoring}.ts"; }
+        port sharedModelUse : SharedModelUsePort;
+        port modelEditCalls : ModelEditCallsPort;
+        port treeDiagramExchange : ~TreeDiagramExchangePort;
+        port dodafDiagramBuilding : ~DodafDiagramBuildingPort;
+        port previewDiagramResolution : ~PreviewDiagramResolutionPort;
+        port agentToolHosting : ~AgentToolHostingPort;
         port panelViewModelCalls : ~PanelViewModelCallsPort;
         port commandsViewModelCalls : ~CommandsViewModelCallsPort;
         port stateViewModelCalls : ~StateViewModelCallsPort;
@@ -134,6 +218,9 @@ package ExtensionHostDiagramStructure {
         doc /* The diagram service for the agent tools in the open editor: the twelve diagram tools, the render queue, the image size cap, the descriptions of diagrams and the build steps. */
         @Owns { glob = "src/diagram/{agent-service,agent-guards,build-diagrams,describe,gesture-drop}.ts"; }
         @Owns { glob = "src/diagram/agent/**"; }
+        port componentSetup : ~ComponentSetupPort;
+        port sharedModelUse : SharedModelUsePort;
+        port agentToolHosting : ~AgentToolHostingPort;
         port agentPanelCalls : AgentPanelCallsPort;
         port commandsAgentCalls : ~CommandsAgentCallsPort;
         port agentStateCalls : AgentStateCallsPort;
@@ -157,6 +244,9 @@ package ExtensionHostDiagramStructure {
         doc /* Warns about diagrams that are too large, have idle lifelines or routes that fail the routing goals, and publishes diagram problems to the Problems view. */
         @Owns { glob = "src/diagnostics/**"; }
         @Owns { glob = "src/diagram/lint.ts"; }
+        port componentSetup : ~ComponentSetupPort;
+        port sharedModelUse : SharedModelUsePort;
+        port dodafDiagramBuilding : ~DodafDiagramBuildingPort;
         port crossingMeasureReads : CrossingMeasureReadsPort;
         port lintStateCalls : LintStateCallsPort;
         port lintViewModelCalls : LintViewModelCallsPort;

@@ -354,6 +354,8 @@ package SurfaceMcp {
         dependency from 'sysml_diagram_view' to FnRustCoreEdit::DiagramToolCalls::SetDiagramView;
         dependency from 'sysml_show_hide_diagram_members' to FnRustCoreEdit::DiagramToolCalls::SetDiagramView;
         dependency from 'sysml_apply_diagram_aspect' to FnRustCoreEdit::DiagramToolCalls::ApplyDiagramAspect;
+        dependency from 'sysml_diagram_check' to FnRustCoreEdit::DiagramToolCalls::CheckDiagramTool;
+        dependency from 'sysml_build_diagrams' to FnRustCoreEdit::DiagramToolCalls::BuildDiagramListTool;
     }
     item def McpDodafAndPhysicalTools {
         doc /* Tools that generate DoDAF documents and extract, allocate and check the physical model. */

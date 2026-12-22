@@ -3,6 +3,7 @@ package ReqDodafDocument {
     requirement <'DDC'> DodafDocumentCapability {
         doc /* Generation of the DoDAF 2.02 architecture description document from the model. */
         @SpecRef { spec = "openspec/specs/dodaf-document/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'DDC-01'> GenerateADocument {
             doc /* The command `SysML: Generate DoDAF Document` and the tool `sysml_dodaf_generate` SHALL take an architecture root package and an output folder (default `docs/dodaf/`) and produce `<folder>/<Name>.md` plus `<folder>/images/`. The document has one section per view in the scope, in DoDAF order, each with a title, the model number and an SVG or PNG image or a Markdown table. The tool SHALL accept `views` to narrow the set, `format` (`svg` or `png`) and `plan` to report without writing. */
             @SpecRef { spec = "openspec/specs/dodaf-document/spec.md"; title = "Generate a document"; }

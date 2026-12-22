@@ -3,6 +3,7 @@ package ReqDiagramFiles {
     requirement <'DFI'> DiagramFilesCapability {
         doc /* The .sysmld diagram file format and how diagram files are stored, loaded, and saved. */
         @SpecRef { spec = "openspec/specs/diagram-files/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'DFI-01'> SeparateDiagramFile {
             doc /* Diagram state SHALL be stored in dedicated diagram files with the `.sysmld` extension, separate from `.sysml` files. A diagram file SHALL contain only presentation state: diagram kind, the set of shown elements and relationships, positions, sizes, edge routing, collapsed/expanded state, and style overrides. It SHALL NOT contain SysML semantic content (names, types, multiplicities, documentation, relationships) except as references. */
             @SpecRef { spec = "openspec/specs/diagram-files/spec.md"; title = "Separate diagram file"; }

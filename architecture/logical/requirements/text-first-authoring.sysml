@@ -3,6 +3,7 @@ package ReqTextFirstAuthoring {
     requirement <'TFA'> TextFirstAuthoringCapability {
         doc /* How agents write new model content as SysML text and verify it with `sysml check` and `sysml apply`, with the tools kept for refactors. */
         @SpecRef { spec = "openspec/specs/text-first-authoring/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'TFA-01'> TextFirstForNewContent {
             doc /* The agent instructions and skills SHALL tell agents to write new content as SysML text and then run `sysml check`, and to use the tools for refactors. */
             @SpecRef { spec = "openspec/specs/text-first-authoring/spec.md"; title = "Text first for new content"; }

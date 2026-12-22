@@ -3,6 +3,7 @@ package ReqProjectServers {
     requirement <'PSV'> ProjectServersCapability {
         doc /* Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs. */
         @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'PSV-01'> OneModelPerProject {
             doc /* The language server SHALL keep a separate model for each project of the workspace in one server process. Names, references, renames, completion and diagnostics of a project SHALL use only that project's files, its declared dependencies and the standard library. */
             @SpecRef { spec = "openspec/specs/project-servers/spec.md"; title = "One model per project"; }

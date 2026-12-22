@@ -3,6 +3,7 @@ package ReqMarkdownPreview {
     requirement <'MDP'> MarkdownPreviewCapability {
         doc /* Diagrams in the Markdown preview: linked diagram blocks and inline error display. */
         @SpecRef { spec = "openspec/specs/markdown-preview/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'MDP-01'> LinkedDiagramsInTheMarkdownPreview {
             doc /* The Markdown preview SHALL draw a diagram linked as `[text](path.sysmld)` read-only, using the saved layout or an unsaved auto-layout, resolved against the workspace model. The link SHALL still open the diagram editor. The host SHALL send resolved data and SHALL NOT render. */
             @SpecRef { spec = "openspec/specs/markdown-preview/spec.md"; title = "Linked diagrams in the Markdown preview"; }

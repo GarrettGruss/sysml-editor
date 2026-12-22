@@ -280,6 +280,7 @@ package SurfaceWebview {
         }
         dependency from 'diagram ready' to FnExtensionHostDiagram::DiagramEditing::OpenDiagramEditor;
         dependency from 'diagram ready' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram panels' to FnExtensionHostDiagram::DiagramEditing::RememberPanelChoices;
         dependency from 'diagram panels' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram openInside' to FnExtensionHostDiagram::DiagramEditing::NavigateDrillDown;
         dependency from 'diagram openInside' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
@@ -295,8 +296,11 @@ package SurfaceWebview {
         dependency from 'diagram openShown' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram rendered' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram layoutChanged' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram crossings' to FnExtensionHostDiagram::DiagramEditing::StoreDrawnCrossings;
         dependency from 'diagram crossings' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram selection' to FnExtensionHostDiagram::DiagramEditing::FollowSelectionIntoTree;
         dependency from 'diagram selection' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram announced' to FnExtensionHostDiagram::DiagramEditing::AnnounceEditResult;
         dependency from 'diagram announced' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram hover' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram openAsText' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
@@ -372,10 +376,15 @@ package SurfaceWebview {
             :>> payload = "requestId, error?, move?";
         }
         dependency from 'diagram edit' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram relink' to FnExtensionHostDiagram::DiagramEditing::RelinkUnresolvedEntry;
         dependency from 'diagram relink' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram nodeCommand' to FnExtensionHostDiagram::DiagramEditing::ApplyNodeCommand;
         dependency from 'diagram nodeCommand' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram model' to FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram;
         dependency from 'diagram model' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram nameCheck' to FnExtensionHostDiagram::DiagramEditing::NameNewElement;
         dependency from 'diagram nameCheck' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram typeSuggestions' to FnExtensionHostDiagram::DiagramEditing::NameNewElement;
         dependency from 'diagram typeSuggestions' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram dropElements' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram pngResult' to FnExtensionHostDiagram::Agent::RenderDiagramImage;
@@ -384,7 +393,7 @@ package SurfaceWebview {
         dependency from 'diagram copyResult' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram metricsResult' to FnExtensionHostDiagram::Agent::RenderDiagramImage;
         dependency from 'diagram metricsResult' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
-        dependency from 'diagram gestureResult' to FnExtensionHostDiagram::Agent::RenderDiagramImage;
+        dependency from 'diagram gestureResult' to FnExtensionHostDiagram::Agent::RunGestureForAgent;
         dependency from 'diagram gestureResult' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
     }
     item def DiagramEditKinds {
@@ -438,13 +447,21 @@ package SurfaceWebview {
             :>> direction = "pageToHost";
             :>> payload = "label, groups, strategy?, boxes, edges, replaced?, direction?";
         }
+        dependency from 'diagram edit.layout' to FnExtensionHostDiagram::State::EditDiagramLayout;
         dependency from 'diagram edit.layout' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram edit.autoLayout' to FnExtensionHostDiagram::State::EditDiagramLayout;
         dependency from 'diagram edit.autoLayout' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram edit.style' to FnExtensionHostDiagram::State::ApplyStyleAndVisibility;
         dependency from 'diagram edit.style' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram edit.compartments' to FnExtensionHostDiagram::State::ApplyStyleAndVisibility;
         dependency from 'diagram edit.compartments' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram edit.edgeLayout' to FnExtensionHostDiagram::State::EditDiagramLayout;
         dependency from 'diagram edit.edgeLayout' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram edit.remove' to FnExtensionHostDiagram::State::EditDiagramLayout;
         dependency from 'diagram edit.remove' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram edit.frameText' to FnExtensionHostDiagram::State::ApplyStyleAndVisibility;
         dependency from 'diagram edit.frameText' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
+        dependency from 'diagram edit.groups' to FnExtensionHostDiagram::State::EditLayoutGroups;
         dependency from 'diagram edit.groups' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
     }
     item def DiagramModelIntentKinds {
@@ -743,7 +760,7 @@ package SurfaceWebview {
         dependency from 'requirements ready' to FnExtensionHost::Editor::OpenRequirementsEditor;
         dependency from 'requirements announced' to FnExtensionHost::Editor::OpenRequirementsEditor;
         dependency from 'requirements selected' to FnExtensionHost::Editor::OpenRequirementsEditor;
-        dependency from 'requirements intent' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent' to FnExtensionHost::Editor::GuardRequirementsMessage;
         dependency from 'requirements intent' to FnExtensionHost::Editor::OpenRequirementsEditor;
         dependency from 'requirements viewChanged' to FnExtensionHost::Editor::OpenRequirementsEditor;
         dependency from 'requirements error' to FnExtensionHost::Editor::OpenRequirementsEditor;
@@ -796,13 +813,7 @@ package SurfaceWebview {
             :>> direction = "pageToHost";
             :>> payload = "format";
         }
-        dependency from 'requirements intent.setHeading' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.setParagraph' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.addSection' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.addParagraph' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.moveSection' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.deleteSection' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.exportDocument' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.exportDocument' to FnExtensionHost::Editor::ExportRequirementsMarkdown;
     }
     item def RequirementsTableIntentKinds {
         doc /* The kinds of intent a requirements page sends to edit requirements, their relations and parts, and to export the matrix; the host checks each one and changes the model through the model service. */
@@ -909,23 +920,7 @@ package SurfaceWebview {
             :>> direction = "pageToHost";
             :>> payload = "format, attributes?";
         }
-        dependency from 'requirements intent.setCell' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.addRequirement' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.moveRequirement' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.deleteRequirement' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.addSatisfy' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.addVerify' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.addDerivedFrom' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.addDerives' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.removeSatisfy' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.removeVerify' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.removeDerivation' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.navigate' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.addRequirementPart' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.addRequirementMember' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.removeRequirementPart' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.setVariant' to FnExtensionHost::Editor::ApplyRequirementIntent;
-        dependency from 'requirements intent.exportMatrix' to FnExtensionHost::Editor::ApplyRequirementIntent;
+        dependency from 'requirements intent.exportMatrix' to FnExtensionHost::Editor::ExportVerificationMatrix;
     }
     item def PropertiesAndSearchMessages {
         doc /* Messages of the Properties panel and the search box of the sidebar, in both directions. */
@@ -984,11 +979,17 @@ package SurfaceWebview {
             :>> direction = "pageToHost";
             :>> payload = "none";
         }
+        dependency from 'properties state' to FnExtensionHost::Properties::BuildPropertiesState;
         dependency from 'properties state' to FnExtensionHost::Sidebar::ShowPropertiesPanel;
+        dependency from 'properties ready' to FnExtensionHost::Properties::ApplyPropertiesEdit;
         dependency from 'properties ready' to FnExtensionHost::Sidebar::ShowPropertiesPanel;
+        dependency from 'properties setProperties' to FnExtensionHost::Properties::ApplyPropertiesEdit;
         dependency from 'properties setProperties' to FnExtensionHost::Sidebar::ShowPropertiesPanel;
+        dependency from 'properties navigate' to FnExtensionHost::Properties::ApplyPropertiesEdit;
         dependency from 'properties navigate' to FnExtensionHost::Sidebar::ShowPropertiesPanel;
+        dependency from 'properties openShown' to FnExtensionHost::Properties::ApplyPropertiesEdit;
         dependency from 'properties openShown' to FnExtensionHost::Sidebar::ShowPropertiesPanel;
+        dependency from 'properties redefine' to FnExtensionHost::Properties::ApplyPropertiesEdit;
         dependency from 'properties redefine' to FnExtensionHost::Sidebar::ShowPropertiesPanel;
         dependency from 'search set' to FnExtensionHost::Sidebar::SearchTree;
         dependency from 'search query' to FnExtensionHost::Sidebar::SearchTree;
@@ -1010,6 +1011,6 @@ package SurfaceWebview {
             :>> payload = "#/<case>/<diagram>/<item>, each part one percent-encoded segment; the data is fetched from ../<case>/viewer/";
         }
         dependency from 'markdown preview data-sysml-vm' to FnMarkdownPreview::Script::DrawPreviewDiagrams;
-        dependency from 'viewer address' to FnWebViewer::Data::NavigateViewerLevels;
+        dependency from 'viewer address' to FnWebViewer::Data::ResolveViewerAddress;
     }
 }

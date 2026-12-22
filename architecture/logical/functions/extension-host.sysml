@@ -1,235 +1,815 @@
 package FnExtensionHost {
     private import Arch::*;
     private import DoDAF::*;
-    doc /* The functions of ExtensionHost, grouped by capability. Each function is performed by exactly one component, which names it in a perform line. */
+    private import InterfacesL1::*;
+    private import InnerExtensionHost::*;
+    doc /* The functions of ExtensionHost (first half: runtime, model editing, model tree, requirements editor, DoDAF generator and shared model), grouped by capability. Each function is performed by exactly one component, which names it in a perform line. */
 
     package Lifecycle {
-        doc /* Functions of Activation about lifecycle. */
+        doc /* Functions of Activation: starting and stopping the extension, declaring what it contributes and connecting its views. */
         #SystemFunction action def ActivateExtension {
-            doc /* Start the language client and every service and register commands, views, editors and walkthroughs. */
+            doc /* Create the language client, the model copy and every service, register the commands, views, editors and walkthroughs and connect them to each other. The extension stops with an install message when no sysml binary is found. */
+            @Code { glob = "src/extension.ts"; }
         }
         #SystemFunction action def DisposeExtension {
-            doc /* Stop services and the server cleanly when the window closes. */
+            doc /* Stop the services and the language server cleanly when the window closes. */
+            @Code { glob = "src/extension.ts"; }
+        }
+        #SystemFunction action def DeclareContributions {
+            doc /* Declare to VS Code, in the manifest, the commands, settings, views, menus, keybindings, custom editor, languages and walkthroughs that the extension adds. */
         }
         #SystemFunction action def HighlightSyntax {
-            doc /* Colour SysML and KerML text with the grammars that the manifest contributes. */
+            doc /* Colour SysML and KerML text with the grammars that the manifest contributes and set the brackets and comment markers of the two languages. */
+            @Code { glob = "syntaxes/**"; }
+            @Code { glob = "./language-configuration.json"; }
+        }
+        #SystemFunction action def OfferWalkthroughs {
+            doc /* Offer the First Steps walkthrough: connect, browse the model tree, create a file, create a diagram, use the palette, open the requirements editor and save a diagram. */
+            @Code { glob = "media/**"; }
+        }
+        #SystemFunction action def FollowSelectionAcrossViews {
+            doc /* Select in the open diagrams what the user selects in the Model view (setting sysml.tree.selectInDiagrams) and reveal in the tree what the user selects in a diagram or in the requirements editor, without one echoing the other. */
+            @Code { glob = "src/extension.ts"; }
+        }
+        #SystemFunction action def TrackEditorSelection {
+            doc /* Remember which tree nodes, text range, diagram items and requirements the user has selected, so that the agent tools can answer what the user is looking at. */
+            @Code { glob = "src/extension.ts"; }
+        }
+    }
+
+    package ViewCommands {
+        doc /* Functions of Activation: the commands of the Model view that are registered at activation. */
+        #SystemFunction action def OpenElementSource {
+            doc /* Open the source of an element in the text editor and select its name (Go to Definition, Go to Source). */
+            @Code { glob = "src/extension.ts"; }
+            in item node : TreeNodeHandle;
+        }
+        #SystemFunction action def ChangeModelViewFilter {
+            doc /* Ask whether the Model view shows Elements, Diagrams or All, and apply the choice. */
+            @Code { glob = "src/extension.ts"; }
+        }
+        #SystemFunction action def SearchWithinElement {
+            doc /* Put a search that is limited to one element and its contents into the search box (Search Within). */
+            @Code { glob = "src/extension.ts"; }
+            in item node : TreeNodeHandle;
+        }
+        #SystemFunction action def StepSearchResults {
+            doc /* Select the next or the previous element that matches the search. */
+            @Code { glob = "src/extension.ts"; }
+        }
+        #SystemFunction action def ClearSearch {
+            doc /* Empty the search box and show the whole tree again. */
+            @Code { glob = "src/extension.ts"; }
+        }
+        #SystemFunction action def StartNewFileOrFolder {
+            doc /* Start the New File or New Folder entry in the folder that the user selected. */
+            @Code { glob = "src/extension.ts"; }
+        }
+        #SystemFunction action def RefreshModel {
+            doc /* Read the model from the server again and redraw the Model view. */
+            @Code { glob = "src/extension.ts"; }
         }
     }
 
     package Server {
-        doc /* Functions of ServerLink about server. */
+        doc /* Functions of ServerLink: finding, starting and supervising the language server and talking to it. */
         #SystemFunction action def LocateServerBinary {
-            doc /* Find the binary: the setting, the platform build bundled in the package, or the development build. */
+            doc /* Find the sysml binary: the setting sysml.server.path, the platform build bundled in the package or, in a development window, the cargo build. Show the install link when there is none. */
+            @Code { glob = "src/client/core-setting.ts"; }
+            @Code { glob = "src/client/index.ts"; }
+        }
+        #SystemFunction action def StartLanguageClient {
+            doc /* Run the server over standard input and output and open the language client for .sysml and .kerml files, so that VS Code shows the diagnostics, hover, completion, definition, rename, formatting, colours and inlay hints that the server computes. Show the server state in the status bar. */
+            @Code { glob = "src/client/index.ts"; }
+            out item lspMessage : LspMessage;
+            in item lspReply : LspReply;
         }
         #SystemFunction action def SuperviseServer {
-            doc /* Restart the server with growing delays, up to three times in 60 seconds, then give up. */
+            doc /* Restart the server with growing delays, up to three times in 60 seconds, then give up and leave plain text editing. */
+            @Code { glob = "src/client/supervisor.ts"; }
+            @Code { glob = "src/client/restart-policy.ts"; }
+        }
+        #SystemFunction action def PassServerOptions {
+            doc /* Give the server the settings that it reads once at start-up (sysml.exclude, sysml.libraryPaths, sysml.project.ignoreManifest, sysml.project.separateModels and sysml.inlayHints.*) and start it again when one of them changes. */
+            @Code { glob = "src/client/project-options.ts"; }
+            @Code { glob = "src/client/index.ts"; }
+        }
+        #SystemFunction action def ReadServerProjects {
+            doc /* Ask the server which projects the workspace holds and keep the folders of their dependencies as read-only library content. */
+            @Code { glob = "src/client/index.ts"; }
+            @Code { glob = "src/client/project-options.ts"; }
         }
         #SystemFunction action def InitialiseProjectCommand {
-            doc /* Run sysml init from the editor (SysML: Initialise Project). */
+            doc /* Run sysml init of the bundled binary for a folder (SysML: Initialise Project). */
+            @Code { glob = "src/client/project-commands.ts"; }
+            out item commandArguments : CommandArguments;
+            in item envelope : Envelope;
         }
         #SystemFunction action def AnswerServerRequest {
-            doc /* Answer the server's requests for editor prompts and editor state. */
+            doc /* Answer the server's requests that only the editor can serve: apply a plan to open documents and run an editor tool. */
+            @Code { glob = "src/client/reverse-requests.ts"; }
+            @Code { glob = "src/client/index.ts"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
         #SystemFunction action def ChooseProjectForCall {
-            doc /* Decide which project a tool call acts on when several are open. */
+            doc /* Decide which project a tool call that runs in the editor acts on when the workspace holds several, and refuse a call that does not say. */
+            @Code { glob = "src/client/project-gate.ts"; }
         }
     }
 
     package Mirror {
-        doc /* Functions of ModelMirror about mirror. */
+        doc /* Functions of ModelMirror: the client's copy of the server's model. */
         #SystemFunction action def MirrorServerModel {
-            doc /* Keep the index in step with the server's model/changed notices. */
+            doc /* Keep the index of documents and elements in step with the server: fetch it, apply the model/changed notices and take files that changed outside the editor. */
+            @Code { glob = "src/client/server-index.ts"; }
+            @Code { glob = "src/client/documents-index.ts"; }
+            in item modelDocuments : ModelDocuments;
+        }
+        #SystemFunction action def DivideModelByProject {
+            doc /* With several projects keep one index for each project over one set of library documents; with one project keep a single index that names no project. */
+            @Code { glob = "src/client/model-readers.ts"; }
+        }
+        #SystemFunction action def SettleModel {
+            doc /* Let readers and planners wait until the server holds the text that the editors show and the files that were written from outside. */
+            @Code { glob = "src/client/server-index.ts"; }
         }
         #SystemFunction action def ReadElementDetails {
-            doc /* Fetch tree children and element details from the server. */
+            doc /* Fetch tree children, element details and validation results from the server. */
+            @Code { glob = "src/client/model-requests.ts"; }
+            @Code { glob = "src/client/model-tree.ts"; }
         }
     }
 
     package Requests {
-        doc /* Functions of EditRequests about requests. */
+        doc /* Functions of EditRequests: asking the server for edits and keeping the files and the editor in step. */
         #SystemFunction action def RequestEditPlan {
-            doc /* Ask the server for the plan of an edit intent. */
+            doc /* Turn an edit intent into a model/plan request and the answer into a plan that the apply path takes. */
+            @Code { glob = "src/client/plan-requests.ts"; }
+            in item editIntent : EditIntent;
+            out item serverPlan : ServerPlan;
         }
         #SystemFunction action def SaveRenamedFiles {
-            doc /* Save the files that a text rename changed, as every other model edit is saved. */
+            doc /* Save the files that a text rename (F2) changed, as every other model edit is saved, and leave files that had unsaved edits before it unsaved. */
+            @Code { glob = "src/client/rename-save.ts"; }
         }
         #SystemFunction action def FormatProjectCommand {
-            doc /* Format the project or list the files that need it. */
+            doc /* Format every own file of the project with the edits that the server computes from the open text (SysML: Format Project). */
+            @Code { glob = "src/client/format-host.ts"; }
+            @Code { glob = "src/client/format-commands.ts"; }
+        }
+        #SystemFunction action def ListUnformattedFiles {
+            doc /* List the files of the project that formatting would change, without changing them (SysML: List Files to Format). */
+            @Code { glob = "src/client/format-host.ts"; }
+            @Code { glob = "src/client/format-commands.ts"; }
         }
         #SystemFunction action def SyncOpenDocuments {
-            doc /* Bring open documents up to date with files written from outside before a tool reads or plans. */
+            doc /* Bring open documents up to date with files that were written from outside, before a tool reads or plans. */
+            @Code { glob = "src/client/sync-open-documents.ts"; }
         }
         #SystemFunction action def NotifyDiskChange {
-            doc /* Tell the user once that a file with unsaved edits changed on disk. */
+            doc /* Tell the user once that a file with unsaved edits changed on disk and offer Compare, Keep Mine and Use the File on Disk. */
+            @Code { glob = "src/client/disk-change-notice.ts"; }
         }
         #SystemFunction action def SelectModelFiles {
-            doc /* Decide which workspace files belong to the model. */
+            doc /* Decide which workspace files belong to the model (setting sysml.exclude and the search exclude setting) and tell when folders are created or deleted. */
+            @Code { glob = "src/client/workspace-files.ts"; }
         }
     }
 
     package Editing {
-        doc /* Functions of ModelService about editing. */
+        doc /* Functions of ModelService: the model-changing operations, one at a time. */
         #SystemFunction action def ApplyModelEdit {
-            doc /* Plan an edit, check the plan and hand it to the host to apply. */
+            doc /* Run one edit at a time: ask the server for the plan, check it against the current text, hand it to the host to apply, and plan again once when the text changed in between. */
+            @Code { glob = "src/model-service/service.ts"; }
+            @Code { glob = "src/model-service/server-ops.ts"; }
+            in item modelEditRequest : ModelEditRequest;
+            out item editOutcome : EditOutcome;
+        }
+        #SystemFunction action def CheckEditAllowed {
+            doc /* Refuse an edit in standard library content, in a library folder, in a file that is not on disk or in an untrusted workspace, and say why. */
+            @Code { glob = "src/model-service/service.ts"; }
+        }
+        #SystemFunction action def AddModelElement {
+            doc /* Add a declaration of a kind that is allowed there inside an owner, with its name, type, multiplicity and place in the owner. */
+            @Code { glob = "src/model-service/service.ts"; }
+            in item modelEditRequest : ModelEditRequest;
+            out item editOutcome : EditOutcome;
+        }
+        #SystemFunction action def DeleteModelElement {
+            doc /* Delete an element, with the report of what depends on it. */
+            @Code { glob = "src/model-service/service.ts"; }
+            in item modelEditRequest : ModelEditRequest;
+            out item editOutcome : EditOutcome;
+        }
+        #SystemFunction action def RenameModelElement {
+            doc /* Rename an element and every reference to it, in all files and diagrams. */
+            @Code { glob = "src/model-service/service.ts"; }
+            in item modelEditRequest : ModelEditRequest;
+            out item editOutcome : EditOutcome;
+        }
+        #SystemFunction action def ChangeElementProperties {
+            doc /* Change the name, type, multiplicity, direction, visibility, value or documentation of an element, or apply a shorthand label. */
+            @Code { glob = "src/model-service/service.ts"; }
+            in item modelEditRequest : ModelEditRequest;
+            out item editOutcome : EditOutcome;
+        }
+        #SystemFunction action def ConnectModelElements {
+            doc /* Add a line between two elements: a connection, binding, interface, flow, succession, transition, message, allocation, satisfy, verify, derivation, dependency, specialization, subsetting or include. */
+            @Code { glob = "src/model-service/service.ts"; }
+            in item modelEditRequest : ModelEditRequest;
+            out item editOutcome : EditOutcome;
+        }
+        #SystemFunction action def MoveModelElement {
+            doc /* Move an element to another owner or position, or nest it into another by dropping it. */
+            @Code { glob = "src/model-service/service.ts"; }
+            in item modelEditRequest : ModelEditRequest;
+            out item editOutcome : EditOutcome;
+        }
+        #SystemFunction action def DuplicateModelElements {
+            doc /* Copy elements with or without their contents and references under a free name. */
+            @Code { glob = "src/model-service/service.ts"; }
+            in item modelEditRequest : ModelEditRequest;
+            out item editOutcome : EditOutcome;
+        }
+        #SystemFunction action def ExportAndImportPackage {
+            doc /* Move or copy a package into a file of its own, keeping every name resolvable, or add an import of a package from another file. */
+            @Code { glob = "src/model-service/service.ts"; }
+            in item modelEditRequest : ModelEditRequest;
+            out item editOutcome : EditOutcome;
+        }
+        #SystemFunction action def RedefineFeature {
+            doc /* Redefine an inherited feature in a usage, also through a path of nested usages. */
+            @Code { glob = "src/model-service/service.ts"; }
+            in item modelEditRequest : ModelEditRequest;
+            out item editOutcome : EditOutcome;
+        }
+        #SystemFunction action def ChangeElementKind {
+            doc /* Convert an element to another kind, replace one referenced element by another, or reverse a relationship. */
+            @Code { glob = "src/model-service/service.ts"; }
+            in item modelEditRequest : ModelEditRequest;
+            out item editOutcome : EditOutcome;
+        }
+        #SystemFunction action def EditRequirementContent {
+            doc /* Create requirements, add or remove their require, assume, stakeholder and frame parts, and write the sections and paragraphs of a requirements document. */
+            @Code { glob = "src/model-service/service.ts"; }
+            in item modelEditRequest : ModelEditRequest;
+            out item editOutcome : EditOutcome;
+        }
+        #SystemFunction action def EditVariability {
+            doc /* Create a variation with its variants, mark a variant and choose the variant of a variation point. */
+            @Code { glob = "src/model-service/service.ts"; }
+            in item modelEditRequest : ModelEditRequest;
+            out item editOutcome : EditOutcome;
+        }
+        #SystemFunction action def EditBehaviour {
+            doc /* Edit state machines, action flows and sequences: add and change transitions and state actions, add connected nodes and messages and move the end of a line. */
+            @Code { glob = "src/model-service/service.ts"; }
+            in item modelEditRequest : ModelEditRequest;
+            out item editOutcome : EditOutcome;
+        }
+        #SystemFunction action def FindAndReplaceInModel {
+            doc /* Preview and apply a find and replace over names and documentation of the model. */
+            @Code { glob = "src/model-service/service.ts"; }
+            in item modelEditRequest : ModelEditRequest;
+            out item editOutcome : EditOutcome;
+        }
+        #SystemFunction action def ApplyExternalPlan {
+            doc /* Apply a plan that the server made for a tool outside the editor, after checking that it is not out of date. */
+            @Code { glob = "src/model-service/service.ts"; }
+            in item serverPlan : ServerPlan;
+            out item editOutcome : EditOutcome;
         }
         #SystemFunction action def UndoModelEdit {
             doc /* Undo or redo a model edit as new text edits checked against the current text. */
+            @Code { glob = "src/model-service/undo.ts"; }
+            @Code { glob = "src/model-service/service.ts"; }
         }
         #SystemFunction action def ListAddableKinds {
             doc /* Say which declaration kinds can be added where. */
+            @Code { glob = "src/model-service/kinds.ts"; }
         }
         #SystemFunction action def BrowseModel {
-            doc /* Offer a quick-pick tree over the model. */
+            doc /* Offer a quick-pick tree over the model to choose an element. */
+            @Code { glob = "src/model-service/browser.ts"; }
         }
     }
 
     package Applying {
-        doc /* Functions of ModelEditHost about applying. */
+        doc /* Functions of ModelEditHost: applying edits in VS Code and the commands that start them. */
         #SystemFunction action def ApplyPlanToWorkspace {
-            doc /* Apply a plan as one workspace edit and save the files. */
+            doc /* Apply the text edits of a plan as one workspace edit and save the files it touched, create new files and write the diagram files that are not open. */
+            @Code { glob = "src/model-service/vscode-host.ts"; }
+            in item planApplication : PlanApplication;
+            out item planOutcome : PlanOutcome;
         }
         #SystemFunction action def UpdateDiagramsForEdit {
-            doc /* Add the node of a new element and remove the entries of deleted ones in open diagrams. */
+            doc /* Add the node of a new element to open diagrams and remove the entries of deleted elements, and undo them together with the edit. */
+            @Code { glob = "src/model-service/diagram-changes.ts"; }
+            out item diagramChange : DiagramChange;
         }
         #SystemFunction action def AskEditQuestion {
             doc /* Ask the user for a name, a choice or a confirmation around an edit. */
+            @Code { glob = "src/model-service/interactive.ts"; }
+            out item userQuestion : UserQuestion;
+            in item userAnswer : UserAnswer;
         }
-        #SystemFunction action def RunModelEditCommand {
-            doc /* Run Rename, Convert Kind, Redefine, Set Type, Replace Reference, Reverse, Duplicate, Delete, Edit Expression and Find and Replace. */
+        #SystemFunction action def ReportEditOutcome {
+            doc /* Show the refusal of an edit with the actions it offers, or the warnings of an edit that was made. */
+            @Code { glob = "src/model-service/interactive.ts"; }
+            in item editOutcome : EditOutcome;
+        }
+        #SystemFunction action def AddChildCommand {
+            doc /* Choose a kind and a name and add the new element inside the selected one (Add Child). */
+            @Code { glob = "src/model-service/commands.ts"; }
+            @Code { glob = "src/model-service/interactive.ts"; }
+            in item node : TreeNodeHandle;
+            out item modelEditRequest : ModelEditRequest;
+        }
+        #SystemFunction action def RenameElementCommand {
+            doc /* Ask for a new name and rename the selected element (Rename). */
+            @Code { glob = "src/model-service/commands.ts"; }
+            @Code { glob = "src/model-service/interactive.ts"; }
+            in item node : TreeNodeHandle;
+            out item modelEditRequest : ModelEditRequest;
+        }
+        #SystemFunction action def FindReplaceCommand {
+            doc /* Ask for the text to find and its replacement, show what would change and apply it after the user agrees (Find and Replace in Model). */
+            @Code { glob = "src/model-service/commands.ts"; }
+            @Code { glob = "src/model-service/interactive.ts"; }
+            out item modelEditRequest : ModelEditRequest;
+        }
+        #SystemFunction action def ConvertKindCommand {
+            doc /* Choose the new kind of the selected element and convert it (Convert Kind). */
+            @Code { glob = "src/model-service/commands.ts"; }
+            @Code { glob = "src/model-service/interactive.ts"; }
+            in item node : TreeNodeHandle;
+            out item modelEditRequest : ModelEditRequest;
+        }
+        #SystemFunction action def RedefineFeatureCommand {
+            doc /* Choose one of the features that a usage inherits and write its redefinition in the usage (Redefine Inherited Feature). */
+            @Code { glob = "src/model-service/commands.ts"; }
+            @Code { glob = "src/model-service/interactive.ts"; }
+            in item node : TreeNodeHandle;
+            out item modelEditRequest : ModelEditRequest;
+        }
+        #SystemFunction action def ReplaceReferenceCommand {
+            doc /* Choose which referenced element to swap and its replacement of the same kind (Replace Reference). */
+            @Code { glob = "src/model-service/commands.ts"; }
+            @Code { glob = "src/model-service/interactive.ts"; }
+            in item node : TreeNodeHandle;
+            out item modelEditRequest : ModelEditRequest;
+        }
+        #SystemFunction action def SetTypeCommand {
+            doc /* Browse the model for a definition that can type the selected usage and set it (Set Type). */
+            @Code { glob = "src/model-service/commands.ts"; }
+            @Code { glob = "src/model-service/interactive.ts"; }
+            in item node : TreeNodeHandle;
+            out item modelEditRequest : ModelEditRequest;
+        }
+        #SystemFunction action def ReverseRelationshipCommand {
+            doc /* Swap the two ends of the selected relationship (Reverse Relationship). */
+            @Code { glob = "src/model-service/commands.ts"; }
+            @Code { glob = "src/model-service/interactive.ts"; }
+            in item node : TreeNodeHandle;
+            out item modelEditRequest : ModelEditRequest;
+        }
+        #SystemFunction action def CreateRelationshipCommand {
+            doc /* Start the creation of a relationship from the selected element (Create Relationship). */
+            @Code { glob = "src/model-service/commands.ts"; }
+            @Code { glob = "src/model-service/interactive.ts"; }
+            in item node : TreeNodeHandle;
+            out item modelEditRequest : ModelEditRequest;
+        }
+        #SystemFunction action def EditExpressionCommand {
+            doc /* Type the expression of an attribute value, constraint, succession or transition; text that does not parse is refused and nothing is saved (Edit Expression). */
+            @Code { glob = "src/model-service/commands.ts"; }
+            @Code { glob = "src/model-service/interactive.ts"; }
+            in item node : TreeNodeHandle;
+            out item modelEditRequest : ModelEditRequest;
+        }
+        #SystemFunction action def DuplicateElementsCommand {
+            doc /* Ask for a name and the options, then copy the selected elements (Duplicate). */
+            @Code { glob = "src/model-service/commands.ts"; }
+            @Code { glob = "src/model-service/interactive.ts"; }
+            in item node : TreeNodeHandle;
+            out item modelEditRequest : ModelEditRequest;
+        }
+        #SystemFunction action def ExportPackageCommand {
+            doc /* Move the selected package into a file that the user names (Export Package to File). */
+            @Code { glob = "src/model-service/commands.ts"; }
+            @Code { glob = "src/model-service/interactive.ts"; }
+            in item node : TreeNodeHandle;
+            out item modelEditRequest : ModelEditRequest;
+        }
+        #SystemFunction action def ImportPackageCommand {
+            doc /* Choose a package from another file and add an import of it to the selected element (Import Package). */
+            @Code { glob = "src/model-service/commands.ts"; }
+            @Code { glob = "src/model-service/interactive.ts"; }
+            in item node : TreeNodeHandle;
+            out item modelEditRequest : ModelEditRequest;
+        }
+        #SystemFunction action def NewFromTemplateCommand {
+            doc /* Choose a bundled template and a file name and write the new file in the selected folder (New File from Template). */
+            @Code { glob = "src/model-service/commands.ts"; }
+            @Code { glob = "src/model-service/interactive.ts"; }
+            in item node : TreeNodeHandle;
+        }
+        #SystemFunction action def DeleteElementCommand {
+            doc /* Show what depends on the selected element, ask the user to confirm and delete it (Delete). */
+            @Code { glob = "src/model-service/commands.ts"; }
+            @Code { glob = "src/model-service/interactive.ts"; }
+            in item node : TreeNodeHandle;
+            out item modelEditRequest : ModelEditRequest;
+        }
+        #SystemFunction action def DeleteFileCommand {
+            doc /* Show which references from other files stop resolving, close the editors of the file and move it to the trash (Delete File). */
+            @Code { glob = "src/model-service/commands.ts"; }
+            in item node : TreeNodeHandle;
+            out item modelEditRequest : ModelEditRequest;
+        }
+        #SystemFunction action def DuplicateDiagramSelectionCommand {
+            doc /* Copy the model elements of the selected diagram nodes (Duplicate in a diagram). */
+            @Code { glob = "src/model-service/commands.ts"; }
+            out item modelEditRequest : ModelEditRequest;
+        }
+        #SystemFunction action def ShowDeleteImpactCommand {
+            doc /* Show what deleting the selected diagram nodes from the model would remove or break, then delete after confirmation (Show Deletion Impact and Delete). */
+            @Code { glob = "src/model-service/commands.ts"; }
+            out item modelEditRequest : ModelEditRequest;
+        }
+        #SystemFunction action def DeleteFromModelCommand {
+            doc /* Delete the model elements of the selected diagram nodes (Delete from Model). */
+            @Code { glob = "src/model-service/commands.ts"; }
+            out item modelEditRequest : ModelEditRequest;
         }
     }
 
     package Properties {
-        doc /* Functions of PropertiesState about properties. */
+        doc /* Functions of PropertiesState: the Properties panel. */
         #SystemFunction action def BuildPropertiesState {
-            doc /* Build what the Properties panel shows for the selected element. */
+            doc /* Build what the Properties panel shows for the selected element: its fields, relationships, inherited features and the diagrams that show it. */
+            @Code { glob = "src/model-service/properties.ts"; }
+            out item elementFacts : ElementFacts;
+        }
+        #SystemFunction action def ApplyPropertiesEdit {
+            doc /* Check that an edit posted by the panel is for the element still shown and hand it to the model service. */
+            @Code { glob = "src/model-service/properties.ts"; }
+            out item modelEditRequest : ModelEditRequest;
         }
     }
 
     package Tree {
-        doc /* Functions of ModelTreeView about tree. */
+        doc /* Functions of ModelTreeView: the Model view. */
         #SystemFunction action def BuildModelTree {
-            doc /* Compute the tree nodes from the model with filters, sort order and libraries. */
+            doc /* Compute the tree nodes from the model, with the sort order, qualified names, the relations and structure branches and the expression internals that the sysml.tree.* settings choose, one root for each project, and the Elements, Diagrams or All view. */
+            @Code { glob = "src/tree/tree-model.ts"; }
+            @Code { glob = "src/tree/tree-provider.ts"; }
+            @Code { glob = "src/tree/options.ts"; }
+            @Code { glob = "src/tree/related.ts"; }
+            @Code { glob = "src/tree/project-roots.ts"; }
+            in item elementFacts : ElementFacts;
+        }
+        #SystemFunction action def HideLibraryContent {
+            doc /* Show or hide memberships, standard libraries, user library folders and root namespaces (sysml.tree.show* and sysml.libraries.folders) and say which folders are read-only libraries. */
+            @Code { glob = "src/tree/filters.ts"; }
+        }
+        #SystemFunction action def FilterModelTree {
+            doc /* Keep the nodes that match the search text with its kind:, in:, under: and doc: filters, and step from one match to the next. */
+            @Code { glob = "src/tree/tree-model.ts"; }
+            @Code { glob = "src/tree/tree-provider.ts"; }
+        }
+        #SystemFunction action def FollowCursorInTree {
+            doc /* Select in the tree the element under the text cursor (setting sysml.tree.followCursor). */
+            @Code { glob = "src/tree/tree-provider.ts"; }
         }
         #SystemFunction action def MoveByDrop {
             doc /* Move an element by dropping it on another in the tree. */
+            @Code { glob = "src/tree/drop.ts"; }
+            @Code { glob = "src/tree/tree-provider.ts"; }
+            out item modelEditRequest : ModelEditRequest;
+        }
+        #SystemFunction action def DragElementsFromTree {
+            doc /* Offer the dragged elements to a diagram that takes the drop. */
+            @Code { glob = "src/tree/tree-provider.ts"; }
+            out item draggedElements : DraggedElements;
         }
         #SystemFunction action def RefreshModelTree {
-            doc /* Refresh on model changes, keep the selection and rescan new folders. */
+            doc /* Refresh on model changes, keep the selection through the refresh and look again at new folders. */
+            @Code { glob = "src/tree/tree-provider.ts"; }
+            @Code { glob = "src/tree/hold-selection.ts"; }
+            @Code { glob = "src/tree/rescan-scheduler.ts"; }
         }
     }
 
     package Actions {
-        doc /* Functions of TreeActions about actions. */
+        doc /* Functions of TreeActions: actions on tree items. */
         #SystemFunction action def CreateFileOrFolder {
-            doc /* Add a file or folder in the tree and let the user name it in place. */
+            doc /* Add a file or folder row in the tree and let the user type its name in place. */
+            @Code { glob = "src/tree/new-entry-flow.ts"; }
+            @Code { glob = "src/tree/new-entry.ts"; }
         }
-        #SystemFunction action def CreateFromTemplate {
-            doc /* Create a file from a bundled template. */
+        #SystemFunction action def OfferFileTemplates {
+            doc /* Offer the bundled file templates and a package name that is free in the project. */
+            @Code { glob = "src/tree/templates.ts"; }
         }
         #SystemFunction action def CreateRelationshipFromTree {
-            doc /* Pick the other end and the kind, then create the relationship. */
+            doc /* Pick the other end among the elements that fit, then the kind, and create the relationship. */
+            @Code { glob = "src/tree/create-relationship.ts"; }
+            out item modelEditRequest : ModelEditRequest;
         }
         #SystemFunction action def AddLibraryFolder {
-            doc /* Record a folder as a read-only library in the workspace settings. */
+            doc /* Record a folder as a read-only library in the workspace settings (sysml.libraries.folders), never in the model. */
+            @Code { glob = "src/tree/library-commands.ts"; }
         }
         #SystemFunction action def SearchWorkspaceSymbols {
-            doc /* Find named elements by a quick-open query. */
+            doc /* Filter the named elements of the model by a quick-open query and give the project of each. No command calls it today: the server answers workspace symbol requests itself. */
+            @Code { glob = "src/tree/symbols.ts"; }
+            in item elementFacts : ElementFacts;
         }
     }
 
     package Sidebar {
-        doc /* Functions of SidebarViews about sidebar. */
+        doc /* Functions of SidebarViews: the small views beside the tree. */
         #SystemFunction action def ShowDiagramOutline {
-            doc /* Show the text version of the open diagram and select its nodes from the list. */
+            doc /* Show the text version of the open diagram as a tree and select its nodes from the list. */
+            @Code { glob = "src/tree/outline-view.ts"; }
+            in item outlineRows : OutlineRows;
         }
         #SystemFunction action def ShowPropertiesPanel {
-            doc /* Draw the selected element's properties and post edits. */
+            doc /* Draw the properties of the selected element in a small page and post its edits. */
+            @Code { glob = "src/tree/properties-view.ts"; }
+            @Code { glob = "src/webview/properties/**"; }
+            out item modelEditRequest : ModelEditRequest;
         }
         #SystemFunction action def SearchTree {
-            doc /* Take the search text, step through results and clear the search. */
+            doc /* Show the search box above the tree and send each text that is typed to the tree filter; the host can also set its text (Search Within, Clear Search). */
+            @Code { glob = "src/tree/search-view.ts"; }
+            @Code { glob = "src/webview/search/**"; }
         }
     }
 
     package Editor {
-        doc /* Functions of RequirementsHost about editor. */
+        doc /* Functions of RequirementsHost: the requirements editor panel. */
         #SystemFunction action def OpenRequirementsEditor {
-            doc /* Open the requirements editor on a package or file. */
+            doc /* Open the requirements editor on a package or file (Open Requirements Editor). */
+            @Code { glob = "src/requirements/commands.ts"; }
+            @Code { glob = "src/requirements/editor.ts"; }
+            in item requirementsScope : RequirementsScope;
+        }
+        #SystemFunction action def OpenConfigurationsTable {
+            doc /* Open the configurations table of the selected part, item or other element that has variation points (Open Configurations Table). */
+            @Code { glob = "src/requirements/commands.ts"; }
+            @Code { glob = "src/requirements/editor.ts"; }
+        }
+        #SystemFunction action def PublishRequirementsState {
+            doc /* Send the view models of the table, document and matrix to the page and send them again when the model changes. */
+            @Code { glob = "src/requirements/editor.ts"; }
+            out item requirementsViewModel : RequirementsViewModel;
+        }
+        #SystemFunction action def GuardRequirementsMessage {
+            doc /* Check the shape and size of every message from the page before it is acted on. */
+            @Code { glob = "src/requirements/intent-guard.ts"; }
+            in item requirementsIntent : RequirementsIntent;
         }
         #SystemFunction action def ApplyRequirementIntent {
-            doc /* Check a request from the page and change the model through the model service. */
+            doc /* Run a request of the page through the model service: add, rename, move and delete requirements and their parts, set a cell, choose a variant, add and remove satisfy, verify and derivation links, and change the headings, paragraphs and sections of the document; the answer says what was done or why it was refused. */
+            @Code { glob = "src/requirements/controller.ts"; }
+            in item requirementsIntent : RequirementsIntent;
+            out item modelEditRequest : ModelEditRequest;
         }
         #SystemFunction action def ExportRequirementsMarkdown {
-            doc /* Write the document view as Markdown with numbers and a table of contents. */
+            doc /* Save the Document view as a Markdown file: the server's requirements document tool writes it with numbers and a table of contents and the host saves the file the user picks. */
+            @Code { glob = "src/requirements/editor.ts"; }
+            @Code { glob = "src/requirements/document-markdown.ts"; }
         }
-        #SystemFunction action def AddRequirementsLibrary {
-            doc /* Copy the document annotations or the NASA SE library into the workspace. */
+        #SystemFunction action def ExportVerificationMatrix {
+            doc /* Save the verification matrix as CSV or Markdown with the attribute columns that the user chose. */
+            @Code { glob = "src/requirements/editor.ts"; }
+        }
+        #SystemFunction action def CopyDocumentAnnotations {
+            doc /* Copy the document annotations library into a workspace folder without replacing an existing copy (Copy Document Annotations Library to Workspace). */
+            @Code { glob = "src/requirements/commands.ts"; }
+            @Code { glob = "src/requirements/DocumentAnnotations.sysml"; }
         }
     }
 
     package Derivation {
-        doc /* Functions of RequirementsModel about derivation. */
+        doc /* Functions of RequirementsModel: what the requirements views show, computed from the model. */
         #SystemFunction action def BuildRequirementsDocument {
-            doc /* Project a package as a numbered document of sections and requirements. */
+            doc /* Project a package as a numbered document of sections, paragraphs and requirements, with a table of contents. */
+            @Code { glob = "src/requirements/document-model.ts"; }
+            in item elementFacts : ElementFacts;
         }
         #SystemFunction action def BuildVerificationMatrix {
-            doc /* Compute one row per requirement with satisfied-by, verification and attribute columns. */
+            doc /* Compute one row for each requirement with satisfied by, verification method, verified by, status and the attribute columns of the requirement definitions. */
+            @Code { glob = "src/requirements/matrix.ts"; }
+            @Code { glob = "src/requirements/matrix-attributes.ts"; }
+            in item elementFacts : ElementFacts;
+        }
+        #SystemFunction action def BuildConfigurationsTable {
+            doc /* Compute one row for each feature path of a usage or definition with its variation points and the variant that it chooses. */
+            @Code { glob = "src/requirements/configurations.ts"; }
         }
         #SystemFunction action def ReadRequirementRelations {
             doc /* Read satisfy, verify and derivation relations from the model. */
+            @Code { glob = "src/requirements/relations.ts"; }
+        }
+        #SystemFunction action def ListRequirements {
+            doc /* List the requirements within a package or file with their documentation and relations. */
+            @Code { glob = "src/requirements/queries.ts"; }
+        }
+        #SystemFunction action def BuildRequirementsState {
+            doc /* Build the view models that the page draws: rows of the table, blocks of the document and the matrix, and what may be edited. */
+            @Code { glob = "src/requirements/view-model.ts"; }
+            out item requirementsViewModel : RequirementsViewModel;
         }
     }
 
     package Planning {
-        doc /* Functions of DodafPlan about planning. */
+        doc /* Functions of DodafPlan: deciding what can be produced. */
         #SystemFunction action def PlanDodafViews {
-            doc /* Say which of the views can be produced and what is missing. */
+            doc /* Say which of the 17 views can be produced from the tags of the model and what is missing for the others. */
+            @Code { glob = "src/dodaf/plan.ts"; }
+            out item dodafViewPlan : DodafViewPlan;
         }
         #SystemFunction action def CheckDodafGaps {
-            doc /* Report missing documentation, requirements, standards and weak flows. */
+            doc /* Report missing documentation, missing measurable requirements, missing standards, intentionally empty views and weak flows. */
+            @Code { glob = "src/dodaf/checks.ts"; }
+        }
+        #SystemFunction action def MapDodafViews {
+            doc /* Hold the DoDAF 2.02 views with their titles and forms, and the table that maps UAF names to DoDAF names. */
+            @Code { glob = "src/dodaf/mapping.ts"; }
+        }
+        #SystemFunction action def ResolveDodafTags {
+            doc /* Find the elements that carry a DoDAF annotation, and say which annotation names exist. */
+            @Code { glob = "src/dodaf/library.ts"; }
+        }
+        #SystemFunction action def ChooseDiagramBuilds {
+            doc /* Decide which element and which content each diagram view is drawn from, and make the diagram file. */
+            @Code { glob = "src/dodaf/diagram-builds.ts"; }
+            out item diagramContentRequest : DiagramContentRequest;
+            in item builtDiagram : BuiltDiagram;
+        }
+        #SystemFunction action def PlanStructureDiagrams {
+            doc /* Plan the SV-1 structure diagrams: a general view of the system definitions with composition, reference, specialisation and typing, kept to the size limit of a diagram. */
+            @Code { glob = "src/dodaf/structure.ts"; }
+        }
+        #SystemFunction action def FindFunctionHomes {
+            doc /* Say which system performs each system function: the structure that owns it, else the system it is allocated to. */
+            @Code { glob = "src/dodaf/allocation.ts"; }
         }
     }
 
     package Generation {
-        doc /* Functions of DodafGenerate about generation. */
+        doc /* Functions of DodafGenerate: producing the document and starting it. */
+        #SystemFunction action def RunGenerateCommand {
+            doc /* Ask for the architecture root and the output folder, run the generator and show what it wrote (Generate DoDAF Document). */
+            @Code { glob = "src/dodaf/command-flow.ts"; }
+            @Code { glob = "src/dodaf/commands.ts"; }
+            out item dodafRequest : DodafRequest;
+        }
+        #SystemFunction action def ServeDodafGenerateTool {
+            doc /* Answer the agent tool sysml_dodaf_generate: generate, plan only, refresh diagrams or copy the library, and return the report as JSON. */
+            @Code { glob = "src/dodaf/dodaf-tools.ts"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
+        }
         #SystemFunction action def GenerateDodafDocument {
-            doc /* Create or reuse the diagrams, request images, write tables and the document. */
+            doc /* Create or reuse the diagrams, ask for their images, write the tables and the document and report what was written, skipped or empty. */
+            @Code { glob = "src/dodaf/generate.ts"; }
+            in item dodafRequest : DodafRequest;
+            in item dodafViewPlan : DodafViewPlan;
         }
         #SystemFunction action def BuildDodafTables {
-            doc /* Build the table views (AV-1, AV-2, CV-1, OV-4, OV-5a, SV-5a, StdV-1, DIV-2). */
+            doc /* Build the table views (AV-1, AV-2, CV-1, OV-4, OV-5a, SV-5a, StdV-1, DIV-2) from the model and write them as Markdown tables and CSV. */
+            @Code { glob = "src/dodaf/tables/**"; }
+            @Code { glob = "src/dodaf/render.ts"; }
+            in item elementFacts : ElementFacts;
+        }
+        #SystemFunction action def WriteDodafDocument {
+            doc /* Write the document file from the rendered sections, replace only the sections of a refresh and drop images that no section uses. */
+            @Code { glob = "src/dodaf/document.ts"; }
+        }
+        #SystemFunction action def WriteDodafFiles {
+            doc /* Read and write the workspace files of the generator and refuse paths outside the workspace folders. */
+            @Code { glob = "src/dodaf/workspace-files.ts"; }
         }
         #SystemFunction action def AddDodafLibrary {
-            doc /* Copy the DoDAF annotation library into the workspace. */
+            doc /* Copy the DoDAF annotation library into the workspace or the chosen project without replacing an existing copy (Add DoDAF Library). */
+            @Code { glob = "src/dodaf/commands.ts"; }
+            @Code { glob = "resources/dodaf/**"; }
+        }
+        #SystemFunction action def AddNasaSeLibrary {
+            doc /* Copy the NASA SE requirements library into the workspace or the chosen project without replacing an existing copy (Add NASA SE Library). */
+            @Code { glob = "src/dodaf/commands.ts"; }
+            @Code { glob = "resources/nasa-se/**"; }
         }
     }
 
     package Format {
-        doc /* Functions of SharedFormat about format. */
+        doc /* Functions of SharedFormat: the diagram file format. */
         #SystemFunction action def ParseDiagramDocument {
-            doc /* Read a diagram file into a validated document. */
+            doc /* Read a diagram file into a validated document and list its problems; a version 2 file is refused with the message to write version 1 again with sysml diagram migrate. */
+            @Code { glob = "src/shared/diagram-format.ts"; }
+            out item diagramFileData : DiagramFileData;
         }
         #SystemFunction action def SerialiseDiagramDocument {
-            doc /* Write a diagram document in the canonical layout. */
+            doc /* Write a diagram document in the canonical layout, so that equal documents give equal text. */
+            @Code { glob = "src/shared/diagram-format.ts"; }
+            out item diagramFileData : DiagramFileData;
+        }
+        #SystemFunction action def ResolveLayoutGroups {
+            doc /* Read the layout groups of a diagram, resolve their members and report groups that name nothing. */
+            @Code { glob = "src/shared/diagram-groups.ts"; }
+        }
+        #SystemFunction action def KeyElementReferences {
+            doc /* Make stable keys for the element references and line ends of a diagram, and say which declarations nest into each other. */
+            @Code { glob = "src/shared/reference-key.ts"; }
+            @Code { glob = "src/shared/nest-family.ts"; }
         }
         #SystemFunction action def ParseShorthandLabel {
             doc /* Read a label such as name : Type [1..*] as its parts. */
+            @Code { glob = "src/shared/shorthand-parse.ts"; }
+        }
+        #SystemFunction action def EscapeDocTerminator {
+            doc /* Escape and unescape the comment terminator inside documentation text. */
+            @Code { glob = "src/shared/terminator.ts"; }
         }
     }
 
     package Reader {
-        doc /* Functions of ModelReader about reader. */
+        doc /* Functions of ModelReader: reading the element model. */
+        #SystemFunction action def ReadElementModel {
+            doc /* Define the elements and the reader that gives access to the documents of a project, with the project of a file, the home element of a name and the read-only library test. */
+            @Code { glob = "src/shared/model/types.ts"; }
+            @Code { glob = "src/shared/model/reader.ts"; }
+            @Code { glob = "src/shared/model/library-uri.ts"; }
+            out item elementFacts : ElementFacts;
+        }
         #SystemFunction action def ListInheritedFeatures {
             doc /* List the features a usage or definition inherits through typing and specialization. */
+            @Code { glob = "src/shared/model/inherited.ts"; }
         }
-        #SystemFunction action def ReadModelSource {
-            doc /* Read element facts the parser does not keep, such as variation and variant modifiers. */
+        #SystemFunction action def AnalyseBehaviour {
+            doc /* Read successions, flows, control nodes, state machines with their transitions and actions, and interactions with their messages and time order from the source text. */
+            @Code { glob = "src/shared/model/behavior.ts"; }
+        }
+        #SystemFunction action def ReadVariability {
+            doc /* Read variation points and variants from the declaration, which the parsed model does not keep. */
+            @Code { glob = "src/shared/model/variability.ts"; }
+        }
+        #SystemFunction action def SplitNames {
+            doc /* Cut source text into tokens, quote and unquote names and split qualified names. */
+            @Code { glob = "src/shared/model/tokenizer.ts"; }
+            @Code { glob = "src/shared/model/names.ts"; }
+            @Code { glob = "src/shared/model/keywords.ts"; }
         }
     }
 
-    package Planners {
-        doc /* Functions of EditPlanners about planners. */
-        #SystemFunction action def PlanLocalEdit {
-            doc /* Plan an edit in TypeScript where the Rust planner is not used yet. */
+    package Support {
+        doc /* Functions of EditSupport: plan data and the checks made before the server is asked. */
+        #SystemFunction action def DetectStalePlan {
+            doc /* Say whether the text that a plan was made from is still the text of the file, by length and hash. */
+            @Code { glob = "src/shared/edit/hash.ts"; }
+            @Code { glob = "src/shared/edit/types.ts"; }
+            in item serverPlan : ServerPlan;
+        }
+        #SystemFunction action def ApplyTextEdits {
+            doc /* Apply non-overlapping text edits to a text and group edits by file. */
+            @Code { glob = "src/shared/edit/text.ts"; }
+        }
+        #SystemFunction action def CheckRedefinition {
+            doc /* Say why a usage cannot redefine a feature, including through a path of nested usages. */
+            @Code { glob = "src/shared/edit/redefine.ts"; }
+        }
+        #SystemFunction action def CheckSpecialization {
+            doc /* Say why one element cannot specialize, subset or include another. */
+            @Code { glob = "src/shared/edit/specialize.ts"; }
+            @Code { glob = "src/shared/edit/use-case.ts"; }
+        }
+        #SystemFunction action def CheckNameClash {
+            doc /* Say whether a new name clashes with a member of the owner, and why an element cannot be copied into an owner. */
+            @Code { glob = "src/shared/edit/insert.ts"; }
+            @Code { glob = "src/shared/edit/duplicate.ts"; }
+            @Code { glob = "src/shared/edit/guard.ts"; }
+        }
+        #SystemFunction action def LocateExpression {
+            doc /* Find the text span of the value, constraint body or guard of an element and refuse text that is not an expression. */
+            @Code { glob = "src/shared/edit/expression.ts"; }
+        }
+        #SystemFunction action def ListRelationshipKinds {
+            doc /* List the relationship kinds that can join two elements, with the reason for each that cannot. */
+            @Code { glob = "src/shared/edit/relationship-kinds.ts"; }
+        }
+        #SystemFunction action def ListConversionTargets {
+            doc /* List the kinds an element can be converted to and say whether it can have a direction. */
+            @Code { glob = "src/shared/edit/repair.ts"; }
+            @Code { glob = "src/shared/edit/direction.ts"; }
+        }
+        #SystemFunction action def DescribeDeleteImpact {
+            doc /* Describe what a deletion would remove or break as text. */
+            @Code { glob = "src/shared/edit/delete-impact.ts"; }
         }
     }
 }

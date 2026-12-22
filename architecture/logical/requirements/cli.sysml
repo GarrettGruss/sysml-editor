@@ -3,6 +3,7 @@ package ReqCli {
     requirement <'CLI'> CliCapability {
         doc /* The `sysml` command line: parse, validate, edit, query and tool commands that work with or without a running server. */
         @SpecRef { spec = "openspec/specs/cli/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'CLI-01'> CLICommands {
             doc /* The `sysml` CLI SHALL provide `parse`, `validate`, `check`, `apply`, `create`, `fmt` (alias `format`), `index`, `query`, `rename`, `delete`, `set`, `relate`, `tool`, `diagram check`, `diagram migrate`, `diagrams`, `physical`, `model`, `server`, `mcp`, `skills` and the project commands `init`, `add`, `remove`, `lock`, `sync`, `tree`, `export`, `import` and `project check`, built on the same core as the language server, and SHALL run without VS Code. */
             @SpecRef { spec = "openspec/specs/cli/spec.md"; title = "CLI commands"; }

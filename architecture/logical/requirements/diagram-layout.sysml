@@ -3,6 +3,7 @@ package ReqDiagramLayout {
     requirement <'DLY'> DiagramLayoutCapability {
         doc /* Automatic layout, groups, answers, diagram list, size limit, node size, benchmark. */
         @SpecRef { spec = "openspec/changes/add-layout-groups/specs/diagram-layout/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; change = "add-layout-groups"; }
         requirement <'DLY-01'> ReadabilityBar {
             doc /* The system SHALL judge a laid-out diagram by one set of rules: every node and line resolves, at most 10 line crossings, no line through a node it does not end on, no overlapping nodes, no label over a node, and no line or label outside the drawing. The crossing limit SHALL be adjustable per project. */
             @SpecRef { spec = "openspec/changes/add-layout-groups/specs/diagram-layout/spec.md"; title = "Readability bar"; }

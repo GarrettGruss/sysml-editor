@@ -3,6 +3,7 @@ package ReqAgentAcceptance {
     requirement <'AAC'> AgentAcceptanceCapability {
         doc /* How agent acceptance cases are defined, run by builder subagents and graded, so that agent behaviour on a whole task can be measured and compared. */
         @SpecRef { spec = "openspec/specs/agent-acceptance/spec.md"; title = "Purpose"; }
+        @Status { value = "out of scope"; reason = "Acceptance tooling: an issue template of the repository, not shipped code."; }
         requirement <'AAC-01'> AcceptanceCaseIssue {
             doc /* The repository SHALL provide an issue template labelled `acceptance` capturing the starting input, the must-contain list, N, builder model and effort, and grader model. */
             @SpecRef { spec = "openspec/specs/agent-acceptance/spec.md"; title = "Acceptance case issue"; }

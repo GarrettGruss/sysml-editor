@@ -3,6 +3,7 @@ package ReqFormatter {
     requirement <'FMT'> FormatterCapability {
         doc /* The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning. */
         @SpecRef { spec = "openspec/specs/formatter/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'FMT-01'> IndentationAndBraces {
             doc /* The formatter SHALL indent each member one unit deeper than its owner, put the opening brace at the end of the declaration line after one space, put the closing brace of a body written over several lines on its own line at the owner's indent, and write an empty body as `{}`. An opening brace that follows a `//` comment SHALL stay on the line after the comment. */
             @SpecRef { spec = "openspec/specs/formatter/spec.md"; title = "Indentation and braces"; }

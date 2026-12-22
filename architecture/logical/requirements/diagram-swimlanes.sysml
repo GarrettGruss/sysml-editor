@@ -3,6 +3,7 @@ package ReqDiagramSwimlanes {
     requirement <'DSW'> DiagramSwimlanesCapability {
         doc /* Swimlanes in action diagrams: how actions are grouped into lanes by the part that performs them, and how lanes are drawn, edited and stored. */
         @SpecRef { spec = "openspec/specs/diagram-swimlanes/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'DSW-01'> OneLanePerPerformer {
             doc /* An Action Flow view with swimlanes on SHALL draw one lane for each part that performs a drawn action. Each lane SHALL hold the actions of its performer and SHALL have a header with `«performer»` and the performer's name. Lanes SHALL stand side by side, touch each other, and share their top and bottom edge. */
             @SpecRef { spec = "openspec/specs/diagram-swimlanes/spec.md"; title = "One lane per performer"; }

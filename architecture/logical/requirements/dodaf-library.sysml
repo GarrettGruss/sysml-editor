@@ -3,6 +3,7 @@ package ReqDodafLibrary {
     requirement <'DLB'> DodafLibraryCapability {
         doc /* The library of SysML v2 definitions used to tag model elements for DoDAF views. */
         @SpecRef { spec = "openspec/specs/dodaf-library/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'DLB-01'> ShippedMetadataLibrary {
             doc /* The extension SHALL ship `DoDAF.sysml`, a package of `metadata def`s: `ArchitectureDescription`, `Vision`, `Capability`, `OperationalPerformer`, `OperationalActivity`, `OperationalExchange`, `Organization`, `System`, `SystemFunction`, `Standard`, `OV1Graphic`. The command `SysML: Add DoDAF Library` and the generator SHALL copy it into the workspace on request without overwriting an existing file. */
             @SpecRef { spec = "openspec/specs/dodaf-library/spec.md"; title = "Shipped metadata library"; }

@@ -3,6 +3,7 @@ package ReqModelEditing {
     requirement <'MED'> ModelEditingCapability {
         doc /* Productivity editing operations on the model, such as redefining features and find and replace. */
         @SpecRef { spec = "openspec/specs/model-editing/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'MED-01'> ValidRelationshipKindsOnly {
             doc /* The edit layer SHALL return, for a source and target element, only the relationship kinds that are valid for the pair, and a reason for each refused kind. Invalid pairs SHALL be rejected with a message naming the kinds, the elements and the reason. The module SHALL NOT import `vscode`. */
             @SpecRef { spec = "openspec/specs/model-editing/spec.md"; title = "Valid relationship kinds only"; }

@@ -3,6 +3,7 @@ package ReqModelSynchronization {
     requirement <'MSY'> ModelSynchronizationCapability {
         doc /* Parsing the workspace and keeping the model index and edits in sync with the SysML text. */
         @SpecRef { spec = "openspec/specs/model-synchronization/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'MSY-01'> SysMLTextIsTheSourceOfTruth {
             doc /* All semantic model state SHALL be read from and written to `.sysml` textual files. GUI views (tree, diagrams, requirements editor) SHALL be projections of the parsed model plus diagram view state, and SHALL NOT keep a separate copy of semantic data that can diverge from the text. */
             @SpecRef { spec = "openspec/specs/model-synchronization/spec.md"; title = "SysML text is the source of truth"; }

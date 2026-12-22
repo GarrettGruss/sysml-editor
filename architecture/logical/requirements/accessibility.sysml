@@ -3,6 +3,7 @@ package ReqAccessibility {
     requirement <'ACC'> AccessibilityCapability {
         doc /* The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast. */
         @SpecRef { spec = "openspec/specs/accessibility/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'ACC-01'> ConformanceTarget {
             doc /* The diagram editor, the requirements editor, the Properties view in the sidebar and the Markdown preview SHALL meet WCAG 2.2 level A and AA for desktop use in VS Code, except where `docs/accessibility.md` lists an exception with the criterion, the reason and the alternative. */
             @SpecRef { spec = "openspec/specs/accessibility/spec.md"; title = "Conformance target"; }

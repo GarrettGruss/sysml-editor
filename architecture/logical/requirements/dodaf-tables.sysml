@@ -3,6 +3,7 @@ package ReqDodafTables {
     requirement <'DTB'> DodafTablesCapability {
         doc /* The tabular DoDAF views derived from the tagged model. */
         @SpecRef { spec = "openspec/specs/dodaf-tables/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'DTB-01'> TableBuilders {
             doc /* The tool layer SHALL build the rows of AV-1, AV-2, CV-1, OV-4, OV-5a, SV-5a, StdV-1 and DIV-2 from the model index alone, deterministically, and return them as JSON, Markdown or CSV. Builders SHALL NOT import `vscode`. */
             @SpecRef { spec = "openspec/specs/dodaf-tables/spec.md"; title = "Table builders"; }

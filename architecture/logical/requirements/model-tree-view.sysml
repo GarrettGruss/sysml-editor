@@ -3,6 +3,7 @@ package ReqModelTreeView {
     requirement <'MTV'> ModelTreeViewCapability {
         doc /* The Model tree view of the workspace: browsing, selecting, and acting on elements and files. */
         @SpecRef { spec = "openspec/specs/model-tree-view/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
         requirement <'MTV-01'> NativeTreeViewOfModelHierarchy {
             doc /* The extension SHALL contribute a VS Code native tree view (not a webview) rooted at the workspace folders, showing folders, then files, then their contents. A filter in the view's title bar, remembered per workspace, SHALL switch between three views that all keep the folder structure: Elements (the default), which shows `.sysml` files and the ownership hierarchy of their elements; Diagrams, which shows `.sysmld` diagram files; and All, which shows both. */
             @SpecRef { spec = "openspec/specs/model-tree-view/spec.md"; title = "Native tree view of model hierarchy"; }
