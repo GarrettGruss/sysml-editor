@@ -324,6 +324,28 @@ The canvas SHALL NOT show a focus border on mouse focus. Keyboard focus SHALL sh
 - **WHEN** the user clicks the canvas
 - **THEN** no blue border is drawn
 
+### Requirement: Less detail when zoomed out
+Below the zoom at which names would be smaller than about 7 px on screen (TBR), a diagram SHALL hide compartments, documentation and line and pin labels, and SHALL draw the names larger inside the same boxes. This SHALL change neither the file, nor the layout, nor exported images. The View menu and the setting `sysml.diagram.zoomDetail` SHALL switch it off.
+
+#### Scenario: See the whole of a large diagram
+- **WHEN** the user fits a diagram of 30 parts into the window and the names would be smaller than 7 px
+- **THEN** the boxes show enlarged names without compartments, and a name that is cut shows in full in its tooltip
+
+#### Scenario: Save while zoomed out
+- **WHEN** the user saves the diagram in that state
+- **THEN** the file is the same as when saved at full zoom
+
+### Requirement: Focus on the selected element
+With "Focus on Selected Element" switched on in the View menu, the selected elements, their lines and the elements at the other ends SHALL stay as drawn, with their owners up to the frame, and all others SHALL be dimmed. In the high contrast themes nothing SHALL be dimmed and what stays SHALL get a thicker outline. This SHALL be view state that is not saved in the file.
+
+#### Scenario: Follow the lines of one part
+- **WHEN** focus is on and the user selects a part with two connections
+- **THEN** the part, both lines and both connected parts stay as drawn and the rest is dimmed
+
+#### Scenario: Nothing selected
+- **WHEN** focus is on and nothing is selected
+- **THEN** nothing is dimmed
+
 ### Requirement: Wheel zoom speed
 The wheel zoom per step SHALL be 1.5 times the earlier exponent, symmetric for zoom in and out. Toolbar zoom steps and panning speed SHALL not change.
 
