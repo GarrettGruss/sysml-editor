@@ -18,7 +18,7 @@ package FlowCiAndPhysical {
         perform action steps : CheckModelInCiFlow;
     }
     #UserFlow action def CheckModelInCiFlow {
-        doc /* The pipeline runs sysml check --strict. The command reads only the files on disk, never an editor's text; the core lists the problems and the format drift; the ID file is brought in step unless a file has syntax errors; the exit code tells the pipeline whether to pass or fail. */
+        doc /* The pipeline runs sysml check --strict. The command reads only the files on disk, never an editor's text; the core lists the problems and the format drift; the ID file is brought in step, a file with syntax errors keeping its entries as they are; the exit code tells the pipeline whether to pass or fail. */
         attribute modelIsClean : Boolean;
         part ciPipeline : Context::CiPipeline {
             perform action runCheckJob {
@@ -35,6 +35,9 @@ package FlowCiAndPhysical {
             perform action runCheck : FnCli::Checking::RunCheckCommand {
                 doc /* The command starts with the project folder and the options --strict and, if asked, --dodaf. */
             }
+            perform action chooseProject : FnCli::Commands::RunFileCommandPerProject {
+                doc /* Run from a folder that is in no project, the command takes the project of each file named on the command line and runs once for each; run in a project folder, or with --project, it uses that project. */
+            }
             perform action readProjectFiles : FnCli::Access::LoadWorkspaceFromDisk {
                 doc /* The command reads the files of the project and of its dependencies from disk, together with the ID file. */
             }
@@ -50,14 +53,15 @@ package FlowCiAndPhysical {
                 doc /* The core lists the files whose layout differs from what the formatter would write. */
             }
             perform action keepIdFileInStep : FnRustCore::Identity::WriteIdFile {
-                doc /* The core writes .sysml/ids.json when it changed, so that new elements get their IDs; it does not write it while a file has syntax errors. */
+                doc /* The core writes .sysml/ids.json when it changed, so that new elements get their IDs; the entries of a file with syntax errors stay as they are, and the report names that file. */
             }
         }
         first start then ciPipeline.runCheckJob;
         succession flow runCommand of CommandArguments from ciPipeline.runCheckJob to cli.runCheck {
             @Via { interfaceName = "ciCommandLine"; }
         }
-        first cli.runCheck then cli.readProjectFiles;
+        first cli.runCheck then cli.chooseProject;
+        first cli.chooseProject then cli.readProjectFiles;
         succession flow askProblems of CoreRequest from cli.readProjectFiles to rustCore.listProblems {
             @Via { interfaceName = "cliCoreCalls"; }
         }

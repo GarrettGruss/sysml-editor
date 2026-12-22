@@ -35,25 +35,27 @@ package SurfaceCli {
             :>> summary = "Validate files against the standard library";
             :>> arguments = "[PATHS]...";
             :>> flags = "--fail-on <FAIL_ON>: Lowest severity that makes the exit status 1 [default: error] [possible values: error, warning, never]; --rule <CODE>: Only report diagnostics with this code (repeatable); --max-diagnostics <N>: Report at most this many diagnostics; --pid <PID>: Use the server of this process id [env: SYSML_SERVER_PID=]; --prefer-dev: Prefer the Extension Development Host when several servers match";
-            :>> output = "text lines; with --format json one envelope with data of type ValidateResult";
+            :>> output = "text lines; with --format json one envelope with data of type ValidateResult; when the named files are in several projects the data is of type ProjectsResult (the data of each project, with its folder)";
             :>> exitCodes = "0 ok; 2 usage error (every command); 1 a problem at or above --fail-on; 3 files cannot be read; 4 the chosen server cannot be reached";
-            :>> runsWhen = "with a live server its unsaved text counts; otherwise the files on disk are read";
+            :>> runsWhen = "with a live server its unsaved text counts; otherwise the files on disk are read; run from a folder that is in no project, each named file goes to its own project (RunFileCommandPerProject)";
         }
         item 'check' : CliCommand {
             doc /* Check files after writing SysML text: syntax, names, rules, optional DoDAF plan. */
             :>> summary = "Check files after writing SysML text: syntax, names, rules, optional DoDAF plan";
             :>> arguments = "[FILES]...: Files to report on (default: the whole workspace); all files are still read so references resolve";
             :>> flags = "--dodaf: Also report DoDAF plan gaps as warnings; --strict: Also exit 1 when there are warnings (default: only errors fail), for CI";
-            :>> output = "text lines; with --format json one envelope with data of type CheckResult";
+            :>> output = "text lines; with --format json one envelope with data of type CheckResult; when the named files are in several projects the data is of type ProjectsResult (the data of each project, with its folder)";
             :>> exitCodes = "0 ok; 2 usage error (every command); 1 an error, or with --strict any problem that is not a hint; 2 a named file is not in the project; 3 files cannot be read";
+            :>> runsWhen = "run from a folder that is in no project, each named file goes to its own project (RunFileCommandPerProject), one summary for each project; the IDs of a file with syntax errors are left as they are and the report names it";
         }
         item 'fmt' : CliCommand {
             doc /* Format the project's SysML and KerML files (alias: `format`). */
             :>> summary = "Format the project's SysML and KerML files (alias: `format`)";
             :>> arguments = "[PATHS]...: Files or folders; default: the project's own files";
             :>> flags = "--check: Write nothing; exit 1 when a file would change; --stdin: Read one text from standard input and write the result to standard output";
-            :>> output = "text lines; with --format json one envelope with data of type FormatResult; with --stdin the formatted text";
+            :>> output = "text lines; with --format json one envelope with data of type FormatResult; with --stdin the formatted text; when the named files are in several projects the data is of type ProjectsResult (the data of each project, with its folder)";
             :>> exitCodes = "0 ok; 2 usage error (every command); 1 a file cannot be formatted (syntax error), or with --check a file would change; 2 --stdin with a path, or a path that does not exist; 3 files cannot be read or written";
+            :>> runsWhen = "run from a folder that is in no project, each named file goes to its own project (RunFileCommandPerProject); a file that is not one of the project's own files is refused and nothing is formatted";
         }
         item 'index' : CliCommand {
             doc /* Build or refresh the element index and stable IDs. */
@@ -295,8 +297,9 @@ package SurfaceCli {
             :>> summary = "Check .sysmld files (files or folders, recursively; default the workspace)";
             :>> arguments = "[PATHS]...";
             :>> flags = "--strict: Fail (exit 1) on warnings too";
-            :>> output = "text lines; with --format json one envelope (the schema has no data definition for this command)";
+            :>> output = "text lines; with --format json one envelope (the schema has no data definition for this command); when the named files are in several projects the data is of type ProjectsResult (the data of each project, with its folder)";
             :>> exitCodes = "0 ok; 2 usage error (every command); 1 an error, or with --strict a warning; 2 a path that does not exist";
+            :>> runsWhen = "run from a folder that is in no project, each named file goes to its own project (RunFileCommandPerProject)";
         }
         item 'diagrams' : CliCommand {
             doc /* Create, lay out, check and save many diagrams in one call, from a list (diagrams.toml). */
@@ -329,7 +332,7 @@ package SurfaceCli {
             :>> flags = "--force: Lay out every diagram again, not only those that miss the bar; --remove-surplus: Remove the nodes and lines that the list does not name; without this they are kept and reported; --all: Print a line for every diagram, not only for those that need attention; --replace-placed: Lay out the nodes the user placed by hand, too; --pid <PID>: Use the server of this process id [env: SYSML_SERVER_PID=]; --prefer-dev: Prefer the Extension Development Host when several servers match";
             :>> output = "text lines; with --format json one envelope (the schema has no data definition for this command)";
             :>> exitCodes = "0 ok; 2 usage error (every command); 1 a diagram fails the check or the server refused; 2 diagrams.toml is missing or not valid; 3 a diagram needs a layout and no editor is open, or files cannot be written; 4 the editor server cannot be reached";
-            :>> runsWhen = "BuildDiagramListCommand runs the file steps here; with an editor open on the project the editor does the whole build and lays the diagrams out";
+            :>> runsWhen = "BuildDiagramListCommand runs the file steps here; with an editor open on the project the editor does the whole build and lays the diagrams out; a build with no FAIL ends with the line No further check is needed, or says how many diagrams still need the editor to measure them";
         }
         dependency from 'diagram' to FnCli::Commands::ParseCommandLine;
         dependency from 'diagram migrate' to FnCli::Commands::MigrateDiagramFilesCommand;
@@ -366,7 +369,7 @@ package SurfaceCli {
             :>> flags = "--pid <PID>: Use the server of this process id [env: SYSML_SERVER_PID=]; --prefer-dev: Prefer the Extension Development Host when several servers match";
             :>> output = "text lines; with --format json one envelope (the schema has no data definition for this command)";
             :>> exitCodes = "0 ok; 2 usage error (every command); 4 several servers match or the chosen one is gone (the bridge ends with 0 when the agent closes standard input)";
-            :>> runsWhen = "ServeMcpOnStdio answers an agent with a live server of the workspace when there is one (CallLiveServerOnce), else on the files on disk (RunToolHeadless)";
+            :>> runsWhen = "ServeMcpOnStdio answers an agent with a live server of the workspace when there is one (CallLiveServerOnce), else on the files on disk (RunToolHeadless); at initialize it sends the server instructions, without the lines that need a running editor when none is live";
         }
         item 'mcp install' : CliCommand {
             doc /* Register the MCP server with the agent configuration. */

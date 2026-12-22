@@ -50,7 +50,14 @@ python3 architecture/tools/flowcheck.py     # every function has one performer; 
 python3 architecture/tools/needs.py         # every code dependency has an interface; --ports: and a port on each leaf
 python3 architecture/tools/verify_surfaces.py   # inventories equal the names in the code, both ways
 python3 architecture/tools/requirements/h_verify.py   # the requirement tree equals the OpenSpec text word for word
+python3 architecture/tools/alloc.py --require-place   # no allocation problem (a `place` or `symbol` that is gone), and every function in a file over 400 lines has one
+sysml fmt FILE --project architecture --check         # every hand-written file is in the standard layout
 ```
+The scripts check names, not meaning. A change of behaviour in the code (what a command, tool or message now does) makes a `doc`, a flow step or an
+inventory table (`RUNS`, `EXITS` in `tools/gen_surface_cli.py`) untrue without any script failing. After a change of the code, read the diff of the code
+since the last commit of the model (`git diff COMMIT HEAD -- crates src schemas scripts`), search the model for the file and function names and the
+words of the user, and correct the `doc` of the function (and its `@Code` doors), the flow that uses it and the table of the inventory script. A new duty
+with its own entry point is a new function (section 13 of the conventions).
 
 ## Regenerate after the code or the model changed
 In this order; each step needs the one before it.
@@ -58,7 +65,9 @@ In this order; each step needs the one before it.
 2. `bash architecture/tools/gen_surfaces.sh` rewrites the six inventories, checks them and compares them with the code. It stops
    with a message when a new command, tool or message is not yet in a table of its script (see section 13 of the conventions).
 3. `python3 architecture/tools/requirements/h_gen.py` rewrites the requirement files (after a change of `openspec/specs`, or of a
-   map file); `mapedit.py` edits the map files.
+   map file); `mapedit.py` edits the map files. A requirement keeps its number through `tools/requirements/ids.tsv` (a new title gets the next free
+   number; a title that is gone stops `h_gen.py`: correct the title in the map file or mark the requirement as retired in the table), and every line
+   of `map/*.txt` carries the title of its requirement after `@@`, so `h_verify.py` stops when a number and its title disagree.
 4. `sysml check --strict --project architecture` assigns IDs; fix what it lists.
 5. `sysml physical extract --project architecture` rewrites `physical/model.sysml` from the code; review the listed IDs.
 6. `python3 architecture/tools/alloc.py --apply --project architecture` rewrites `allocations.sysml`; without `--apply` it only
@@ -83,3 +92,12 @@ the requirements (status and satisfying leaves) and in `tools/views.toml`.
 - Names are unique in the whole model. Every definition has a plain `doc`.
 - The size limits for diagrams are in the conventions (section 11 and 12): at most 20 elements in a view, one level of the
   decomposition, about 10 lines.
+
+## Diagrams: how to draw them
+The list of diagrams is generated from the model and a table of choices (`tools/views.toml`: what each view shows, the question it answers, the splits and themes); nothing is drawn by hand. In order, from the repository root with `sysml` on the PATH:
+1. `architecture/tools/draw_diagrams.sh test` builds the list in a copy and prints the number of diagrams, elements and lines of each family, the views over the bar and the drill-down proof (every diagram is reached from the context by Open Inside). Exit 0 means nothing is over 20 elements and nothing is unreachable.
+2. `architecture/tools/draw_diagrams.sh list` writes `architecture/diagrams.toml` and `architecture/tools/diagram-titles.json` (title, kind and legend with the question of each view).
+3. `architecture/tools/draw_diagrams.sh files` creates the diagram files without an editor and sets their frames (`apply_diagram_titles.py` writes them in seconds). The build reports "no-layout" for every file: that is expected here.
+4. Open `architecture/` in VS Code, then `architecture/tools/draw_diagrams.sh layout` lays out and saves all of them. Read only the `FAIL` lines; a FAIL for size means the view is split in `views.toml`, a layout problem is a `strategy` on its entry.
+5. `architecture/tools/draw_diagrams.sh check` (no editor) checks the saved files against the list.
+One family or one diagram again: add a pattern, for example `draw_diagrams.sh layout 'flows/**'`, `draw_diagrams.sh files 'requirements/diagram-editor/*'`; `FORCE=1` lays the chosen diagrams out again. After a model change run steps 2 to 5 (a diagram that is still ok stays byte for byte). Families: `context/` (4 views of the context and 2 maps), `system/`, `structure/`, `surfaces/`, `flows/<topic>/` (flows, details, sequences, index), `states/`, `allocation/`, `requirements/<capability>/` (each theme with its satisfying leaves), `satisfaction/` (capabilities of each subsystem). Steps of a flow are found by the view itself (`flow-element-list = "default"` in `views.toml`), which needs a `sysml` with the fix of issue #1009.

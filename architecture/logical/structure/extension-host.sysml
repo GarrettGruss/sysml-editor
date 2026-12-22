@@ -196,6 +196,7 @@ package ExtensionHostStructure {
         perform action superviseServer : Server::SuperviseServer;
         perform action checkServerVersion : Server::CheckServerVersion;
         perform action passServerOptions : Server::PassServerOptions;
+        perform action askToReloadWindow : Server::AskToReloadWindow;
         perform action readServerProjects : Server::ReadServerProjects;
         perform action initialiseProjectCommand : Server::InitialiseProjectCommand;
         perform action answerServerRequest : Server::AnswerServerRequest;
@@ -639,6 +640,7 @@ package ExtensionHostStructure {
         bind diagramPageMessages = modelReader.diagramPageMessages;
         bind previewDiagramResolution = sharedFormat.previewDiagramResolution;
         bind agentToolHosting = sharedFormat.agentToolHosting;
+        bind agentToolHosting = modelReader.agentToolHosting;
         bind previewDiagramResolution = modelReader.previewDiagramResolution;
         interface sharedModelUseModelReader : SharedModelUse connect editSupport.sharedModelUseModelReader to modelReader.sharedModelUse;
         interface sharedModelUseSharedFormat : SharedModelUse connect editSupport.sharedModelUseSharedFormat to sharedFormat.sharedModelUse;
@@ -677,6 +679,7 @@ package ExtensionHostStructure {
         port sharedModelUseDodafGenerator : ~SharedModelUsePort;
         port sharedModelUseDiagramEditor : ~SharedModelUsePort;
         port sharedModelUse : ~SharedModelUsePort;
+        port agentToolHosting : ~AgentToolHostingPort;
         port diagramPageMessages : DiagramPageMessagesPort;
         port previewDiagramResolution : ~PreviewDiagramResolutionPort;
         perform action readElementModel : Reader::ReadElementModel;

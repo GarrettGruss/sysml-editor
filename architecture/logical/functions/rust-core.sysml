@@ -144,8 +144,9 @@ package FnRustCore {
             out item diagnostics : Diagnostics;
         }
         #SystemFunction action def LookUpQualifiedName {
-            doc /* Find an element by qualified name or root name across all files. */
+            doc /* Find an element by qualified name or root name across all files. Where a project and an open dependency both declare a name, the project's own files come first, and a tool or an edit that names the element acts on the project's own one. */
             @Code { glob = "crates/sysml-core/src/workspace.rs"; place = "fn with_qualified_name"; }
+            @Code { glob = "crates/sysml-core/src/workspace.rs"; place = "pub fn set_home"; }
             @Code { glob = "crates/sysml-core/src/workspace.rs"; place = "fn roots_named"; }
             in item qualifiedName : QualifiedName;
             out item elementAnswer : ElementAnswer;
@@ -194,8 +195,9 @@ package FnRustCore {
             out item idAssignment : IdAssignment;
         }
         #SystemFunction action def TrackLiveIds {
-            doc /* Keep the ID table of a running server current: reconcile only the files a change touched, and keep the ID of an element that moves between files. In a file with a syntax error the elements that can still be read keep their IDs, and those of the rest are kept back until the file can be read again. */
-            @Code { glob = "crates/sysml-core/src/ids/live.rs"; place = "IdTable::update"; }
+            doc /* Keep the ID table of a running server current: reconcile only the files a change touched, and keep the ID of an element that moves between files. In a file with a syntax error the elements that can still be read keep their IDs, and those of the rest are kept back until the file can be read again; the commands that read a whole project (check, index, fmt, apply) do the same through reconcile_broken. */
+            @Code { glob = "crates/sysml-core/src/ids/live.rs"; place = "pub fn update("; }
+            @Code { glob = "crates/sysml-core/src/ids/live.rs"; symbol = "reconcile_broken"; }
             in item documentsToCheck : DocumentsToCheck;
             out item idAssignment : IdAssignment;
         }
@@ -247,7 +249,7 @@ package FnRustCore {
             out item problemList : ProblemList;
         }
         #SystemFunction action def CheckShadowedPackages {
-            doc /* Report a workspace package that has the name of a dependency package, which makes the names of both ambiguous. */
+            doc /* Report a workspace package that has the name of a dependency package, which makes the names of both ambiguous (the language server shows the same warning on the package in the editor). */
             @Code { glob = "crates/sysml-core/src/check.rs"; place = "fn shadow_problems"; }
             out item problemList : ProblemList;
         }

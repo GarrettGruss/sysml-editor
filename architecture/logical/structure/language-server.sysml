@@ -131,11 +131,12 @@ package LanguageServerStructure {
     }
 
     #Leaf part def FollowService {
-        doc /* Carries a rename or delete into the open projects that depend on the edited one. */
+        doc /* Carries a rename, a Find and Replace of names or a delete into the open projects that depend on the edited one, and keeps a write that names a project to that project. */
         @Owns { glob = "crates/sysml-ls/src/follow.rs"; }
         port serverFollowRouting : ~ServerFollowRoutingPort;
         port serverCoreCalls : ServerCoreCallsPort;
         perform action followIntoDependents : Following::FollowIntoDependents;
+        perform action narrowWriteToProject : Following::NarrowWriteToProject;
     }
 
     #Component part def Clients {

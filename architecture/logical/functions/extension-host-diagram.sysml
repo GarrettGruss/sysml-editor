@@ -23,8 +23,9 @@ package FnExtensionHostDiagram {
             out item diagramSnapshot : DiagramSnapshot;
         }
         #SystemFunction action def HandleWebviewIntent {
-            doc /* Take a message from the page (a layout edit, a selection, a navigation, a request to save) and apply it to the document or pass it on. */
+            doc /* Take a message from the page (a layout edit, a selection, a navigation, a request to save) and apply it to the document or pass it on. Rows dropped from the Model tree arrive as the handles of the rows (the user holds Shift for the drop), and the tree says which elements they are; a drop of anything else, or of an element that is not in the diagram's project, adds nothing and says why. */
             @Code { glob = "src/diagram/diagram-editor.ts"; place = "private onMessage("; }
+            @Code { glob = "src/diagram/diagram-editor.ts"; place = "dropTreeRows"; }
             in item diagramIntent : InterfacesL1::DiagramIntent;
         }
         #SystemFunction action def CheckPageIntent {
@@ -199,7 +200,7 @@ package FnExtensionHostDiagram {
             @Code { glob = "src/diagram/new-diagram.ts"; }
         }
         #SystemFunction action def BuildDiagramsCommand {
-            doc /* Create and lay out all diagrams of the list with progress and a summary (SysML: Build Diagrams). */
+            doc /* Create and lay out all diagrams of the list with progress and a summary (SysML: Build Diagrams); the line that no further check is needed does not by itself offer the details. */
             @Code { glob = "src/diagram/build-command.ts"; }
             in item buildInput : BuildInput;
             out item buildAnswer : BuildAnswer;
@@ -248,8 +249,9 @@ package FnExtensionHostDiagram {
             out item diagramSnapshot : DiagramSnapshot;
         }
         #SystemFunction action def ResolveDiagramEntries {
-            doc /* Find the model element that each entry of a diagram stands for, and the lines to draw between them. */
+            doc /* Find the model element that each entry of a diagram stands for, and the lines to draw between them. A diagram finds an element by its name, so the file of the diagram's own project comes before a file of a dependency with the same name, and adding the dependency's element is refused (shadowedBy); a file of another project is named in the sources by its manifest name and the path in it (workspaceSourceMapper), also in files older than that. A verify statement of a verification case counts as the case's, and the ends of a line are resolved as sysml check resolves them. */
             @Code { glob = "src/diagram/{resolve,relations}.ts"; }
+            @Code { glob = "src/diagram/source-mapper.ts"; }
             in item diagramDocumentContent : DiagramDocumentContent;
             out item resolvedDiagram : InterfacesL1::ResolvedDiagram;
         }
@@ -272,13 +274,13 @@ package FnExtensionHostDiagram {
             out item diagramSnapshot : DiagramSnapshot;
         }
         #SystemFunction action def ShowAndHideRelatedElements {
-            doc /* Show or hide the parts and ports of a node and pull related elements into the diagram, as layout edits. */
+            doc /* Show or hide the parts and ports of a node and pull related elements into the diagram, as layout edits; an element that the project's own element of the same name would replace is left out and the user is told. */
             @Code { glob = "src/diagram/related.ts"; }
             in item layoutEdit : LayoutEdit;
             out item diagramSnapshot : DiagramSnapshot;
         }
         #SystemFunction action def CreateDiagramFromModel {
-            doc /* Build a diagram document for a root element and add elements to it. */
+            doc /* Build a diagram document for a root element and add elements to it, with the lines between the elements that were asked for wherever their statements are owned, and the statements that were named; a requirements view leaves out connections and interfaces, and a line between ends that fall on one node is not drawn. */
             @Code { glob = "src/diagram/create.ts"; symbol = "createDiagram"; }
             @Code { glob = "src/diagram/create.ts"; symbol = "addElements"; }
             out item diagramDocumentContent : DiagramDocumentContent;
@@ -397,13 +399,13 @@ package FnExtensionHostDiagram {
             @Code { glob = "src/diagram/agent/diagram-tools.ts"; place = "const getEditorContext"; }
         }
         #SystemFunction action def BuildDiagramsForAgent {
-            doc /* Write the files of a build, lay out and save each diagram that needs it, skip a diagram open with unsaved changes and answer one line for each diagram that is not ok. */
+            doc /* Write the files of a build, lay out and save each diagram that needs it, skip a diagram open with unsaved changes and answer one line for each diagram that is not ok (a count of crossings on the lines as drawn is marked drawn); a build with no FAIL and no diagram open with unsaved changes ends with the line that no further check is needed. */
             @Code { glob = "src/diagram/build-diagrams.ts"; }
             in item buildInput : BuildInput;
             out item buildAnswer : BuildAnswer;
         }
         #SystemFunction action def DescribeDiagramForAgent {
-            doc /* Give a bounded description of a diagram with its lanes and nodes; a stored route that no longer joins its end boxes is marked stale by the same rule as in the page (KeepOrDropStoredRoute). */
+            doc /* Give a bounded description of a diagram with its lanes and nodes; a stored route that no longer joins its end boxes is marked stale by the same rule as in the page (KeepOrDropStoredRoute), where a line to a pin may end up to half a pin outside its action (staleRoutes). */
             @Code { glob = "src/diagram/describe.ts"; }
             out item agentDiagramAnswer : AgentDiagramAnswer;
         }
@@ -421,7 +423,7 @@ package FnExtensionHostDiagram {
     package Lint {
         doc /* Functions of DiagramLint about the diagram linter and the Problems view. */
         #SystemFunction action def LintDiagram {
-            doc /* List size, idle lifeline and routing warnings of a diagram. */
+            doc /* List size, idle lifeline and routing warnings of a diagram, and a warning when the diagram shows the project's own element of a name that a dependency listed in its sources declares too (shadowed-element). */
             @Code { glob = "src/diagram/lint.ts"; }
             in item crossingMeasures : CrossingMeasures;
         }

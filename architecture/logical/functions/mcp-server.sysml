@@ -18,7 +18,7 @@ package FnMcpServer {
             @Code { glob = "src/mcp/server.ts"; }
         }
         #SystemFunction action def PublishServerDiscovery {
-            doc /* Write the record that lets a client find the server of a workspace, remove it when the server stops, and look up the live servers that are recorded. */
+            doc /* Write the record that lets a client find the server of a workspace, remove it when the server stops, and look up the live servers that are recorded; a window with several folders writes one record for each folder and counts as one server, so only two windows are ambiguous. */
             @Code { glob = "src/mcp/discovery.ts"; }
             out item mcpDiscoveryRecord : McpDiscoveryRecord;
         }
@@ -48,9 +48,10 @@ package FnMcpServer {
             in item mcpDiscoveryRecord : McpDiscoveryRecord;
         }
         #SystemFunction action def ServeMcpOnStdio {
-            doc /* Answer an agent on standard input and output as an MCP server (sysml mcp): list the tools of the contract, send each call to the live language server of the workspace, and run it on the files when none is live. */
+            doc /* Answer an agent on standard input and output as an MCP server (sysml mcp): list the tools of the contract, send each call to the live language server of the workspace, and run it on the files when none is live. At initialize it sends the same instructions as the hosted server, without the lines that need a running editor when the workspace has none. */
             @Code { glob = "crates/sysml-cli/src/mcp.rs"; symbol = "serve"; }
             @Code { glob = "crates/sysml-cli/src/mcp.rs"; place = "fn handle("; }
+            @Code { glob = "crates/sysml-cli/src/mcp.rs"; place = "fn instructions(editor"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
         }
@@ -110,10 +111,11 @@ package FnMcpServer {
             out item toolResult : ToolResult;
         }
         #SystemFunction action def ReadUiState {
-            doc /* Report the editor state (sysml_ui_state), and act in a diagram, the requirements editor or the tree and report what is seen (sysml_ui_diagram, sysml_ui_requirements, sysml_ui_tree). */
+            doc /* Report the editor state (sysml_ui_state), and act in a diagram, the requirements editor or the tree and report what is seen (sysml_ui_diagram, sysml_ui_requirements, sysml_ui_tree). A diagram file that is not there is refused at once, a relative path is looked for in each workspace folder in turn, and a package that several open projects declare is refused until the call names its project. */
             @Code { glob = "src/agent-tools/ui-tools.ts"; place = "const sysmlUiState"; }
             @Code { glob = "src/agent-tools/ui-tools.ts"; place = "const sysmlUiRequirements"; }
             @Code { glob = "src/agent-tools/ui-tools.ts"; place = "const sysmlUiTree"; }
+            @Code { glob = "src/agent-tools/ui-tools.ts"; place = "function diagramPath"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
         }
@@ -143,8 +145,9 @@ package FnMcpServer {
             out item agentGuideText : AgentGuideText;
         }
         #SystemFunction action def ProvideServerInstructions {
-            doc /* Give the short instructions that the MCP server sends to every client when it connects: the core rules and the topics of the guides. */
+            doc /* Give the short instructions that the MCP server sends to every client when it connects: the core rules and the topics of the guides. One text, instructions.md, is the source of both servers; its lines that need a running editor are marked, and the bundle generator copies the whole text for the hosted server. */
             @Code { glob = "src/skills/instructions.ts"; }
+            @Code { glob = "src/skills/instructions.md"; }
             out item agentGuideText : AgentGuideText;
         }
     }

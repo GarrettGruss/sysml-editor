@@ -122,7 +122,7 @@ package FlowActivation {
         perform action steps : DiscoverMcpBridgeFlow;
     }
     #UserFlow action def DiscoverMcpBridgeFlow {
-        doc /* The editor starts a loopback server with a secret token and writes a record that names its port. The bridge reads the records of the workspace itself, drops the ones whose process is gone, and connects to the live server; with no live server it says that VS Code must be open, and with several it asks for --workspace. */
+        doc /* The editor starts a loopback server with a secret token and writes a record that names its port. The bridge reads the records of the workspace itself, drops the ones whose process is gone, and connects to the live server; with no live server it says that VS Code must be open, and with several editor windows (not folders: one window with several folders counts once) it asks for --workspace. */
         attribute recordIsLive : Boolean;
         part aiAgent : Context::AiAgent {
             perform action startBridge {

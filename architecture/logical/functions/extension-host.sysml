@@ -108,8 +108,13 @@ package FnExtensionHost {
             @Code { glob = "src/client/project-options.ts"; }
             @Code { glob = "src/client/index.ts"; }
         }
+        #SystemFunction action def AskToReloadWindow {
+            doc /* Tell the user, once, that the window should be reloaded when it goes from one project to several or back (a workspace folder or a sysml.toml is added, created or deleted, or sysml.project.separateModels changes), because the readers are built once; it does not ask at the start or when the window is back at the layout it started with, and a checkout that deletes and writes manifests in turn is waited out. */
+            @Code { glob = "src/client/index.ts"; place = "const reloadIfChanged"; }
+            @Code { glob = "src/client/project-options.ts"; symbol = "layoutNotice"; }
+        }
         #SystemFunction action def ReadServerProjects {
-            doc /* Ask the server which projects the workspace holds and keep the folders of their dependencies as read-only library content. */
+            doc /* Ask the server which projects the workspace holds and keep the folders of their dependencies as read-only library content, and the manifest names of the projects and dependencies by which a diagram names a file of another project. */
             @Code { glob = "src/client/index.ts"; }
             @Code { glob = "src/client/project-options.ts"; }
         }
@@ -160,7 +165,7 @@ package FnExtensionHost {
             in item modelDocuments : ModelDocuments;
         }
         #SystemFunction action def DivideModelByProject {
-            doc /* With several projects keep one index for each project over one set of library documents; with one project keep a single index that names no project. */
+            doc /* With several projects keep one index for each project over one set of library documents; with one project keep a single index that names no project. Of equal names in a project and its dependency the project's own element comes first. */
             @Code { glob = "src/client/model-readers.ts"; }
         }
         #SystemFunction action def SettleModel {
@@ -228,7 +233,7 @@ package FnExtensionHost {
             out item editOutcome : EditOutcome;
         }
         #SystemFunction action def CheckEditAllowed {
-            doc /* Refuse an edit in standard library content, in a library folder, in a file that is not on disk, outside the workspace or in an excluded file, and say why. */
+            doc /* Refuse an edit in standard library content, in a library folder, in a file of a dependency of the project (which is changed in its own project), in a file that is not on disk, outside the workspace or in an excluded file, and say why. */
             @Code { glob = "src/model-service/service.ts"; place = "blockedReason(uri: string)"; }
             @Code { glob = "src/model-service/service.ts"; place = "private guard(uris"; }
             out item editOutcome : EditOutcome;
@@ -326,7 +331,7 @@ package FnExtensionHost {
             out item editOutcome : EditOutcome;
         }
         #SystemFunction action def FindAndReplaceInModel {
-            doc /* Preview and apply a find and replace over names and documentation of the model. */
+            doc /* Preview and apply a find and replace over names and documentation of the model; with changes in other open projects the preview names their reference counts, and the whole change, the other projects included, is one edit that one undo reverses. */
             @Code { glob = "src/model-service/service.ts"; place = "previewFindReplace(o: FindReplaceOptions"; }
             @Code { glob = "src/model-service/service.ts"; place = "findReplace(o: FindReplaceOptions"; }
             in item modelEditRequest : ModelEditRequest;
@@ -396,7 +401,7 @@ package FnExtensionHost {
             out item modelEditRequest : ModelEditRequest;
         }
         #SystemFunction action def FindReplaceCommand {
-            doc /* Ask for the text to find and its replacement, show what would change and apply it after the user agrees (Find and Replace in Model). */
+            doc /* Ask for the text to find and its replacement, show what would change, with the references that follow in other open projects and the projects that cannot follow, and apply it after the user agrees (Find and Replace in Model); the message names the other projects and says that one undo restores everything. */
             @Code { glob = "src/model-service/commands.ts"; place = "sysml.findReplace"; }
             @Code { glob = "src/model-service/interactive.ts"; place = "async findReplace()"; }
             out item modelEditRequest : ModelEditRequest;
@@ -554,8 +559,9 @@ package FnExtensionHost {
             out item modelEditRequest : ModelEditRequest;
         }
         #SystemFunction action def DragElementsFromTree {
-            doc /* Offer the dragged elements to a diagram that takes the drop. */
+            doc /* Offer the dragged elements to a diagram that takes the drop. A diagram page gets from VS Code only the handles of the dragged rows, and only when the user holds Shift while dropping, so the tree remembers the last drag and gives back the elements of those rows. */
             @Code { glob = "src/tree/tree-provider.ts"; place = "handleDrag(source"; }
+            @Code { glob = "src/tree/tree-provider.ts"; place = "draggedRows(handles"; }
             out item draggedElements : DraggedElements;
         }
         #SystemFunction action def RefreshModelTree {

@@ -16,6 +16,7 @@ RESULT={'parse':'ParseResult','validate':'ValidateResult','check':'CheckResult',
 for k,v in RESULT.items():
     for n in v.split():
         if n.endswith('Result') and n not in schema and n!='ApplyFailure': raise SystemExit('schema lacks '+n)
+assert 'ProjectsResult' in schema
 # Exit codes of each command, read in the code of the command (crates/sysml-cli/src/*_cmd.rs, verbs.rs, commands.rs, mcp.rs).
 # 0 ok and 2 usage error (clap, and the usage() of the commands) are listed for every command; the rest are the command's own.
 EXITS={
@@ -55,14 +56,17 @@ for c in ('create','rename','delete','set','relate','tool'): EXITS[c]='1 the pla
 RUNS={
  'export':'--kpar runs ExportKparCommand; requirements PACKAGE --format md runs ExportRequirementsCommand',
  'model documents':'without --serve PrintModelDocuments prints one answer; with --serve ServeModelDocuments answers one request for each line of standard input',
- 'diagrams build':'BuildDiagramListCommand runs the file steps here; with an editor open on the project the editor does the whole build and lays the diagrams out',
+ 'diagrams build':'BuildDiagramListCommand runs the file steps here; with an editor open on the project the editor does the whole build and lays the diagrams out; a build with no FAIL ends with the line No further check is needed, or says how many diagrams still need the editor to measure them',
  'server':'with --stdio RunServerCommand serves; with status ListLiveServers (the server status entry) lists the live servers',
- 'mcp':'ServeMcpOnStdio answers an agent with a live server of the workspace when there is one (CallLiveServerOnce), else on the files on disk (RunToolHeadless)',
+ 'mcp':'ServeMcpOnStdio answers an agent with a live server of the workspace when there is one (CallLiveServerOnce), else on the files on disk (RunToolHeadless); at initialize it sends the server instructions, without the lines that need a running editor when none is live',
  'create':'the live server plans the edit when one is running (and the editor applies it); otherwise the verb plans it on the files on disk (RouteToLiveServer chooses)',
  'rename':'as create','delete':'as create','set':'as create','relate':'as create','tool':'as create; sysml_* tools that need the editor are handed to it',
  'apply':'with a live server the operations go to it as one request; otherwise they run on the files on disk',
  'query':'with a live server its unsaved text counts; otherwise the files on disk are read',
- 'validate':'with a live server its unsaved text counts; otherwise the files on disk are read',
+ 'validate':'with a live server its unsaved text counts; otherwise the files on disk are read; run from a folder that is in no project, each named file goes to its own project (RunFileCommandPerProject)',
+ 'check':'run from a folder that is in no project, each named file goes to its own project (RunFileCommandPerProject), one summary for each project; the IDs of a file with syntax errors are left as they are and the report names it',
+ 'fmt':'run from a folder that is in no project, each named file goes to its own project (RunFileCommandPerProject); a file that is not one of the project\'s own files is refused and nothing is formatted',
+ 'diagram check':'run from a folder that is in no project, each named file goes to its own project (RunFileCommandPerProject)',
 }
 OK='0 ok; 2 usage error (every command)'
 TRACE={
@@ -100,6 +104,7 @@ def entry(d):
     elif d['subs'] and not p in('server','mcp'): out='prints the help of its subcommands'
     else: out='text lines; with --format json one envelope (the schema has no data definition for this command)'
     if p=='fmt': out+='; with --stdin the formatted text'
+    if p in ('check','validate','fmt','diagram check'): out+='; when the named files are in several projects the data is of type ProjectsResult (the data of each project, with its folder)'
     if p=='export': out='the archive entries, or with `requirements PACKAGE --format md` the Markdown document of the package; JSON envelope as for every command'
     ex=OK+('; '+EXITS[p] if p in EXITS else '')
     doc=d['summary'].rstrip('.')+'.'

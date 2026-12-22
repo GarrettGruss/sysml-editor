@@ -392,7 +392,7 @@ package FlowProjectManifest {
                 doc /* The language client sends the rename request that VS Code made for the name under the cursor. */
             }
             perform action saveChangedFiles : FnExtensionHost::Requests::SaveRenamedFiles {
-                doc /* VS Code applies the one workspace edit to all files of all projects, and the extension saves the files that were clean before, so that the rename is saved like every other model edit. */
+                doc /* VS Code applies the one workspace edit to all files of all projects, so that one undo reverses all of it, and the extension saves the files that were clean before, so that the rename is saved like every other model edit. */
             }
             perform action showRefusal : FnExtensionHost::Server::ForwardEditorRequests {
                 doc /* The language client hands the error to VS Code, which shows the message to the modeler; no file is changed. */

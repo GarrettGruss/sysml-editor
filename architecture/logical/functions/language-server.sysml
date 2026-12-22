@@ -31,8 +31,9 @@ package FnLanguageServer {
             in item lspMessage : LspMessage;
         }
         #SystemFunction action def PublishDiagnostics {
-            doc /* Send the problems of each changed file to the editor, only when they differ from what was sent before (textDocument/publishDiagnostics). */
+            doc /* Send the problems of each changed file to the editor, only when they differ from what was sent before (textDocument/publishDiagnostics); a package of the project that has the name of a package of an open dependency gets the warning dependency-shadowed, as sysml check reports it. */
             @Code { glob = "crates/sysml-ls/src/lib.rs"; place = "fn publish("; }
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; place = "fn shadow_diagnostics"; }
             @Code { glob = "crates/sysml-ls/src/lib.rs"; place = "fn send("; }
             out item lspReply : LspReply;
         }
@@ -117,8 +118,9 @@ package FnLanguageServer {
             out item lspReply : LspReply;
         }
         #SystemFunction action def RunToolRequest {
-            doc /* Run an agent tool on the live model, with the text of the open buffers, and answer its result and plan (sysml/tool). */
+            doc /* Run an agent tool on the live model, with the text of the open buffers, and answer its result and plan (sysml/tool). A file of another open project is named to the tool as the project and the path in it, the same on every machine. */
             @Code { glob = "crates/sysml-ls/src/lib.rs"; place = "fn tool("; }
+            @Code { glob = "crates/sysml-ls/src/lib.rs"; place = "fn stable_dependency_file"; }
             @Code { glob = "crates/sysml-ls/src/lib.rs"; place = "The agent tools (design D128)"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
@@ -185,7 +187,7 @@ package FnLanguageServer {
             out item serverPlan : ServerPlanAnswer;
         }
         #SystemFunction action def PreviewEditIntent {
-            doc /* Show what an edit intent would change, without making a plan the client applies (model/preview). */
+            doc /* Show what an edit intent would change, without making a plan the client applies (model/preview); the preview of a Find and Replace also says how many references each open dependent project would follow, or why one cannot. */
             @Code { glob = "crates/sysml-ls/src/plan.rs"; place = "fn preview_request"; }
             in item serverPlanRequest : ServerPlanRequest;
             out item serverPlan : ServerPlanAnswer;
@@ -213,9 +215,16 @@ package FnLanguageServer {
     package Following {
         doc /* Functions of FollowService about following. */
         #SystemFunction action def FollowIntoDependents {
-            doc /* Find the open projects that depend on an edited one and plan the rename or delete in each, and name the dependents that are only found on disk. */
+            doc /* Find the open projects that depend on an edited one and plan the rename, the Find and Replace of names or the delete in each, tell for a move which references of a dependent no longer resolve, and name the dependents that are only found on disk. The sentence of the plan names the counts in the other projects too. */
+            @Code { glob = "crates/sysml-ls/src/follow.rs"; place = "fn find_replace_dependents"; }
             in item serverFollowRequest : ServerFollowRequest;
             out item serverFollowPlan : ServerFollowPlan;
+        }
+        #SystemFunction action def NarrowWriteToProject {
+            doc /* When all folders share one model and a tool call names a project, keep a write to that project: a plan that would change, create or delete a file of another project, or a name that is not exactly one open project, is refused whole and nothing is changed. */
+            @Code { glob = "crates/sysml-ls/src/follow.rs"; place = "fn narrow_to_project"; }
+            in item toolCall : ToolCall;
+            out item toolResult : ToolResult;
         }
     }
     package Sockets {

@@ -15,6 +15,14 @@ package FnCli {
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
+        #SystemFunction action def RunFileCommandPerProject {
+            doc /* When the current folder is in no project, take the project of each file named for check, validate, fmt or diagram check (the nearest sysml.toml above the file, never a downloaded dependency), run the command once for each project and join the answers with one summary for each; a file that the project does not own is refused with the project it belongs to and the option --project. */
+            @Code { glob = "crates/sysml-cli/src/commands.rs"; place = "fn by_project("; }
+            @Code { glob = "crates/sysml-cli/src/commands.rs"; place = "fn run_grouped("; }
+            @Code { glob = "crates/sysml-cli/src/commands.rs"; symbol = "project_hint"; }
+            in item commandArguments : CommandArguments;
+            out item cliCommandOutcome : CliCommandOutcome;
+        }
         #SystemFunction action def PrintHelpWithExamples {
             doc /* Print the help of a command, or of the whole tool, followed by examples that show typical uses (sysml -h, sysml COMMAND -h, and the model tool help of sysml tool). */
             @Code { glob = "crates/sysml-cli/src/help.rs"; }
@@ -62,8 +70,9 @@ package FnCli {
     package Access {
         doc /* Functions of HeadlessAccess about access. */
         #SystemFunction action def LoadWorkspaceFromDisk {
-            doc /* Read the files of the project and its dependencies into a model without a server, together with the ID file. */
+            doc /* Read the files of the project and its dependencies into a model without a server, together with the ID file; files with syntax errors are listed and keep their ID entries, and the ID file is saved only when it changed. */
             @Code { glob = "crates/sysml-cli/src/headless.rs"; symbol = "load"; }
+            @Code { glob = "crates/sysml-cli/src/headless.rs"; symbol = "save_sidecar"; }
             @Code { glob = "crates/sysml-cli/src/headless.rs"; symbol = "load_with"; }
             out item cliLoadedWorkspace : CliLoadedWorkspace;
         }
@@ -104,7 +113,7 @@ package FnCli {
             out item cliCommandOutcome : CliCommandOutcome;
         }
         #SystemFunction action def BuildIdIndex {
-            doc /* Build or refresh the ID file, check it, or rebuild the IDs (sysml index). */
+            doc /* Build or refresh the ID file, check it, or rebuild the IDs (sysml index); a file with syntax errors keeps its entries. */
             @Code { glob = "crates/sysml-cli/src/index_cmd.rs"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
@@ -125,14 +134,15 @@ package FnCli {
     package Checking {
         doc /* Functions of CheckAndFormat about checking. */
         #SystemFunction action def RunCheckCommand {
-            doc /* Print the one problem list of the project (syntax, names, rules, format drift, optionally DoDAF plan gaps) and exit 1 on errors, or on warnings with --strict (sysml check). It always reads the files on disk, never the unsaved text of a running server, and it writes the IDs of all files without syntax errors to .sysml/ids.json, also when another file has some. */
+            doc /* Print the one problem list of the project (syntax, names, rules, format drift, optionally DoDAF plan gaps) and exit 1 on errors, or on warnings with --strict (sysml check). It always reads the files on disk, never the unsaved text of a running server, and it brings .sysml/ids.json in step with all files: a file with syntax errors keeps its ID entries as they are, is named in the ID report (leftAsIs) and does not stop the others. */
             @Code { glob = "crates/sysml-cli/src/check_cmd.rs"; }
             in item commandArguments : CommandArguments;
             out item cliProblemList : CliProblemList;
         }
         #SystemFunction action def RunFormatCommand {
-            doc /* Format the files of the project in place, only check them, or filter standard input (sysml fmt). */
+            doc /* Format the files of the project in place, only check them, or filter standard input (sysml fmt); a file named on the command line must be one of the project's own files, else nothing is formatted. */
             @Code { glob = "crates/sysml-cli/src/fmt_cmd.rs"; symbol = "run"; }
+            @Code { glob = "crates/sysml-cli/src/fmt_cmd.rs"; symbol = "select"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
@@ -192,7 +202,7 @@ package FnCli {
     package Diagrams {
         doc /* Functions of DiagramListCommands about diagrams. */
         #SystemFunction action def CheckDiagramFilesCommand {
-            doc /* List stale references, routes, crossings and overlaps of diagram files, files or folders, recursively (sysml diagram check). */
+            doc /* List stale references, routes, crossings and overlaps of diagram files, files or folders, recursively (sysml diagram check); for a diagram of diagrams.toml crossings are warned about only above its max-crossings, and only drawn nodes count. */
             @Code { glob = "crates/sysml-cli/src/diagram_check_cmd.rs"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
@@ -216,7 +226,7 @@ package FnCli {
             out item cliCommandOutcome : CliCommandOutcome;
         }
         #SystemFunction action def BuildDiagramListCommand {
-            doc /* Create or update all listed diagrams: files, nodes and lines here, layout and save through the editor of the project when one is open (sysml diagrams build). */
+            doc /* Create or update all listed diagrams: files, nodes and lines here, layout and save through the editor of the project when one is open (sysml diagrams build); a build with no FAIL ends with the line No further check is needed, or with how many diagrams the editor must still measure. */
             @Code { glob = "crates/sysml-cli/src/diagrams_cmd.rs"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;

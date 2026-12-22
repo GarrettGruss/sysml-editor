@@ -24,7 +24,7 @@ allocation-elements = 18  # leaves and the code modules they own
 allocation-modules-per-leaf = 3  # a leaf shows at most this many modules (those with most entry points); the legend says how many more
 index-min = 3             # a flow topic with this many entries or fewer has no index: the map lists its flows
 structure-min-parts = 3   # a component with fewer parts has no structure view of its own (its leaves are in the allocation view)
-flow-element-list = "explicit"  # "explicit": the steps are listed (the product does not yet find steps that parts inside the flow perform, issue #1009); "default": no list, the view finds them (after the fix, so that a new step appears by itself)
+flow-element-list = "default"  # "default": no list, the view finds the steps, decisions, start and done itself (needs a sysml with the fix of #1009: tested with fix/lanes-inside-root, all 58 flows give the same nodes and lanes as the explicit list); "explicit": the steps are listed (for a sysml without the fix)
 flow-elements = 16        # steps, control nodes, start, done and the root; flows will get lanes for persons
 
 # ---------------------------------------------------------------------------------------------
@@ -46,17 +46,18 @@ question = "How do AI agents and CI pipelines use the SysML Editor?"
 parts = ["editor", "aiAgent", "ciPipeline", "vsCode"]
 lines = ["agentToolBridge", "agentToolHttp", "agentToolRegistration", "agentCommandLine", "ciCommandLine", "ciReleaseInstallation"]
 
-# C3 as CONVENTIONS section 12 says it (one box for each subsystem that touches the files, one line from
-# each to WorkspaceFiles) needs a part definition that holds those subsystems and WorkspaceFiles. The model
-# has none yet; until then this view keeps the seven lines between SysMLEditor and WorkspaceFiles.
-# When it exists, set `def` to it and `parts` to the usage names (the list needs no other change).
+# C3: one box for each subsystem that reads or writes files, and its port on SysMLEditor that goes to the
+# files, one line each (the sentence of each port in Context::WorkspaceFiles is the legend). Root is SysMLEditor,
+# so the boxes open the structure of the subsystem. `ports` are the boundary ports of SysMLEditor.
 [[context]]
 id = "c3-who-touches-the-files"
 name = "Who touches the user's files"
 question = "Which parts of the SysML Editor read and write the user's files?"
-parts = ["editor", "workspaceFiles"]
-lines = ["fileAccessExtensionHost", "fileAccessLanguageServer", "fileAccessCli", "fileAccessRustCore", "fileAccessSysmlPhysical", "fileAccessMcpServer", "fileReadingMarkdownPreview"]
-note = "WAITING FOR THE MODEL: seven parallel lines between two boxes until a part definition with the seven subsystems and WorkspaceFiles exists."
+def = "SystemStructure::SysMLEditor"
+parts = ["extensionHost", "languageServer", "cli", "rustCore", "sysmlPhysical", "mcpServer", "markdownPreview"]
+ports = ["fileAccessExtensionHost", "fileAccessLanguageServer", "fileAccessCli", "fileAccessRustCore", "fileAccessSysmlPhysical", "fileAccessMcpServer", "fileReadingMarkdownPreview"]
+lines = ["binding"]
+sentences-from = "Context::WorkspaceFiles"
 
 [[context]]
 id = "c4-github"
@@ -224,7 +225,7 @@ lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rend
 "Adding, removing and copying" = "3-5,10,11,40,46-48,70"
 "Editing in place and properties" = "12,13,30,41-43,45,64,69"
 "Nesting, aligning and selecting" = "7,44,49,65,76-78,81,82"
-"Keys, zoom and navigation" = "6,32-35,54-56,88"
+"Keys, zoom and navigation" = "6,32-35,54-56,88,118,119"
 "Open Inside" = "89-98"
 "Go Up, markers and path" = "99-108"
 "Drill-down in properties and for agents" = "109-115"
@@ -266,9 +267,9 @@ lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rend
 "Command and editor" = "13-19,21,22"
 
 [theme.PSV]
-"One model per project" = "1-5,19-22"
-"Calls and files" = "6-11"
-"Across projects" = "12-18"
+"One model per project" = "1-5,19-22,27"
+"Calls and files" = "6-11,23"
+"Across projects" = "12-18,24-26"
 
 [theme.DLY]
 "Layout quality" = "1-8,17-20"
@@ -280,7 +281,7 @@ lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rend
 
 [theme.PMF]
 "Manifest, settings and dependencies" = "1-6"
-"Lock file, runs and interchange" = "7-14"
+"Lock file, runs and interchange" = "7-15"
 
 [theme.DFI]
 "File format" = "1-6,13-15"

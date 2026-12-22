@@ -305,7 +305,7 @@ package FlowWorkspaceAndTree {
                 doc /* The modeler agrees, or cancels. */
             }
             perform action seeResult {
-                doc /* The modeler sees the new text in the files, and the list of files and projects changed, or the reason why the whole replace was refused. */
+                doc /* The modeler sees the new text in the files, and the list of files and projects changed, or the reason why the whole replace was refused (the project that blocks it is named). One undo restores every project. */
             }
         }
         part host : ExtensionHostStructure::ExtensionHost {
@@ -313,7 +313,7 @@ package FlowWorkspaceAndTree {
                 doc /* The extension takes the two texts and asks the server for a preview of every match; the core lists the matches, and the modeler can untick single ones, which asks for the preview again before anything changes. */
             }
             perform action askConfirm : FnExtensionHost::Applying::AskEditQuestion {
-                doc /* The extension shows what would change and asks the modeler to apply it. */
+                doc /* The extension shows what would change, with the references of the other projects, and asks the modeler to apply it. */
             }
             perform action applyReplace : FnExtensionHost::Editing::FindAndReplaceInModel {
                 doc /* The model service asks the server for the plan of the replace. */
@@ -324,13 +324,13 @@ package FlowWorkspaceAndTree {
         }
         part server : LanguageServerStructure::LanguageServer {
             perform action takePreview : FnLanguageServer::Planning::PreviewEditIntent {
-                doc /* The server asks the core for the matches; nothing is planned that the client applies. */
+                doc /* The server asks the core for the matches and, for a replace of names, says for each open dependent project how many references would follow or why it cannot; nothing is planned that the client applies. */
             }
             perform action takePlan : FnLanguageServer::Planning::PlanEditIntent {
                 doc /* The server takes the edit intent. */
             }
             perform action followDependents : FnLanguageServer::Following::FollowIntoDependents {
-                doc /* The server finds the open projects that depend on this one and has the replace planned in each; a project it only finds on disk is named in the answer. */
+                doc /* The server finds the open projects that depend on this one and has the replace planned in each, all its names in one step; a project it only finds on disk is named in the answer. */
             }
         }
         part core : RustCoreStructure::RustCore {

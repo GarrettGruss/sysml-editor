@@ -97,7 +97,7 @@ package CliStructure {
     }
 
     #Leaf part def Dispatch {
-        doc /* Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents). */
+        doc /* Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents). */
         @Owns { glob = "crates/sysml-cli/src/{main,args,help,envelope,commands}.rs"; }
         @Owns { glob = "crates/sysml-cli/Cargo.toml"; }
         @Owns { glob = "schemas/cli.schema.json"; }
@@ -116,6 +116,7 @@ package CliStructure {
         port cliPhysicalCalls : CliPhysicalCallsPort;
         port cliCoreCalls : CliCoreCallsPort;
         perform action parseCommandLine : Commands::ParseCommandLine;
+        perform action runFileCommandPerProject : Commands::RunFileCommandPerProject;
         perform action printHelpWithExamples : Commands::PrintHelpWithExamples;
         perform action wrapInEnvelope : Commands::WrapInEnvelope;
         perform action runParseCommand : Commands::RunParseCommand;

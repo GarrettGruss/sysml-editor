@@ -8,9 +8,10 @@ package FnRustCoreEdit {
     package Planning {
         doc /* Functions of PlanCore: building the model snapshot a plan is made from, planning, checking and writing declarations, references and comments. */
         #SystemFunction action def LoadEditProject {
-            doc /* Build the snapshot that plans are made from: parse the files, index them over the standard library, give every element its stable ID and hold the dependencies and loaded diagrams. */
+            doc /* Build the snapshot that plans are made from: parse the files, index them over the standard library, give every element its stable ID (also in a file with syntax errors, where the elements that cannot be read keep their IDs) and hold the dependencies and loaded diagrams. A qualified name that the project and a dependency both declare means the project's own element (own_first). */
             @Code { glob = "crates/sysml-core/src/edit/mod.rs"; place = "pub fn new(files: &[SourceFile], prev: &Sidecar)"; }
             @Code { glob = "crates/sysml-core/src/edit/mod.rs"; place = "pub fn with_dependencies"; }
+            @Code { glob = "crates/sysml-core/src/edit/mod.rs"; place = "pub fn own_first"; }
         }
         #SystemFunction action def PlanEdit {
             doc /* Turn one operation addressed by element ID into text edits per file, the ID changes, the diagram files that follow and the elements affected, or refuse with a reason. */
@@ -97,7 +98,7 @@ package FnRustCoreEdit {
             out item plan : EditPlan;
         }
         #SystemFunction action def PlanMove {
-            doc /* Cut a declaration with the comments attached to it and put it back at the start or end of its owner or next to a sibling; the requirements editor uses it to reorder requirements, sections and paragraphs. */
+            doc /* Cut a declaration with the comments attached to it and put it back at the start or end of its owner or next to a sibling; the requirements editor uses it to reorder requirements, sections and paragraphs. Into another owner it changes the qualified name, so the open projects that depend on this one are told which of their references no longer resolve, and none of their files is changed. */
             @Code { glob = "crates/sysml-core/src/edit/move_member.rs"; }
             in item operation : EditOperation;
             out item plan : EditPlan;
@@ -122,7 +123,7 @@ package FnRustCoreEdit {
             out item plan : EditPlan;
         }
         #SystemFunction action def PlanFindReplace {
-            doc /* Find and replace names and documentation, give a preview of every match and refuse name clashes; names change through the rename plan. */
+            doc /* Find and replace names and documentation, give a preview of every match and refuse name clashes; names change through the rename plan, and the open dependent projects follow all the names of one replace together. */
             @Code { glob = "crates/sysml-core/src/edit/find_replace.rs"; symbol = "plan_find_replace"; }
             in item operation : EditOperation;
             out item plan : EditPlan;
@@ -134,14 +135,15 @@ package FnRustCoreEdit {
             out item plan : EditPlan;
         }
         #SystemFunction action def ListDeleteImpact {
-            doc /* Say what a delete would change before it is done: the elements that go with it, the references that would break and the diagram nodes that would go. */
+            doc /* Say what a delete would change before it is done: the elements that go with it, the references that would break (those in the open projects that depend on this one are reported apart) and the diagram nodes that would go. */
             @Code { glob = "crates/sysml-core/src/edit/delete_impact.rs"; symbol = "plan_delete_impact"; }
             @Code { glob = "crates/sysml-core/src/edit/delete_impact.rs"; symbol = "format_delete_impact"; }
             in item refactoringRequest : RefactoringRequest;
         }
         #SystemFunction action def PlanFollowDependents {
-            doc /* Follow a rename or delete into the open projects that depend on the edited one, and refuse the whole change naming the project that cannot follow. */
+            doc /* Follow a rename, a Find and Replace of names (all its names in one step, so a reference that holds several of them is followed whole) or a delete into the open projects that depend on the edited one, and refuse the whole change naming the project that cannot follow. A name that a dependent declares itself is its own element and is left alone; a move is not followed, the dependents only learn which of their references no longer resolve. */
             @Code { glob = "crates/sysml-core/src/edit/follow.rs"; place = "pub fn step("; }
+            @Code { glob = "crates/sysml-core/src/edit/follow.rs"; place = "Followable::Move"; }
             @Code { glob = "crates/sysml-core/src/edit/follow.rs"; place = "fn follow_rename"; }
             @Code { glob = "crates/sysml-core/src/edit/follow.rs"; place = "fn follow_delete"; }
             in item plan : EditPlan;
@@ -466,15 +468,18 @@ package FnRustCoreEdit {
             out item toolResult : ToolResult;
         }
         #SystemFunction action def CheckDiagramTool {
-            doc /* Answer sysml_diagram_check: the problems of diagram files against the model, including the Rust check of saved lines (a stale route, line crossings and node overlaps measured from the saved positions); the diagram page decides about stale lines on its own while it draws and edits. */
+            doc /* Answer sysml_diagram_check: the problems of diagram files against the model, including the Rust check of saved lines (a stale route, which allows a line to end at a pin that sits half outside its action; line crossings and node overlaps, measured from the saved positions of the nodes that are drawn, and for a diagram of diagrams.toml crossings only above its max-crossings); the diagram page decides about stale lines on its own while it draws and edits. */
             @Code { glob = "crates/sysml-core/src/tools/diagram_tools/check.rs"; }
+            @Code { glob = "crates/sysml-core/src/tools/diagram_tools.rs"; place = "fn stale_routes("; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
         }
         #SystemFunction action def BuildDiagramListTool {
-            doc /* Answer sysml_build_diagrams: create the file of each diagram of diagrams.toml and bring its nodes and lines up to date with the model; the diagrams that need a layout are named for the editor. */
+            doc /* Answer sysml_build_diagrams: create the file of each diagram of diagrams.toml and bring its nodes and lines up to date with the model; the diagrams that need a layout are named for the editor. The build also drops the stored route of a line that no longer joins its ends and the saved form of a derived line that the model no longer derives, and its last line says that no further check is needed, or how many diagrams the editor must still measure. */
             @Code { glob = "crates/sysml-core/src/tools/diagram_tools/list.rs"; symbol = "build_tool"; }
             @Code { glob = "crates/sysml-core/src/tools/diagram_tools/list.rs"; symbol = "list_build"; }
+            @Code { glob = "crates/sysml-core/src/tools/diagram_tools/list.rs"; place = "fn drop_stale_routes"; }
+            @Code { glob = "crates/sysml-core/src/tools/diagram_tools/list.rs"; place = "pub fn last_line"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
         }
@@ -487,10 +492,13 @@ package FnRustCoreEdit {
             @Code { glob = "crates/sysml-core/src/tools/diagram_tools/list.rs"; symbol = "list_init"; }
         }
         #SystemFunction action def ComputeDiagramRelations {
-            doc /* Decide which elements are drawn as lines, between which ends, which lane each action is in, and which nodes and lines a diagram document of each kind starts with. */
+            doc /* Decide which elements are drawn as lines, between which ends, which lane each action is in, and which nodes and lines a diagram document of each kind starts with. An end is resolved as sysml check resolves it (all declarations of a package, imports and aliases); a verify statement belongs to its verification case, with or without a named objective, and verify requirement : R names the requirement; a requirement lists the cases on the diagram that verify it; an element left out gets its reason (an end not on the diagram, or a line this kind of view does not draw); a file of a dependency is named in the sources of the diagram by its project and the path in it, never by a path of this machine. */
             @Code { glob = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "relation_of"; }
             @Code { glob = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "lanes_of"; }
             @Code { glob = "crates/sysml-core/src/tools/diagram_model.rs"; symbol = "create_diagram_with"; }
+            @Code { glob = "crates/sysml-core/src/tools/diagram_model.rs"; place = "fn owned_statements"; }
+            @Code { glob = "crates/sysml-core/src/tools/diagram_model.rs"; place = "fn ends_reason"; }
+            @Code { glob = "crates/sysml-core/src/tools/diagram_model.rs"; place = "fn source_file"; }
             in item diagramBuildRequest : DiagramBuildRequest;
             out item diagramDocument : DiagramDocument;
         }

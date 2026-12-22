@@ -20,6 +20,7 @@ from archlib import Model, W
 
 CTX = 'Context::EditorContext'
 SYS = 'SystemStructure::SysMLEditor'
+MODELER = 'Context::Modeler'   # the way in to the interfaces and the behaviour: what the modeler can look at
 
 
 def kebab(s):
@@ -194,9 +195,34 @@ class Gen:
         s.maps()
         return s
 
+    def port_doc(s, owner_qn, name):
+        o = s.byqn.get(owner_qn)
+        if o is None:
+            return ''
+        for x in s.m.members(o):
+            if x.kind == 'port' and x.name == name:
+                for y in s.m.members(x):
+                    if y.kind == 'doc':
+                        return first_sentence(re.sub(r'^\s*/\*|\*/\s*$', '', y.text), 300)
+                return first_sentence(s.doc(x), 300)
+        return ''
+
     def context(s):
         d = s.byqn[CTX]
         for v in s.t['context']:
+            if v.get('ports'):
+                # parts of another definition, each with its port, joined by the binds
+                dd = s.byqn[v['def']]
+                els = [s.part_qn(dd, p) for p in v['parts']]
+                for pn in v['ports']:
+                    els.append(dd.qn + '::' + pn)
+                leg = '\n'.join(f"{pn}: {s.port_doc(v.get('sentences-from', ''), pn)}" for pn in v['ports'])
+                path = f"context/{v['id']}.sysmld"
+                s.view_lines[path] = [(f'bind {pn}', pn, pn) for pn in v['ports']]
+                s.view_defs[path] = dd.qn
+                s.add('context', path, 'interconnection', dd.qn, v['name'], v['question'], els, v.get('lines'), legend=leg,
+                      note=f"{len(v['parts'])} subsystems with {len(v['ports'])} ports to the files")
+                continue
             s.interconnection('context', f"context/{v['id']}.sysmld", d, v['name'], v['question'], v['parts'],
                               v.get('lines'), note=v.get('note', v.get('left-out', '')),
                               legend=v.get('note', ''))
@@ -666,7 +692,8 @@ class Gen:
         rest = [c for c in s.capabilities() if c.qn not in s.cap_reached]
         if rest:
             leg = '\n'.join(f"{c.d['shortName']}: {first_sentence(s.doc(c), 160)}" for c in rest)
-            s.add('satisfaction', 'satisfaction/not-satisfied-by-code.sysmld', 'requirements', SYS,
+            arc = [c for c in s.capabilities() if c.d['shortName'] == 'ARC']
+            s.add('satisfaction', 'satisfaction/not-satisfied-by-code.sysmld', 'requirements', (arc or s.capabilities())[0].qn,
                   'Capabilities that no part of the editor satisfies',
                   'Which capabilities are required of the project but satisfied by no part of the editor (tests and process)?',
                   [c.qn for c in rest], [], legend=leg, note=f'{len(rest)} capabilities')
@@ -676,12 +703,12 @@ class Gen:
         sysq = SYS
         pk = [e['root'] for e in s.entries if e['path'].startswith('surfaces/')]
         pk = list(dict.fromkeys(pk))
-        s.add('map', 'system/map-interfaces.sysmld', 'general', sysq, 'Map: the interfaces',
+        s.add('map', 'context/map-interfaces.sysmld', 'general', MODELER, 'Map: the interfaces',
               'Which interfaces does the SysML Editor offer: command line, agent tools, VS Code, language server, page messages, file formats?',
               pk, [], legend='Open a node to see the groups of that interface.')
         tops = sorted(s.index_of)
         sts = [e['root'] for e in s.entries if e['path'].startswith('states/')]
-        s.add('map', 'system/map-behaviour.sysmld', 'general', sysq, 'Map: what the editor does',
+        s.add('map', 'context/map-behaviour.sysmld', 'general', MODELER, 'Map: what the editor does',
               'What does the SysML Editor do for its users, topic by topic, and which states do its long-lived parts go through?',
               tops + s.direct_items + sts, [], legend='Open a topic to see its user flows; open a state machine to see its states.')
 
@@ -715,7 +742,7 @@ class Gen:
             if miss:
                 print('  ', d, miss)
         print('system connections not in a system view:', sorted({n for n, a, b in s.edges(s.sysdef)} - {n for p, ls in s.view_lines.items() if p.startswith('system/') for n, a, b in ls}))
-        print('context interfaces not in a context view:', sorted({n for n, a, b in s.edges(s.byqn[CTX])} - {n for p, ls in s.view_lines.items() if p.startswith('context/') for n, a, b in ls}))
+        print('context interfaces not in a context view:', sorted({n for n, a, b in s.edges(s.byqn[CTX])} - {n.replace('bind ', '') for p, ls in s.view_lines.items() if p.startswith('context/') for n, a, b in ls}))
         print('satisfaction (requirements, links) by subsystem:', s.sat_counts)
         for w in s.left_out:
             print('LEFT OUT', w)
