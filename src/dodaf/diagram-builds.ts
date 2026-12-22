@@ -199,7 +199,7 @@ function tagKeywords(doc: DiagramDocument): DiagramDocument {
 
 function buildDiagram(index: ModelReader, b: DiagramBuild, sourceOf: SourceMapper, keepFrame: boolean): DiagramDocument {
   let doc = createDiagram(index, b.root.qualifiedName!, b.kind, { sourceOf, ...(b.only ? { elements: b.only } : {}) });
-  if (b.extra.length) doc = addElements(doc, index, b.extra, { sourceOf }).doc;
+  if (b.extra.length) doc = addElements(doc, index, b.extra, { sourceOf, lines: "all" }).doc;
   // Edges drawn while only the root's direct members were shown end on those members: draw them again once the nested ends are shown.
   if (b.deep) doc = { ...doc, edges: [] };
   if (b.deep || b.scan) doc = addNested(doc, index, b, sourceOf);

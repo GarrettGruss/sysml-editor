@@ -1656,7 +1656,7 @@
       {
         "name": "sysml_add_to_diagram",
         "displayName": "SysML: Add To Diagram",
-        "modelDescription": "Add model elements to an existing diagram as nodes (relationship statements such as satisfy or connect become edges when both ends are on the diagram). `elements` are qualified names. They start at the root package; when none exists, the refusal lists them and suggests full names that end with what was given. A nested element is placed inside the node of its nearest shown owner, a port on its owner, which is added when it is not shown (as sysml_create_diagram does with `elements`). Elements already on the diagram are left where they are. Changes the diagram only, never the model, as one edit: if the diagram is open in an editor the change is applied to the open document as an undoable, unsaved edit (the tab shows it as modified); if it is not open the file is written. Returns JSON with `applied` (editor, file or none), what was added and the diagram as it is now. Not available in an untrusted workspace.",
+        "modelDescription": "Add model elements to an existing diagram as nodes (relationship statements such as satisfy or connect become edges when both ends are on the diagram). `elements` are qualified names. They start at the root package; when none exists, the refusal lists them and suggests full names that end with what was given. A nested element is placed inside the node of its nearest shown owner, a port on its owner, which is added when it is not shown (as sysml_create_diagram does with `elements`). Lines: adding a node draws the relationship lines between that node and the nodes shown, of a kind the diagram shows already or draws as its main lines (Action Flow View: succession and flow; State Transition View: transition; Sequence View: message; Requirements View: satisfy, verify, derivation; Interconnection View: connection, interface, binding, flow; General View: allocation, connection, interface, binding, flow, succession, transition, message, satisfy, verify, derivation), and never a line between two nodes that were both on the diagram before. `lines` names more kinds (for example dependency) to draw among all shown nodes, also when the elements are on the diagram already. The answer lists the lines drawn in `linesDrawn` and, in `linesLeftOut`, how many it did not draw by kind and how to add them. Elements already on the diagram are left where they are. Changes the diagram only, never the model, as one edit: if the diagram is open in an editor the change is applied to the open document as an undoable, unsaved edit (the tab shows it as modified); if it is not open the file is written. Returns JSON with `applied` (editor, file or none), what was added and the diagram as it is now. Not available in an untrusted workspace.",
         "toolReferenceName": "sysmlAddToDiagram",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1684,6 +1684,14 @@
                 "minLength": 1
               },
               "description": "Qualified names of the elements to add (at most 200)."
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Kinds of line to draw as well, among all the nodes shown (default: only the lines around the added nodes, of the kinds the diagram shows or draws as its main lines)."
             },
             "project": {
               "type": "string",
@@ -3997,7 +4005,7 @@
       {
         "name": "sysml_ui_state",
         "displayName": "SysML: Ui State",
-        "modelDescription": "Observe the editor window: whether UI control is enabled, the active editor and its dirty flag, the selection in open diagrams, open context menus and their items, the undo and redo labels of each diagram, the messages shown to the user (information, warning, error) since the last read (each is reported once), open prompts, navigation history of the requirements editor, `diagrams` (for each open diagram its path, `breadcrumb`, `canGoUp` and `unsaved`), and what the clipboard holds (none, text, image or elements; never its content). When UI control is off or the workspace is untrusted it answers `enabled: false` with the reason instead of failing. Read-only; every call is logged.",
+        "modelDescription": "Observe the editor window: whether UI control is enabled, the active editor and its dirty flag, the selection in open diagrams, open context menus and their items, the undo and redo labels of each diagram, the messages shown to the user (information, warning, error) since the last read (each is reported once), open prompts, navigation history of the requirements editor, `diagrams` (for each open diagram its path, `breadcrumb`, `canGoUp` and `unsaved`), and what the clipboard holds (none, text, image or elements; never its content), and `announcements` (the last text the live region of each open diagram and requirements editor said, which is what a screen reader user last heard). When UI control is off or the workspace is untrusted it answers `enabled: false` with the reason instead of failing. Read-only; every call is logged.",
         "toolReferenceName": "sysmlUiState",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",

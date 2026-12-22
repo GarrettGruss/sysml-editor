@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { DiagramEdit } from "../../diagram/protocol.js";
 import type { Box } from "./geometry.js";
-import { GRID, Interaction, dropFeedbackAt, dropTargetAt, Scene, handleAt, hitTest, describeMove, planMove, planResize, rubberBand, snap, tabOrder, type InteractionHost, type PointerInput, type SceneItem } from "./interaction.js";
+import { GRID, Interaction, dropFeedbackAt, dropTargetAt, Scene, handleAt, hitTest, describeMove, planMove, planResize, rubberBand, snap, stepTab, tabOrder, type InteractionHost, type PointerInput, type SceneItem } from "./interaction.js";
 
 /** A container (parent) with a child and a port, plus a free node. Absolute origin of the container is (100, 100). */
 function scene(): Scene {
@@ -129,8 +129,24 @@ describe("rubber band and tab order", () => {
     expect(rubberBand(scene(), { x: 90, y: 90, w: 430, h: 330 }).sort()).toEqual(["box", "kid", "port"]);
     expect(rubberBand(scene(), { x: 130, y: 170, w: 140, h: 80 })).toEqual(["kid"]);
   });
-  it("orders by reading position", () => {
-    expect(tabOrder(scene())).toEqual(["box", "free", "kid", "port"]);
+  it("orders by reading position, with the ports and the inside of a node right after it", () => {
+    expect(tabOrder(scene())).toEqual(["box", "port", "kid", "free"]);
+  });
+  it("puts each line after its source, ordered by where it ends", () => {
+    const lines = [{ id: "l2", source: "box", target: "kid" }, { id: "l1", source: "box", target: "free" }, { id: "l3", source: "kid", target: "port" }];
+    // `free` lies above `kid`, so the line to it comes first.
+    expect(tabOrder(scene(), lines)).toEqual(["box", "l1", "l2", "port", "kid", "l3", "free"]);
+  });
+  it("keeps a line whose source is not drawn reachable, at the end", () => {
+    expect(tabOrder(scene(), [{ id: "z", source: "gone", target: "box" }, { id: "a", source: "gone", target: "box" }])).toEqual(["box", "port", "kid", "free", "a", "z"]);
+  });
+  it("steps through the order and leaves it at both ends", () => {
+    const o = ["a", "b", "c"];
+    expect(stepTab(o, "a", 1)).toBe("b");
+    expect(stepTab(o, "c", 1)).toBeUndefined();
+    expect(stepTab(o, "a", -1)).toBeUndefined();
+    expect(stepTab(o, undefined, 1)).toBe("a");
+    expect(stepTab(o, undefined, -1)).toBe("c");
   });
 });
 
@@ -308,7 +324,7 @@ describe("Interaction", () => {
     t.ia.keyDown({ key: "Tab", shift: false, mod: false });
     expect(t.ia.selection).toEqual(["box"]);
     t.ia.keyDown({ key: "Tab", shift: false, mod: false });
-    expect(t.ia.selection).toEqual(["free"]);
+    expect(t.ia.selection).toEqual(["port"]);
     t.ia.keyDown({ key: "Tab", shift: true, mod: false });
     expect(t.ia.selection).toEqual(["box"]);
     expect(t.ia.keyDown({ key: "Tab", shift: true, mod: false })).toBe(false);
