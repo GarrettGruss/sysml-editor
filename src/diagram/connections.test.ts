@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { modelOf } from "../../test/support/model.js";
-import { connectionsOf, insideLine } from "./connections.js";
+import { connectionsOf, insideLine, relationshipGroups } from "./connections.js";
 
 const ix = await modelOf({
   "file:///ws/net.sysml": `package Net {
@@ -118,5 +118,35 @@ describe("insideLine", () => {
     const own = { uri: "a/x.sysmld", kind: "general" as const, viaDefinition: false };
     expect(insideLine({ candidates: [own], nothing: false }, file, "a/x.sysmld")).toBe("This diagram shows the inside");
     expect(insideLine({ candidates: [own, { ...own, uri: "a/y.sysmld" }], nothing: false }, file, "a/x.sysmld")).toBe("y.sysmld");
+  });
+});
+
+  const sys = await modelOf({
+    "file:///ws/sat.sysml": `package Sat {
+  requirement def Range;
+  part def Engine;
+  part engine : Engine;
+  satisfy Range by engine;
+}`,
+  });
+
+describe("relationshipGroups (D198)", () => {
+  const e = (qn: string) => sys.findByQualifiedName(qn)[0]!;
+  const file = (u: string) => u.replace("file:///ws/", "");
+  const shown = [{ kind: "diagram", key: "file:///ws/a.sysmld", itemId: "n3" }, { kind: "table", scope: "Sat" }] as const;
+
+  it("lists Typed by, Satisfies and Shown in in this order, and no empty group", () => {
+    const g = relationshipGroups(sys, e("Sat::engine"), none, shown, file);
+    expect(g.map((x) => x.title)).toEqual(["Typed by", "Satisfies", "Shown in"]);
+    expect(g[0]!.rows.map((r) => r.qualifiedName)).toEqual(["Sat::Engine"]);
+    expect(g[1]!.rows.map((r) => r.qualifiedName)).toEqual(["Sat::Range"]);
+    expect(g[2]!.rows[0]).toMatchObject({ name: "a.sysmld", diagram: "file:///ws/a.sysmld", itemId: "n3" });
+    expect(g[2]!.rows[1]).toMatchObject({ table: "Sat" });
+    expect(relationshipGroups(sys, e("Sat::Range"), none, [], file)).toEqual([]);
+  });
+
+  it("marks an end that is on the diagram with its node", () => {
+    const g = relationshipGroups(sys, e("Sat::engine"), (x) => (x.qualifiedName === "Sat::Range" ? "n9" : undefined), [], file);
+    expect(g.find((x) => x.kind === "satisfy")!.rows[0]).toMatchObject({ outside: false, id: "n9" });
   });
 });

@@ -44,7 +44,8 @@ import { followRenames, originAfterGoUp, Origins } from "./origins.js";
 import { drillContext, insideCandidates, insideOf, openedNode, parentOf, pathOf, type Origin, type PathLevel } from "./inside.js";
 import type { DiagramFileIndex } from "./diagram-index.js";
 import type { InsideState, RelationsState } from "./protocol.js";
-import { connectionsOf, insideLine } from "./connections.js";
+import { connectionsOf, insideLine, relationshipGroups } from "./connections.js";
+import { shownInOthers } from "./shown-in.js";
 import type { BarSummary, DiagramCommand, DiagramEdit, HostToWebview, ModelIntent, NodeCommand, PngTheme, TestGesture, WebviewToHost } from "./protocol.js";
 import type { DragReport } from "../ui-gestures.js";
 import { applyUpdates, relink, type ReferenceUpdate } from "./reconcile.js";
@@ -279,6 +280,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     openInside(doc: SysmlDiagramDocument, nodeId: string | undefined, column: vscode.ViewColumn): Promise<void>;
     goUp(doc: SysmlDiagramDocument, column: vscode.ViewColumn): Promise<void>;
     shownIn(doc: SysmlDiagramDocument, element: Element): Promise<void>;
+    /** A Shown in row: the diagram that shows the element with its node selected, or the requirements table. */
+    openShown(doc: SysmlDiagramDocument, hit: { diagram?: string; itemId?: string; table?: string }, column: vscode.ViewColumn): Promise<void>;
     level(doc: SysmlDiagramDocument, level: PathLevel, next: PathLevel | undefined, column: vscode.ViewColumn): Promise<void>;
     /** A row of Connected to or Flows: open a diagram that shows the element (else the part it lies in), selected and in view (D188). */
     showRelation(doc: SysmlDiagramDocument, qualifiedNames: readonly string[], column: vscode.ViewColumn): Promise<void>;
@@ -707,6 +710,9 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "openRelation":
         if (typeof m.qualifiedName === "string") this.drilling(this.drill?.showRelation(doc, [m.qualifiedName, ...(typeof m.within === "string" ? [m.within] : [])], p.panel.viewColumn ?? this.activeColumn()), "Open");
+        break;
+      case "openShown":
+        this.drilling(this.drill?.openShown(doc, { ...(typeof m.diagram === "string" ? { diagram: m.diagram } : {}), ...(typeof m.itemId === "string" ? { itemId: m.itemId } : {}), ...(typeof m.table === "string" ? { table: m.table } : {}) }, p.panel.viewColumn ?? this.activeColumn()), "Open");
         break;
       case "openLevel":
         this.drilling(this.openLevel(doc, p, m.index), "Open");
@@ -2013,7 +2019,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       if (!d.doc.nodes.some((n) => n.id === node)) return; // a line: its panel lists no relations
       const el = d.elementOf(node);
       state = el
-        ? { node, inside: insideLine(insideOf(ctx.index, el, ctx.rootedAt), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)), doc.uri.toString()), groups: connectionsOf(ctx.index, el, onDiagram) }
+        ? { node, inside: insideLine(insideOf(ctx.index, el, ctx.rootedAt), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)), doc.uri.toString()), groups: [...connectionsOf(ctx.index, el, onDiagram), ...relationshipGroups(ctx.index, el, onDiagram, shownInOthers(ctx.index, el, files.index.entries((uri) => makeSourceMapper(vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(uri))?.uri.toString()), this.openDocuments()), doc.uri.toString()), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)))] }
         : { node, groups: [] };
     }
     const text = JSON.stringify(state);

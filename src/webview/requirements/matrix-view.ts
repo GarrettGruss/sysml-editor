@@ -38,6 +38,14 @@ export const summaryText = (m: MatrixVM): string => {
   return s.total === 0 ? "No requirements" : `${s.total} requirement${s.total === 1 ? "" : "s"}: ${s.covered} covered (${s.percentCovered}%), ${s.noVerification} with no verification, ${s.partlySatisfied} partly satisfied, ${s.notSatisfied} not satisfied`;
 };
 
+/** What is said when the filter changes (4.1.3): the filter and how many of the requirements it leaves. */
+export function filterAnnouncement(m: MatrixVM, filter: MatrixFilter, opts: { hidden: ReadonlySet<string>; hierarchy: boolean }): string {
+  const count = (f: MatrixFilter) => filterRows(tableRows(m.rows, opts), f).filter((r) => r.kind === "requirement").length;
+  const shown = count(filter);
+  const label = FILTERS.find((x) => x.id === filter)?.label ?? filter;
+  return shown === 0 ? `${label}: no requirement matches this filter` : `${label}: ${shown} of ${count("all")} requirement${count("all") === 1 ? "" : "s"} shown`;
+}
+
 export function matrixView(m: MatrixVM, c: MatrixContext): HTMLElement {
   const { h } = c;
   const wrap = h("div", { class: "matrix-view", "data-testid": "matrix-view" });
@@ -121,7 +129,7 @@ function sectionRow(r: MatrixRow, c: MatrixContext): HTMLElement {
 
 function requirementRow(r: MatrixRow, c: MatrixContext): HTMLElement {
   const { h } = c;
-  const tr = h("tr", { "data-testid": "mx-row", "data-qn": r.qn, "data-kind": "requirement", "data-status": r.status, class: r.qn === c.selected ? "selected" : "", "aria-selected": r.qn === c.selected ? "true" : "false" });
+  const tr = h("tr", { "data-testid": "mx-row", "data-qn": r.qn, "data-kind": "requirement", "data-status": r.status, class: r.qn === c.selected ? "selected" : "", ...(r.qn === c.selected ? { "aria-current": "true" } : {}) });
   const name = h("a", { href: "#", class: "mx-link", title: `Go to ${r.qn}`, "data-text": r.text ?? "" }, [r.id, r.name].filter(Boolean).join(" ") || r.qn);
   name.addEventListener("click", (ev) => {
     ev.preventDefault();
@@ -164,7 +172,7 @@ export function matrixMetrics(filter: MatrixFilter, selected: string | undefined
       verifiedBy: items(tr, "mx-verify"),
       status: tr.dataset.status ?? "",
       links: [...tr.querySelectorAll("a.mx-link")].map((a) => a.getAttribute("data-qn") ?? "").filter(Boolean),
-      selected: tr.classList.contains("selected") && tr.getAttribute("aria-selected") === "true" && tr.dataset.qn === selected,
+      selected: tr.classList.contains("selected") && tr.getAttribute("aria-current") === "true" && tr.dataset.qn === selected,
     };
   });
   return { rows, filter, hierarchy: !!document.querySelector("[data-testid=toggle-hierarchy]:checked"), removed: [...document.querySelectorAll("[data-testid=removed-rows] [data-testid=add-back]")].map((b) => t(b).replace(/^Add back /, "")), summary: t(document.querySelector("[data-testid=matrix-summary]")), columns: [...document.querySelectorAll("table.matrix th[scope=col]")].map((x) => t(x)) };

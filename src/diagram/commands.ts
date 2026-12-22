@@ -380,6 +380,10 @@ export function registerDiagramCommands(deps: DiagramCommandDeps): vscode.Dispos
     goUp: (doc, column) => goUp(deps, doc, column),
     showRelation: (doc, names, column) => showRelation(deps, doc, names, column),
     shownIn: (_doc, element) => shownInList(deps, undefined, element),
+    openShown: async (doc, hit, column) => {
+      if (hit.table !== undefined) return void (await vscode.commands.executeCommand("sysml.openRequirementsEditor", { kind: "package", qualifiedName: hit.table }));
+      if (hit.diagram !== undefined) await deps.diagrams.goUpTo(doc.uri, vscode.Uri.parse(hit.diagram), hit.itemId, column);
+    },
     level: (doc, level, next, column) => openLevel(deps, doc, level, next, column),
   };
   deps.diagrams.drillFiles = deps.files;

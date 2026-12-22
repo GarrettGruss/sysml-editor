@@ -6,9 +6,9 @@ import { layoutFor, parseTestWidth } from "../../requirements/layout.js";
 import { allowedForMove, allowedForNew, gapsOf, subtreeOf, type Gap, type GhostMode } from "../../requirements/gaps.js";
 import { configurationsView } from "./configurations-view.js";
 import { reportSelection } from "./selection.js";
-import { matrixMetrics, matrixView } from "./matrix-view.js";
+import { filterAnnouncement, matrixMetrics, matrixView } from "./matrix-view.js";
 import type { MatrixFilter } from "../../requirements/matrix-shape.js";
-import { LEGEND, gutterCells, matrixMenuItems, menuItems, statusClass, type MenuAction } from "./doc-menu.js";
+import { LEGEND, gutterCells, matrixMenuItems, menuItems, nestHow, statusClass, type MenuAction, type NestContext } from "./doc-menu.js";
 import { parseMarkdown, type Inline, type MdBlock } from "../../requirements/markdown.js";
 
 interface VsCodeApi {
@@ -272,7 +272,7 @@ function tableView(s: RequirementsState): HTMLElement {
   table.append(h("thead", {}, h("tr", {}, ...["ID", "Name", "Text", "Owner", "Satisfy", "Verify"].map((t) => h("th", { scope: "col" }, t)))));
   const body = h("tbody");
   for (const r of rows) {
-    const tr = h("tr", { "data-qn": r.qn, "data-testid": "row", class: (r.qn === selected ? "selected " : "") + (r.satisfy === 0 ? "unsatisfied " : "") + (r.verify === 0 ? "unverified" : ""), "aria-selected": r.qn === selected ? "true" : "false" });
+    const tr = h("tr", { "data-qn": r.qn, "data-testid": "row", class: (r.qn === selected ? "selected " : "") + (r.satisfy === 0 ? "unsatisfied " : "") + (r.verify === 0 ? "unverified" : ""), ...(r.qn === selected ? { "aria-current": "true" } : {}) });
     const set = (f: "id" | "name" | "text") => (v: string, expected: string) => intent({ type: "setCell", qn: r.qn, field: f, value: v, expected });
     const count = (n: number, what: string) => h("td", { class: "num " + (n === 0 ? "warn" : ""), "data-cell": what, "data-label": what === "satisfy" ? "Satisfy" : "Verify" }, h("span", { class: "count" }, String(n)), n === 0 ? h("span", { class: "badge", title: `No ${what} relationship` }, what === "satisfy" ? "unsatisfied" : "unverified") : undefined);
     tr.append(
@@ -299,7 +299,7 @@ function matrixSection(s: RequirementsState): HTMLElement {
   for (const qn of [...hiddenRows]) if (!known.has(qn)) hiddenRows.delete(qn);
   const available = s.matrix.attributeColumns ?? [];
   const attributes = attributeChoice ? attributeChoice.filter((a) => available.includes(a)) : available;
-  return matrixView(s.matrix, { h, button, attributes, setAttributes: (a) => { attributeChoice = a; persist(); draw(); }, intent, filter: matrixFilter, setFilter: (f) => { matrixFilter = f; persist(); draw(); }, selected, select, hidden: hiddenRows, hierarchy,
+  return matrixView(s.matrix, { h, button, attributes, setAttributes: (a) => { attributeChoice = a; persist(); draw(); }, intent, filter: matrixFilter, setFilter: (f) => { matrixFilter = f; persist(); draw(); live.say(filterAnnouncement(s.matrix!, f, { hidden: hiddenRows, hierarchy }), true); }, selected, select, hidden: hiddenRows, hierarchy,
     setHierarchy: (on) => { hierarchy = on; persist(); draw(); },
     removeFromTable: (qn) => { hiddenRows.add(qn); persist(); draw(); },
     addBack: (qn) => { if (qn) hiddenRows.delete(qn); else hiddenRows.clear(); persist(); draw(); },
@@ -580,7 +580,7 @@ document.addEventListener("keydown", (ev) => {
 });
 
 /** What the action palette needs to know about a drawn requirement (rebuilt on every draw). */
-interface ItemCtx { item: ItemVM; nextQn: string | undefined }
+interface ItemCtx { item: ItemVM; nextQn: string | undefined; nest: NestContext }
 let itemCtx = new Map<string, ItemCtx>();
 let itemMenuEl: HTMLElement | undefined;
 let itemMenuFocus: HTMLElement | undefined;
@@ -590,11 +590,18 @@ function countHidden(i: ItemVM): number {
 }
 
 /** `moreAbove[k]`: the ancestor at nesting level k+1 has later siblings; `depth`: nesting level of this requirement (0 = top). */
-function itemView(i: ItemVM, depth = 0, moreAbove: boolean[] = [], nextQn?: string): HTMLElement {
-  itemCtx.set(i.qn, { item: i, nextQn });
+function itemView(i: ItemVM, depth = 0, moreAbove: boolean[] = [], nextQn?: string, nest: NestContext = {}): HTMLElement {
+  itemCtx.set(i.qn, { item: i, nextQn, nest });
   const sum = (label: string, names: string[]) => (names.length ? h("span", { class: "chip" }, `${label}: ${names.join(", ")}`) : undefined);
   const isCollapsed = collapsed.has(i.qn) && i.children.length > 0;
-  const handle = h("span", { class: "drag-handle", "data-testid": "drag-handle", role: "button", "aria-label": `Drag ${i.name} to move it`, title: "Drag to move or nest" }, "⋮⋮");
+  const handle = h("span", { class: "drag-handle", "data-testid": "drag-handle", role: "button", tabindex: "0", "aria-haspopup": "menu", "aria-label": `Move ${i.name}`, title: "Drag to move or nest; Enter opens the menu" }, "⋮⋮");
+  handle.addEventListener("keydown", (ev) => {
+    if (ev.key !== "Enter" && ev.key !== " ") return;
+    ev.preventDefault();
+    ev.stopPropagation();
+    const r = handle.getBoundingClientRect();
+    openItemMenu(i.qn, r.left, r.bottom);
+  });
   handle.addEventListener("pointerdown", (ev) => {
     if (ev.button !== 0 || !i.editable) return;
     ev.preventDefault();
@@ -614,6 +621,9 @@ function itemView(i: ItemVM, depth = 0, moreAbove: boolean[] = [], nextQn?: stri
     } else if (ev.altKey && (ev.key === "ArrowUp" || ev.key === "ArrowDown")) {
       ev.preventDefault();
       intent({ type: "moveRequirement", qn: i.qn, how: ev.key === "ArrowUp" ? "up" : "down" });
+    } else if (ev.altKey && ev.shiftKey && (ev.key === "ArrowRight" || ev.key === "ArrowLeft") && i.editable) {
+      ev.preventDefault();
+      doItemAction(itemCtx.get(i.qn)!, ev.key === "ArrowRight" ? "nest" : "unnest");
     }
   });
   const gutter = gutterCells(moreAbove, depth, nextQn !== undefined).map((g) => h("span", { class: "g" + (g ? " g-" + g : ""), "aria-hidden": "true" }));
@@ -629,7 +639,7 @@ function itemView(i: ItemVM, depth = 0, moreAbove: boolean[] = [], nextQn?: stri
     ),
   );
   const more = depth >= 1 ? [...moreAbove, nextQn !== undefined] : [];
-  const kids = h("div", { class: "children", hidden: isCollapsed }, ...i.children.flatMap((c, k) => [...gapEl("requirement", i.qn, c.qn), itemView(c, depth + 1, more, i.children[k + 1]?.qn)]), ...gapEl("requirement", i.qn, undefined));
+  const kids = h("div", { class: "children", hidden: isCollapsed }, ...i.children.flatMap((c, k) => [...gapEl("requirement", i.qn, c.qn), itemView(c, depth + 1, more, i.children[k + 1]?.qn, { ...(k > 0 ? { prevQn: i.children[k - 1]!.qn } : {}), parent: { qn: i.qn, ownerQn: i.ownerQn, ...(nextQn !== undefined ? { nextQn } : {}) } })]), ...gapEl("requirement", i.qn, undefined));
   const wrapper = h("div", { class: "item" + (isCollapsed ? " collapsed" : "") + (i.qn === selected ? " selected" : ""), id: cssId(i.qn), "data-qn": i.qn, "data-number": i.number, "data-owner": i.ownerQn, "data-testid": "item", "aria-selected": i.qn === selected ? "true" : "false" }, block, kids);
   // A click on a requirement selects it (the innermost item only); no redraw, so a field being edited keeps its focus (#855).
   wrapper.addEventListener("click", (ev) => {
@@ -678,7 +688,7 @@ function openItemMenu(qn: string, x: number, y: number): void {
   };
   const menu = h("div", { class: "item-menu", role: "menu", "data-testid": "item-menu", "aria-label": `Actions of ${i.name || i.qn}` });
   let group = "";
-  for (const m of menuItems({ editable: i.editable, hasChildren: i.children.length > 0, childrenHidden: collapsed.has(i.qn), canMoveUp: i.canMoveUp, canMoveDown: i.canMoveDown, hasSubject: i.hasSubject ?? false })) {
+  for (const m of menuItems({ editable: i.editable, hasChildren: i.children.length > 0, childrenHidden: collapsed.has(i.qn), canMoveUp: i.canMoveUp, canMoveDown: i.canMoveDown, canNest: ctx.nest.prevQn !== undefined, canUnnest: ctx.nest.parent !== undefined, hasSubject: i.hasSubject ?? false })) {
     if (m.group !== group) {
       if (group) menu.append(h("div", { class: "menu-sep", role: "separator" }));
       if (m.group === "Add" || m.group === "Trace") menu.append(h("div", { class: "menu-head", role: "presentation" }, m.group.toUpperCase()));
@@ -785,6 +795,12 @@ function doItemAction(ctx: ItemCtx, action: MenuAction): void {
       break;
     case "move-up": intent({ type: "moveRequirement", qn: i.qn, how: "up" }); break;
     case "move-down": intent({ type: "moveRequirement", qn: i.qn, how: "down" }); break;
+    case "nest":
+    case "unnest": {
+      const how = nestHow(ctx.nest, action);
+      if (how) intent({ type: "moveRequirement", qn: i.qn, how });
+      break;
+    }
     case "rename": renameItem(i.qn); break;
     case "reveal": intent({ type: "navigate", qn: i.qn, to: "tree" }); break;
     case "delete": intent({ type: "deleteRequirement", qn: i.qn }); break;
@@ -844,9 +860,10 @@ function paragraphView(p: Extract<BlockVM, { kind: "paragraph" }>): HTMLElement 
 function blocksView(blocks: BlockVM[], ownerQn: string): HTMLElement[] {
   const out: HTMLElement[] = [];
   const nextItem = (k: number) => blocks.slice(k + 1).find((x) => x.kind === "item")?.qn;
+  const prevItem = (k: number) => blocks.slice(0, k).reverse().find((x) => x.kind === "item")?.qn;
   for (const [k, b] of blocks.entries()) {
     if (b.kind === "paragraph") out.push(paragraphView(b));
-    else if (b.kind === "item") out.push(...gapEl("requirement", ownerQn, b.qn), itemView(b, 0, [], nextItem(k)));
+    else if (b.kind === "item") out.push(...gapEl("requirement", ownerQn, b.qn), itemView(b, 0, [], nextItem(k), prevItem(k) !== undefined ? { prevQn: prevItem(k)! } : {}));
     else out.push(h("div", { class: "elements", "data-testid": "elements" }, h("span", { class: "label" }, "Model elements: "), ...b.items.flatMap((it, i) => [i ? ", " : "", h("code", {}, `${it.kind} ${it.name}`)])));
   }
   out.push(...gapEl("requirement", ownerQn, undefined));

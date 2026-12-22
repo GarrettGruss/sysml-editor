@@ -3,6 +3,7 @@
  * (colours come from CSS classes bound to VS Code theme variables) and the export (a fixed light
  * palette as attributes). Only presentation attributes are used, so no inline `style` is needed.
  */
+import { diagramDescription, diagramName } from "./summary.js";
 import type { VmEdge, VmNode, ViewModel } from "../../diagram/view-model.js";
 import {
   FONT_FAMILY, FONT_SIZE, SMALL_SIZE, TAB_PAD, absoluteBoxes, boundsOf, describeBox, diamondPoints, headPoints, tabWidth,
@@ -61,6 +62,9 @@ export interface SvgResult {
   hitRoutes: Map<string, Pt[]>;
   /** The routing intents each automatically routed line fails (issue 682); none for a line that meets them all and for a line the user routed. */
   intentFailures: { edge: string; failed: IntentFailure[] }[];
+  /** The accessible name and description of the whole drawing, for the exported SVG (D202). */
+  title?: string;
+  desc?: string;
 }
 
 export interface BuildExtras {
@@ -859,7 +863,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     out = framed.before + out + framed.after;
     shapes.push(...framed.boxes);
   }
-  return { content: out, bounds: boundsOf(shapes, 0), routes, labels, labelLines, laidOut, hitRoutes, intentFailures };
+  return { content: out, bounds: boundsOf(shapes, 0), routes, labels, labelLines, laidOut, hitRoutes, intentFailures, title: diagramName(vm), desc: diagramDescription(vm) };
 }
 
 const FRAME_PAD = 16;
@@ -963,8 +967,9 @@ export function wrapStandalone(r: SvgResult, o: SvgOptions & { palette: Palette 
   const y = r.bounds.y - margin;
   const w = Math.ceil(r.bounds.w + 2 * margin);
   const h = Math.ceil(r.bounds.h + 2 * margin);
+  const named = r.title !== undefined ? `<title id="svg-title">${esc(r.title)}</title>${r.desc ? `<desc id="svg-desc">${esc(r.desc)}</desc>` : ""}` : "";
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${f(x)} ${f(y)} ${w} ${h}" font-family="${FONT_FAMILY.replace(/'/g, "&apos;")}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${f(x)} ${f(y)} ${w} ${h}" font-family="${FONT_FAMILY.replace(/'/g, "&apos;")}" role="img"${named ? ` aria-labelledby="svg-title"${r.desc ? ` aria-describedby="svg-desc"` : ""}` : ""}>${named}` +
     `<rect x="${f(x)}" y="${f(y)}" width="${w}" height="${h}" fill="${o.palette.bg}"/>` +
     `<g stroke-width="1" fill="none">${r.content}</g></svg>`;
   return { svg, width: w, height: h };

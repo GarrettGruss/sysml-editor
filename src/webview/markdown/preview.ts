@@ -4,6 +4,7 @@ import type { ViewModel } from "../../diagram/view-model.js";
 import { FONT_FAMILY, FONT_SIZE, SMALL_SIZE, type Measure, type TextStyle } from "../diagram/geometry.js";
 import { layoutDiagram, type ElkLike } from "../diagram/layout.js";
 import { LIGHT_PALETTE, buildSvg, wrapStandalone } from "../diagram/svg.js";
+import { diagramName, diagramSummary } from "../diagram/summary.js";
 import { serialTrigger } from "./serial.js";
 
 const ctx = document.createElement("canvas").getContext("2d")!;
@@ -13,6 +14,34 @@ const measure: Measure = (text: string, style: TextStyle) => {
 };
 let elkInstance: ElkLike | undefined;
 const elk = (): ElkLike => (elkInstance ??= new ELK() as unknown as ElkLike);
+
+/** The text of the diagram under it: a closed `<details>` with the elements, nested as drawn, and the lines with their ends. */
+function summaryOf(vm: ViewModel): HTMLElement {
+  const s = diagramSummary(vm);
+  const box = document.createElement("details");
+  box.className = "sysml-diagram-summary";
+  const head = document.createElement("summary");
+  head.textContent = `Text summary of ${diagramName(vm)}`;
+  box.append(head);
+  const list = (items: { depth: number; text: string }[], more: number, title: string): void => {
+    if (!items.length) return;
+    const h = document.createElement("p");
+    h.textContent = title;
+    const ul = document.createElement("ul");
+    for (const i of items) {
+      const li = document.createElement("li");
+      li.textContent = i.text;
+      li.style.marginLeft = `${i.depth * 1.5}em`;
+      ul.append(li);
+    }
+    if (more) { const li = document.createElement("li"); li.textContent = `and ${more} more`; ul.append(li); }
+    box.append(h, ul);
+  };
+  list(s.nodes, s.moreNodes, `${vm.nodes.length} elements`);
+  list(s.lines.map((text) => ({ depth: 0, text })), s.moreLines, `${vm.edges.length} lines`);
+  if (!vm.nodes.length) box.append("The diagram is empty.");
+  return box;
+}
 
 async function drawOne(el: HTMLElement): Promise<void> {
   const raw = el.dataset.sysmlVm;
@@ -29,8 +58,13 @@ async function drawOne(el: HTMLElement): Promise<void> {
     s.style.maxWidth = "100%";
     s.style.height = "auto";
     s.setAttribute("role", "img");
-    s.setAttribute("aria-label", `Diagram ${el.dataset.sysmlHref ?? ""}`);
+    // The preview names the picture itself and the page holds many of them: no shared ids.
+    s.removeAttribute("aria-labelledby");
+    s.removeAttribute("aria-describedby");
+    s.querySelectorAll("title[id], desc[id]").forEach((n) => n.removeAttribute("id"));
+    s.setAttribute("aria-label", `Diagram ${diagramName(vm)}`);
   }
+  el.append(summaryOf(vm));
   el.dataset.nodes = String(vm.nodes.length);
   report(el, `drawn-n${vm.nodes.length}-l${s?.querySelectorAll("text").length ?? 0}`);
 }

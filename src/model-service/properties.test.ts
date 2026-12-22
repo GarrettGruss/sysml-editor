@@ -40,7 +40,8 @@ describe("buildProperties", () => {
   test("lists relationships with a clickable other end", async () => {
     const { state, node } = await setup();
     expect(state("P::Car").relationships).toEqual([{ kind: "specializes", label: "Vehicle", target: node("P::Vehicle") }]);
-    expect(state("P::v").relationships).toEqual([]);
+    // Typed by and Satisfies come after the statements of the element itself (D198).
+    expect(state("P::v").relationships).toEqual([{ kind: "typed by", label: "Vehicle", target: node("P::Vehicle") }, { kind: "satisfies", label: "P::R", target: node("P::R") }]);
     expect(state("P").relationships.map((r) => r.kind)).toContain("satisfy");
   });
 

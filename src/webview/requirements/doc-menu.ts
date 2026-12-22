@@ -4,7 +4,7 @@ export type MenuAction =
   | "add-child" | "add-sibling" | "add-assume" | "add-require" | "add-subject" | "add-attribute" | "add-stakeholder" | "add-frame"
   | "satisfied-by" | "verified-by" | "derive-from"
   | "add-sub" | "remove-from-table"
-  | "hide-children" | "show-children" | "move-up" | "move-down" | "rename" | "reveal" | "delete";
+  | "hide-children" | "show-children" | "move-up" | "move-down" | "nest" | "unnest" | "rename" | "reveal" | "delete";
 
 export interface MenuItem {
   action: MenuAction;
@@ -21,6 +21,10 @@ export interface MenuContext {
   childrenHidden: boolean;
   canMoveUp: boolean;
   canMoveDown: boolean;
+  /** There is a requirement before this one at its level to nest into (D202). */
+  canNest?: boolean;
+  /** This requirement is nested in another one, so it can move out next to it. */
+  canUnnest?: boolean;
   /** A subject, its own or inherited: only one is allowed. */
   hasSubject: boolean;
 }
@@ -45,10 +49,24 @@ export function menuItems(c: MenuContext): MenuItem[] {
     item("View", "show-children", "Show children", !c.hasChildren || !c.childrenHidden),
     item("Edit", "move-up", "Move up", w || !c.canMoveUp, "Alt+Up"),
     item("Edit", "move-down", "Move down", w || !c.canMoveDown, "Alt+Down"),
+    item("Edit", "nest", "Nest", w || !c.canNest, "Alt+Shift+Right"),
+    item("Edit", "unnest", "Un-nest", w || !c.canUnnest, "Alt+Shift+Left"),
     item("Edit", "rename", "Rename", w, "F2"),
     item("Edit", "reveal", "Reveal in Model view", false),
     item("Edit", "delete", "Delete", w),
   ];
+}
+
+/** Where a requirement sits: the one before it at its level, and the requirement it is nested in with that one's owner and next sibling. */
+export interface NestContext { prevQn?: string; parent?: { qn: string; ownerQn: string; nextQn?: string } }
+
+/**
+ * The `moveRequirement` target of Nest (last child of the requirement before) or Un-nest (next to its parent, after it), the same
+ * intent as dragging, so refusals and undo are those of dragging. Undefined when the move does not apply.
+ */
+export function nestHow(c: NestContext, action: "nest" | "unnest"): { ownerQn: string; beforeQn?: string } | undefined {
+  if (action === "nest") return c.prevQn !== undefined ? { ownerQn: c.prevQn } : undefined;
+  return c.parent ? { ownerQn: c.parent.ownerQn, ...(c.parent.nextQn !== undefined ? { beforeQn: c.parent.nextQn } : {}) } : undefined;
 }
 
 /** The palette items of one Matrix row: the matrix actions first, then the Document actions that make sense in a table. */

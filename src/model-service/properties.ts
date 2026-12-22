@@ -11,6 +11,7 @@ import { redefineProblem } from "../shared/edit/redefine.js";
 import { canHaveDirection } from "../shared/edit/direction.js";
 import { nodeForElement, resolveNode, type ModelNode } from "../tree/tree-model.js";
 import { unescapeTerminator } from "../shared/terminator.js";
+import { satisfiedRequirements } from "../diagram/connections.js";
 import { expressionSpan } from "../shared/edit/expression.js";
 
 /** A handle the webview echoes back; the host resolves it again, so a stale panel cannot edit the wrong element. */
@@ -124,6 +125,14 @@ export function buildProperties(index: ModelReader, node: ModelNode | undefined,
       const t = target(text);
       relationships.push({ kind, label: text, ...(t ? { target: t } : {}) });
     }
+  }
+  for (const text of el.typeNames) {
+    const t = target(text);
+    relationships.push({ kind: "typed by", label: text, ...(t ? { target: t } : {}) });
+  }
+  for (const { requirement, statement } of satisfiedRequirements(index, el)) {
+    const t = requirement.qualifiedName !== undefined ? refOf(index, requirement) : undefined;
+    relationships.push({ kind: "satisfies", label: requirement.qualifiedName ?? requirement.name ?? statement.kind, ...(t ? { target: t } : {}) });
   }
   for (const m of el.members) {
     if (m.ends.length === 0 || relationships.length >= MAX_LIST) continue;

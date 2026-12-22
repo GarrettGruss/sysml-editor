@@ -98,6 +98,7 @@ const renderer = new SvgRenderer(document.body, measure, {
   onOpenInside: (id) => post({ type: "openInside", ...(id !== undefined ? { id } : {}) }),
   onGoUp: () => post({ type: "goUp" }),
   onRelation: (row) => {
+    if (row.diagram !== undefined || row.table !== undefined) return post({ type: "openShown", ...(row.diagram !== undefined ? { diagram: row.diagram } : {}), ...(row.itemId !== undefined ? { itemId: row.itemId } : {}), ...(row.table !== undefined ? { table: row.table } : {}) });
     if (row.id === undefined) return post({ type: "openRelation", qualifiedName: row.qualifiedName, ...(row.within !== undefined ? { within: row.within } : {}) });
     // The other end is on this diagram: select it, in view, and tell the host as a click would. The panel is drawn again without this row, so the canvas takes the focus.
     renderer.select([row.id], true, true);
