@@ -17,10 +17,10 @@ const A = "/w/a", B = "/w/b";
 const models: ProjectModelInfo[] = [{ name: "pa", root: A }, { name: "pb", root: B }];
 
 /** A server of two projects with one `Vehicle` package each. */
-function server(listed: () => ProjectModelInfo[] | undefined = () => models) {
+function server(listed: () => ProjectModelInfo[] | undefined = () => models, extraB: ServerDocumentDto[] = []) {
   const calls: { method: string; params: Record<string, unknown> }[] = [];
   const listeners = new Set<(e: ModelChanged) => void>();
-  const docs: Record<string, ServerDocumentDto[]> = { [A]: [pkg("file:///w/a/a.sysml")], [B]: [pkg("file:///w/b/b.sysml")], "": [pkg("file:///w/a/a.sysml")] };
+  const docs: Record<string, ServerDocumentDto[]> = { [A]: [pkg("file:///w/a/a.sysml")], [B]: [pkg("file:///w/b/b.sysml"), ...extraB], "": [pkg("file:///w/a/a.sysml")] };
   return {
     calls,
     fire: (e: ModelChanged) => listeners.forEach((l) => l(e)),
@@ -126,6 +126,25 @@ describe("ModelReaders", () => {
     await m.refreshProjects();
     expect(m.readers()).toEqual(readers);
     expect(seen).toEqual([]);
+  });
+
+  it("says in words that an element belongs to a project that is not a dependency", async () => {
+    const s = server(undefined, [pkg("file:///w/b/c.sysml", "Wheel")]);
+    const m = new ModelReaders(s.source, { ...base, listProjects: s.list });
+    await m.ready;
+    const a = m.readerFor("file:///w/a/a.sysml");
+    expect(a.explainMissing?.("Wheel")).toBe("Wheel belongs to project pb, which is not a dependency of pa. To use it, run `sysml add pb --path ../b` in the folder of pa.");
+    expect(a.explainMissing?.("Vehicle")).toBeUndefined();
+    expect(a.explainMissing?.("Nowhere")).toBeUndefined();
+  });
+
+  it("finds the reader of a project by its root", async () => {
+    const s = server();
+    const m = new ModelReaders(s.source, { ...base, listProjects: s.list });
+    await m.ready;
+    expect(m.readerForProject(B)).toBe(m.readerFor("file:///w/b/b.sysml"));
+    expect(m.readerForProject("/w/b/")).toBe(m.readerFor("file:///w/b/b.sysml"));
+    expect(m.readerForProject("/nowhere")).toBeUndefined();
   });
 
   it("asks for the projects again after a change, and answers from the old readers until the new ones are loaded", async () => {

@@ -34,11 +34,11 @@ Each numbered group is one agent PR and names the files it touches. Do them in t
 - [x] 7.3 The delete confirmation and the results of rename and delete show what the server reports of other projects: `dependents` and `notUpdated` of `model/preview` `deleteImpact`, `followed` and `notUpdated` of `model/plan`; a use in a dependent alone also asks for confirmation (`interactive.ts`, `service.ts`)
 
 ## 8. Client: Model view (`src/tree/`, `src/client/model-tree.ts`)
-- [ ] 8.1 Project nodes and ids, commands with the project of the node, drag and drop, search (D249)
+- [x] 8.1 Project nodes and ids, commands with the project of the node, drag and drop, search (D249)
 
 ## 9. Client: diagrams and documents (`src/diagram/`, `src/markdown/`, `src/requirements/`, `src/dodaf/`)
-- [ ] 9.1 Diagram editor, diagram service and Markdown preview read through `readerFor`
-- [ ] 9.2 Requirements editor, DoDAF generation and their commands
+- [x] 9.1 Diagram editor, diagram service and Markdown preview read through `readerFor`
+- [x] 9.2 Requirements editor, DoDAF generation and their commands
 
 ## 10. Client: agent tools, and turning it on (`src/agent-tools/`, `src/mcp/`, `src/agent-integration.ts`, `src/client/tool-routing.ts`, `src/client/project-options.ts`, `crates/sysml-ls/src/lib.rs`)
 - [ ] 10.1 Agent tools and routing pass and return `project`; `sysml_get_editor_context` reports it

@@ -5,7 +5,8 @@ import * as vscode from "vscode";
 import { describeWebviewMessage, noopLogger, type Logger } from "../logger.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
 import type { Element } from "../shared/model/types.js";
-import type { ModelReader } from "../shared/model/reader.js";
+import { uriKey } from "../uri-key.js";
+import { projectNameOf, projectOf, readerFor, readerOfProject, type ModelReader } from "../shared/model/reader.js";
 import type { ModelActions } from "../model-service/interactive.js";
 import type { ModelService } from "../model-service/service.js";
 import { nodeForElement, resolveNode, type ModelNode } from "../tree/tree-model.js";
@@ -59,7 +60,13 @@ interface Panel {
   lastAnnouncement?: string;
 }
 
-export const scopeKey = (s: RequirementsScope): string => (s.kind === "file" ? `file:${s.uri}` : `${s.kind}:${s.qualifiedName}`);
+export const scopeKey = (s: RequirementsScope): string => (s.kind === "file" ? `file:${s.uri}` : `${s.kind}:${s.qualifiedName}`) + (s.project !== undefined ? `@${s.project}` : "");
+
+/** The model of a project that is no longer open: it holds nothing. */
+const closedProject = (r: ModelReader): ModelReader => ({
+  uris: () => [], getDocument: () => undefined, resolve: () => undefined, resolveAll: () => [], findByQualifiedName: () => [], isReadOnly: () => true,
+  pendingDetails: () => [], settled: () => r.settled(), onDidChange: (l) => r.onDidChange(l), get revision() { return r.revision; },
+});
 
 function titleOf(s: RequirementsScope): string {
   if (s.kind === "configurations") return `Configurations: ${s.qualifiedName}`;
@@ -107,6 +114,25 @@ export class RequirementsEditor implements vscode.Disposable {
     return this.reader.index;
   }
 
+  /** The model the document of a scope shows: the project of the scope (D249). */
+  private readOf(scope: RequirementsScope): ModelReader {
+    if (scope.kind === "file") return readerFor(this.read, scope.uri);
+    const named = scope.project;
+    // A scope without a project shows, and edits, the first project that has the element.
+    if (named === undefined) { const first = this.read.findByQualifiedName(scope.qualifiedName)[0]; return first ? readerFor(this.read, first) : this.read; }
+    if (projectNameOf(this.read, named) !== undefined) return readerOfProject(this.read, named);
+    // The project was closed: another one with an element of the same name must not take its place.
+    const below = uriKey(vscode.Uri.file(named)).replace(/\/+$/, "") + "/";
+    return this.read.uris().some((u) => u.startsWith(below)) ? this.read : closedProject(this.read);
+  }
+
+  /** The tab title; with several projects it names the project, because two can have a package of the same name. */
+  private titleOf(scope: RequirementsScope): string {
+    const root = scope.project;
+    const name = root === undefined ? undefined : projectNameOf(this.read, root);
+    return titleOf(scope) + (name !== undefined ? ` (${name})` : "");
+  }
+
   private get readReady(): Promise<void> {
     return this.reader.ready;
   }
@@ -114,7 +140,7 @@ export class RequirementsEditor implements vscode.Disposable {
   /** The element of the read model that stands for `el` of the TypeScript index, matched by qualified name (identity does not carry across models). */
   private fresh(el: Element): Element {
     if (!this.reader || el.qualifiedName === undefined) return el;
-    const same = this.reader.index.findByQualifiedName(el.qualifiedName).filter((x) => x.uri === el.uri);
+    const same = readerFor(this.reader.index, el).findByQualifiedName(el.qualifiedName).filter((x) => x.uri === el.uri);
     return same.find((x) => x.kind === el.kind) ?? same[0] ?? el;
   }
 
@@ -165,7 +191,7 @@ export class RequirementsEditor implements vscode.Disposable {
   };
 
   private controller(scope: RequirementsScope): RequirementsController {
-    return new RequirementsController(this.service, this.read, this.ui, this.nav, () => scopeRoot(this.read, scope)?.qualifiedName);
+    return new RequirementsController(this.service, this.readOf(scope), this.ui, this.nav, () => scopeRoot(this.readOf(scope), scope)?.qualifiedName);
   }
 
   // ---- panels --------------------------------------------------------------------------------
@@ -182,7 +208,7 @@ export class RequirementsEditor implements vscode.Disposable {
     }
     const root = vscode.Uri.joinPath(this.extensionUri, "dist", "webview");
     this.logger.debug(`createWebviewPanel requirements ${key} (open)`);
-    const panel = vscode.window.createWebviewPanel(REQUIREMENTS_VIEW_TYPE, titleOf(scope), vscode.ViewColumn.Active, { enableScripts: true, localResourceRoots: [root], retainContextWhenHidden: true });
+    const panel = vscode.window.createWebviewPanel(REQUIREMENTS_VIEW_TYPE, this.titleOf(scope), vscode.ViewColumn.Active, { enableScripts: true, localResourceRoots: [root], retainContextWhenHidden: true });
     this.attach(panel, scope, view);
     if (select !== undefined) this.reveal(this.panels.get(key)!, select);
   }
@@ -196,7 +222,7 @@ export class RequirementsEditor implements vscode.Disposable {
   private attach(panel: vscode.WebviewPanel, scope: RequirementsScope, view: ViewMode): void {
     const key = scopeKey(scope);
     const root = vscode.Uri.joinPath(this.extensionUri, "dist", "webview");
-    panel.title = titleOf(scope);
+    panel.title = this.titleOf(scope);
     const p: Panel = { panel, scope, ready: false, view, generation: 0 };
     this.panels.set(key, p);
     panel.onDidDispose(() => {
@@ -226,7 +252,8 @@ export class RequirementsEditor implements vscode.Disposable {
   private async render(p: Panel, force = false): Promise<void> {
     if (!p.ready) return;
     await this.readReady.catch(() => undefined);
-    const state = buildState(this.read, p.scope, (uri) => this.service.blockedReason(uri) === undefined);
+    p.panel.title = this.titleOf(p.scope); // the projects may not have been known when the panel was made
+    const state = buildState(this.readOf(p.scope), p.scope, (uri) => this.service.blockedReason(uri) === undefined);
     state.canExportDocument = canExportDocument(p.scope, this.exportDocumentText !== undefined);
     const hash = JSON.stringify(state);
     if (!force && hash === p.lastHash) return;
@@ -337,7 +364,7 @@ export class RequirementsEditor implements vscode.Disposable {
   }
 
   /** The whole document as Markdown from the server (set by the extension; the Rust core writes it, #687). */
-  exportDocumentText?: (packageQn: string) => Promise<string>;
+  exportDocumentText?: (packageQn: string, project?: string) => Promise<string>;
 
   /** Write the specification document as Markdown to a file the user chooses. */
   private async exportDocument(p: Panel): Promise<ControllerResult> {
@@ -345,13 +372,13 @@ export class RequirementsEditor implements vscode.Disposable {
     const qn = p.scope.qualifiedName;
     const dest = await this.diagramUi().saveFile(vscode.workspace.workspaceFolders?.[0] ? vscode.Uri.joinPath(vscode.workspace.workspaceFolders[0].uri, `${qn.replace(/[^A-Za-z0-9_.-]+/g, "-")}-requirements.md`) : undefined, "Export Document", { Markdown: ["md"] });
     if (!dest) return { ok: true, message: "cancelled" };
-    await writeFile(dest.fsPath, await this.exportDocumentText(qn), "utf8");
+    await writeFile(dest.fsPath, await this.exportDocumentText(qn, p.scope.project), "utf8");
     return { ok: true, message: `Exported ${dest.fsPath}` };
   }
 
   /** Write the matrix as CSV or Markdown to `target`, or to a file the user chooses. */
   private async exportMatrix(p: Panel, format: "csv" | "markdown", target?: string, attributes?: readonly string[]): Promise<ControllerResult & { text?: string }> {
-    const matrix = buildState(this.read, p.scope).matrix;
+    const matrix = buildState(this.readOf(p.scope), p.scope).matrix;
     if (!matrix) return { ok: false, message: "There is no matrix for this scope." };
     // The columns the user chose in the table, else all; a column that no longer exists is dropped.
     const columns = attributes ? attributes.filter((a) => matrix.attributeColumns?.includes(a)) : (matrix.attributeColumns ?? []);
@@ -492,8 +519,10 @@ export class RequirementsEditor implements vscode.Disposable {
   /** The scope a command opens for an element: a package, or the file that holds the element. */
   scopeOf(el: Element | undefined): RequirementsScope | undefined {
     if (!el) return undefined;
-    if ((el.kind === "package" || el.kind === "library package") && el.qualifiedName !== undefined) return { kind: "package", qualifiedName: el.qualifiedName };
-    if (isRequirement(el) && el.qualifiedName !== undefined) return { kind: "package", qualifiedName: el.qualifiedName };
+    const project = projectOf(this.read, el);
+    const at = project !== undefined ? { project } : {};
+    if ((el.kind === "package" || el.kind === "library package") && el.qualifiedName !== undefined) return { kind: "package", qualifiedName: el.qualifiedName, ...at };
+    if (isRequirement(el) && el.qualifiedName !== undefined) return { kind: "package", qualifiedName: el.qualifiedName, ...at };
     return undefined;
   }
 

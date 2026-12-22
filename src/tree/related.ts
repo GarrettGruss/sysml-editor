@@ -6,7 +6,7 @@
 import { inheritedMembers, supertypesOf } from "../shared/model/inherited.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { type Element } from "../shared/model/types.js";
-import { type ModelReader } from "../shared/model/reader.js";
+import { homeElement, readerFor, type ModelReader } from "../shared/model/reader.js";
 
 export type RelatedGroupKey = "specializations" | "usages" | "typeChain" | "inherited" | "related";
 
@@ -45,6 +45,12 @@ function referenceTexts(e: Element): string[] {
   return [...e.typeNames, ...e.specializes, ...e.subsets, ...e.redefines, ...e.references, ...e.ends];
 }
 
+/** What `text` names, as its own project holds it: a reference from a dependent finds the element of the dependency (D249). */
+function resolved(index: ModelReader, text: string, from: Element): Element | undefined {
+  const to = index.resolve(text, from);
+  return to && homeElement(index, to);
+}
+
 /** All resolved references of the workspace documents, rebuilt when the model revision changes. */
 function edgesOf(index: ModelReader): Edges {
   const old = caches.get(index);
@@ -63,7 +69,7 @@ function edgesOf(index: ModelReader): Edges {
       walk(root, (e) => {
         const seen = new Set<Element>();
         for (const text of referenceTexts(e)) {
-          const to = index.resolve(text, e);
+          const to = resolved(index, text, e);
           if (!to || to === e || seen.has(to)) continue;
           seen.add(to);
           const edge = { from: e, to };
@@ -104,16 +110,16 @@ export function relatedGroups(index: ModelReader, el: Element): RelatedGroup[] {
   const edges = edgesOf(index);
   const incoming = edges.incoming.get(el) ?? [];
   if (el.isDefinition) {
-    const specs = incoming.filter((x) => x.from.isDefinition && x.from.specializes.some((s) => index.resolve(s, x.from) === el));
-    const uses = incoming.filter((x) => x.from.isUsage && x.from.typeNames.some((s) => index.resolve(s, x.from) === el));
+    const specs = incoming.filter((x) => x.from.isDefinition && x.from.specializes.some((s) => resolved(index, s, x.from) === el));
+    const uses = incoming.filter((x) => x.from.isUsage && x.from.typeNames.some((s) => resolved(index, s, x.from) === el));
     groups.push({ key: "specializations", label: "Specializations", items: specs.map((x) => ({ element: x.from, note: where(x.from) })) });
     groups.push({ key: "usages", label: "Usages", items: uses.map((x) => ({ element: x.from, note: where(x.from) })) });
   }
   if (el.isUsage || el.isDefinition) {
-    groups.push({ key: "typeChain", label: "Type chain", items: typeChain(index, el).map((t) => ({ element: t, note: t.kind })) });
+    groups.push({ key: "typeChain", label: "Type chain", items: typeChain(readerFor(index, el), el).map((t) => ({ element: t, note: t.kind })) });
   }
   if (el.isUsage) {
-    groups.push({ key: "inherited", label: "Inherited features", items: inheritedMembers(index, el).map((m) => ({ element: m.member, note: `from ${m.declaredIn.name ?? m.declaredIn.kind}` })) });
+    groups.push({ key: "inherited", label: "Inherited features", items: inheritedMembers(readerFor(index, el), el).map((m) => ({ element: m.member, note: `from ${m.declaredIn.name ?? m.declaredIn.kind}` })) });
   }
   const related: RelatedItem[] = [];
   for (const x of edges.outgoing.get(el) ?? []) related.push({ element: x.to, note: "references" });

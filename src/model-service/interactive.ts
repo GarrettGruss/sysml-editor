@@ -1,6 +1,7 @@
 /** The questions and messages around model edits, shared by the tree commands and the diagram editor. */
 import * as vscode from "vscode";
 import type { Element } from "../shared/model/types.js";
+import { projectNames } from "../tree/project-roots.js";
 import { projectOf, readerFor, type ModelReader } from "../shared/model/reader.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
 import { ADD_KINDS, confirmationText, definitionKindFor, dependentsMessage, impactFromReport, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
@@ -382,9 +383,18 @@ export class ModelActions {
     if (!picked) return undefined;
     const has = (k: string) => picked.some((p) => p.key === k);
     const o: FindReplaceOptions = { find, replace, scope: has("documentation") ? "both" : "names", matchCase: has("matchCase"), wholeWord: has("wholeWord") };
+    // With several projects the replacement runs in one of them: the one named here (D244).
+    let project: string | undefined;
+    const list = (this.index as { projects?(): { name: string | null; root: string | null }[] }).projects?.() ?? [];
+    if (list.length > 1) {
+      const names = projectNames(list);
+      const pick = await this.ui().pick(list.map((p, i) => ({ label: names[i]!, description: p.root ?? "", root: p.root ?? undefined })), { title: "Find and Replace: project", placeHolder: "Choose the project to change" });
+      if (!pick) return undefined;
+      project = pick.root;
+    }
     let shown: FindReplaceItem[] | undefined;
     for (;;) {
-      const pre = await this.service.previewFindReplace(o);
+      const pre = await this.service.previewFindReplace(o, project);
       if (!pre.ok) return this.report({ ok: false, reason: pre.clashes?.length ? `${pre.reason} ${pre.clashes.slice(0, 5).join(" ")}` : pre.reason }, "");
       if (pre.items.length === 0) {
         void showInfo(`Nothing to replace: '${find}' was not found${pre.skippedReadOnly ? ` outside library files (${pre.skippedReadOnly} match${pre.skippedReadOnly === 1 ? "" : "es"} in read-only library files are never changed)` : ""}.`);
@@ -403,9 +413,9 @@ export class ModelActions {
       const skipped = pre.skippedReadOnly ? `; ${pre.skippedReadOnly} in read-only files skipped` : "";
       const chosen = await this.ui().pickMany(rows, { title: `Find and Replace: ${rows.length} change${rows.length === 1 ? "" : "s"}${skipped}`, placeHolder: "Untick what to keep, Enter to apply the rest", matchOnDescription: true, matchOnDetail: true });
       if (!chosen || chosen.length === 0) return undefined;
-      const now = await this.service.previewFindReplace(o);
+      const now = await this.service.previewFindReplace(o, project);
       if (!now.ok || key(now.items) !== key(shown)) continue;
-      const r = await this.service.findReplace(o, new Set(chosen.map((c) => c.item.id)));
+      const r = await this.service.findReplace(o, new Set(chosen.map((c) => c.item.id)), undefined, project);
       const out = await this.report(r, r.ok ? r.description : "");
       if (out.ok) void showInfo(`${out.description}. Undo with Ctrl+Z.`);
       return out;
