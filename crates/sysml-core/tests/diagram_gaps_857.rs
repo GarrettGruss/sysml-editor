@@ -157,7 +157,7 @@ fn use_case_lines(body: &str, extra: &str) -> Vec<(String, String)> {
         .as_array()
         .unwrap_or_else(|| panic!("{out}"))
         .iter()
-        .filter(|e| e["style"] == "association")
+        .filter(|e| e["relationship"] == "association")
         .map(|e| {
             let s = |k: &str| e[k].as_str().unwrap_or_default().to_string();
             (s("source"), s("target"))
