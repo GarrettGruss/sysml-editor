@@ -14,6 +14,7 @@ describe("keyAction", () => {
     expect(keyAction(k("-"))).toBe("zoomOut");
     expect(keyAction(k("0"))).toBe("fit");
     expect(keyAction(k("1"))).toBe("actual");
+    expect(keyAction(k("?", { shiftKey: true }))).toBe("shortcuts");
     expect(keyAction(k("F10", { shiftKey: true }))).toBe("menu");
     expect(keyAction(k("ContextMenu"))).toBe("menu");
     expect(keyAction(k(" ", { shiftKey: true }))).toBe("toggle");
@@ -23,7 +24,7 @@ describe("keyAction", () => {
     expect(keyAction(k(" ", { shiftKey: true, ctrlKey: true }))).toBeUndefined();
   });
   test("a key with Ctrl, Cmd or Alt is never one of them (the window zoom and the system keep theirs)", () => {
-    for (const key of ["Tab", "Home", "End", "+", "=", "-", "0", "1", "F10"]) {
+    for (const key of ["Tab", "Home", "End", "+", "=", "-", "0", "1", "?", "F10"]) {
       for (const m of ["ctrlKey", "metaKey", "altKey"] as const) expect(keyAction(k(key, { [m]: true, shiftKey: key === "F10" }))).toBeUndefined();
     }
   });

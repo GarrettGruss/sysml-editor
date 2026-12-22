@@ -108,6 +108,8 @@ describe("layout edits", () => {
     const boxes = doc.nodes.map((n, i) => ({ id: n.id, x: i * 10, y: 5, w: 100, h: 50 }));
     const next = applyAutoLayout(doc, boxes, [])!;
     expect(next.nodes.every((n, i) => n.x === i * 10 && n.w === 100)).toBe(true);
+    // The direction the layout runs in is stored with it, in the same edit (D216).
+    expect(applyAutoLayout(next, boxes, [], [], "right")!.style).toEqual({ ...next.style, layoutDirection: "right" });
     expect(applyAutoLayout(next, boxes, [])).toBeUndefined();
   });
   it("layout merging fills in only routes of edges that have none, and never moves stored positions", () => {
