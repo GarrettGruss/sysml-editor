@@ -5,7 +5,7 @@
  * forwards a key to its own keybindings also after `preventDefault`). No DOM, no `vscode`.
  */
 
-export type KeyAction = "next" | "prev" | "first" | "last" | "zoomIn" | "zoomOut" | "fit" | "actual" | "menu";
+export type KeyAction = "toggle" | "next" | "prev" | "first" | "last" | "zoomIn" | "zoomOut" | "fit" | "actual" | "menu";
 
 export interface KeyRow {
   keys: string;
@@ -20,13 +20,15 @@ export const KEYMAP: readonly KeyRow[] = [
   { keys: "Home, End", does: "First, last item in the Tab order", action: "first", status: "new" },
   { keys: "Arrow keys, nothing selected", does: "Pan; Shift for a larger step", status: "existing" },
   { keys: "Arrow keys, nodes selected", does: "Nudge; Shift for 4 steps", status: "existing" },
-  { keys: "Escape", does: "Cancel the innermost thing: tutor callout, lasso, inline editor, connection, line drag, tool, selection", status: "existing" },
+  { keys: "Escape", does: "Cancel the innermost thing: tutor callout, lasso, inline editor, connection, line drag, mode (no change), tool, moving without selecting (keeps the selection), selection", status: "existing" },
+  { keys: "Shift+Space", does: "Start moving without selecting; then add or remove the current item. With nothing selected, select the first item", action: "toggle", status: "new" },
   { keys: "Ctrl/Cmd+A", does: "Select all nodes", status: "existing" },
   { keys: "Delete", does: "Remove from Diagram: node, line or frame part", status: "existing" },
   { keys: "Backspace", does: "The same for a line or a frame part; nothing for a node", status: "existing" },
   { keys: "Alt+Delete", does: "Delete from model, showing the impact first", status: "existing" },
   { keys: "F2", does: "Rename a node, edit a frame part", status: "existing" },
-  { keys: "Enter", does: "One node selected: Open Inside", status: "new" },
+  { keys: "Enter", does: "One node selected: Open Inside. Palette tool active: place the element in the selected container or the diagram. Connection tool active: choose the source, then the target", status: "new" },
+  { keys: "Tab, Shift+Tab, arrows, Enter, Escape in a mode", does: "A mode (Reconnect Source, Reconnect Target, Nest Into, Resize, Bend, Move Label, Resize Label, from the menu): Tab chooses, arrows move, Enter applies as one edit, Escape leaves without a change", status: "new" },
   { keys: "Shift+Enter", does: "Go Up", status: "new" },
   { keys: "Shift+F10, Menu key", does: "Context menu of the selected node or line; with several selected, of the first one", action: "menu", status: "new" },
   { keys: "Ctrl/Cmd+C, V, D", does: "Copy, paste, duplicate", status: "existing" },
@@ -44,6 +46,7 @@ export interface KeyLike { key: string; shiftKey: boolean; ctrlKey: boolean; met
 export function keyAction(e: KeyLike): KeyAction | undefined {
   if (e.ctrlKey || e.metaKey || e.altKey) return undefined;
   switch (e.key) {
+    case " ": return e.shiftKey ? "toggle" : undefined;
     case "Tab": return e.shiftKey ? "prev" : "next";
     case "Home": return e.shiftKey ? undefined : "first";
     case "End": return e.shiftKey ? undefined : "last";

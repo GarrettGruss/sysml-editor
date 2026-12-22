@@ -7,7 +7,7 @@ import type { VisibilityCommand } from "../../ui-gestures.js";
 import { ELEMENT_MIME, type ConnectRelation, type DiagramEdit, type EdgePatch, type DiagramMetrics, type IntentFailureReport, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type RelationRow, type TestGesture } from "../../diagram/protocol.js";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
 import { CULL_MIN_NODES, culledIds } from "./cull.js";
-import { absoluteBoxes, boundsOf, countOutsideParent, countOverCompartments, countOverlaps, describeBox, partRows, type Box, type Measure, type Pt } from "./geometry.js";
+import { PAD, absoluteBoxes, boundsOf, countOutsideParent, countOverCompartments, countOverlaps, describeBox, partRows, type Box, type Measure, type Pt } from "./geometry.js";
 import { planAlign, planDistribute, type AlignMode, type DistributeMode } from "./align.js";
 import { planArrange, planSameSize, type ArrangeMode, type SameSizeMode } from "./arrange.js";
 import type { Guide } from "./guides.js";
@@ -15,7 +15,7 @@ import { legendEntries } from "./legend.js";
 import { InlineInput } from "./inline-input.js";
 import { DOC_SHAPES, UNNAMED_KINDS, defaultStem, nextFreeName } from "../../diagram/authoring.js";
 import { addLoopPoint, lassoSelect, MIN_LASSO_POINTS } from "./lasso.js";
-import { DRAG_THRESHOLD, GRID, describeMove, handleBoxes, Interaction, snap, stepTab, tabOrder, type DropFeedback, type InteractionHost, type PointerInput, type Scene } from "./interaction.js";
+import { DRAG_THRESHOLD, GRID, applyPlan, describeMove, dropFeedbackAt, handleBoxes, Interaction, planResize, snap, stepTab, tabOrder, type DropFeedback, type InteractionHost, type PointerInput, type Scene } from "./interaction.js";
 import type { DragReport } from "../../ui-gestures.js";
 import type { LayoutResult } from "./layout.js";
 import { checkEdges, crossingPairs } from "./metrics.js";
@@ -32,11 +32,12 @@ import { buildScene } from "./scene.js";
 import { looksLikeShorthand, parseShorthand } from "../../shared/shorthand-parse.js";
 import { arrowPan, wheelFactor } from "./view-input.js";
 import { announcer } from "../shared/announce.js";
-import { edgeName, selectionAnnouncement } from "./names.js";
+import { edgeName, itemAnnouncement, selectionAnnouncement } from "./names.js";
+import { MODE_NAMES, acrossStep, arrowStep, describeOffset, firstFreeSpot, modeHint, pickStep, toggleAnnouncement, toggled, type ModeKind } from "./key-modes.js";
 import { keyAction } from "./keymap.js";
 import { freeArea, panToReveal, type Rect } from "./reveal.js";
 import { refusal, Tools, type FramePart, type Suggestion, type Tool } from "./tools.js";
-import { DARK_PALETTE, LIGHT_PALETTE, applyNodeStyles, buildSvg, edgeHandlesSvg, esc, overlaySvg, wrapStandalone } from "./svg.js";
+import { DARK_PALETTE, LIGHT_PALETTE, applyNodeStyles, buildSvg, edgeHandlesSvg, esc, nodeName, overlaySvg, wrapStandalone } from "./svg.js";
 
 export type Metrics = DiagramMetrics;
 
@@ -96,6 +97,10 @@ export class SvgRenderer implements DiagramRenderer {
   readonly ia: Interaction;
   readonly tools: Tools;
   private tool?: Tool;
+  /** A keyboard mode in place of a drag (D194), and moving without selecting (Shift+Space, D193). */
+  private mode?: KeyMode;
+  private browse?: { cur: string };
+  private readonly hint: HTMLElement;
   private editor?: InlineInput;
   /** The node a rename or description input is on. */
   private editing?: string;
@@ -162,6 +167,10 @@ export class SvgRenderer implements DiagramRenderer {
     this.tip.hidden = true;
     this.tip.setAttribute("role", "tooltip");
     host.append(this.tip);
+    this.hint = document.createElement("div");
+    this.hint.className = "mode-hint";
+    this.hint.hidden = true;
+    host.append(this.hint);
     const ihost: InteractionHost = {
       onSelection: (ids) => { this.selectedEdge = undefined; this.selectedFrame = undefined; this.selectedRow = undefined; this.lassoEdges.clear(); this.repaint(); this.tools.setSelection(this.vm, ids); this.announceSelection(ids); cb.onSelection(ids); },
       onPreview: (boxes, band) => { this.preview = boxes; this.band = band; this.repaint(); },
@@ -194,6 +203,8 @@ export class SvgRenderer implements DiagramRenderer {
     const known = new Set(this.vm?.edges.map((e) => e.id));
     const knownNodes = new Set(this.vm?.nodes.map((n) => n.id));
     this.vm = viewModel;
+    if (this.mode) this.endMode("The diagram changed, so the mode ended without a change");
+    if (this.browse && !(this.scene.get(this.browse.cur) || viewModel.edges.some((e) => e.id === this.browse!.cur))) this.endBrowse();
     this.rel = new Map(layout.boxes);
     this.mins = new Map(layout.mins);
     this.layoutRoutes = new Map(layout.routes);
@@ -455,6 +466,13 @@ export class SvgRenderer implements DiagramRenderer {
 
   /** Select an item of the Tab order, bring it into view and say it. */
   private goToItem(id: string): void {
+    if (this.browse) {
+      this.browse.cur = id;
+      this.revealIds([id]);
+      this.repaintOverlay();
+      if (this.vm) announcer().settle(`${itemAnnouncement(this.vm, this.itemOrder(), id)}, ${this.selectedSet().has(id) ? "selected" : "not selected"}`);
+      return;
+    }
     if (this.vm?.edges.some((e) => e.id === id) && !this.vm.nodes.some((n) => n.id === id)) this.selectEdge(id);
     else { this.ia.flushNudge(); this.ia.setSelection([id]); }
     this.revealIds([id]);
@@ -467,23 +485,28 @@ export class SvgRenderer implements DiagramRenderer {
    */
   private canvasKey(e: KeyboardEvent): boolean {
     const a = keyAction(e);
-    if (!a || e.target !== this.svg || this.editor || this.frameEditor || this.quick || this.cg || this.lasso || this.rg || document.querySelector(".ctx-menu")) return false;
+    if (!a || e.target !== this.svg || this.editor || this.frameEditor || this.quick || (this.cg && !(this.cg.sticky && this.tool)) || this.lasso || this.rg || document.querySelector(".ctx-menu")) return false;
     const say = (text: string) => announcer().settle(text);
     const pct = () => `${Math.round(this.view.k * 100)}%`;
     let acted = true;
     switch (a) {
       case "next": case "prev": case "first": case "last": {
         const order = this.itemOrder();
-        const to = a === "first" ? order[0] : a === "last" ? order[order.length - 1] : stepTab(order, this.currentItem(), a === "next" ? 1 : -1);
+        const to = a === "first" ? order[0] : a === "last" ? order[order.length - 1] : stepTab(order, this.browse?.cur ?? this.currentItem(), a === "next" ? 1 : -1);
         if (to === undefined) acted = false;
-        else this.goToItem(to);
+        else {
+          this.goToItem(to);
+          this.connectLook(to);
+        }
         break;
       }
+      case "toggle": if (!e.repeat) this.shiftSpace(); break;
       case "zoomIn": this.zoomBy(1.25); say(`Zoom ${pct()}`); break;
       case "zoomOut": this.zoomBy(0.8); say(`Zoom ${pct()}`); break;
       case "fit": this.fit(); say(`Fit, ${pct()}`); break;
       case "actual": this.zoomBy(1 / this.view.k); say("Zoom 100%"); break;
       case "menu": {
+        if (this.browse) { this.openItemMenu(this.browse.cur); break; }
         const line = this.currentItem();
         if (this.lassoEdges.size > 0) { acted = false; break; }
         if (this.selectedEdge !== undefined && line === this.selectedEdge) {
@@ -782,7 +805,7 @@ export class SvgRenderer implements DiagramRenderer {
 
   private repaintOverlay(): void {
     const { boxes, handles } = this.selectionBoxes();
-    this.overlay.innerHTML = overlaySvg(boxes, handles, this.band, {}, this.view.k) + this.edgeHandles({}) + this.connectOverlay({}) + this.dropFeedbackSvg() + this.dropHighlight() + this.guidesSvg() + this.lassoOverlay() + this.snapPointsSvg() + this.rowOverlay() + markerSvg(this.markerSpecs(), this.view.k);
+    this.overlay.innerHTML = overlaySvg(boxes, handles, this.band, {}, this.view.k) + this.edgeHandles({}) + this.connectOverlay({}) + this.dropFeedbackSvg() + this.dropHighlight() + this.guidesSvg() + this.lassoOverlay() + this.snapPointsSvg() + this.rowOverlay() + this.ringSvg() + markerSvg(this.markerSpecs(), this.view.k);
     // The drawing's `selected` flags follow the selection.
     for (const g of this.world.querySelectorAll<SVGGElement>("g[data-node]")) {
       this.markNode(g);
@@ -1275,6 +1298,8 @@ export class SvgRenderer implements DiagramRenderer {
     svg.addEventListener("pointerdown", (e) => {
       svg.setAttribute("data-pointer", "true");
       closeMenu();
+      if (this.mode) this.endMode();
+      if (this.browse) this.endBrowse();
       svg.focus({ preventScroll: true });
       // Gestures on the canvas must never select the SVG text labels.
       e.preventDefault();
@@ -1417,14 +1442,16 @@ export class SvgRenderer implements DiagramRenderer {
     svg.addEventListener("keydown", (e) => {
       // The first key after a pointer gesture: the selected node's quick-connect handles show (D152).
       if (svg.hasAttribute("data-pointer")) { svg.removeAttribute("data-pointer"); this.repaintOverlay(); }
+      if (this.modeKey(e) || this.browseEscape(e)) return;
       // An inline input that lost focus after an error is still open: Escape cancels it (and so the ghost and the tool behind it).
       if (e.key === "Escape" && this.lasso) { this.cancelLasso(); e.preventDefault(); return; }
       if (e.key === "Escape" && this.editor) { this.editor.cancel(); e.preventDefault(); return; }
       if (e.key === "Escape" && (this.cg || this.quick)) { this.cancelConnect(); e.preventDefault(); return; }
       if (e.key === "Escape" && this.cancelLineGesture()) { e.preventDefault(); return; }
+      if (e.key === "Escape" && !this.tool && this.lassoEdges.size > 0 && e.target === svg) { this.ia.setSelection([]); this.applyMixed(new Set()); e.preventDefault(); return; }
       if (e.key === "Escape" && !this.tool && this.selectedEdge !== undefined) { this.selectedEdge = undefined; this.repaint(); this.tools.setSelection(this.vm, this.ia.selection); }
       if (e.key === "Escape" && this.tool) { this.setTool(undefined); e.preventDefault(); return; }
-      if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey && this.drillKey(e)) return;
+      if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey && (this.toolEnter(e) || this.drillKey(e))) return;
       if (this.canvasKey(e)) return;
       if (e.altKey && e.key === "Delete" && !this.editor && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
         const ids = this.selectedEdge !== undefined ? [this.selectedEdge] : [...this.ia.selection];
@@ -1503,6 +1530,340 @@ export class SvgRenderer implements DiagramRenderer {
     if (names.length) this.cb.onDrop(names, at);
   }
 
+  // ---- keyboard: moving without selecting, placing and connecting by Enter, modes (D193, D194) ----------------
+
+  private say(text: string, force = true): void { announcer().say(text, force); }
+
+  private showHint(text: string): void { this.hint.textContent = text; this.hint.hidden = false; }
+
+  private itemName(id: string): string {
+    const n = this.vm?.nodes.find((x) => x.id === id);
+    if (n) return nodeName(n);
+    const e = this.vm?.edges.find((x) => x.id === id);
+    return e && this.vm ? edgeName(e, this.vm.nodes) : id;
+  }
+
+  /** A point that is on the node itself, not on something nested in it (a header point, else the centre). */
+  private pointOnNode(id: string): Pt {
+    const b = this.scene.get(id)?.abs ?? { x: 0, y: 0, w: 0, h: 0 };
+    const tries = [{ x: b.x + b.w / 2, y: b.y + 4 }, { x: b.x + 4, y: b.y + 4 }, { x: b.x + b.w / 2, y: b.y + b.h / 2 }];
+    return tries.find((q) => hit(this.scene, q) === id) ?? tries[2]!;
+  }
+
+  /** The menu of an item by key: a node, or a line at the middle of its route. */
+  private openItemMenu(id: string): void {
+    if (this.vm?.nodes.some((n) => n.id === id)) { this.openMenu(id); return; }
+    const pts = this.drawn.routes.get(id);
+    const m = pts?.[Math.floor((pts.length - 1) / 2)];
+    const r = this.svg.getBoundingClientRect();
+    this.openEdgeMenu(id, m ? r.left + this.view.x + m.x * this.view.k : r.left + 20, m ? r.top + this.view.y + m.y * this.view.k : r.top + 20);
+  }
+
+  /** "Add to Selection" or "Remove from Selection" for the item a menu is on. */
+  private selectionItems(id: string): { label: string; action: "addToSelection" | "removeFromSelection" }[] {
+    const sel = this.selectedSet();
+    if (sel.has(id)) return sel.size > 1 ? [{ label: "Remove from Selection", action: "removeFromSelection" }] : [];
+    return sel.size > 0 || this.browse ? [{ label: "Add to Selection", action: "addToSelection" }] : [];
+  }
+
+  /** Shift+Space: with nothing selected select the first item; with a selection start moving without selecting; then add or remove the current item. */
+  private shiftSpace(): void {
+    if (!this.browse) {
+      const sel = this.selectedSet();
+      const order = this.itemOrder();
+      const first = order.find((id) => sel.has(id));
+      if (first === undefined) { if (order[0] !== undefined) this.goToItem(order[0]); return; }
+      this.browse = { cur: this.currentItem() ?? first };
+      this.showHint(modeHint("browse"));
+      this.say(`${modeHint("browse")} ${this.vm ? itemAnnouncement(this.vm, order, this.browse.cur) : ""}`);
+      this.repaintOverlay();
+      return;
+    }
+    this.toggleSelect(this.browse.cur);
+  }
+
+  /** Add (`want` true), remove (false) or flip the item in the selection of nodes and lines. */
+  private toggleSelect(id: string, want?: boolean): void {
+    const vm = this.vm;
+    if (!vm) return;
+    const isLine = vm.edges.some((e) => e.id === id) && !vm.nodes.some((n) => n.id === id);
+    const lines = new Set([...this.lassoEdges, ...(this.selectedEdge !== undefined ? [this.selectedEdge] : [])]);
+    const nodes = this.ia.selection;
+    const r = toggled(isLine ? [...lines] : nodes, id);
+    if (want !== undefined && r.added !== want) return;
+    const nextNodes = isLine ? nodes : r.list;
+    const nextLines = new Set(isLine ? r.list : lines);
+    this.hostSelecting = true;
+    try {
+      this.ia.setSelection(nextNodes);
+      this.applyMixed(nextLines);
+      // One line alone is the selected line, as a click makes it.
+      if (nextNodes.length === 0 && nextLines.size === 1) this.selectEdge([...nextLines][0]!);
+    } finally { this.hostSelecting = false; }
+    this.say(toggleAnnouncement(this.itemName(id), r.added, this.selectedSet().size));
+    this.repaintOverlay();
+  }
+
+  private endBrowse(): void {
+    if (!this.browse) return;
+    this.browse = undefined;
+    if (!this.mode) this.hint.hidden = true;
+    this.repaintOverlay();
+  }
+
+  /** The first Escape ends moving without selecting and keeps the selection. */
+  private browseEscape(e: KeyboardEvent): boolean {
+    if (!this.browse || e.key !== "Escape" || e.target !== this.svg || document.querySelector(".ctx-menu")) return false;
+    this.endBrowse();
+    this.say("Moving without selecting ended, selection kept");
+    e.preventDefault();
+    e.stopPropagation();
+    return true;
+  }
+
+  /** The focus ring of the current item while moving without selecting, and of the choice in a mode. Drawn in the overlay, so it is not in exports. */
+  private ringSvg(): string {
+    const k = this.view.k;
+    const attrs = `class="cur-ring" fill="none" stroke-width="${2 / k}" stroke-dasharray="${6 / k} ${3 / k}" pointer-events="none"`;
+    const node = (id: string) => { const b = this.scene.get(id)?.abs; return b ? `<rect ${attrs} data-ring="${esc(id)}" x="${b.x - 3}" y="${b.y - 3}" width="${b.w + 6}" height="${b.h + 6}" rx="5"/>` : ""; };
+    const line = (pts: readonly Pt[] | undefined, id: string) => pts && pts.length > 1 ? `<polyline ${attrs} data-ring="${esc(id)}" points="${pts.map((q) => `${q.x},${q.y}`).join(" ")}"/>` : "";
+    const m = this.mode;
+    if (m) {
+      if (m.kind === "bend") { const pts = this.routeOf(m.id)?.pts; return pts ? line([pts[m.i]!, pts[m.i + 1]!].filter(Boolean), m.id) : ""; }
+      const c = m.list[m.i];
+      return c !== undefined && c !== "" && (m.kind !== "nestInto" || this.dropTarget === undefined) ? node(c) : "";
+    }
+    const cur = this.browse?.cur;
+    if (cur === undefined) return "";
+    return this.vm?.nodes.some((n) => n.id === cur) ? node(cur) : line(this.drawn.routes.get(cur), cur);
+  }
+
+  /** While a connection tool waits for its target, Tab shows the line to the chosen element and says whether it may end there. */
+  private connectLook(id: string): void {
+    const g = this.cg;
+    if (!g || !g.sticky || !this.tool || !this.vm?.nodes.some((n) => n.id === id)) return;
+    this.moveConnect(this.pointOnNode(id));
+    if (g.invalid) this.say(g.invalid);
+  }
+
+  /** Enter with a tool active (D193): a palette tool places its element, the connection tool chooses the source and then the target. Same paths as a click. */
+  private toolEnter(e: KeyboardEvent): boolean {
+    const tool = this.tool;
+    if (!tool || e.shiftKey || e.target !== this.svg || this.editor || this.frameEditor || this.quick || this.lasso || this.rg || document.querySelector(".ctx-menu")) return false;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.repeat) return true;
+    const sel = this.singleNode();
+    if (tool.kind === "add") {
+      if (this.pg?.placed) return true;
+      if (sel !== undefined && this.scene.get(sel)?.owner !== undefined) { this.tools.notice("A port cannot contain anything."); return true; }
+      const size = defaultNodeSize(tool.item.kind);
+      let area: Box, occupied: Box[];
+      if (sel !== undefined) {
+        const it = this.scene.get(sel)!;
+        area = { x: it.abs.x + PAD, y: it.abs.y + it.headerH + PAD, w: it.abs.w - 2 * PAD, h: it.abs.h - it.headerH - 2 * PAD };
+        occupied = this.scene.children(sel).map((c) => c.abs);
+      } else {
+        const f = this.freeRect(), v = this.view;
+        // The visible part, from the origin of the drawing on (nothing is placed in the empty space above and left of it).
+        const x0 = Math.max(0, (f.left - v.x) / v.k), y0 = Math.max(0, (f.top - v.y) / v.k);
+        area = { x: x0, y: y0, w: (f.right - v.x) / v.k - x0, h: (f.bottom - v.y) / v.k - y0 };
+        occupied = this.scene.items.filter((i) => i.owner === undefined).map((i) => i.abs);
+      }
+      const at = firstFreeSpot(occupied, area, size);
+      this.toolClick({ x: at.x, y: at.y, sx: 0, sy: 0, button: 0, shift: false, mod: false, space: false });
+      return true;
+    }
+    if (this.cg) {
+      if (sel === undefined || sel === this.cg.source) { this.say("Choose another element with Tab, then press Enter."); return true; }
+      this.pressConnect(this.pointOnNode(sel));
+      return true;
+    }
+    if (sel === undefined) { this.say("Choose the source with Tab, then press Enter."); return true; }
+    this.toolClick(this.pointOnNode(sel) as PointerInput);
+    if (this.cg) {
+      this.showHint("Connecting. Tab and Shift+Tab choose the target. Enter connects. Escape cancels.");
+      this.say(`Connecting from ${this.itemName(sel)}. Tab and Shift+Tab choose the target, Enter connects, Escape cancels.`);
+    }
+    return true;
+  }
+
+  private startMode(kind: KeyMode["kind"], id: string): void {
+    this.endMode();
+    this.endBrowse();
+    const vm = this.vm, it = this.scene.get(id);
+    if (!vm) return;
+    const m: KeyMode = { kind, id, list: [], i: -1, dx: 0, dy: 0 };
+    const order = this.itemOrder();
+    const refuse = () => this.tools.notice(`${MODE_NAMES[kind]} is not available for this item.`);
+    if (kind === "reconnectSource" || kind === "reconnectTarget") {
+      const e = vm.edges.find((x) => x.id === id), pts = this.drawn.routes.get(id);
+      if (!e || !pts || !this.reconnectable(id)) return refuse();
+      const end = kind === "reconnectSource" ? "source" : "target";
+      const here = end === "source" ? e.source : e.target, other = end === "source" ? e.target : e.source;
+      m.list = order.filter((x) => vm.nodes.some((n) => n.id === x) && x !== here && (x !== other || e.style === "transition"));
+      const at = end === "source" ? pts[0]! : pts[pts.length - 1]!;
+      this.cg = { kind: "reconnect", source: other, relation: e.style as ConnGesture["relation"], edge: id, end, at, start: at, down: false, moved: true, sticky: false };
+    } else if (kind === "nestInto") {
+      const fb = it ? dropFeedbackAt(this.scene, id, { x: -1e9, y: -1e9 }) : undefined;
+      if (!it || !fb) return refuse();
+      const all = new Set([...fb.valid, ...fb.invalid]);
+      m.list = [...order.filter((x) => all.has(x)), ...(it.parent !== undefined ? [""] : [])];
+      this.dropFb = { valid: fb.valid, invalid: fb.invalid };
+    } else if (kind === "resize") {
+      if (!it || it.owner !== undefined) return refuse();
+    } else if (kind === "bend") {
+      const r = this.routeOf(id);
+      if (!r || r.pts.length < 2) return refuse();
+      m.list = r.pts.slice(1).map((_, i) => String(i));
+      m.i = Math.floor((r.pts.length - 2) / 2);
+    } else {
+      const l = this.labelOf(id);
+      if (!l) return refuse();
+      this.rg = { kind: kind === "resizeLabel" ? "lresize" : "lmove", id, start: { x: 0, y: 0 }, box: l.box, pts: l.pts, sized: l.layout?.w !== undefined, ...(l.layout ? { cur: l.layout } : {}), moved: false };
+    }
+    this.mode = m;
+    this.showHint(modeHint(kind));
+    if (kind === "bend") this.bendSegment(m, m.i, modeHint(kind));
+    else this.say(modeHint(kind));
+    this.repaintOverlay();
+  }
+
+  /** Leave the mode without a change; `why` is said when given. `keepLine` leaves the route or label gesture for the caller to end. */
+  private endMode(why?: string, keepLine = false): void {
+    const m = this.mode;
+    if (!m) return;
+    this.mode = undefined;
+    this.hint.hidden = true;
+    if (!keepLine) this.cancelLineGesture();
+    if (m.kind === "reconnectSource" || m.kind === "reconnectTarget") this.cancelConnect();
+    this.dropFb = undefined;
+    this.dropTarget = undefined;
+    this.dropFrom = undefined;
+    if (m.kind === "resize") { this.preview = undefined; this.repaint(); }
+    this.repaintOverlay();
+    if (why !== undefined) this.say(why);
+  }
+
+  /** Keys inside a mode belong to it: Tab, arrows, Enter and Escape act; other keys without Ctrl, Cmd or Alt do nothing. */
+  private modeKey(e: KeyboardEvent): boolean {
+    const m = this.mode;
+    if (!m || e.target !== this.svg || document.querySelector(".ctx-menu")) return false;
+    if (e.ctrlKey || e.metaKey || e.altKey) return false;
+    const step = arrowStep(e.key, e.shiftKey, GRID);
+    const picks = m.kind === "reconnectSource" || m.kind === "reconnectTarget" || m.kind === "nestInto" || m.kind === "bend";
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.key === "Escape") this.endMode(`${MODE_NAMES[m.kind]} left without a change`);
+    else if (e.repeat && e.key === "Enter") return true;
+    else if (e.key === "Enter") this.applyMode(m);
+    else if (e.key === "Tab" && picks) this.pickMode(m, e.shiftKey ? -1 : 1);
+    else if (step && !picks) this.arrowMode(m, step);
+    else if (step && m.kind === "bend") this.arrowMode(m, step);
+    return true;
+  }
+
+  private pickMode(m: KeyMode, dir: 1 | -1): void {
+    m.i = pickStep(m.list.length, m.i, dir);
+    if (m.i < 0) { this.say("There is nothing to choose."); return; }
+    if (m.kind === "bend") { this.bendSegment(m, m.i); return; }
+    const c = m.list[m.i]!;
+    if (m.kind === "nestInto") {
+      const problem = this.nestProblem(m, c);
+      this.dropTarget = problem === undefined ? (c === "" ? {} : { id: c }) : undefined;
+      this.dropFrom = m.id;
+      this.repaintOverlay();
+      this.say(c === "" ? `The diagram's top level${problem ? `: ${problem}` : ", Enter moves it out"}` : `${this.itemName(c)}${problem ? `: ${problem}` : ", Enter nests it here"}`);
+      return;
+    }
+    this.moveConnect(this.pointOnNode(c));
+    const g = this.cg;
+    this.repaintOverlay();
+    this.say(`${this.itemName(c)}${g?.invalid ? `: ${g.invalid}` : ", Enter reconnects the line here"}`);
+  }
+
+  /** Why the chosen container cannot take the node, or undefined: the same rule as a drop (the lists of `dropFeedbackAt`). */
+  private nestProblem(m: KeyMode, c: string): string | undefined {
+    if (c === "") return undefined;
+    const fb = dropFeedbackAt(this.scene, m.id, { x: -1e9, y: -1e9 });
+    return fb?.invalid.includes(c) ? `${this.itemName(c)} cannot contain ${this.itemName(m.id)}` : undefined;
+  }
+
+  private bendSegment(m: KeyMode, i: number, lead = ""): void {
+    const r = this.routeOf(m.id);
+    if (!r) return;
+    this.cancelLineGesture();
+    m.i = i;
+    m.dx = m.dy = 0;
+    m.horizontal = isHorizontal(r.pts[i]!, r.pts[i + 1]!);
+    this.rg = { kind: "seg", id: m.id, i, start: { x: 0, y: 0 }, base: r.pts, src: r.src, tgt: r.tgt, moved: false };
+    this.repaintOverlay();
+    this.say(`${lead ? lead + " " : ""}Segment ${i + 1} of ${r.pts.length - 1}, ${m.horizontal ? "horizontal, moves up and down" : "vertical, moves left and right"}`);
+  }
+
+  private arrowMode(m: KeyMode, step: Pt): void {
+    const at = (x: number, y: number) => ({ x, y, sx: 0, sy: 0, button: 0, shift: false, mod: false, space: false });
+    if (m.kind === "resize") {
+      m.dx += step.x;
+      m.dy += step.y;
+      const plan = planResize(this.scene, m.id, "se", m.dx, m.dy, this.ia.snapping);
+      this.preview = plan.size ? applyPlan(this.scene, plan) : undefined;
+      this.repaint();
+      const b = plan.get(m.id) ?? this.scene.get(m.id)?.rel;
+      this.say(b ? `Width ${Math.round((b as { w?: number }).w ?? 0)}, height ${Math.round((b as { h?: number }).h ?? 0)}` : "No change");
+      return;
+    }
+    if (m.kind === "bend") {
+      const d = acrossStep(m.horizontal === true, step);
+      if (d === undefined) { this.say(m.horizontal ? "This segment moves up and down." : "This segment moves left and right."); return; }
+      if (m.horizontal) m.dy += d; else m.dx += d;
+    } else { m.dx += step.x; m.dy += step.y; }
+    this.moveLineGesture(at(m.dx, m.dy));
+    const g = this.rg;
+    if (g && g.moved && !g.out) this.say(m.kind === "bend" ? "That segment cannot move there." : "No change");
+    else this.say(`${m.kind === "bend" ? "Segment" : m.kind === "moveLabel" ? "Label moved" : "Label resized by"} ${describeOffset(m.dx, m.dy)}`);
+  }
+
+  private applyMode(m: KeyMode): void {
+    const refuse = (t: string) => this.tools.notice(t);
+    switch (m.kind) {
+      case "reconnectSource": case "reconnectTarget": {
+        const g = this.cg;
+        if (!g || m.i < 0) return refuse("Choose an element with Tab first.");
+        if (g.target === undefined) return refuse(g.invalid ?? "That element cannot be the end of the line.");
+        const [end, nodeId] = [g.end!, g.target];
+        this.endMode();
+        this.cb.onModel({ kind: "reconnect", id: m.id, end, nodeId });
+        return;
+      }
+      case "nestInto": {
+        if (m.i < 0) return refuse("Choose a container with Tab first.");
+        const t = m.list[m.i]!;
+        const problem = this.nestProblem(m, t);
+        if (problem) return refuse(problem);
+        this.endMode();
+        this.cb.onModel({ kind: "nest", id: m.id, ...(t !== "" ? { targetId: t } : {}) });
+        return;
+      }
+      case "resize": {
+        const { dx, dy } = m;
+        if (!dx && !dy) return void this.endMode("Resize left without a change");
+        this.endMode();
+        this.ia.arrange((s) => planResize(s, m.id, "se", dx, dy, this.ia.snapping), "Resize");
+        return;
+      }
+      default: {
+        const g = this.rg;
+        if (!g || !g.moved || (!m.dx && !m.dy)) return void this.endMode(`${MODE_NAMES[m.kind]} left without a change`);
+        if (!g.out) return refuse(m.kind === "bend" ? "That segment cannot move there; move it back or press Escape." : "The label cannot be there.");
+        this.mode = undefined;
+        this.hint.hidden = true;
+        this.endLineGesture();
+        this.repaintOverlay();
+      }
+    }
+  }
+
   // ---- context menu ----------------------------------------------------------------------
 
   /** The entry, do and exit action items of a state node's menu, and Add Transition (D115). */
@@ -1531,7 +1892,10 @@ export class SvgRenderer implements DiagramRenderer {
       ...drillItems(this.canGoUp, n.resolved),
       ...(editable ? [{ label: "Rename", action: "rename" as const }] : []),
       ...(editable && DOC_SHAPES.has(n.shape) ? [{ label: n.props?.documentation ? "Edit Description" : "Add Description", action: "description" as const }] : []),
+      ...this.selectionItems(id),
       ...(n.resolved ? [{ label: "Go to Definition", action: "goto" as const }] : []),
+      ...(n.resolved && this.scene.get(id)?.owner === undefined ? [{ label: "Resize", action: "mode:resize" as const }] : []),
+      ...(editable && dropFeedbackAt(this.scene, id, { x: -1e9, y: -1e9 }) ? [{ label: "Nest Into\u2026", action: "mode:nestInto" as const }] : []),
       ...(n.resolved && FREE_DIAGRAMS.has(this.vm!.kind) ? [{ label: "Show/Hide Parts and Ports\u2026", action: "showHideMembers" as const }, { label: "Display Related Elements\u2026", action: "displayRelated" as const }] : []),
       ...(n.resolved ? (n.compartmentTitles ?? []) : []).map((t) => ({ label: compartmentLabel(t, !(n.hiddenCompartments ?? []).includes(t)), action: `compartment:${t}` as const, checked: !(n.hiddenCompartments ?? []).includes(t) })),
       ...(relatePair(sel, id, (x) => this.vm?.nodes.find((v) => v.id === x)?.resolved === true) ? [{ label: "Create Relationship\u2026", action: "relate" as const }] : []),
@@ -1564,7 +1928,12 @@ export class SvgRenderer implements DiagramRenderer {
     if (!e) return;
     const modelEditable = e.resolved && !e.derived && !e.implied && e.locked === undefined;
     const placed = !e.fixed && (!!e.points?.length || !!e.labelLayout || !!e.snap);
-    const items: { label: string; action: MenuAction }[] = [
+    const label = this.labelOf(id);
+    const items: MenuItem<MenuAction>[] = [
+      ...this.selectionItems(id),
+      ...(this.reconnectable(id) ? [{ label: "Reconnect Source", action: "mode:reconnectSource" as const }, { label: "Reconnect Target", action: "mode:reconnectTarget" as const }] : []),
+      ...(this.routeOf(id) ? [{ label: "Bend", action: "mode:bend" as const }] : []),
+      ...(label ? [{ label: "Move Label", action: "mode:moveLabel" as const }, { label: "Resize Label", action: "mode:resizeLabel" as const }, ...(label.layout ? [{ label: "Reset Label Position and Size", action: "labelReset" as const }] : []), { label: "Wrap Text", action: "labelWrap" as const, checked: label.layout?.wrap !== false }] : []),
       ...(placed ? [{ label: "Reset Position", action: "resetPosition" as const }] : []),
       ...(e.derived ? [] : [{ label: "Remove from Diagram", action: "remove" as const }]),
       ...(modelEditable ? [{ label: "Delete from Model\u2026", action: "deleteModel" as const }] : []),
@@ -1581,8 +1950,14 @@ export class SvgRenderer implements DiagramRenderer {
 
   /** The action a menu item performs (also what the test gesture "menu" calls). */
   invoke(action: MenuAction, id: string): void {
+    if (action === "addToSelection" || action === "removeFromSelection") { this.toggleSelect(id, action === "addToSelection"); return; }
+    if (action.startsWith("mode:")) { this.startMode(action.slice(5) as KeyMode["kind"], id); return; }
     if (this.vm?.edges.some((e) => e.id === id)) {
-      if (action === "deleteModel") this.cb.onModel({ kind: "deleteFromModel", ids: [id] });
+      if (action === "labelReset" || action === "labelWrap") {
+        const l = this.labelOf(id);
+        if (l && action === "labelReset" && l.layout) this.emitEdge("Label", { id, label: null });
+        else if (l && action === "labelWrap") this.emitEdge("Label", { id, label: toggleWrap(l.layout, l.box, l.pts) });
+      } else if (action === "deleteModel") this.cb.onModel({ kind: "deleteFromModel", ids: [id] });
       else if (action === "resetPosition") { this.pendingRoutes.delete(id); this.overrides.delete(id); this.cb.onEdit({ kind: "edgeLayout", label: "Reset", edges: [{ id, points: null, label: null, snap: null }] }); }
       else if (action === "remove") { this.selectedEdge = undefined; this.cb.onEdit({ kind: "remove", ids: [id] }); }
       return;
@@ -1948,6 +2323,7 @@ export class SvgRenderer implements DiagramRenderer {
     this.quick?.el.remove();
     this.quick = undefined;
     this.tip.hidden = true;
+    if (!this.mode && !this.browse) this.hint.hidden = true;
     this.svg.style.cursor = "";
     if (had) this.repaintOverlay();
   }
@@ -2687,7 +3063,7 @@ export class SvgRenderer implements DiagramRenderer {
       if (!box || g.getAttribute("data-shape") === "port") continue;
       for (const t of g.querySelectorAll<SVGTextElement>("text")) if (t.getBBox().width > box.w + 0.5) overflows++;
     }
-    const selected = [...this.ia.selection, ...(this.selectedEdge !== undefined ? [this.selectedEdge] : [])];
+    const selected = [...this.ia.selection, ...this.lassoEdges, ...(this.selectedEdge !== undefined ? [this.selectedEdge] : [])];
     const named = selected.filter((id) => (this.world.querySelector(`g[data-node="${CSS.escape(id)}"]`)?.getAttribute("aria-label") ?? "").length > 0).length;
     const edges = vm.edges.map((e) => ({ id: e.id, source: e.source, target: e.target, style: e.style, ...(e.label !== undefined ? { label: e.label } : {}), ...(e.order !== undefined ? { order: e.order } : {}), ...(e.unordered ? { unordered: true } : {}), ...(this.drawn.labels.has(e.id) && e.label !== undefined ? { labelBox: { ...this.drawn.labels.get(e.id)! }, labelLines: this.drawn.labelLines.get(e.id) ?? [e.label], ...(this.drawn.laidOut.has(e.id) ? { labelLaidOut: true } : {}) } : {}), points: (this.drawn.routes.get(e.id) ?? []).map((p) => ({ x: p.x, y: p.y })) }));
     return {
@@ -2746,6 +3122,9 @@ export class SvgRenderer implements DiagramRenderer {
   static snap(v: number): number { return snap(v); }
 }
 
+/** A keyboard mode in place of a drag (D194): the item it acts on, the choices Tab steps through (a container id, "" for the diagram\u2019s top level), and the offset the arrows built up. */
+interface KeyMode { kind: Exclude<ModeKind, "browse">; id: string; list: string[]; i: number; dx: number; dy: number; horizontal?: boolean }
+
 interface ConnGesture {
   /** A new line from a node, or a line's end being moved. */
   kind: "connect" | "reconnect";
@@ -2792,7 +3171,7 @@ const ALIGN_ITEMS: { label: string; action: AlignCommand }[] = [
 ];
 const isAlign = (a: string): a is AlignCommand => a in ALIGN_BY_COMMAND;
 const FREE_DIAGRAMS = new Set(["general", "interconnection", "requirements"]);
-type MenuAction = "resetPosition" | "duplicate" | "redefine" | "addItem" | "setDirection" | "addTransition" | `stateAction:${string}` | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "openInside" | "goUp" | "shownIn" | "description" | NodeCommand | `compartment:${string}` | AlignCommand;
+type MenuAction = "resetPosition" | "duplicate" | "redefine" | "addItem" | "setDirection" | "addTransition" | `stateAction:${string}` | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "openInside" | "goUp" | "shownIn" | "description" | "addToSelection" | "removeFromSelection" | "labelReset" | "labelWrap" | `mode:${KeyMode["kind"]}` | NodeCommand | `compartment:${string}` | AlignCommand;
 
 /** `light`, `dark` or `hc`, from the classes VS Code puts on the webview body. */
 function themeOf(): string {
