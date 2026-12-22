@@ -515,10 +515,10 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__diagram__check {
-        // hash: c66ba553c0d86e0e
+        // hash: 7518711df273c41d
         @CodeRef { path = "crates/sysml-core/src/diagram/check.rs"; symbol = "crates::sysml-core::diagram::check"; 'language' = "rust"; }
         action bar_problems {
-            // hash: 3099074bcc8c74ae
+            // hash: 0ada1176f713adb5
             @CodeRef { path = "crates/sysml-core/src/diagram/check.rs"; symbol = "crates::sysml-core::diagram::check::bar_problems"; 'language' = "rust"; }
         }
         action crossing_pairs {
@@ -530,11 +530,11 @@ package PhysicalModel {
             @CodeRef { path = "crates/sysml-core/src/diagram/check.rs"; symbol = "crates::sysml-core::diagram::check::crossings_problem"; 'language' = "rust"; }
         }
         action line_overlap_problem {
-            // hash: d336d6cbb5587130
+            // hash: 0f30760072a748a3
             @CodeRef { path = "crates/sysml-core/src/diagram/check.rs"; symbol = "crates::sysml-core::diagram::check::line_overlap_problem"; 'language' = "rust"; }
         }
         action overlap_pairs {
-            // hash: 772902f3d140dfef
+            // hash: 645f30e954f09e71
             @CodeRef { path = "crates/sysml-core/src/diagram/check.rs"; symbol = "crates::sysml-core::diagram::check::overlap_pairs"; 'language' = "rust"; }
         }
         action overlaps {
@@ -7416,10 +7416,10 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_bar {
-        // hash: 2c4b18619fdcf360
+        // hash: 1475d010071d538f
         @CodeRef { path = "src/webview/diagram/bar.ts"; symbol = "src/webview/diagram/bar"; 'language' = "typescript"; }
         action barProblems {
-            // hash: 1368f05e2ff30065
+            // hash: 692030c4199ecbda
             @CodeRef { path = "src/webview/diagram/bar.ts"; symbol = "src/webview/diagram/bar#barProblems"; 'language' = "typescript"; }
         }
     }
@@ -7864,10 +7864,10 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_label_on_line {
-        // hash: 789741583d683e78
+        // hash: 4b1f01817e8661a4
         @CodeRef { path = "src/webview/diagram/label-on-line.ts"; symbol = "src/webview/diagram/label-on-line"; 'language' = "typescript"; }
         action labelOnOwnLine {
-            // hash: 6a33ccb5cfa18876
+            // hash: 3e537ebcd76d23ac
             @CodeRef { path = "src/webview/diagram/label-on-line.ts"; symbol = "src/webview/diagram/label-on-line#labelOnOwnLine"; 'language' = "typescript"; }
         }
     }
@@ -8096,22 +8096,18 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_line_overlap {
-        // hash: fb28c879783ba105
+        // hash: 8963e07b10d344c7
         @CodeRef { path = "src/webview/diagram/line-overlap.ts"; symbol = "src/webview/diagram/line-overlap"; 'language' = "typescript"; }
         action overlapBetween {
-            // hash: 57dd303e7ac715ef
+            // hash: 4a67b9f16f53a050
             @CodeRef { path = "src/webview/diagram/line-overlap.ts"; symbol = "src/webview/diagram/line-overlap#overlapBetween"; 'language' = "typescript"; }
         }
         action overlapsOf {
-            // hash: 774a3b483f415efc
+            // hash: ca1b6f19713dbd34
             @CodeRef { path = "src/webview/diagram/line-overlap.ts"; symbol = "src/webview/diagram/line-overlap#overlapsOf"; 'language' = "typescript"; }
         }
-        action readAsOne {
-            // hash: 5f42312fee64b19b
-            @CodeRef { path = "src/webview/diagram/line-overlap.ts"; symbol = "src/webview/diagram/line-overlap#readAsOne"; 'language' = "typescript"; }
-        }
         action separateOverlaps {
-            // hash: ea96c7181ad4741b
+            // hash: 388b9f47d276df00
             @CodeRef { path = "src/webview/diagram/line-overlap.ts"; symbol = "src/webview/diagram/line-overlap#separateOverlaps"; 'language' = "typescript"; }
         }
     }
@@ -8408,7 +8404,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_routing {
-        // hash: 24413810736a08de
+        // hash: b324c5d5a640ef69
         @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing"; 'language' = "typescript"; }
         action alongBorder {
             // hash: 9002b8c55ffd82d4
@@ -8419,7 +8415,7 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#attachToHeader"; 'language' = "typescript"; }
         }
         action boxRouteDist {
-            // hash: 9bef7aa4c35df6af
+            // hash: 255fc9e6d252a7fc
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#boxRouteDist"; 'language' = "typescript"; }
         }
         action clean {
@@ -8672,14 +8668,14 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_svg {
-        // hash: 43a6d834e895852f
+        // hash: 005c53741496fab6
         @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg"; 'language' = "typescript"; }
         action applyNodeStyles {
             // hash: dce45c925aa9fbef
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#applyNodeStyles"; 'language' = "typescript"; }
         }
         action buildSvg {
-            // hash: 2891db7eec1e46e2
+            // hash: be3f16c4133bb872
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#buildSvg"; 'language' = "typescript"; }
         }
         action contextHighlightSvg {
@@ -17313,15 +17309,9 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_legend_legendEntries_to_src_webview_diagram_legend_nodeKindLabel from src_webview_diagram_legend::legendEntries to src_webview_diagram_legend::nodeKindLabel;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_webview_diagram_line_overlap_overlapsOf_to_src_webview_diagram_line_overlap_readAsOne from src_webview_diagram_line_overlap::overlapsOf to src_webview_diagram_line_overlap::readAsOne;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_webview_diagram_line_overlap_readAsOne_to_src_webview_diagram_line_overlap_overlapBetween from src_webview_diagram_line_overlap::readAsOne to src_webview_diagram_line_overlap::overlapBetween;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_webview_diagram_line_overlap_separateOverlaps_to_src_webview_diagram_geometry_boundsOf from src_webview_diagram_line_overlap::separateOverlaps to src_webview_diagram_geometry::boundsOf;
+    dependency call_src_webview_diagram_line_overlap_overlapsOf_to_src_webview_diagram_line_overlap_overlapBetween from src_webview_diagram_line_overlap::overlapsOf to src_webview_diagram_line_overlap::overlapBetween;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_line_overlap_separateOverlaps_to_src_webview_diagram_line_overlap_overlapBetween from src_webview_diagram_line_overlap::separateOverlaps to src_webview_diagram_line_overlap::overlapBetween;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_webview_diagram_line_overlap_separateOverlaps_to_src_webview_diagram_line_overlap_readAsOne from src_webview_diagram_line_overlap::separateOverlaps to src_webview_diagram_line_overlap::readAsOne;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_loops_labelSize_to_src_webview_diagram_geometry_wrapText from src_webview_diagram_loops::labelSize to src_webview_diagram_geometry::wrapText;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

@@ -613,6 +613,8 @@ export interface LabelContext {
   pad?: number;
   /** How far from its line a label may sit (default LABEL_REACH). */
   reach?: number;
+  /** The bounds of each of `routes`, when the caller has them: the same lines are asked for many labels. */
+  bounds?: (r: readonly Pt[]) => Box;
 }
 
 /** Half-size of the zone around a route end that a label keeps off (the arrowhead). */
@@ -663,11 +665,20 @@ function segMeetsBox(p: Pt, q: Pt, b: Box): boolean {
 
 /** Distance from a box to a segment (0 when they touch). */
 function boxSegDist(b: Box, p: Pt, q: Pt): number {
+  // A level or upright segment is a box without width: no corner has to be tried.
+  if (p.x === q.x || p.y === q.y) {
+    const dx = Math.max(b.x - Math.max(p.x, q.x), 0, Math.min(p.x, q.x) - b.x - b.w), dy = Math.max(b.y - Math.max(p.y, q.y), 0, Math.min(p.y, q.y) - b.y - b.h);
+    return dx === 0 ? dy : dy === 0 ? dx : Math.hypot(dx, dy);
+  }
   if (segMeetsBox(p, q, b)) return 0;
   const corners = [{ x: b.x, y: b.y }, { x: b.x + b.w, y: b.y }, { x: b.x, y: b.y + b.h }, { x: b.x + b.w, y: b.y + b.h }];
   return Math.min(ptBoxDist(p, b), ptBoxDist(q, b), ...corners.map((c) => ptSegDist(c, p, q)));
 }
-export const boxRouteDist = (b: Box, pts: readonly Pt[]): number => Math.min(Infinity, ...pts.slice(1).map((q, i) => boxSegDist(b, pts[i]!, q)));
+export function boxRouteDist(b: Box, pts: readonly Pt[]): number {
+  let d = Infinity;
+  for (let i = 1; i < pts.length && d > 0; i++) d = Math.min(d, boxSegDist(b, pts[i - 1]!, pts[i]!));
+  return d;
+}
 
 /**
  * As `placeLabel`, but only a spot within LABEL_REACH of the line and nearer to it than to any other line (issue 248);
@@ -677,7 +688,14 @@ export function placeLabelNear(pts: readonly Pt[], w: number, h: number, avoid: 
   return placeLabelImpl(pts, w, h, avoid, ctx, true);
 }
 
-function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonly Box[], ctx: LabelContext, strict: boolean): Rect | undefined {
+function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonly Box[], ctx0: LabelContext, strict: boolean): Rect | undefined {
+  const boundsAt = ctx0.bounds ?? boundsOfPts;
+  let ctx = ctx0;
+  if (strict) {
+    // The label ends up within `reach` of its line, and what is further from it than the line is no matter: only what is near the line is looked at.
+    const zone = grow(boundsOfPts(pts), 2 * (ctx0.reach ?? LABEL_REACH) + w + h + 20), inZone = (b: Box): boolean => b.x <= zone.x + zone.w && b.x + b.w >= zone.x && b.y <= zone.y + zone.h && b.y + b.h >= zone.y;
+    ctx = { ...ctx0, nodes: ctx0.nodes?.filter(inZone), containers: ctx0.containers?.filter(inZone), labels: ctx0.labels?.filter(inZone), routes: ctx0.routes?.filter((r) => inZone(boundsAt(r))) } as LabelContext;
+  }
   const segs = pts.slice(1).map((q, i) => ({ p: pts[i]!, q, len: Math.abs(q.x - pts[i]!.x) + Math.abs(q.y - pts[i]!.y) })).sort((s, t) => t.len - s.len);
   const cands: Rect[] = [];
   // The middle of the longest stretch of a segment between the borders of the boxes it crosses, as a fraction of the
@@ -779,7 +797,7 @@ function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonl
   };
   // The first choice also keeps a few px from other labels, so two labels of close lines do not nearly touch (issue 281).
   // A route whose bounds miss the grown spot cannot cross it.
-  const routeBounds = (ctx.routes ?? []).map((r) => ({ r, b: boundsOfPts(r) }));
+  const routeBounds = (ctx.routes ?? []).map((r) => ({ r, b: boundsAt(r) }));
   const othersFreeMemo = new Map<Rect, boolean>();
   const othersFree = (c: Rect): boolean => {
     let v = othersFreeMemo.get(c);
@@ -801,7 +819,7 @@ function placeLabelImpl(pts: readonly Pt[], w: number, h: number, avoid: readonl
     list[0];
   // A spot near its own line first: within reach, and nearer to it than to any other line (issue 248).
   // Other routes by their bounds: one whose bounds are further than the label's own line cannot be nearer.
-  const others = (ctx.routes ?? []).map((r) => ({ r, b: boundsOfPts(r) }));
+  const others = routeBounds;
   const nearMemo = new Map<Rect, boolean>();
   const near = (c: Rect): boolean => {
     let v = nearMemo.get(c);

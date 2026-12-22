@@ -11,6 +11,8 @@ export interface LabelSize { w: number; h: number; lines: string[] }
 export interface OnLineRoom {
   /** Whether a box is a place for a label at all: off every node, and inside the drawing. */
   ok: (b: Box) => boolean;
+  /** The bounds of each of `others`, when the caller has them. */
+  bounds?: (r: readonly Pt[]) => Box;
   /** The other lines, the labels already placed and the arrow heads and diamonds of every line. */
   others: readonly (readonly Pt[])[]; labels: readonly Box[]; heads: readonly Box[];
 }
@@ -39,7 +41,7 @@ export function labelOnOwnLine(pts: readonly Pt[], sizes: readonly LabelSize[], 
   const segs = pts.slice(1).map((q, i) => ({ p: pts[i]!, q, len: Math.hypot(q.x - pts[i]!.x, q.y - pts[i]!.y) })).filter((s) => s.len > 1).sort((a, b) => b.len - a.len);
   // Only what comes near the line can be covered by a label on it.
   const reach = Math.max(0, ...sizes.map((z) => Math.max(z.w, z.h))) + CLEAR, own = boundsOfLine(pts);
-  const others = room.others.map((r) => ({ r, b: boundsOfLine(r) })).filter((o) => near(o.b, own, reach));
+  const others = room.others.map((r) => ({ r, b: (room.bounds ?? boundsOfLine)(r) })).filter((o) => near(o.b, own, reach));
   const labels = room.labels.filter((l) => near(l, own, reach)), heads = room.heads.filter((h) => near(h, own, reach));
   let best: LabelPlace | undefined;
   for (const z of sizes) for (const s of segs) {
@@ -48,11 +50,10 @@ export function labelOnOwnLine(pts: readonly Pt[], sizes: readonly LabelSize[], 
     const half = Math.max(0, (s.len - along) / 2), step = Math.max(3, half / 12), side = upright ? Math.max(0, z.w / 2 - INSIDE) : 0;
     for (const off of side ? [0, 1, -1, 2, -2, 3, -3, 4, -4].map((n) => (n * side) / 4) : [0]) for (let k = 0; k <= half; k += step) for (const sign of k ? [1, -1] : [1]) {
       const t = 0.5 + (sign * k) / s.len, box = { x: s.p.x + (s.q.x - s.p.x) * t + off - z.w / 2, y: s.p.y + (s.q.y - s.p.y) * t - z.h / 2, w: z.w, h: z.h };
-      if (!room.ok(box)) continue;
       let cost = k > half - FREE_END ? 0.5 : 0;
       for (const l of labels) if (near(box, l, 2)) cost += COVER.label;
       for (const h of heads) if (rectsOverlap(box, h)) cost += COVER.head;
-      if (best && cost >= best.cost) continue;
+      if ((best && cost >= best.cost) || !room.ok(box)) continue;
       for (const o of others) if (near(box, o.b, CLEAR) && boxRouteDist(box, o.r) < CLEAR) cost += COVER.line + (off && boxRouteDist({ x: box.x + z.w / 2, y: box.y + z.h / 2, w: 0, h: 0 }, o.r) <= Math.abs(off) ? COVER.misread : 0);
       if (best && cost >= best.cost) continue;
       best = { box, lines: z.lines, cost };
