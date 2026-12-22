@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import * as path from "node:path";
 import { pathToFileURL } from "node:url";
 import { idResolverFromSidecar } from "../src/diagram/allocation-lines.js";
+import { KIND_LABELS } from "../src/diagram/new-diagram.js";
 import { indexFromDocuments } from "../src/client/documents-index.js";
 import type { DocumentsResult } from "../src/client/server-index.js";
 import { resolveLinkedDiagram, type LinkContext } from "../src/markdown/resolve.js";
@@ -97,7 +98,7 @@ async function build(root: string, caseDir: string, sidecar: string | undefined)
     const size = (await write(`diagrams/${id}.json`, vm)) + (await write(`details/${id}.json`, detailsOf(vm)));
     if (size > MAX_DIAGRAM_BYTES) throw new Error(`${rel}: view model and details are ${size} bytes, over ${MAX_DIAGRAM_BYTES}`);
     total += size;
-    manifest.diagrams.push({ id, title: vm.frame?.title ?? path.basename(id), kind: vm.kind, root: vm.root });
+    manifest.diagrams.push({ id, title: vm.frame?.title ?? path.basename(id), kind: vm.kind, kindLabel: KIND_LABELS[vm.kind].label, root: vm.root });
   }
   total += await write("manifest.json", manifest);
   if (total > MAX_CASE_BYTES) throw new Error(`the viewer data is ${total} bytes, over ${MAX_CASE_BYTES}`);
