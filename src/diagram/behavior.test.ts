@@ -271,8 +271,10 @@ describe("transitions compartment and state actions of a state node", async () =
   it("lists the transitions of the state with their trigger and guard, and records which actions it has", () => {
     const vm = buildViewModel(doc, res, index);
     const s = vm.nodes.find((n) => n.label === "S")!;
-    expect(s.compartments?.find((c) => c.title === "transitions")?.lines).toEqual(["a → b: Go [ok]"]);
-    expect(s.compartmentTitles).toContain("transitions");
+    // The transition is drawn as a line, so the list does not repeat it; one without a line stays in it.
+    expect(s.compartments?.some((c) => c.title === "transitions") ?? false).toBe(false);
+    const undrawn = buildViewModel({ ...doc, edges: [] }, resolveDiagram({ ...doc, edges: [] }, index), index);
+    expect(undrawn.nodes.find((n) => n.label === "S")!.compartments?.find((c) => c.title === "transitions")?.lines).toEqual(["a → b: Go [ok]"]);
     expect(s.stateActions).toEqual(["entry"]);
     expect(vm.nodes.find((n) => n.label === "a")?.compartments?.some((c) => c.title === "transitions") ?? false).toBe(false);
   });

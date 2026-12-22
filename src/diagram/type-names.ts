@@ -31,6 +31,12 @@ export function typeMark(written: string, resolved?: string): string {
 export const markTrigger = (trigger: string, resolve: (name: string) => string | undefined): string =>
   (/^(?:when|at|after)\b/.test(trigger) ? trigger : trigger.replace(TRIGGER, (_, before: string, type: string) => before + typeMark(type, resolve(type))));
 
+const TYPED = new RegExp(`(:\\s*)(${NAME}(?:::${NAME})+)(?![\\w:(])`, "g");
+
+/** The text of an action of a state or of an effect (`locate : Pkg::Locate`): each qualified type after a colon marked. */
+export const markActionTypes = (text: string, resolve: (name: string) => string | undefined): string =>
+  text.replace(TYPED, (_, before: string, type: string) => before + typeMark(type, resolve(type)));
+
 /** The names of the path in a type or a feature chain (`A::B.c`: the path is `A::B`), and what follows the path. */
 function pathOf(written: string): { segs: string[]; rest: string } {
   const m = new RegExp(`^${NAME}(?:\\s*::\\s*${NAME})*`).exec(written)?.[0] ?? "";

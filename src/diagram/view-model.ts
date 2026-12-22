@@ -17,7 +17,7 @@ import { allocationLines, type IdResolver } from "./allocation-lines.js";
 import { nestFamily } from "../shared/nest-family.js";
 import { unescapeTerminator } from "../shared/terminator.js";
 import { DOC_SHAPES } from "./authoring.js";
-import { markTrigger, typeMark, typeNamer } from "./type-names.js";
+import { markActionTypes, markTrigger, typeMark, typeNamer } from "./type-names.js";
 import type { DiagramGroup } from "../shared/diagram-groups.js";
 import { bannerOf, frameOf, nodeStyleOf, exposedPackage, hidesInherited, isFlagged, showsIcons, hiddenCompartments, layoutDirectionOf, showsContainment, showsQuickHandles, showsSequenceContext, showsSwimlanes, showsLegend, visibleDocument } from "./style.js";
 
@@ -363,7 +363,10 @@ export function transitionLabel(name: string | undefined, t: { trigger?: string;
 }
 
 /** A transition whose trigger has its type marked; the guard and the effect are expressions and stay as they are. */
-const triggerMarked = <T extends { trigger?: string }>(t: T, index: ModelReader, owner: Element): T => (t.trigger ? { ...t, trigger: markTrigger(t.trigger, (n) => index.resolve(n, owner)?.qualifiedName) } : t);
+const triggerMarked = <T extends { trigger?: string; effect?: string }>(t: T, index: ModelReader, owner: Element): T => {
+  const resolve = (n: string) => index.resolve(n, owner)?.qualifiedName;
+  return { ...t, ...(t.trigger ? { trigger: markTrigger(t.trigger, resolve) } : {}), ...(t.effect ? { effect: markActionTypes(t.effect, resolve) } : {}) };
+};
 
 /** A message's label is its exact name, plus ` : PayloadType` when the message has an `of` type. */
 export function messageLabel(name: string | undefined, itemType: string | undefined): string {
@@ -397,10 +400,35 @@ function behaviorEdge(index: ModelReader, el: Element): Partial<VmEdge> {
     const m = interactionOf(index, owner).messages.find((x) => x.statement === el);
     if (!m) return {};
     const name = messageLabel(m.name, m.itemType !== undefined ? typeMark(m.itemType, (index.resolve(m.itemType, el) ?? index.resolve(m.itemType, owner))?.qualifiedName) : undefined);
-    const reply = interactionOf(index, owner).messages.some((x) => x.order < m.order && x.fromParticipant === m.toParticipant && x.toParticipant === m.fromParticipant);
+    const reply = repliesOf(interactionOf(index, owner).messages).has(m.statement);
     return { fixed: true, order: m.order, unordered: m.unordered, label: name || "message", ...(reply ? { reply: true } : {}) };
   }
   return {};
+}
+
+const replyCache = new WeakMap<readonly unknown[], ReadonlySet<Element>>();
+
+/**
+ * The messages of an interaction that are replies (dashed): a message is a reply when a request the other way is still open; it closes the
+ * newest such request. Any other message is a request and stays open; a reply never opens anything. A message that is an alternative
+ * to a reply (the model leaves them unordered) answers the same request. The one rule for the drawing, the outline and the spoken text.
+ */
+export function repliesOf(messages: readonly { statement: Element; order: number; unorderedWith?: readonly number[]; fromParticipant?: string; toParticipant?: string }[]): ReadonlySet<Element> {
+  const hit = replyCache.get(messages);
+  if (hit) return hit;
+  const replies = new Set<Element>();
+  const open: { from?: string; to?: string }[] = [];
+  const answered = new Map<number, { from?: string; to?: string }>();
+  for (const m of [...messages].sort((a, b) => a.order - b.order)) {
+    let i = open.length - 1;
+    while (i >= 0 && !(open[i]!.from === m.toParticipant && open[i]!.to === m.fromParticipant)) i--;
+    const alternative = i < 0 && (m.unorderedWith ?? []).some((o) => { const r = answered.get(o); return r !== undefined && r.from === m.toParticipant && r.to === m.fromParticipant; });
+    if (i >= 0) { answered.set(m.order, open[i]!); open.splice(i, 1); replies.add(m.statement); }
+    else if (alternative) replies.add(m.statement);
+    else open.push({ from: m.fromParticipant, to: m.toParticipant });
+  }
+  replyCache.set(messages, replies);
+  return replies;
 }
 
 /**
@@ -592,7 +620,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       else if (["part def", "item def", "port def"].includes(el.kind) && doc.nodes.some((x) => x.parent === n.id)) delete out.keyword;
     }
     if (shape === "state") {
-      const lines = stateActions(index, el).map((a) => `${a.kind} / ${a.text}`);
+      const lines = stateActions(index, el).map((a) => `${a.kind} / ${markActionTypes(a.text, (n) => index.resolve(n, el)?.qualifiedName)}`);
       if (lines.length) out.compartments = [{ title: "", lines }];
     }
     // The first `doc` of the element (D35), shown unescaped; control nodes, pseudostates, pins and lifelines have no room for it.
@@ -609,10 +637,12 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       const acts = stateActions(index, el);
       out.stateActions = acts.map((a) => a.kind);
       const trs = analyze(index, el).transitions;
-      if (trs.length) {
+      // A transition drawn as a line of this diagram is not listed again; one without a line stays in the list.
+      const undrawn = trs.filter((t) => !doc.edges.some((e) => resolution.get(e.id) === t.statement));
+      if (undrawn.length) {
         titles.push("transitions");
         if (!hidden.includes("transitions")) {
-          const lines = trs.map((t0) => triggerMarked(t0, index, el)).map((t) => `${t.source.name ?? t.source.kind} \u2192 ${t.target.name ?? t.target.kind}${transitionLabel(undefined, t) ? `: ${transitionLabel(undefined, t)}` : ""}`);
+          const lines = undrawn.map((t0) => triggerMarked(t0, index, el)).map((t) => `${t.source.name ?? t.source.kind} \u2192 ${t.target.name ?? t.target.kind}${transitionLabel(undefined, t) ? `: ${transitionLabel(undefined, t)}` : ""}`);
           out.compartments = [...(out.compartments ?? []), { title: "transitions", lines }];
         }
       }

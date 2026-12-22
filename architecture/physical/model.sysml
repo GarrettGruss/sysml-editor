@@ -4878,8 +4878,12 @@ package PhysicalModel {
         }
     }
     part src_diagram_type_names {
-        // hash: 80081521647e0bfe
+        // hash: 1dd13134a27ec59d
         @CodeRef { path = "src/diagram/type-names.ts"; symbol = "src/diagram/type-names"; 'language' = "typescript"; }
+        action markActionTypes {
+            // hash: 33ea4e1147c5d4dd
+            @CodeRef { path = "src/diagram/type-names.ts"; symbol = "src/diagram/type-names#markActionTypes"; 'language' = "typescript"; }
+        }
         action markTrigger {
             // hash: b64af0913095ccd9
             @CodeRef { path = "src/diagram/type-names.ts"; symbol = "src/diagram/type-names#markTrigger"; 'language' = "typescript"; }
@@ -4898,10 +4902,10 @@ package PhysicalModel {
         }
     }
     part src_diagram_view_model {
-        // hash: d06bec8e57529412
+        // hash: de3760f0bd75fe2c
         @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model"; 'language' = "typescript"; }
         action buildViewModel {
-            // hash: 79b6c54f81beb29a
+            // hash: cc31c79fb5dc0f98
             @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model#buildViewModel"; 'language' = "typescript"; }
         }
         action edgeStyleOf {
@@ -4927,6 +4931,10 @@ package PhysicalModel {
         action referenceText {
             // hash: 1ddb15a6e89d3e32
             @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model#referenceText"; 'language' = "typescript"; }
+        }
+        action repliesOf {
+            // hash: 186c3be0edf871e6
+            @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model#repliesOf"; 'language' = "typescript"; }
         }
         action shapeOf {
             // hash: adfd41682a8ba175
@@ -15837,6 +15845,8 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_style_visibleDocument_to_src_diagram_style_aspectsOf from src_diagram_style::visibleDocument to src_diagram_style::aspectsOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_diagram_type_names_markActionTypes_to_src_diagram_type_names_typeMark from src_diagram_type_names::markActionTypes to src_diagram_type_names::typeMark;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_type_names_markTrigger_to_src_diagram_type_names_typeMark from src_diagram_type_names::markTrigger to src_diagram_type_names::typeMark;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_type_names_typeNamer_to_src_diagram_type_names_segmentsOf from src_diagram_type_names::typeNamer to src_diagram_type_names::segmentsOf;
@@ -15877,9 +15887,9 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_view_model_buildViewModel_to_src_diagram_style_visibleDocument from src_diagram_view_model::buildViewModel to src_diagram_style::visibleDocument;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_diagram_view_model_buildViewModel_to_src_diagram_view_model_edgeStyleOf from src_diagram_view_model::buildViewModel to src_diagram_view_model::edgeStyleOf;
+    dependency call_src_diagram_view_model_buildViewModel_to_src_diagram_type_names_markActionTypes from src_diagram_view_model::buildViewModel to src_diagram_type_names::markActionTypes;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_diagram_view_model_buildViewModel_to_src_diagram_view_model_flowPinEnd from src_diagram_view_model::buildViewModel to src_diagram_view_model::flowPinEnd;
+    dependency call_src_diagram_view_model_buildViewModel_to_src_diagram_view_model_edgeStyleOf from src_diagram_view_model::buildViewModel to src_diagram_view_model::edgeStyleOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_view_model_shapeOf_to_src_shared_model_behavior_isStateKind from src_diagram_view_model::shapeOf to src_shared_model_behavior::isStateKind;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
