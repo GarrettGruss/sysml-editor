@@ -719,11 +719,16 @@ const diagramView: ToolDefinition = {
 /** The additive fields of sysml_get_editor_context (D122): the selections outside the diagram editor and the surface used last. */
 function surfaceFields(ctx: ToolContext, svc: DiagramService): Record<string, unknown> {
   const s = svc.surfaces?.();
-  const named = (qn: string) => ({ qualifiedName: qn, ...(ctx.index.findByQualifiedName(qn)[0] ? { kind: ctx.index.findByQualifiedName(qn)[0]!.kind } : {}) });
+  // With several projects the name alone may stand for one element in each: every project that has it is named (D244).
+  const named = (qn: string, uri?: string) => {
+    const all = (uri === undefined ? ctx.index : readerFor(ctx.index, uri)).findByQualifiedName(qn);
+    const projects = [...new Set((uri === undefined ? all : all.slice(0, 1)).flatMap((e) => projectOf(ctx.index, e) ?? []))];
+    return { qualifiedName: qn, ...(all[0] ? { kind: all[0].kind } : {}), ...(projects.length === 1 ? { project: projects[0] } : projects.length ? { projects } : {}) };
+  };
   return {
-    tree: (s?.tree ?? []).map(named),
-    requirements: (s?.requirements ?? []).map(named),
-    text: s?.text ? { file: ctx.uriToPath(s.text.uri) ?? s.text.uri, cursor: s.text.cursor !== undefined ? named(s.text.cursor) : null, selection: s.text.selection.map(named) } : null,
+    tree: (s?.tree ?? []).map((q) => named(q)),
+    requirements: (s?.requirements ?? []).map((q) => named(q)),
+    text: s?.text ? { file: ctx.uriToPath(s.text.uri) ?? s.text.uri, cursor: s.text.cursor !== undefined ? named(s.text.cursor, s.text.uri) : null, selection: s.text.selection.map((q) => named(q, s.text!.uri)) } : null,
     lastSurface: s?.lastSurface ?? null,
   };
 }
