@@ -30,8 +30,8 @@ Touches: `src/diagram/build-diagrams.ts` (new), `src/diagram/agent/diagram-tools
 
 ## 4. Skill, documentation and first measurement
 Touches: `src/skills/sysml-modeling/SKILL.md`, `bundle.generated.ts` (generated), `README.md`, `docs/`, `test/benchmark/layout/`.
-- [ ] 4.1 The skill teaches the short way: list, build, look only at `FAIL` lines
-- [ ] 4.2 Document `diagrams.toml` and the commands
+- [x] 4.1 The skill teaches the short way: list, build, look only at `FAIL` lines
+- [x] 4.2 Document `diagrams.toml` and the commands
 - [ ] 4.3 One run of each benchmark task; record in the pull request which calls are left and whether groups 5 to 9 can remove them
 
 ## 5. Group format (Rust and TypeScript)
