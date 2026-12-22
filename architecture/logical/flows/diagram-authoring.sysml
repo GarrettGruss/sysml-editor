@@ -731,7 +731,7 @@ package FlowDiagramAuthoring {
         perform action steps : BuildDiagramListFlow;
     }
     #UserFlow action def BuildDiagramListFlow {
-        doc /* The extension runs the build tool; the server and the core plan which files to write; for each diagram the extension writes the file and has the page lay it out in a hidden panel when the diagram is closed; a diagram open with unsaved changes is skipped and reported, and the build goes on with the next. */
+        doc /* The extension runs the build tool; the server and the core plan which files to write; for each diagram the extension writes the file and has the page lay it out in a hidden panel when the diagram is closed; a diagram open with unsaved changes (also one whose file was deleted) is skipped and reported, a listed file deleted under an open editor without changes is written again, and the build goes on with the next. */
         part modeler : Context::Modeler {
             perform action runCommand {
                 doc /* The modeler runs SysML: Build Diagrams (an agent calls sysml_build_diagrams; the command line runs sysml diagrams build). */
@@ -748,7 +748,7 @@ package FlowDiagramAuthoring {
                 doc /* The extension sends the call to the server as a sysml/tool request over its language client, with the text of the unsaved diagrams. */
             }
             perform action writeFiles : FnExtensionHostDiagram::Agent::BuildDiagramsForAgent {
-                doc /* For each diagram the extension writes its file; a diagram that is open with unsaved changes is skipped and reported, and the build goes on with the next one, or ends when it was the last. */
+                doc /* For each diagram the extension writes its file (a file deleted under an open editor without changes is written again); a diagram that is open with unsaved changes is skipped and reported, and the build goes on with the next one, or ends when it was the last. */
             }
             perform action writeLayout : FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile {
                 doc /* The extension writes the laid-out diagram to its file, and goes on with the next diagram of the list. */

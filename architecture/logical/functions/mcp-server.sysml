@@ -154,7 +154,7 @@ package FnMcpServer {
     package AgentHosting {
         doc /* Functions of AgentChannelHost, ToolCallRouter and EditorUiDriver about agent hosting. */
         #SystemFunction action def RouteToolCall {
-            doc /* Send a model tool to the Rust server and keep in the extension the UI tools, the editor context, a read of a diagram with its image or of an open diagram, every tool that writes a diagram, and DoDAF generation, because those change diagram files that an open diagram holds unsaved layout of; apply a write plan through the apply path of the editor, and send a tool the server cannot serve back to the extension. */
+            doc /* Send a model tool to the Rust server and keep in the extension the UI tools, the editor context, a read of a diagram with its image or of an open diagram, every tool that writes a diagram, and DoDAF generation, because those change diagram files that an open diagram holds unsaved layout of; apply a write plan through the apply path of the editor, and send a tool the server cannot serve back to the extension; the diagrams handed to the server with a call are the open ones, those whose file was deleted left out for a read and kept for an edit that must follow into them. */
             @Code { glob = "src/client/tool-routing.ts"; }
             in item toolCall : ToolCall;
             out item toolResult : ToolResult;
@@ -188,7 +188,7 @@ package FnMcpServer {
             out item toolResult : ToolResult;
         }
         #SystemFunction action def MapAgentPaths {
-            doc /* Give agents workspace-relative paths, with the folder name in front for other folders, and map them back to files. */
+            doc /* Give agents workspace-relative paths, with the folder name in front for other folders, map them back to files, and tell a file that is gone from a path that cannot be looked at. */
             @Code { glob = "src/agent-paths.ts"; }
         }
         #SystemFunction action def DriveEditorUi {

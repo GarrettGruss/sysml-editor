@@ -262,6 +262,9 @@ AGI-46.1	agent-integration	Discovery never guesses :: Issue 453
 AGI-46.2	agent-integration	Discovery never guesses :: Dev host chosen	
 AGI-47	agent-integration	Text-first server instructions	
 AGI-47.1	agent-integration	Text-first server instructions :: Instructions read	
+AGI-48	agent-integration	A deleted diagram file is not reported as existing	
+AGI-48.1	agent-integration	A deleted diagram file is not reported as existing :: Deleted while open	
+AGI-48.2	agent-integration	A deleted diagram file is not reported as existing :: Deleted while open with changes	
 ARC-01	architecture-constraints	Node toolchain	
 ARC-02	architecture-constraints	No Bun	
 ARC-03	architecture-constraints	Package manager	
@@ -350,6 +353,9 @@ DED-09.1	diagram-editor	Adjustable labels :: Label layout is stored as layout
 DED-09.2	diagram-editor	Adjustable labels :: Move and resize a label	
 DED-09.3	diagram-editor	Adjustable labels :: Reset a label	
 DED-09.4	diagram-editor	Adjustable labels :: Turn wrapping off	
+DED-09.5	diagram-editor	Adjustable labels :: A label is read as the name of its own line only (#1014)	
+DED-09.6	diagram-editor	Adjustable labels :: Room for the labels of parallel lines (#1014)	
+DED-09.7	diagram-editor	Adjustable labels :: Nothing outside the frame (#1014)	
 DED-10	diagram-editor	Add elements from palette	
 DED-10.1	diagram-editor	Add elements from palette :: Add part to a part def	
 DED-10.2	diagram-editor	Add elements from palette :: Add connection	
@@ -493,6 +499,8 @@ DED-61	diagram-editor	Interface edges
 DED-61.1	diagram-editor	Interface edges :: Two interfaces	
 DED-62	diagram-editor	Alternatives in the Sequence View	
 DED-62.1	diagram-editor	Alternatives in the Sequence View :: Ok or error	
+DED-62.2	diagram-editor	Alternatives in the Sequence View :: A request after a reply	
+DED-62.3	diagram-editor	Alternatives in the Sequence View :: Nested calls	
 DED-63	diagram-editor	Create relationship from a selection	
 DED-63.1	diagram-editor	Create relationship from a selection :: Two selected elements	
 DED-63.2	diagram-editor	Create relationship from a selection :: Invalid pair	
@@ -671,6 +679,14 @@ DED-124	diagram-editor	A diagram shows the last name of a type
 DED-124.1	diagram-editor	A diagram shows the last name of a type :: A qualified type	
 DED-125	diagram-editor	A description uses the width of its box	
 DED-125.1	diagram-editor	A description uses the width of its box :: A wide frame	
+DED-126	diagram-editor	A transition that is drawn is not listed	
+DED-126.1	diagram-editor	A transition that is drawn is not listed :: All transitions drawn	
+DED-126.2	diagram-editor	A transition that is drawn is not listed :: One transition not drawn	
+DED-127	diagram-editor	The outline of a group is seen inside a box	
+DED-127.1	diagram-editor	The outline of a group is seen inside a box :: Group inside a part definition	
+DED-128	diagram-editor	Lines of an automatic layout do not lie on one track	
+DED-128.1	diagram-editor	Lines of an automatic layout do not lie on one track :: Two lines share a height in the headers of their nodes	
+DED-128.2	diagram-editor	Lines of an automatic layout do not lie on one track :: An overlap that cannot be removed	
 DFI-01	diagram-files	Separate diagram file	
 DFI-01.1	diagram-files	Separate diagram file :: Moving a node	
 DFI-01.2	diagram-files	Separate diagram file :: Deleting the diagram	

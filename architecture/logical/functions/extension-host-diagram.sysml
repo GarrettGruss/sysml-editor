@@ -316,7 +316,7 @@ package FnExtensionHostDiagram {
             out item followedDocument : DiagramDocumentContent;
         }
         #SystemFunction action def DeriveAllocationLines {
-            doc /* Draw each allocation record as a derived line, as the Rust core does. */
+            doc /* Draw each allocation record as a derived line, as the Rust core does; the pattern of a record may hold brace lists, several patterns separated by ; and patterns with a leading ! that leave files out. */
             @Code { glob = "src/diagram/allocation-lines.ts"; }
             in item diagramDocumentContent : DiagramDocumentContent;
         }
@@ -329,8 +329,9 @@ package FnExtensionHostDiagram {
     package ViewModel {
         doc /* Functions of DiagramViewModel about the view model, the lane plan, the outline and the palette. */
         #SystemFunction action def BuildViewModel {
-            doc /* Compute nodes, lines, compartments and lanes from a diagram document and the model. Every type is written by its last name, with the owner before it only where two types of the diagram end alike (the model text, the tooltip and the Properties keep the whole name); a parameter drawn as a pin is not listed again in the items compartment; a succession flow is a line of its own kind. */
+            doc /* Compute nodes, lines, compartments and lanes from a diagram document and the model. Every type is written by its last name, with the owner before it only where two types of the diagram end alike (the model text, the tooltip and the Properties keep the whole name); a parameter drawn as a pin is not listed again in the items compartment; a succession flow is a line of its own kind; a transition that is drawn as a line is not listed again in the transitions compartment, a reply of a sequence is told from a request by the order of the calls it answers, and the types in the actions of a state are written by their last name. */
             @Code { glob = "src/diagram/view-model.ts"; symbol = "buildViewModel"; }
+            @Code { glob = "src/diagram/view-model.ts"; symbol = "repliesOf"; }
             @Code { glob = "src/diagram/type-names.ts"; }
             in item viewModelRequest : ViewModelRequest;
             out item diagramViewModel : InterfacesL1::DiagramToDraw;
@@ -364,12 +365,13 @@ package FnExtensionHostDiagram {
         doc /* Functions of DiagramAgentService about the diagram tools of agents. */
         #SystemFunction action def ServeAgentDiagramCall {
             doc /* Give the agent tools the diagram service of the open editor: list, read, write, render and look at the editor state. The diagram tools that write, the images and the editor context are answered here; sysml_diagram_check and the reads of saved files are answered by the Rust server. */
-            @Code { glob = "src/diagram/agent-service.ts"; }
+            @Code { glob = "src/diagram/agent-service.ts"; place = "export class VsCodeDiagramService"; }
+            @Code { glob = "src/diagram/agent-service.ts"; place = "private async gone("; }
             in item agentDiagramRequest : AgentDiagramRequest;
             out item agentDiagramAnswer : AgentDiagramAnswer;
         }
         #SystemFunction action def ListDiagramsForAgent {
-            doc /* Answer sysml_list_diagrams in the extension: the diagram files of the workspace within a cap. Calls that come through the tool router go to the Rust server, so this handler is not reached by them. */
+            doc /* Answer sysml_list_diagrams in the extension: the diagram files of the workspace within a cap, without a file that was deleted while an editor still holds it. Calls that come through the tool router go to the Rust server, so this handler is not reached by them. */
             @Code { glob = "src/diagram/agent/diagram-tools.ts"; place = "const listDiagrams"; }
         }
         #SystemFunction action def ReadDiagramForAgent {
@@ -378,7 +380,7 @@ package FnExtensionHostDiagram {
             out item agentDiagramAnswer : AgentDiagramAnswer;
         }
         #SystemFunction action def CreateDiagramForAgent {
-            doc /* Answer sysml_create_diagram: make a diagram for an element and kind. */
+            doc /* Answer sysml_create_diagram: make a diagram for an element and kind; the file name is not one that an open diagram has, even one without a file, and a file deleted under an open editor is written again unless the editor holds unsaved changes. */
             @Code { glob = "src/diagram/agent/diagram-tools.ts"; place = "const createDiagramTool"; }
         }
         #SystemFunction action def ChangeDiagramContentForAgent {
@@ -387,7 +389,7 @@ package FnExtensionHostDiagram {
             @Code { glob = "src/diagram/agent/diagram-tools.ts"; place = "const removeFromDiagram"; }
         }
         #SystemFunction action def LayoutDiagramForAgent {
-            doc /* Answer sysml_layout_diagram: lay a diagram out through the page and say how readable the result is. */
+            doc /* Answer sysml_layout_diagram: lay a diagram out through the page and say how readable the result is; a diagram whose file is gone is answered as not existing, and the answer says when an open editor still holds unsaved changes. */
             @Code { glob = "src/diagram/agent/diagram-tools.ts"; place = "const layoutDiagram"; }
             @Code { glob = "src/diagram/agent/diagram-tools.ts"; symbol = "layoutVerdict"; }
         }
@@ -402,7 +404,7 @@ package FnExtensionHostDiagram {
             @Code { glob = "src/diagram/agent/diagram-tools.ts"; place = "const getEditorContext"; }
         }
         #SystemFunction action def BuildDiagramsForAgent {
-            doc /* Write the files of a build, lay out and save each diagram that needs it, skip a diagram open with unsaved changes and answer one line for each diagram that is not ok (a count of crossings on the lines as drawn is marked drawn); a build with no FAIL and no diagram open with unsaved changes ends with the line that no further check is needed. */
+            doc /* Write the files of a build, lay out and save each diagram that needs it, skip a diagram open with unsaved changes, write again a listed file that was deleted under an open editor without changes (and refuse where the editor holds changes), and answer one line for each diagram that is not ok (a count of crossings on the lines as drawn is marked drawn); a build with no FAIL and no diagram open with unsaved changes ends with the line that no further check is needed. */
             @Code { glob = "src/diagram/build-diagrams.ts"; }
             in item buildInput : BuildInput;
             out item buildAnswer : BuildAnswer;
@@ -414,7 +416,8 @@ package FnExtensionHostDiagram {
         }
         #SystemFunction action def RenderDiagramImage {
             doc /* Render a diagram image through the page, one at a time with a bounded queue and within a size cap. */
-            @Code { glob = "src/diagram/{agent-guards,agent-service}.ts"; }
+            @Code { glob = "src/diagram/agent-guards.ts"; }
+            @Code { glob = "src/diagram/agent-service.ts"; place = "async renderImage("; }
             out item agentDiagramAnswer : AgentDiagramAnswer;
         }
         #SystemFunction action def RunGestureForAgent {

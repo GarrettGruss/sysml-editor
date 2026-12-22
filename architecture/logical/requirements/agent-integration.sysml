@@ -611,6 +611,19 @@ package ReqAgentIntegration {
                 @SpecRef { spec = "openspec/specs/agent-integration/spec.md"; title = "Text-first server instructions: Instructions read"; }
             }
         }
+        requirement <'AGI-48'> ADeletedDiagramFileIsNotReportedAsExisting {
+            doc /* When the file of a diagram is missing on disk, the tools SHALL treat it as not existing, even while an editor still holds its document: `sysml_read_diagram` and `sysml_layout_diagram` SHALL answer that there is no such file, and `sysml_build_diagrams` SHALL write a listed file again and report it as created. If the open document has unsaved changes, the answer SHALL say so and the changes SHALL NOT be discarded. A new diagram that was never saved has no file yet and SHALL still be listed, read and laid out; its path is not free for `sysml_create_diagram`. */
+            @SpecRef { spec = "openspec/specs/agent-integration/spec.md"; title = "A deleted diagram file is not reported as existing"; }
+            @Status { value = "implemented"; }
+            requirement <'AGI-48.1'> DeletedWhileOpen {
+                doc /* WHEN a diagram file listed in `diagrams.toml` is deleted while its editor is open without unsaved changes, and `sysml_build_diagrams` runs THEN the file is written again and counted as created */
+                @SpecRef { spec = "openspec/specs/agent-integration/spec.md"; title = "A deleted diagram file is not reported as existing: Deleted while open"; }
+            }
+            requirement <'AGI-48.2'> DeletedWhileOpenWithChanges {
+                doc /* WHEN the same happens to an editor that holds unsaved changes THEN the file is not written over them and the answer says that the open editor holds unsaved changes */
+                @SpecRef { spec = "openspec/specs/agent-integration/spec.md"; title = "A deleted diagram file is not reported as existing: Deleted while open with changes"; }
+            }
+        }
     }
     satisfy AgentIntegrationCapability::ExtensionHostedMCPServer by McpServerStructure::SysmlMcpCommand;
     satisfy AgentIntegrationCapability::ExtensionHostedMCPServer by LanguageServerStructure::SocketHub;
@@ -707,12 +720,14 @@ package ReqAgentIntegration {
     satisfy AgentIntegrationCapability::TextFirstServerInstructions by McpServerStructure::HttpServer;
     satisfy AgentIntegrationCapability::TextFirstServerInstructions by McpServerStructure::SysmlMcpCommand;
     satisfy AgentIntegrationCapability::TextFirstServerInstructions by McpServerStructure::AgentGuides;
-    // derived from 25 of 47 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy AgentIntegrationCapability::ADeletedDiagramFileIsNotReportedAsExisting by ExtensionHostDiagramStructure::DiagramAgentService;
+    satisfy AgentIntegrationCapability::ADeletedDiagramFileIsNotReportedAsExisting by McpServerStructure::ToolCallRouter;
+    // derived from 25 of 48 requirements (leaves of RustCore satisfy them); not a judgement of its own
     satisfy AgentIntegrationCapability by RustCoreStructure::RustCore;
-    // derived from 21 of 47 requirements (leaves of McpServer satisfy them); not a judgement of its own
+    // derived from 22 of 48 requirements (leaves of McpServer satisfy them); not a judgement of its own
     satisfy AgentIntegrationCapability by McpServerStructure::McpServer;
-    // derived from 8 of 47 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    // derived from 9 of 48 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
     satisfy AgentIntegrationCapability by ExtensionHostStructure::ExtensionHost;
-    // derived from 3 of 47 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
+    // derived from 3 of 48 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
     satisfy AgentIntegrationCapability by DiagramWebviewStructure::DiagramWebview;
 }

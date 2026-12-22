@@ -95,3 +95,7 @@ L AGI-01 | NodeBridge | src/mcp/bridge-main.ts | runBridge | the Node bridge tha
 L AGI-16 | RelationEdits | crates/sysml-core/src/edit/connect.rs | plan_satisfy | satisfy text like the requirements editor @@ Edit requirements
 L AGI-17 | DiagramAgentService | src/diagram/agent-service.ts | renderImage | PNG for behaviour diagrams @@ Agent tools cover behaviour diagrams
 L AGI-17 | DiagramAgentService | src/diagram/agent/diagram-tools.ts | diagramToolDefinitions | list, add, remove and layout for the behaviour kinds @@ Agent tools cover behaviour diagrams
+L AGI-48 | DiagramAgentService | src/diagram/agent-service.ts | noFile | a diagram whose file is gone is answered as not existing; unsaved changes are named and kept @@ A deleted diagram file is not reported as existing
+L AGI-48 | AgentIntegration | src/client/tool-routing.ts | openFiles | the open diagrams handed to a call, the deleted ones left out of a read @@ A deleted diagram file is not reported as existing
+L AGI-48 | AgentIntegration | src/agent-paths.ts | entryGone | gone only when nothing is at the path @@ A deleted diagram file is not reported as existing
+S AGI-48 | implemented @@ A deleted diagram file is not reported as existing

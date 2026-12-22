@@ -483,15 +483,16 @@ package FnRustCore {
     package Checking {
         doc /* Functions of DiagramCheck about diagram checks. */
         #SystemFunction action def CheckDiagramFiles {
-            doc /* List the problems of diagram files (the codes and the crossing and overlap measures live here; the checks of the file, the items, the line ends and the routes run in the diagram check tool). */
+            doc /* List the problems of diagram files (the codes and the crossing, overlap and line-overlap measures live here, line-overlap being stretches of two lines on one track; the checks of the file, the items, the line ends and the routes run in the diagram check tool). */
             @Code { glob = "crates/sysml-core/src/diagram/check.rs"; symbol = "crossings_problem"; }
             @Code { glob = "crates/sysml-core/src/diagram/check.rs"; symbol = "crossing_pairs"; }
+            @Code { glob = "crates/sysml-core/src/diagram/check.rs"; symbol = "overlap_pairs"; }
             @Code { glob = "crates/sysml-core/src/diagram/check.rs"; place = "pub const UNREADABLE"; }
             in item parsedDiagram : ParsedDiagram;
             out item diagramProblems : DiagramProblems;
         }
         #SystemFunction action def MeasureDiagramBar {
-            doc /* Measure a saved diagram against the bar of diagrams.toml: crossings, lines through nodes, overlapping nodes, unresolved items and missing layout. */
+            doc /* Measure a saved diagram against the bar of diagrams.toml: crossings, lines through nodes, overlapping nodes, lines on one track, unresolved items and missing layout. */
             @Code { glob = "crates/sysml-core/src/diagram/check.rs"; symbol = "bar_problems"; }
             in item parsedDiagram : ParsedDiagram;
             out item diagramProblems : DiagramProblems;

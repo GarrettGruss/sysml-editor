@@ -78,7 +78,7 @@ package DiagramWebviewStructure {
 
     #Leaf part def EdgeRouting {
         doc /* Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines. */
-        @Owns { glob = "src/webview/diagram/{routing,routing-intents,route-edit,drawn-routes,channel-router,crossings,labels,snap,loops,geometry,metrics,bar}.ts"; }
+        @Owns { glob = "src/webview/diagram/{routing,routing-intents,route-edit,drawn-routes,channel-router,crossings,labels,label-on-line,line-overlap,snap,loops,geometry,metrics,bar}.ts"; }
         port layoutRoutingCalls : ~LayoutRoutingCallsPort;
         port rendererRoutingCalls : ~RendererRoutingCallsPort;
         port gestureRoutingCalls : ~GestureRoutingCallsPort;
@@ -91,6 +91,7 @@ package DiagramWebviewStructure {
         perform action routeLinesTogether : LineRouting::RouteLinesTogether;
         perform action editRouteByHand : LineRouting::EditRouteByHand;
         perform action placeLineLabels : LineRouting::PlaceLineLabels;
+        perform action separateOverlappingLines : LineRouting::SeparateOverlappingLines;
         perform action snapLineEnds : LineRouting::SnapLineEnds;
         perform action placeSelfLoops : LineRouting::PlaceSelfLoops;
         perform action checkRoutingGoals : LineRouting::CheckRoutingGoals;

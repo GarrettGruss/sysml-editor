@@ -85,9 +85,15 @@ package FnDiagramWebview {
             out item lineRoutes : LineRoutes;
         }
         #SystemFunction action def PlaceLineLabels {
-            doc /* Place the label of a line from its stored offset, wrap it and keep it clear of nodes, of the text of nodes and of other lines. */
+            doc /* Place the label of a line from its stored offset, wrap it and keep it clear of nodes, of the text of nodes and of other lines. A label stands beside its own line, clearly nearer to it than to any other; where that is not possible it stands on its own line, whose drawing its background interrupts, and where it covers the least; the layout keeps room for the labels of lines between two nodes and for the loops of a side. */
             @Code { glob = "src/webview/diagram/labels.ts"; }
+            @Code { glob = "src/webview/diagram/label-on-line.ts"; }
             out item labelPlacements : LabelPlacements;
+        }
+        #SystemFunction action def SeparateOverlappingLines {
+            doc /* As the last step of the routes of an automatic layout, move a stretch of a line that lies on the same track as a stretch of another line over more than 2 px to the nearest free track, at least 8 px away where there is room; a stored route, a route of the user, a message and the branches of a tree of specialisations stay. */
+            @Code { glob = "src/webview/diagram/line-overlap.ts"; }
+            out item lineRoutes : LineRoutes;
         }
         #SystemFunction action def SnapLineEnds {
             doc /* Give each node shape the places where a line may end and pick the one nearest to a point. */
@@ -110,7 +116,7 @@ package FnDiagramWebview {
             out item lineMeasures : LineMeasures;
         }
         #SystemFunction action def MeasureReadabilityBar {
-            doc /* Count what makes a drawn diagram hard to read (crossings, lines through nodes, overlaps, labels over nodes, nodes outside the frame) with the same rules as the command line grader. */
+            doc /* Count what makes a drawn diagram hard to read (crossings, lines through nodes, overlaps, lines on one track, labels over nodes, nodes outside the frame) with the same rules as the command line grader. */
             @Code { glob = "src/webview/diagram/bar.ts"; }
             in item drawnLines : DrawnLines;
             out item lineMeasures : LineMeasures;
@@ -130,7 +136,7 @@ package FnDiagramWebview {
     package Drawing {
         doc /* Functions of Renderer about drawing, zoom, focus and detail. */
         #SystemFunction action def DrawDiagram {
-            doc /* Draw nodes, compartments and lines of the view model in the SysML notation, as SVG that takes its colours from the editor theme. A succession flow has its own line (solid, an open arrow, the item as label) and a flow its own; the text of a line's label stands on a ground in the colour behind it, which covers no node or arrow head and takes no pointer events; a description uses the width of its box, at most three lines. */
+            doc /* Draw nodes, compartments and lines of the view model in the SysML notation, as SVG that takes its colours from the editor theme; the frame and the exported picture contain every route and every label. A succession flow has its own line (solid, an open arrow, the item as label) and a flow its own; the text of a line's label stands on a ground in the colour behind it, which covers no node or arrow head and takes no pointer events; a description uses the width of its box, at most three lines. */
             @Code { glob = "src/webview/diagram/renderer.ts"; place = "render(viewModel: ViewModel, layout: LayoutResult): void {"; }
             @Code { glob = "src/webview/diagram/svg.ts"; symbol = "buildSvg"; }
             in item renderRequest : RenderRequest;
@@ -142,7 +148,7 @@ package FnDiagramWebview {
             in item renderRequest : RenderRequest;
         }
         #SystemFunction action def DrawGroupOutlines {
-            doc /* Draw the outline and title of a layout group: always for a dashed group, and only while a member is selected for the others. */
+            doc /* Draw the outline and title of a layout group: always for a dashed group, and only while a member is selected for the others; the outline stands above the fill of the boxes its members lie in and below the members and the lines. */
             @Code { glob = "src/webview/diagram/group-hulls.ts"; }
         }
         #SystemFunction action def ShowLegend {
