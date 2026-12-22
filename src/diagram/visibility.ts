@@ -7,7 +7,7 @@ import type { ModelReader } from "../shared/model/reader.js";
 import { addElements } from "./create.js";
 import type { DiagramDocument, DiagramNode } from "../shared/diagram-format.js";
 import { endElement, relationOf } from "./relations.js";
-import { ownedCandidates, resolveDiagram, resolveReference, type ResolveOptions } from "./resolve.js";
+import { ownedCandidates, ownedStatements, resolveDiagram, resolveReference, type ResolveOptions } from "./resolve.js";
 import { applyCompartments, exposedPackage, hidesInherited, isFlagged, showsIcons } from "./style.js";
 import type { ViewModel, VmNode } from "./view-model.js";
 
@@ -171,7 +171,7 @@ export function displayPaths(doc: DiagramDocument, index: ModelReader, ids: read
   const owners = new Set<Element>();
   for (const e of els) for (let o: Element | undefined = e; o; o = o.owner) owners.add(o);
   const cands: Element[] = [];
-  for (const o of owners) for (const c of ownedCandidates(o, index)) if (relationOf(c, index)) cands.push(c);
+  for (const o of owners) for (const c of ownedStatements(o, index)) if (relationOf(c, index)) cands.push(c);
   const mine = new Set(els);
   const r = addElements(doc, index, cands.filter((c) => {
     const rel = relationOf(c, index);

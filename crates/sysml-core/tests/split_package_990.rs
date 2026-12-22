@@ -28,7 +28,7 @@ fn run(case: &Value, extra: Vec<Op>) -> Vec<Value> {
         .collect();
     let mut ops = vec![Op {
         tool: "sysml_create_diagram".into(),
-        args: json!({"root": case["root"], "kind": "general", "path": "d.sysmld", "elements": case["elements"]}),
+        args: json!({"root": case["root"], "kind": case["kind"].as_str().unwrap_or("general"), "path": "d.sysmld", "elements": case["elements"]}),
     }];
     ops.extend(extra);
     let a = run_ops(
@@ -58,16 +58,25 @@ fn every_line_to_a_split_package_is_drawn() {
                     .collect()
             })
             .unwrap_or_default();
-        let extra = related
+        let extra: Vec<Op> = related
             .iter()
             .map(|(q, _)| Op {
                 tool: "sysml_related_elements".into(),
                 args: json!({"qualifiedName": q}),
             })
             .collect();
+        let adds = case["add"].as_array().cloned().unwrap_or_default();
+        let extra: Vec<Op> = adds
+            .iter()
+            .map(|q| Op {
+                tool: "sysml_add_to_diagram".into(),
+                args: json!({"path": "d.sysmld", "elements": [q]}),
+            })
+            .chain(extra)
+            .collect();
         let out = run(case, extra);
         let c = &out[0];
-        for ((q, n), r) in related.iter().zip(&out[1..]) {
+        for ((q, n), r) in related.iter().zip(&out[1 + adds.len()..]) {
             assert_eq!(
                 r["referencedBy"].as_array().unwrap().len() as u64,
                 *n,
@@ -75,7 +84,18 @@ fn every_line_to_a_split_package_is_drawn() {
             );
         }
         let name = case["name"].as_str().unwrap();
-        assert_eq!(c["diagram"]["edgeCount"], case["edges"], "{name}: {c}");
-        assert!(c.get("notPlaced").is_none(), "{name}: {c}");
+        let last = &out[adds.len()];
+        assert_eq!(
+            last["diagram"]["edgeCount"], case["edges"],
+            "{name}: {last}"
+        );
+        let reasons: serde_json::Map<String, Value> = c["notPlaced"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|x| (x["element"].as_str().unwrap().into(), x["reason"].clone()))
+            .collect();
+        let want = case.get("notPlaced").cloned().unwrap_or(json!({}));
+        assert_eq!(Value::Object(reasons), want, "{name}");
     }
 }

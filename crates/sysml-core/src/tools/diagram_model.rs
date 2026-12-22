@@ -621,7 +621,13 @@ fn relation_uncached(ctx: &ToolContext, n: N) -> Option<Relation> {
             },
         });
     }
-    if kind == "verify" && ends.len() == 1 {
+    // `verify r;` names the requirement, `verify requirement : R;` types an own usage by it.
+    let verified = match kind {
+        "verify" if ends.len() == 1 => ends.first(),
+        "verify requirement" => n.el().and_then(|e| p.ws.el(e).type_names.first()),
+        _ => None,
+    };
+    if let Some(verified) = verified {
         if let Some(o) = owner {
             return Some(Relation {
                 kind: "verify",
@@ -630,7 +636,7 @@ fn relation_uncached(ctx: &ToolContext, n: N) -> Option<Relation> {
                     text: None,
                     element: None,
                 },
-                target: text_end(scope, &ends[0]),
+                target: text_end(scope, verified),
             });
         }
     }
@@ -737,25 +743,58 @@ pub(super) fn end_element(
         }
         return None;
     };
-    let segs_v = crate::model::names::split_qualified(text);
-    let mut segs = segs_v.iter().map(String::as_str);
-    let first = segs.next().unwrap_or("");
-    let mut el = if first.is_empty() {
-        None
-    } else {
-        super::diagram_tools::cached_first(p, end.scope, first, || {
-            r.resolve(&crate::model::names::quote_name(first), end.scope)
-        })
-    };
-    let mut hit = el.filter(|&e| has(N::El(e))).map(N::El);
-    for seg in segs {
-        el = el.and_then(|e| member_of(ctx, r, e, seg, 0));
+    let segs = crate::model::names::split_qualified(text);
+    let qualified = qualified_len(text);
+    let mut el: Option<Eid> = None;
+    let mut hit = None;
+    let mut prefix = String::new();
+    for (i, seg) in segs.iter().enumerate() {
+        let before = el;
+        el = None;
+        if i < qualified {
+            // The name up to here means what it means to `sysml check`: the resolver knows every
+            // declaration of a package, its imports, aliases and private members.
+            if i > 0 {
+                prefix.push_str("::");
+            }
+            if i == 0 && seg == "$" {
+                prefix.push('$');
+                continue;
+            }
+            prefix.push_str(&crate::model::names::quote_name(seg));
+            el = super::diagram_tools::cached_first(p, end.scope, &prefix, || {
+                r.resolve(&prefix, end.scope)
+            });
+        }
+        // A package has no members but those the resolver finds.
+        el = el.or_else(|| {
+            before
+                .filter(|&e| i >= qualified || !is_package(&p.ws.el(e).kind))
+                .and_then(|e| member_of(ctx, r, e, seg, 0))
+        });
         let Some(e) = el else { break };
         if has(N::El(e)) {
             hit = Some(N::El(e));
         }
     }
     hit
+}
+
+/// How many segments of a name as written come before its first `.`: `X::A.p.q` has two.
+fn qualified_len(text: &str) -> usize {
+    let mut quoted = false;
+    let mut escaped = false;
+    let dot = text.char_indices().find(|&(_, c)| {
+        if escaped {
+            escaped = false;
+        } else if quoted && c == '\\' {
+            escaped = true;
+        } else if c == '\'' {
+            quoted = !quoted;
+        }
+        c == '.' && !quoted
+    });
+    crate::model::names::split_qualified(&text[..dot.map_or(text.len(), |(i, _)| i)]).len()
 }
 
 pub(super) fn member_of(
@@ -1083,13 +1122,27 @@ fn push(doc: &mut Value, key: &str, v: Value) {
 /// A relationship statement and the elements each of its two ends can fall on.
 pub(super) type Stated = (N, [Vec<N>; 2]);
 
+/// What an owner owns, as [`owned`], with what a named objective of it owns: the `verify` statements
+/// of a verification case are the case's, whether its objective has a name or not.
+fn owned_statements(ctx: &ToolContext, owner: Eid) -> Vec<N> {
+    let p = ctx.project;
+    let mut out: Vec<N> = owned(ctx, owner).iter().map(|o| o.0).collect();
+    for m in p.ws.members(owner) {
+        let x = p.ws.el(m);
+        if x.kind == "objective" && x.qualified_name.is_some() {
+            out.extend(owned(ctx, m).iter().map(|o| o.0));
+        }
+    }
+    out
+}
+
 /// The relationship statements an owner holds, with the elements their ends can fall on. They do
 /// not depend on the diagram, so a run (`RunGuard`) computes them once per owner.
 fn stated_of(ctx: &ToolContext, r: &Resolver, oe: Eid) -> std::rc::Rc<Vec<Stated>> {
     super::diagram_tools::cached_stated(ctx.project, oe, || {
-        owned(ctx, oe)
-            .iter()
-            .filter_map(|&(c, _)| {
+        owned_statements(ctx, oe)
+            .into_iter()
+            .filter_map(|c| {
                 let rel = relation_of(ctx, c)?;
                 let ends = [&rel.source, &rel.target];
                 Some((c, ends.map(|e| end_candidates(ctx, r, e))))
@@ -1586,6 +1639,16 @@ pub(super) fn add_elements(
         // Lines do not change which element a node shows: resolve the nodes once.
         let res = resolve_doc(ctx, uri, &out.doc);
         let shown = shown_nodes(&out.doc, &res);
+        // A requirement does not know the cases that verify it: ask those on the diagram.
+        for n in items(&out.doc, "nodes") {
+            let Some(c) = res.get(id_of(n)).copied().flatten() else {
+                continue;
+            };
+            if matches!(bm::kind(p, c), "verification" | "verification def") && !owners.contains(&c)
+            {
+                owners.push(c);
+            }
+        }
         let mut drawn = drawn_keys(&out.doc);
         for o in owners {
             let Some(oe) = o.el() else { continue };
@@ -2753,7 +2816,7 @@ fn add_lines_around(
         if !seen.insert(*o) {
             continue;
         }
-        for &(cand, _) in owned(ctx, *o).iter() {
+        for cand in owned_statements(ctx, *o) {
             if relation_of(ctx, cand).is_none() {
                 continue;
             }
@@ -3142,9 +3205,10 @@ fn ends_reason(
     res: &Resolution,
     rel: &Relation,
 ) -> String {
-    let both = end_node(ctx, r, doc, &rel.source, res).is_some()
-        && end_node(ctx, r, doc, &rel.target, res).is_some();
-    if both {
+    let from = end_node(ctx, r, doc, &rel.source, res);
+    let to = end_node(ctx, r, doc, &rel.target, res);
+    // Two nested ends that both fall on the node of their owner are not on the diagram themselves.
+    if from.is_some() && to.is_some() && from != to {
         format!(
             "both its ends are on the diagram, but a {} diagram draws no line for it",
             doc["kind"].as_str().unwrap_or("this")
