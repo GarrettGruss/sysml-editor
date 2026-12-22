@@ -1,18 +1,24 @@
 //! The diagram list (`diagrams.toml`, D218): resolve, check, init and the file steps of build.
 
 use serde_json::{json, Value};
-use sysml_core::diagram_list::{DiagramList, Done};
+use sysml_core::diagram_list::{DiagramList, DiagramReport, Done};
 use sysml_core::edit::{LoadedDiagram, Plan, Project, SourceFile};
 use sysml_core::ids::Sidecar;
-use sysml_core::tools::{list_build, list_check, list_init, ToolContext};
+use sysml_core::tools::{list_build, list_check, list_init, BuildOptions, ListRun, ToolContext};
 
 const MODEL: &str = "package P { part def A; part def B; part def C; part def D; part def Engine; dependency from A to B; dependency from B to C; }\n";
 
+type Files = Vec<(String, String)>;
+
 fn project(diagrams: &[(String, String)]) -> Project {
+    project_of(MODEL, diagrams)
+}
+
+fn project_of(model: &str, diagrams: &[(String, String)]) -> Project {
     let files = vec![SourceFile {
         uri: "file:///w/m.sysml".into(),
         file: "m.sysml".into(),
-        text: MODEL.into(),
+        text: model.into(),
     }];
     Project::new(&files, &Sidecar::default()).with_diagrams(
         diagrams
@@ -51,6 +57,41 @@ fn apply(mut files: Vec<(String, String)>, plan: &Option<Plan>) -> Vec<(String, 
     files
 }
 
+fn build_with(model: &str, files: &Files, l: &DiagramList, o: &BuildOptions) -> ListRun {
+    let p = project_of(model, files);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    list_build(&ctx, l, &[], o).unwrap()
+}
+
+fn build(files: &Files, l: &DiagramList) -> ListRun {
+    build_with(MODEL, files, l, &BuildOptions::default())
+}
+
+/// The files after a build of `l` from nothing.
+fn built(l: &DiagramList) -> Files {
+    apply(vec![], &build(&vec![], l).plan)
+}
+
+fn check(files: &Files, l: &DiagramList) -> DiagramReport {
+    let p = project(files);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    list_check(&ctx, l, &[]).unwrap().remove(0)
+}
+
+fn has(list: &[(String, String)], code: &str) -> bool {
+    list.iter().any(|(c, _)| c == code)
+}
+
+fn doc(files: &Files) -> Value {
+    serde_json::from_str(&files[0].1).unwrap()
+}
+
 /// A saved layout as the editor writes it: every node placed side by side, no routes.
 fn place(files: &mut [(String, String)]) {
     for (_, text) in files.iter_mut() {
@@ -77,217 +118,261 @@ fn refs(files: &[(String, String)]) -> Vec<String> {
         .collect()
 }
 
+const ABC: &str = "elements = [\"P::A\", \"P::B\", \"P::C\"]\n";
+
 #[test]
 fn first_build_creates_the_file_and_asks_for_a_layout() {
-    let p = project(&[]);
-    let ctx = ToolContext {
-        project: &p,
-        trusted: true,
-    };
-    let l = list("elements = [\"P::A\", \"P::B\"]\n");
-    let run = list_build(&ctx, &l, &[], false);
+    let l = list("elements = [\"P::A\", \"P::B\"]\ndirection = \"right\"\n");
+    let run = build(&vec![], &l);
     let plan = run.plan.as_ref().expect("a plan");
     assert_eq!(plan.new_files.len(), 1);
     assert!(plan.new_files[0].create_only);
     assert_eq!(run.reports[0].done, Done::Created);
-    assert_eq!(run.needs_layout, 1);
-    assert!(run.reports[0]
-        .problems
-        .iter()
-        .any(|(c, _)| c == "no-layout"));
+    assert_eq!(run.needs_layout, ["d.sysmld"]);
+    assert!(has(&run.reports[0].problems, "no-layout"));
     let files = apply(vec![], &run.plan);
-    assert_eq!(refs(&files), ["P", "P::A", "P::B"]);
+    assert_eq!(refs(&files), ["P::A", "P::B"], "the root is not listed");
+    assert_eq!(doc(&files)["style"]["layoutDirection"], "right");
+    // Listed, or without a list of elements, the root is drawn.
+    assert_eq!(
+        refs(&built(&list("elements = [\"P\", \"P::A\"]\n"))),
+        ["P", "P::A"]
+    );
+    assert_eq!(refs(&built(&list("")))[0], "P");
 }
 
 #[test]
 fn an_unchanged_diagram_is_left_alone_and_a_laid_out_one_meets_the_bar() {
     let l = list("elements = [\"P::A\", \"P::B\"]\n");
-    let p = project(&[]);
-    let mut files = apply(
-        vec![],
-        &list_build(
-            &ToolContext {
-                project: &p,
-                trusted: true,
-            },
-            &l,
-            &[],
-            false,
-        )
-        .plan,
-    );
+    let mut files = built(&l);
     // Not laid out yet: a second build writes nothing but still asks for a layout.
-    let p = project(&files);
-    let again = list_build(
-        &ToolContext {
-            project: &p,
-            trusted: true,
-        },
-        &l,
-        &[],
-        false,
-    );
+    let again = build(&files, &l);
     assert!(again.plan.is_none(), "unchanged file is not rewritten");
     assert_eq!(again.reports[0].done, Done::Unchanged);
-    assert_eq!(again.needs_layout, 1);
+    assert_eq!(again.needs_layout.len(), 1);
     place(&mut files);
-    let p = project(&files);
-    let ctx = ToolContext {
-        project: &p,
-        trusted: true,
-    };
-    let done = list_build(&ctx, &l, &[], false);
+    let done = build(&files, &l);
     assert!(done.plan.is_none());
-    assert_eq!(done.needs_layout, 0);
+    assert!(done.needs_layout.is_empty());
     assert!(done.reports[0].ok(), "{}", done.reports[0].line());
-    assert!(list_check(&ctx, &l, &[])[0].ok());
+    assert!(check(&files, &l).ok());
     // --force asks for the layout of a diagram that meets the bar.
-    assert_eq!(list_build(&ctx, &l, &[], true).needs_layout, 1);
+    let o = BuildOptions {
+        force: true,
+        ..Default::default()
+    };
+    assert_eq!(build_with(MODEL, &files, &l, &o).needs_layout.len(), 1);
+}
+
+/// A diagram of A, B and C as a user left it: styled, framed, one node placed by hand.
+fn by_hand() -> Files {
+    let mut files = built(&list(ABC));
+    place(&mut files);
+    let mut v = doc(&files);
+    v["frame"] = json!({"title": "Mine"});
+    v["banner"] = json!({"text": "DRAFT"});
+    v["style"] = json!({"layoutDirection": "down", "legend": true});
+    v["nodes"][0]["pinned"] = json!(true);
+    v["nodes"][0]["placed"] = json!(true);
+    v["nodes"][0]["style"] = json!({"fill": "pink"});
+    v["future"] = json!({"kept": 1});
+    files[0].1 = serde_json::to_string_pretty(&v).unwrap();
+    files
 }
 
 #[test]
-fn a_changed_list_adds_and_removes_nodes_and_keeps_the_places() {
-    let mut files = apply(
-        vec![],
-        &list_build(
-            &ToolContext {
-                project: &project(&[]),
-                trusted: true,
-            },
-            &list("elements = [\"P::A\", \"P::B\", \"P::C\"]\n"),
-            &[],
-            false,
-        )
-        .plan,
-    );
-    place(&mut files);
-    let before: Value = serde_json::from_str(&files[0].1).unwrap();
+fn a_build_adds_what_is_missing_and_keeps_what_the_user_added() {
+    let files = by_hand();
+    let before = doc(&files);
     let l = list("elements = [\"P::A\", \"P::B\", \"P::D\"]\n");
+    let r = check(&files, &l);
+    for code in ["missing-node", "surplus-node", "surplus-line"] {
+        assert!(has(&r.problems, code), "{}", r.line());
+    }
+    let run = build(&files, &l);
+    let rep = &run.reports[0];
+    assert_eq!(rep.done, Done::Updated);
+    assert_eq!(run.needs_layout.len(), 1, "the new node has no place");
+    assert!(has(&rep.warnings, "kept-node") && has(&rep.warnings, "kept-line"));
+    assert!(rep.line().contains("P::C"), "{}", rep.line());
+    let files = apply(files, &run.plan);
+    assert_eq!(refs(&files), ["P::A", "P::B", "P::C", "P::D"]);
+    let after = doc(&files);
+    for k in ["frame", "banner", "style", "future"] {
+        assert_eq!(before[k], after[k], "{k}");
+    }
+    for i in 0..3 {
+        assert_eq!(before["nodes"][i], after["nodes"][i]);
+    }
+    assert!(after["nodes"][3].get("x").is_none());
+    // Kept again, without a second write.
+    let again = build(&files, &l);
+    assert!(again.plan.is_none());
+    assert!(has(&again.reports[0].warnings, "kept-node"));
+    // Only an explicit request removes it.
+    let o = BuildOptions {
+        remove_surplus: true,
+        ..Default::default()
+    };
+    let run = build_with(MODEL, &files, &l, &o);
+    assert!(has(&run.reports[0].warnings, "removed-node"));
+    assert_eq!(refs(&apply(files, &run.plan)), ["P::A", "P::B", "P::D"]);
+}
+
+#[test]
+fn what_is_gone_from_the_model_is_removed_and_named() {
+    let files = by_hand();
+    let model = "package P { part def A; part def B; dependency from A to B; }\n";
+    let l = list("elements = [\"P::A\", \"P::B\"]\n");
+    let run = build_with(model, &files, &l, &BuildOptions::default());
+    let rep = &run.reports[0];
+    assert!(has(&rep.warnings, "removed-node") && has(&rep.warnings, "removed-line"));
+    assert!(rep.line().contains("P::C"));
+    assert!(rep.ok() && run.needs_layout.is_empty(), "{}", rep.line());
+    assert_eq!(refs(&apply(files, &run.plan)), ["P::A", "P::B"]);
+}
+
+#[test]
+fn a_blocked_diagram_is_skipped() {
+    let files = by_hand();
+    let why = |p: &str| (p == "d.sysmld").then(|| "unsaved changes".to_string());
+    let o = BuildOptions {
+        blocked: Some(&why),
+        ..Default::default()
+    };
+    let l = list("elements = [\"P::A\", \"P::D\"]\n");
+    let run = build_with(MODEL, &files, &l, &o);
+    assert!(run.plan.is_none() && run.needs_layout.is_empty());
+    assert_eq!(run.reports[0].done, Done::Skipped);
+    assert!(!run.reports[0].ok());
+    // Nothing to change: nothing to skip.
+    let run = build_with(MODEL, &files, &list(ABC), &o);
+    assert_eq!(run.reports[0].done, Done::Unchanged);
+}
+
+#[test]
+fn a_model_with_syntax_errors_is_not_judged() {
+    let files = by_hand();
+    let p = project_of("package P { part def A; part def }\n", &files);
+    let ctx = ToolContext {
+        project: &p,
+        trusted: true,
+    };
+    let l = list(ABC);
+    assert!(list_check(&ctx, &l, &[]).unwrap_err().contains("m.sysml"));
+    assert!(list_build(&ctx, &l, &[], &BuildOptions::default()).is_err());
+}
+
+#[test]
+fn a_pattern_that_matches_no_entry_and_another_diagram_in_the_file_are_errors() {
+    let files = by_hand();
     let p = project(&files);
     let ctx = ToolContext {
         project: &p,
         trusted: true,
     };
-    let stale = list_check(&ctx, &l, &[]);
-    let codes: Vec<&str> = stale[0].problems.iter().map(|(c, _)| c.as_str()).collect();
-    assert!(
-        codes.contains(&"missing-node") && codes.contains(&"surplus-node"),
-        "{codes:?}"
-    );
-    assert!(stale[0].line().contains("P::D") && stale[0].line().contains("P::C"));
-    let run = list_build(&ctx, &l, &[], false);
-    assert_eq!(run.reports[0].done, Done::Updated);
-    assert_eq!(run.needs_layout, 1, "the new node has no place");
-    let files = apply(files, &run.plan);
-    assert_eq!(refs(&files), ["P", "P::A", "P::B", "P::D"]);
-    let after: Value = serde_json::from_str(&files[0].1).unwrap();
-    let place_of = |v: &Value, q: &str| {
-        v["nodes"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .find(|n| n["ref"] == q)
-            .map(|n| (n["x"].clone(), n["w"].clone()))
-            .unwrap()
-    };
-    assert_eq!(place_of(&before, "P::A"), place_of(&after, "P::A"));
-    assert_eq!(place_of(&before, "P::B"), place_of(&after, "P::B"));
-    assert!(after["nodes"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .find(|n| n["ref"] == "P::D")
-        .unwrap()
-        .get("x")
-        .is_none());
+    assert!(list_check(&ctx, &list(ABC), &["x/*".to_string()]).is_err());
+    let l = DiagramList::parse(
+        "[[diagram]]\npath = \"d.sysmld\"\nkind = \"requirements\"\nroot = \"P\"\n",
+    )
+    .unwrap();
+    let run = build(&files, &l);
+    assert!(run.plan.is_none());
+    assert!(has(&run.reports[0].problems, "other-diagram"));
 }
 
 #[test]
 fn patterns_and_excludes_pick_the_elements() {
-    let p = project(&[]);
-    let ctx = ToolContext {
-        project: &p,
-        trusted: true,
-    };
     let l = list("elements = [\"P::*\"]\nexclude = [\"P::Engine\", \"P::D\"]\n");
-    let files = apply(vec![], &list_build(&ctx, &l, &[], false).plan);
-    assert_eq!(refs(&files), ["P", "P::A", "P::B", "P::C"]);
-    let l = list("exclude = [\"P::Engine\"]\n");
-    let files = apply(vec![], &list_build(&ctx, &l, &[], false).plan);
-    assert!(!refs(&files).contains(&"P::Engine".to_string()));
-    assert!(refs(&files).contains(&"P::D".to_string()));
+    assert_eq!(refs(&built(&l)), ["P::A", "P::B", "P::C"]);
+    let some = refs(&built(&list("exclude = [\"P::Engine\"]\n")));
+    assert!(!some.contains(&"P::Engine".to_string()));
+    assert!(some.contains(&"P::D".to_string()));
 }
 
 #[test]
 fn only_the_listed_kinds_of_line_are_drawn() {
-    let p = project(&[]);
-    let ctx = ToolContext {
-        project: &p,
-        trusted: true,
-    };
-    let all = apply(
-        vec![],
-        &list_build(
-            &ctx,
-            &list("elements = [\"P::A\", \"P::B\", \"P::C\"]\n"),
-            &[],
-            false,
-        )
-        .plan,
-    );
-    let n_all = serde_json::from_str::<Value>(&all[0].1).unwrap()["edges"]
-        .as_array()
-        .unwrap()
-        .len();
-    assert!(n_all >= 2, "the dependencies are lines");
-    let none = apply(
-        vec![],
-        &list_build(
-            &ctx,
-            &list("elements = [\"P::A\", \"P::B\", \"P::C\"]\nlines = [\"allocation\"]\n"),
-            &[],
-            false,
-        )
-        .plan,
-    );
-    assert!(serde_json::from_str::<Value>(&none[0].1).unwrap()["edges"]
-        .as_array()
-        .unwrap()
-        .is_empty());
-    // The check holds a file with the dependencies to the list that wants none.
-    let p = project(&all);
-    let ctx = ToolContext {
-        project: &p,
-        trusted: true,
-    };
-    let r = list_check(
-        &ctx,
-        &list("elements = [\"P::A\", \"P::B\", \"P::C\"]\nlines = [\"allocation\"]\n"),
-        &[],
-    );
-    assert!(r[0].problems.iter().any(|(c, _)| c == "surplus-line"));
-    let run = list_build(
-        &ctx,
-        &list("elements = [\"P::A\", \"P::B\", \"P::C\"]\nlines = [\"allocation\"]\n"),
-        &[],
-        false,
-    );
+    let all = built(&list(ABC));
+    let edges = |f: &Files| doc(f)["edges"].as_array().unwrap().len();
+    assert_eq!(edges(&all), 2, "the dependencies are lines");
+    let only = list(&format!("{ABC}lines = [\"allocation\"]\n"));
+    assert_eq!(edges(&built(&only)), 0);
+    // The check holds a file with the dependencies to the list that wants none; the build removes and names them.
+    assert!(has(&check(&all, &only).problems, "surplus-line"));
+    let run = build(&all, &only);
+    assert!(has(&run.reports[0].warnings, "removed-line"));
     let fixed = apply(all, &run.plan);
-    assert!(serde_json::from_str::<Value>(&fixed[0].1).unwrap()["edges"]
-        .as_array()
-        .unwrap()
-        .is_empty());
+    assert_eq!(edges(&fixed), 0);
+    assert!(build(&fixed, &only).plan.is_none(), "they stay away");
+}
+
+#[test]
+fn a_line_the_view_derives_cannot_be_left_out_and_is_reported() {
+    let model = "package P { part def A; part def B :> A; }\n";
+    let l = list("elements = [\"P::A\", \"P::B\"]\nlines = [\"allocation\"]\n");
+    let run = build_with(model, &vec![], &l, &BuildOptions::default());
+    assert!(has(&run.reports[0].warnings, "derived-line"));
+    let l = list("elements = [\"P::A\", \"P::B\"]\nlines = [\"specialization\"]\n");
+    let run = build_with(model, &vec![], &l, &BuildOptions::default());
+    assert!(!has(&run.reports[0].warnings, "derived-line"));
+}
+
+const FLOW: &str = "package P { action def F { action one { action a; } action two { action b; } action three { action c; } first one.a then two.b; first two.b then three.c; } }\n";
+
+#[test]
+fn an_action_flow_takes_its_steps_from_the_list() {
+    let l = DiagramList::parse(
+        "[[diagram]]\npath = \"d.sysmld\"\nkind = \"actionFlow\"\nroot = \"P::F::one::a\"\nelements = [\"P::F::two::b\"]\n",
+    )
+    .unwrap();
+    let run = build_with(FLOW, &vec![], &l, &BuildOptions::default());
+    let files = apply(vec![], &run.plan);
+    assert_eq!(refs(&files), ["P::F::one::a", "P::F::two::b"]);
+    assert_eq!(doc(&files)["edges"].as_array().unwrap().len(), 1);
+    // The steps of the root itself are narrowed to the listed ones.
+    let l = DiagramList::parse(
+        "[[diagram]]\npath = \"d.sysmld\"\nkind = \"actionFlow\"\nroot = \"P::F\"\nelements = [\"P::F::one\", \"P::F::one::a\"]\n",
+    )
+    .unwrap();
+    let run = build_with(FLOW, &vec![], &l, &BuildOptions::default());
+    assert_eq!(
+        refs(&apply(vec![], &run.plan)),
+        ["P::F", "P::F::one", "P::F::one::a"]
+    );
+}
+
+#[test]
+fn the_start_of_a_state_machine_has_a_name_in_the_list() {
+    let model =
+        "package P { state def S { entry; then off; state off; state on; transition first off then on; } }\n";
+    let of = |entry: &str| {
+        DiagramList::parse(&format!("[[diagram]]\npath = \"d.sysmld\"\nkind = \"stateTransition\"\nroot = \"P::S\"\n{entry}")).unwrap()
+    };
+    let starts = |l: &DiagramList| {
+        let run = build_with(model, &vec![], l, &BuildOptions::default());
+        assert_ne!(
+            run.reports[0].done,
+            Done::Failed,
+            "{}",
+            run.reports[0].line()
+        );
+        doc(&apply(vec![], &run.plan))["nodes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|n| n["ref"].is_null())
+            .count()
+    };
+    let all = "elements = [\"P::S::off\", \"P::S::on\", \"start of P::S\"]\n";
+    assert_eq!(starts(&of("")), 1);
+    assert_eq!(starts(&of(all)), 1);
+    assert_eq!(starts(&of("exclude = [\"start of P::S\"]\n")), 0);
 }
 
 #[test]
 fn an_unknown_name_is_reported_with_the_closest_names() {
-    let p = project(&[]);
-    let ctx = ToolContext {
-        project: &p,
-        trusted: true,
-    };
     let l = list("elements = [\"P::Egine\", \"P::Nothing*\"]\n");
-    let run = list_build(&ctx, &l, &[], false);
+    let run = build(&vec![], &l);
     assert!(run.plan.is_none());
     let r = &run.reports[0];
     assert!(!r.ok());
@@ -300,83 +385,50 @@ fn an_unknown_name_is_reported_with_the_closest_names() {
         text.contains("pattern \"P::Nothing*\" matches nothing"),
         "{text}"
     );
-    let c = list_check(&ctx, &l, &[]);
-    assert!(c[0].line().contains("unknown-name"));
+    assert!(has(&check(&vec![], &l).problems, "unknown-name"));
 }
 
 #[test]
 fn check_reports_a_missing_file_and_bar_problems_of_a_saved_file() {
     let l = list("elements = [\"P::A\", \"P::B\"]\n");
-    let p = project(&[]);
-    let r = list_check(
-        &ToolContext {
-            project: &p,
-            trusted: true,
-        },
-        &l,
-        &[],
-    );
-    assert_eq!(r[0].problems[0].0, "missing-file");
-    let mut files = apply(
-        vec![],
-        &list_build(
-            &ToolContext {
-                project: &p,
-                trusted: true,
-            },
-            &l,
-            &[],
-            false,
-        )
-        .plan,
-    );
+    assert_eq!(check(&vec![], &l).problems[0].0, "missing-file");
+    let mut files = built(&l);
     place(&mut files);
     // Two nodes on one place overlap.
-    let mut v: Value = serde_json::from_str(&files[0].1).unwrap();
-    v["nodes"][2]["x"] = v["nodes"][1]["x"].clone();
+    let mut v = doc(&files);
+    v["nodes"][1]["x"] = v["nodes"][0]["x"].clone();
     files[0].1 = serde_json::to_string_pretty(&v).unwrap();
-    let p = project(&files);
-    let r = list_check(
-        &ToolContext {
-            project: &p,
-            trusted: true,
-        },
-        &l,
-        &[],
-    );
-    assert!(
-        r[0].problems.iter().any(|(c, _)| c == "node-overlap"),
-        "{}",
-        r[0].line()
-    );
+    let r = check(&files, &l);
+    assert!(has(&r.problems, "node-overlap"), "{}", r.line());
 }
 
 #[test]
 fn init_lists_the_existing_diagrams_and_check_accepts_them() {
-    let l = list("elements = [\"P::A\", \"P::B\", \"P::C\"]\n");
-    let mut files = apply(
-        vec![],
-        &list_build(
-            &ToolContext {
-                project: &project(&[]),
-                trusted: true,
-            },
-            &l,
-            &[],
-            false,
-        )
-        .plan,
-    );
+    let mut files = built(&list(ABC));
     place(&mut files);
-    let p = project(&files);
-    let ctx = ToolContext {
-        project: &p,
-        trusted: true,
+    let init = |files: &Files| {
+        let p = project(files);
+        let ctx = ToolContext {
+            project: &p,
+            trusted: true,
+        };
+        assert!(list_init(&ctx, Some("nowhere")).is_err());
+        list_init(&ctx, None).unwrap()
     };
-    let made = list_init(&ctx, None).unwrap();
+    let (made, _) = init(&files);
     assert_eq!(made.entries.len(), 1);
-    assert_eq!(made.entries[0].root, "P");
-    assert_eq!(made.entries[0].elements, ["P::A", "P::B", "P::C"]);
-    assert!(list_check(&ctx, &made, &[])[0].ok());
-    assert!(list_init(&ctx, Some("nowhere")).is_err());
+    let e = &made.entries[0];
+    assert_eq!(e.root, "P");
+    assert_eq!(e.elements.as_ref().unwrap(), &["P::A", "P::B", "P::C"]);
+    assert_eq!(e.lines, None, "the file shows every line");
+    assert!(check(&files, &made).ok());
+    // A file whose lines were removed keeps them away.
+    let mut v = doc(&files);
+    v["edges"] = json!([]);
+    files[0].1 = serde_json::to_string_pretty(&v).unwrap();
+    files.push(("file:///w/bad.sysmld".into(), "{".into()));
+    let (made, left_out) = init(&files);
+    assert_eq!(made.entries[0].lines, Some(vec![]));
+    assert!(check(&files, &made).ok());
+    assert_eq!(left_out[0].0, "bad.sysmld");
 }

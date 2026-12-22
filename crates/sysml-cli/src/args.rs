@@ -510,6 +510,9 @@ pub enum DiagramsAction {
         /// Lay out every diagram again, not only those that miss the bar
         #[arg(long)]
         force: bool,
+        /// Remove the nodes and lines that the list does not name; without this they are kept and reported
+        #[arg(long)]
+        remove_surplus: bool,
     },
 }
 

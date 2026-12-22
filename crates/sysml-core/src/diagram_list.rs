@@ -32,18 +32,25 @@ pub const KINDS: [&str; 6] = [
     "sequence",
 ];
 /// The kinds of line of the view model that `lines` can name.
-pub const LINE_KINDS: [&str; 12] = [
+pub const LINE_KINDS: [&str; 19] = [
     "allocation",
+    "association",
     "binding",
+    "composition",
     "connection",
     "dependency",
+    "derivation",
     "flow",
     "generic",
+    "include",
     "interface",
     "message",
     "satisfy",
+    "specialization",
+    "subsetting",
     "succession",
     "transition",
+    "typing",
     "verify",
 ];
 pub const DIRECTIONS: [&str; 4] = ["down", "right", "left", "up"];
@@ -68,8 +75,9 @@ pub struct Entry {
     pub kind: String,
     /// Qualified name of the root element.
     pub root: String,
-    /// Qualified names or patterns; empty: the direct members of `root`.
-    pub elements: Vec<String>,
+    /// Qualified names or patterns; `None`: what the view of `root` draws by itself (its direct
+    /// members, or the steps, states or participants it owns).
+    pub elements: Option<Vec<String>>,
     pub exclude: Vec<String>,
     /// Kinds of line to draw; `None`: every kind the view draws.
     pub lines: Option<Vec<String>>,
@@ -156,7 +164,7 @@ fn entry_of(t: &dyn TableLike, at: &str, errs: &mut Vec<String>) -> Entry {
                 Some(s) => e.root = s.to_string(),
                 None => errs.push(format!("{what} must be a string.")),
             },
-            "elements" => e.elements = strings(v, &what, errs).unwrap_or_default(),
+            "elements" => e.elements = strings(v, &what, errs),
             "exclude" => e.exclude = strings(v, &what, errs).unwrap_or_default(),
             "lines" => {
                 if let Some(l) = strings(v, &what, errs) {
@@ -182,11 +190,13 @@ fn entry_of(t: &dyn TableLike, at: &str, errs: &mut Vec<String>) -> Entry {
         errs.push(format!("{at}: `path` is missing."));
     } else if !e.path.ends_with(".sysmld")
         || e.path.starts_with('/')
-        || e.path.contains('\\')
-        || e.path.split('/').any(|s| s == "..")
+        || e.path.contains(['\\', ':'])
+        || e.path
+            .split('/')
+            .any(|s| s.is_empty() || s.starts_with('.'))
     {
         errs.push(format!(
-            "{at}: `path` \"{}\" must be a relative path with `/` that ends in .sysmld.",
+            "{at}: `path` \"{}\" must be a path below the project, with `/`, that ends in .sysmld.",
             e.path
         ));
     }
@@ -204,7 +214,7 @@ impl DiagramList {
     /// entry (its number and path).
     pub fn parse(text: &str) -> Result<DiagramList, Vec<String>> {
         let doc =
-            ImDocument::parse(text).map_err(|e| vec![format!("{FILE_NAME}: {}", e.message())])?;
+            ImDocument::parse(text).map_err(|e| vec![e.to_string().trim_end().to_string()])?;
         let mut errs = Vec::new();
         let mut list = DiagramList::default();
         for (k, v) in doc.iter() {
@@ -355,8 +365,8 @@ pub fn list_text(list: &DiagramList) -> String {
         s.push_str(&format!("kind = {}\n", quote(&e.kind)));
         s.push_str(&format!("root = {}\n", quote(&e.root)));
         let arr = |v: &[String]| v.iter().map(|x| quote(x)).collect::<Vec<_>>().join(", ");
-        if !e.elements.is_empty() {
-            s.push_str(&format!("elements = [{}]\n", arr(&e.elements)));
+        if let Some(v) = &e.elements {
+            s.push_str(&format!("elements = [{}]\n", arr(v)));
         }
         if !e.exclude.is_empty() {
             s.push_str(&format!("exclude = [{}]\n", arr(&e.exclude)));
@@ -387,6 +397,8 @@ pub enum Done {
     Updated,
     LaidOut,
     Unchanged,
+    /// Left alone: the diagram is open with changes that are not saved.
+    Skipped,
     /// Not built: the entry or the file is wrong.
     Failed,
 }
@@ -398,6 +410,7 @@ impl Done {
             Done::Updated => "updated",
             Done::LaidOut => "laid out",
             Done::Unchanged => "unchanged",
+            Done::Skipped => "skipped",
             Done::Failed => "failed",
         }
     }

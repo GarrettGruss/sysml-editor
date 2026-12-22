@@ -26,7 +26,7 @@ fn fail(exit: i32, msg: String) -> Outcome {
 }
 
 /// A refusal: nothing changed, exit 1, the planner's reason as an error diagnostic (D136).
-fn refused(reason: String) -> Outcome {
+pub(crate) fn refused(reason: String) -> Outcome {
     Outcome {
         exit: EXIT_FINDINGS,
         data: json!({}),
@@ -44,7 +44,7 @@ fn refused(reason: String) -> Outcome {
 
 /// The workspace root whose server to use: the nearest ancestor of `ws` (itself included) that
 /// has a live discovery record, so a subfolder of an open workspace reaches its server.
-fn server_root(ws: &Path) -> PathBuf {
+pub(crate) fn server_root(ws: &Path) -> PathBuf {
     let ws = crate::headless::canon(ws).unwrap_or_else(|_| ws.to_path_buf());
     for dir in ws.ancestors() {
         if !discovery::live_records(dir).is_empty() {
