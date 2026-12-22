@@ -205,7 +205,11 @@ pub fn load_with(
     }
     let mut diagrams = Vec::new();
     let mut dpaths = Vec::new();
-    let _ = walk(&root, &mut dpaths, &["sysmld"]);
+    let _ = walk(&root, &mut dpaths, &["sysmld", "toml"]);
+    dpaths.retain(|p| {
+        let name = p.to_string_lossy();
+        name.ends_with(".sysmld") || sysml_core::diagram_list::is_list(&name)
+    });
     for p in dpaths {
         if let Ok(t) = std::fs::read_to_string(&p) {
             diagrams.push(LoadedDiagram::new(uri_of(&p), t));

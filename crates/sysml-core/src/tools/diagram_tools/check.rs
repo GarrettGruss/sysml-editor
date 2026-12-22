@@ -166,6 +166,14 @@ fn check_doc(ctx: &ToolContext, f: &File, doc: &Value) -> Vec<DiagramProblem> {
             }
         }
     }
+    for g in crate::diagram::groups::problems(doc) {
+        out.push(problem(
+            g.group.as_deref(),
+            Severity::Warning,
+            g.code,
+            g.message,
+        ));
+    }
     out.extend(crossings_problem(&crossing_pairs(&routes)));
     // Overlaps between nodes that are not nested (positions are relative to the parent).
     let ancestors = |start: &str| -> HashSet<&str> {

@@ -19,6 +19,8 @@ li { padding: 2px 0; }
 .rk { color: var(--vscode-descriptionForeground); }
 a { color: var(--vscode-textLink-foreground); text-decoration: none; }
 a:hover { text-decoration: underline; }
+.rels li { padding: 0; }
+.rels a { display: inline-block; padding: 3px 0; overflow-wrap: anywhere; }
 button {
   margin-left: 6px; padding: 1px 8px; color: var(--vscode-button-secondaryForeground); background: var(--vscode-button-secondaryBackground);
   border: 0; border-radius: 2px; cursor: pointer; font: inherit;

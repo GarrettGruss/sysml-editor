@@ -258,6 +258,7 @@ fn cases() -> Vec<(&'static str, Value)> {
             json!({"path": "nope.sysmld", "ids": ["x"]}),
         ),
         ("sysml_layout_diagram", json!({"path": "nope.sysmld"})),
+        ("sysml_build_diagrams", json!({})),
         (
             "sysml_apply_diagram_aspect",
             json!({"path": "nope.sysmld", "action": "show"}),

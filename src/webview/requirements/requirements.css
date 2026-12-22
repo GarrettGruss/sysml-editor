@@ -14,6 +14,8 @@
   --font: var(--vscode-font-family, system-ui, sans-serif);
 }
 body.vscode-light { --bg: #ffffff; --fg: #333333; --muted: #6a6a6a; --border: #cecece; --input-bg: #ffffff; --input-fg: #333333; --btn-bg: #e4e4e4; --btn-fg: #333333; --row-sel: #e4e6f1; --warn: #bf8803; --danger: #a1260d; }
+/* The high contrast themes define no secondary button colour; the border shows the button. */
+body.vscode-high-contrast { --btn-bg: var(--vscode-button-secondaryBackground, var(--bg)); }
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 13px; }
 #app { padding: 0 16px 24px 16px; max-width: 1400px; overflow-wrap: break-word; }
@@ -24,8 +26,9 @@ html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); fon
 .tabs button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
 button { font-family: inherit; font-size: 12px; background: var(--btn-bg); color: var(--btn-fg); border: 1px solid var(--border); border-radius: 2px; padding: 3px 9px; cursor: pointer; }
 button:disabled { opacity: 0.45; cursor: default; }
-button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-button.danger { color: var(--danger); }
+button:focus-visible, .drag-handle:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+/* Text in a signal colour is mixed with the text colour, so it stays readable (4.5:1) on buttons and on a selected row. */
+button.danger { color: color-mix(in srgb, var(--danger) 55%, var(--fg)); }
 button.icon { padding: 1px 6px; }
 .notice { margin: 8px 0; padding: 6px 10px; border-left: 3px solid var(--accent); background: var(--input-bg); }
 .notice.error { border-color: var(--danger); }
@@ -66,8 +69,8 @@ textarea { resize: vertical; min-height: 2.4em; max-height: 22em; }
 #app[data-layout=card] .req-table td[data-cell=owner]::before, #app[data-layout=card] .req-table td.num::before { content: attr(data-label) ": "; color: var(--muted); font-size: 11px; }
 #app[data-layout=card] .req-table td.owner { overflow-wrap: anywhere; word-break: normal; }
 .req-table tr.selected { background: var(--row-sel); }
-.req-table td.warn .count { color: var(--warn); font-weight: 600; }
-.badge { display: inline-block; margin-left: 6px; font-size: 11px; color: var(--warn); border: 1px solid var(--warn); border-radius: 8px; padding: 0 5px; }
+.req-table td.warn .count { color: color-mix(in srgb, var(--warn) 50%, var(--fg)); font-weight: 600; }
+.badge { display: inline-block; margin-left: 6px; font-size: 11px; color: color-mix(in srgb, var(--warn) 50%, var(--fg)); border: 1px solid var(--warn); border-radius: 8px; padding: 0 5px; }
 .detail.empty { color: var(--muted); }
 .detail h3 { margin: 0 0 8px 0; }
 .detail .nav { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
@@ -197,16 +200,17 @@ table.matrix a.mx-link:hover { text-decoration: underline; }
 .mx-list { list-style: none; margin: 0 4px 0 0; padding: 0; display: inline; }
 .mx-list li { display: block; padding: 1px 0; }
 .mx-list li.via { color: var(--muted); }
+.mx-list li.via a.mx-link { text-decoration: underline; }
 .mx-list li button.icon { margin-left: 4px; opacity: 0; }
 .mx-list li:hover button.icon, .mx-list li:focus-within button.icon { opacity: 1; }
 table.matrix td[data-cell=requirement] .num { margin-right: 2px; }
 .status { display: inline-block; white-space: nowrap; font-size: 11px; border: 1px solid var(--border); border-radius: 8px; padding: 0 7px; }
-.status-not-satisfied { color: var(--danger); border-color: var(--danger); }
-.status-no-verification { color: var(--warn); border-color: var(--warn); }
-.status-covered { color: var(--vscode-testing-iconPassed, #388a34); border-color: var(--vscode-testing-iconPassed, #388a34); }
+.status-not-satisfied { color: color-mix(in srgb, var(--danger) 50%, var(--fg)); border-color: var(--danger); }
+.status-no-verification { color: color-mix(in srgb, var(--warn) 50%, var(--fg)); border-color: var(--warn); }
+.status-covered { color: color-mix(in srgb, var(--vscode-testing-iconPassed, #388a34) 50%, var(--fg)); border-color: var(--vscode-testing-iconPassed, #388a34); }
 .trace { margin: 4px 0 0 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
 #app[data-layout=card] .matrix-view .table-scroll { overflow-x: auto; }
-.status-partly-satisfied { color: var(--warn); border-color: var(--warn); }
+.status-partly-satisfied { color: color-mix(in srgb, var(--warn) 50%, var(--fg)); border-color: var(--warn); }
 .trace-row { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin: 4px 0 0 28px; }
 .trace-row .trace { margin: 0; }
 
@@ -240,7 +244,7 @@ table.matrix td[data-cell=requirement] .num { margin-right: 2px; }
 .req-block > .g.g-l::before { bottom: auto; height: 12px; }
 .req-block > .g.g-t::after, .req-block > .g.g-l::after { content: ""; position: absolute; left: 6px; top: 12px; width: 8px; border-top: 1px solid var(--muted); }
 .children { margin-left: 0; padding-left: 0; border-left: none; }
-.item-menu { position: fixed; z-index: 20; width: 280px; padding: 4px 0; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); font-size: 13px; }
+.item-menu { position: fixed; z-index: 20; width: 280px; max-height: calc(100vh - 8px); overflow-y: auto; padding: 4px 0; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5); font-size: 13px; }
 .item-menu .menu-head { padding: 4px 12px; color: var(--muted); font-size: 11px; letter-spacing: 0.04em; }
 .item-menu .menu-sep { height: 1px; background: var(--border); margin: 4px 0; }
 .item-menu .mi { display: flex; justify-content: space-between; gap: 24px; width: 100%; padding: 5px 12px; background: none; border: 0; border-radius: 0; color: var(--fg); font-size: 13px; text-align: left; }
@@ -255,3 +259,6 @@ table.matrix td[data-cell=requirement] .num { margin-right: 2px; }
 #app[data-layout=card] .doc-layout { flex-direction: column; }
 #app[data-layout=card] .legend { flex-basis: auto; width: 100%; position: static; }
 .item.selected > .req-block { background: var(--row-sel); }
+/* Secondary text is as strong as the rest on the selection colour. */
+.item.selected > .req-block, tr.selected { --muted: var(--fg); }
+body.vscode-high-contrast:not(.vscode-high-contrast-light) :is(.tabs, .matrix-filters) button.active { color: #000; }

@@ -13,7 +13,7 @@
 //!   `{ok, reason?, stale?, unsaved?}`; the server then answers the socket client.
 //! - With no editor attached (a server whose client does not answer reverse requests) the server
 //!   writes the plan to disk itself and reloads the files, which also updates `.sysml/ids.json`.
-//! - Tools only the editor serves (`sysml_ui_*`, and tools the core refuses with "VS Code must be
+//! - Tools only the editor serves (`sysml_ui_*`, `sysml_build_diagrams`, and tools the core refuses with "VS Code must be
 //!   open") go to the editor as the reverse request `sysml/uiTool` `{name, arguments}`, answered
 //!   with the tool result `{text, isError, structured?, image?}`. Without an editor they are
 //!   refused.
@@ -160,7 +160,9 @@ impl Hub {
             && name == "sysml_dodaf_generate"
             && args["plan"].as_bool() != Some(true)
             && args["addLibrary"].as_bool() != Some(true);
-        let ui = name.starts_with("sysml_ui_") || draws_images;
+        // The diagram build (D218) lays diagrams out in the editor's diagram view; with an editor attached it runs there.
+        let builds = server.reverse && name == "sysml_build_diagrams";
+        let ui = name.starts_with("sysml_ui_") || draws_images || builds;
         // The diagrams open in the editor, as it holds them now (the tool plans against these, not the files on disk).
         let open = crate::open_diagrams(params);
         let out = (!ui).then(|| server.tool(name, &args, Self::trusted(server), &open));

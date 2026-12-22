@@ -77,8 +77,9 @@ root.addEventListener("click", (e) => {
   const nav = t.closest<HTMLElement>("[data-nav]");
   if (nav) {
     e.preventDefault();
-    const r = state.relationships[Number(nav.dataset.nav)]?.target;
-    if (r) post({ type: "navigate", ref: r });
+    const r = state.relationships[Number(nav.dataset.nav)];
+    if (r?.place !== undefined) post({ type: "openShown", ref: state.ref, place: r.place });
+    else if (r?.target) post({ type: "navigate", ref: r.target });
     return;
   }
   if (t.closest("[data-update-expression]")) return applyExpression();

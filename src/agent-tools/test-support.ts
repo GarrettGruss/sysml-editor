@@ -75,5 +75,10 @@ export class FakeDiagrams implements DiagramService {
     this.laidOut.push(path);
     return { applied: this.open.has(path) ? "editor" : "file", doc: cur, sourceOf, path };
   }
+  unsavedPaths(): string[] {
+    return [];
+  }
+  async writeText(): Promise<void> {}
+  async saveOpen(): Promise<void> {}
 }
 

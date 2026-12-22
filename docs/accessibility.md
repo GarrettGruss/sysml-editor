@@ -21,9 +21,11 @@ Code trees and out of scope. The checker (axe-core) runs in the integration suit
 | 4 | Shift+Space, Add to Selection and Remove from Selection | Done |
 | 5 | Enter places with a palette tool and connects with a connection tool | Done |
 | 6 | Modes in place of dragging: Reconnect Source, Reconnect Target, Nest Into, Resize, Bend, Move Label, Resize Label | Done |
-| 7, 8, 11 | Outline, relationships in Properties, exports and preview | In other branches |
+| 7 | Outline | Not in this branch (built on its own branch) |
+| 8 | Typed by, Satisfies and Shown in in both Properties views | Done |
 | 9 | Panels: hide, show, resize; 24 px targets; pressed state in high contrast; reduced motion | Done |
 | 10 | "Laying out…", the empty message, the shortcut list (`?`, the Keys button, the command) | Done |
+| 11 | Exported SVG, Markdown preview, requirements editor | Done |
 | 12 | axe-core in the integration suite, and one keyboard-only scenario | Done (see Automated checks) |
 
 ## What is built (groups 2 and 3)
@@ -54,7 +56,24 @@ Code trees and out of scope. The checker (axe-core) runs in the integration suit
   the Properties panel. An item that is wholly visible does not move the view. A node larger than the free area shows its top
   left corner, a longer line its start. The pan is a view change only: it never marks the diagram changed.
 - The canvas is named "SysML diagram" with the name of what it shows, and described by its main keys. Lines are named in the page only (not in exported
-  SVG; that comes with group 11). `sysml_ui_state` reports the last announcement of each open editor as `announcements`.
+  SVG; an exported picture has one name and description). `sysml_ui_state` reports the last announcement of each open editor as `announcements`.
+
+## What is built (groups 8 and 11)
+
+- Properties of the diagram editor lists Typed by, Satisfies and Shown in after Connected to and Flows; the Properties view in the sidebar lists the
+  same facts with the same words. A row is a button (a link in the sidebar) that Enter activates. An end on the open diagram is
+  selected there; one on another diagram opens it, with a choice when there are several; a requirement that no other diagram shows opens in the
+  requirements editor, selected and with the focus; otherwise a message says that no diagram shows it.
+- An exported SVG has `role="img"`, a `<title>` ("DispatchSystem (interconnection view)") and a `<desc>` (kind, number of elements and lines, the
+  outermost elements). They have no ids, so several pictures can be inline on one page.
+- The Markdown preview names each picture and has a closed "Text summary" under it: the elements as a nested list and the lines with their ends.
+- Requirements editor: the page is drawn again after every change, and the focus returns to the same control, also when the requirement moved to
+  another owner. Nest and Un-nest are in the menu of a requirement and on Alt+Shift+Right and Alt+Shift+Left (on macOS from the drag handle only,
+  because these keys select a word in a text field). The result, or the reason why it is not possible, is said once. The filter of the Matrix says
+  how many requirements it leaves. The current requirement has `aria-current="true"`: it is the one whose details other views show; there is always at
+  most one, and it is not a multiple selection.
+- The requirements editor has no undo of its own: a move is undone in the text editor of the file (or by the opposite move), and the
+  focus in the requirements editor follows it.
 
 ## What is built (groups 4 to 6)
 
@@ -87,10 +106,6 @@ change; until that group is done, the criterion is not met.
 | 1.4.3, 1.4.11 Contrast | Requirements editor, Properties view | Checked by axe-core in CI in four theme kinds (group 12); open findings are listed under Accepted axe findings | | Met where nothing is listed |
 | 1.4.3, 1.4.11 Contrast | Markdown preview | Not in the CI check (it is a VS Code preview page, not a webview of ours) | Checked in the harness only | **Gap** |
 | 2.4.11 Focus not obscured | Item under a panel | Panels float over the canvas | Selection in view clears the panels (group 3); panels can be hidden (group 9) | Met |
-| 1.1.1 Text alternative | Exported SVG, Markdown preview | Not named yet | Group 11 | **Gap** |
-| 4.1.3 Status messages | Matrix filter count | Not announced yet | Group 11 | **Gap** |
-| 1.3.1, 4.1.2 | Matrix `aria-selected` on rows | Wrong state for a table row | `aria-current` (group 11) | **Gap** |
-| 2.5.7 Dragging | Nest and un-nest in the Document view | Drag only | Group 11 | **Gap** |
 | Shortcut list | `?`, the Keys button and the command | Built (group 10); the page is `docs/diagram-keyboard.md` | | Met |
 
 Not checked at all: whether Shift+Space reaches the page with Korean and some Chinese and Japanese input methods
@@ -109,6 +124,19 @@ node selected, with a menu, the rename field, Find and the tutor callout open. N
 | Not decided by axe: contrast of text drawn in the diagram | Calculated for the default colours: text at least 5.5:1, focus colour at least 3.6:1, in all four themes. Elements the user coloured are not covered |
 | Not decided by axe: "+", "−" and "×" on buttons | Named "Zoom in", "Zoom out" and "Close"; symbols, so 2.5.3 does not apply |
 | Found by reading the CSS: the reason why an element is locked was text in the warning colour, 3:1 in the light theme | Fixed: normal text colour with a coloured edge |
+
+## Check of the requirements editor, Properties and the Markdown preview with axe-core (2026-12-22)
+
+The same method, with the rules of WCAG 2.0 to 2.2 A and AA: Matrix, table and Document view, plain, with a requirement selected and with its menu
+open; the relationship groups, the Properties view and the preview. No violation is left in the four themes.
+
+| Finding | Done |
+|---|---|
+| 1.4.3: status words, "Delete", grey text on the selected row, the active tab in high contrast dark (2.5:1 to 4.4:1) | Fixed: signal colours are mixed with the text colour, the border keeps the pure colour |
+| 1.4.1: a link inside "centre via C1" differed by colour only | Fixed: underlined |
+| 2.5.3: "Move up", "Move down" and "Hide legend" had names without the words on them | Fixed |
+| 2.5.8: rows of the relationship groups were 18 to 22 px high | Fixed: 24 px |
+| Found in the pictures: the menu of a requirement was cut off at the bottom of the window, Nest and Un-nest with it | Fixed: it moves up, and scrolls in a low window |
 
 ## Screen reader sheet (1.2)
 
@@ -243,8 +271,8 @@ Surfaces: `diagram`, `requirements`, `properties`, or `all`. Open findings are a
 | `landmark-one-main` | all | The same: VS Code supplies the window around a webview, which has no page-level `main` landmark (best practice only) |
 | `page-has-heading-one` | all | The same: a panel has no page title of its own (best practice only) |
 | `color-contrast` | properties | False positive of the check, dark theme only: the view has a transparent background over the side bar, and axe takes white behind it, so the foreground colour of the dark theme fails against it. The colours are the theme's own (`--vscode-foreground`); found in CI on 2026-12-22 |
-| `aria-allowed-attr` | requirements | Open: `aria-selected` on rows of the Matrix and on sections of the Document view, found in the harness on 2026-12-22. Group 11 (11.2) replaces it with `aria-current` in the Matrix; the Document sections are still open |
+| `aria-allowed-attr` | requirements | Open: `aria-selected` on rows of the Matrix and on sections of the Document view, found in the harness on 2026-12-22. Group 11 replaced it in the Matrix; the Document sections may still have it |
 | `color-contrast` | requirements | Open: the covered status label (11 px) has 3.8:1 in the dark theme, the muted text on a selected row 4.4:1 (4.5:1 needed), and the Delete section button and the active tab in some themes fail; found in the harness and in CI on 2026-12-22 |
-| `target-size` | requirements | Open (2.5.8): the id field of a requirement in the Document view is under 24 px high and has no space round it, found in CI on 2026-12-22. The file is `src/webview/requirements/requirements.css`, in group 11 |
+| `target-size` | requirements | Open (2.5.8): the id field of a requirement in the Document view is under 24 px high and has no space round it, found in CI on 2026-12-22. The file is `src/webview/requirements/requirements.css` |
 | `link-in-text-block` | requirements | Open: links inside the "via" text differ from it by colour alone (1.09:1 in the dark theme), found in the harness on 2026-12-22 |
 | `label-content-name-mismatch` | requirements | Open: the move buttons have a visible text that their name ("Move Calls up") does not contain, found in the harness on 2026-12-22 |

@@ -22,6 +22,11 @@ pub const FILE_NAME: &str = "diagrams.toml";
 pub const DEFAULT_MAX_ELEMENTS: usize = 20;
 pub const DEFAULT_MAX_CROSSINGS: usize = 10;
 
+/// Whether a path or URI names a diagram list.
+pub fn is_list(path: &str) -> bool {
+    path.rsplit(['/', '\\']).next() == Some(FILE_NAME)
+}
+
 /// The diagram kinds of `sysml_create_diagram`.
 pub const KINDS: [&str; 6] = [
     "general",
@@ -82,12 +87,52 @@ pub struct Entry {
     /// members, or the steps, states or participants it owns).
     pub elements: Option<Vec<String>>,
     pub exclude: Vec<String>,
-    /// Kinds of line to draw; `None`: every kind the view draws.
+    /// The lines to draw, each a kind or one line ([`LineSpec`]); `None`: every line the view draws.
     pub lines: Option<Vec<String>>,
+    /// Lines to leave out, written as in `lines`.
+    pub exclude_lines: Vec<String>,
     pub direction: Option<String>,
     pub strategy: Option<String>,
     pub max_elements: Option<usize>,
     pub max_crossings: Option<usize>,
+}
+
+/// An item of `lines` and `exclude-lines`: a kind (`satisfy`), or one line as `KIND SOURCE -> TARGET`
+/// with the names of its ends as `elements` gives them (patterns are allowed).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct LineSpec<'a> {
+    pub kind: &'a str,
+    pub ends: Option<(&'a str, &'a str)>,
+}
+
+impl<'a> LineSpec<'a> {
+    pub fn parse(s: &'a str) -> Option<LineSpec<'a>> {
+        let (kind, ends) = match s.split_once(' ') {
+            None => (s, None),
+            Some((k, rest)) => {
+                let (a, b) = rest.split_once(" -> ")?;
+                let (a, b) = (a.trim(), b.trim());
+                if a.is_empty() || b.is_empty() {
+                    return None;
+                }
+                (k, Some((a, b)))
+            }
+        };
+        LINE_KINDS
+            .contains(&kind)
+            .then_some(LineSpec { kind, ends })
+    }
+}
+
+fn line_specs(it: &Item, what: &str, errs: &mut Vec<String>) -> Option<Vec<String>> {
+    let l = strings(it, what, errs)?;
+    for x in l.iter().filter(|x| LineSpec::parse(x).is_none()) {
+        errs.push(format!(
+            "{what} \"{x}\" is not a kind of line, nor one line as \"KIND SOURCE -> TARGET\"; the kinds are {}.",
+            LINE_KINDS.join(", ")
+        ));
+    }
+    Some(l)
 }
 
 /// A whole list.
@@ -169,19 +214,8 @@ fn entry_of(t: &dyn TableLike, at: &str, errs: &mut Vec<String>) -> Entry {
             },
             "elements" => e.elements = strings(v, &what, errs),
             "exclude" => e.exclude = strings(v, &what, errs).unwrap_or_default(),
-            "lines" => {
-                if let Some(l) = strings(v, &what, errs) {
-                    for x in &l {
-                        if !LINE_KINDS.contains(&x.as_str()) {
-                            errs.push(format!(
-                                "{what} \"{x}\" is not a kind of line; use {}.",
-                                LINE_KINDS.join(", ")
-                            ));
-                        }
-                    }
-                    e.lines = Some(l);
-                }
-            }
+            "lines" => e.lines = line_specs(v, &what, errs),
+            "exclude-lines" => e.exclude_lines = line_specs(v, &what, errs).unwrap_or_default(),
             "direction" => e.direction = one_of(v, &what, &DIRECTIONS, errs),
             "strategy" => e.strategy = one_of(v, &what, &STRATEGIES, errs),
             "max-elements" => e.max_elements = count(v, &what, errs),
@@ -310,9 +344,13 @@ fn seg_match(p: &[char], s: &[char]) -> bool {
 /// `A::*Tools` matches `A::CoreTools` and not `A::B::CoreTools`; a pattern without a wildcard
 /// matches the name itself (quoted or not).
 pub fn matches_pattern(pattern: &str, qn: &str) -> bool {
-    let (p, q) = (split_qualified(pattern), split_qualified(qn));
+    segments_match(&split_qualified(pattern), &split_qualified(qn))
+}
+
+/// [`matches_pattern`] on names that are split already.
+pub fn segments_match(p: &[String], q: &[String]) -> bool {
     p.len() == q.len()
-        && p.iter().zip(&q).all(|(a, b)| {
+        && p.iter().zip(q).all(|(a, b)| {
             seg_match(
                 &a.chars().collect::<Vec<_>>(),
                 &b.chars().collect::<Vec<_>>(),
@@ -352,7 +390,8 @@ pub fn closest(name: &str, names: &[String]) -> Vec<String> {
     scored.into_iter().take(3).map(|x| x.2.clone()).collect()
 }
 
-fn quote(s: &str) -> String {
+/// A string of the list, in double quotes.
+pub(crate) fn quote(s: &str) -> String {
     serde_json::to_string(s).unwrap_or_else(|_| format!("\"{s}\""))
 }
 
@@ -363,34 +402,149 @@ pub fn list_text(list: &DiagramList) -> String {
     s.push_str(&format!("max-elements = {}\n", list.max_elements));
     s.push_str(&format!("max-crossings = {}\n", list.max_crossings));
     for e in &list.entries {
-        s.push_str("\n[[diagram]]\n");
-        s.push_str(&format!("path = {}\n", quote(&e.path)));
-        s.push_str(&format!("kind = {}\n", quote(&e.kind)));
-        s.push_str(&format!("root = {}\n", quote(&e.root)));
-        let arr = |v: &[String]| v.iter().map(|x| quote(x)).collect::<Vec<_>>().join(", ");
-        if let Some(v) = &e.elements {
-            s.push_str(&format!("elements = [{}]\n", arr(v)));
-        }
-        if !e.exclude.is_empty() {
-            s.push_str(&format!("exclude = [{}]\n", arr(&e.exclude)));
-        }
-        if let Some(l) = &e.lines {
-            s.push_str(&format!("lines = [{}]\n", arr(l)));
-        }
-        if let Some(d) = &e.direction {
-            s.push_str(&format!("direction = {}\n", quote(d)));
-        }
-        if let Some(d) = &e.strategy {
-            s.push_str(&format!("strategy = {}\n", quote(d)));
-        }
-        if let Some(n) = e.max_elements {
-            s.push_str(&format!("max-elements = {n}\n"));
-        }
-        if let Some(n) = e.max_crossings {
-            s.push_str(&format!("max-crossings = {n}\n"));
-        }
+        s.push_str(&entry_text(e));
     }
     s
+}
+
+/// The text of one `[[diagram]]`, with an empty line before it.
+fn entry_text(e: &Entry) -> String {
+    let mut s = String::new();
+    s.push_str("\n[[diagram]]\n");
+    s.push_str(&format!("path = {}\n", quote(&e.path)));
+    s.push_str(&format!("kind = {}\n", quote(&e.kind)));
+    s.push_str(&format!("root = {}\n", quote(&e.root)));
+    let arr = |v: &[String]| v.iter().map(|x| quote(x)).collect::<Vec<_>>().join(", ");
+    if let Some(v) = &e.elements {
+        s.push_str(&format!("elements = [{}]\n", arr(v)));
+    }
+    if !e.exclude.is_empty() {
+        s.push_str(&format!("exclude = [{}]\n", arr(&e.exclude)));
+    }
+    if let Some(l) = &e.lines {
+        s.push_str(&format!("lines = [{}]\n", arr(l)));
+    }
+    if !e.exclude_lines.is_empty() {
+        s.push_str(&format!("exclude-lines = [{}]\n", arr(&e.exclude_lines)));
+    }
+    if let Some(d) = &e.direction {
+        s.push_str(&format!("direction = {}\n", quote(d)));
+    }
+    if let Some(d) = &e.strategy {
+        s.push_str(&format!("strategy = {}\n", quote(d)));
+    }
+    if let Some(n) = e.max_elements {
+        s.push_str(&format!("max-elements = {n}\n"));
+    }
+    if let Some(n) = e.max_crossings {
+        s.push_str(&format!("max-crossings = {n}\n"));
+    }
+    s
+}
+
+/// The keys of an entry in a JSON list.
+const JSON_KEYS: [&str; 11] = [
+    "path",
+    "kind",
+    "root",
+    "elements",
+    "exclude",
+    "lines",
+    "exclude-lines",
+    "direction",
+    "strategy",
+    "max-elements",
+    "max-crossings",
+];
+
+/// The entries of a list given as JSON: an array of objects, or an object that holds it as
+/// `diagrams`, with the keys of `diagrams.toml`. Also returns the keys that were ignored.
+pub fn entries_of_json(text: &str) -> Result<(Vec<Entry>, Vec<String>), Vec<String>> {
+    let v: Value = serde_json::from_str(text).map_err(|e| vec![format!("not valid JSON: {e}")])?;
+    let Some(items) = v.as_array().or_else(|| v["diagrams"].as_array()) else {
+        return Err(vec![
+            "expected an array of diagrams, or an object with the array `diagrams`.".into(),
+        ]);
+    };
+    let (mut toml, mut ignored, mut errs) = (String::new(), Vec::new(), Vec::new());
+    for (i, it) in items.iter().enumerate() {
+        let Some(o) = it.as_object() else {
+            errs.push(format!("diagram {} is not an object.", i + 1));
+            continue;
+        };
+        toml.push_str("[[diagram]]\n");
+        for (k, x) in o {
+            if !JSON_KEYS.contains(&k.as_str()) {
+                if !ignored.contains(k) {
+                    ignored.push(k.clone());
+                }
+            } else if !x.is_null() {
+                // A string, a number and an array of them read the same in JSON and TOML.
+                toml.push_str(&format!("{k} = {}\n", toml_value(x)));
+            }
+        }
+    }
+    if !errs.is_empty() {
+        return Err(errs);
+    }
+    Ok((DiagramList::parse(&toml)?.entries, ignored))
+}
+
+fn toml_value(v: &Value) -> String {
+    match v {
+        Value::String(s) => quote(s),
+        Value::Array(a) => format!(
+            "[{}]",
+            a.iter().map(toml_value).collect::<Vec<_>>().join(", ")
+        ),
+        Value::Object(_) => "{}".into(),
+        _ => v.to_string(),
+    }
+}
+
+/// The text of a list with `entries` put in: an entry with the same path is replaced, the rest of
+/// `text` stays as it is, comments included.
+pub fn merged_text(text: &str, entries: &[Entry]) -> Result<String, Vec<String>> {
+    let old = DiagramList::parse(text)?;
+    let mut keep = String::new();
+    let mut block: Vec<&str> = Vec::new();
+    let mut n = 0;
+    let mut flush = |block: &mut Vec<&str>, keep: &mut String| {
+        let listed = block.first().is_some_and(|l| is_header(l));
+        let gone = listed && {
+            n += 1;
+            old.entries
+                .get(n - 1)
+                .is_some_and(|e| entries.iter().any(|x| x.path == e.path))
+        };
+        if gone {
+            // Comments at the end of a block belong to the next one.
+            let end = block
+                .iter()
+                .rposition(|l| !l.trim().is_empty() && !l.trim_start().starts_with('#'))
+                .map_or(0, |i| i + 1);
+            block.drain(..end);
+        }
+        keep.push_str(&block.concat());
+        block.clear();
+    };
+    for line in text.split_inclusive('\n') {
+        if is_header(line) {
+            flush(&mut block, &mut keep);
+        }
+        block.push(line);
+    }
+    flush(&mut block, &mut keep);
+    let mut out = format!("{}\n", keep.trim_end());
+    for e in entries {
+        out.push_str(&entry_text(e));
+    }
+    DiagramList::parse(&out)?;
+    Ok(out.trim_start_matches('\n').to_string())
+}
+
+fn is_header(line: &str) -> bool {
+    line.trim_start().starts_with("[[")
 }
 
 /// What a build did to a diagram.
@@ -453,6 +607,37 @@ impl DiagramReport {
         s
     }
 
+    /// The warnings that a build tells also for a diagram that is ok: what it kept or removed, and
+    /// lines it could not leave out. The others are for `check`.
+    fn notes(&self) -> impl Iterator<Item = &(String, String)> {
+        self.warnings.iter().filter(|(c, _)| {
+            c.starts_with("kept-") || c.starts_with("removed-") || c == "derived-line"
+        })
+    }
+
+    /// One line for any diagram: `ok` or `FAIL`, the path, the nodes, the crossings, what was
+    /// done, what is wrong and what was kept or removed (`code: message; ...`).
+    pub fn short(&self) -> String {
+        let mut s = format!(
+            "{} {} nodes={} crossings={} {}",
+            if self.ok() { "ok" } else { "FAIL" },
+            self.path,
+            self.nodes,
+            self.crossings,
+            self.done.as_str()
+        );
+        let what: Vec<String> = self
+            .problems
+            .iter()
+            .chain(self.notes())
+            .map(|(c, m)| format!("{c}: {m}"))
+            .collect();
+        if !what.is_empty() {
+            s.push_str(&format!(" - {}", what.join("; ")));
+        }
+        s
+    }
+
     pub fn json(&self) -> Value {
         let p = |v: &[(String, String)]| {
             v.iter()
@@ -469,6 +654,40 @@ impl DiagramReport {
             "warnings": p(&self.warnings),
         })
     }
+}
+
+/// The answer of a build in a few lines: one line for each diagram that is not ok or has a note
+/// (with `all`: for each diagram), then the sum of all (the lines of `sysml diagrams build` and of
+/// `sysml_build_diagrams`).
+pub fn build_lines(reports: &[DiagramReport], all: bool) -> Vec<String> {
+    let fine: Vec<&DiagramReport> = reports.iter().filter(|r| r.ok()).collect();
+    let mut counts: Vec<(&'static str, usize)> = Vec::new();
+    for r in &fine {
+        let w = r.done.as_str();
+        match counts.iter_mut().find(|(k, _)| *k == w) {
+            Some(c) => c.1 += 1,
+            None => counts.push((w, 1)),
+        }
+    }
+    let by: Vec<String> = counts.iter().map(|(k, n)| format!("{n} {k}")).collect();
+    let failing = reports.len() - fine.len();
+    let mut out: Vec<String> = reports
+        .iter()
+        .filter(|r| all || !r.ok() || r.notes().next().is_some())
+        .map(DiagramReport::short)
+        .collect();
+    out.push(format!(
+        "{} diagram{}: {} ok{}, {failing} FAIL",
+        reports.len(),
+        if reports.len() == 1 { "" } else { "s" },
+        fine.len(),
+        if by.is_empty() {
+            String::new()
+        } else {
+            format!(" ({})", by.join(", "))
+        }
+    ));
+    out
 }
 
 #[cfg(test)]
@@ -492,6 +711,36 @@ path = "diagrams/b.sysmld"
 kind = "interconnection"
 root = "P::S"
 "#;
+
+    #[test]
+    fn the_build_answer_sums_the_fine_diagrams_in_one_line() {
+        let mk = |p: &str, done, problems: Vec<(String, String)>| DiagramReport {
+            path: p.into(),
+            nodes: 3,
+            crossings: 0,
+            done,
+            problems,
+            warnings: vec![],
+        };
+        let r = vec![
+            mk("a", Done::Created, vec![]),
+            mk("b", Done::Unchanged, vec![]),
+            mk("c", Done::Unchanged, vec![]),
+            mk(
+                "d",
+                Done::LaidOut,
+                vec![("crossings".into(), "14 crossings".into())],
+            ),
+        ];
+        assert_eq!(build_lines(&r, true).len(), 5);
+        let l = build_lines(&r, false);
+        assert_eq!(l.len(), 2);
+        assert_eq!(
+            l[0],
+            "FAIL d nodes=3 crossings=0 laid out - crossings: 14 crossings"
+        );
+        assert_eq!(l[1], "4 diagrams: 3 ok (1 created, 2 unchanged), 1 FAIL");
+    }
 
     #[test]
     fn reads_a_list_with_defaults() {
@@ -550,6 +799,73 @@ root = "P::S"
         assert_eq!(c[0], "P::Engine");
         assert!(!c.contains(&"P::Wheel".to_string()));
         assert!(closest("P::Zzzzzzzz", &names).is_empty());
+    }
+
+    #[test]
+    fn a_note_is_told_for_a_diagram_that_is_ok() {
+        let r = DiagramReport {
+            path: "a".into(),
+            nodes: 3,
+            crossings: 0,
+            done: Done::Updated,
+            problems: vec![],
+            warnings: vec![
+                ("kept-node".into(), "1 node kept: P::X".into()),
+                ("too-many-elements".into(), "for check".into()),
+            ],
+        };
+        assert_eq!(
+            build_lines(&[r], false),
+            [
+                "ok a nodes=3 crossings=0 updated - kept-node: 1 node kept: P::X",
+                "1 diagram: 1 ok (1 updated), 0 FAIL"
+            ]
+        );
+    }
+
+    #[test]
+    fn a_line_is_a_kind_or_one_line() {
+        assert_eq!(LineSpec::parse("satisfy").unwrap().ends, None);
+        let l = LineSpec::parse("transition start of S -> S::a").unwrap();
+        assert_eq!(
+            (l.kind, l.ends),
+            ("transition", Some(("start of S", "S::a")))
+        );
+        for bad in ["imports", "satisfy A", "satisfy  -> B", "imports A -> B"] {
+            assert!(LineSpec::parse(bad).is_none(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_json_list_becomes_entries_and_is_merged_by_path() {
+        let json = r#"{"description": "x", "diagrams": [
+            {"path": "diagrams/b.sysmld", "group": "g", "kind": "general", "root": "P",
+             "elements": ["P::A", "P::'a \"b'"], "lines": ["satisfy P::A -> P::B"], "max-elements": 30}]}"#;
+        let (entries, ignored) = entries_of_json(json).unwrap();
+        assert_eq!(ignored, ["group"]);
+        assert_eq!(entries[0].max_elements, Some(30));
+        assert_eq!(entries[0].elements.as_ref().unwrap()[1], "P::'a \"b'");
+        let old = format!("# mine{GOOD}# about c\n[[diagram]]\npath = \"c.sysmld\"\nkind = \"general\"\nroot = \"P\"\n");
+        let text = merged_text(&old, &entries).unwrap();
+        assert!(
+            text.starts_with("# mine") && text.contains("# about c"),
+            "{text}"
+        );
+        let l = DiagramList::parse(&text).unwrap();
+        let paths: Vec<&str> = l.entries.iter().map(|e| e.path.as_str()).collect();
+        assert_eq!(
+            paths,
+            ["diagrams/a.sysmld", "c.sysmld", "diagrams/b.sysmld"]
+        );
+        assert_eq!(l.entries[2], entries[0]);
+        assert_eq!(l.max_elements, 12);
+        // Errors name the entry.
+        let e = entries_of_json(r#"[{"path": "x.sysmld", "kind": "general"}]"#).unwrap_err();
+        assert!(
+            e[0].contains("diagram 1 (x.sysmld): `root` is missing"),
+            "{e:?}"
+        );
+        assert!(entries_of_json("{}").is_err());
     }
 
     #[test]
