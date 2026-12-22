@@ -93,7 +93,11 @@ pub(super) fn analyze(cst: &Cst, short_bodies: bool) -> Vec<Info> {
                     mult_depth += 1;
                 }
                 if kind == Body && expr_depth == 0 {
-                    layouts.push(body_layout(n, short_bodies));
+                    // A body inside a kept one-line body stays on that line too.
+                    layouts.push(match body_layout(n, short_bodies) {
+                        Layout::Multi if layouts.last() == Some(&Layout::Inline) => Layout::Inline,
+                        l => l,
+                    });
                 } else if kind == Body {
                     layouts.push(Layout::None);
                 }

@@ -48,7 +48,7 @@ Bodies with no comment in them, by what they contain (one line against several l
 ## Decisions
 
 ### D230: One printer, parity with the edit planner
-The formatter's spacing rules are the rules the edit planner prints. A test makes the planner add each kind of element it composes itself (not a declaration text the caller supplied) to a formatted file, in an owner that ends in `;` or whose body is on several lines, and requires that formatting changes nothing. Where the two differ today the planner is changed, not the rule: `requirement_parts.rs` prints `{ }` for an empty body and must print `{}`. Goldens that move are changed by hand and listed in the PR.
+The formatter's spacing rules are the rules the edit planner prints. A test makes the planner add each kind of element it composes itself (not a declaration text the caller supplied) to a formatted file, in an owner that ends in `;` or whose body is on several lines, and requires that formatting changes nothing. Where the two differ today the planner is changed, not the rule: `requirement_parts.rs` prints `{ }` for an empty body and must print `{}`. The recorded planner operations (`tests/plan_parity.rs`) are replayed on formatted files for the same check. Operations that take text away (delete, move, export, remove) are not covered: they may leave an empty body over two lines or a blank line next to a brace, which the formatter cleans up. Goldens that move are changed by hand and listed in the PR.
 
 ### D231: Layout rules, each with an example
 The rules change whitespace and line breaks only. Examples show before, then after.
@@ -60,25 +60,25 @@ The rules change whitespace and line breaks only. Examples show before, then aft
 5. **Specialization and redefinition**: one space on each side of `:>`, `:>>`, `::>` and `=>`, and none before one that starts a declaration. `part x :>Base;` becomes `part x :> Base;`. Keyword forms (`specializes`, `redefines`) are kept; the formatter never switches between symbol and keyword.
 6. **Values**: one space on each side of the `=` or `:=` of a feature value, and after `default`. `attribute n=3;` becomes `attribute n = 3;`.
 7. **Multiplicity**: the multiplicity of a declaration follows a name or a type with no space, follows a keyword with one space, and has no padding inside. `part wheels : Wheel [ 0 .. * ];` becomes `part wheels : Wheel[0..*];`; `connect [1] a to [1] b;` is unchanged. A `[` in an expression (a unit or an index) is not a multiplicity and is kept as written.
-8. **Terminators**: no space before `;` or `,` and one space after `,` on the same line.
+8. **Terminators**: no space before `;` or `,`, also after a comment, and one space after `,` on the same line.
 9. **Other spacing**: a run of spaces or tabs between two tokens becomes one space. The brackets of a short name have no padding: `< 'R1' >` becomes `<'R1'>`. Inside an expression nothing else changes: rules 4 to 7 do not apply there and `a+b` stays `a+b`. Whether `<`, `[`, `:` or `=` is part of a declaration or of an expression is read from the syntax tree, never guessed from the characters.
 10. **One member per line**: every member of a body, and every top-level member, starts on its own line. `part x { attribute y; attribute z; }` becomes four lines. The forms the official models clearly prefer on one line are kept when the source has them on one line: a body with only a result expression, a body with only redefinitions (nested ones by the same rule), a metadata annotation body, a body inside an expression, and `entry; then x;`. A kept one-line body has one space after `{` and before `}`; a body inside an expression is kept as written. A body with a comment in it is never kept on one line. A body already on several lines is never joined. There is no width limit.
 11. **Blank lines**: a run of blank lines becomes one; blank lines directly after `{` and directly before `}` are removed. No blank line is inserted between definitions (decided by the lead). This deviates from the wording of #778 ("blank lines between definitions"): about half of the official definitions have none, so inserting them would rewrite half of every model.
 12. **Trailing whitespace** is removed at the end of every line outside block comments, and at the end of a `//` comment.
-13. **File end**: exactly one line break after the last token. Line breaks the formatter writes use the ending `detect_eol` finds (the first one in the file, as the planner does). An empty file stays empty.
+13. **File end**: exactly one line break after the last token. Line breaks the formatter writes use the ending `detect_eol` finds (the first one in the file outside block comments, as the planner does). An empty file stays empty.
 14. **Line breaks inside a declaration or an expression** are kept, never added or joined. A continuation line is indented one unit deeper than the first line of its declaration, plus one for every `(`, `[` or expression `{` still open at its start (a line that starts with the closing bracket counts it as closed).
 
 The formatter never removes whitespace where the two tokens written together would be read as other tokens (`1 .. 5` in an expression, two operators side by side). The check of D233 is the backstop.
 
 ### D232: Comments and textual bodies
-- A `//` comment keeps its text except whitespace at its end (rule 12), and is always followed by a line break. A block comment (`/* */` and `//* */`), a `doc` or `comment` body and a `rep` or `language` body are kept byte for byte, line endings inside them included. Only the place of the opening mark moves; the lines inside are not re-indented.
+- A `//` comment keeps its text except spaces and tabs at its end (rule 12), and is always followed by a line break. A block comment (`/* */` and `//* */`), a `doc` or `comment` body and a `rep` or `language` body are kept byte for byte, line endings inside them included. Only the place of the opening mark moves; the lines inside are not re-indented.
 - A comment that follows code on its line stays on that line, one space after the code. When members that shared a line are split, a comment stays with the member before it.
 - A comment on its own line takes the indent of the members of the body it is in, also just before `}`.
 - A `doc`, `comment`, `rep` or `language` body that starts on a new line keeps that line and takes the indent of its declaration, not a continuation indent.
 - Quoted names and strings are copied exactly, interior spaces included.
 
 ### D233: Safety checks
-- A file with a syntax error is not formatted. `sysml fmt` reports it as skipped with its first error and formats the other files; the language server returns no edits.
+- A file with a syntax error is not formatted. `sysml fmt` reports it as skipped with its first error and formats the other files; the language server returns no edits. A byte order mark is a syntax error to the parser: a caller that reads files takes it off before formatting and writes it back, so that it is neither refused nor lost.
 - Before returning a result the formatter parses it and compares (a) the sequence of all tokens except whitespace, comments and bodies included, ignoring whitespace at the end of `//` comments, and (b) the element tree: kinds, names, short names, owners, order, documentation. A difference discards the result, reports `format-internal-error` and changes nothing. This costs one extra parse.
 - Formatting its own output changes nothing. Every fixture is tested for it (D241).
 
@@ -98,7 +98,7 @@ In the editor nothing is added: the edits arrive as a document change and the se
 The only option is the indent unit; there is one canonical layout.
 - Command line and drift report: `[format] indent` of `sysml.toml` (a number of spaces from 1 to 8, or `"tab"`), else the unit `detect_indent_unit` finds in the file, else 4 spaces. A fixed default of 4 would report every tab-indented file and undo what the planner writes.
 - Language server: `[format] indent` when the project sets it, so that the editor and CI agree; else the request's `tabSize` and `insertSpaces`, which are the editor's values as #778 asks.
-- `detect_indent_unit` is changed to skip lines inside block comments, which the formatter does not touch, so that detection gives the same unit before and after formatting.
+- `detect_indent_unit` is changed to skip lines inside block comments, which the formatter does not touch, and to measure only the step from a line that opens a body to the next line: continuation lines and bodies inside expressions are indented by other amounts, so counting them made each run indent deeper. Detection gives the same unit before and after formatting.
 Format on save stays VS Code's `editor.formatOnSave`. The extension ships no default for it (decided by the lead).
 
 ### D238: CLI `sysml fmt`
