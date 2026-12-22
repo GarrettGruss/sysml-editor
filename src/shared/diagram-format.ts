@@ -4,6 +4,8 @@
  * referenced by qualified name (`ref`) or, when unnamed, by a structural `locator` (design D3).
  */
 
+import type { DiagramGroup } from "./diagram-groups.js";
+
 export const DIAGRAM_VERSION = 1;
 export const DIAGRAM_KINDS = ["general", "interconnection", "requirements", "actionFlow", "stateTransition", "sequence"] as const;
 export type DiagramKind = (typeof DIAGRAM_KINDS)[number];
@@ -89,6 +91,9 @@ export interface DiagramDocument {
   edges: DiagramEdge[];
   /** Routes, labels and snap points of derived edges, by derived id; entries whose edge is gone are dropped on the next edge edit. */
   derivedEdges?: Record<string, DerivedEdgeLayout>;
+  /** Layout groups (D210): view data, undoable and saved with the diagram; an older reader keeps them. */
+  groups?: DiagramGroup[];
+  /** `layoutStrategy` in `style` names the strategy an agent or user chose; absent means automatic. */
   style?: Record<string, unknown>;
   /** The frame drawn round the diagram (D112): a title and the kind of diagram it shows. */
   frame?: { title?: string; kind?: string; /** Text drawn once inside the frame (#771). */ legend?: string };
@@ -299,6 +304,12 @@ function ordered(o: Obj, first: readonly string[], special: (k: string, v: unkno
   return out;
 }
 
+/** Groups keep their order; each has a fixed key order (`canonical_groups` in `crates/sysml-core/src/edit/diagrams.rs`). */
+function canonicalGroups(v: unknown): unknown {
+  if (!Array.isArray(v)) return canonicalValue(v);
+  return v.map((g) => (isObj(g) ? ordered(g, ["id", "title", "members", "layout", "hull"], (k, x) => (k === "layout" && isObj(x) ? ordered(x, ["algorithm", "direction", "order"]) : canonicalValue(x))) : canonicalValue(g)));
+}
+
 const GEOM = new Set(["x", "y", "w", "h"]);
 
 function canonicalLocator(l: ElementLocator): Obj {
@@ -320,7 +331,8 @@ const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : a.id 
 
 /** Canonical text: UTF-8, 2-space indent, fixed key order, items sorted by id, trailing newline. */
 export function serializeDiagram(doc: DiagramDocument): string {
-  const out = ordered(doc, ["version", "kind", "root", "sources", "nodes", "edges", "derivedEdges", "frame", "banner", "style"], (k, v) => {
+  const out = ordered(doc, ["version", "kind", "root", "sources", "nodes", "edges", "derivedEdges", "groups", "frame", "banner", "style"], (k, v) => {
+    if (k === "groups") return canonicalGroups(v);
     if (k === "sources") return [...new Set(v as string[])].sort();
     if (k === "nodes") return [...(v as DiagramNode[])].sort(byId).map((n) => canonicalItem(n, ["id", "ref", "locator", "x", "y", "w", "h"]));
     if (k === "edges") return [...(v as DiagramEdge[])].sort(byId).map((e) => canonicalItem(e, ["id", "ref", "locator", "source", "target", "points"]));

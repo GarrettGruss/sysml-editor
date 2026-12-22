@@ -11,6 +11,8 @@ import { redefineProblem } from "../shared/edit/redefine.js";
 import { canHaveDirection } from "../shared/edit/direction.js";
 import { nodeForElement, resolveNode, type ModelNode } from "../tree/tree-model.js";
 import { unescapeTerminator } from "../shared/terminator.js";
+import { satisfiedRequirements, shownName } from "../diagram/connections.js";
+import type { ShownIn } from "../diagram/shown-in.js";
 import { expressionSpan } from "../shared/edit/expression.js";
 
 /** A handle the webview echoes back; the host resolves it again, so a stale panel cannot edit the wrong element. */
@@ -46,6 +48,8 @@ export interface PanelRelationship {
   label: string;
   /** Where a click goes; absent when the other end is not an element of the tree. */
   target?: ElementRef;
+  /** A "shown in" row: the diagram file or the package of the requirements table that a click opens. */
+  place?: string;
 }
 
 export interface PanelInherited {
@@ -81,6 +85,8 @@ export type PropertiesToHost =
   | { type: "ready" }
   | { type: "setProperties"; ref: ElementRef; changes: FieldChanges }
   | { type: "navigate"; ref: ElementRef }
+  /** A "shown in" row: `place` is the `place` of the row. */
+  | { type: "openShown"; ref: ElementRef; place: string }
   | { type: "redefine"; ref: ElementRef; member: ElementRef };
 
 const MAX_LIST = 200;
@@ -90,8 +96,14 @@ const refOf = (index: ModelReader, el: Element): ElementRef | undefined => {
   return n ? { id: n.id, uri: n.uri, fp: fingerprint(el) } : undefined;
 };
 
+/** What identifies a place in a message: the diagram file or the package of the table. */
+export const placeKey = (h: ShownIn): string => (h.kind === "diagram" ? h.key : h.scope);
+
+/** Where an element is shown (the diagrams and the requirements table) and what a diagram file is called. */
+export interface ShownPlaces { of(el: Element): readonly ShownIn[]; file(uri: string): string }
+
 /** The state for a selected element, or `removed` when the node no longer resolves. */
-export function buildProperties(index: ModelReader, node: ModelNode | undefined, blocker?: (uri: string) => string | undefined): PropertiesState {
+export function buildProperties(index: ModelReader, node: ModelNode | undefined, blocker?: (uri: string) => string | undefined, shown?: ShownPlaces): PropertiesState {
   if (!node) return { kind: "none" };
   const el = resolveNode(index, node);
   if (!el) return { kind: "removed" };
@@ -125,12 +137,21 @@ export function buildProperties(index: ModelReader, node: ModelNode | undefined,
       relationships.push({ kind, label: text, ...(t ? { target: t } : {}) });
     }
   }
+  for (const text of el.typeNames) {
+    const t = target(text);
+    relationships.push({ kind: "typed by", label: text, ...(t ? { target: t } : {}) });
+  }
+  for (const { requirement, statement } of satisfiedRequirements(index, el)) {
+    const t = requirement.qualifiedName !== undefined ? refOf(index, requirement) : undefined;
+    relationships.push({ kind: "satisfies", label: requirement.qualifiedName ?? requirement.name ?? statement.kind, ...(t ? { target: t } : {}) });
+  }
   for (const m of el.members) {
     if (m.ends.length === 0 || relationships.length >= MAX_LIST) continue;
     const other = m.ends.find((e) => index.resolve(e, m) !== el && index.resolve(e, el) !== el) ?? m.ends[m.ends.length - 1]!;
     const t = target(other);
     relationships.push({ kind: m.kind, label: m.ends.join(" → "), ...(t ? { target: t } : {}) });
   }
+  shown?.of(el).forEach((h) => relationships.push({ kind: "shown in", label: shownName(h, shown.file), place: placeKey(h) }));
 
   const inherited: PanelInherited[] = [];
   if (el.isUsage) {
@@ -163,6 +184,7 @@ export function parsePropertiesMessage(m: unknown): PropertiesToHost | undefined
   const r = ref(x.ref);
   if (!r) return undefined;
   if (x.type === "navigate") return { type: "navigate", ref: r };
+  if (x.type === "openShown") return typeof x.place === "string" ? { type: "openShown", ref: r, place: x.place } : undefined;
   if (x.type === "redefine") {
     const member = ref(x.member);
     return member ? { type: "redefine", ref: r, member } : undefined;
@@ -189,6 +211,8 @@ export interface PropertiesEdits {
   /** The Redefine edit for an inherited feature of `usage`, reported to the user. */
   redefine(usage: Element, member: Element): Promise<unknown>;
   navigate(node: ModelNode): Promise<void> | void;
+  /** Open the diagram or the requirements table that a "shown in" row names, with the element selected. */
+  openShown(element: Element, place: string): Promise<void> | void;
   /** Tell the user the element is gone. */
   gone(): void;
   /** The element the panel showed changed under it: say so and show the current one. */
@@ -202,8 +226,9 @@ export async function handlePropertiesMessage(deps: PropertiesEdits, msg: Proper
   if (msg.type === "ready") return;
   const el = resolveNode(deps.index, { id: msg.ref.id, uri: msg.ref.uri });
   if (!el) return deps.gone();
-  if (msg.type !== "navigate" && msg.ref.fp !== fingerprint(el)) return deps.stale();
+  if (msg.type !== "navigate" && msg.type !== "openShown" && msg.ref.fp !== fingerprint(el)) return deps.stale();
   if (msg.type === "navigate") return void (await deps.navigate({ id: msg.ref.id, uri: msg.ref.uri }));
+  if (msg.type === "openShown") return void (await deps.openShown(el, msg.place));
   if (msg.type === "setProperties") {
     const qn = el.qualifiedName;
     await deps.setProperties(el, msg.changes);
@@ -246,7 +271,7 @@ export class PropertiesModel {
   constructor(
     private readonly index: ModelReader,
     private readonly post: (state: PropertiesState) => void,
-    private readonly opts: { blocker?: (uri: string) => string | undefined; debounceMs?: number; log?: (source: string, state: PropertiesState) => void } = {},
+    private readonly opts: { blocker?: (uri: string) => string | undefined; shown?: ShownPlaces; debounceMs?: number; log?: (source: string, state: PropertiesState) => void } = {},
   ) {}
 
   get selected(): ModelNode | undefined {
@@ -270,6 +295,12 @@ export class PropertiesModel {
     }, this.opts.debounceMs ?? 150);
   }
 
+  /** A diagram file or an open diagram changed: where the element is shown may have changed. */
+  shownChanged(): void {
+    this.lastRevision = -1;
+    this.revisionChanged();
+  }
+
   /** Send the current state again (the webview just loaded). */
   resend(): void {
     this.lastKey = "";
@@ -291,7 +322,7 @@ export class PropertiesModel {
     if (this.lastRevision === this.index.revision && source === "revision") return;
     this.refollow();
     this.builds++;
-    const state = buildProperties(this.index, this.node, this.opts.blocker);
+    const state = buildProperties(this.index, this.node, this.opts.blocker, this.opts.shown);
     this.lastRevision = this.index.revision;
     const key = JSON.stringify(state);
     if (key === this.lastKey) return;
