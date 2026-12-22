@@ -160,6 +160,10 @@ export interface ViewModel {
   containment?: boolean;
   /** Layout direction from the diagram style (D71); absent means the kind's default. */
   layoutDirection?: "down" | "right" | "left" | "up";
+  /** The strategy an agent or user chose (`style.layoutStrategy`, D210); absent or `auto`: the layout chooses (D216). */
+  layoutStrategy?: string;
+  /** Set by the automatic layout (D216) when `groups` are the arrangement of a strategy and not the diagram's own: they are not stored. */
+  autoGroups?: true;
   /** Action Flow view drawn with one lane per performer (`style.swimlanes`, D222). Off unless set. Lanes are computed from the nodes' `performer`; nothing about them is stored. */
   swimlanes?: true;
   /** Layout groups of the diagram file (D210), as stored; the layout resolves them (`resolveGroups`). View data: they change no node or line; the renderer draws their outline (`group-hulls.ts`). */
@@ -868,7 +872,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
   const ctxEl = hiddenRoot !== undefined && showsSequenceContext(doc) ? resolution.get(hiddenRoot) : undefined;
   const context = hiddenRoot !== undefined && ctxEl ? { id: hiddenRoot, keyword: `«${ctxEl.kind}»`, label: ctxEl.name ?? doc.root.split("::").pop() ?? doc.root, ...(ctxEl.qualifiedName !== undefined ? { qualifiedName: ctxEl.qualifiedName } : {}), props: propsOf(ctxEl, false, readOnly?.(ctxEl.uri)) } : undefined;
   const options = { ...(context ? { context } : {}), ...(showsQuickHandles(doc) ? {} : { quickHandles: false as const }), ...(showsIcons(doc) ? { icons: true } : {}), ...(hidesInherited(doc) ? { hideInherited: true } : {}), ...(exposedPackage(doc) ? { expose: exposedPackage(doc)! } : {}), ...(hiddenCount ? { hiddenCount } : {}) };
-  const vm: ViewModel = { kind: doc.kind, root: doc.root, nodes, edges, descriptions: showsDescriptions(doc), ...(showsLegend(doc) ? { legend: true } : {}), ...(showsContainment(doc) ? { containment: true } : {}), ...(layoutDirectionOf(doc) ? { layoutDirection: layoutDirectionOf(doc)! } : {}), ...(doc.groups?.length ? { groups: doc.groups } : {}), ...(showsSwimlanes(doc) ? { swimlanes: true as const } : {}), ...(fragments.length ? { fragments } : {}), ...(frameOf(doc) ? { frame: frameOf(doc)! } : {}), ...(bannerOf(doc) ? { banner: bannerOf(doc)! } : {}), ...options };
+  const vm: ViewModel = { kind: doc.kind, root: doc.root, nodes, edges, descriptions: showsDescriptions(doc), ...(showsLegend(doc) ? { legend: true } : {}), ...(showsContainment(doc) ? { containment: true } : {}), ...(layoutDirectionOf(doc) ? { layoutDirection: layoutDirectionOf(doc)! } : {}), ...(typeof doc.style?.layoutStrategy === "string" ? { layoutStrategy: doc.style.layoutStrategy } : {}), ...(doc.groups?.length ? { groups: doc.groups } : {}), ...(showsSwimlanes(doc) ? { swimlanes: true as const } : {}), ...(fragments.length ? { fragments } : {}), ...(frameOf(doc) ? { frame: frameOf(doc)! } : {}), ...(bannerOf(doc) ? { banner: bannerOf(doc)! } : {}), ...options };
   return hidesInherited(doc) ? withoutInherited(vm) : vm;
 }
 

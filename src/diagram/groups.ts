@@ -20,8 +20,23 @@ export const ARRANGEMENTS: readonly { algorithm: GroupAlgorithm; label: string; 
   { algorithm: "radial", label: "Rings round a centre", order: "auto" },
   { algorithm: "stress", label: "Free, joined nodes close together", order: "auto" },
 ];
-/** Strategies a user may store in `style.layoutStrategy` (D216); `auto` clears it. */
-export const STRATEGY_CHOICES: readonly string[] = ["auto", "layered", "tree", "two-sided", "hub"];
+/** The arrangements of the whole diagram a user may store in `style.layoutStrategy` (D216), the names of the layout; `auto` clears it. */
+export const STRATEGY_CHOICES: readonly { value: string; label: string }[] = [
+  { value: "auto", label: "Automatic: the best of those that fit" },
+  { value: "layered", label: "Layers, along the lines" },
+  { value: "tree", label: "Tree" },
+  { value: "two-sided", label: "Two facing columns" },
+  { value: "hub", label: "Hub: one node, its partners round it" },
+];
+
+/** Why the arrangement of the whole diagram cannot be chosen, in words; undefined when it can. */
+export function noStrategyReason(d: { kind: string; groups?: boolean; swimlanes?: boolean; pinned?: boolean }): string | undefined {
+  if (d.kind === "sequence") return "A sequence diagram has its own arrangement.";
+  if (d.swimlanes) return "The swimlanes arrange this diagram: hide them first.";
+  if (d.groups) return "The layout groups arrange this diagram: ungroup them first.";
+  if (d.pinned) return "Pinned nodes keep their place, so the diagram cannot be arranged as a whole: unpin them first.";
+  return undefined;
+}
 
 export const defaultOrder = (a: GroupAlgorithm | undefined): GroupOrder => (a === "row" || a === "column" || a === "grid" ? "given" : "auto");
 

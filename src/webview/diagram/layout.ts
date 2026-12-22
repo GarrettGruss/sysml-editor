@@ -171,7 +171,8 @@ export async function layoutDiagram(vm: ViewModel, elk0: ElkLike, measure: Measu
   // The level of a group cannot see the lines that cross its border, so it leaves them no room. When lines still cross, or a label
   // finds no clear place, the diagram is also laid out with more space round every node, and the best is kept (D214).
   let best: LayoutResult | undefined, bestN = Infinity;
-  const tries = tooLargeToRoute(vm) ? TRIES.slice(0, 1) : TRIES;
+  // The groups of an automatic strategy (D216) are only tried with and without extra room: the strategy is one of up to four candidates.
+  const tries = tooLargeToRoute(vm) ? TRIES.slice(0, 1) : vm.autoGroups ? [TRIES[0]!, TRIES[2]!] : TRIES;
   for (const { room, columned } of tries) {
     const w = withGroups(vm)!;
     if (columned && !asColumns(w)) continue;

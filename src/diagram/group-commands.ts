@@ -6,7 +6,8 @@
 import type { NodeCommand } from "../ui-gestures.js";
 import type { DiagramDocument } from "../shared/diagram-format.js";
 import { GROUP_DIRECTIONS, type DiagramGroup, type GroupDirection, type GroupOrder } from "../shared/diagram-groups.js";
-import { ARRANGEMENTS, STRATEGY_CHOICES, addToGroup, defaultOrder, groupName, groupSelection, removeFromGroup, renameGroup, setGroupLayout, targetGroup, ungroup, type GroupLabel, type GroupLayoutPatch, type GroupResult } from "./groups.js";
+import { isFlagged } from "./style.js";
+import { ARRANGEMENTS, STRATEGY_CHOICES, addToGroup, defaultOrder, groupName, groupSelection, noStrategyReason, removeFromGroup, renameGroup, setGroupLayout, targetGroup, ungroup, type GroupLabel, type GroupLayoutPatch, type GroupResult } from "./groups.js";
 
 export const GROUP_COMMANDS: readonly NodeCommand[] = ["groupLayout", "addToGroup", "removeFromGroup", "ungroup", "renameGroup", "setGroupLayout", "setLayoutStrategy"];
 
@@ -14,7 +15,7 @@ export const GROUP_COMMANDS: readonly NodeCommand[] = ["groupLayout", "addToGrou
 export interface GroupChange { label: GroupLabel; groups: DiagramGroup[] | null; /** `null` clears the stored strategy. */ strategy?: string | null; /** The node ids to select afterwards. */ select?: string[] }
 
 /** The values Properties sends with a change of the arrangement. */
-export type GroupArg = GroupLayoutPatch & { title?: string; group?: string };
+export type GroupArg = GroupLayoutPatch & { title?: string; group?: string; /** The arrangement of the whole diagram. */ strategy?: string };
 
 interface Item { label: string; description?: string }
 export interface GroupHost {
@@ -37,7 +38,7 @@ export async function groupCommand(h: GroupHost, command: NodeCommand, arg?: Gro
   const groups = cur.groups ?? [];
   const finish = (label: GroupLabel, r: GroupResult, select?: string[]): void => {
     if ("error" in r) { h.ui.notify(r.error); return; }
-    h.apply({ label, groups: r.groups.length ? r.groups : null, ...(select ? { select } : {}) });
+    h.apply({ label, groups: r.groups.length ? r.groups : null, /* Groups win over a stored strategy, so they clear it. */ ...(r.groups.length && cur.style?.layoutStrategy !== undefined ? { strategy: null } : {}), ...(select ? { select } : {}) });
   };
   const live = (): readonly DiagramGroup[] => (h.now() ?? cur).groups ?? [];
   if (command !== "setLayoutStrategy" && (cur.kind === "sequence" || (cur.kind === "actionFlow" && cur.style?.swimlanes === true))) { h.ui.notify(cur.kind === "sequence" ? "A sequence diagram has no layout groups." : "Layout groups are not used while swimlanes are drawn: hide the swimlanes first."); return; }
@@ -91,15 +92,17 @@ export async function groupCommand(h: GroupHost, command: NodeCommand, arg?: Gro
           patch = { hull: o.value };
         }
       }
-      const { group: _g, title: _t, ...layout } = patch as GroupArg;
+      const { group: _g, title: _t, strategy: _s, ...layout } = patch as GroupArg;
       finish("Set Group Layout", setGroupLayout(live(), g.id, layout), h.selected);
       return;
     }
     case "setLayoutStrategy": {
+      const reason = noStrategyReason({ kind: cur.kind, groups: !!cur.groups?.length, swimlanes: cur.kind === "actionFlow" && cur.style?.swimlanes === true, pinned: cur.nodes.some((n) => isFlagged(n, "pinned")) });
+      if (reason) { h.ui.notify(reason); return; }
       const was = typeof cur.style?.layoutStrategy === "string" ? cur.style.layoutStrategy : "auto";
-      const pick = await h.ui.pick(STRATEGY_CHOICES.map((s) => ({ label: s === "auto" ? "Automatic" : s, description: s === was ? "now" : "", value: s })), { title: "Set Layout Strategy", placeHolder: "How is the whole diagram arranged?" });
-      if (!pick) return;
-      h.apply({ label: "Set Layout Strategy", groups: cur.groups?.length ? cur.groups : null, strategy: pick.value === "auto" ? null : pick.value });
+      const value = arg?.strategy ?? (await h.ui.pick(STRATEGY_CHOICES.map((s) => ({ ...s, description: s.value === was ? "now" : "" })), { title: "Set Layout Strategy", placeHolder: "How is the whole diagram arranged?" }))?.value;
+      if (value === undefined || value === was || !STRATEGY_CHOICES.some((s) => s.value === value)) return;
+      h.apply({ label: "Set Layout Strategy", groups: null, strategy: value === "auto" ? null : value });
       return;
     }
     default: return;

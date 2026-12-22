@@ -506,7 +506,7 @@ const NODE_COMMANDS: readonly (readonly [string, NodeCommand])[] = [
   ["ungroup", "ungroup"],
   ["renameGroup", "renameGroup"],
   ["setGroupLayout", "setGroupLayout"],
-  // "setLayoutStrategy" gets its command with the layout that reads `style.layoutStrategy` (D216); until then it would change nothing.
+  ["setLayoutStrategy", "setLayoutStrategy"],
 ];
 
 const ALIGN_COMMANDS: readonly (readonly [string, AlignCommand])[] = [

@@ -203,8 +203,8 @@ function inSelection(vm: ViewModel, id: string, ids: readonly string[]): boolean
   return false;
 }
 
-/** Auto-layout: the selected nodes, or everything when none is selected, are laid out again and sent as one edit. */
-async function autoLayout(whole = false, keepPlaced = false): Promise<void> {
+/** Auto-layout: the selected nodes, or everything when none is selected, are laid out again and sent as one edit. `turn`: a stored direction may change when nothing meets the bar in it (an agent's layout; the user's own choice stays). */
+async function autoLayout(whole = false, keepPlaced = false, turn = false): Promise<void> {
   const vm = current;
   if (!vm) return;
   const gen = generation;
@@ -218,8 +218,8 @@ async function autoLayout(whole = false, keepPlaced = false): Promise<void> {
     return;
   }
   const keep = new Set([...pinned].filter((id) => lastBoxes.has(id)));
-  const { boxes, edges, bar } = await wholeLayout(vm, lastBoxes, keep, elk, measure);
-  sendEdit({ kind: "autoLayout", boxes, edges, bar, replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen, whole);
+  const { boxes, edges, bar, strategy, direction, candidates } = await wholeLayout(vm, lastBoxes, keep, elk, measure, { turn });
+  sendEdit({ kind: "autoLayout", boxes, edges, bar: { ...bar, strategy, candidates }, ...(direction ? { direction } : {}), replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen, whole);
 }
 
 /** A change of the layout groups (D217): only the changed groups are laid out, where they stand (`group-placement.ts`), sent with the groups as one edit. */
@@ -229,6 +229,14 @@ async function layoutGroups(m: Extract<HostToWebview, { type: "layoutGroups" }>)
   const gen = generation;
   const { groups: _old, ...rest } = vm;
   const next: ViewModel = { ...rest, ...(m.groups?.length ? { groups: m.groups } : {}) };
+  // The arrangement of the whole diagram was chosen: everything but pinned nodes is laid out, as the toolbar's Auto-layout does.
+  if (m.label === "Set Layout Strategy") {
+    const { layoutStrategy: _s, ...plain } = next;
+    const keep = new Set(vm.nodes.filter((n) => n.pinned && lastBoxes.has(n.id)).map((n) => n.id));
+    const { boxes, edges, direction } = await wholeLayout({ ...plain, ...(m.strategy ? { layoutStrategy: m.strategy } : {}) }, lastBoxes, keep, elk, measure);
+    sendEdit({ kind: "groups", label: m.label, groups: m.groups, strategy: m.strategy ?? null, boxes, edges, ...(direction ? { direction } : {}), replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen);
+    return;
+  }
   const { boxes, edges, replaced } = await placeGroups(vm.groups, next, lastBoxes, elk, measure);
   sendEdit({ kind: "groups", label: m.label, groups: m.groups, ...(m.strategy !== undefined ? { strategy: m.strategy } : {}), boxes, edges, replaced }, gen);
 }
@@ -295,11 +303,12 @@ function toolbar(): void {
 function viewMenu(bar: HTMLElement): void {
   const r = bar.querySelector<HTMLElement>('button[aria-label^="View options"]')?.getBoundingClientRect();
   const vm = current;
-  const items: { label: string; action: VisibilityCommand | "toggleHops" | "toggleSwimlanes"; checked?: boolean }[] = [
+  const items: { label: string; action: VisibilityCommand | "setLayoutStrategy" | "toggleHops" | "toggleSwimlanes"; checked?: boolean }[] = [
     { label: "Icons", action: "toggleIcons", checked: vm?.icons === true },
     ...(vm?.kind === "actionFlow" ? [{ label: "Swimlanes", action: "toggleSwimlanes" as const, checked: vm.swimlanes === true }] : []),
     { label: "Line hops", action: "toggleHops", checked: hopsEnabled() },
     { label: "Inherited Members", action: "toggleInherited", checked: vm?.hideInherited !== true },
+    ...(vm?.kind !== "sequence" ? [{ label: "Set Layout Strategy\u2026", action: "setLayoutStrategy" as const }] : []),
     { label: "Filter\u2026", action: "filter" },
     { label: "Expose Package\u2026", action: "expose" },
     { label: vm?.hiddenCount ? `Show Hidden Nodes (${vm.hiddenCount})` : "Show Hidden Nodes", action: "showHidden" },
@@ -467,7 +476,7 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
       break;
     case "command":
       queue = queue.then(async () => {
-        if (m.name === "autoLayout") await autoLayout(m.whole === true, m.keepPlaced === true);
+        if (m.name === "autoLayout") await autoLayout(m.whole === true, m.keepPlaced === true, m.turn === true);
         else if (m.name === "fit") renderer.fit();
         else if (m.name === "zoomIn") renderer.zoomBy(1.25);
         else if (m.name === "zoomOut") renderer.zoomBy(0.8);

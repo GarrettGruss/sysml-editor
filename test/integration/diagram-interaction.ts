@@ -190,6 +190,39 @@ export function interactionTests(c: Ctx): Test[] {
       }
     })],
 
+    ["Set Layout Strategy stores the choice and lays the diagram out as one edit; a group clears it (#775)", withCopy("ports-general.sysmld", "tmp-strategy.sysmld", async () => {
+      const f = "tmp-strategy.sysmld";
+      const before = JSON.stringify(doc(f));
+      let choose = "";
+      api.diagram.setUi({ pick: async (items: PickItem[]) => items.find((i) => i.label.startsWith(choose)) });
+      try {
+        choose = "Two facing";
+        await vscode.commands.executeCommand("sysml.diagram.setLayoutStrategy");
+        await waitFor(() => doc(f).style?.layoutStrategy === "two-sided", 15000, "the strategy is stored");
+        assert.notStrictEqual(JSON.stringify(doc(f).nodes), JSON.stringify((JSON.parse(before) as DiagramDoc).nodes), "the nodes are laid out in the same edit");
+        await settled(f);
+        assert.strictEqual((await metrics(f)).overlaps, 0);
+        await isUndone(f, before);
+        await vscode.commands.executeCommand("redo");
+        await waitFor(() => doc(f).style?.layoutStrategy === "two-sided", 5000, "redo");
+        choose = "Automatic";
+        await vscode.commands.executeCommand("sysml.diagram.setLayoutStrategy");
+        await waitFor(() => doc(f).style?.layoutStrategy === undefined, 15000, "Automatic clears it");
+        choose = "Tree";
+        await settled(f);
+        await vscode.commands.executeCommand("sysml.diagram.setLayoutStrategy");
+        await waitFor(() => doc(f).style?.layoutStrategy === "tree", 15000, "tree");
+        await settled(f);
+        await gesture(f, { kind: "select", id: "n1" });
+        await gesture(f, { kind: "select", id: "n2", shift: true });
+        await gesture(f, { kind: "key", key: "g", ctrl: true });
+        await waitFor(() => (doc(f) as { groups?: unknown[] }).groups?.length === 1, 10000, "the group is stored");
+        assert.strictEqual(doc(f).style?.layoutStrategy, undefined, "groups win, so the strategy goes");
+      } finally {
+        api.diagram.setUi(undefined);
+      }
+    })],
+
     ["resizing a node persists its size after save and reopen and changes no .sysml file", withCopy("ports-general.sysmld", "tmp-resize.sysmld", async () => {
       const f = "tmp-resize.sysmld";
       const m0 = await metrics(f);

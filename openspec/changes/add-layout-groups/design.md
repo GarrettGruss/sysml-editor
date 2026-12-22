@@ -107,12 +107,13 @@ A group's own direction, and a `row` or `column`, hold also in a diagram that ru
 `force`, `disco`, `box` and `random` are not offered: `stress` and `layered` do the same with fewer overlaps or more control.
 
 ### D216: The automatic layout
-`sysml_layout_diagram` without `strategy`, the toolbar button and the build command all do this, and store nothing about the choice, so it is made again when the model changes. A named strategy is stored in `style.layoutStrategy` and is then the only candidate.
+`sysml_layout_diagram` without `strategy`, the toolbar button and the build command all do this, and store nothing about the choice, so it is made again when the model changes. A named strategy is stored in `style.layoutStrategy` and is then the only candidate; it is refused on a diagram with groups, which would win over it, and new groups clear it.
 
 1. Candidate A is today's layout with its search.
 2. Each level (the canvas or one container) is tested against the rules below, in this order; the first match gives the strategy for that level. Candidate B lays the diagram out with these strategies. Without a match there is no B.
-3. Candidate C is A in the other direction (right for down). It is tried only when A and B both miss the bar, and never when the direction is stored.
-4. Each candidate is drawn and measured (D214). The best has the fewest bar problems other than crossings, then the fewest crossings, then the smallest area. When both meet the bar and their crossings differ by 2 or less (TBR), the smaller area wins.
+3. When nothing meets the bar yet, a state machine or action flow is also tried with its lines routed together (D214), and then every candidate in the other direction (right for down; never up or left, which only mirror). A stored direction is changed only by an agent's layout that did not ask for a direction; the toolbar button and a build whose list entry gives a direction keep it. The direction of the layout that is kept is stored in `style.layoutDirection` in the same edit, so the toolbar and the next layout start from what is drawn; the answer says so.
+4. Each candidate is drawn as the saved file will be, and measured (D214). The best has the fewest bar problems other than crossings, then the fewest crossings, then the smallest area. When both meet the bar and their crossings differ by 3 or less (TBR), a later candidate wins only with less than 65% (TBR) of the area, so a good diagram keeps the look people know.
+5. The search ends with a candidate that meets the bar with at most 2 crossings (TBR), or with an arrangement that meets it and beats A. The number of candidates is limited by the nodes plus lines (10 up to 60, 4 up to 100, 2 up to 150, else 1; TBR), never by time: the same diagram gets the same layout on every machine.
 
 | Rule | Strategy | Layout of the level |
 |---|---|---|
@@ -121,7 +122,7 @@ A group's own direction, and a `row` or `column`, hold also in a diagram that ru
 | State machine or action flow | none | candidate A only |
 | All lines are specializations or compositions, and each node has at most one parent | `tree` | `tree` |
 | Nodes with lines split in two sets, with at least 80% (TBR) of the lines between the sets | `two-sided` | `columns` with the two sets; a set of more than 12 nodes (TBR) facing one of at most half its size is split into two columns, one on each side of the small set |
-| A node with at least 6 lines (the threshold in today's code) to at least 5 nodes | `hub` | `columns`: partners, hub, partners. Partners with lines only into the hub go left, only out of it right, the rest to the shorter side; then nodes move from the end of the longer column until the heights differ by less than one node. Nodes with no line to the hub form an outer column beside their partners |
+| A node with at least 6 lines (the threshold in today's code) to at least 5 nodes, and at least 40% (TBR) of the lines of the level | `hub` | `columns`: partners, hub, partners. Partners with lines only into the hub go left, only out of it right, the rest to the shorter side; then nodes move from the end of the longer column until the heights differ by less than one node. Nodes with no line to the hub form an outer column beside their partners |
 | Otherwise | none | candidate A only |
 
 The two sets are found by breadth-first two-colouring from the first node; a line that joins two nodes of one colour counts against the 80%. For allocations and satisfactions the line direction already gives the sets (all sources, all targets). Nodes without lines go in a `grid` below. A context diagram needs no rule of its own: it is a `hub`.
@@ -136,7 +137,7 @@ The two sets are found by breadth-first two-colouring from the first node; a lin
 - `problems` uses the rules of the bar: `crossings` (more than 10, or `max-crossings` of the list), `line-through-node`, `node-overlap`, `label-over-node`, `outside`, `unresolved`. One function in the webview computes them, `src/webview/diagram/bar.ts`. `sysml_read_diagram` and `sysml_diagram_check` report the same codes; for a closed file the Rust core computes them from the saved boxes and routes, without the two label rules.
 - The previous layout is kept when it is better by the order of D216 step 4, unless `force`.
 
-Editor commands: Group for Layout (Ctrl/Cmd+G), Add to Group, Remove from Group, Ungroup (Ctrl/Cmd+Shift+G), Rename Group, Set Group Layout. Group for Layout asks nothing: it makes a row in the order selected, and Properties, which shows the group of the selected nodes, changes its title, arrangement, order, direction and outline. Set Layout Strategy gets its command once the layout reads `style.layoutStrategy` (D216).
+Editor commands: Group for Layout (Ctrl/Cmd+G), Add to Group, Remove from Group, Ungroup (Ctrl/Cmd+Shift+G), Rename Group, Set Group Layout, Set Layout Strategy. Group for Layout asks nothing: it makes a row in the order selected, and Properties, which shows the group of the selected nodes, changes its title, arrangement, order, direction and outline. Set Layout Strategy (command, View menu, Properties with nothing selected) offers automatic, `layered`, `tree`, `two-sided` and `hub` (D216) and lays the whole diagram out at once, nodes placed by hand too, as the toolbar does; it is refused with the reason while groups, swimlanes or pinned nodes are in the way. A group made or changed clears a stored strategy.
 
 A group change in the editor lays out only the groups that changed, each where it stands (a new one at its first member). Every other node keeps its place, also one the layout placed; one that is in the way of a group moves by the shortest way, a pinned one never. A title or a dissolved group moves nothing. A drawn outline has 12 px round its members and the outlines in it, and a line of 16 px (TBR) for its title, at every nesting level; the layout keeps this room only for outlines that are always drawn.
 

@@ -2,7 +2,8 @@ import { describe, expect, test } from "vitest";
 import type { DiagramDocument } from "../shared/diagram-format.js";
 import type { DiagramGroup } from "../shared/diagram-groups.js";
 import { GROUP_COMMANDS, groupCommand, type GroupChange, type GroupHost } from "./group-commands.js";
-import { addToGroup, applyGroups, chainOf, groupName, groupSelection, groupSentence, removeFromGroup, renameGroup, setGroupLayout, ungroup, unitsOf } from "./groups.js";
+import { isLayoutStrategy } from "../shared/diagram-groups.js";
+import { STRATEGY_CHOICES, addToGroup, applyGroups, chainOf, groupName, groupSelection, groupSentence, removeFromGroup, renameGroup, setGroupLayout, ungroup, unitsOf } from "./groups.js";
 import { commandDone, editWords } from "./spoken.js";
 import type { ViewModel } from "./view-model.js";
 
@@ -181,14 +182,29 @@ describe("the commands", () => {
     await groupCommand(t.h, "renameGroup");
     expect(t.notes[0]).toMatch(/Select nodes of a group/);
   });
-  test("Set Layout Strategy stores or clears the strategy and keeps the groups", async () => {
-    const d = doc([g("a", ["n1", "n2"])], { layoutStrategy: "hub" });
-    let t = host(d, [], [0]);
+  test("Set Layout Strategy stores or clears the strategy, by pick or from Properties", async () => {
+    expect(STRATEGY_CHOICES.map((c) => c.value).filter((v) => v !== "auto").every(isLayoutStrategy)).toBe(true);
+    let t = host(doc(undefined, { layoutStrategy: "hub" }), [], [0]);
     await groupCommand(t.h, "setLayoutStrategy");
-    expect(t.changes[0]).toEqual({ label: "Set Layout Strategy", groups: [g("a", ["n1", "n2"])], strategy: null });
+    expect(t.changes).toEqual([{ label: "Set Layout Strategy", groups: null, strategy: null }]);
     t = host(doc(), [], [2]);
     await groupCommand(t.h, "setLayoutStrategy");
-    expect(t.changes[0]).toEqual({ label: "Set Layout Strategy", groups: null, strategy: "tree" });
+    expect(t.changes).toEqual([{ label: "Set Layout Strategy", groups: null, strategy: "tree" }]);
+    t = host(doc(), [], []);
+    await groupCommand(t.h, "setLayoutStrategy", { strategy: "two-sided" });
+    expect(t.changes[0]!.strategy).toBe("two-sided");
+  });
+  test("groups, pinned nodes and swimlanes refuse a strategy, with the reason; a new group clears it", async () => {
+    const pinned = doc(); (pinned.nodes[0] as { style?: object }).style = { pinned: true };
+    for (const [d, why] of [[doc([g("a", ["n1", "n2"])]), /ungroup/], [pinned, /unpin/], [{ ...doc(undefined, { swimlanes: true }), kind: "actionFlow" as const }, /swimlanes/]] as const) {
+      const t = host(d, [], [2]);
+      await groupCommand(t.h, "setLayoutStrategy");
+      expect(t.changes).toEqual([]);
+      expect(t.notes[0]).toMatch(why);
+    }
+    const t = host(doc(undefined, { layoutStrategy: "hub" }), ["n1", "n2"], []);
+    await groupCommand(t.h, "groupLayout");
+    expect(t.changes[0]).toMatchObject({ label: "Group for Layout", strategy: null });
   });
   test("every command name is handled", () => {
     expect(GROUP_COMMANDS).toHaveLength(7);

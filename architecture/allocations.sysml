@@ -624,6 +624,9 @@ package Allocations {
     allocation a_e_6wpgka5yztx6_fc9a0582 {
         @Allocation { source = "e_6wpgka5yztx6"; target = "e_nhkh3wn98ky8"; targetPath = "src/webview/diagram/layout-score.ts"; targetSymbol = "src/webview/diagram/layout-score"; }
     }
+    allocation a_e_6wpgka5yztx6_f8369230 {
+        @Allocation { source = "e_6wpgka5yztx6"; target = "e_gfeysc929h3c"; targetPath = "src/webview/diagram/layout-strategies.ts"; targetSymbol = "src/webview/diagram/layout-strategies"; }
+    }
     allocation a_e_6wpgka5yztx6_ded58fc8 {
         @Allocation { source = "e_6wpgka5yztx6"; target = "e_fr5dhq4jzw74"; targetPath = "src/webview/diagram/layout-size.ts"; targetSymbol = "src/webview/diagram/layout-size"; }
     }
@@ -1291,7 +1294,7 @@ package Allocations {
         @Allocation { source = "e_g5xanywkftx7"; target = "e_9h1z95shynkh"; targetPath = "src/diagram/style.ts"; targetSymbol = "src/diagram/style"; }
     }
     allocation a_e_g5xanywkftx7_354191e4 {
-        @Allocation { source = "e_g5xanywkftx7"; target = "e_9fvmf9ra4dbq"; targetPath = "src/diagram/groups.ts"; targetSymbol = "src/diagram/groups"; }
+        @Allocation { source = "e_g5xanywkftx7"; target = "e_77ssrsdm16dy"; targetPath = "src/diagram/groups.ts"; targetSymbol = "src/diagram/groups"; }
     }
     allocation a_e_g5xanywkftx7_107296d8 {
         @Allocation { source = "e_g5xanywkftx7"; target = "e_mejqd0mq2hy4"; targetPath = "src/diagram/visibility.ts"; targetSymbol = "src/diagram/visibility"; }
@@ -1771,7 +1774,7 @@ package Allocations {
         @Allocation { source = "e_pc0jknbcahx0"; target = "e_9h1z95shynkh"; targetPath = "src/diagram/style.ts"; targetSymbol = "src/diagram/style"; }
     }
     allocation a_e_pc0jknbcahx0_354191e4 {
-        @Allocation { source = "e_pc0jknbcahx0"; target = "e_9fvmf9ra4dbq"; targetPath = "src/diagram/groups.ts"; targetSymbol = "src/diagram/groups"; }
+        @Allocation { source = "e_pc0jknbcahx0"; target = "e_77ssrsdm16dy"; targetPath = "src/diagram/groups.ts"; targetSymbol = "src/diagram/groups"; }
     }
     allocation a_e_pc0jknbcahx0_107296d8 {
         @Allocation { source = "e_pc0jknbcahx0"; target = "e_mejqd0mq2hy4"; targetPath = "src/diagram/visibility.ts"; targetSymbol = "src/diagram/visibility"; }

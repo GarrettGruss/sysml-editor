@@ -9,7 +9,7 @@ import { renderRelations } from "./relations.js";
 import type { ViewModel, VmEdge, VmNode } from "../../diagram/view-model.js";
 import type { GroupCommand } from "../../ui-gestures.js";
 import type { DiagramGroup } from "../../shared/diagram-groups.js";
-import { ARRANGEMENTS, chainOf, commonGroup, defaultOrder, groupName, nodesOf, type GroupLayoutPatch } from "../../diagram/groups.js";
+import { ARRANGEMENTS, chainOf, commonGroup, defaultOrder, groupName, nodesOf, noStrategyReason, STRATEGY_CHOICES, type GroupLayoutPatch } from "../../diagram/groups.js";
 
 type Relation = ConnectRelation;
 const isConnect = (kind: string): boolean => CONNECT_TOOLS.has(kind);
@@ -41,6 +41,7 @@ export interface ToolsHost {
   /** A row of Connected to or Flows was activated (D188). */
   onRelation(row: RelationRow): void;
   /** The title or arrangement of the group of the selected nodes changed in Properties; the group is laid out at once (add-layout-groups D217). */
+  onStrategy(strategy: string): void;
   onGroup(command: GroupCommand, ids: readonly string[], arg: GroupLayoutPatch & { group: string; title?: string }): void;
 }
 
@@ -266,8 +267,8 @@ export class Tools {
     const setting = this.body.querySelector<HTMLElement>("[data-diagram-setting]:focus")?.dataset.diagramSetting;
     this.showNothing("Select one element to edit its properties.");
     this.diagramShown = true;
-    this.body.append(...this.editingSection(vm));
-    // The checkbox that caused the redraw keeps the keyboard focus.
+    this.body.append(...this.editingSection(vm), ...this.strategyRows(vm));
+    // The control that caused the redraw keeps the keyboard focus.
     if (setting !== undefined) this.body.querySelector<HTMLElement>(`[data-diagram-setting="${setting}"]`)?.focus({ preventScroll: true });
     this.showRelations(focused);
   }
@@ -419,6 +420,26 @@ export class Tools {
 
   private groups: readonly DiagramGroup[] = [];
   private groupSig = "";
+
+  /** The arrangement of the whole diagram (D216), with the reason when something else arranges it. */
+  private strategyRows(vm: ViewModel): HTMLElement[] {
+    if (vm.kind === "sequence") return [];
+    const s = el("select"), now = vm.layoutStrategy ?? "auto", row = el("div", "props-row"), l = el("label", undefined, "Layout strategy");
+    s.id = l.htmlFor = "prop-layout-strategy";
+    s.dataset.diagramSetting = "strategy";
+    for (const c of [...STRATEGY_CHOICES, ...(STRATEGY_CHOICES.some((x) => x.value === now) ? [] : [{ value: now, label: now }])]) { const o = el("option", undefined, c.label); o.value = c.value; s.append(o); }
+    s.value = now;
+    s.addEventListener("change", () => this.cb.onStrategy(s.value));
+    s.addEventListener("keydown", (e) => e.stopPropagation());
+    row.append(l, s);
+    const reason = noStrategyReason({ kind: vm.kind, groups: !!vm.groups?.length, swimlanes: vm.swimlanes === true, pinned: vm.nodes.some((n) => n.pinned) });
+    if (!reason) return [el("h3", "props-section", "Layout"), row];
+    s.disabled = true;
+    const note = el("p", "props-hint", reason);
+    note.id = "prop-layout-strategy-why";
+    s.setAttribute("aria-describedby", note.id);
+    return [el("h3", "props-section", "Layout"), row, note];
+  }
 
   /** Several nodes selected: their layout group, when one holds them all (D217); right after Group for Layout this is where it is changed. */
   private showSeveral(vm: ViewModel, ids: readonly string[]): void {
