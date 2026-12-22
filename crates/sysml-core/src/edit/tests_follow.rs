@@ -478,3 +478,122 @@ fn the_diagrams_that_show_a_deleted_element_are_named() {
     assert_eq!(of("Lib::Wheel")[0].diagrams, ["file:///a/two.sysmld"]);
     assert!(of("Lib::Axle").is_empty());
 }
+
+const LIST: &str = "[[diagram]]\npath = \"w.sysmld\"\nkind = \"general\"\nroot = \"App\"\nelements = [\"Lib::Wheel\", \"Lib::Axle\"]\n";
+
+#[test]
+fn a_rename_follows_the_names_in_the_list_of_a_dependent_in_one_plan() {
+    let a = "package App {\n\tpart car : Lib::Wheel;\n}\n";
+    let (out, first) = follow(
+        &[("a/app.sysml", a)],
+        "Lib::Wheel",
+        "Tyre",
+        &[("a/diagrams.toml", LIST)],
+    )
+    .unwrap();
+    let t = &out["a/diagrams.toml"];
+    assert!(t.contains("\"Lib::Tyre\", \"Lib::Axle\""), "{t}");
+    assert!(first.diagram_list_notes.is_empty());
+    let pat = LIST.replace("\"Lib::Wheel\", ", "\"Lib::Wh*\", ");
+    let (_, done) = follow(
+        &[("a/app.sysml", a)],
+        "Lib::Wheel",
+        "Tyre",
+        &[("a/diagrams.toml", &pat)],
+    )
+    .unwrap();
+    // The pattern matched Wheel and no longer matches the new name.
+    assert_eq!(
+        done.diagram_list_notes.len(),
+        1,
+        "{:?}",
+        done.diagram_list_notes
+    );
+    assert!(done.diagram_list_notes[0].starts_with("In project A:"));
+    assert!(done.diagram_list_notes[0].contains("Lib::Wh*"));
+    // One plan, one undo: the list and its old text are in the plan of the edited project.
+    let pb = project(&[("b/lib.sysml", B)]);
+    let mut plan = pb
+        .plan(&Op::Rename {
+            id: id_of(&pb, "Lib::Wheel"),
+            new_name: "Tyre".into(),
+        })
+        .unwrap();
+    first.merge_into(&mut plan);
+    assert!(plan
+        .diagram_updates
+        .iter()
+        .any(|u| u.uri.ends_with("diagrams.toml")));
+    assert!(plan
+        .sources
+        .iter()
+        .any(|s| s.uri.ends_with("diagrams.toml")));
+    assert_eq!(plan.diagram_list_notes.len(), 0);
+}
+
+#[test]
+fn a_list_with_unsaved_changes_is_followed_from_its_editor_text() {
+    let unsaved = LIST.replace("Lib::Axle", "Lib::Wheel::size");
+    let a = "package App {\n\tpart car : Lib::Wheel;\n}\n";
+    let (out, done) = follow(
+        &[("a/app.sysml", a)],
+        "Lib::Wheel",
+        "Tyre",
+        &[("a/diagrams.toml", &unsaved)],
+    )
+    .unwrap();
+    assert!(out["a/diagrams.toml"].contains("Lib::Tyre::size"));
+    let src = done
+        .sources
+        .iter()
+        .find(|s| s.uri.ends_with("diagrams.toml"))
+        .unwrap();
+    assert_eq!(
+        src.hash,
+        source_of("file:///a/diagrams.toml", &unsaved).hash
+    );
+}
+
+#[test]
+fn a_dependent_without_a_list_gets_no_list_change() {
+    let a = "package App {\n\tpart car : Lib::Wheel;\n}\n";
+    let (_, done) = follow(&[("a/app.sysml", a)], "Lib::Wheel", "Tyre", &[]).unwrap();
+    assert!(done.diagram_updates.is_empty() && done.diagram_list_notes.is_empty());
+}
+
+#[test]
+fn a_delete_drops_the_deleted_names_from_the_list_of_a_dependent() {
+    let a = "package App {\n\tpart car : Lib::Wheel;\n}\n";
+    let list = LIST.replace("\"Lib::Axle\"", "\"Lib::Axle\", \"Lib::Wh*\"");
+    let pb = project(&[("b/lib.sysml", B)]);
+    let plan = pb
+        .plan(&Op::Delete {
+            id: id_of(&pb, "Lib::Wheel"),
+        })
+        .unwrap();
+    let mut deps = Dependents::new(vec![input(
+        "A",
+        &[("a/app.sysml", a)],
+        &[("b/lib.sysml", B)],
+        &[("a/diagrams.toml", &list)],
+    )]);
+    deps.step(&plan).unwrap();
+    let done = deps.finish();
+    let t = &done
+        .files
+        .iter()
+        .find(|f| f.0.ends_with("diagrams.toml"))
+        .unwrap()
+        .1;
+    assert!(!t.contains("\"Lib::Wheel\""), "{t}");
+    assert!(t.contains("Lib::Axle"));
+    // The pattern matches nothing now; the uses the dependent keeps are in the report.
+    assert!(
+        done.diagram_list_notes
+            .iter()
+            .any(|n| n.contains("Lib::Wh*")),
+        "{:?}",
+        done.diagram_list_notes
+    );
+    assert_eq!(done.reports[0].uses, 1);
+}
