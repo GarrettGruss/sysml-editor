@@ -159,4 +159,14 @@ package ReqLanguageServer {
     satisfy LanguageServerCapability::Distribution by ExtensionHostStructure::ServerLink;
     satisfy LanguageServerCapability::DiscoveryRecord by CliStructure::HeadlessAccess;
     satisfy LanguageServerCapability::DiscoveryRecord by CliStructure::ServerCommands;
+    // derived from 6 of 9 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy LanguageServerCapability by RustCoreStructure::RustCore;
+    // derived from 4 of 9 requirements (leaves of LanguageServer satisfy them); not a judgement of its own
+    satisfy LanguageServerCapability by LanguageServerStructure::LanguageServer;
+    // derived from 2 of 9 requirements (leaves of BuildRelease satisfy them); not a judgement of its own
+    satisfy LanguageServerCapability by BuildReleaseStructure::BuildRelease;
+    // derived from 2 of 9 requirements (leaves of Cli satisfy them); not a judgement of its own
+    satisfy LanguageServerCapability by CliStructure::Cli;
+    // derived from 2 of 9 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy LanguageServerCapability by ExtensionHostStructure::ExtensionHost;
 }

@@ -161,4 +161,8 @@ package ReqModelEditing {
     satisfy ModelEditingCapability::ExportAPackage by ExtensionHostStructure::TreeActions;
     satisfy ModelEditingCapability::VariabilityAndRequirementParts by RustCoreEditStructure::BehaviourEdits;
     satisfy ModelEditingCapability::VariabilityAndRequirementParts by RustCoreEditStructure::RequirementEdits;
+    // derived from 11 of 11 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy ModelEditingCapability by RustCoreStructure::RustCore;
+    // derived from 8 of 11 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy ModelEditingCapability by ExtensionHostStructure::ExtensionHost;
 }

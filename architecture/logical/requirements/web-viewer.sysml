@@ -228,4 +228,10 @@ package ReqWebViewer {
     // Proved by scripts/gallery-viewer.test.ts (size of the built bundle); the build only minifies, the check is in that test, outside the model.
     satisfy WebViewerCapability::SizeLimit by BuildReleaseStructure::Bundling;
     satisfy WebViewerCapability::NoOtherSites by WebViewerStructure::ViewerPage;
+    // derived from 18 of 19 requirements (leaves of WebViewer satisfy them); not a judgement of its own
+    satisfy WebViewerCapability by WebViewerStructure::WebViewer;
+    // derived from 3 of 19 requirements (leaves of BuildRelease satisfy them); not a judgement of its own
+    satisfy WebViewerCapability by BuildReleaseStructure::BuildRelease;
+    // derived from 3 of 19 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
+    satisfy WebViewerCapability by DiagramWebviewStructure::DiagramWebview;
 }

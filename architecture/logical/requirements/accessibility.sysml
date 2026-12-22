@@ -574,4 +574,10 @@ package ReqAccessibility {
     satisfy AccessibilityCapability::RowsOfTheMatrixView by RequirementsWebviewStructure::MatrixTables;
     satisfy AccessibilityCapability::AnnounceTheMatrixFilter by RequirementsWebviewStructure::MatrixTables;
     satisfy AccessibilityCapability::AnnounceTheMatrixFilter by RequirementsWebviewStructure::RequirementsPage;
+    // derived from 35 of 42 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
+    satisfy AccessibilityCapability by DiagramWebviewStructure::DiagramWebview;
+    // derived from 11 of 42 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy AccessibilityCapability by ExtensionHostStructure::ExtensionHost;
+    // derived from 8 of 42 requirements (leaves of RequirementsWebview satisfy them); not a judgement of its own
+    satisfy AccessibilityCapability by RequirementsWebviewStructure::RequirementsWebview;
 }

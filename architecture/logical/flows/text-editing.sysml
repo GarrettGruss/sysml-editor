@@ -57,13 +57,13 @@ package FlowTextEditing {
         }
         attribute problemsDiffer : Boolean;
         first start then modeler.typeText;
-        flow keystrokes of ContextInterfaces::UserAction from modeler.typeText to host.relayText {
+        succession flow keystrokes of ContextInterfaces::UserAction from modeler.typeText to host.relayText {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow typedText of InterfacesL1::LspMessage from host.relayText to server.takeEdit {
+        succession flow typedText of InterfacesL1::LspMessage from host.relayText to server.takeEdit {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow newText of InterfacesL1::CoreRequest from server.takeEdit to core.updateText {
+        succession flow newText of InterfacesL1::CoreRequest from server.takeEdit to core.updateText {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         first core.updateText then core.findProblems;
@@ -71,29 +71,29 @@ package FlowTextEditing {
         decide problemsChanged;
         if problemsDiffer then server.publishProblems;
         else server.announceModel;
-        flow problems of InterfacesL1::CoreResult from core.findProblems to server.publishProblems {
+        succession flow problems of InterfacesL1::CoreResult from core.findProblems to server.publishProblems {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow noNewProblems of InterfacesL1::CoreResult from core.findProblems to server.announceModel {
+        succession flow noNewProblems of InterfacesL1::CoreResult from core.findProblems to server.announceModel {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         first server.publishProblems then server.announceModel;
-        flow publishedProblems of InterfacesL1::LspReply from server.publishProblems to host.showProblems {
+        succession flow publishedProblems of InterfacesL1::LspReply from server.publishProblems to host.showProblems {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow modelChanged of InterfacesL1::LspReply from server.announceModel to host.copyModel {
+        succession flow modelChanged of InterfacesL1::LspReply from server.announceModel to host.copyModel {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow dependentFiles of InterfacesL1::CoreRequest from server.announceModel to core.checkDependents {
+        succession flow dependentFiles of InterfacesL1::CoreRequest from server.announceModel to core.checkDependents {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow laterProblems of InterfacesL1::CoreResult from core.checkDependents to server.publishLater {
+        succession flow laterProblems of InterfacesL1::CoreResult from core.checkDependents to server.publishLater {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow publishedLater of InterfacesL1::LspReply from server.publishLater to host.showProblems {
+        succession flow publishedLater of InterfacesL1::LspReply from server.publishLater to host.showProblems {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow squiggles of ContextInterfaces::ScreenUpdate from host.showProblems to modeler.seeProblems {
+        succession flow squiggles of ContextInterfaces::ScreenUpdate from host.showProblems to modeler.seeProblems {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeProblems then done;
@@ -174,35 +174,35 @@ package FlowTextEditing {
         }
         attribute isHover : Boolean;
         first start then modeler.pointOrType;
-        flow position of ContextInterfaces::UserAction from modeler.pointOrType to host.askServer {
+        succession flow position of ContextInterfaces::UserAction from modeler.pointOrType to host.askServer {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow request of InterfacesL1::LspMessage from host.askServer to server.routeQuery {
+        succession flow request of InterfacesL1::LspMessage from host.askServer to server.routeQuery {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         first server.routeQuery then requestKind;
         decide requestKind;
         if isHover then core.readElement;
         else core.listNames;
-        flow hoverRequest of InterfacesL1::CoreRequest from server.routeQuery to core.readElement {
+        succession flow hoverRequest of InterfacesL1::CoreRequest from server.routeQuery to core.readElement {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow completionRequest of InterfacesL1::CoreRequest from server.routeQuery to core.listNames {
+        succession flow completionRequest of InterfacesL1::CoreRequest from server.routeQuery to core.listNames {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow elementFacts of InterfacesL1::CoreResult from core.readElement to server.answerHover {
+        succession flow elementFacts of InterfacesL1::CoreResult from core.readElement to server.answerHover {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow candidates of InterfacesL1::CoreResult from core.listNames to server.answerCompletion {
+        succession flow candidates of InterfacesL1::CoreResult from core.listNames to server.answerCompletion {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow hoverAnswer of InterfacesL1::LspReply from server.answerHover to host.bringBack {
+        succession flow hoverAnswer of InterfacesL1::LspReply from server.answerHover to host.bringBack {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow completionAnswer of InterfacesL1::LspReply from server.answerCompletion to host.bringBack {
+        succession flow completionAnswer of InterfacesL1::LspReply from server.answerCompletion to host.bringBack {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow hoverOrList of ContextInterfaces::ScreenUpdate from host.bringBack to modeler.seeAnswer {
+        succession flow hoverOrList of ContextInterfaces::ScreenUpdate from host.bringBack to modeler.seeAnswer {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeAnswer then done;
@@ -255,13 +255,13 @@ package FlowTextEditing {
         }
         attribute referencesStayTheSame : Boolean;
         first start then modeler.typeNewName;
-        flow newName of ContextInterfaces::UserAction from modeler.typeNewName to host.askRename {
+        succession flow newName of ContextInterfaces::UserAction from modeler.typeNewName to host.askRename {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow renameRequest of InterfacesL1::LspMessage from host.askRename to server.takeRename {
+        succession flow renameRequest of InterfacesL1::LspMessage from host.askRename to server.takeRename {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow namePosition of InterfacesL1::CoreRequest from server.takeRename to core.checkName {
+        succession flow namePosition of InterfacesL1::CoreRequest from server.takeRename to core.checkName {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         first core.checkName then core.planEdits;
@@ -269,20 +269,20 @@ package FlowTextEditing {
         decide renameAllowed;
         if referencesStayTheSame then server.sendEdits;
         else server.refuse;
-        flow renameEdits of InterfacesL1::CoreResult from core.planEdits to server.sendEdits {
+        succession flow renameEdits of InterfacesL1::CoreResult from core.planEdits to server.sendEdits {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow renameRefusal of InterfacesL1::CoreResult from core.planEdits to server.refuse {
+        succession flow renameRefusal of InterfacesL1::CoreResult from core.planEdits to server.refuse {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow workspaceEdit of InterfacesL1::LspReply from server.sendEdits to host.bringBack {
+        succession flow workspaceEdit of InterfacesL1::LspReply from server.sendEdits to host.bringBack {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow renameError of InterfacesL1::LspReply from server.refuse to host.bringBack {
+        succession flow renameError of InterfacesL1::LspReply from server.refuse to host.bringBack {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         first host.bringBack then host.saveFiles;
-        flow newNames of ContextInterfaces::ScreenUpdate from host.saveFiles to modeler.seeResult {
+        succession flow newNames of ContextInterfaces::ScreenUpdate from host.saveFiles to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeResult then done;
@@ -350,32 +350,32 @@ package FlowTextEditing {
         }
         attribute fileHasNoSyntaxErrors : Boolean;
         first start then modeler.pressFormat;
-        flow formatCommand of ContextInterfaces::UserAction from modeler.pressFormat to host.askFormat {
+        succession flow formatCommand of ContextInterfaces::UserAction from modeler.pressFormat to host.askFormat {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow formatRequest of InterfacesL1::LspMessage from host.askFormat to server.takeFormat {
+        succession flow formatRequest of InterfacesL1::LspMessage from host.askFormat to server.takeFormat {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow bufferText of InterfacesL1::CoreRequest from server.takeFormat to core.layOutText {
+        succession flow bufferText of InterfacesL1::CoreRequest from server.takeFormat to core.layOutText {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         first core.layOutText then textParses;
         decide textParses;
         if fileHasNoSyntaxErrors then core.proveSameTokens;
         else server.refuseFile;
-        flow formattedText of InterfacesL1::CoreResult from core.proveSameTokens to server.sendLineEdits {
+        succession flow formattedText of InterfacesL1::CoreResult from core.proveSameTokens to server.sendLineEdits {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow syntaxErrors of InterfacesL1::CoreResult from core.layOutText to server.refuseFile {
+        succession flow syntaxErrors of InterfacesL1::CoreResult from core.layOutText to server.refuseFile {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow lineEdits of InterfacesL1::LspReply from server.sendLineEdits to host.bringBack {
+        succession flow lineEdits of InterfacesL1::LspReply from server.sendLineEdits to host.bringBack {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow refusal of InterfacesL1::LspReply from server.refuseFile to host.bringBack {
+        succession flow refusal of InterfacesL1::LspReply from server.refuseFile to host.bringBack {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow newLayout of ContextInterfaces::ScreenUpdate from host.bringBack to modeler.seeResult {
+        succession flow newLayout of ContextInterfaces::ScreenUpdate from host.bringBack to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeResult then done;
@@ -422,29 +422,29 @@ package FlowTextEditing {
         }
         attribute fileHasNoSyntaxErrors : Boolean;
         first start then modeler.runCommand;
-        flow formatProject of ContextInterfaces::UserAction from modeler.runCommand to host.askEdits {
+        succession flow formatProject of ContextInterfaces::UserAction from modeler.runCommand to host.askEdits {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow formatProjectRequest of InterfacesL1::LspMessage from host.askEdits to server.takeProjectRequest {
+        succession flow formatProjectRequest of InterfacesL1::LspMessage from host.askEdits to server.takeProjectRequest {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow projectFiles of InterfacesL1::CoreRequest from server.takeProjectRequest to core.layOutFiles {
+        succession flow projectFiles of InterfacesL1::CoreRequest from server.takeProjectRequest to core.layOutFiles {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         first core.layOutFiles then fileParses;
         decide fileParses;
         if fileHasNoSyntaxErrors then core.proveSameTokens;
         else server.sendProjectEdits;
-        flow skippedFile of InterfacesL1::CoreResult from core.layOutFiles to server.sendProjectEdits {
+        succession flow skippedFile of InterfacesL1::CoreResult from core.layOutFiles to server.sendProjectEdits {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow formattedFiles of InterfacesL1::CoreResult from core.proveSameTokens to server.sendProjectEdits {
+        succession flow formattedFiles of InterfacesL1::CoreResult from core.proveSameTokens to server.sendProjectEdits {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow projectEdits of InterfacesL1::LspReply from server.sendProjectEdits to host.applyEdits {
+        succession flow projectEdits of InterfacesL1::LspReply from server.sendProjectEdits to host.applyEdits {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow summary of ContextInterfaces::ScreenUpdate from host.applyEdits to modeler.seeSummary {
+        succession flow summary of ContextInterfaces::ScreenUpdate from host.applyEdits to modeler.seeSummary {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeSummary then done;
@@ -501,7 +501,7 @@ package FlowTextEditing {
         decide unsavedEditsAndNewFile;
         if editsAreUnsaved then host.tellUser;
         else done;
-        flow notice of ContextInterfaces::ScreenUpdate from host.tellUser to modeler.chooseAction {
+        succession flow notice of ContextInterfaces::ScreenUpdate from host.tellUser to modeler.chooseAction {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.chooseAction then userChoice;
@@ -509,19 +509,19 @@ package FlowTextEditing {
         if compareChosen then host.showDifference;
         if useDiskChosen then host.loadDiskText;
         else done;
-        flow compare of ContextInterfaces::UserAction from modeler.chooseAction to host.showDifference {
+        succession flow compare of ContextInterfaces::UserAction from modeler.chooseAction to host.showDifference {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow useDisk of ContextInterfaces::UserAction from modeler.chooseAction to host.loadDiskText {
+        succession flow useDisk of ContextInterfaces::UserAction from modeler.chooseAction to host.loadDiskText {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow fileToRead of InterfacesL1::CoreRequest from server.takeFileEvent to core.readFileAgain {
+        succession flow fileToRead of InterfacesL1::CoreRequest from server.takeFileEvent to core.readFileAgain {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow newFileText of InterfacesL1::CoreResult from core.readFileAgain to server.announceModel {
+        succession flow newFileText of InterfacesL1::CoreResult from core.readFileAgain to server.announceModel {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow modelChanged of InterfacesL1::LspReply from server.announceModel to host.copyModel {
+        succession flow modelChanged of InterfacesL1::LspReply from server.announceModel to host.copyModel {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         first host.copyModel then done;

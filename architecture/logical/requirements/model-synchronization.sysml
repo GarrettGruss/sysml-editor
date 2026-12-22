@@ -208,4 +208,8 @@ package ReqModelSynchronization {
     satisfy ModelSynchronizationCapability::EditsFlowThroughTheServer by LanguageServerStructure::PlanService;
     satisfy ModelSynchronizationCapability::EditsFlowThroughTheServer by ExtensionHostStructure::EditRequests;
     satisfy ModelSynchronizationCapability::EditsFlowThroughTheServer by ExtensionHostStructure::ModelEditHost;
+    // derived from 10 of 14 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy ModelSynchronizationCapability by RustCoreStructure::RustCore;
+    // derived from 9 of 14 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy ModelSynchronizationCapability by ExtensionHostStructure::ExtensionHost;
 }

@@ -69,7 +69,7 @@ package FlowActivation {
             }
         }
         first start then modeler.openWindow;
-        flow openedFolder of ContextInterfaces::UserAction from modeler.openWindow to extensionHost.findProgram {
+        succession flow openedFolder of ContextInterfaces::UserAction from modeler.openWindow to extensionHost.findProgram {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first extensionHost.findProgram then extensionHost.checkVersion;
@@ -77,27 +77,27 @@ package FlowActivation {
         first extensionHost.checkVersion then programCheck;
         first programCheck if programIsUsable then extensionHost.startClient;
         first programCheck if not programIsUsable then extensionHost.refuseProgram;
-        flow spawnServer of CommandArguments from extensionHost.startClient to cli.runServerCommand {
+        succession flow spawnServer of CommandArguments from extensionHost.startClient to cli.runServerCommand {
             @Via { interfaceName = "commandLineInvocation"; }
         }
-        flow runServer of ServerStartRequest from cli.runServerCommand to languageServer.loadWorkspace {
+        succession flow runServer of ServerStartRequest from cli.runServerCommand to languageServer.loadWorkspace {
             @Via { interfaceName = "cliServerCalls"; }
         }
         first languageServer.loadWorkspace then languageServer.openSocket;
-        flow socketListens of ServerListening from languageServer.openSocket to cli.publishRecord {
+        succession flow socketListens of ServerListening from languageServer.openSocket to cli.publishRecord {
             @Via { interfaceName = "cliServerCalls"; }
         }
-        flow serverReady of LspReply from languageServer.openSocket to extensionHost.watchServer {
+        succession flow serverReady of LspReply from languageServer.openSocket to extensionHost.watchServer {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         decide serverCheck;
         first extensionHost.watchServer then serverCheck;
         first serverCheck if serverStaysUp then modeler.seeStatus;
         first serverCheck if not serverStaysUp then extensionHost.restartWithDelay;
-        flow statusShown of ContextInterfaces::ScreenUpdate from extensionHost.watchServer to modeler.seeStatus {
+        succession flow statusShown of ContextInterfaces::ScreenUpdate from extensionHost.watchServer to modeler.seeStatus {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow messageShown of ContextInterfaces::ScreenUpdate from extensionHost.refuseProgram to modeler.seeStatus {
+        succession flow messageShown of ContextInterfaces::ScreenUpdate from extensionHost.refuseProgram to modeler.seeStatus {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first cli.publishRecord then done;
@@ -163,24 +163,24 @@ package FlowActivation {
             }
         }
         first start then integration.startHostedServer;
-        flow hostOptions of McpHostOptions from integration.startHostedServer to httpServer.orderStartAndStop {
+        succession flow hostOptions of McpHostOptions from integration.startHostedServer to httpServer.orderStartAndStop {
             @Via { interfaceName = "mcpServerHosting"; }
         }
         first httpServer.orderStartAndStop then httpServer.listenOnLoopback;
         first httpServer.listenOnLoopback then httpServer.writeRecord;
         first httpServer.writeRecord then aiAgent.startBridge;
-        flow startedByAgent of ToolCall from aiAgent.startBridge to nodeBridge.forwardMessages {
+        succession flow startedByAgent of ToolCall from aiAgent.startBridge to nodeBridge.forwardMessages {
             @Via { interfaceName = "agentToolBridge"; }
         }
         first nodeBridge.forwardMessages then nodeBridge.lookForServer;
-        flow discoveryRecord of McpDiscoveryRecord from httpServer.writeRecord to nodeBridge.lookForServer {
+        succession flow discoveryRecord of McpDiscoveryRecord from httpServer.writeRecord to nodeBridge.lookForServer {
             @Via { interfaceName = "hostedServerLink"; }
         }
         decide recordCheck;
         first nodeBridge.lookForServer then recordCheck;
         first recordCheck if recordIsLive then httpServer.acceptConnection;
         first recordCheck if not recordIsLive then nodeBridge.sayNoEditorIsOpen;
-        flow openConnection of ToolCall from nodeBridge.lookForServer to httpServer.acceptConnection {
+        succession flow openConnection of ToolCall from nodeBridge.lookForServer to httpServer.acceptConnection {
             @Via { interfaceName = "hostedServerLink"; }
         }
         first httpServer.acceptConnection then httpServer.sendGuides;

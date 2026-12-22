@@ -61,10 +61,14 @@ def find_symbol(path,sym):
             if first is None: first=i
             if ident and re.search(r'(fn|function|class|interface|type|const|let|enum|struct|trait)\s+'+re.escape(sym)+r'\b',l): return i
     return first or imp
-def read_map(cap,keys):
+def read_map(cap,keys,titles=None):
     st={};links={};comm={}
     p=f'{MAP}/{cap}.txt'
     def rid(x):
+        if x.startswith('REQ:'):
+            t=x[4:].strip()
+            if titles is None or t not in titles: print(f'PENDING: requirement "{t}" is not in the spec of {cap} yet; its lines are skipped'); return None
+            return titles[t]
         if x.startswith('ARC:'):
             if x[4:] not in keys: raise SystemExit('unknown constraint key '+x)
             return keys[x[4:]]
@@ -74,6 +78,7 @@ def read_map(cap,keys):
             if not ln.strip() or ln.startswith('#'): continue
             a,*rest=[x.strip() for x in ln.split(' | ')]
             k0,i0=a.split(None,1); i0=rid(i0)
+            if i0 is None: continue
             if k0=='S': st[i0]=(rest[0],rest[1] if len(rest)>1 else '')
             elif k0=='L':
                 rest=(rest+['',''])[:4]
@@ -81,10 +86,42 @@ def read_map(cap,keys):
             elif k0=='C': comm[i0]=rest[0]
             else: raise SystemExit('bad map line '+ln)
     return st,links,comm
+
+def subsystem_names():
+    t=open(A+'/logical/structure/system.sysml').read()
+    m=re.search(r'part def SysMLEditor \{(.*?)\n    \}',t,re.S)
+    return re.findall(r'part \w+ : (\w+)\s*[;{]',m.group(1)) if m else []
+def subsystem_of(target,idx):
+    pkg,name=target.split('::')
+    subs=subsystem_names()
+    if name in subs: return target
+    stem=pkg[:-len('Structure')] if pkg.endswith('Structure') else pkg
+    cands=[x for x in subs if stem.startswith(x)]
+    if not cands: return None
+    best=max(cands,key=len)
+    q=idx.get(best,[])
+    if len(q)!=1: raise SystemExit(f'subsystem {best} is not unique: {q}')
+    return q[0]
+def derived_lines(capname,req_targets,m,idx):
+    """The capability is satisfied by the subsystems whose leaves satisfy at least 3 of its requirements or a fifth of them (at least one, and the largest when none reaches that)."""
+    if m==0: return []
+    count={}
+    for rid,ts in req_targets.items():
+        for sub in {subsystem_of(t,idx) for t in ts}-{None}: count[sub]=count.get(sub,0)+1
+    if not count: return []
+    chosen=[s for s,n in count.items() if n>=3 or n*5>=m]
+    if not chosen:
+        top=max(count.values()); chosen=[s for s,n in count.items() if n==top]
+    out=[]
+    for sub in sorted(chosen,key=lambda x:(-count[x],x)):
+        out.append(f'    // derived from {count[sub]} of {m} requirements (leaves of {sub.split("::")[1]} satisfy them); not a judgement of its own')
+        out.append(f'    satisfy {capname} by {sub};')
+    return out
 def gen(cap,v,idx,evid):
     pre=PREFIX[cap]; cn=''.join(w.capitalize() for w in cap.split('-')); pkg='Req'+cn
     keys={pascal(t):f'{pre}-{n:02d}' for n,(t,_,_,_) in enumerate(v['reqs'],1)}
-    st,links,comm=read_map(cap,keys)
+    titles={t:f'{pre}-{n:02d}' for n,(t,_,_,_) in enumerate(v['reqs'],1)}
+    st,links,comm=read_map(cap,keys,titles)
     L=[]
     def name(t,seen):
         n=pascal(t)
@@ -107,7 +144,7 @@ def gen(cap,v,idx,evid):
         L.append(f'        @Status {{ value = "implemented"; change = "{ch}"; }}')
     else:
         L.append('        @Status { value = "implemented"; }')
-    seen=set(); sat=[]; ids=[]
+    seen=set(); sat=[]; ids=[]; req_targets={}; countable=0
     for n,(title,stmt,scens,change) in enumerate(v['reqs'],1):
         rid=f'{pre}-{n:02d}'; ids.append(rid)
         rname=name(title,seen)
@@ -156,12 +193,15 @@ def gen(cap,v,idx,evid):
                     target=cands[0]
                 ln=find_symbol(path,sym)
                 if ln is None: PROBLEMS.append(f'{rid}: symbol {sym!r} not in {path}'); ln=0
+                req_targets.setdefault(rid,set()).add(target)
                 line=f'    satisfy {capname}::{rname} by {target};'
                 if line not in sat: sat.append(line)
                 evid.append((rid,target,path,sym,str(ln),note))
         elif status in('implemented','implemented with deviation'): sat.append(f'    // NO LINK YET: {rid}')
+        if status in('implemented','implemented with deviation'): countable+=1
     L.append('    }')
     L.extend(sat)
+    L.extend(derived_lines(capname,req_targets,countable,idx))
     L.append('}')
     for k in list(st)+list(links)+list(comm):
         if k not in ids: raise SystemExit(f'map {cap}: id {k} not in the spec')

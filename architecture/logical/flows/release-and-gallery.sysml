@@ -46,10 +46,10 @@ package FlowReleaseAndGallery {
             }
         }
         first start then maintainer.openPullRequest;
-        flow requestCheck of ContextInterfaces::ReleaseRequest from maintainer.openPullRequest to gitHub.startCheck {
+        succession flow requestCheck of ContextInterfaces::ReleaseRequest from maintainer.openPullRequest to gitHub.startCheck {
             @Via { interfaceName = "releaseTrigger"; }
         }
-        flow runWorkflow of ContextInterfaces::WorkflowRun from gitHub.startCheck to workflows.checkBranchName {
+        succession flow runWorkflow of ContextInterfaces::WorkflowRun from gitHub.startCheck to workflows.checkBranchName {
             @Via { interfaceName = "workflowHosting"; }
         }
         decide branchCheck;
@@ -115,10 +115,10 @@ package FlowReleaseAndGallery {
             }
         }
         first start then maintainer.pushTag;
-        flow tagPushed of ContextInterfaces::ReleaseRequest from maintainer.pushTag to gitHub.startReleaseWorkflow {
+        succession flow tagPushed of ContextInterfaces::ReleaseRequest from maintainer.pushTag to gitHub.startReleaseWorkflow {
             @Via { interfaceName = "releaseTrigger"; }
         }
-        flow runWorkflow of ContextInterfaces::WorkflowRun from gitHub.startReleaseWorkflow to workflows.buildBinaries {
+        succession flow runWorkflow of ContextInterfaces::WorkflowRun from gitHub.startReleaseWorkflow to workflows.buildBinaries {
             @Via { interfaceName = "workflowHosting"; }
         }
         first workflows.buildBinaries then workflows.signBinaries;
@@ -127,19 +127,19 @@ package FlowReleaseAndGallery {
         first workflows.checkVersion then versionCheck;
         first versionCheck if versionMatchesTag then bundling.bundleTheExtension;
         first versionCheck if not versionMatchesTag then workflows.stopRelease;
-        flow runBuild of BuildCommand from workflows.checkVersion to bundling.bundleTheExtension {
+        succession flow runBuild of BuildCommand from workflows.checkVersion to bundling.bundleTheExtension {
             @Via { interfaceName = "pipelineBuildSteps"; }
         }
         first bundling.bundleTheExtension then bundling.bundlePages;
         first bundling.bundlePages then bundling.packageEachPlatform;
         first bundling.packageEachPlatform then bundling.checkEachPackage;
-        flow packagesChecked of BuildOutput from bundling.checkEachPackage to workflows.createRelease {
+        succession flow packagesChecked of BuildOutput from bundling.checkEachPackage to workflows.createRelease {
             @Via { interfaceName = "pipelineBuildSteps"; }
         }
-        flow installerRun of InstallerRun from workflows.createRelease to installer.testInstallScript {
+        succession flow installerRun of InstallerRun from workflows.createRelease to installer.testInstallScript {
             @Via { interfaceName = "pipelineInstallerChecks"; }
         }
-        flow installerVerdict of InstallerVerdict from installer.testInstallScript to workflows.createRelease {
+        succession flow installerVerdict of InstallerVerdict from installer.testInstallScript to workflows.createRelease {
             @Via { interfaceName = "pipelineInstallerChecks"; }
         }
         first workflows.createRelease then done;
@@ -177,20 +177,20 @@ package FlowReleaseAndGallery {
             }
         }
         first start then gitHub.startGalleryJob;
-        flow runWorkflow of ContextInterfaces::WorkflowRun from gitHub.startGalleryJob to workflows.runGalleryJob {
+        succession flow runWorkflow of ContextInterfaces::WorkflowRun from gitHub.startGalleryJob to workflows.runGalleryJob {
             @Via { interfaceName = "workflowHosting"; }
         }
-        flow galleryRequest of GalleryRequest from workflows.runGalleryJob to webViewer.buildSite {
+        succession flow galleryRequest of GalleryRequest from workflows.runGalleryJob to webViewer.buildSite {
             @Via { interfaceName = "galleryPublishing"; }
         }
         decide siteCheck;
         first webViewer.buildSite then siteCheck;
         first siteCheck if siteWasBuilt then workflows.deployToPages;
         first siteCheck if not siteWasBuilt then done;
-        flow galleryPages of GalleryPages from webViewer.buildSite to workflows.deployToPages {
+        succession flow galleryPages of GalleryPages from webViewer.buildSite to workflows.deployToPages {
             @Via { interfaceName = "galleryPublishing"; }
         }
-        flow publishedSite of ContextInterfaces::GallerySite from workflows.deployToPages to gitHub.servePages {
+        succession flow publishedSite of ContextInterfaces::GallerySite from workflows.deployToPages to gitHub.servePages {
             @Via { interfaceName = "workflowHosting"; }
         }
         first gitHub.servePages then done;
@@ -254,38 +254,38 @@ package FlowReleaseAndGallery {
             }
         }
         first start then maintainer.runGalleryAdd;
-        flow addCase of ContextInterfaces::AcceptanceRun from maintainer.runGalleryAdd to webViewer.copyCase {
+        succession flow addCase of ContextInterfaces::AcceptanceRun from maintainer.runGalleryAdd to webViewer.copyCase {
             @Via { interfaceName = "galleryAdding"; }
         }
         decide caseCheck;
         first webViewer.copyCase then caseCheck;
         first caseCheck if documentIsComplete then maintainer.runViewerData;
         first caseCheck if not documentIsComplete then webViewer.refuseCase;
-        flow makeViewerData of ContextInterfaces::AcceptanceRun from maintainer.runViewerData to webViewer.readModel {
+        succession flow makeViewerData of ContextInterfaces::AcceptanceRun from maintainer.runViewerData to webViewer.readModel {
             @Via { interfaceName = "galleryAdding"; }
         }
-        flow listModel of CommandArguments from webViewer.readModel to cli.printDocuments {
+        succession flow listModel of CommandArguments from webViewer.readModel to cli.printDocuments {
             @Via { interfaceName = "viewerCommandLineInvocation"; }
         }
-        flow askSnapshot of ServerStartRequest from cli.printDocuments to languageServer.snapshotModel {
+        succession flow askSnapshot of ServerStartRequest from cli.printDocuments to languageServer.snapshotModel {
             @Via { interfaceName = "cliServerCalls"; }
         }
-        flow documents of ModelDocuments from languageServer.snapshotModel to cli.answerWithDocuments {
+        succession flow documents of ModelDocuments from languageServer.snapshotModel to cli.answerWithDocuments {
             @Via { interfaceName = "cliServerCalls"; }
         }
-        flow documentsJson of Envelope from cli.answerWithDocuments to webViewer.resolveDiagrams {
+        succession flow documentsJson of Envelope from cli.answerWithDocuments to webViewer.resolveDiagrams {
             @Via { interfaceName = "viewerCommandLineInvocation"; }
         }
-        flow askResolution of DiagramLink from webViewer.resolveDiagrams to markdownPreview.resolveDiagram {
+        succession flow askResolution of DiagramLink from webViewer.resolveDiagrams to markdownPreview.resolveDiagram {
             @Via { interfaceName = "viewerPreviewResolution"; }
         }
-        flow resolvedDiagram of ResolvedDiagram from markdownPreview.resolveDiagram to webViewer.writeLevels {
+        succession flow resolvedDiagram of ResolvedDiagram from markdownPreview.resolveDiagram to webViewer.writeLevels {
             @Via { interfaceName = "viewerPreviewResolution"; }
         }
-        flow askLevels of ModelDocuments from webViewer.writeLevels to extensionHost.findInside {
+        succession flow askLevels of ModelDocuments from webViewer.writeLevels to extensionHost.findInside {
             @Via { interfaceName = "viewerModelReading"; }
         }
-        flow levels of ModelIndex from extensionHost.findInside to webViewer.writeLevels {
+        succession flow levels of ModelIndex from extensionHost.findInside to webViewer.writeLevels {
             @Via { interfaceName = "viewerModelReading"; }
         }
         first webViewer.writeLevels then done;
@@ -314,10 +314,10 @@ package FlowReleaseAndGallery {
             }
         }
         first start then maintainer.runViewerBuild;
-        flow runScript of ContextInterfaces::AcceptanceRun from maintainer.runViewerBuild to buildRelease.bundleViewerPage {
+        succession flow runScript of ContextInterfaces::AcceptanceRun from maintainer.runViewerBuild to buildRelease.bundleViewerPage {
             @Via { interfaceName = "galleryAdding"; }
         }
-        flow scriptReport of ContextInterfaces::GalleryAddReport from buildRelease.bundleViewerPage to maintainer.readReport {
+        succession flow scriptReport of ContextInterfaces::GalleryAddReport from buildRelease.bundleViewerPage to maintainer.readReport {
             @Via { interfaceName = "galleryAdding"; }
         }
         first maintainer.readReport then done;
@@ -375,18 +375,18 @@ package FlowReleaseAndGallery {
             }
         }
         first start then modeler.openLink;
-        flow openedLink of ContextInterfaces::UserAction from modeler.openLink to webViewer.readAddress {
+        succession flow openedLink of ContextInterfaces::UserAction from modeler.openLink to webViewer.readAddress {
             @Via { interfaceName = "galleryBrowsing"; }
         }
         first webViewer.readAddress then webViewer.loadCase;
         first webViewer.loadCase then webViewer.showDiagram;
-        flow drawRequest of DiagramToDraw from webViewer.showDiagram to diagramWebview.drawDiagram {
+        succession flow drawRequest of DiagramToDraw from webViewer.showDiagram to diagramWebview.drawDiagram {
             @Via { interfaceName = "viewerDrawing"; }
         }
-        flow screenDiagram of ContextInterfaces::ScreenUpdate from diagramWebview.drawDiagram to modeler.seeAndClickNode {
+        succession flow screenDiagram of ContextInterfaces::ScreenUpdate from diagramWebview.drawDiagram to modeler.seeAndClickNode {
             @Via { interfaceName = "galleryBrowsing"; }
         }
-        flow clickedNode of ContextInterfaces::UserAction from modeler.seeAndClickNode to webViewer.selectElement {
+        succession flow clickedNode of ContextInterfaces::UserAction from modeler.seeAndClickNode to webViewer.selectElement {
             @Via { interfaceName = "galleryBrowsing"; }
         }
         first webViewer.selectElement then webViewer.workOutLevels;
@@ -395,10 +395,10 @@ package FlowReleaseAndGallery {
         first insideCheck if elementHasDiagramInside then webViewer.openInside;
         first insideCheck if not elementHasDiagramInside then done;
         first webViewer.openInside then webViewer.showInsideDiagram;
-        flow drawInsideRequest of DiagramToDraw from webViewer.showInsideDiagram to diagramWebview.drawInsideDiagram {
+        succession flow drawInsideRequest of DiagramToDraw from webViewer.showInsideDiagram to diagramWebview.drawInsideDiagram {
             @Via { interfaceName = "viewerDrawing"; }
         }
-        flow screenInside of ContextInterfaces::ScreenUpdate from diagramWebview.drawInsideDiagram to modeler.readInsideDiagram {
+        succession flow screenInside of ContextInterfaces::ScreenUpdate from diagramWebview.drawInsideDiagram to modeler.readInsideDiagram {
             @Via { interfaceName = "galleryBrowsing"; }
         }
         first modeler.readInsideDiagram then done;

@@ -707,4 +707,12 @@ package ReqAgentIntegration {
     satisfy AgentIntegrationCapability::TextFirstServerInstructions by McpServerStructure::HttpServer;
     satisfy AgentIntegrationCapability::TextFirstServerInstructions by McpServerStructure::SysmlMcpCommand;
     satisfy AgentIntegrationCapability::TextFirstServerInstructions by McpServerStructure::AgentGuides;
+    // derived from 25 of 47 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy AgentIntegrationCapability by RustCoreStructure::RustCore;
+    // derived from 21 of 47 requirements (leaves of McpServer satisfy them); not a judgement of its own
+    satisfy AgentIntegrationCapability by McpServerStructure::McpServer;
+    // derived from 8 of 47 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy AgentIntegrationCapability by ExtensionHostStructure::ExtensionHost;
+    // derived from 3 of 47 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
+    satisfy AgentIntegrationCapability by DiagramWebviewStructure::DiagramWebview;
 }

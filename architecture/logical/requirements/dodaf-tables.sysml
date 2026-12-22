@@ -38,4 +38,8 @@ package ReqDodafTables {
     satisfy DodafTablesCapability::DictionaryAndStandards by RustCoreEditStructure::DodafTools;
     satisfy DodafTablesCapability::DecompositionAndAllocation by ExtensionHostStructure::DodafGenerate;
     satisfy DodafTablesCapability::DecompositionAndAllocation by RustCoreEditStructure::DodafTools;
+    // derived from 3 of 3 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy DodafTablesCapability by ExtensionHostStructure::ExtensionHost;
+    // derived from 3 of 3 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy DodafTablesCapability by RustCoreStructure::RustCore;
 }

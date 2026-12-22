@@ -151,4 +151,10 @@ package ReqDiagramSwimlanes {
     satisfy DiagramSwimlanesCapability::TimeSlicesAndSnapshotsAreTiedToTheirOccurrence by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramSwimlanesCapability::TimeSlicesAndSnapshotsAreTiedToTheirOccurrence by DiagramWebviewStructure::Renderer;
     satisfy DiagramSwimlanesCapability::DerivedLinesAreReportedNotStored by RustCoreEditStructure::DiagramTools;
+    // derived from 7 of 11 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy DiagramSwimlanesCapability by ExtensionHostStructure::ExtensionHost;
+    // derived from 6 of 11 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
+    satisfy DiagramSwimlanesCapability by DiagramWebviewStructure::DiagramWebview;
+    // derived from 3 of 11 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy DiagramSwimlanesCapability by RustCoreStructure::RustCore;
 }

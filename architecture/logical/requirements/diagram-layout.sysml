@@ -298,4 +298,12 @@ package ReqDiagramLayout {
     satisfy DiagramLayoutCapability::SizeLimit by RustCoreStructure::DiagramList;
     satisfy DiagramLayoutCapability::SizeLimit by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy DiagramLayoutCapability::NodeSizeFollowsItsLines by DiagramWebviewStructure::AutoLayout;
+    // derived from 11 of 19 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy DiagramLayoutCapability by RustCoreStructure::RustCore;
+    // derived from 10 of 19 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy DiagramLayoutCapability by ExtensionHostStructure::ExtensionHost;
+    // derived from 9 of 19 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
+    satisfy DiagramLayoutCapability by DiagramWebviewStructure::DiagramWebview;
+    // derived from 3 of 19 requirements (leaves of Cli satisfy them); not a judgement of its own
+    satisfy DiagramLayoutCapability by CliStructure::Cli;
 }

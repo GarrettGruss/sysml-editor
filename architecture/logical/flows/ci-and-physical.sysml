@@ -54,26 +54,26 @@ package FlowCiAndPhysical {
             }
         }
         first start then ciPipeline.runCheckJob;
-        flow runCommand of CommandArguments from ciPipeline.runCheckJob to cli.runCheck {
+        succession flow runCommand of CommandArguments from ciPipeline.runCheckJob to cli.runCheck {
             @Via { interfaceName = "ciCommandLine"; }
         }
         first cli.runCheck then cli.readProjectFiles;
-        flow askProblems of CoreRequest from cli.readProjectFiles to rustCore.listProblems {
+        succession flow askProblems of CoreRequest from cli.readProjectFiles to rustCore.listProblems {
             @Via { interfaceName = "cliCoreCalls"; }
         }
         first rustCore.listProblems then rustCore.listFormatDrift;
         first rustCore.listFormatDrift then rustCore.keepIdFileInStep;
-        flow problemList of CoreResult from rustCore.keepIdFileInStep to cli.printProblems {
+        succession flow problemList of CoreResult from rustCore.keepIdFileInStep to cli.printProblems {
             @Via { interfaceName = "cliCoreCalls"; }
         }
         decide exitCode;
         first cli.printProblems then exitCode;
         first exitCode if modelIsClean then ciPipeline.passTheChange;
         first exitCode if not modelIsClean then ciPipeline.failTheChange;
-        flow exitCodeZero of Envelope from cli.printProblems to ciPipeline.passTheChange {
+        succession flow exitCodeZero of Envelope from cli.printProblems to ciPipeline.passTheChange {
             @Via { interfaceName = "ciCommandLine"; }
         }
-        flow exitCodeOne of Envelope from cli.printProblems to ciPipeline.failTheChange {
+        succession flow exitCodeOne of Envelope from cli.printProblems to ciPipeline.failTheChange {
             @Via { interfaceName = "ciCommandLine"; }
         }
         first ciPipeline.passTheChange then done;
@@ -134,27 +134,27 @@ package FlowCiAndPhysical {
             }
         }
         first start then modeler.typeExtract;
-        flow typedExtract of CommandArguments from modeler.typeExtract to cli.extractModel {
+        succession flow typedExtract of CommandArguments from modeler.typeExtract to cli.extractModel {
             @Via { interfaceName = "modelerCommandLine"; }
         }
-        flow askExtraction of PhysicalRequest from cli.extractModel to sysmlPhysical.runExtraction {
+        succession flow askExtraction of PhysicalRequest from cli.extractModel to sysmlPhysical.runExtraction {
             @Via { interfaceName = "cliPhysicalCalls"; }
         }
         first sysmlPhysical.runExtraction then sysmlPhysical.readSettings;
         first sysmlPhysical.readSettings then sysmlPhysical.readSourceCode;
         first sysmlPhysical.readSourceCode then sysmlPhysical.renderModelText;
         first sysmlPhysical.renderModelText then sysmlPhysical.matchIds;
-        flow askIdMatch of CoreRequest from sysmlPhysical.matchIds to rustCore.reconcileIds {
+        succession flow askIdMatch of CoreRequest from sysmlPhysical.matchIds to rustCore.reconcileIds {
             @Via { interfaceName = "physicalCoreCalls"; }
         }
-        flow idsReconciled of CoreResult from rustCore.reconcileIds to sysmlPhysical.provideLibrary {
+        succession flow idsReconciled of CoreResult from rustCore.reconcileIds to sysmlPhysical.provideLibrary {
             @Via { interfaceName = "physicalCoreCalls"; }
         }
         first sysmlPhysical.provideLibrary then sysmlPhysical.writeFiles;
-        flow extractionReport of PhysicalReport from sysmlPhysical.writeFiles to cli.printOutcome {
+        succession flow extractionReport of PhysicalReport from sysmlPhysical.writeFiles to cli.printOutcome {
             @Via { interfaceName = "cliPhysicalCalls"; }
         }
-        flow printedOutcome of Envelope from cli.printOutcome to modeler.readOutcome {
+        succession flow printedOutcome of Envelope from cli.printOutcome to modeler.readOutcome {
             @Via { interfaceName = "modelerCommandLine"; }
         }
         first modeler.readOutcome then done;
@@ -202,23 +202,23 @@ package FlowCiAndPhysical {
             }
         }
         first start then modeler.typeAllocate;
-        flow typedAllocate of CommandArguments from modeler.typeAllocate to cli.allocateElement {
+        succession flow typedAllocate of CommandArguments from modeler.typeAllocate to cli.allocateElement {
             @Via { interfaceName = "modelerCommandLine"; }
         }
-        flow askAllocation of PhysicalRequest from cli.allocateElement to sysmlPhysical.readAllocationFile {
+        succession flow askAllocation of PhysicalRequest from cli.allocateElement to sysmlPhysical.readAllocationFile {
             @Via { interfaceName = "cliPhysicalCalls"; }
         }
-        flow askIds of CoreRequest from sysmlPhysical.readAllocationFile to rustCore.findElementIds {
+        succession flow askIds of CoreRequest from sysmlPhysical.readAllocationFile to rustCore.findElementIds {
             @Via { interfaceName = "physicalCoreCalls"; }
         }
-        flow idsFound of CoreResult from rustCore.findElementIds to sysmlPhysical.recordAllocation {
+        succession flow idsFound of CoreResult from rustCore.findElementIds to sysmlPhysical.recordAllocation {
             @Via { interfaceName = "physicalCoreCalls"; }
         }
         first sysmlPhysical.recordAllocation then sysmlPhysical.writeAllocationFile;
-        flow allocationReport of PhysicalReport from sysmlPhysical.writeAllocationFile to cli.printOutcome {
+        succession flow allocationReport of PhysicalReport from sysmlPhysical.writeAllocationFile to cli.printOutcome {
             @Via { interfaceName = "cliPhysicalCalls"; }
         }
-        flow printedOutcome of Envelope from cli.printOutcome to modeler.readOutcome {
+        succession flow printedOutcome of Envelope from cli.printOutcome to modeler.readOutcome {
             @Via { interfaceName = "modelerCommandLine"; }
         }
         first modeler.readOutcome then done;
@@ -281,37 +281,37 @@ package FlowCiAndPhysical {
             }
         }
         first start then buildRelease.startArchitectureJob;
-        flow runExtractCheck of CommandArguments from buildRelease.startArchitectureJob to cli.compareStructure {
+        succession flow runExtractCheck of CommandArguments from buildRelease.startArchitectureJob to cli.compareStructure {
             @Via { interfaceName = "buildCommandLineInvocation"; }
         }
-        flow askRegeneration of PhysicalRequest from cli.compareStructure to sysmlPhysical.regenerateInMemory {
+        succession flow askRegeneration of PhysicalRequest from cli.compareStructure to sysmlPhysical.regenerateInMemory {
             @Via { interfaceName = "cliPhysicalCalls"; }
         }
         decide structureVerdict;
         first sysmlPhysical.regenerateInMemory then structureVerdict;
         first structureVerdict if not structureIsCurrent then buildRelease.failTheChange;
         first structureVerdict if structureIsCurrent then cli.checkLogicalModel;
-        flow structureReport of PhysicalReport from sysmlPhysical.regenerateInMemory to cli.checkLogicalModel {
+        succession flow structureReport of PhysicalReport from sysmlPhysical.regenerateInMemory to cli.checkLogicalModel {
             @Via { interfaceName = "cliPhysicalCalls"; }
         }
-        flow askLogicalProblems of CoreRequest from cli.checkLogicalModel to rustCore.listLogicalProblems {
+        succession flow askLogicalProblems of CoreRequest from cli.checkLogicalModel to rustCore.listLogicalProblems {
             @Via { interfaceName = "cliCoreCalls"; }
         }
         decide modelVerdict;
         first rustCore.listLogicalProblems then modelVerdict;
         first modelVerdict if not modelIsClean then buildRelease.failTheChange;
         first modelVerdict if modelIsClean then buildRelease.testNoFileChanged;
-        flow modelChecked of Envelope from cli.checkLogicalModel to buildRelease.testNoFileChanged {
+        succession flow modelChecked of Envelope from cli.checkLogicalModel to buildRelease.testNoFileChanged {
             @Via { interfaceName = "buildCommandLineInvocation"; }
         }
         decide fileVerdict;
         first buildRelease.testNoFileChanged then fileVerdict;
         first fileVerdict if not checkChangedNoFile then buildRelease.failTheChange;
         first fileVerdict if checkChangedNoFile then cli.checkDrift;
-        flow runDriftCheck of CommandArguments from buildRelease.testNoFileChanged to cli.checkDrift {
+        succession flow runDriftCheck of CommandArguments from buildRelease.testNoFileChanged to cli.checkDrift {
             @Via { interfaceName = "buildCommandLineInvocation"; }
         }
-        flow askDriftCheck of PhysicalRequest from cli.checkDrift to sysmlPhysical.readFilesOfProject {
+        succession flow askDriftCheck of PhysicalRequest from cli.checkDrift to sysmlPhysical.readFilesOfProject {
             @Via { interfaceName = "cliPhysicalCalls"; }
         }
         first sysmlPhysical.readFilesOfProject then sysmlPhysical.findUnallocatedAndUntraced;
@@ -320,10 +320,10 @@ package FlowCiAndPhysical {
         first sysmlPhysical.findInterfaceGaps then driftVerdict;
         first driftVerdict if not noDriftFound then buildRelease.failTheChange;
         first driftVerdict if noDriftFound then cli.checkDiagrams;
-        flow driftReport of PhysicalReport from sysmlPhysical.findInterfaceGaps to cli.checkDiagrams {
+        succession flow driftReport of PhysicalReport from sysmlPhysical.findInterfaceGaps to cli.checkDiagrams {
             @Via { interfaceName = "cliPhysicalCalls"; }
         }
-        flow exitCodeOne of Envelope from cli.checkDiagrams to buildRelease.failTheChange {
+        succession flow exitCodeOne of Envelope from cli.checkDiagrams to buildRelease.failTheChange {
             @Via { interfaceName = "buildCommandLineInvocation"; }
         }
         first cli.checkDiagrams then done;

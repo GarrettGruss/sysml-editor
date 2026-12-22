@@ -212,4 +212,10 @@ package ReqDiagramFiles {
     satisfy DiagramFilesCapability::StoredLineEndSnapPoint by DiagramWebviewStructure::EdgeRouting;
     satisfy DiagramFilesCapability::StoredLineEndSnapPoint by ExtensionHostStructure::SharedFormat;
     satisfy DiagramFilesCapability::HopsAndViewOptionsAreNotStored by DiagramWebviewStructure::Renderer;
+    // derived from 12 of 15 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy DiagramFilesCapability by ExtensionHostStructure::ExtensionHost;
+    // derived from 6 of 15 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy DiagramFilesCapability by RustCoreStructure::RustCore;
+    // derived from 4 of 15 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
+    satisfy DiagramFilesCapability by DiagramWebviewStructure::DiagramWebview;
 }

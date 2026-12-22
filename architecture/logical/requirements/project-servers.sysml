@@ -265,4 +265,10 @@ package ReqProjectServers {
     satisfy ProjectServersCapability::ManifestsCreatedAndDeleted by ExtensionHostStructure::ServerLink;
     satisfy ProjectServersCapability::ModelViewWithSeveralProjects by ExtensionHostStructure::ModelTreeView;
     satisfy ProjectServersCapability::OneProjectUnchanged by LanguageServerStructure::ProjectState;
+    // derived from 18 of 22 requirements (leaves of LanguageServer satisfy them); not a judgement of its own
+    satisfy ProjectServersCapability by LanguageServerStructure::LanguageServer;
+    // derived from 7 of 22 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy ProjectServersCapability by ExtensionHostStructure::ExtensionHost;
+    // derived from 7 of 22 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy ProjectServersCapability by RustCoreStructure::RustCore;
 }

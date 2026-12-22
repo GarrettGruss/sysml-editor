@@ -32,4 +32,6 @@ package ReqMarkdownPreview {
     satisfy MarkdownPreviewCapability::LinkedDiagramsInTheMarkdownPreview by MarkdownPreviewStructure::PreviewScript;
     satisfy MarkdownPreviewCapability::PreviewErrorsAreInline by MarkdownPreviewStructure::PreviewScript;
     satisfy MarkdownPreviewCapability::PreviewErrorsAreInline by MarkdownPreviewStructure::PreviewResolve;
+    // derived from 2 of 2 requirements (leaves of MarkdownPreview satisfy them); not a judgement of its own
+    satisfy MarkdownPreviewCapability by MarkdownPreviewStructure::MarkdownPreview;
 }

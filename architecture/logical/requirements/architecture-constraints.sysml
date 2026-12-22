@@ -164,4 +164,16 @@ package ReqArchitectureConstraints {
     satisfy ArchitectureConstraintsCapability::InheritedFeaturesAreNotChanged by ExtensionHostStructure::ModelService;
     satisfy ArchitectureConstraintsCapability::InheritedFeaturesAreNotChanged by RustCoreEditStructure::RelationEdits;
     satisfy ArchitectureConstraintsCapability::MergeOnlyThroughDeployBranches by BuildReleaseStructure::Workflows;
+    // derived from 8 of 19 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy ArchitectureConstraintsCapability by ExtensionHostStructure::ExtensionHost;
+    // derived from 7 of 19 requirements (leaves of BuildRelease satisfy them); not a judgement of its own
+    satisfy ArchitectureConstraintsCapability by BuildReleaseStructure::BuildRelease;
+    // derived from 4 of 19 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy ArchitectureConstraintsCapability by RustCoreStructure::RustCore;
+    // derived from 3 of 19 requirements (leaves of Cli satisfy them); not a judgement of its own
+    satisfy ArchitectureConstraintsCapability by CliStructure::Cli;
+    // derived from 3 of 19 requirements (leaves of LanguageServer satisfy them); not a judgement of its own
+    satisfy ArchitectureConstraintsCapability by LanguageServerStructure::LanguageServer;
+    // derived from 3 of 19 requirements (leaves of McpServer satisfy them); not a judgement of its own
+    satisfy ArchitectureConstraintsCapability by McpServerStructure::McpServer;
 }

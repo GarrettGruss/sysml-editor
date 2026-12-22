@@ -1618,4 +1618,12 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::SequenceViewQuickHandles by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::SequenceViewQuickHandles by DiagramWebviewStructure::AutoLayout;
     satisfy DiagramEditorCapability::SequenceViewQuickHandles by RustCoreEditStructure::BehaviourEdits;
+    // derived from 79 of 116 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
+    satisfy DiagramEditorCapability by DiagramWebviewStructure::DiagramWebview;
+    // derived from 58 of 116 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy DiagramEditorCapability by ExtensionHostStructure::ExtensionHost;
+    // derived from 21 of 116 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy DiagramEditorCapability by RustCoreStructure::RustCore;
+    // derived from 3 of 116 requirements (leaves of McpServer satisfy them); not a judgement of its own
+    satisfy DiagramEditorCapability by McpServerStructure::McpServer;
 }

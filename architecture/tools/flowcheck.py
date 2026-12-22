@@ -42,7 +42,9 @@ def pf(k):
 for k,e in funcs.items():
     if len(declared.get(k,()))>1: bad.append(f"{e.qn}: performed by {len(declared[k])} components")
     if not declared.get(k) and len(used.get(k,()))!=1: bad.append(f"{e.qn}: performed by no component" if not used.get(k) else f"{e.qn}: used as a step by {len(used[k])} different components and declared by none")
-ifaces={e.name:e for e in m.els if e.kind=='interface' and e.name}
+ifaces={}
+for e_ in m.els:
+    if e_.kind=='interface' and e_.name: ifaces.setdefault(e_.name,[]).append(e_)
 def enddef(e,txt):
     segs=txt.split('.')
     for n in range(len(segs),0,-1):
@@ -64,16 +66,25 @@ for k,e in flows.items():
         if p is None: continue
         if lt.key not in chain(p): bad.append(f"{st.qn}: lane {lt.qn.split('::')[-1]} does not contain the performer {pd[p].qn.split('::')[-1]} of {ft.qn.split('::')[-1]}")
     for x in m.members(e):
-        if x.kind in('flow','flow connection') and len(x.ends)>=2:
+        if x.kind in('flow','flow connection','succession flow') and len(x.ends)>=2:
             via=[mm for mm in m.members(x) if mm.kind=='metadata' and re.match(r'@\s*Via\b',mm.text)]
             if not via: bad.append(f"{e.qn}: a flow line has no @Via"); continue
             n=re.search(r'interfaceName\s*=\s*"([^"]*)"',via[0].text); n=n.group(1) if n else ''
-            i=ifaces.get(n)
-            if i is None: bad.append(f"{e.qn}: @Via names '{n}', no interface usage of that name"); continue
-            d0,d1=enddef(e,x.ends[0]),enddef(e,x.ends[1]); ie=[enddef(i,t) for t in i.ends[:2]]
-            if None in (d0,d1) or None in ie: continue
-            ok=(ie[0] in chain(d0) and ie[1] in chain(d1)) or (ie[0] in chain(d1) and ie[1] in chain(d0))
-            if not ok: bad.append(f"{e.qn}: interface {n} does not join the lanes of the flow line {x.ends[0]} -> {x.ends[1]}")
+            cands=ifaces.get(n)
+            if not cands: bad.append(f"{e.qn}: @Via names '{n}', no interface usage of that name"); continue
+            def lane_def(end):
+                ln=end.split('.')[0]
+                for mem in m.members(e):
+                    if mem.kind=='part' and mem.name==ln:
+                        ty=m.type_of(mem); return ty.key if ty is not None else None
+                return None
+            d0,d1=lane_def(x.ends[0]),lane_def(x.ends[1])
+            okany=False; unresolved=False
+            for i in cands:
+                ie=[enddef(i,t) for t in i.ends[:2]]
+                if None in (d0,d1) or None in ie: unresolved=True; continue
+                if (ie[0] in chain(d0) and ie[1] in chain(d1)) or (ie[0] in chain(d1) and ie[1] in chain(d0)): okany=True; break
+            if not okany: bad.append(f"{e.qn}: interface {n} "+("cannot be checked for" if unresolved else "does not join the lanes of")+f" the flow line {x.ends[0]} -> {x.ends[1]}")
 # inventories: every entry traces to a function by a dependency
 inv=[e for e in m.els if e.kind=='item def' and any(x.kind=='metadata' and re.match(r'@\s*Inventory\b',x.text) for x in m.members(e))]
 nent=0

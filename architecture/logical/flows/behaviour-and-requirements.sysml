@@ -59,10 +59,10 @@ package FlowRequirementsAndBehaviour {
         }
         attribute shapeIsValid : Boolean;
         first start then modeler.dragGhost;
-        flow drop of ContextInterfaces::UserAction from modeler.dragGhost to page.dropGhost {
+        succession flow drop of ContextInterfaces::UserAction from modeler.dragGhost to page.dropGhost {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow addIntent of InterfacesL1::RequirementsIntent from page.dropGhost to host.guardMessage {
+        succession flow addIntent of InterfacesL1::RequirementsIntent from page.dropGhost to host.guardMessage {
             @Via { interfaceName = "requirementsPageMessages"; }
         }
         first host.guardMessage then messageIsValid;
@@ -70,23 +70,23 @@ package FlowRequirementsAndBehaviour {
         if shapeIsValid then host.runIntent;
         else done;
         first host.runIntent then host.makeRequirement;
-        flow editIntent of InterfacesL1::LspMessage from host.makeRequirement to server.takeIntent {
+        succession flow editIntent of InterfacesL1::LspMessage from host.makeRequirement to server.takeIntent {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow operation of InterfacesL1::CoreRequest from server.takeIntent to core.planAddMember {
+        succession flow operation of InterfacesL1::CoreRequest from server.takeIntent to core.planAddMember {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow plan of InterfacesL1::CoreResult from core.planAddMember to server.sendPlan {
+        succession flow plan of InterfacesL1::CoreResult from core.planAddMember to server.sendPlan {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow planAnswer of InterfacesL1::LspReply from server.sendPlan to host.saveText {
+        succession flow planAnswer of InterfacesL1::LspReply from server.sendPlan to host.saveText {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         first host.saveText then host.publishState;
-        flow viewModels of InterfacesL1::RequirementsViewModel from host.publishState to page.drawDocument {
+        succession flow viewModels of InterfacesL1::RequirementsViewModel from host.publishState to page.drawDocument {
             @Via { interfaceName = "requirementsPageMessages"; }
         }
-        flow newRequirement of ContextInterfaces::ScreenUpdate from page.drawDocument to modeler.seeDocument {
+        succession flow newRequirement of ContextInterfaces::ScreenUpdate from page.drawDocument to modeler.seeDocument {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeDocument then done;
@@ -173,46 +173,46 @@ package FlowRequirementsAndBehaviour {
         attribute targetChosen : Boolean;
         attribute linkIsSatisfy : Boolean;
         first start then modeler.chooseTrace;
-        flow traceAction of ContextInterfaces::UserAction from modeler.chooseTrace to page.sendLink {
+        succession flow traceAction of ContextInterfaces::UserAction from modeler.chooseTrace to page.sendLink {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow linkIntent of InterfacesL1::RequirementsIntent from page.sendLink to host.askTarget {
+        succession flow linkIntent of InterfacesL1::RequirementsIntent from page.sendLink to host.askTarget {
             @Via { interfaceName = "requirementsPageMessages"; }
         }
-        flow targetList of ContextInterfaces::ScreenUpdate from host.askTarget to modeler.pickTarget {
+        succession flow targetList of ContextInterfaces::ScreenUpdate from host.askTarget to modeler.pickTarget {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.pickTarget then targetPicked;
         decide targetPicked;
         if targetChosen then server.takeIntent;
         else done;
-        flow target of ContextInterfaces::UserAction from modeler.pickTarget to server.takeIntent {
+        succession flow target of ContextInterfaces::UserAction from modeler.pickTarget to server.takeIntent {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first server.takeIntent then linkKind;
         decide linkKind;
         if linkIsSatisfy then core.planSatisfy;
         else core.planVerify;
-        flow satisfyOperation of InterfacesL1::CoreRequest from server.takeIntent to core.planSatisfy {
+        succession flow satisfyOperation of InterfacesL1::CoreRequest from server.takeIntent to core.planSatisfy {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow verifyOperation of InterfacesL1::CoreRequest from server.takeIntent to core.planVerify {
+        succession flow verifyOperation of InterfacesL1::CoreRequest from server.takeIntent to core.planVerify {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow satisfyPlan of InterfacesL1::CoreResult from core.planSatisfy to server.sendPlan {
+        succession flow satisfyPlan of InterfacesL1::CoreResult from core.planSatisfy to server.sendPlan {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow verifyPlan of InterfacesL1::CoreResult from core.planVerify to server.sendPlan {
+        succession flow verifyPlan of InterfacesL1::CoreResult from core.planVerify to server.sendPlan {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow planAnswer of InterfacesL1::LspReply from server.sendPlan to host.saveText {
+        succession flow planAnswer of InterfacesL1::LspReply from server.sendPlan to host.saveText {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         first host.saveText then host.publishState;
-        flow viewModels of InterfacesL1::RequirementsViewModel from host.publishState to page.drawDocument {
+        succession flow viewModels of InterfacesL1::RequirementsViewModel from host.publishState to page.drawDocument {
             @Via { interfaceName = "requirementsPageMessages"; }
         }
-        flow traceStatus of ContextInterfaces::ScreenUpdate from page.drawDocument to modeler.seeStatus {
+        succession flow traceStatus of ContextInterfaces::ScreenUpdate from page.drawDocument to modeler.seeStatus {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeStatus then done;
@@ -268,31 +268,31 @@ package FlowRequirementsAndBehaviour {
             }
         }
         first start then modeler.openMatrix;
-        flow matrixCommand of ContextInterfaces::UserAction from modeler.openMatrix to host.openEditor {
+        succession flow matrixCommand of ContextInterfaces::UserAction from modeler.openMatrix to host.openEditor {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first host.openEditor then host.readLinks;
         first host.readLinks then host.buildMatrix;
         first host.buildMatrix then host.publishState;
-        flow matrix of InterfacesL1::RequirementsViewModel from host.publishState to page.drawMatrix {
+        succession flow matrix of InterfacesL1::RequirementsViewModel from host.publishState to page.drawMatrix {
             @Via { interfaceName = "requirementsPageMessages"; }
         }
-        flow matrixView of ContextInterfaces::ScreenUpdate from page.drawMatrix to modeler.chooseFilter {
+        succession flow matrixView of ContextInterfaces::ScreenUpdate from page.drawMatrix to modeler.chooseFilter {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow filterChoice of ContextInterfaces::UserAction from modeler.chooseFilter to page.filterGaps {
+        succession flow filterChoice of ContextInterfaces::UserAction from modeler.chooseFilter to page.filterGaps {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow filteredRows of ContextInterfaces::ScreenUpdate from page.filterGaps to modeler.chooseExport {
+        succession flow filteredRows of ContextInterfaces::ScreenUpdate from page.filterGaps to modeler.chooseExport {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow exportChoice of ContextInterfaces::UserAction from modeler.chooseExport to page.sendExport {
+        succession flow exportChoice of ContextInterfaces::UserAction from modeler.chooseExport to page.sendExport {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow exportRequest of InterfacesL1::RequirementsIntent from page.sendExport to host.exportMatrix {
+        succession flow exportRequest of InterfacesL1::RequirementsIntent from page.sendExport to host.exportMatrix {
             @Via { interfaceName = "requirementsPageMessages"; }
         }
-        flow exportedFile of ContextInterfaces::ScreenUpdate from host.exportMatrix to modeler.seeMatrix {
+        succession flow exportedFile of ContextInterfaces::ScreenUpdate from host.exportMatrix to modeler.seeMatrix {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeMatrix then done;
@@ -350,36 +350,36 @@ package FlowRequirementsAndBehaviour {
         }
         attribute filePicked : Boolean;
         first start then modeler.pressExport;
-        flow exportChoice of ContextInterfaces::UserAction from modeler.pressExport to page.sendExport {
+        succession flow exportChoice of ContextInterfaces::UserAction from modeler.pressExport to page.sendExport {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow exportIntent of InterfacesL1::RequirementsIntent from page.sendExport to host.guardMessage {
+        succession flow exportIntent of InterfacesL1::RequirementsIntent from page.sendExport to host.guardMessage {
             @Via { interfaceName = "requirementsPageMessages"; }
         }
         first host.guardMessage then host.askDocument;
-        flow toolCall of InterfacesL1::LspMessage from host.askDocument to server.takeTool {
+        succession flow toolCall of InterfacesL1::LspMessage from host.askDocument to server.takeTool {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow packageToRead of InterfacesL1::CoreRequest from server.takeTool to core.readDocument {
+        succession flow packageToRead of InterfacesL1::CoreRequest from server.takeTool to core.readDocument {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow documentText of InterfacesL1::CoreResult from core.readDocument to server.sendDocument {
+        succession flow documentText of InterfacesL1::CoreResult from core.readDocument to server.sendDocument {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow toolResult of InterfacesL1::LspReply from server.sendDocument to host.askFile {
+        succession flow toolResult of InterfacesL1::LspReply from server.sendDocument to host.askFile {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow saveDialog of ContextInterfaces::ScreenUpdate from host.askFile to modeler.pickFile {
+        succession flow saveDialog of ContextInterfaces::ScreenUpdate from host.askFile to modeler.pickFile {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.pickFile then fileChosen;
         decide fileChosen;
         if filePicked then host.saveFile;
         else done;
-        flow file of ContextInterfaces::UserAction from modeler.pickFile to host.saveFile {
+        succession flow file of ContextInterfaces::UserAction from modeler.pickFile to host.saveFile {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow savedFile of ContextInterfaces::ScreenUpdate from host.saveFile to modeler.seeSaved {
+        succession flow savedFile of ContextInterfaces::ScreenUpdate from host.saveFile to modeler.seeSaved {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeSaved then done;
@@ -433,29 +433,29 @@ package FlowRequirementsAndBehaviour {
             }
         }
         first start then modeler.dragTransition;
-        flow drag of ContextInterfaces::UserAction from modeler.dragTransition to page.connectStates {
+        succession flow drag of ContextInterfaces::UserAction from modeler.dragTransition to page.connectStates {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow transitionIntent of InterfacesL1::DiagramIntent from page.connectStates to host.makeTransition {
+        succession flow transitionIntent of InterfacesL1::DiagramIntent from page.connectStates to host.makeTransition {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow editIntent of InterfacesL1::LspMessage from host.makeTransition to server.takeIntent {
+        succession flow editIntent of InterfacesL1::LspMessage from host.makeTransition to server.takeIntent {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow operation of InterfacesL1::CoreRequest from server.takeIntent to core.planTransition {
+        succession flow operation of InterfacesL1::CoreRequest from server.takeIntent to core.planTransition {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow plan of InterfacesL1::CoreResult from core.planTransition to server.sendPlan {
+        succession flow plan of InterfacesL1::CoreResult from core.planTransition to server.sendPlan {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow planAnswer of InterfacesL1::LspReply from server.sendPlan to host.saveText {
+        succession flow planAnswer of InterfacesL1::LspReply from server.sendPlan to host.saveText {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         first host.saveText then host.readBehaviour;
-        flow viewModel of InterfacesL1::DiagramToDraw from host.readBehaviour to page.placeLoops {
+        succession flow viewModel of InterfacesL1::DiagramToDraw from host.readBehaviour to page.placeLoops {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow newTransition of ContextInterfaces::ScreenUpdate from page.placeLoops to modeler.seeStates {
+        succession flow newTransition of ContextInterfaces::ScreenUpdate from page.placeLoops to modeler.seeStates {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeStates then done;
@@ -509,29 +509,29 @@ package FlowRequirementsAndBehaviour {
             }
         }
         first start then modeler.dragSuccession;
-        flow drag of ContextInterfaces::UserAction from modeler.dragSuccession to page.connectActions {
+        succession flow drag of ContextInterfaces::UserAction from modeler.dragSuccession to page.connectActions {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow successionIntent of InterfacesL1::DiagramIntent from page.connectActions to host.makeSuccession {
+        succession flow successionIntent of InterfacesL1::DiagramIntent from page.connectActions to host.makeSuccession {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow editIntent of InterfacesL1::LspMessage from host.makeSuccession to server.takeIntent {
+        succession flow editIntent of InterfacesL1::LspMessage from host.makeSuccession to server.takeIntent {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow operation of InterfacesL1::CoreRequest from server.takeIntent to core.planSuccession {
+        succession flow operation of InterfacesL1::CoreRequest from server.takeIntent to core.planSuccession {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow plan of InterfacesL1::CoreResult from core.planSuccession to server.sendPlan {
+        succession flow plan of InterfacesL1::CoreResult from core.planSuccession to server.sendPlan {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow planAnswer of InterfacesL1::LspReply from server.sendPlan to host.saveText {
+        succession flow planAnswer of InterfacesL1::LspReply from server.sendPlan to host.saveText {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         first host.saveText then host.planLanes;
-        flow viewModel of InterfacesL1::DiagramToDraw from host.planLanes to page.drawLanes {
+        succession flow viewModel of InterfacesL1::DiagramToDraw from host.planLanes to page.drawLanes {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow lanes of ContextInterfaces::ScreenUpdate from page.drawLanes to modeler.seeLanes {
+        succession flow lanes of ContextInterfaces::ScreenUpdate from page.drawLanes to modeler.seeLanes {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeLanes then done;
@@ -589,38 +589,38 @@ package FlowRequirementsAndBehaviour {
         }
         attribute nameTyped : Boolean;
         first start then modeler.dragMessage;
-        flow drag of ContextInterfaces::UserAction from modeler.dragMessage to page.connectLifelines {
+        succession flow drag of ContextInterfaces::UserAction from modeler.dragMessage to page.connectLifelines {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow messageIntent of InterfacesL1::DiagramIntent from page.connectLifelines to host.askName {
+        succession flow messageIntent of InterfacesL1::DiagramIntent from page.connectLifelines to host.askName {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow nameQuestion of ContextInterfaces::ScreenUpdate from host.askName to modeler.typeName {
+        succession flow nameQuestion of ContextInterfaces::ScreenUpdate from host.askName to modeler.typeName {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.typeName then nameGiven;
         decide nameGiven;
         if nameTyped then host.makeMessage;
         else done;
-        flow name of ContextInterfaces::UserAction from modeler.typeName to host.makeMessage {
+        succession flow name of ContextInterfaces::UserAction from modeler.typeName to host.makeMessage {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow editIntent of InterfacesL1::LspMessage from host.makeMessage to server.takeIntent {
+        succession flow editIntent of InterfacesL1::LspMessage from host.makeMessage to server.takeIntent {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow operation of InterfacesL1::CoreRequest from server.takeIntent to core.planMessage {
+        succession flow operation of InterfacesL1::CoreRequest from server.takeIntent to core.planMessage {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow plan of InterfacesL1::CoreResult from core.planMessage to server.sendPlan {
+        succession flow plan of InterfacesL1::CoreResult from core.planMessage to server.sendPlan {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow planAnswer of InterfacesL1::LspReply from server.sendPlan to host.saveText {
+        succession flow planAnswer of InterfacesL1::LspReply from server.sendPlan to host.saveText {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow viewModel of InterfacesL1::DiagramToDraw from host.saveText to page.layOutSequence {
+        succession flow viewModel of InterfacesL1::DiagramToDraw from host.saveText to page.layOutSequence {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow newMessage of ContextInterfaces::ScreenUpdate from page.layOutSequence to modeler.seeMessage {
+        succession flow newMessage of ContextInterfaces::ScreenUpdate from page.layOutSequence to modeler.seeMessage {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeMessage then done;

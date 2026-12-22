@@ -436,4 +436,10 @@ package ReqRequirementsEditor {
     satisfy RequirementsEditorCapability::TreeLinesAndSpacing by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::StatusTintAndLegend by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::StatusTintAndLegend by ExtensionHostStructure::RequirementsModel;
+    // derived from 26 of 34 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy RequirementsEditorCapability by ExtensionHostStructure::ExtensionHost;
+    // derived from 22 of 34 requirements (leaves of RequirementsWebview satisfy them); not a judgement of its own
+    satisfy RequirementsEditorCapability by RequirementsWebviewStructure::RequirementsWebview;
+    // derived from 11 of 34 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy RequirementsEditorCapability by RustCoreStructure::RustCore;
 }

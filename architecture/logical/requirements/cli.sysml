@@ -195,4 +195,8 @@ package ReqCli {
     satisfy CliCapability::CheckCommand by RustCoreStructure::CheckReport;
     satisfy CliCapability::ApplyCommand by CliStructure::ModelVerbs;
     satisfy CliCapability::ApplyCommand by RustCoreEditStructure::BatchApply;
+    // derived from 12 of 12 requirements (leaves of Cli satisfy them); not a judgement of its own
+    satisfy CliCapability by CliStructure::Cli;
+    // derived from 4 of 12 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy CliCapability by RustCoreStructure::RustCore;
 }

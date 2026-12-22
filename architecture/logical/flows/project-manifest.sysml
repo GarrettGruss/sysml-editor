@@ -65,17 +65,17 @@ package FlowProjectManifest {
             }
         }
         first start then modeler.chooseInitialise;
-        flow pickCommand of ContextInterfaces::UserAction from modeler.chooseInitialise to extensionHost.initialiseProject {
+        succession flow pickCommand of ContextInterfaces::UserAction from modeler.chooseInitialise to extensionHost.initialiseProject {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow runInit of CommandArguments from extensionHost.initialiseProject to cli.createManifest {
+        succession flow runInit of CommandArguments from extensionHost.initialiseProject to cli.createManifest {
             @Via { interfaceName = "commandLineInvocation"; }
         }
         first cli.createManifest then modeler.typeAddCommand;
-        flow typedAdd of CommandArguments from modeler.typeAddCommand to cli.addDependency {
+        succession flow typedAdd of CommandArguments from modeler.typeAddCommand to cli.addDependency {
             @Via { interfaceName = "modelerCommandLine"; }
         }
-        flow askManifest of CoreRequest from cli.addDependency to rustCore.readManifest {
+        succession flow askManifest of CoreRequest from cli.addDependency to rustCore.readManifest {
             @Via { interfaceName = "cliCoreCalls"; }
         }
         first rustCore.readManifest then rustCore.findDependency;
@@ -83,20 +83,19 @@ package FlowProjectManifest {
         first rustCore.findDependency then canResolve;
         first canResolve if dependenciesResolve then cli.writeManifest;
         first canResolve if not dependenciesResolve then cli.refuseDependency;
-        first cli.writeManifest then rustCore.writeLock;
-        flow lockRequest of CoreRequest from cli.writeManifest to rustCore.writeLock {
+        succession flow lockRequest of CoreRequest from cli.writeManifest to rustCore.writeLock {
             @Via { interfaceName = "cliCoreCalls"; }
         }
-        flow lockWritten of CoreResult from rustCore.writeLock to cli.printResult {
+        succession flow lockWritten of CoreResult from rustCore.writeLock to cli.printResult {
             @Via { interfaceName = "cliCoreCalls"; }
         }
-        flow problemsFound of CoreResult from rustCore.findDependency to cli.refuseDependency {
+        succession flow problemsFound of CoreResult from rustCore.findDependency to cli.refuseDependency {
             @Via { interfaceName = "cliCoreCalls"; }
         }
-        flow printedResult of Envelope from cli.printResult to modeler.readOutcome {
+        succession flow printedResult of Envelope from cli.printResult to modeler.readOutcome {
             @Via { interfaceName = "modelerCommandLine"; }
         }
-        flow printedProblems of Envelope from cli.refuseDependency to modeler.readOutcome {
+        succession flow printedProblems of Envelope from cli.refuseDependency to modeler.readOutcome {
             @Via { interfaceName = "modelerCommandLine"; }
         }
         first modeler.readOutcome then done;
@@ -154,10 +153,10 @@ package FlowProjectManifest {
             }
         }
         first start then modeler.typeLockCommand;
-        flow typedLock of CommandArguments from modeler.typeLockCommand to cli.lockDependencies {
+        succession flow typedLock of CommandArguments from modeler.typeLockCommand to cli.lockDependencies {
             @Via { interfaceName = "modelerCommandLine"; }
         }
-        flow askManifest of CoreRequest from cli.lockDependencies to rustCore.readManifest {
+        succession flow askManifest of CoreRequest from cli.lockDependencies to rustCore.readManifest {
             @Via { interfaceName = "cliCoreCalls"; }
         }
         first rustCore.readManifest then rustCore.readLock;
@@ -165,7 +164,7 @@ package FlowProjectManifest {
         decide canResolve;
         first rustCore.resolveDependencies then canResolve;
         first canResolve if not dependenciesResolve then cli.reportProblems;
-        flow problemsFound of CoreResult from rustCore.resolveDependencies to cli.reportProblems {
+        succession flow problemsFound of CoreResult from rustCore.resolveDependencies to cli.reportProblems {
             @Via { interfaceName = "cliCoreCalls"; }
         }
         decide verifyOnly;
@@ -176,22 +175,22 @@ package FlowProjectManifest {
         first rustCore.compareLock then lockCheck;
         first lockCheck if lockIsCurrent then cli.printLockResult;
         first lockCheck if not lockIsCurrent then cli.reportStaleLock;
-        flow lockWritten of CoreResult from rustCore.writeLock to cli.printLockResult {
+        succession flow lockWritten of CoreResult from rustCore.writeLock to cli.printLockResult {
             @Via { interfaceName = "cliCoreCalls"; }
         }
-        flow lockVerified of CoreResult from rustCore.compareLock to cli.printLockResult {
+        succession flow lockVerified of CoreResult from rustCore.compareLock to cli.printLockResult {
             @Via { interfaceName = "cliCoreCalls"; }
         }
-        flow lockStale of CoreResult from rustCore.compareLock to cli.reportStaleLock {
+        succession flow lockStale of CoreResult from rustCore.compareLock to cli.reportStaleLock {
             @Via { interfaceName = "cliCoreCalls"; }
         }
-        flow lockOutput of Envelope from cli.printLockResult to modeler.readOutcome {
+        succession flow lockOutput of Envelope from cli.printLockResult to modeler.readOutcome {
             @Via { interfaceName = "modelerCommandLine"; }
         }
-        flow problemOutput of Envelope from cli.reportProblems to modeler.readOutcome {
+        succession flow problemOutput of Envelope from cli.reportProblems to modeler.readOutcome {
             @Via { interfaceName = "modelerCommandLine"; }
         }
-        flow staleOutput of Envelope from cli.reportStaleLock to modeler.readOutcome {
+        succession flow staleOutput of Envelope from cli.reportStaleLock to modeler.readOutcome {
             @Via { interfaceName = "modelerCommandLine"; }
         }
         first modeler.readOutcome then done;
@@ -249,38 +248,38 @@ package FlowProjectManifest {
             }
         }
         first start then modeler.typeExportCommand;
-        flow typedExport of CommandArguments from modeler.typeExportCommand to cli.packArchive {
+        succession flow typedExport of CommandArguments from modeler.typeExportCommand to cli.packArchive {
             @Via { interfaceName = "modelerCommandLine"; }
         }
-        flow askManifest of CoreRequest from cli.packArchive to rustCore.readManifest {
+        succession flow askManifest of CoreRequest from cli.packArchive to rustCore.readManifest {
             @Via { interfaceName = "cliCoreCalls"; }
         }
         first rustCore.readManifest then rustCore.selectFiles;
         first rustCore.selectFiles then rustCore.writeArchive;
-        flow archiveBytes of CoreResult from rustCore.writeArchive to cli.saveArchive {
+        succession flow archiveBytes of CoreResult from rustCore.writeArchive to cli.saveArchive {
             @Via { interfaceName = "cliCoreCalls"; }
         }
         first cli.saveArchive then modeler.typeImportCommand;
-        flow typedImport of CommandArguments from modeler.typeImportCommand to cli.unpackArchive {
+        succession flow typedImport of CommandArguments from modeler.typeImportCommand to cli.unpackArchive {
             @Via { interfaceName = "modelerCommandLine"; }
         }
-        flow askArchive of CoreRequest from cli.unpackArchive to rustCore.readArchive {
+        succession flow askArchive of CoreRequest from cli.unpackArchive to rustCore.readArchive {
             @Via { interfaceName = "cliCoreCalls"; }
         }
         decide archiveCheck;
         first rustCore.readArchive then archiveCheck;
         first archiveCheck if archiveIsValid then cli.printImported;
         first archiveCheck if not archiveIsValid then cli.refuseArchive;
-        flow projectFiles of CoreResult from rustCore.readArchive to cli.printImported {
+        succession flow projectFiles of CoreResult from rustCore.readArchive to cli.printImported {
             @Via { interfaceName = "cliCoreCalls"; }
         }
-        flow archiveRefused of CoreResult from rustCore.readArchive to cli.refuseArchive {
+        succession flow archiveRefused of CoreResult from rustCore.readArchive to cli.refuseArchive {
             @Via { interfaceName = "cliCoreCalls"; }
         }
-        flow importOutput of Envelope from cli.printImported to modeler.readOutcome {
+        succession flow importOutput of Envelope from cli.printImported to modeler.readOutcome {
             @Via { interfaceName = "modelerCommandLine"; }
         }
-        flow refusalOutput of Envelope from cli.refuseArchive to modeler.readOutcome {
+        succession flow refusalOutput of Envelope from cli.refuseArchive to modeler.readOutcome {
             @Via { interfaceName = "modelerCommandLine"; }
         }
         first modeler.readOutcome then done;
@@ -336,26 +335,26 @@ package FlowProjectManifest {
             }
         }
         first start then modeler.openWindow;
-        flow openedFolders of ContextInterfaces::UserAction from modeler.openWindow to extensionHost.askForSeparateModels {
+        succession flow openedFolders of ContextInterfaces::UserAction from modeler.openWindow to extensionHost.askForSeparateModels {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow sendOptions of LspMessage from extensionHost.askForSeparateModels to languageServer.startOneModelPerProject {
+        succession flow sendOptions of LspMessage from extensionHost.askForSeparateModels to languageServer.startOneModelPerProject {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow askRoot of CoreRequest from languageServer.startOneModelPerProject to rustCore.findProjectRoot {
+        succession flow askRoot of CoreRequest from languageServer.startOneModelPerProject to rustCore.findProjectRoot {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         first rustCore.findProjectRoot then rustCore.resolveDependencies;
         first rustCore.resolveDependencies then rustCore.indexProject;
-        flow projectModels of CoreResult from rustCore.indexProject to languageServer.listProjects {
+        succession flow projectModels of CoreResult from rustCore.indexProject to languageServer.listProjects {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow projectList of LspReply from languageServer.listProjects to extensionHost.readProjects {
+        succession flow projectList of LspReply from languageServer.listProjects to extensionHost.readProjects {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         first extensionHost.readProjects then extensionHost.keepIndexPerProject;
         first extensionHost.keepIndexPerProject then extensionHost.drawTree;
-        flow treeShown of ContextInterfaces::ScreenUpdate from extensionHost.drawTree to modeler.seeTree {
+        succession flow treeShown of ContextInterfaces::ScreenUpdate from extensionHost.drawTree to modeler.seeTree {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeTree then done;
@@ -425,40 +424,40 @@ package FlowProjectManifest {
             }
         }
         first start then modeler.pressF2;
-        flow typedName of ContextInterfaces::UserAction from modeler.pressF2 to extensionHost.sendRename {
+        succession flow typedName of ContextInterfaces::UserAction from modeler.pressF2 to extensionHost.sendRename {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow askRename of LspMessage from extensionHost.sendRename to languageServer.renameSymbol {
+        succession flow askRename of LspMessage from extensionHost.sendRename to languageServer.renameSymbol {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         first languageServer.renameSymbol then languageServer.chooseDeclaringProject;
-        flow askPlan of CoreRequest from languageServer.chooseDeclaringProject to rustCore.planRename {
+        succession flow askPlan of CoreRequest from languageServer.chooseDeclaringProject to rustCore.planRename {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         first rustCore.planRename then languageServer.followIntoDependents;
-        flow askFollow of CoreRequest from languageServer.followIntoDependents to rustCore.planInDependents {
+        succession flow askFollow of CoreRequest from languageServer.followIntoDependents to rustCore.planInDependents {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         decide dependentsCheck;
         first rustCore.planInDependents then dependentsCheck;
         first dependentsCheck if dependentsCanFollow then languageServer.answerWithOneEdit;
         first dependentsCheck if not dependentsCanFollow then languageServer.refuseRename;
-        flow plannedEverywhere of CoreResult from rustCore.planInDependents to languageServer.answerWithOneEdit {
+        succession flow plannedEverywhere of CoreResult from rustCore.planInDependents to languageServer.answerWithOneEdit {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow dependentCannotFollow of CoreResult from rustCore.planInDependents to languageServer.refuseRename {
+        succession flow dependentCannotFollow of CoreResult from rustCore.planInDependents to languageServer.refuseRename {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow workspaceEdit of LspReply from languageServer.answerWithOneEdit to extensionHost.saveChangedFiles {
+        succession flow workspaceEdit of LspReply from languageServer.answerWithOneEdit to extensionHost.saveChangedFiles {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow refusalNamesProject of LspReply from languageServer.refuseRename to extensionHost.showRefusal {
+        succession flow refusalNamesProject of LspReply from languageServer.refuseRename to extensionHost.showRefusal {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow renamedEverywhere of ContextInterfaces::ScreenUpdate from extensionHost.saveChangedFiles to modeler.seeResult {
+        succession flow renamedEverywhere of ContextInterfaces::ScreenUpdate from extensionHost.saveChangedFiles to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow messageShown of ContextInterfaces::ScreenUpdate from extensionHost.showRefusal to modeler.seeResult {
+        succession flow messageShown of ContextInterfaces::ScreenUpdate from extensionHost.showRefusal to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeResult then done;

@@ -94,4 +94,8 @@ package ReqPhysicalModel {
     satisfy PhysicalModelCapability::DriftChecks by SysmlPhysicalStructure::PhysicalConfig;
     satisfy PhysicalModelCapability::RustImplementationOnly by SysmlPhysicalStructure::PhysicalRun;
     satisfy PhysicalModelCapability::RustImplementationOnly by CliStructure::PhysicalCommands;
+    // derived from 6 of 6 requirements (leaves of SysmlPhysical satisfy them); not a judgement of its own
+    satisfy PhysicalModelCapability by SysmlPhysicalStructure::SysmlPhysical;
+    // derived from 3 of 6 requirements (leaves of Cli satisfy them); not a judgement of its own
+    satisfy PhysicalModelCapability by CliStructure::Cli;
 }

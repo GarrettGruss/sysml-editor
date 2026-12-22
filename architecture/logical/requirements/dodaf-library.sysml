@@ -49,4 +49,8 @@ package ReqDodafLibrary {
     satisfy DodafLibraryCapability::UntaggedElementsInAV2AndDIV2 by RustCoreEditStructure::DodafTools;
     satisfy DodafLibraryCapability::MappingTable by ExtensionHostStructure::DodafPlan;
     satisfy DodafLibraryCapability::MappingTable by RustCoreEditStructure::DodafTools;
+    // derived from 4 of 4 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy DodafLibraryCapability by ExtensionHostStructure::ExtensionHost;
+    // derived from 4 of 4 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy DodafLibraryCapability by RustCoreStructure::RustCore;
 }

@@ -202,4 +202,8 @@ package ReqProjectManifest {
     satisfy ProjectManifestCapability::KerMLProjectInterchangeExport by CliStructure::ManifestCommands;
     satisfy ProjectManifestCapability::KerMLProjectInterchangeImport by RustCoreStructure::Kpar;
     satisfy ProjectManifestCapability::KerMLProjectInterchangeImport by CliStructure::ManifestCommands;
+    // derived from 9 of 14 requirements (leaves of Cli satisfy them); not a judgement of its own
+    satisfy ProjectManifestCapability by CliStructure::Cli;
+    // derived from 9 of 14 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy ProjectManifestCapability by RustCoreStructure::RustCore;
 }

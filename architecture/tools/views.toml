@@ -21,6 +21,7 @@ satisfaction-elements = 14
 satisfaction-lines = 14   # a satisfaction view has about as many lines as elements
 satisfaction-depth = 3    # 1: one view per capability (what does not fit is left out); 2: split by theme; 3: split by component too
 requirement-theme-max = 14  # requirements in one tree view (the capability itself is one more)
+flow-element-list = "explicit"  # "explicit": the steps are listed (the product does not yet find steps that parts inside the flow perform, issue #1009); "default": no list, the view finds them (after the fix, so that a new step appears by itself)
 flow-elements = 16        # steps, control nodes, start, done and the root; flows will get lanes for persons
 
 # ---------------------------------------------------------------------------------------------

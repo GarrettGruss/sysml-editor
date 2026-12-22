@@ -279,4 +279,12 @@ package ReqFormatter {
     satisfy FormatterCapability::DriftLevel by RustCoreStructure::Manifest;
     satisfy FormatterCapability::DriftLevel by RustCoreStructure::CheckReport;
     satisfy FormatterCapability::DriftLevel by CliStructure::CheckAndFormat;
+    // derived from 13 of 22 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy FormatterCapability by RustCoreStructure::RustCore;
+    // derived from 9 of 22 requirements (leaves of Cli satisfy them); not a judgement of its own
+    satisfy FormatterCapability by CliStructure::Cli;
+    // derived from 5 of 22 requirements (leaves of LanguageServer satisfy them); not a judgement of its own
+    satisfy FormatterCapability by LanguageServerStructure::LanguageServer;
+    // derived from 3 of 22 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy FormatterCapability by ExtensionHostStructure::ExtensionHost;
 }

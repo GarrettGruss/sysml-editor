@@ -64,14 +64,14 @@ package FlowAgentSessions {
             }
         }
         first start then aiAgent.callRenameTool;
-        flow toolCallFromAgent of ToolCall from aiAgent.callRenameTool to mcpServer.takeToolCall {
+        succession flow toolCallFromAgent of ToolCall from aiAgent.callRenameTool to mcpServer.takeToolCall {
             @Via { interfaceName = "agentToolBridge"; }
         }
         first mcpServer.takeToolCall then mcpServer.sendToLiveServer;
-        flow toolCall of ToolCall from mcpServer.sendToLiveServer to languageServer.runTool {
+        succession flow toolCall of ToolCall from mcpServer.sendToLiveServer to languageServer.runTool {
             @Via { interfaceName = "localSocketProtocol"; }
         }
-        flow askTool of CoreRequest from languageServer.runTool to rustCore.callTool {
+        succession flow askTool of CoreRequest from languageServer.runTool to rustCore.callTool {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         first rustCore.callTool then rustCore.planRename;
@@ -79,20 +79,20 @@ package FlowAgentSessions {
         first rustCore.planRename then editorCheck;
         first editorCheck if editorIsAttached then languageServer.handPlanToEditor;
         first editorCheck if not editorIsAttached then languageServer.writePlanToDisk;
-        flow plannedForEditor of CoreResult from rustCore.planRename to languageServer.handPlanToEditor {
+        succession flow plannedForEditor of CoreResult from rustCore.planRename to languageServer.handPlanToEditor {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow plannedForDisk of CoreResult from rustCore.planRename to languageServer.writePlanToDisk {
+        succession flow plannedForDisk of CoreResult from rustCore.planRename to languageServer.writePlanToDisk {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         first languageServer.handPlanToEditor then languageServer.bringBackAnswer;
-        flow answerFromEditor of ToolResult from languageServer.bringBackAnswer to mcpServer.replyToAgent {
+        succession flow answerFromEditor of ToolResult from languageServer.bringBackAnswer to mcpServer.replyToAgent {
             @Via { interfaceName = "localSocketProtocol"; }
         }
-        flow answerFromDisk of ToolResult from languageServer.writePlanToDisk to mcpServer.replyToAgent {
+        succession flow answerFromDisk of ToolResult from languageServer.writePlanToDisk to mcpServer.replyToAgent {
             @Via { interfaceName = "localSocketProtocol"; }
         }
-        flow answerToAgent of ToolResult from mcpServer.replyToAgent to aiAgent.readAnswer {
+        succession flow answerToAgent of ToolResult from mcpServer.replyToAgent to aiAgent.readAnswer {
             @Via { interfaceName = "agentToolBridge"; }
         }
         first aiAgent.readAnswer then done;
@@ -141,33 +141,33 @@ package FlowAgentSessions {
             }
         }
         first start then languageServer.handPlanToEditor;
-        flow applyPlanRequest of LspServerMessage from languageServer.handPlanToEditor to extensionHost.takeServerRequest {
+        succession flow applyPlanRequest of LspServerMessage from languageServer.handPlanToEditor to extensionHost.takeServerRequest {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow planToCheck of ToolResult from extensionHost.takeServerRequest to mcpServer.checkAgainstDisk {
+        succession flow planToCheck of ToolResult from extensionHost.takeServerRequest to mcpServer.checkAgainstDisk {
             @Via { interfaceName = "agentToolHosting"; }
         }
         decide diskCheck;
         first mcpServer.checkAgainstDisk then diskCheck;
         first diskCheck if noConflictWithDisk then extensionHost.applyExternalPlan;
         first diskCheck if not noConflictWithDisk then extensionHost.answerRefused;
-        flow planAllowed of ToolCall from mcpServer.checkAgainstDisk to extensionHost.applyExternalPlan {
+        succession flow planAllowed of ToolCall from mcpServer.checkAgainstDisk to extensionHost.applyExternalPlan {
             @Via { interfaceName = "agentToolHosting"; }
         }
-        flow conflictReason of ToolCall from mcpServer.checkAgainstDisk to extensionHost.answerRefused {
+        succession flow conflictReason of ToolCall from mcpServer.checkAgainstDisk to extensionHost.answerRefused {
             @Via { interfaceName = "agentToolHosting"; }
         }
         decide staleCheck;
         first extensionHost.applyExternalPlan then staleCheck;
         first staleCheck if planIsCurrent then extensionHost.writeAndSave;
         first staleCheck if not planIsCurrent then extensionHost.answerRefused;
-        flow applied of LspClientAnswer from extensionHost.writeAndSave to languageServer.bringBackAnswer {
+        succession flow applied of LspClientAnswer from extensionHost.writeAndSave to languageServer.bringBackAnswer {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow refused of LspClientAnswer from extensionHost.answerRefused to languageServer.bringBackAnswer {
+        succession flow refused of LspClientAnswer from extensionHost.answerRefused to languageServer.bringBackAnswer {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow editShown of ContextInterfaces::ScreenUpdate from extensionHost.writeAndSave to modeler.seeEdit {
+        succession flow editShown of ContextInterfaces::ScreenUpdate from extensionHost.writeAndSave to modeler.seeEdit {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first languageServer.bringBackAnswer then done;
@@ -237,25 +237,25 @@ package FlowAgentSessions {
             }
         }
         first start then modeler.selectElement;
-        flow selectionMade of ContextInterfaces::UserAction from modeler.selectElement to extensionHost.noteSelection {
+        succession flow selectionMade of ContextInterfaces::UserAction from modeler.selectElement to extensionHost.noteSelection {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow selectionNoted of EditorContext from extensionHost.noteSelection to mcpServer.keepSelection {
+        succession flow selectionNoted of EditorContext from extensionHost.noteSelection to mcpServer.keepSelection {
             @Via { interfaceName = "agentToolHosting"; }
         }
         first mcpServer.keepSelection then aiAgent.askContext;
-        flow contextCall of ToolCall from aiAgent.askContext to mcpServer.acceptCall {
+        succession flow contextCall of ToolCall from aiAgent.askContext to mcpServer.acceptCall {
             @Via { interfaceName = "agentToolHttp"; }
         }
         first mcpServer.acceptCall then mcpServer.routeCall;
         first mcpServer.routeCall then mcpServer.checkInput;
-        flow askContext of ToolCall from mcpServer.checkInput to extensionHost.joinWithOpenDiagram {
+        succession flow askContext of ToolCall from mcpServer.checkInput to extensionHost.joinWithOpenDiagram {
             @Via { interfaceName = "agentToolHosting"; }
         }
-        flow contextAnswer of EditorContext from extensionHost.joinWithOpenDiagram to mcpServer.replyToAgent {
+        succession flow contextAnswer of EditorContext from extensionHost.joinWithOpenDiagram to mcpServer.replyToAgent {
             @Via { interfaceName = "agentToolHosting"; }
         }
-        flow answerToAgent of ToolResult from mcpServer.replyToAgent to aiAgent.readContext {
+        succession flow answerToAgent of ToolResult from mcpServer.replyToAgent to aiAgent.readContext {
             @Via { interfaceName = "agentToolHttp"; }
         }
         first aiAgent.readContext then done;
@@ -315,7 +315,7 @@ package FlowAgentSessions {
             }
         }
         first start then aiAgent.typeQuery;
-        flow typedQuery of CommandArguments from aiAgent.typeQuery to cli.runQuery {
+        succession flow typedQuery of CommandArguments from aiAgent.typeQuery to cli.runQuery {
             @Via { interfaceName = "agentCommandLine"; }
         }
         first cli.runQuery then cli.findLiveServer;
@@ -324,28 +324,28 @@ package FlowAgentSessions {
         first liveServerFound if not serverChoiceIsClear then cli.printServerProblem;
         first liveServerFound if serverChoiceIsClear and serverIsLive then cli.askForUnsavedText;
         first liveServerFound if serverChoiceIsClear and not serverIsLive then cli.loadFilesAndUnsavedText;
-        flow askUnsaved of ToolCall from cli.askForUnsavedText to mcpServer.askLiveServer {
+        succession flow askUnsaved of ToolCall from cli.askForUnsavedText to mcpServer.askLiveServer {
             @Via { interfaceName = "bridgeCommandHosting"; }
         }
-        flow unsavedQuestion of ToolCall from mcpServer.askLiveServer to languageServer.listUnsavedDocuments {
+        succession flow unsavedQuestion of ToolCall from mcpServer.askLiveServer to languageServer.listUnsavedDocuments {
             @Via { interfaceName = "localSocketProtocol"; }
         }
-        flow unsavedTexts of ToolResult from languageServer.listUnsavedDocuments to mcpServer.askLiveServer {
+        succession flow unsavedTexts of ToolResult from languageServer.listUnsavedDocuments to mcpServer.askLiveServer {
             @Via { interfaceName = "localSocketProtocol"; }
         }
-        flow textsBackToCommand of ToolResult from mcpServer.askLiveServer to cli.loadFilesAndUnsavedText {
+        succession flow textsBackToCommand of ToolResult from mcpServer.askLiveServer to cli.loadFilesAndUnsavedText {
             @Via { interfaceName = "bridgeCommandHosting"; }
         }
-        flow askIndex of CoreRequest from cli.loadFilesAndUnsavedText to rustCore.indexModel {
+        succession flow askIndex of CoreRequest from cli.loadFilesAndUnsavedText to rustCore.indexModel {
             @Via { interfaceName = "cliCoreCalls"; }
         }
-        flow elements of CoreResult from rustCore.indexModel to cli.printMatches {
+        succession flow elements of CoreResult from rustCore.indexModel to cli.printMatches {
             @Via { interfaceName = "cliCoreCalls"; }
         }
-        flow matchesOutput of Envelope from cli.printMatches to aiAgent.readMatches {
+        succession flow matchesOutput of Envelope from cli.printMatches to aiAgent.readMatches {
             @Via { interfaceName = "agentCommandLine"; }
         }
-        flow exitFour of Envelope from cli.printServerProblem to aiAgent.readMatches {
+        succession flow exitFour of Envelope from cli.printServerProblem to aiAgent.readMatches {
             @Via { interfaceName = "agentCommandLine"; }
         }
         first aiAgent.readMatches then done;
@@ -415,26 +415,26 @@ package FlowAgentSessions {
             }
         }
         first start then languageServer.seeFileChange;
-        flow askReparse of CoreRequest from languageServer.seeFileChange to rustCore.reparseFile {
+        succession flow askReparse of CoreRequest from languageServer.seeFileChange to rustCore.reparseFile {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         first rustCore.reparseFile then rustCore.findAffectedFiles;
         first rustCore.findAffectedFiles then rustCore.checkChangedFile;
-        flow problems of CoreResult from rustCore.checkChangedFile to languageServer.sendProblems {
+        succession flow problems of CoreResult from rustCore.checkChangedFile to languageServer.sendProblems {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         first languageServer.sendProblems then languageServer.announceChange;
-        flow modelChanged of LspServerMessage from languageServer.announceChange to extensionHost.refreshMirror {
+        succession flow modelChanged of LspServerMessage from languageServer.announceChange to extensionHost.refreshMirror {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         first extensionHost.refreshMirror then extensionHost.refreshTree;
-        flow treeShown of ContextInterfaces::ScreenUpdate from extensionHost.refreshTree to modeler.seeNewModel {
+        succession flow treeShown of ContextInterfaces::ScreenUpdate from extensionHost.refreshTree to modeler.seeNewModel {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow secondPass of CoreRequest from languageServer.announceChange to rustCore.checkDependents {
+        succession flow secondPass of CoreRequest from languageServer.announceChange to rustCore.checkDependents {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow dependentProblems of CoreResult from rustCore.checkDependents to languageServer.sendDependentProblems {
+        succession flow dependentProblems of CoreResult from rustCore.checkDependents to languageServer.sendDependentProblems {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         first modeler.seeNewModel then done;
@@ -495,7 +495,7 @@ package FlowAgentSessions {
             }
         }
         first start then aiAgent.callGestureTool;
-        flow toolCall of ToolCall from aiAgent.callGestureTool to mcpServer.acceptCall {
+        succession flow toolCall of ToolCall from aiAgent.callGestureTool to mcpServer.acceptCall {
             @Via { interfaceName = "agentToolHttp"; }
         }
         first mcpServer.acceptCall then mcpServer.routeCall;
@@ -505,22 +505,22 @@ package FlowAgentSessions {
         first mcpServer.checkGate then gate;
         first gate if uiControlAllowed then mcpServer.sendGesture;
         first gate if not uiControlAllowed then mcpServer.sayWhichSettingToChange;
-        flow gestureCall of UiGesture from mcpServer.sendGesture to extensionHost.runGesture {
+        succession flow gestureCall of UiGesture from mcpServer.sendGesture to extensionHost.runGesture {
             @Via { interfaceName = "agentToolHosting"; }
         }
-        flow gestureMessage of DiagramToDraw from extensionHost.runGesture to diagramWebview.performGesture {
+        succession flow gestureMessage of DiagramToDraw from extensionHost.runGesture to diagramWebview.performGesture {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow pageAnswer of DiagramIntent from diagramWebview.performGesture to extensionHost.returnResult {
+        succession flow pageAnswer of DiagramIntent from diagramWebview.performGesture to extensionHost.returnResult {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow gestureResult of UiGestureResult from extensionHost.returnResult to mcpServer.replyToAgent {
+        succession flow gestureResult of UiGestureResult from extensionHost.returnResult to mcpServer.replyToAgent {
             @Via { interfaceName = "agentToolHosting"; }
         }
-        flow answerToAgent of ToolResult from mcpServer.replyToAgent to aiAgent.readAnswer {
+        succession flow answerToAgent of ToolResult from mcpServer.replyToAgent to aiAgent.readAnswer {
             @Via { interfaceName = "agentToolHttp"; }
         }
-        flow refusalToAgent of ToolResult from mcpServer.sayWhichSettingToChange to aiAgent.readAnswer {
+        succession flow refusalToAgent of ToolResult from mcpServer.sayWhichSettingToChange to aiAgent.readAnswer {
             @Via { interfaceName = "agentToolHttp"; }
         }
         first aiAgent.readAnswer then done;
@@ -583,34 +583,34 @@ package FlowAgentSessions {
             }
         }
         first start then aiAgent.callHighlightTool;
-        flow highlightCall of ToolCall from aiAgent.callHighlightTool to mcpServer.checkGate {
+        succession flow highlightCall of ToolCall from aiAgent.callHighlightTool to mcpServer.checkGate {
             @Via { interfaceName = "agentToolBridge"; }
         }
         decide gate;
         first mcpServer.checkGate then gate;
         first gate if tutorAllowed then mcpServer.askForHighlight;
         first gate if not tutorAllowed then mcpServer.sayWhichSettingToChange;
-        flow highlightRequest of ToolCall from mcpServer.askForHighlight to extensionHost.sendHighlight {
+        succession flow highlightRequest of ToolCall from mcpServer.askForHighlight to extensionHost.sendHighlight {
             @Via { interfaceName = "agentToolHosting"; }
         }
-        flow showHighlight of DiagramToDraw from extensionHost.sendHighlight to diagramWebview.drawHighlight {
+        succession flow showHighlight of DiagramToDraw from extensionHost.sendHighlight to diagramWebview.drawHighlight {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         first diagramWebview.drawHighlight then modeler.clickHighlightedNode;
-        flow click of ContextInterfaces::UserAction from modeler.clickHighlightedNode to diagramWebview.takeUserClick {
+        succession flow click of ContextInterfaces::UserAction from modeler.clickHighlightedNode to diagramWebview.takeUserClick {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow userIntent of DiagramIntent from diagramWebview.takeUserClick to extensionHost.takeUserIntent {
+        succession flow userIntent of DiagramIntent from diagramWebview.takeUserClick to extensionHost.takeUserIntent {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow userActed of ToolResult from extensionHost.takeUserIntent to mcpServer.noteUserAction {
+        succession flow userActed of ToolResult from extensionHost.takeUserIntent to mcpServer.noteUserAction {
             @Via { interfaceName = "agentToolHosting"; }
         }
         first mcpServer.noteUserAction then mcpServer.endWait;
-        flow eventToAgent of ToolResult from mcpServer.endWait to aiAgent.readEvent {
+        succession flow eventToAgent of ToolResult from mcpServer.endWait to aiAgent.readEvent {
             @Via { interfaceName = "agentToolBridge"; }
         }
-        flow refusalToAgent of ToolResult from mcpServer.sayWhichSettingToChange to aiAgent.readEvent {
+        succession flow refusalToAgent of ToolResult from mcpServer.sayWhichSettingToChange to aiAgent.readEvent {
             @Via { interfaceName = "agentToolBridge"; }
         }
         first aiAgent.readEvent then done;

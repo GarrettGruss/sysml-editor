@@ -42,29 +42,29 @@ package FlowDodafAndPreview {
         }
         attribute copyIsMissing : Boolean;
         first start then modeler.runAdd;
-        flow addCommand of ContextInterfaces::UserAction from modeler.runAdd to host.addLibrary {
+        succession flow addCommand of ContextInterfaces::UserAction from modeler.runAdd to host.addLibrary {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first host.addLibrary then libraryIsThere;
         decide libraryIsThere;
         if copyIsMissing then server.takeFileEvent;
         else modeler.seeLibrary;
-        flow alreadyThere of ContextInterfaces::ScreenUpdate from host.addLibrary to modeler.seeLibrary {
+        succession flow alreadyThere of ContextInterfaces::ScreenUpdate from host.addLibrary to modeler.seeLibrary {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow fileEvent of InterfacesL1::LspMessage from host.addLibrary to server.takeFileEvent {
+        succession flow fileEvent of InterfacesL1::LspMessage from host.addLibrary to server.takeFileEvent {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow filesToRead of InterfacesL1::CoreRequest from server.takeFileEvent to core.readNewFiles {
+        succession flow filesToRead of InterfacesL1::CoreRequest from server.takeFileEvent to core.readNewFiles {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow newFiles of InterfacesL1::CoreResult from core.readNewFiles to server.announceModel {
+        succession flow newFiles of InterfacesL1::CoreResult from core.readNewFiles to server.announceModel {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow modelChanged of InterfacesL1::LspReply from server.announceModel to host.copyModel {
+        succession flow modelChanged of InterfacesL1::LspReply from server.announceModel to host.copyModel {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow libraryFiles of ContextInterfaces::ScreenUpdate from host.copyModel to modeler.seeLibrary {
+        succession flow libraryFiles of ContextInterfaces::ScreenUpdate from host.copyModel to modeler.seeLibrary {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeLibrary then done;
@@ -107,22 +107,22 @@ package FlowDodafAndPreview {
             }
         }
         first start then modeler.typeTag;
-        flow tagStart of ContextInterfaces::UserAction from modeler.typeTag to host.askServer {
+        succession flow tagStart of ContextInterfaces::UserAction from modeler.typeTag to host.askServer {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow request of InterfacesL1::LspMessage from host.askServer to server.routeQuery {
+        succession flow request of InterfacesL1::LspMessage from host.askServer to server.routeQuery {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow completionRequest of InterfacesL1::CoreRequest from server.routeQuery to core.listNames {
+        succession flow completionRequest of InterfacesL1::CoreRequest from server.routeQuery to core.listNames {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow candidates of InterfacesL1::CoreResult from core.listNames to server.answerCompletion {
+        succession flow candidates of InterfacesL1::CoreResult from core.listNames to server.answerCompletion {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow completionAnswer of InterfacesL1::LspReply from server.answerCompletion to host.bringBack {
+        succession flow completionAnswer of InterfacesL1::LspReply from server.answerCompletion to host.bringBack {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow names of ContextInterfaces::ScreenUpdate from host.bringBack to modeler.pickName {
+        succession flow names of ContextInterfaces::ScreenUpdate from host.bringBack to modeler.pickName {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.pickName then done;
@@ -169,21 +169,21 @@ package FlowDodafAndPreview {
             }
         }
         first start then agent.askPlan;
-        flow toolCall of InterfacesL1::ToolCall from agent.askPlan to router.routeCall {
+        succession flow toolCall of InterfacesL1::ToolCall from agent.askPlan to router.routeCall {
             @Via { interfaceName = "agentToolHttp"; }
         }
-        flow routedCall of InterfacesL1::ToolCall from router.routeCall to generate.serveTool {
+        succession flow routedCall of InterfacesL1::ToolCall from router.routeCall to generate.serveTool {
             @Via { interfaceName = "agentToolHosting"; }
         }
-        flow tagQuery of InnerExtensionHost::DodafRequest from generate.serveTool to plan.resolveTags {
+        succession flow tagQuery of InnerExtensionHost::DodafRequest from generate.serveTool to plan.resolveTags {
             @Via { interfaceName = "dodafViewPlanning"; }
         }
         first plan.resolveTags then plan.planViews;
         first plan.planViews then plan.checkGaps;
-        flow viewPlan of InnerExtensionHost::DodafViewPlan from plan.checkGaps to generate.report {
+        succession flow viewPlan of InnerExtensionHost::DodafViewPlan from plan.checkGaps to generate.report {
             @Via { interfaceName = "dodafViewPlanning"; }
         }
-        flow toolResult of InterfacesL1::ToolResult from generate.report to agent.readPlan {
+        succession flow toolResult of InterfacesL1::ToolResult from generate.report to agent.readPlan {
             @Via { interfaceName = "agentToolHttp"; }
         }
         first agent.readPlan then done;
@@ -245,43 +245,43 @@ package FlowDodafAndPreview {
         attribute hasDodafLibrary : Boolean;
         attribute addChosen : Boolean;
         first start then modeler.runCommand;
-        flow generateCommand of ContextInterfaces::UserAction from modeler.runCommand to generate.askAndCall {
+        succession flow generateCommand of ContextInterfaces::UserAction from modeler.runCommand to generate.askAndCall {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow toolCall of InterfacesL1::ToolCall from generate.askAndCall to router.routeCall {
+        succession flow toolCall of InterfacesL1::ToolCall from generate.askAndCall to router.routeCall {
             @Via { interfaceName = "agentToolHosting"; }
         }
-        flow generateCall of InterfacesL1::ToolCall from router.routeCall to generate.serveTool {
+        succession flow generateCall of InterfacesL1::ToolCall from router.routeCall to generate.serveTool {
             @Via { interfaceName = "agentToolHosting"; }
         }
         first generate.serveTool then libraryPresent;
         decide libraryPresent;
         if hasDodafLibrary then plan.planViews;
         else generate.offerLibrary;
-        flow missingLibrary of ContextInterfaces::ScreenUpdate from generate.offerLibrary to modeler.answerOffer {
+        succession flow missingLibrary of ContextInterfaces::ScreenUpdate from generate.offerLibrary to modeler.answerOffer {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.answerOffer then offerAnswer;
         decide offerAnswer;
         if addChosen then generate.addLibrary;
         else done;
-        flow add of ContextInterfaces::UserAction from modeler.answerOffer to generate.addLibrary {
+        succession flow add of ContextInterfaces::UserAction from modeler.answerOffer to generate.addLibrary {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow runAgain of InterfacesL1::ToolCall from generate.addLibrary to router.routeCall {
+        succession flow runAgain of InterfacesL1::ToolCall from generate.addLibrary to router.routeCall {
             @Via { interfaceName = "agentToolHosting"; }
         }
-        flow viewPlan of InnerExtensionHost::DodafViewPlan from generate.serveTool to plan.planViews {
+        succession flow viewPlan of InnerExtensionHost::DodafViewPlan from generate.serveTool to plan.planViews {
             @Via { interfaceName = "dodafViewPlanning"; }
         }
-        flow diagramRequest of InnerExtensionHost::DiagramContentRequest from plan.planViews to images.makeDiagrams {
+        succession flow diagramRequest of InnerExtensionHost::DiagramContentRequest from plan.planViews to images.makeDiagrams {
             @Via { interfaceName = "dodafDiagramBuilding"; }
         }
         first images.makeDiagrams then images.renderImages;
-        flow builtDiagrams of InnerExtensionHost::BuiltDiagram from images.renderImages to generate.writeDocument {
+        succession flow builtDiagrams of InnerExtensionHost::BuiltDiagram from images.renderImages to generate.writeDocument {
             @Via { interfaceName = "dodafDiagramBuilding"; }
         }
-        flow report of ContextInterfaces::ScreenUpdate from generate.writeDocument to modeler.seeReport {
+        succession flow report of ContextInterfaces::ScreenUpdate from generate.writeDocument to modeler.seeReport {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeReport then done;
@@ -334,7 +334,7 @@ package FlowDodafAndPreview {
         }
         attribute fileIsInWorkspace : Boolean;
         first start then modeler.openPreview;
-        flow previewCommand of ContextInterfaces::UserAction from modeler.openPreview to preview.markLink {
+        succession flow previewCommand of ContextInterfaces::UserAction from modeler.openPreview to preview.markLink {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first preview.markLink then preview.resolveLink;
@@ -342,24 +342,24 @@ package FlowDodafAndPreview {
         decide linkResolves;
         if fileIsInWorkspace then host.buildView;
         else modeler.seePreview;
-        flow reason of ContextInterfaces::ScreenUpdate from preview.resolveLink to modeler.seePreview {
+        succession flow reason of ContextInterfaces::ScreenUpdate from preview.resolveLink to modeler.seePreview {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow diagramLink of InterfacesL1::DiagramLink from preview.resolveLink to host.buildView {
+        succession flow diagramLink of InterfacesL1::DiagramLink from preview.resolveLink to host.buildView {
             @Via { interfaceName = "previewDiagramResolution"; }
         }
-        flow resolvedDiagram of InterfacesL1::ResolvedDiagram from host.buildView to preview.keepResolved {
+        succession flow resolvedDiagram of InterfacesL1::ResolvedDiagram from host.buildView to preview.keepResolved {
             @Via { interfaceName = "previewDiagramResolution"; }
         }
         first preview.keepResolved then preview.drawPreview;
-        flow viewModel of InterfacesL1::DiagramToDraw from preview.drawPreview to page.layOutNodes {
+        succession flow viewModel of InterfacesL1::DiagramToDraw from preview.drawPreview to page.layOutNodes {
             @Via { interfaceName = "previewDrawing"; }
         }
         first page.layOutNodes then page.drawNodes;
-        flow drawnDiagram of InterfacesL1::DrawnDiagram from page.drawNodes to preview.listAsText {
+        succession flow drawnDiagram of InterfacesL1::DrawnDiagram from page.drawNodes to preview.listAsText {
             @Via { interfaceName = "previewDrawing"; }
         }
-        flow picture of ContextInterfaces::ScreenUpdate from preview.listAsText to modeler.seePreview {
+        succession flow picture of ContextInterfaces::ScreenUpdate from preview.listAsText to modeler.seePreview {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seePreview then done;

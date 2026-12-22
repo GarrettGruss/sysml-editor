@@ -61,4 +61,12 @@ package ReqTextFirstAuthoring {
     satisfy TextFirstAuthoringCapability::ReloadOnDiskChange by ExtensionHostStructure::Activation;
     satisfy TextFirstAuthoringCapability::DiskChangeNoticesDoNotDisturb by ExtensionHostStructure::EditRequests;
     satisfy TextFirstAuthoringCapability::DiskChangeNoticesDoNotDisturb by McpServerStructure::AgentTools;
+    // derived from 3 of 5 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy TextFirstAuthoringCapability by RustCoreStructure::RustCore;
+    // derived from 2 of 5 requirements (leaves of Cli satisfy them); not a judgement of its own
+    satisfy TextFirstAuthoringCapability by CliStructure::Cli;
+    // derived from 2 of 5 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy TextFirstAuthoringCapability by ExtensionHostStructure::ExtensionHost;
+    // derived from 2 of 5 requirements (leaves of McpServer satisfy them); not a judgement of its own
+    satisfy TextFirstAuthoringCapability by McpServerStructure::McpServer;
 }

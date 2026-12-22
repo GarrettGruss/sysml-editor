@@ -48,21 +48,21 @@ package FlowDiagramAuthoring {
             }
         }
         first start then modeler.pickKind;
-        flow elementAndKind of ContextInterfaces::UserAction from modeler.pickKind to host.chooseRoot {
+        succession flow elementAndKind of ContextInterfaces::UserAction from modeler.pickKind to host.chooseRoot {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first host.chooseRoot then host.makeDocument;
         first host.makeDocument then host.openEditor;
         first host.openEditor then host.buildView;
-        flow viewModel of InterfacesL1::DiagramToDraw from host.buildView to page.layOut {
+        succession flow viewModel of InterfacesL1::DiagramToDraw from host.buildView to page.layOut {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         first page.layOut then page.draw;
         first page.draw then page.sendLayout;
-        flow layoutResult of InterfacesL1::DiagramIntent from page.sendLayout to host.keepLayout {
+        succession flow layoutResult of InterfacesL1::DiagramIntent from page.sendLayout to host.keepLayout {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow newDiagram of ContextInterfaces::ScreenUpdate from page.draw to modeler.seeDiagram {
+        succession flow newDiagram of ContextInterfaces::ScreenUpdate from page.draw to modeler.seeDiagram {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeDiagram then done;
@@ -119,7 +119,7 @@ package FlowDiagramAuthoring {
         attribute overwriteChosen : Boolean;
         attribute revertChosen : Boolean;
         first start then modeler.pressSave;
-        flow saveCommand of ContextInterfaces::UserAction from modeler.pressSave to host.saveDiagram {
+        succession flow saveCommand of ContextInterfaces::UserAction from modeler.pressSave to host.saveDiagram {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first host.saveDiagram then host.decideSave;
@@ -129,13 +129,13 @@ package FlowDiagramAuthoring {
         if diagramIsNew then host.saveNew;
         if fileChangedOnDisk then host.askConflict;
         else host.serialise;
-        flow notSaved of ContextInterfaces::ScreenUpdate from host.refuseSave to modeler.seeResult {
+        succession flow notSaved of ContextInterfaces::ScreenUpdate from host.refuseSave to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow newFile of ContextInterfaces::ScreenUpdate from host.saveNew to modeler.seeResult {
+        succession flow newFile of ContextInterfaces::ScreenUpdate from host.saveNew to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow conflictQuestion of ContextInterfaces::ScreenUpdate from host.askConflict to modeler.chooseOption {
+        succession flow conflictQuestion of ContextInterfaces::ScreenUpdate from host.askConflict to modeler.chooseOption {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.chooseOption then conflictAnswer;
@@ -143,17 +143,17 @@ package FlowDiagramAuthoring {
         if overwriteChosen then host.serialise;
         if revertChosen then host.revertToDisk;
         else modeler.seeResult;
-        flow overwrite of ContextInterfaces::UserAction from modeler.chooseOption to host.serialise {
+        succession flow overwrite of ContextInterfaces::UserAction from modeler.chooseOption to host.serialise {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow revert of ContextInterfaces::UserAction from modeler.chooseOption to host.revertToDisk {
+        succession flow revert of ContextInterfaces::UserAction from modeler.chooseOption to host.revertToDisk {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first host.serialise then host.writeFile;
-        flow saved of ContextInterfaces::ScreenUpdate from host.writeFile to modeler.seeResult {
+        succession flow saved of ContextInterfaces::ScreenUpdate from host.writeFile to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow reloaded of ContextInterfaces::ScreenUpdate from host.revertToDisk to modeler.seeResult {
+        succession flow reloaded of ContextInterfaces::ScreenUpdate from host.revertToDisk to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeResult then done;
@@ -204,11 +204,11 @@ package FlowDiagramAuthoring {
         }
         attribute generationMatches : Boolean;
         first start then modeler.dragNode;
-        flow drag of ContextInterfaces::UserAction from modeler.dragNode to page.moveNode {
+        succession flow drag of ContextInterfaces::UserAction from modeler.dragNode to page.moveNode {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first page.moveNode then page.sendEdit;
-        flow layoutEdit of InterfacesL1::DiagramIntent from page.sendEdit to host.checkEdit {
+        succession flow layoutEdit of InterfacesL1::DiagramIntent from page.sendEdit to host.checkEdit {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         first host.checkEdit then drawingIsCurrent;
@@ -218,10 +218,10 @@ package FlowDiagramAuthoring {
         first host.applyLayout then host.recordUndo;
         first host.recordUndo then host.buildView;
         first host.dropStale then host.buildView;
-        flow viewModel of InterfacesL1::DiagramToDraw from host.buildView to page.drawDiagram {
+        succession flow viewModel of InterfacesL1::DiagramToDraw from host.buildView to page.drawDiagram {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow movedNode of ContextInterfaces::ScreenUpdate from page.drawDiagram to modeler.seeDiagram {
+        succession flow movedNode of ContextInterfaces::ScreenUpdate from page.drawDiagram to modeler.seeDiagram {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeDiagram then done;
@@ -282,10 +282,10 @@ package FlowDiagramAuthoring {
         }
         attribute editIsAllowed : Boolean;
         first start then modeler.dragFromPalette;
-        flow gesture of ContextInterfaces::UserAction from modeler.dragFromPalette to page.sendGesture {
+        succession flow gesture of ContextInterfaces::UserAction from modeler.dragFromPalette to page.sendGesture {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow modelIntent of InterfacesL1::DiagramIntent from page.sendGesture to host.makeEdit {
+        succession flow modelIntent of InterfacesL1::DiagramIntent from page.sendGesture to host.makeEdit {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         first host.makeEdit then host.checkAllowed;
@@ -293,25 +293,25 @@ package FlowDiagramAuthoring {
         decide editAllowed;
         if editIsAllowed then host.askPlan;
         else host.tellRefusal;
-        flow refusal of ContextInterfaces::ScreenUpdate from host.tellRefusal to modeler.seeResult {
+        succession flow refusal of ContextInterfaces::ScreenUpdate from host.tellRefusal to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow editIntent of InterfacesL1::LspMessage from host.askPlan to server.takeIntent {
+        succession flow editIntent of InterfacesL1::LspMessage from host.askPlan to server.takeIntent {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow operation of InterfacesL1::CoreRequest from server.takeIntent to core.planEdit {
+        succession flow operation of InterfacesL1::CoreRequest from server.takeIntent to core.planEdit {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow plan of InterfacesL1::CoreResult from core.planEdit to server.sendPlan {
+        succession flow plan of InterfacesL1::CoreResult from core.planEdit to server.sendPlan {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow planAnswer of InterfacesL1::LspReply from server.sendPlan to host.saveText {
+        succession flow planAnswer of InterfacesL1::LspReply from server.sendPlan to host.saveText {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow viewModel of InterfacesL1::DiagramToDraw from host.saveText to page.drawDiagram {
+        succession flow viewModel of InterfacesL1::DiagramToDraw from host.saveText to page.drawDiagram {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow newElement of ContextInterfaces::ScreenUpdate from page.drawDiagram to modeler.seeResult {
+        succession flow newElement of ContextInterfaces::ScreenUpdate from page.drawDiagram to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeResult then done;
@@ -390,33 +390,33 @@ package FlowDiagramAuthoring {
         }
         attribute textIsUnchanged : Boolean;
         first start then modeler.pressUndo;
-        flow undo of ContextInterfaces::UserAction from modeler.pressUndo to panel.takeUndo {
+        succession flow undo of ContextInterfaces::UserAction from modeler.pressUndo to panel.takeUndo {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow undoRequest of InnerExtensionHost::ModelEditRequest from panel.takeUndo to service.undoEdit {
+        succession flow undoRequest of InnerExtensionHost::ModelEditRequest from panel.takeUndo to service.undoEdit {
             @Via { interfaceName = "modelEditCallsDiagramEditor"; }
         }
         first service.undoEdit then textStillFits;
         decide textStillFits;
         if textIsUnchanged then editHost.writeFiles;
         else editHost.warnUser;
-        flow reverseEdits of InnerExtensionHost::PlanApplication from service.undoEdit to editHost.writeFiles {
+        succession flow reverseEdits of InnerExtensionHost::PlanApplication from service.undoEdit to editHost.writeFiles {
             @Via { interfaceName = "modelHostCalls"; }
         }
-        flow undoRefused of InnerExtensionHost::EditOutcome from service.undoEdit to editHost.warnUser {
+        succession flow undoRefused of InnerExtensionHost::EditOutcome from service.undoEdit to editHost.warnUser {
             @Via { interfaceName = "modelHostCalls"; }
         }
         first editHost.writeFiles then editHost.followDiagram;
-        flow diagramChange of InnerExtensionHost::DiagramChange from editHost.followDiagram to views.buildView {
+        succession flow diagramChange of InnerExtensionHost::DiagramChange from editHost.followDiagram to views.buildView {
             @Via { interfaceName = "diagramChangeForcing"; }
         }
-        flow viewModel of InterfacesL1::DiagramToDraw from views.buildView to renderer.drawBefore {
+        succession flow viewModel of InterfacesL1::DiagramToDraw from views.buildView to renderer.drawBefore {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow undone of ContextInterfaces::ScreenUpdate from renderer.drawBefore to modeler.seeResult {
+        succession flow undone of ContextInterfaces::ScreenUpdate from renderer.drawBefore to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow warning of ContextInterfaces::ScreenUpdate from editHost.warnUser to modeler.seeResult {
+        succession flow warning of ContextInterfaces::ScreenUpdate from editHost.warnUser to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeResult then done;
@@ -475,15 +475,15 @@ package FlowDiagramAuthoring {
         }
         attribute meetsReadabilityBar : Boolean;
         first start then modeler.pressAutoLayout;
-        flow autoLayout of ContextInterfaces::UserAction from modeler.pressAutoLayout to shell.askLayout {
+        succession flow autoLayout of ContextInterfaces::UserAction from modeler.pressAutoLayout to shell.askLayout {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow layoutRequest of InnerDiagramWebview::LayoutRequest from shell.askLayout to layout.chooseStrategy {
+        succession flow layoutRequest of InnerDiagramWebview::LayoutRequest from shell.askLayout to layout.chooseStrategy {
             @Via { interfaceName = "layoutCalls"; }
         }
         first layout.chooseStrategy then layout.arrangeGroups;
         first layout.arrangeGroups then layout.placeNodes;
-        flow routingRequest of InnerDiagramWebview::RoutingRequest from layout.placeNodes to routing.routeTheLines {
+        succession flow routingRequest of InnerDiagramWebview::RoutingRequest from layout.placeNodes to routing.routeTheLines {
             @Via { interfaceName = "layoutRoutingCalls"; }
         }
         first routing.routeTheLines then routing.measureBar;
@@ -491,19 +491,19 @@ package FlowDiagramAuthoring {
         decide barIsMet;
         if meetsReadabilityBar then shell.sendResult;
         else layout.pickLayout;
-        flow lineMeasures of InnerDiagramWebview::LineMeasures from routing.measureBar to shell.sendResult {
+        succession flow lineMeasures of InnerDiagramWebview::LineMeasures from routing.measureBar to shell.sendResult {
             @Via { interfaceName = "pageMeasureCalls"; }
         }
-        flow candidateRoutes of InnerDiagramWebview::LineRoutes from routing.measureBar to layout.pickLayout {
+        succession flow candidateRoutes of InnerDiagramWebview::LineRoutes from routing.measureBar to layout.pickLayout {
             @Via { interfaceName = "layoutRoutingCalls"; }
         }
-        flow layoutResult of InnerDiagramWebview::LayoutResult from layout.pickLayout to shell.sendResult {
+        succession flow layoutResult of InnerDiagramWebview::LayoutResult from layout.pickLayout to shell.sendResult {
             @Via { interfaceName = "layoutCalls"; }
         }
-        flow layoutEdit of InterfacesL1::DiagramIntent from shell.sendResult to diagramState.keepLayout {
+        succession flow layoutEdit of InterfacesL1::DiagramIntent from shell.sendResult to diagramState.keepLayout {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow arranged of ContextInterfaces::ScreenUpdate from shell.sendResult to modeler.seeDiagram {
+        succession flow arranged of ContextInterfaces::ScreenUpdate from shell.sendResult to modeler.seeDiagram {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeDiagram then done;
@@ -554,21 +554,21 @@ package FlowDiagramAuthoring {
             }
         }
         first start then modeler.chooseGroup;
-        flow groupCommand of ContextInterfaces::UserAction from modeler.chooseGroup to host.manageGroups {
+        succession flow groupCommand of ContextInterfaces::UserAction from modeler.chooseGroup to host.manageGroups {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first host.manageGroups then host.editGroups;
         first host.editGroups then host.buildView;
-        flow viewModel of InterfacesL1::DiagramToDraw from host.buildView to page.redraw {
+        succession flow viewModel of InterfacesL1::DiagramToDraw from host.buildView to page.redraw {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         first page.redraw then page.replaceGroups;
         first page.replaceGroups then page.arrangeGroup;
         first page.arrangeGroup then page.sendLayout;
-        flow layoutResult of InterfacesL1::DiagramIntent from page.sendLayout to host.keepLayout {
+        succession flow layoutResult of InterfacesL1::DiagramIntent from page.sendLayout to host.keepLayout {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow groupedNodes of ContextInterfaces::ScreenUpdate from page.arrangeGroup to modeler.seeGroup {
+        succession flow groupedNodes of ContextInterfaces::ScreenUpdate from page.arrangeGroup to modeler.seeGroup {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeGroup then done;
@@ -624,10 +624,10 @@ package FlowDiagramAuthoring {
         attribute existingPicked : Boolean;
         attribute newPicked : Boolean;
         first start then modeler.clickMark;
-        flow openInside of ContextInterfaces::UserAction from modeler.clickMark to page.sendOpenInside {
+        succession flow openInside of ContextInterfaces::UserAction from modeler.clickMark to page.sendOpenInside {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow openInsideIntent of InterfacesL1::DiagramIntent from page.sendOpenInside to host.takeOpenInside {
+        succession flow openInsideIntent of InterfacesL1::DiagramIntent from page.sendOpenInside to host.takeOpenInside {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         first host.takeOpenInside then host.findInside;
@@ -637,10 +637,10 @@ package FlowDiagramAuthoring {
         if severalDiagrams then modeler.chooseDiagram;
         if oneDiagram then host.openDiagram;
         else host.makeDiagram;
-        flow nothingInside of ContextInterfaces::ScreenUpdate from host.findInside to modeler.seeResult {
+        succession flow nothingInside of ContextInterfaces::ScreenUpdate from host.findInside to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow diagramList of ContextInterfaces::ScreenUpdate from host.findInside to modeler.chooseDiagram {
+        succession flow diagramList of ContextInterfaces::ScreenUpdate from host.findInside to modeler.chooseDiagram {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.chooseDiagram then pickedDiagram;
@@ -648,18 +648,18 @@ package FlowDiagramAuthoring {
         if existingPicked then host.openDiagram;
         if newPicked then host.makeDiagram;
         else modeler.seeResult;
-        flow pickExisting of ContextInterfaces::UserAction from modeler.chooseDiagram to host.openDiagram {
+        succession flow pickExisting of ContextInterfaces::UserAction from modeler.chooseDiagram to host.openDiagram {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow pickNew of ContextInterfaces::UserAction from modeler.chooseDiagram to host.makeDiagram {
+        succession flow pickNew of ContextInterfaces::UserAction from modeler.chooseDiagram to host.makeDiagram {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first host.makeDiagram then host.openDiagram;
         first host.openDiagram then host.sendPath;
-        flow pathAndMarks of InterfacesL1::DiagramToDraw from host.sendPath to page.showPath {
+        succession flow pathAndMarks of InterfacesL1::DiagramToDraw from host.sendPath to page.showPath {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow insideDiagram of ContextInterfaces::ScreenUpdate from page.showPath to modeler.seeResult {
+        succession flow insideDiagram of ContextInterfaces::ScreenUpdate from page.showPath to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeResult then done;
@@ -701,24 +701,24 @@ package FlowDiagramAuthoring {
         }
         attribute parentKnown : Boolean;
         first start then modeler.pressGoUp;
-        flow goUp of ContextInterfaces::UserAction from modeler.pressGoUp to page.sendGoUp {
+        succession flow goUp of ContextInterfaces::UserAction from modeler.pressGoUp to page.sendGoUp {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow goUpIntent of InterfacesL1::DiagramIntent from page.sendGoUp to host.findParent {
+        succession flow goUpIntent of InterfacesL1::DiagramIntent from page.sendGoUp to host.findParent {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         first host.findParent then hasParent;
         decide hasParent;
         if parentKnown then host.openParent;
         else modeler.seeResult;
-        flow noParent of ContextInterfaces::ScreenUpdate from host.findParent to modeler.seeResult {
+        succession flow noParent of ContextInterfaces::ScreenUpdate from host.findParent to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first host.openParent then host.sendPath;
-        flow pathAndMarks of InterfacesL1::DiagramToDraw from host.sendPath to page.showPath {
+        succession flow pathAndMarks of InterfacesL1::DiagramToDraw from host.sendPath to page.showPath {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow parentDiagram of ContextInterfaces::ScreenUpdate from page.showPath to modeler.seeResult {
+        succession flow parentDiagram of ContextInterfaces::ScreenUpdate from page.showPath to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeResult then done;
@@ -783,42 +783,42 @@ package FlowDiagramAuthoring {
         attribute editorHasUnsavedChanges : Boolean;
         attribute moreDiagramsInList : Boolean;
         first start then modeler.runCommand;
-        flow buildCommand of ContextInterfaces::UserAction from modeler.runCommand to host.startBuild {
+        succession flow buildCommand of ContextInterfaces::UserAction from modeler.runCommand to host.startBuild {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow toolCall of InterfacesL1::ToolCall from host.startBuild to mcp.routeCall {
+        succession flow toolCall of InterfacesL1::ToolCall from host.startBuild to mcp.routeCall {
             @Via { interfaceName = "agentToolHosting"; }
         }
-        flow routedCall of InterfacesL1::ToolCall from mcp.routeCall to host.sendToolCall {
+        succession flow routedCall of InterfacesL1::ToolCall from mcp.routeCall to host.sendToolCall {
             @Via { interfaceName = "agentToolHosting"; }
         }
-        flow sysmlTool of InterfacesL1::LspMessage from host.sendToolCall to server.takeBuild {
+        succession flow sysmlTool of InterfacesL1::LspMessage from host.sendToolCall to server.takeBuild {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow listRequest of InterfacesL1::CoreRequest from server.takeBuild to core.planFiles {
+        succession flow listRequest of InterfacesL1::CoreRequest from server.takeBuild to core.planFiles {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow filePlan of InterfacesL1::CoreResult from core.planFiles to server.sendPlan {
+        succession flow filePlan of InterfacesL1::CoreResult from core.planFiles to server.sendPlan {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow buildPlan of InterfacesL1::LspReply from server.sendPlan to host.writeFiles {
+        succession flow buildPlan of InterfacesL1::LspReply from server.sendPlan to host.writeFiles {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         first host.writeFiles then diagramHasUnsavedEdits;
         decide diagramHasUnsavedEdits;
         if editorHasUnsavedChanges then host.writeFiles;
         else page.layOut;
-        flow viewModel of InterfacesL1::DiagramToDraw from host.writeFiles to page.layOut {
+        succession flow viewModel of InterfacesL1::DiagramToDraw from host.writeFiles to page.layOut {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow layoutResult of InterfacesL1::DiagramIntent from page.layOut to host.writeLayout {
+        succession flow layoutResult of InterfacesL1::DiagramIntent from page.layOut to host.writeLayout {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         first host.writeLayout then moreDiagrams;
         decide moreDiagrams;
         if moreDiagramsInList then host.writeFiles;
         else host.showSummary;
-        flow summary of ContextInterfaces::ScreenUpdate from host.showSummary to modeler.seeSummary {
+        succession flow summary of ContextInterfaces::ScreenUpdate from host.showSummary to modeler.seeSummary {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeSummary then done;
@@ -901,7 +901,7 @@ package FlowDiagramAuthoring {
         }
         attribute editChangesTheModel : Boolean;
         first start then modeler.pressKey;
-        flow key of ContextInterfaces::UserAction from modeler.pressKey to page.resolveKey {
+        succession flow key of ContextInterfaces::UserAction from modeler.pressKey to page.resolveKey {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first page.resolveKey then page.enterMode;
@@ -911,20 +911,20 @@ package FlowDiagramAuthoring {
         decide changesModel;
         if editChangesTheModel then host.editModel;
         else host.editLayout;
-        flow modelIntent of InterfacesL1::DiagramIntent from page.sendEdit to host.editModel {
+        succession flow modelIntent of InterfacesL1::DiagramIntent from page.sendEdit to host.editModel {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow layoutIntent of InterfacesL1::DiagramIntent from page.sendEdit to host.editLayout {
+        succession flow layoutIntent of InterfacesL1::DiagramIntent from page.sendEdit to host.editLayout {
             @Via { interfaceName = "diagramPageMessages"; }
         }
         first host.editModel then host.sayResult;
-        flow announcement of InterfacesL1::DiagramToDraw from host.sayResult to page.speak {
+        succession flow announcement of InterfacesL1::DiagramToDraw from host.sayResult to page.speak {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow editApplied of InterfacesL1::DiagramToDraw from host.editLayout to page.speak {
+        succession flow editApplied of InterfacesL1::DiagramToDraw from host.editLayout to page.speak {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        flow spokenResult of ContextInterfaces::ScreenUpdate from page.speak to modeler.hear {
+        succession flow spokenResult of ContextInterfaces::ScreenUpdate from page.speak to modeler.hear {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.hear then done;
@@ -973,32 +973,32 @@ package FlowDiagramAuthoring {
         }
         attribute diagramIsClean : Boolean;
         first start then commands.watchFiles;
-        flow fileChanged of InnerExtensionHostDiagram::PanelRequest from commands.watchFiles to panel.takeChange {
+        succession flow fileChanged of InnerExtensionHostDiagram::PanelRequest from commands.watchFiles to panel.takeChange {
             @Via { interfaceName = "commandsPanelCalls"; }
         }
-        flow diagramQuery of InnerExtensionHostDiagram::DiagramSnapshot from panel.takeChange to diagramState.checkDirty {
+        succession flow diagramQuery of InnerExtensionHostDiagram::DiagramSnapshot from panel.takeChange to diagramState.checkDirty {
             @Via { interfaceName = "panelStateCalls"; }
         }
         first diagramState.checkDirty then hasUnsavedChanges;
         decide hasUnsavedChanges;
         if diagramIsClean then panel.reloadFile;
         else panel.warnUser;
-        flow cleanState of InnerExtensionHostDiagram::DiagramSnapshot from diagramState.checkDirty to panel.reloadFile {
+        succession flow cleanState of InnerExtensionHostDiagram::DiagramSnapshot from diagramState.checkDirty to panel.reloadFile {
             @Via { interfaceName = "panelStateCalls"; }
         }
-        flow dirtyState of InnerExtensionHostDiagram::DiagramSnapshot from diagramState.checkDirty to panel.warnUser {
+        succession flow dirtyState of InnerExtensionHostDiagram::DiagramSnapshot from diagramState.checkDirty to panel.warnUser {
             @Via { interfaceName = "panelStateCalls"; }
         }
-        flow reloadedText of InnerExtensionHostDiagram::LayoutEdit from panel.reloadFile to diagramState.reconcile {
+        succession flow reloadedText of InnerExtensionHostDiagram::LayoutEdit from panel.reloadFile to diagramState.reconcile {
             @Via { interfaceName = "panelStateCalls"; }
         }
-        flow reconciled of InnerExtensionHostDiagram::ViewModelRequest from diagramState.reconcile to views.buildView {
+        succession flow reconciled of InnerExtensionHostDiagram::ViewModelRequest from diagramState.reconcile to views.buildView {
             @Via { interfaceName = "stateViewModelCalls"; }
         }
-        flow warning of ContextInterfaces::ScreenUpdate from panel.warnUser to modeler.seeResult {
+        succession flow warning of ContextInterfaces::ScreenUpdate from panel.warnUser to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow reloaded of ContextInterfaces::ScreenUpdate from views.buildView to modeler.seeResult {
+        succession flow reloaded of ContextInterfaces::ScreenUpdate from views.buildView to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeResult then done;
@@ -1031,7 +1031,7 @@ package FnCompositeDiagramAuthoring {
             }
         }
         first modelEditing.writeFiles then modelEditing.bringAlong;
-        flow diagramChange of InnerExtensionHost::DiagramChange from modelEditing.bringAlong to diagramEditor.followChange {
+        succession flow diagramChange of InnerExtensionHost::DiagramChange from modelEditing.bringAlong to diagramEditor.followChange {
             @Via { interfaceName = "diagramChangeForcing"; }
         }
         first diagramEditor.followChange then diagramEditor.recordUndo;

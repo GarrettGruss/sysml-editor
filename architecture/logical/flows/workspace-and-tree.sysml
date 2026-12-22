@@ -2,7 +2,7 @@ package FlowWorkspaceAndTree {
     private import Arch::*;
     private import DoDAF::*;
     private import ScalarValues::*;
-    doc /* How a modeler opens a folder and gets the Model tree, and how an element is deleted with its impact shown. */
+    doc /* How a modeler opens a folder and gets the Model tree, and how the model is changed from the tree and the Properties panel: delete with impact, change a property, find and replace. */
     #OperationalActivity use case def BrowseModelTree {
         doc /* The modeler opens a folder with SysML files and sees its model as a tree in the Model view, ready to open, search and edit. */
         subject editor : SystemStructure::SysMLEditor;
@@ -50,32 +50,32 @@ package FlowWorkspaceAndTree {
             }
         }
         first start then modeler.openFolder;
-        flow workspaceFolder of ContextInterfaces::UserAction from modeler.openFolder to host.startServer {
+        succession flow workspaceFolder of ContextInterfaces::UserAction from modeler.openFolder to host.startServer {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow initialize of InterfacesL1::LspMessage from host.startServer to server.indexFolders {
+        succession flow initialize of InterfacesL1::LspMessage from host.startServer to server.indexFolders {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow filesToRead of InterfacesL1::CoreRequest from server.indexFolders to core.readFiles {
+        succession flow filesToRead of InterfacesL1::CoreRequest from server.indexFolders to core.readFiles {
             @Via { interfaceName = "serverCoreCalls"; }
         }
         first host.startServer then host.copyModel;
-        flow documentsRequest of InterfacesL1::LspMessage from host.copyModel to server.takeDocumentsRequest {
+        succession flow documentsRequest of InterfacesL1::LspMessage from host.copyModel to server.takeDocumentsRequest {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow indexedFiles of InterfacesL1::CoreResult from core.readFiles to server.takeDocumentsRequest {
+        succession flow indexedFiles of InterfacesL1::CoreResult from core.readFiles to server.takeDocumentsRequest {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow elementsRequest of InterfacesL1::CoreRequest from server.takeDocumentsRequest to core.describeElements {
+        succession flow elementsRequest of InterfacesL1::CoreRequest from server.takeDocumentsRequest to core.describeElements {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow elements of InterfacesL1::CoreResult from core.describeElements to server.sendDocuments {
+        succession flow elements of InterfacesL1::CoreResult from core.describeElements to server.sendDocuments {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow documents of InterfacesL1::LspReply from server.sendDocuments to host.drawTree {
+        succession flow documents of InterfacesL1::LspReply from server.sendDocuments to host.drawTree {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow modelView of ContextInterfaces::ScreenUpdate from host.drawTree to modeler.seeTree {
+        succession flow modelView of ContextInterfaces::ScreenUpdate from host.drawTree to modeler.seeTree {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeTree then done;
@@ -161,43 +161,219 @@ package FlowWorkspaceAndTree {
         }
         attribute deleteConfirmed : Boolean;
         first start then modeler.pressDelete;
-        flow deleteCommand of ContextInterfaces::UserAction from modeler.pressDelete to host.askImpact {
+        succession flow deleteCommand of ContextInterfaces::UserAction from modeler.pressDelete to host.askImpact {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow previewRequest of InterfacesL1::LspMessage from host.askImpact to server.takePreview {
+        succession flow previewRequest of InterfacesL1::LspMessage from host.askImpact to server.takePreview {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow impactRequest of InterfacesL1::CoreRequest from server.takePreview to core.listImpact {
+        succession flow impactRequest of InterfacesL1::CoreRequest from server.takePreview to core.listImpact {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow impact of InterfacesL1::CoreResult from core.listImpact to server.sendPreview {
+        succession flow impact of InterfacesL1::CoreResult from core.listImpact to server.sendPreview {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow impactReport of InterfacesL1::LspReply from server.sendPreview to host.askConfirm {
+        succession flow impactReport of InterfacesL1::LspReply from server.sendPreview to host.askConfirm {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow impactQuestion of ContextInterfaces::ScreenUpdate from host.askConfirm to modeler.answerConfirm {
+        succession flow impactQuestion of ContextInterfaces::ScreenUpdate from host.askConfirm to modeler.answerConfirm {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.answerConfirm then confirmed;
         decide confirmed;
         if deleteConfirmed then host.deleteElement;
         else done;
-        flow confirm of ContextInterfaces::UserAction from modeler.answerConfirm to host.deleteElement {
+        succession flow confirm of ContextInterfaces::UserAction from modeler.answerConfirm to host.deleteElement {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        flow editIntent of InterfacesL1::LspMessage from host.deleteElement to server.takePlan {
+        succession flow editIntent of InterfacesL1::LspMessage from host.deleteElement to server.takePlan {
             @Via { interfaceName = "languageServerProtocol"; }
         }
-        flow operation of InterfacesL1::CoreRequest from server.takePlan to core.planDelete {
+        succession flow operation of InterfacesL1::CoreRequest from server.takePlan to core.planDelete {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow plan of InterfacesL1::CoreResult from core.planDelete to server.sendPlan {
+        succession flow plan of InterfacesL1::CoreResult from core.planDelete to server.sendPlan {
             @Via { interfaceName = "serverCoreCalls"; }
         }
-        flow planAnswer of InterfacesL1::LspReply from server.sendPlan to host.saveText {
+        succession flow planAnswer of InterfacesL1::LspReply from server.sendPlan to host.saveText {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         first host.saveText then done;
+    }
+    #OperationalActivity use case def ChangeElementInPropertiesPanel {
+        doc /* The modeler selects an element and changes its name, type, multiplicity, direction, visibility or documentation in the Properties panel; the change is written to the model text and saved at once. A feature that a usage only inherits is read-only and offers Redefine instead. */
+        subject editor : SystemStructure::SysMLEditor;
+        actor modeler : Context::Modeler;
+        perform action steps : ChangeElementInPropertiesPanelFlow;
+    }
+    #UserFlow action def ChangeElementInPropertiesPanelFlow {
+        doc /* The panel posts the edit, the extension checks it is for the element still shown and lets the model service change it; a refusal is told, otherwise the server and the core plan the text edit, which is saved at once with the diagrams that show the element. */
+        part modeler : Context::Modeler {
+            perform action selectElement {
+                doc /* The modeler selects an element in the Model view or in a diagram. */
+            }
+            perform action editField {
+                doc /* The modeler changes a field, for example the name or the multiplicity, and leaves it. */
+            }
+            perform action seeResult {
+                doc /* The modeler sees the new value in the panel, in the tree and in the diagrams, or the reason why nothing changed. */
+            }
+        }
+        part host : ExtensionHostStructure::ExtensionHost {
+            perform action showProperties : FnExtensionHost::Sidebar::ShowPropertiesPanel {
+                doc /* The extension draws the fields of the selected element, its relationships and its inherited features, which are read-only. */
+            }
+            perform action applyEdit : FnExtensionHost::Properties::ApplyPropertiesEdit {
+                doc /* The extension checks that the edit is for the element still shown and hands it to the model service. */
+            }
+            perform action changeProperties : FnExtensionHost::Editing::ChangeElementProperties {
+                doc /* The model service turns the edit into a change of the element, or applies a shorthand label. */
+            }
+            perform action checkAllowed : FnExtensionHost::Editing::CheckEditAllowed {
+                doc /* The extension refuses library content, a file that is not on disk, an untrusted workspace and a feature a usage only inherits. */
+            }
+            perform action tellRefusal : FnExtensionHost::Applying::ReportEditOutcome {
+                doc /* The extension shows why nothing was changed, with the action it offers. */
+            }
+            perform action saveText : FnCompositeDiagramAuthoring::SaveEditAndFollowDetail {
+                doc /* The extension saves the text, brings the open diagrams along and records one undo step. */
+            }
+        }
+        part server : LanguageServerStructure::LanguageServer {
+            perform action takeIntent : FnLanguageServer::Planning::PlanEditIntent {
+                doc /* The server takes the edit intent with the versions of the text. */
+            }
+            perform action sendPlan : FnLanguageServer::Planning::PlanEditIntent {
+                doc /* The server answers with the plan. */
+            }
+        }
+        part core : RustCoreStructure::RustCore {
+            perform action planProperties : FnRustCoreEdit::PropertyEditing::PlanSetProperties {
+                doc /* The core writes the new short name, multiplicity, visibility, type or direction into the declaration. */
+            }
+        }
+        attribute editIsAllowed : Boolean;
+        first start then modeler.selectElement;
+        succession flow selection of ContextInterfaces::UserAction from modeler.selectElement to host.showProperties {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        succession flow fields of ContextInterfaces::ScreenUpdate from host.showProperties to modeler.editField {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        succession flow fieldEdit of ContextInterfaces::UserAction from modeler.editField to host.applyEdit {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first host.applyEdit then host.changeProperties;
+        first host.changeProperties then host.checkAllowed;
+        first host.checkAllowed then editAllowed;
+        decide editAllowed;
+        if editIsAllowed then server.takeIntent;
+        else host.tellRefusal;
+        succession flow refusal of ContextInterfaces::ScreenUpdate from host.tellRefusal to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        succession flow editIntent of InterfacesL1::LspMessage from host.checkAllowed to server.takeIntent {
+            @Via { interfaceName = "languageServerProtocol"; }
+        }
+        succession flow operation of InterfacesL1::CoreRequest from server.takeIntent to core.planProperties {
+            @Via { interfaceName = "serverCoreCalls"; }
+        }
+        succession flow plan of InterfacesL1::CoreResult from core.planProperties to server.sendPlan {
+            @Via { interfaceName = "serverCoreCalls"; }
+        }
+        succession flow planAnswer of InterfacesL1::LspReply from server.sendPlan to host.saveText {
+            @Via { interfaceName = "languageServerProtocol"; }
+        }
+        succession flow newValue of ContextInterfaces::ScreenUpdate from host.saveText to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.seeResult then done;
+    }
+    #OperationalActivity use case def FindAndReplaceInModel {
+        doc /* The modeler replaces a name or a text of documentation in the whole model (SysML: Find and Replace in Model): every match is listed first, and nothing changes until the modeler agrees. A rename is carried into the open projects that depend on this one. */
+        subject editor : SystemStructure::SysMLEditor;
+        actor modeler : Context::Modeler;
+        perform action steps : FindAndReplaceInModelFlow;
+    }
+    #UserFlow action def FindAndReplaceInModelFlow {
+        doc /* The extension asks the server what would change, shows the list and asks; after the answer the server plans the change through the rename planner of the core, follows it into the dependent projects, and the extension saves all files at once; a name clash refuses the whole replace. */
+        part modeler : Context::Modeler {
+            perform action typeFindReplace {
+                doc /* The modeler runs Find and Replace in Model and types the text to find, the replacement and the scope (names, documentation or both). */
+            }
+            perform action answerConfirm {
+                doc /* The modeler agrees, or cancels. */
+            }
+            perform action seeResult {
+                doc /* The modeler sees the new text in the files, and the list of files and projects changed, or the reason why the whole replace was refused. */
+            }
+        }
+        part host : ExtensionHostStructure::ExtensionHost {
+            perform action askTexts : FnExtensionHost::Applying::FindReplaceCommand {
+                doc /* The extension takes the two texts and asks the server for a preview of every match. */
+            }
+            perform action askConfirm : FnExtensionHost::Applying::AskEditQuestion {
+                doc /* The extension shows what would change and asks the modeler to apply it. */
+            }
+            perform action applyReplace : FnExtensionHost::Editing::FindAndReplaceInModel {
+                doc /* The model service asks the server for the plan of the replace. */
+            }
+            perform action saveText : FnExtensionHost::Applying::ApplyPlanToWorkspace {
+                doc /* The extension applies all edits as one workspace edit and saves the files. */
+            }
+        }
+        part server : LanguageServerStructure::LanguageServer {
+            perform action takePreview : FnLanguageServer::Planning::PreviewEditIntent {
+                doc /* The server asks the core for the matches; nothing is planned that the client applies. */
+            }
+            perform action takePlan : FnLanguageServer::Planning::PlanEditIntent {
+                doc /* The server takes the edit intent. */
+            }
+            perform action followDependents : FnLanguageServer::Following::FollowIntoDependents {
+                doc /* The server finds the open projects that depend on this one and has the replace planned in each; a project it only finds on disk is named in the answer. */
+            }
+        }
+        part core : RustCoreStructure::RustCore {
+            perform action planReplace : FnRustCoreEdit::Refactoring::PlanFindReplace {
+                doc /* The core changes names through the rename planner and documentation as text, and refuses a name clash for the whole replace. */
+            }
+        }
+        attribute replaceConfirmed : Boolean;
+        first start then modeler.typeFindReplace;
+        succession flow findReplace of ContextInterfaces::UserAction from modeler.typeFindReplace to host.askTexts {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        succession flow previewRequest of InterfacesL1::LspMessage from host.askTexts to server.takePreview {
+            @Via { interfaceName = "languageServerProtocol"; }
+        }
+        succession flow matches of InterfacesL1::LspReply from server.takePreview to host.askConfirm {
+            @Via { interfaceName = "languageServerProtocol"; }
+        }
+        succession flow matchList of ContextInterfaces::ScreenUpdate from host.askConfirm to modeler.answerConfirm {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.answerConfirm then confirmed;
+        decide confirmed;
+        if replaceConfirmed then host.applyReplace;
+        else done;
+        succession flow confirm of ContextInterfaces::UserAction from modeler.answerConfirm to host.applyReplace {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        succession flow editIntent of InterfacesL1::LspMessage from host.applyReplace to server.takePlan {
+            @Via { interfaceName = "languageServerProtocol"; }
+        }
+        succession flow operation of InterfacesL1::CoreRequest from server.takePlan to core.planReplace {
+            @Via { interfaceName = "serverCoreCalls"; }
+        }
+        succession flow plan of InterfacesL1::CoreResult from core.planReplace to server.followDependents {
+            @Via { interfaceName = "serverCoreCalls"; }
+        }
+        succession flow planAnswer of InterfacesL1::LspReply from server.followDependents to host.saveText {
+            @Via { interfaceName = "languageServerProtocol"; }
+        }
+        succession flow replaced of ContextInterfaces::ScreenUpdate from host.saveText to modeler.seeResult {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.seeResult then done;
     }
 }

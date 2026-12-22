@@ -387,4 +387,8 @@ package ReqModelTreeView {
     satisfy ModelTreeViewCapability::ExpressionsInTheTree by ExtensionHostStructure::ModelTreeView;
     satisfy ModelTreeViewCapability::ScopedSearchAndShownIn by ExtensionHostStructure::ModelTreeView;
     satisfy ModelTreeViewCapability::ScopedSearchAndShownIn by ExtensionHostDiagramStructure::DiagramState;
+    // derived from 27 of 26 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy ModelTreeViewCapability by ExtensionHostStructure::ExtensionHost;
+    // derived from 4 of 26 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy ModelTreeViewCapability by RustCoreStructure::RustCore;
 }

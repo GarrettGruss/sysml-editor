@@ -319,7 +319,8 @@ class Gen:
         els += [f'start of {e.qn}', f'done of {e.qn}']
         q = (f'Who does each of the {steps} steps of "{words(base)}", and what passes between the {lanes} parts?' if fam == 'flow'
              else f'What happens inside the step "{words(base)}", and who does each part of it?')
-        s.add('flows' if fam == 'flow' else 'details', path, 'actionFlow', e.qn, name, q, els,
+        s.add('flows' if fam == 'flow' else 'details', path, 'actionFlow', e.qn, name, q,
+              els if s.lim.get('flow-element-list', 'explicit') == 'explicit' else None,
               legend=first_sentence(s.doc(e), 400), note=f'{steps} steps, {lanes} lanes',
               )
         s.flow_size[path] = steps + (len(els) - steps) + 1

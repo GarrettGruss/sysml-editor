@@ -60,4 +60,12 @@ package ReqDodafDocument {
     satisfy DodafDocumentCapability::NeverWritesTheModel by RustCoreEditStructure::DodafTools;
     satisfy DodafDocumentCapability::AgentSkill by CliStructure::SkillsInstall;
     satisfy DodafDocumentCapability::AgentSkill by McpServerStructure::AgentGuides;
+    // derived from 4 of 5 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy DodafDocumentCapability by ExtensionHostStructure::ExtensionHost;
+    // derived from 4 of 5 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy DodafDocumentCapability by RustCoreStructure::RustCore;
+    // derived from 1 of 5 requirements (leaves of Cli satisfy them); not a judgement of its own
+    satisfy DodafDocumentCapability by CliStructure::Cli;
+    // derived from 1 of 5 requirements (leaves of McpServer satisfy them); not a judgement of its own
+    satisfy DodafDocumentCapability by McpServerStructure::McpServer;
 }
