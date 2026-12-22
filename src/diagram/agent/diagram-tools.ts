@@ -5,7 +5,7 @@ import { addElements, createDiagram, leftOutAnswer } from "../create.js";
 import { describeDiagram } from "../describe.js";
 import { removeItems } from "../edits.js";
 import { DIAGRAM_KINDS, type DiagramDocument, type DiagramKind } from "../../shared/diagram-format.js";
-import { isLayoutStrategy, joinGroup, readGroupsArgument, unknownStrategy } from "../../shared/diagram-groups.js";
+import { GROUPS_WIN, isLayoutStrategy, joinGroup, readGroupsArgument, unknownStrategy } from "../../shared/diagram-groups.js";
 import { resolveDiagram, type SourceMapper } from "../resolve.js";
 import { buildViewModel } from "../view-model.js";
 import { buildDiagrams } from "../build-diagrams.js";
@@ -285,7 +285,7 @@ const createDiagramTool: ToolDefinition = {
     "or sequence (root: an occurrence, part or interaction that owns `message` usages; lifelines and the messages between them in time order). A root that does not fit the kind is refused with the reason. " +
     "`elements` optionally restricts the members shown to those qualified names. `path` is workspace-relative and must end in .sysmld; by default the file is created beside the root's source file under the element's name, " +
     "and an existing file is never overwritten (a numbered name is used, or an explicit existing path is rejected). The new diagram has no stored positions; the editor lays it out when it is opened. " +
-    "Changes the diagram file only, never the model. Not available in an untrusted workspace.",
+    "Changes the diagram file only, never the model. When everything is on it, one call of sysml_layout_diagram without options places the nodes, measures the result and tells whether it is done. Not available in an untrusted workspace.",
   inputSchema: {
     type: "object",
     properties: {
@@ -347,6 +347,7 @@ const addToDiagram: ToolDefinition = {
     "Add model elements to an existing diagram as nodes (relationship statements such as satisfy or connect become edges when both ends are on the diagram). " +
     "`elements` are qualified names. Elements already on the diagram are left alone. Adding a node draws the lines between that node and the nodes shown, of a kind the diagram shows already or draws as its main lines (Action Flow View: succession and flow; State Transition View: transition; Sequence View: message; Requirements View: satisfy, verify, derivation; Interconnection View: connection, interface, binding, flow; General View: allocation, connection, interface, binding, flow, succession, transition, message, satisfy, verify, derivation), and never a line between two nodes that were both on the diagram before; `lines` names more kinds (for example dependency) to draw among all shown nodes, also when the elements are on the diagram already. The answer lists the lines drawn in `linesDrawn` and, in `linesLeftOut`, how many it did not draw by kind and how to add them. Changes the diagram only, never the model, as one edit: if the diagram is open in an editor the change is applied " +
     "to the open document as an undoable, unsaved edit (the tab shows it as modified); if it is not open the file is written. Returns JSON with `applied` (editor, file or none), what was added and the diagram as it is now. " +
+    "When everything is on it, one call of sysml_layout_diagram without options places the nodes, measures the result and tells whether it is done. " +
     "Not available in an untrusted workspace.",
   inputSchema: {
     type: "object",
@@ -433,12 +434,12 @@ const removeFromDiagram: ToolDefinition = {
 
 // ------------------------------------------------------------------ sysml_layout_diagram
 
-const GROUPS_SCHEMA: JsonSchema = {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string", "minLength": 1}, "title": {"type": "string"}, "members": {"type": "array", "items": {"type": "string", "minLength": 1}}, "layout": {"type": "object", "properties": {"algorithm": {"type": "string", "enum": ["layered", "row", "column", "columns", "tree", "radial", "stress", "grid"]}, "direction": {"type": "string", "enum": ["down", "right", "left", "up"]}, "order": {"type": "string", "enum": ["given", "auto"]}}, "additionalProperties": false}, "hull": {"type": "string", "enum": ["none", "dashed"]}}, "required": ["id", "members"], "additionalProperties": false}, description: "Replaces the layout groups of the diagram (view data stored in the file; `[]` removes them): each `{ id, members, title?, layout?: { algorithm?, direction?, order? }, hull?: \"none\" | \"dashed\" }`. `members` are node ids (from sysml_read_diagram) and group ids (nesting); a node is in at most one group. A group is laid out as its own level; `algorithm` is one of layered, row, column, columns, tree, radial, stress, grid, `order` is `given` or `auto`, `hull: dashed` draws a dashed border with the title."};
+const GROUPS_SCHEMA: JsonSchema = {"type": "array", "items": {"type": "object", "properties": {"id": {"type": "string", "minLength": 1}, "title": {"type": "string"}, "members": {"type": "array", "items": {"type": "string", "minLength": 1}}, "layout": {"type": "object", "properties": {"algorithm": {"type": "string", "enum": ["layered", "row", "column", "columns", "tree", "radial", "stress", "grid"]}, "direction": {"type": "string", "enum": ["down", "right", "left", "up"]}, "order": {"type": "string", "enum": ["given", "auto"]}}, "additionalProperties": false}, "hull": {"type": "string", "enum": ["none", "dashed"]}}, "required": ["id", "members"], "additionalProperties": false}, description: "Replaces the layout groups of the diagram (stored in the file; `[]` removes them) and always takes the new layout: each `{ id, members, title?, layout?: { algorithm?, direction?, order? }, hull?: \"none\" | \"dashed\" }`. `members` are node ids (from sysml_read_diagram) and group ids (nesting); a node is in at most one group. A group is laid out as its own level; `order: given` keeps the members in the listed order, `hull: dashed` draws a dashed border with the title."};
 
 const layoutDiagram: ToolDefinition = {
   name: "sysml_layout_diagram",
   description:
-    "Arrange the nodes and edges of a diagram again (automatic layout). For more than two diagrams use sysml_build_diagrams. Without options it chooses the arrangement itself: `strategy` and `groups` are only for a diagram whose layout still misses the bar. Pinned nodes and nodes the user placed by hand keep their position and size unless `replacePlaced` is true. " +
+    "Arrange the nodes and edges of a diagram again (automatic layout). For more than two diagrams use sysml_build_diagrams. Without options it chooses the arrangement and, when nothing else meets the bar, the direction itself; one call is enough when `line` is `ok`. `strategy` and `groups` are only for a diagram that still misses the bar. Pinned nodes and nodes the user placed by hand keep their position and size unless `replacePlaced` is true. " +
     "If the diagram is open in an editor this runs the editor's Auto-layout command: the new layout is shown at once as an undoable, unsaved edit. If it is not open, no editor tab is opened: a temporary panel lays it out by the same rules and the file is saved with the positions, sizes and routes; the editor cannot undo that write, so commit the file first if you may want it back. Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is no layout engine and the call is refused, changing nothing. " +
     "Returns JSON with `applied` (editor, file or none), the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept, note, meetsBar, problems, line, size, placedKept, strategy, candidates }: `line` is `ok` or exactly what is wrong with the elements concerned (codes crossings, line-through-node, node-overlap, label-over-node, outside, unresolved), counted on the lines as drawn; `problems` lists them with the items concerned; " +
     "`size` is { elements, max, over, split }; `strategy` names the arrangement that was kept (`layered` is the layout without one; it is told, not stored, unless you passed `strategy`) and `candidates` every arrangement that was tried with its crossings, other problems and size. When the new layout is worse than the current one (fewest problems other than crossings, then fewest crossings, then smallest area) it is not applied (`kept: true`) unless `force` is true; a new `direction` always takes the new layout. Only the diagram changes. Not available in an untrusted workspace.",
@@ -447,10 +448,10 @@ const layoutDiagram: ToolDefinition = {
     properties: {
       full: fullProp,
       path: pathProp,
-      direction: { type: "string", enum: ["down", "right", "left", "up"], description: "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom), right (left to right), left (right to left) or up (bottom to top). Omit to keep the current direction." },
+      direction: { type: "string", enum: ["down", "right", "left", "up"], description: "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom), right (left to right), left (right to left) or up (bottom to top). Omit to keep the current direction, unless only the other one meets the bar (the note says so)." },
       force: { type: "boolean", description: "Apply the new layout even when it is worse than the current one (default false: the previous layout is kept then)." },
       replacePlaced: { type: "boolean", description: "Also lay out the nodes the user placed by hand (default false: they keep their position and size, as pinned nodes do; the answer's `placedKept` counts them)." },
-      strategy: { type: "string", minLength: 1, description: "Names the arrangement: `auto` (default, clears a stored choice: the layout tries the arrangements that fit the diagram, `tree`, `two-sided` or `hub`, measures each and keeps the best) or one to use and store (style.layoutStrategy): `tree`, `two-sided`, `hub` or an algorithm: `layered`, `row`, `column`, `columns`, `radial`, `stress`, `grid`. A strategy that is named always takes the new layout. Groups stored in the diagram win over automatic arrangements." },
+      strategy: { type: "string", minLength: 1, description: "Rarely needed. The arrangement to use and store: `tree`, `two-sided` (two facing columns), `hub` (one node with its partners around it), `layered`, `row`, `column`, `columns`, `radial`, `stress` or `grid`; its layout is always taken. `auto` clears a stored one: the layout then tries those that fit and keeps the best, as it does by default. Refused when the diagram has groups." },
       groups: GROUPS_SCHEMA,
     },
     required: ["path"],
@@ -467,13 +468,16 @@ const layoutDiagram: ToolDefinition = {
     if (strategy !== undefined && (typeof strategy !== "string" || (strategy !== "auto" && !isLayoutStrategy(strategy)))) throw new ToolError(unknownStrategy(String(strategy)));
     let groups: ReturnType<typeof readGroupsArgument> | undefined;
     try { groups = input.groups === undefined ? undefined : readGroupsArgument(input.groups); } catch (e) { throw new ToolError((e as Error).message); }
+    const named = strategy !== undefined && strategy !== "auto";
     if (strategy !== undefined || groups !== undefined) {
       await svc.edit(path, "Layout Strategy", (doc) => {
         let next: DiagramDocument = doc;
-        if (strategy !== undefined) {
+        if (named && (groups ?? doc.groups)?.length) throw new ToolError(GROUPS_WIN);
+        // New groups replace a stored strategy, which they would win over.
+        if (strategy !== undefined || groups?.length) {
           const { style: old, ...rest } = next;
           const style: Record<string, unknown> = { ...old };
-          if (strategy === "auto") delete style.layoutStrategy; else style.layoutStrategy = strategy;
+          if (!named) delete style.layoutStrategy; else style.layoutStrategy = strategy;
           next = Object.keys(style).length ? { ...rest, style } : (rest as DiagramDocument);
         }
         if (groups !== undefined) {
@@ -483,7 +487,7 @@ const layoutDiagram: ToolDefinition = {
         return JSON.stringify(next) === JSON.stringify(doc) ? undefined : next;
       });
     }
-    const r = await svc.layout(path, d, input.force === true || strategy !== undefined || groups !== undefined, input.replacePlaced === true, ctx.diagramMaxElements?.() ?? 20);
+    const r = await svc.layout(path, d, input.force === true || named || groups !== undefined, input.replacePlaced === true, ctx.diagramMaxElements?.() ?? 20);
     return wrote(ctx, r, r.layout ? { layout: r.layout } : {}, input.full === true);
   },
 };

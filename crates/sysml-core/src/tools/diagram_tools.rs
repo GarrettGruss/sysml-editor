@@ -1641,7 +1641,13 @@ fn layout(ctx: &ToolContext, a: &Value) -> Handled {
     check_strategy(a.get("strategy"))?;
     check_groups(a.get("groups"))?;
     let path = checked_path(a)?;
-    load(ctx, &path)?;
+    let f = load(ctx, &path)?;
+    let named = a.get("strategy").is_some_and(|s| s != "auto");
+    let stored = f.doc.as_ref().ok().and_then(|d| d.get("groups"));
+    let groups = a.get("groups").or(stored).and_then(Value::as_array);
+    if named && groups.is_some_and(|g| !g.is_empty()) {
+        return Err(crate::diagram::groups::GROUPS_WIN.into());
+    }
     Err(format!(
         "sysml_layout_diagram needs {path} open in the diagram editor: the automatic layout is computed by the editor's diagram view. Nothing was changed. Open the diagram (for example with sysml_ui_diagram and gesture {{\"kind\":\"flush\"}}), then call the tool again."
     ))

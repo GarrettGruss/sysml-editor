@@ -4,7 +4,7 @@ import { barProblems, type BarResult } from "./bar.js";
 import { absoluteBoxes, type Box, type Measure } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
 import { buildSvg, mergeCandidates } from "./svg.js";
-import { namedCandidate, strategyCandidates } from "./layout-strategies.js";
+import { jointLines, namedCandidate, strategyCandidates } from "./layout-strategies.js";
 
 export interface WholeLayout {
   boxes: NodeBox[];
@@ -13,16 +13,23 @@ export interface WholeLayout {
   bar: BarResult;
   /** The strategy of the layout that was kept: `layered` is today's layout; the others are those of D216. Told, not stored. */
   strategy: string;
+  /** Set when the layout that was kept runs another way than the diagram says: stored with it, so that the direction shown is the one drawn. */
+  direction?: Direction;
   /** Every layout that was tried and measured, the kept one among them (D217). */
   candidates: { strategy: string; crossings: number; problems: number; width: number; height: number }[];
 }
 
-/** Time after which no further candidate is started and the best so far is used (D219, TBR). */
-export const LAYOUT_BUDGET_MS = 5000;
-/** A diagram that meets the bar with at most this many crossings is left as the first layout made it (TBR). */
+type Direction = NonNullable<ViewModel["layoutDirection"]>;
+
+/**
+ * The most layouts that are tried, by the nodes plus lines of the diagram (D219, TBR). A count and not a time limit: the same diagram
+ * gets the same layout on a slow machine too.
+ */
+export const maxCandidates = (vm: ViewModel): number => { const n = vm.nodes.length + vm.edges.length; return n <= 60 ? 10 : n <= 100 ? 4 : n <= 150 ? 2 : 1; };
+/** A layout that meets the bar with at most this many crossings ends the search (TBR). */
 const GOOD_ENOUGH = 2;
-/** When both meet the bar and the crossings differ by this much or less, the layout with the clearly smaller area wins (D216, TBR). */
-const SAME_CROSSINGS = 2, CLEARLY_SMALLER = 0.85;
+/** When both meet the bar and the crossings differ by this much or less, only a much smaller layout replaces an earlier one: a person keeps the look they know (D216, TBR). */
+const SAME_CROSSINGS = 3, MUCH_SMALLER = 0.65;
 
 const otherProblems = (b: BarResult): number => b.problems.filter((p) => p.code !== "crossings").reduce((t, p) => t + p.count, 0);
 /** Whether the layout measured `x` is better than `y` by the order of D216 step 4, with a margin so that a layout that meets the bar changes only for a clearly better one. */
@@ -33,7 +40,7 @@ export function isBetter(x: BarResult, y: BarResult): boolean {
   if (x.meetsBar) {
     const d = y.crossings - x.crossings;
     if (Math.abs(d) > SAME_CROSSINGS) return d > 0;
-    return x.width * x.height < CLEARLY_SMALLER * y.width * y.height;
+    return x.width * x.height < MUCH_SMALLER * y.width * y.height;
   }
   return x.crossings !== y.crossings ? x.crossings < y.crossings : x.width * x.height < y.width * y.height;
 }
@@ -41,51 +48,48 @@ export function isBetter(x: BarResult, y: BarResult): boolean {
 /**
  * Lay the whole diagram out again around the nodes in `keep`, which stay where they are (pinned, or placed by hand, D217). `rel` holds
  * the boxes as drawn now, relative to the parent. A kept container never grows over its neighbours: when its contents, laid out anew,
- * would no longer fit in it, they stay as they are too.
+ * would no longer fit in it, they stay as they are too. `turn`: a stored direction may be changed when nothing meets the bar in it.
  */
-export async function wholeLayout(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: ReadonlySet<string>, elk: ElkLike, measure: Measure, opts: { budgetMs?: number; strategy?: string } = {}): Promise<WholeLayout> {
-  const t0 = Date.now(), budget = opts.budgetMs ?? LAYOUT_BUDGET_MS;
-  const stored = opts.strategy ?? vm.layoutStrategy;
-  const named = namedCandidate(vm, stored);
-  // Hand-placed and pinned nodes stay, and a strategy is the arrangement of the whole level: with kept nodes only today's layout runs.
-  const tried: { strategy: string; layout: WholeLayout; ms: number }[] = [];
-  const attempt = async (strategy: string, v: ViewModel): Promise<void> => {
-    const at = Date.now();
-    const layout = await layoutOne(v, rel, keep, elk, measure, v !== vm && v.groups !== vm.groups);
-    tried.push({ strategy, layout: { ...layout, strategy, candidates: [] }, ms: Date.now() - at });
+export async function wholeLayout(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: ReadonlySet<string>, elk: ElkLike, measure: Measure, opts: { max?: number; turn?: boolean } = {}): Promise<WholeLayout> {
+  const max = opts.max ?? maxCandidates(vm);
+  const tried: Omit<WholeLayout, "candidates">[] = [];
+  // The search ends with a layout that has hardly a crossing, or an arrangement that meets the bar and beats the first layout.
+  const good = (l: Omit<WholeLayout, "candidates">, i: number): boolean => l.bar.meetsBar && (l.bar.crossings <= GOOD_ENOUGH || (i > 0 && isBetter(l.bar, tried[0]!.bar)));
+  /** Tries one layout, unless the search is over. */
+  const attempt = async (strategy: string, v: ViewModel, direction?: Direction): Promise<void> => {
+    if (tried.length && (tried.length >= max || tried.some(good))) return;
+    // Between two layouts the view answers the user.
+    if (tried.length) await new Promise((r) => setTimeout(r, 0));
+    const l = await layoutOne(direction ? { ...v, layoutDirection: direction } : v, rel, keep, elk, measure);
+    tried.push({ ...l, strategy, ...(direction ? { direction } : {}) });
   };
-  const within = (): boolean => Date.now() - t0 + Math.max(0, ...tried.map((t) => t.ms)) < budget;
-  if (named && keep.size === 0) await attempt(named.strategy, named.vm);
+  const named = keep.size === 0 ? namedCandidate(vm, vm.layoutStrategy) : undefined;
+  if (named) await attempt(named.strategy, named.vm);
   else {
     await attempt("layered", vm);
-    const first = tried[0]!.layout.bar;
-    const auto = stored === undefined || stored === "auto";
-    if (auto && keep.size === 0 && !(first.meetsBar && first.crossings <= GOOD_ENOUGH)) {
-      for (const c of strategyCandidates(vm)) if (within()) await attempt(c.strategy, c.vm);
-      // Nothing meets the bar: the same arrangements in the other directions, also when one is stored (the boxes are saved, so the direction need not be).
-      if (!tried.some((t) => t.layout.bar.meetsBar) && vm.kind !== "sequence") {
+    const first = tried[0]!.bar;
+    // Hand-placed and pinned nodes stay, and a strategy is the arrangement of the whole level: with kept nodes only today's layout runs.
+    if ((vm.layoutStrategy === undefined || vm.layoutStrategy === "auto") && keep.size === 0) {
+      const more = strategyCandidates(vm);
+      const joint = first.meetsBar ? undefined : jointLines(vm);
+      if (joint) await attempt(joint.strategy, joint.vm);
+      for (const c of more) await attempt(c.strategy, c.vm);
+      // Nothing meets the bar: the same in the other direction (right for down). Never up or left: they only mirror, and a flow would start at the end.
+      if (vm.kind !== "sequence" && (opts.turn === true || vm.layoutDirection === undefined) && !tried.some((t) => t.bar.meetsBar)) {
         const cur = vm.layoutDirection ?? (vm.kind === "actionFlow" || vm.kind === "stateTransition" ? "down" : "right");
-        const others = (["down", "right", "up", "left"] as const).filter((d) => d !== cur);
-        const bases = tried.filter((t) => t.strategy !== "layered").map((t) => t.strategy);
-        for (const d of others) {
-          if (tried.some((t) => t.layout.bar.meetsBar)) break;
-          if (within()) await attempt(`layered:${d}`, { ...vm, layoutDirection: d });
-        }
-        for (const c of strategyCandidates(vm)) for (const d of others.slice(0, 2)) {
-          if (tried.some((t) => t.layout.bar.meetsBar)) break;
-          if (within()) await attempt(`${c.strategy}:${d}`, { ...c.vm, layoutDirection: d });
-        }
-        void bases;
+        const other = cur === "down" || cur === "up" ? "right" : "down";
+        // An arrangement whose groups all have a direction of their own would come out the same.
+        for (const c of [{ strategy: "layered", vm }, ...more.filter((m) => m.vm.groups?.some((g) => g.layout?.direction === undefined))]) await attempt(c.strategy, c.vm, other);
       }
     }
   }
   let best = tried[0]!;
-  for (const t of tried.slice(1)) if (isBetter(t.layout.bar, best.layout.bar)) best = t;
-  return { ...best.layout, candidates: tried.map((t) => ({ strategy: t.strategy, crossings: t.layout.bar.crossings, problems: otherProblems(t.layout.bar), width: t.layout.bar.width, height: t.layout.bar.height })) };
+  for (const t of tried.slice(1)) if (isBetter(t.bar, best.bar)) best = t;
+  return { ...best, candidates: tried.map((t) => ({ strategy: t.direction ? `${t.strategy}:${t.direction}` : t.strategy, crossings: t.bar.crossings, problems: otherProblems(t.bar), width: t.bar.width, height: t.bar.height })) };
 }
 
 /** One layout of the whole diagram, measured. */
-async function layoutOne(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: ReadonlySet<string>, elk: ElkLike, measure: Measure, reload = false): Promise<WholeLayout> {
+async function layoutOne(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: ReadonlySet<string>, elk: ElkLike, measure: Measure): Promise<Omit<WholeLayout, "strategy" | "candidates">> {
   const run = async (kept: ReadonlySet<string>) => {
     const stripped: ViewModel = {
       ...vm,
@@ -113,16 +117,17 @@ async function layoutOne(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: Rea
   const boxes = vm.nodes.flatMap((n) => { const now = layout.boxes.get(n.id), was = keep.has(n.id) ? rel.get(n.id) : undefined; const b = now && was && Math.abs(now.w - was.w) <= 1 && Math.abs(now.h - was.h) <= 1 ? { ...now, w: was.w, h: was.h } : now; return b ? [{ id: n.id, x: b.x, y: b.y, w: b.w, h: b.h }] : []; });
   const edges = vm.edges.flatMap((e) => { const p = merged.has(e.id) ? undefined : svg.routes.get(e.id); return p && p.length >= 2 ? [{ id: e.id, points: p.map((q) => ({ x: q.x, y: q.y })) }] : []; });
   const sequence = vm.kind === "sequence";
-  if (!reload) return { boxes, edges, bar: barProblems(stripped, absoluteBoxes(stripped, layout.boxes), svg.routes, svg.labels, { sequence }), strategy: "layered", candidates: [] };
-  // A strategy is not stored, so the file is drawn again without its groups, from the boxes and routes saved: that is what is measured.
-  const { groups: _g, ...plain } = stripped;
+  if (sequence) return { boxes, edges, bar: barProblems(stripped, absoluteBoxes(stripped, layout.boxes), svg.routes, svg.labels, { sequence }) };
+  // Measured as the saved file is drawn again, from its boxes and routes and without the groups of a strategy, which are not stored.
+  const { groups, autoGroups, ...plain } = stripped;
   const byBox = new Map(boxes.map((b) => [b.id, b] as const)), byRoute = new Map(edges.map((e) => [e.id, e.points] as const));
   const again: ViewModel = {
     ...plain,
+    ...(groups && !autoGroups ? { groups } : {}),
     nodes: plain.nodes.map((n) => { const b = byBox.get(n.id); return b ? { ...n, geometry: { x: b.x, y: b.y, w: b.w, h: b.h } } : n; }),
     edges: plain.edges.map((e) => { const p = byRoute.get(e.id); return p ? { ...e, points: p } : e; }),
   };
   const drawn = await layoutDiagram(again, elk, measure);
   const svg2 = buildSvg(again, drawn.boxes, measure, {}, { routes: drawn.routes });
-  return { boxes, edges, bar: barProblems(again, absoluteBoxes(again, drawn.boxes), svg2.routes, svg2.labels, { sequence }), strategy: "layered", candidates: [] };
+  return { boxes, edges, bar: barProblems(again, absoluteBoxes(again, drawn.boxes), svg2.routes, svg2.labels, { sequence }) };
 }

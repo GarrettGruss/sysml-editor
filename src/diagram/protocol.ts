@@ -54,7 +54,7 @@ export interface EdgePoints {
 export type DiagramEdit =
   /** `routes` and `drop`: the stored routes of lines at the moved or resized nodes, adjusted by the webview (or to be removed), in the same edit. */
   | { kind: "layout"; label: "Move" | "Resize" | "Nudge" | "Align"; boxes: BoxPatch[]; routes?: EdgePoints[]; drop?: string[]; /** Nodes pinned in the same edit (a Ctrl drag, D144). */ pin?: string[]; /** Of `boxes`, the nodes the user placed (D217); the others only followed (a container that grew). */ placed?: string[] }
-  | { kind: "autoLayout"; boxes: NodeBox[]; edges: EdgePoints[]; /** The bar of the layout as drawn (D217). */ bar?: BarSummary; /** Nodes placed by hand that this layout placed anew: they lose their mark (D217). */ replaced?: string[] }
+  | { kind: "autoLayout"; boxes: NodeBox[]; edges: EdgePoints[]; /** The bar of the layout as drawn (D217). */ bar?: BarSummary; /** The direction the layout runs in, when it is not the one the diagram had: stored with it (D216). */ direction?: "down" | "right" | "left" | "up"; /** Nodes placed by hand that this layout placed anew: they lose their mark (D217). */ replaced?: string[] }
   /** The per-diagram style (D35): show or hide the descriptions (first `doc`) on the nodes. Layout only; the `.sysml` text is untouched. */
   | { kind: "style"; descriptions?: boolean; /** The legend of the kinds drawn (D49). */ legend?: boolean; containment?: boolean; /** Layout direction (D71). */ layoutDirection?: "down" | "right" | "left" | "up"; /** Quick handles on or off (#680). */ quickHandles?: boolean; /** Draw the owner of a Sequence View as its context (#788). */ sequenceContext?: boolean }
   /** Show or hide compartments of one node (D49); `hidden` lists the titles that are hidden. Diagram style only. */
@@ -137,7 +137,7 @@ export type HostToWebview =
   | { type: "exportPng"; requestId: number; theme: PngTheme; /** The SVG text of the whole diagram instead of a PNG (`pngResult.svg`). */ svg?: boolean; /** Cap on the image width in px (default 1600). */ maxWidth?: number; /** Test artifact: the editor window with the palette and properties panel drawn from the live DOM, in the editor's own theme. */ panels?: boolean }
   | { type: "getMetrics"; requestId: number }
   /** `whole`: Auto-layout lays out the whole diagram even when nodes are selected (the agent tool). */
-  | { type: "command"; name: DiagramCommand; whole?: boolean; /** With `whole`: nodes placed by hand keep their box (D217). */ keepPlaced?: boolean }
+  | { type: "command"; name: DiagramCommand; whole?: boolean; /** With `whole`: nodes placed by hand keep their box (D217). */ keepPlaced?: boolean; /** The layout may run in another direction than the stored one when nothing meets the bar in it (D216). */ turn?: boolean }
   /** The host cleared its hover state: the webview reports its next hover even when it is unchanged. */
   | { type: "resetHover" }
   /**

@@ -118,6 +118,22 @@ fn the_layout_arguments_are_checked() {
         json!({"path": "d.sysmld", "groups": [{"id": "g", "members": []}, {"id": "g", "members": []}]}),
     );
     assert!(e.contains("Group id \"g\" is used twice."), "{e}");
+    // The groups of the diagram, or those of the call, would win over the strategy.
+    for a in [
+        json!({"path": "d.sysmld", "strategy": "hub"}),
+        json!({"path": "d.sysmld", "strategy": "hub", "groups": [{"id": "g", "members": ["n1"]}]}),
+    ] {
+        let e = layout(a);
+        assert!(
+            e.contains("they win over a strategy: pass `groups: []`"),
+            "{e}"
+        );
+    }
+    let e = layout(json!({"path": "d.sysmld", "strategy": "hub", "groups": []}));
+    assert!(
+        e.contains("needs d.sysmld open in the diagram editor"),
+        "{e}"
+    );
     // A valid call is refused only because there is no layout engine.
     let e = layout(json!({"path": "d.sysmld", "strategy": "auto", "groups": []}));
     assert!(

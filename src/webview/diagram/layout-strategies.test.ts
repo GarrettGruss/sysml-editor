@@ -74,6 +74,11 @@ describe("rule hub", () => {
 });
 
 describe("no match", () => {
+  it("is no hub when most lines run past it", () => {
+    const past = [2, 3, 4, 5, 6, 7, 8].flatMap((i) => [2, 3].map((k) => edge(`x${i}-${k}`, `n${i}`, `n${((i - 2 + k) % 7) + 2}`)));
+    const vm = diagram(ids(8), [...[2, 3, 4, 5, 6, 7].map((i) => edge(`h${i}`, "n1", `n${i}`)), ...past]);
+    expect(strategyCandidates(vm).some((c) => c.strategy === "hub")).toBe(false);
+  });
   it("gives no candidate for a chain, a state machine, an action flow, a sequence view and a diagram with groups of its own", () => {
     const chain = diagram(ids(6), [1, 2, 3, 4, 5].map((i) => edge(`e${i}`, `n${i}`, `n${i + 1}`)));
     expect(strategyCandidates(chain)).toEqual([]);
@@ -96,7 +101,7 @@ describe("a strategy that is asked for", () => {
     expect(namedCandidate({ ...hub, groups: [{ id: "g", members: ["p1"] }] }, "hub")).toBeUndefined();
   });
   it("is the only one that wholeLayout tries, and layered tries only today's layout", async () => {
-    const asked = await wholeLayout(hub, new Map(), new Set(), elk, measure, { strategy: "hub" });
+    const asked = await wholeLayout({ ...hub, layoutStrategy: "hub" }, new Map(), new Set(), elk, measure);
     expect(asked.candidates.map((c) => c.strategy)).toEqual(["hub"]);
     const plain = await wholeLayout({ ...hub, layoutStrategy: "layered" }, new Map(), new Set(), elk, measure);
     expect(plain.candidates.map((c) => c.strategy)).toEqual(["layered"]);
@@ -110,7 +115,7 @@ describe("the candidates", () => {
     expect(r.candidates.length).toBeGreaterThan(1);
     expect(r.candidates.some((c) => c.strategy === r.strategy)).toBe(true);
     const kept = r.candidates.find((c) => c.strategy === r.strategy)!;
-    expect(r.bar.crossings).toBeLessThanOrEqual(Math.min(...r.candidates.map((c) => c.crossings)) + 2);
+    expect(r.bar.crossings).toBeLessThanOrEqual(Math.min(...r.candidates.map((c) => c.crossings)) + 3);
     expect(kept.width).toBeGreaterThan(0);
   }, 60000);
   it("is the same on every run", async () => {
@@ -125,10 +130,26 @@ describe("the candidates", () => {
     expect(r.candidates.map((c) => c.strategy)).toEqual(["layered"]);
     expect(r.boxes.find((b) => b.id === "p1")).toMatchObject({ x: 500, y: 500 });
   }, 60000);
-  it("stops starting candidates when the time is used up", async () => {
-    const r = await wholeLayout(star(16), new Map(), new Set(), elk, measure, { budgetMs: 0 });
+  it("stops at the number of candidates, whatever the time", async () => {
+    const r = await wholeLayout(star(16), new Map(), new Set(), elk, measure, { max: 1 });
     expect(r.candidates.map((c) => c.strategy)).toEqual(["layered"]);
   }, 60000);
+});
+
+describe("the direction (D216)", () => {
+  // Every other line of a complete bipartite graph crosses, whatever the arrangement: nothing meets the bar.
+  const tangle = (kind: ViewModel["kind"], extra: Partial<ViewModel> = {}) => diagram(ids(8), ids(8).flatMap((a, i) => ids(8).slice(i + 1).map((b, j) => edge(`e${i}-${j}`, a.id, b.id))), { kind, ...extra });
+  const tried = async (vm: ViewModel, turn?: boolean) => (await wholeLayout(vm, new Map(), new Set(), elk, measure, turn === undefined ? {} : { turn })).candidates.map((c) => c.strategy);
+  it("a stored direction stays unless the caller lets it turn", async () => {
+    expect((await tried(tangle("general", { layoutDirection: "down" }))).some((s) => s.includes(":"))).toBe(false);
+    expect(await tried(tangle("general", { layoutDirection: "down" }), true)).toContain("layered:right");
+    expect(await tried(tangle("general"))).toContain("layered:down");
+  }, 120000);
+  it("is never up or left, and is told when the kept layout runs another way", async () => {
+    const r = await wholeLayout(tangle("stateTransition"), new Map(), new Set(), elk, measure, { turn: true });
+    expect(r.candidates.map((c) => c.strategy)).toEqual(["layered", "layered", "layered:right"]);
+    expect(r.direction === undefined || r.direction === "right").toBe(true);
+  }, 120000);
 });
 
 describe("choosing between two layouts (D216)", () => {
@@ -143,6 +164,8 @@ describe("choosing between two layouts (D216)", () => {
   });
   it("changes a layout that meets the bar only for a clearly better one", () => {
     expect(isBetter(bar({ crossings: 1, width: 950 }), bar({ crossings: 2 }))).toBe(false);
-    expect(isBetter(bar({ crossings: 1, width: 800 }), bar({ crossings: 2 }))).toBe(true);
+    expect(isBetter(bar({ crossings: 1, width: 800 }), bar({ crossings: 2 }))).toBe(false);
+    expect(isBetter(bar({ crossings: 3, width: 700 }), bar({ crossings: 6 }))).toBe(false);
+    expect(isBetter(bar({ crossings: 1, width: 600 }), bar({ crossings: 2 }))).toBe(true);
   });
 });

@@ -30,7 +30,6 @@ async function laidOut(name: string) {
 describe("generated SV-1 views from nothing (#586)", () => {
   it.each(["SV-1", "SV-1-Structure"])("%s meets the bar and says which strategy it used", async (name) => {
     const w = await laidOut(name);
-    console.log(name, w.strategy, JSON.stringify(w.candidates), JSON.stringify(w.bar.problems.map((p) => [p.code, p.count])));
     expect(w.bar.meetsBar, JSON.stringify(w.bar.problems)).toBe(true);
     expect(w.candidates.length).toBeGreaterThan(0);
   }, 60000);

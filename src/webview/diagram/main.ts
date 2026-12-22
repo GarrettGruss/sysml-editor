@@ -202,8 +202,8 @@ function inSelection(vm: ViewModel, id: string, ids: readonly string[]): boolean
   return false;
 }
 
-/** Auto-layout: the selected nodes, or everything when none is selected, are laid out again and sent as one edit. */
-async function autoLayout(whole = false, keepPlaced = false): Promise<void> {
+/** Auto-layout: the selected nodes, or everything when none is selected, are laid out again and sent as one edit. `turn`: a stored direction may change when nothing meets the bar in it (an agent's layout; the user's own choice stays). */
+async function autoLayout(whole = false, keepPlaced = false, turn = false): Promise<void> {
   const vm = current;
   if (!vm) return;
   const gen = generation;
@@ -217,8 +217,8 @@ async function autoLayout(whole = false, keepPlaced = false): Promise<void> {
     return;
   }
   const keep = new Set([...pinned].filter((id) => lastBoxes.has(id)));
-  const { boxes, edges, bar, strategy, candidates } = await wholeLayout(vm, lastBoxes, keep, elk, measure);
-  sendEdit({ kind: "autoLayout", boxes, edges, bar: { ...bar, strategy, candidates }, replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen, whole);
+  const { boxes, edges, bar, strategy, direction, candidates } = await wholeLayout(vm, lastBoxes, keep, elk, measure, { turn });
+  sendEdit({ kind: "autoLayout", boxes, edges, bar: { ...bar, strategy, candidates }, ...(direction ? { direction } : {}), replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen, whole);
 }
 
 function toolbar(): void {
@@ -450,7 +450,7 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
       break;
     case "command":
       queue = queue.then(async () => {
-        if (m.name === "autoLayout") await autoLayout(m.whole === true, m.keepPlaced === true);
+        if (m.name === "autoLayout") await autoLayout(m.whole === true, m.keepPlaced === true, m.turn === true);
         else if (m.name === "fit") renderer.fit();
         else if (m.name === "zoomIn") renderer.zoomBy(1.25);
         else if (m.name === "zoomOut") renderer.zoomBy(0.8);

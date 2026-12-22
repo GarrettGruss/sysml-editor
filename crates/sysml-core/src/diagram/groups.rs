@@ -36,6 +36,10 @@ pub fn unknown_strategy(name: &str) -> String {
     format!("Unknown strategy \"{name}\": use auto, {}.", all.join(", "))
 }
 
+/// The refusal for a named strategy on a diagram that has (or gets) layout groups; the TypeScript
+/// side has the same words.
+pub const GROUPS_WIN: &str = "The diagram has layout groups, and they win over a strategy: pass `groups: []` with the strategy to remove them, or leave out `strategy`.";
+
 pub const INVALID: &str = "group-invalid";
 pub const UNKNOWN_MEMBER: &str = "group-unknown-member";
 pub const REDUNDANT_MEMBER: &str = "group-redundant-member";

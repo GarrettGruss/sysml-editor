@@ -20,6 +20,9 @@ export const isLayoutStrategy = (name: string): boolean => (LAYOUT_STRATEGIES as
 /** The refusal for a strategy name that is none of them; the Rust core has the same words. */
 export const unknownStrategy = (name: string): string => `Unknown strategy "${name}": use auto, ${[...LAYOUT_STRATEGIES, ...GROUP_ALGORITHMS].join(", ")}.`;
 
+/** The refusal for a named strategy on a diagram that has (or gets) layout groups, which would win over it; the Rust core has the same words. */
+export const GROUPS_WIN = "The diagram has layout groups, and they win over a strategy: pass `groups: []` with the strategy to remove them, or leave out `strategy`.";
+
 /** One group as stored. `members` are node ids and group ids (a group id as a member is nesting); a node or group is in at most one group. */
 export interface DiagramGroup {
   id: string;

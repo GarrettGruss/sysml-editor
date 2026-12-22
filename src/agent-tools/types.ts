@@ -39,6 +39,8 @@ export interface LayoutOptions {
   maxCrossings?: number;
   /** Keep the layout there is, with new nodes placed beside the others, when it meets the bar as drawn. */
   keepGood?: boolean;
+  /** The stored direction was asked for: the layout does not run another way. */
+  keepDirection?: boolean;
 }
 
 /** What `sysml_build_diagrams` needs from the layer that owns the editor (D218). */
@@ -65,6 +67,8 @@ export interface BuildReport {
   unmeasured?: boolean;
   /** The entry changed the direction: the old layout is not worth keeping. */
   turned?: boolean;
+  /** The entry gives the direction, so the layout keeps it. */
+  directed?: boolean;
 }
 
 export interface BuildPlan {

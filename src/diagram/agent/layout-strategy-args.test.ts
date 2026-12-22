@@ -57,18 +57,30 @@ describe("the strategy and groups arguments of sysml_layout_diagram (D216, D217)
     r = await call("sysml_layout_diagram", { path: "d.sysmld", groups: [{ id: "g", members: [] }, { id: "g", members: [] }] });
     expect(r.text).toContain('Group id "g" is used twice.');
   });
-  it("store the strategy and the groups, take the new layout, and auto clears the strategy", async () => {
+  it("refuse a strategy that the groups of the diagram or of the call would win over", async () => {
     const { diagrams, call } = await setup();
-    const r = await call("sysml_layout_diagram", { path: "d.sysmld", strategy: "hub", groups: [{ id: "all", members: ["n1", "n2"], layout: { algorithm: "row" } }] });
-    expect(r.isError).toBeFalsy();
-    const doc = diagrams.files.get("d.sysmld") as DiagramDocument;
-    expect(doc.style).toEqual({ layoutStrategy: "hub" });
-    expect(doc.groups).toEqual([{ id: "all", members: ["n1", "n2"], layout: { algorithm: "row" } }]);
+    const before = JSON.stringify(diagrams.files.get("d.sysmld"));
+    for (const a of [{ strategy: "hub" }, { strategy: "hub", groups: [{ id: "g", members: ["n1"] }] }]) {
+      const r = await call("sysml_layout_diagram", { path: "d.sysmld", ...a });
+      expect(r.isError).toBe(true);
+      expect(r.text).toContain("they win over a strategy: pass `groups: []`");
+    }
+    expect(JSON.stringify(diagrams.files.get("d.sysmld"))).toBe(before);
+  });
+  it("store the strategy or the groups and take the new layout; groups replace a stored strategy, auto clears it", async () => {
+    const { diagrams, call } = await setup();
+    const doc = () => diagrams.files.get("d.sysmld") as DiagramDocument;
+    expect((await call("sysml_layout_diagram", { path: "d.sysmld", strategy: "hub", groups: [] })).isError).toBeFalsy();
+    expect([doc().style, doc().groups]).toEqual([{ layoutStrategy: "hub" }, undefined]);
     expect(diagrams.layoutForce.at(-1)).toBe(true);
-    await call("sysml_layout_diagram", { path: "d.sysmld", strategy: "auto", groups: [] });
-    const cleared = diagrams.files.get("d.sysmld") as DiagramDocument;
-    expect(cleared.style).toBeUndefined();
-    expect(cleared.groups).toBeUndefined();
+    const all = [{ id: "all", members: ["n1", "n2"], layout: { algorithm: "row" } }];
+    await call("sysml_layout_diagram", { path: "d.sysmld", groups: all });
+    expect([doc().style, doc().groups]).toEqual([undefined, all]);
+    await call("sysml_layout_diagram", { path: "d.sysmld", strategy: "tree", groups: [] });
+    await call("sysml_layout_diagram", { path: "d.sysmld", strategy: "auto" });
+    expect(doc().style).toBeUndefined();
+    // `auto` is the default: a worse layout does not replace the current one.
+    expect(diagrams.layoutForce.at(-1)).toBe(false);
   });
   it("leave the file alone and do not force when neither is given", async () => {
     const { diagrams, call } = await setup();

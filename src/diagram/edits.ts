@@ -146,12 +146,15 @@ export function applyBoxPatches(doc: DiagramDocument, patches: readonly BoxPatch
 }
 
 /** Auto-layout: every node gets a new box and every listed edge a new route; routes of other edges are dropped. The nodes in `replaced` lose the mark of a node placed by hand (D217). */
-export function applyAutoLayout(doc: DiagramDocument, boxes: readonly NodeBox[], routes: readonly EdgePoints[], replaced: readonly string[] = []): DiagramDocument | undefined {
+export function applyAutoLayout(doc: DiagramDocument, boxes: readonly NodeBox[], routes: readonly EdgePoints[], replaced: readonly string[] = [], direction?: "down" | "right" | "left" | "up"): DiagramDocument | undefined {
+  // The direction the layout runs in is stored with it, so that the toolbar and the next layout start from what is drawn (D216).
+  const turned = direction ? applyDiagramStyle(doc, { layoutDirection: direction }) : undefined;
+  if (turned) doc = turned;
   const unmarked = setNodeFlag(doc, replaced, "placed", false);
   if (unmarked) doc = unmarked;
   const byId = new Map(boxes.filter(validBox).map((b) => [b.id, b] as const));
   const pts = new Map(routes.filter((r) => Array.isArray(r.points) && r.points.length >= 2 && r.points.every((p) => finite(p?.x) && finite(p?.y))).map((r) => [r.id, r.points] as const));
-  let changed = unmarked !== undefined;
+  let changed = unmarked !== undefined || turned !== undefined;
   const nodes = doc.nodes.map((n) => {
     const b = byId.get(n.id);
     if (!b) return n;

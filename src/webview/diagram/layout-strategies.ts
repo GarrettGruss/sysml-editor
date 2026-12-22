@@ -16,6 +16,8 @@ const MIN_UNITS = 4;
 const TWO_SIDED = 0.8;
 /** A hub has at least this many lines to this many nodes (the threshold of today's code). */
 const HUB_LINES = 6, HUB_PARTNERS = 5;
+/** A hub has at least this share of the lines of its level: with more lines past it than to it, its sides only tangle them (TBR). */
+const HUB_SHARE = 0.4;
 /** From this many partners the hub is also tried with partners on four sides (TBR). */
 const FOUR_SIDES = 8;
 /** A set of more than this many nodes facing a set of at most half its size stands in two columns (TBR). */
@@ -172,13 +174,13 @@ function middleOrder(lv: Level, many: string[], few: string[]): [string[], strin
 }
 
 /** `hub`: a unit with at least 6 lines to at least 5 units, the partners in columns on two sides of it, or on four. */
-function hubOf(lv: Level, order: ReadonlyMap<string, number>): Arrangement[] {
+function hubOf(lv: Level, order: ReadonlyMap<string, number>, named = false): Arrangement[] {
   const nbrs = new Map<string, Pair[]>(lv.units.map((u) => [u, []]));
   for (const p of lv.pairs) { nbrs.get(p.a)!.push(p); nbrs.get(p.b)!.push(p); }
   const lines = (u: string) => nbrs.get(u)!.reduce((t, p) => t + p.forward + p.backward, 0);
   let hub: string | undefined;
   for (const u of lv.units) if (nbrs.get(u)!.length >= HUB_PARTNERS && lines(u) >= HUB_LINES && (hub === undefined || nbrs.get(u)!.length > nbrs.get(hub)!.length)) hub = u;
-  if (hub === undefined) return [];
+  if (hub === undefined || (!named && lines(hub) < HUB_SHARE * lv.pairs.reduce((t, p) => t + p.forward + p.backward, 0))) return [];
   const partners = nbrs.get(hub)!.map((p) => ({ id: p.a === hub ? p.b : p.a, into: p.a === hub ? p.backward : p.forward, from: p.a === hub ? p.forward : p.backward }));
   const partnerIds = new Set(partners.map((p) => p.id));
   const ranked = (ids: string[]) => [...ids].sort((x, y) => order.get(x)! - order.get(y)!);
@@ -242,6 +244,17 @@ export function strategyCandidates(vm: ViewModel): StrategyCandidate[] {
   return out;
 }
 
+/**
+ * A state machine or action flow has no strategy, but when today's layout of it misses the bar its lines are also routed together
+ * (D214), as those of a diagram with groups are: one group round everything, laid out as before.
+ */
+export function jointLines(vm: ViewModel): StrategyCandidate | undefined {
+  if (vm.groups?.length || vm.swimlanes || (vm.kind !== "stateTransition" && vm.kind !== "actionFlow")) return undefined;
+  const ids = new Set(vm.nodes.map((n) => n.id));
+  const members = vm.nodes.filter((n) => n.attachedTo === undefined && !(n.parent !== undefined && ids.has(n.parent))).map((n) => n.id);
+  return members.length ? { strategy: "layered", vm: { ...vm, autoGroups: true, groups: [{ id: "auto:joint", members, layout: { algorithm: "layered" } }] } } : undefined;
+}
+
 /** What `style.layoutStrategy` may name: a strategy or an algorithm of D215. */
 export const isKnownStrategy = isLayoutStrategy;
 
@@ -257,6 +270,6 @@ export function namedCandidate(vm: ViewModel, name: string | undefined): Strateg
   if (!(STRATEGIES as readonly string[]).includes(name)) return { strategy: name, vm: { ...vm, autoGroups: true, groups: [{ id: "auto:named", members: kids, layout: { algorithm: name as GroupAlgorithm } }] } };
   const order = new Map(vm.nodes.map((n, i) => [n.id, i] as const));
   const lv = levelsOf(vm).find((l) => l.pid === undefined) ?? { pid: undefined, units: kids, pairs: [] };
-  const a = name === "tree" ? { strategy: "tree" as const, name, pid: undefined, groups: [{ id: "auto:tree:", members: kids, layout: { algorithm: "tree" as const, order: "given" as const } }] } : name === "two-sided" ? twoSided({ ...lv, units: kids }, order) : hubOf({ ...lv, units: kids }, order)[0];
+  const a = name === "tree" ? { strategy: "tree" as const, name, pid: undefined, groups: [{ id: "auto:tree:", members: kids, layout: { algorithm: "tree" as const, order: "given" as const } }] } : name === "two-sided" ? twoSided({ ...lv, units: kids }, order) : hubOf({ ...lv, units: kids }, order, true)[0];
   return { strategy: name, vm: { ...vm, autoGroups: true, groups: a?.groups ?? [{ id: "auto:named", members: kids, layout: { algorithm: name === "two-sided" ? "columns" : "layered" } }] } };
 }

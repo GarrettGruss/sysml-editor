@@ -9,7 +9,7 @@ import { diagramTargetFolder, type DiagramFiles } from "./commands.js";
 import type { DiagramEditorProvider } from "./diagram-editor.js";
 import { applyDiagramStyle } from "./edits.js";
 import type { BarSummary } from "./protocol.js";
-import { isFlagged } from "./style.js";
+import { isFlagged, layoutDirectionOf } from "./style.js";
 import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
 import { defaultDiagramFileName, uniqueFileName } from "./new-diagram.js";
 import { makeIndexFilter } from "../util/exclude.js";
@@ -274,14 +274,24 @@ export class VsCodeDiagramService implements DiagramService {
         const good = opts.keepGood === true && !always && before?.meetsBar === true && base.nodes.some((n) => n.x !== undefined && n.y !== undefined);
         return { ...v, kept: v.kept || good, before, after };
       };
+      const turn = direction === undefined && opts.keepDirection !== true;
       const uri = await this.toUri(path);
       const sourceOf = sourceMapperFor(uri);
+      /** Told when the layout runs another way than the diagram said. */
+      const ranOther = (was: DiagramDocument, now: DiagramDocument): string => { const d = layoutDirectionOf(now); return turn && d && d !== layoutDirectionOf(was) ? ` It now runs ${d} (stored), because no layout met the bar the other way.` : ""; };
       const answer = (doc: DiagramDocument, bar: BarSummary | undefined, v: Verdict | undefined, note: string): NonNullable<DiagramWriteResult["layout"]> => {
         const placedKept = replacePlaced ? 0 : doc.nodes.filter((n) => isFlagged(n, "placed") && !isFlagged(n, "pinned")).length;
+        const met = bar?.meetsBar === true;
+        // What an agent needs to know first: whether it is done, and if not, what is left to do.
+        const lead = met
+          ? (this.provider.openDocument(uri)?.state.dirty ? "The diagram meets the bar; it only has to be saved. " : "Done: the diagram meets the bar and is saved. ")
+          : !bar ? "" : placedKept
+            ? `Not done: ${placedKept} node${placedKept === 1 ? "" : "s"} placed by hand kept their place; replacePlaced: true lays them out too. `
+            : `Not done: this is the best automatic layout; see \`line\`. ${layoutSize(doc, maxElements).over ? "Split the diagram, or" : "To change it,"} pass \`strategy\` or \`groups\`. `;
         return {
           ...(v ? { crossingsBefore: v.crossingsBefore, crossingsAfter: v.crossingsAfter } : {}),
           kept: v?.kept ?? false,
-          note,
+          note: lead + note,
           ...(bar ? { meetsBar: bar.meetsBar, problems: bar.problems.slice(0, 10), line: barLine(bar) } : {}),
           // Told, not stored (D216): the strategy of the layout that was drawn and every layout that was tried.
           ...(bar?.strategy !== undefined && !v?.kept ? { strategy: bar.strategy } : {}),
@@ -291,7 +301,7 @@ export class VsCodeDiagramService implements DiagramService {
         };
       };
       const measured = (v: Verdict): string => (v.before && v.after ? `Before: ${barWords(v.before)}; new: ${barWords(v.after)}.` : `Line crossings ${v.crossingsBefore} before, ${v.crossingsAfter} in the new layout.`);
-      const refused = (v: Verdict): string => `The new layout is not better than the current one, so the current one was kept. ${measured(v)} Pass force: true to apply the new one.`;
+      const refused = (v: Verdict): string => `The new layout is not better than the current one, so the current one was kept. ${measured(v)}${v.before?.meetsBar ? "" : " Pass force: true to apply the new one."}`;
       const failed = (e: unknown): ToolError => (e instanceof ToolError ? e : new ToolError(`The layout could not be computed: ${e instanceof Error ? e.message : String(e)}`));
 
       if (!this.provider.openDocument(uri)) {
@@ -305,12 +315,12 @@ export class VsCodeDiagramService implements DiagramService {
             // Compared with the file, not with the panel's document: a file without positions has no layout to keep.
             v = verdict(cur, next, force || turned !== undefined, before, after);
             return !v.kept;
-          }, !replacePlaced);
+          }, !replacePlaced, turn);
           const same = JSON.stringify(laid.doc) === JSON.stringify(cur);
           if (same) return { applied: "none", doc: cur, sourceOf, path, layout: answer(cur, judged(laid.bar), v, v?.kept ? refused(v) : "The layout is the one the file already has.") };
           if (await this.write(uri, text, laid.doc)) {
             const saved = "The file was saved; this cannot be undone in the editor (the earlier file is only in version control).";
-            const what = v?.kept ? `${refused(v)} Nodes that had no position were placed.` : `The diagram was laid out.${v ? ` ${measured(v)}` : ""}`;
+            const what = v?.kept ? `${refused(v)} Nodes that had no position were placed.` : `The diagram was laid out.${v ? ` ${measured(v)}` : ""}${ranOther(cur, laid.doc)}`;
             return { applied: "file", doc: laid.doc, sourceOf, path, layout: answer(laid.doc, judged(laid.bar), v, `${what} ${saved}`) };
           }
         } catch (e) {
@@ -335,7 +345,7 @@ export class VsCodeDiagramService implements DiagramService {
           const drawn = judged(crossingStore.get(uri.toString())?.bar), after = judged(drawnAfter);
           v = verdict(base, next, force || styled !== undefined, drawn, after);
           return !v.kept;
-        }, !replacePlaced);
+        }, !replacePlaced, turn);
       } catch (e) {
         throw failed(e);
       }
@@ -343,7 +353,7 @@ export class VsCodeDiagramService implements DiagramService {
       const applied = JSON.stringify(now) !== was ? "editor" as const : "none" as const;
       const unsaved = open.state.dirty ? " The diagram has unsaved changes until the user saves it." : "";
       const bar = !v ? judged(crossingStore.get(uri.toString())?.bar) : v.kept ? v.before : v.after;
-      const note = !v ? "The layout is the one the diagram already has." : v.kept ? refused(v) : measured(v);
+      const note = !v ? "The layout is the one the diagram already has." : v.kept ? refused(v) : measured(v) + ranOther(base, now);
       return { applied, doc: now, sourceOf, path, layout: answer(now, bar, v, note + unsaved) };
     });
   }
