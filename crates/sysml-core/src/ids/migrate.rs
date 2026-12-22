@@ -6,7 +6,7 @@
 //! the targets are written before the old file is trimmed, and a crash or a failure between two
 //! steps leaves every entry in at least one file, so the next load finishes the work.
 
-use super::sidecar::Sidecar;
+use super::sidecar::{Entry, Sidecar};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
@@ -16,6 +16,90 @@ pub struct Route {
     pub target: usize,
     /// The file as the target's ID file stores it.
     pub file: String,
+    /// The elements the file holds now.
+    pub now: Names,
+}
+
+/// The elements of a file as it is now, each as the names of its owners and its own.
+pub type Names = BTreeSet<Vec<String>>;
+
+/// The names of an entry's owners and its own, when all owners are live in `sc`.
+fn names_of(sc: &Sidecar, e: &Entry) -> Option<Vec<String>> {
+    let (name, owners) = e.path.split_last()?;
+    let mut out: Vec<String> = owners
+        .iter()
+        .map(|o| sc.elements.get(o).map(|o| o.name().to_string()))
+        .collect::<Option<_>>()?;
+    out.push(name.clone());
+    Some(out)
+}
+
+/// Complete `base`, whose own entries for `file` win, with what `more` knows of that file
+/// (`more_file` there) since the two parted: the server ran with one model for all projects for a
+/// while, or another machine did. Only the elements the file holds `now` count:
+/// - an ID both have takes the entry of `more` when only that one names an element of `now` (it was
+///   renamed meanwhile);
+/// - an ID only `more` has is added when no entry of `base` stands for that element (it was added
+///   meanwhile). Not when the two share no ID: then they are two numberings of the same elements.
+///
+/// Returns the IDs taken from `more`.
+pub fn complete(
+    base: &mut Sidecar,
+    file: &str,
+    more: &Sidecar,
+    more_file: &str,
+    now: &Names,
+) -> BTreeSet<String> {
+    let mut taken = BTreeSet::new();
+    let place = |e: &Entry| {
+        let owner = e.owner().map(str::to_string);
+        (owner, e.kind.clone(), e.name().to_string(), e.ordinal)
+    };
+    let mut places: BTreeSet<_> = base
+        .elements
+        .values()
+        .filter(|e| e.file == file)
+        .map(place)
+        .collect();
+    let mut news: Vec<(&String, &Entry)> = more
+        .elements
+        .iter()
+        .filter(|(_, e)| e.file == more_file)
+        .collect();
+    let related = news
+        .iter()
+        .any(|(id, _)| base.elements.get(*id).is_some_and(|b| b.file == file));
+    if !related {
+        return taken;
+    }
+    // Owners first: a member is looked up below the names its owners have by then.
+    news.sort_by_key(|(_, e)| e.path.len());
+    for (id, e) in news {
+        let owners = &e.path[..e.path.len().saturating_sub(1)];
+        if !names_of(more, e).is_some_and(|n| now.contains(&n))
+            || !owners.iter().all(|o| base.elements.contains_key(o))
+            || places.contains(&place(e))
+        {
+            continue;
+        }
+        match file_of(base, id) {
+            None => {}
+            Some(f) if f == file && base.elements.contains_key(id) => {
+                let old = &base.elements[id];
+                if names_of(base, old).is_some_and(|n| now.contains(&n)) {
+                    continue;
+                }
+                places.remove(&place(old));
+            }
+            Some(_) => continue,
+        }
+        let mut e = e.clone();
+        e.file = file.to_string();
+        places.insert(place(&e));
+        base.elements.insert(id.clone(), e);
+        taken.insert(id.clone());
+    }
+    taken
 }
 
 /// A step that has just finished (a test can stop the run after it, as a crash would).
@@ -54,6 +138,8 @@ struct Part {
     /// Old files whose entries need not stay in the old file any more.
     finished: Vec<String>,
     dropped: BTreeSet<String>,
+    /// Entries the target had that a later one of the old file replaced.
+    replaced: usize,
     blocked: Option<String>,
 }
 
@@ -71,23 +157,35 @@ fn file_of<'a>(sc: &'a Sidecar, id: &str) -> Option<&'a str> {
 }
 
 /// Work out what the target at `root` gets of `old`; nothing is written.
-fn part(old: &Sidecar, target: usize, root: &Path, files: &[(&String, &String)]) -> Part {
+fn part(old: &Sidecar, target: usize, root: &Path, files: &[(&String, &Route)]) -> Part {
     let (sc, mut blocked) = match Sidecar::load(&Sidecar::path_for(root), root) {
         Ok((sc, w)) => (sc, w.into_iter().next()),
         Err(e) => (Sidecar::default(), Some(e)),
     };
     let own: BTreeSet<String> = sc.elements.values().map(|e| e.file.clone()).collect();
+    let before: BTreeSet<String> = sc.elements.keys().cloned().collect();
     let mut p = Part {
         target,
         merged: sc,
         added: Sidecar::default(),
         finished: Vec::new(),
         dropped: BTreeSet::new(),
+        replaced: 0,
         blocked: blocked.take(),
     };
-    for (old_file, new_file) in files {
-        if own.contains(*new_file) {
-            // The target's own entries win (D245 rule 2).
+    for (old_file, to) in files {
+        let new_file = &to.file;
+        if own.contains(new_file) {
+            // The target's own entries win (D245 rule 2); what it does not know yet is added.
+            for id in complete(&mut p.merged, new_file, old, old_file, &to.now) {
+                if before.contains(&id) {
+                    p.replaced += 1;
+                } else {
+                    p.added
+                        .elements
+                        .insert(id.clone(), p.merged.elements[&id].clone());
+                }
+            }
             let lost = ids_of(old, old_file).filter(|id| file_of(&p.merged, id).is_none());
             p.dropped.extend(lost.cloned());
             p.finished.push((*old_file).clone());
@@ -102,14 +200,14 @@ fn part(old: &Sidecar, target: usize, root: &Path, files: &[(&String, &String)])
         for (id, e) in old.elements.iter().filter(|(_, e)| &e.file == *old_file) {
             if file_of(&p.merged, id).is_none() {
                 let mut e = e.clone();
-                e.file = (*new_file).clone();
+                e.file = new_file.clone();
                 p.added.elements.insert(id.clone(), e);
             }
         }
         for (id, t) in &old.tombstones {
             if &t.entry.file == *old_file && file_of(&p.merged, id).is_none() {
                 let mut t = t.clone();
-                t.entry.file = (*new_file).clone();
+                t.entry.file = new_file.clone();
                 p.added.tombstones.insert(id.clone(), t);
             }
         }
@@ -143,7 +241,26 @@ fn back_up(src: &Path, dropped: &BTreeSet<String>) -> Result<PathBuf, String> {
     };
     let text = std::fs::read(src).map_err(|e| format!("{}: {e}", src.display()))?;
     super::sidecar::write_atomic(&to, &text).map_err(|e| format!("{}: {e}", to.display()))?;
+    ignore_backups(src);
     Ok(to)
+}
+
+/// Keep the backups out of git: they are of use on this machine only. The folder's `.gitignore` is
+/// the one that lists the discovery records; a line is added once. Failing to is no error.
+fn ignore_backups(src: &Path) {
+    const LINE: &str = "ids.json.bak*";
+    let p = src.with_file_name(".gitignore");
+    let text =
+        std::fs::read_to_string(&p).unwrap_or_else(|_| "server.json\nserver.*.json\n".into());
+    if text.lines().any(|l| l.trim() == LINE) {
+        return;
+    }
+    let nl = if text.ends_with('\n') || text.is_empty() {
+        ""
+    } else {
+        "\n"
+    };
+    let _ = std::fs::write(&p, format!("{text}{nl}{LINE}\n"));
 }
 
 /// Make the renames in the folder of `path` durable, so a power failure cannot keep the trimmed
@@ -173,7 +290,7 @@ pub fn migrate(
     }
     let (old, warnings) = Sidecar::load(&src, source_root)?;
     // old file -> (target, new file), for every file with an entry that has to move
-    let mut groups: BTreeMap<String, (usize, String)> = BTreeMap::new();
+    let mut groups: BTreeMap<String, Route> = BTreeMap::new();
     let files = old
         .elements
         .values()
@@ -183,7 +300,7 @@ pub fn migrate(
         if !groups.contains_key(f) {
             if let Some(r) = route(f) {
                 if r.target < targets.len() {
-                    groups.insert(f.clone(), (r.target, r.file));
+                    groups.insert(f.clone(), r);
                 }
             }
         }
@@ -193,11 +310,7 @@ pub fn migrate(
     }
     let mut parts: Vec<Part> = Vec::new();
     for (ti, root) in targets.iter().enumerate() {
-        let mine: Vec<(&String, &String)> = groups
-            .iter()
-            .filter(|(_, (t, _))| *t == ti)
-            .map(|(old_file, (_, new_file))| (old_file, new_file))
-            .collect();
+        let mine: Vec<(&String, &Route)> = groups.iter().filter(|(_, r)| r.target == ti).collect();
         if !mine.is_empty() {
             parts.push(part(&old, ti, root, &mine));
         }
@@ -222,7 +335,7 @@ pub fn migrate(
     let mut done: BTreeSet<String> = BTreeSet::new();
     for p in parts {
         let tpath = Sidecar::path_for(&targets[p.target]);
-        let n = p.added.elements.len() + p.added.tombstones.len();
+        let n = p.added.elements.len() + p.added.tombstones.len() + p.replaced;
         let written = match p.blocked {
             Some(e) => Err(e),
             None if n == 0 => Ok(()),
@@ -340,6 +453,7 @@ mod tests {
         f.strip_prefix("../b/").map(|r| Route {
             target: 0,
             file: r.to_string(),
+            now: Names::new(),
         })
     }
 
@@ -376,6 +490,8 @@ mod tests {
         assert_eq!(a.elements["e_dddddddddddd"], old.elements["e_dddddddddddd"]);
         assert!(a.tombstones.is_empty());
         let bak = Sidecar::path_for(&fx.a()).with_file_name("ids.json.bak");
+        let ignored = std::fs::read_to_string(bak.with_file_name(".gitignore"));
+        assert!(ignored.is_ok_and(|t| t.contains("server.json\n") && t.contains("ids.json.bak*")));
         assert_eq!(
             Sidecar::from_text(&std::fs::read_to_string(bak).unwrap()).unwrap(),
             old
@@ -579,5 +695,66 @@ mod tests {
         let now = load(&a);
         assert!(now.elements.contains_key("e_hhhhhhhhhhhh"));
         assert!(!now.elements.contains_key("e_bbbbbbbbbbbb"));
+    }
+
+    /// What happened while one model held all projects: a rename with other content, a new element.
+    #[test]
+    fn the_targets_entries_are_completed_with_what_came_later() {
+        let fx = Fx::new("later");
+        let member = |owner: &str, file: &str, name: &str, hash: &str| Entry {
+            path: vec![owner.into(), name.into()],
+            content_hash: hash.into(),
+            ..entry(file, name)
+        };
+        let (pkg, engine, wheel, new) = (
+            "e_aaaaaaaaaaaa",
+            "e_bbbbbbbbbbbb",
+            "e_cccccccccccc",
+            "e_dddddddddddd",
+        );
+        let mut own = Sidecar::default();
+        own.elements.insert(pkg.into(), entry("x.sysml", "P"));
+        own.elements
+            .insert(engine.into(), member(pkg, "x.sysml", "Engine", "1"));
+        own.elements
+            .insert(wheel.into(), member(pkg, "x.sysml", "Tyre", "1"));
+        own.save(&Sidecar::path_for(&fx.b())).unwrap();
+        let mut old = Sidecar::default();
+        let f = "../b/x.sysml";
+        old.elements.insert(pkg.into(), entry(f, "P"));
+        old.elements
+            .insert(engine.into(), member(pkg, f, "Motor", "2"));
+        // The project renamed this one itself: the old name does not come back.
+        old.elements
+            .insert(wheel.into(), member(pkg, f, "Wheel", "1"));
+        old.elements.insert(new.into(), member(pkg, f, "New", "3"));
+        old.elements
+            .insert("e_eeeeeeeeeeee".into(), member(pkg, f, "Gone", "4"));
+        old.save(&Sidecar::path_for(&fx.a())).unwrap();
+        let now: Names = [
+            vec!["P"],
+            vec!["P", "Motor"],
+            vec!["P", "Tyre"],
+            vec!["P", "New"],
+        ]
+        .iter()
+        .map(|n| n.iter().map(|s| s.to_string()).collect())
+        .collect();
+        let route = |f: &str| {
+            route(f).map(|r| Route {
+                now: now.clone(),
+                ..r
+            })
+        };
+        let out = migrate(&fx.a(), &[fx.b()], &route, &mut |_| false).unwrap();
+        assert_eq!((out.moved, out.dropped), (2, 1));
+        let b = load(&fx.b());
+        let name = |id: &str| b.elements[id].name().to_string();
+        assert_eq!(
+            (name(engine), name(wheel), name(new)),
+            ("Motor".into(), "Tyre".into(), "New".into())
+        );
+        assert!(b.elements.values().all(|e| e.file == "x.sysml"));
+        assert_eq!(load(&fx.a()), Sidecar::default());
     }
 }

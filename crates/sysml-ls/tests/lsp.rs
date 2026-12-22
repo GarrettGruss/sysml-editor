@@ -2500,6 +2500,71 @@ fn ids_survive_the_option_off_and_on_again() {
     }
 }
 
+/// Work done while the option is off, and IDs another machine gave meanwhile with it on.
+#[test]
+fn ids_of_edits_made_with_the_option_off_are_kept() {
+    let dir = tmp("ids-off-edits");
+    let (a, b) = (dir.join("a"), dir.join("b"));
+    named_manifest(&a, "pa", "");
+    named_manifest(&b, "pb", "");
+    write(&a.join("a.sysml"), "package A { part def X; }");
+    write(
+        &b.join("b.sysml"),
+        "package B { part def Engine; part def Wheel; }",
+    );
+    let run = |o: Value| Client::start_folders(&[&a, &b], o).stop();
+    let on = || run(json!({"projects": true}));
+    let id = |sc: &sysml_core::ids::Sidecar, name: &str| {
+        let mut hits = sc.elements.iter().filter(|(_, e)| e.name() == name);
+        let id = hits.next().unwrap_or_else(|| panic!("{name}: {sc:?}")).0;
+        assert!(hits.next().is_none(), "{name} twice");
+        id.clone()
+    };
+    on();
+    let engine = id(&ids_of(&b), "Engine");
+    // Off: renamed with other content, and a new element.
+    write(
+        &b.join("b.sysml"),
+        "package B { part def Motor { part piston; } part def Wheel; part def Axle; }",
+    );
+    run(Value::Null);
+    let off = ids_of(&a);
+    let axle = id(&off, "Axle");
+    let motor = id(&off, "Motor");
+    // The rename and the new content came in one step, so the ID may be a new one; it stays from here.
+    on();
+    let sc = ids_of(&b);
+    assert_eq!((id(&sc, "Motor"), id(&sc, "Axle")), (motor.clone(), axle));
+    assert_ne!(engine, "");
+    assert!(ids_of(&a).elements.values().all(|e| e.file == "a.sysml"));
+    // Off again, so the first file has entries of b; then a pull brings an element with its ID.
+    write(
+        &b.join("b.sysml"),
+        "package B { part def Motor { part piston; } part def Wheel; part def Axle; part def Own; }",
+    );
+    run(Value::Null);
+    let mut pulled = ids_of(&b);
+    let mut e = pulled.elements[&motor].clone();
+    *e.path.last_mut().unwrap() = "Pulled".into();
+    pulled.elements.insert("e_pppppppppppp".into(), e);
+    pulled.save(&b.join(".sysml/ids.json")).unwrap();
+    write(
+        &b.join("b.sysml"),
+        "package B { part def Motor { part piston; } part def Wheel; part def Axle; part def Own; part def Pulled; }",
+    );
+    run(Value::Null);
+    let sc = ids_of(&a);
+    assert_eq!(id(&sc, "Pulled"), "e_pppppppppppp");
+    assert_eq!(id(&sc, "Motor"), motor);
+    let own = id(&sc, "Own");
+    on();
+    let sc = ids_of(&b);
+    assert_eq!(
+        (id(&sc, "Pulled"), id(&sc, "Own")),
+        ("e_pppppppppppp".into(), own)
+    );
+}
+
 /// The messages the server sends before it answers its first request.
 fn start_messages(roots: &[&std::path::Path]) -> Vec<String> {
     let (server, conn) = Connection::memory();
