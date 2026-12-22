@@ -6629,12 +6629,10 @@ package PhysicalModel {
     part src_skills_bundle_generated {
         // hash: 8afe67c8e752aa43
         @CodeRef { path = "src/skills/bundle.generated.ts"; symbol = "src/skills/bundle.generated"; 'language' = "typescript"; }
-        @Infrastructure;
     }
     part src_skills_instructions {
         // hash: 07dae34733b7def9
         @CodeRef { path = "src/skills/instructions.ts"; symbol = "src/skills/instructions"; 'language' = "typescript"; }
-        @Infrastructure;
     }
     part src_tree_create_relationship {
         // hash: 61e626ddd9c3c312
