@@ -445,7 +445,7 @@ const layoutDiagram: ToolDefinition = {
       full: fullProp,
       path: pathProp,
       direction: { type: "string", enum: ["down", "right", "left", "up"], description: "Optional layout direction, stored in the diagram's style like the toolbar Direction button: down (top to bottom), right (left to right), left (right to left) or up (bottom to top). Omit to keep the current direction." },
-      swimlanes: { type: "boolean", description: "Action Flow views: draw the flow with one lane for each performer (true) or without lanes (false), stored in the diagram's style, and lay it out that way. Omit to keep the setting. The answer lists `swimlanes.lanes`; above 6 performers it suggests splitting the flow." },
+      swimlanes: { type: "boolean", description: "Action Flow views: draw the flow with one lane for each performer (true) or without lanes (false), stored in the diagram's style, and lay it out that way. Omit to keep the setting. The answer lists `swimlanes.lanes`; above 6 performers a new view has no lanes and the answer suggests splitting the flow." },
       force: { type: "boolean", description: "Apply the new layout even when it is worse than the current one (default false: the previous layout is kept then)." },
       replacePlaced: { type: "boolean", description: "Also lay out the nodes the user placed by hand (default false: they keep their position and size, as pinned nodes do; the answer's `placedKept` counts them)." },
     },

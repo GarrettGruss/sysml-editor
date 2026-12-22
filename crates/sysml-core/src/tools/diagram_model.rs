@@ -329,8 +329,8 @@ fn flow_order(it: &LaneItems) -> (Vec<usize>, Vec<Vec<usize>>, Vec<Vec<usize>>) 
             visit(i, &mut state);
         }
     }
-    for i in 0..n {
-        pred[i].retain(|&p| !back.contains(&(p, i)));
+    for (i, ps) in pred.iter_mut().enumerate() {
+        ps.retain(|&p| !back.contains(&(p, i)));
     }
     let mut left: Vec<usize> = pred.iter().map(Vec::len).collect();
     let mut ready: Vec<usize> = (0..n).filter(|&i| left[i] == 0).collect();

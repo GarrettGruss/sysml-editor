@@ -281,6 +281,17 @@ describe("Interaction", () => {
     expect(t.ia.selection).toEqual([]);
   });
 
+  it("the arrow keys do not take a node out of its lane either (add-action-swimlanes D225)", () => {
+    const t = setup();
+    const free = t.ia.scene.get("free")!.abs;
+    t.ia.lanes = { of: new Map([["free", { x: free.x - 10, y: free.y - 10, w: free.w + 20, h: 900 }]]), down: true };
+    t.ia.setSelection(["free"]);
+    for (let i = 0; i < 40; i++) t.ia.keyDown({ key: "ArrowRight", shift: true, mod: false });
+    t.ia.keyDown({ key: "ArrowDown", shift: true, mod: false });
+    t.ia.flushNudge();
+    expect(t.edits).toMatchObject([{ kind: "layout", label: "Nudge", boxes: [{ id: "free", x: free.x }] }]);
+  });
+
   it("pans with space-drag even over a node", () => {
     const t = setup();
     t.ia.pointerDown(t.ptr(600, 120, { space: true })); t.ia.pointerMove(t.ptr(620, 120, { space: true })); t.ia.pointerUp(t.ptr(620, 120));
