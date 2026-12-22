@@ -6,7 +6,8 @@
  */
 import contract from "../../schemas/mcp-tools.schema.json";
 import type { ToolResult } from "../agent-tools/index.js";
-import { gateProject, tagResult, type Gate, type GateEnv } from "./project-gate.js";
+import { fsPathToToolPath, toolPathToFsPath } from "../agent-paths.js";
+import { gateProject, projectNamed, tagResult, type Gate, type GateEnv } from "./project-gate.js";
 import type { ProjectModelInfo } from "./model-readers.js";
 import type { ApplyPlanResult, ServerPlan } from "./reverse-requests.js";
 
@@ -53,7 +54,7 @@ export interface ToolRouter {
   openDiagrams?(): readonly string[];
   /** The diagrams open in editors with the content they hold now (unsaved layout included), sent with every model tool call. */
   openContents?(): { uri: string; text: string }[];
-  /** The projects of a divided workspace and the project of a tool path (D244); absent or empty with one project. */
+  /** The projects of a divided workspace, its files and elements (D244); absent or without projects when there is one. */
   projects?(): GateEnv;
   /** The project the editor the user works in belongs to, to say which one a UI answer is about; only with several projects. */
   activeProject?(): ProjectModelInfo | undefined;
@@ -140,25 +141,43 @@ export async function routeTool(name: string, input: object, r: ToolRouter): Pro
   }
   const warning = conflictWarning(report);
   if (isLocalTool(name, input) || needsOpenEditor(name, input, r.openDiagrams?.() ?? [])) {
-    const env = r.projects?.();
-    // UI tools and the editor context act on the editor as it is: they name its project. The others need to know it (D244).
-    if (name.startsWith("sysml_ui_") || name === "sysml_get_editor_context") {
-      const res = withWarning(await r.local(name, input), warning);
-      return env && env.projects.length > 1 && !res.isError ? tagResult(res, r.activeProject?.()) : res;
-    }
-    const gate: Gate = env ? gateProject(input, env) : { ok: true, input };
-    if (!gate.ok) return { isError: true, text: gate.text, structured: gate.structured };
-    const res = withWarning(await r.local(name, gate.input), warning);
-    return res.isError ? res : tagResult(res, gate.project);
+    return withWarning(await runHere(name, input, r), warning);
   }
+  const at = serverInput(name, input, r);
   // A plan that went stale before it was applied (an edit or a diagram follow-up landed meanwhile) is made once more.
   for (let attempt = 0; ; attempt++) {
-    const out = await planAndApply(name, input, r, attempt === 0, report?.conflicts ?? []);
+    const out = await planAndApply(name, at.server, r, attempt === 0, report?.conflicts ?? [], at.here);
     if (out !== "stale") return withWarning(out, warning);
   }
 }
 
-async function planAndApply(name: string, input: object, r: ToolRouter, retry: boolean, conflicts: readonly { uri: string; name: string }[]): Promise<ToolResult | "stale"> {
+/** A tool that runs in the extension, also when the server hands it over (`sysml/uiTool`), in the project it means (D244). */
+export async function runHere(name: string, input: object, r: Pick<ToolRouter, "local" | "projects" | "activeProject">): Promise<ToolResult> {
+  const env = r.projects?.();
+  // UI tools and the editor context act on the editor as it is: they name its project. The others need to know it.
+  if (name.startsWith("sysml_ui_") || name === "sysml_get_editor_context") {
+    const res = await r.local(name, input);
+    return env && env.projects.length > 1 && !res.isError ? tagResult(res, r.activeProject?.()) : res;
+  }
+  const gate: Gate = env ? gateProject(input, env, name) : { ok: true, input };
+  if (!gate.ok) return { isError: true, text: gate.text, structured: gate.structured };
+  const res = await r.local(name, gate.input);
+  return res.isError ? res : tagResult(res, gate.project);
+}
+
+/**
+ * With several projects the server reads paths below the root of the project, and tools that run here show them below the workspace
+ * folder: a call that names a file is sent with that file's project and its path there. A call the files do not settle goes as it is.
+ */
+function serverInput(name: string, input: object, r: ToolRouter): { server: object; here: object } {
+  const env = r.projects?.();
+  const names = ["path", "paths", "file", "diagram"].some((k) => k in input);
+  if (!env || env.projects.length < 2 || !names || name.startsWith("sysml_physical_")) return { server: input, here: input };
+  const gate = gateProject(input, env, name);
+  return gate.ok ? { server: gate.forServer ?? gate.input, here: gate.input } : { server: input, here: input };
+}
+
+async function planAndApply(name: string, input: object, r: ToolRouter, retry: boolean, conflicts: readonly { uri: string; name: string }[], here: object = input): Promise<ToolResult | "stale"> {
   let reply: ServerToolReply;
   try {
     await r.settled?.();
@@ -168,29 +187,41 @@ async function planAndApply(name: string, input: object, r: ToolRouter, retry: b
     return { isError: true, text: `${name} failed: the SysML server did not answer (${e instanceof Error ? e.message : String(e)}).` };
   }
   // Tools the core leaves to the open editor (diagram state in memory) run here.
-  if (reply.isError && reply.needsEditor === true) return r.local(name, input);
+  if (reply.isError && reply.needsEditor === true) return runHere(name, here, r);
   if (reply.isError) return { isError: true, text: reply.text };
   let text = reply.text;
   let structured: Record<string, unknown> | undefined = reply.structured ?? undefined;
   // The server reads diagram files, so it cannot tell which are open: mark them from the editors' state (#766).
   if (name === "sysml_list_diagrams") {
     const open = r.openDiagrams?.() ?? [];
-    const mark = (v: unknown): unknown => {
+    const env = r.projects?.();
+    const one = env && env.projects.length > 1 && !(structured && "projects" in structured) ? projectNamed((input as { project?: string }).project ?? "", env.projects)?.root : null;
+    // An entry of a project's own list has its path below the project's root.
+    const isOpen = (path: string, root?: string | null): boolean => {
+      if (root == null || !env) return open.includes(path);
+      const fs = toolPathToFsPath([{ name: "", fsPath: root }], path);
+      const tool = fs === undefined ? undefined : fsPathToToolPath(env.folders, fs);
+      return tool !== undefined && open.includes(tool);
+    };
+    const mark = (v: unknown, root?: string | null): unknown => {
+      // With several projects: a list for each.
+      const per = (v as { projects?: { project?: { root?: string | null }; result?: unknown }[] } | undefined)?.projects;
+      if (Array.isArray(per)) return { ...(v as object), projects: per.map((p) => ({ ...p, result: mark(p.result, p.project?.root) })) };
       const list = (v as { diagrams?: { path?: string; open?: boolean }[] } | undefined)?.diagrams;
       if (!Array.isArray(list)) return v;
-      return { ...(v as object), diagrams: list.map((d) => (typeof d.path === "string" && open.includes(d.path) ? { ...d, open: true } : d)) };
+      return { ...(v as object), diagrams: list.map((d) => (typeof d.path === "string" && isOpen(d.path, root) ? { ...d, open: true } : d)) };
     };
     try {
-      text = JSON.stringify(mark(JSON.parse(text)), null, 2);
+      text = JSON.stringify(mark(JSON.parse(text), one), null, 2);
     } catch {
       /* not JSON */
     }
-    if (structured) structured = mark(structured) as Record<string, unknown>;
+    if (structured) structured = mark(structured, one) as Record<string, unknown>;
   }
   // A new element or line named for a `diagram` is placed there afterwards (the server plans no placement). On a diagram open in
   // an editor it is placed by the editor's placement path in the same edit as the text (one undo step); on a closed one by the
   // server's `sysml_add_to_diagram`, as a direct call of that tool would be.
-  const target = (input as { diagram?: unknown }).diagram;
+  const target = (here as { diagram?: unknown }).diagram;
   const place = (name === "sysml_create_element" || name === "sysml_create_relationship") && typeof target === "string" && target ? target : undefined;
   const openTarget = place !== undefined && (r.openDiagrams?.() ?? []).includes(place);
   const createdQn = (structured?.created as { qualifiedName?: unknown } | undefined)?.qualifiedName;
@@ -210,7 +241,7 @@ async function planAndApply(name: string, input: object, r: ToolRouter, retry: b
     }
   }
   if (place !== undefined) {
-    if (!openTarget && typeof createdQn === "string") placed = await placeOnClosed(place, createdQn, r);
+    if (!openTarget && typeof createdQn === "string") placed = await placeOnClosed(input as { diagram: string; project?: string }, createdQn, r);
     const diagram = { path: place, placed, ...(placed || typeof createdQn === "string" ? {} : { note: "The new relationship has no name, so it was not placed on the closed diagram; open the diagram and repeat, or add a name." }) };
     structured = { ...(structured ?? {}), diagram };
     try {
@@ -222,11 +253,11 @@ async function planAndApply(name: string, input: object, r: ToolRouter, retry: b
   return { text, ...(structured ? { structured } : {}) };
 }
 
-/** Places `qn` on the closed diagram `path` through the server's `sysml_add_to_diagram` and applies its plan; true when it was placed. */
-async function placeOnClosed(path: string, qn: string, r: ToolRouter): Promise<boolean> {
+/** Places `qn` on the closed diagram a call named through the server's `sysml_add_to_diagram` and applies its plan; true when it was placed. */
+async function placeOnClosed(at: { diagram: string; project?: string }, qn: string, r: ToolRouter): Promise<boolean> {
   try {
     await r.settled?.();
-    const p = await r.request({ name: "sysml_add_to_diagram", arguments: { path, elements: [qn] }, trusted: r.trusted() });
+    const p = await r.request({ name: "sysml_add_to_diagram", arguments: { path: at.diagram, elements: [qn], ...(at.project !== undefined ? { project: at.project } : {}) }, trusted: r.trusted() });
     if (p.isError || !p.tsPlan) return false;
     return (await r.applyPlan(p.tsPlan)).ok;
   } catch {

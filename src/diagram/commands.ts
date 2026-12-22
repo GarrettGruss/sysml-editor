@@ -2,7 +2,7 @@
 import * as vscode from "vscode";
 import { registerCommand } from "../command-events.js";
 import type { Element } from "../shared/model/types.js";
-import { homeElement, missingFrom, projectOf, readerFor, type ModelReader } from "../shared/model/reader.js";
+import { homeElement, missingFrom, projectName, projectOf, readerFor, type ModelReader } from "../shared/model/reader.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import type { ModelNode } from "../tree/tree-model.js";
 import { resolveNode } from "../tree/tree-model.js";
@@ -130,7 +130,9 @@ function elementsOf(deps: DiagramCommandDeps, clicked?: ModelNode, selected?: re
 }
 
 async function pickElement(deps: DiagramCommandDeps, title: string): Promise<Element | undefined> {
-  const items = listElements(readIndex(deps)).map((e) => ({ label: e.name!, description: e.qualifiedName!, detail: e.kind, element: e }));
+  const all = readIndex(deps);
+  // With several projects the project tells equal names apart.
+  const items = listElements(all).map((e) => { const project = projectName(all, e); return { label: e.name!, description: e.qualifiedName!, detail: project === undefined ? e.kind : `${e.kind}, project ${project}`, element: e }; });
   return (await deps.diagrams.ui.pick(items, { title, placeHolder: "Type the name of a model element", matchOnDescription: true }))?.element;
 }
 

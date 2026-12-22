@@ -1,11 +1,14 @@
 import * as assert from "node:assert";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
+import type { ModelNode, TestApi } from "./index.js";
+import { elementRoots } from "./tree-util.js";
+import { projectsViews } from "./projects-views.js";
 
 /**
  * A window with several projects (add-project-servers): `app` depends on `lib`, and `other` is a copy of `lib`
- * with the same names and element IDs. An edit reaches its own project and the open dependents, never the copy.
+ * with the same names and element IDs; `solo` stands alone. An edit reaches its own project and the open dependents, never the copy.
  */
 interface Element { uri: string; qualifiedName?: string }
 interface Reader { findByQualifiedName(qn: string): readonly Element[]; textOf(uri: string): string | undefined }
@@ -39,7 +42,8 @@ export async function run(): Promise<void> {
   const refs = (f: string) => (JSON.parse(disk(f)) as { nodes: { ref?: string }[] }).nodes.map((n) => n.ref);
   const shown = (f: string) => api.diagram.state(uri(f)).doc?.nodes.map((n) => n.ref) ?? [];
   await api.serverIndex.ready;
-  await until("three projects", () => api.serverIndex.projectCount === 3, () => `(${api.serverIndex.projectCount})`);
+  await projectsViews();
+  await until("four projects", () => api.serverIndex.projectCount === 4, () => `(${api.serverIndex.projectCount})`);
   const el = (project: string, qn: string): Element => {
     const e = api.serverIndex.readerFor(uri(`${project}/x.sysml`).toString()).findByQualifiedName(qn)[0];
     assert.ok(e, `${qn} is in the model of ${project}`);
@@ -125,6 +129,73 @@ export async function run(): Promise<void> {
   assert.ok(!made.isError, `create diagram: ${made.text.slice(0, 300)}`);
   assert.ok(disk("lib/wheel.sysmld").includes("Vehicle::Wheel"), "the diagram is in lib");
   console.log("ok - projects: a diagram tool works in the project of its path");
+
+  // Every kind of agent write, on names that lib and the copy share: only the copy changes.
+  const call = async (name: string, input: object): Promise<string> => {
+    const r = await api.agent.call(name, input);
+    assert.ok(!r.isError, `${name} ${JSON.stringify(input)}: ${r.text.slice(0, 300)}`);
+    return r.text;
+  };
+  const refused = async (name: string, input: object): Promise<void> => {
+    const r = await api.agent.call(name, input);
+    assert.ok(r.isError && r.text.includes("project-ambiguous"), `${name} ${JSON.stringify(input)} is refused: ${r.text.slice(0, 300)}`);
+  };
+  const libText = disk("lib/lib.sysml"), libRefs = refs("lib/d.sysmld");
+  const libUntouched = (after: string) => {
+    assert.strictEqual(disk("lib/lib.sysml"), libText, `lib after ${after}`);
+    assert.deepStrictEqual(refs("lib/d.sysmld"), libRefs, `the diagram of lib after ${after}`);
+  };
+  const listed = JSON.parse(await call("sysml_list_files", {})) as { projects: { project: { name: string }; result: { files: { path: string }[] } }[] };
+  assert.deepStrictEqual(listed.projects.map((p) => p.project.name).sort(), ["app", "lib", "other", "solo"]);
+  assert.ok(listed.projects.find((p) => p.project.name === "other")!.result.files.some((f) => f.path === "lib.sysml"), "the list shows paths below the project");
+  await refused("sysml_create_element", { owner: "Vehicle", kind: "part def", name: "Rim" });
+  await call("sysml_create_element", { owner: "Vehicle", kind: "part def", name: "Rim", project: "other" });
+  await until("the new element in the copy", () => disk("other/lib.sysml").includes("part def Rim"));
+  libUntouched("creating an element in the copy");
+  await api.serverIndex.settled();
+  // `d.sysmld`, as the list shows it, is a file of all three projects.
+  await refused("sysml_add_to_diagram", { path: "d.sysmld", elements: ["Vehicle::Wheel"] });
+  await call("sysml_add_to_diagram", { path: "d.sysmld", elements: ["Vehicle::Rim"], project: "other" });
+  const onCopy = () => refs("other/d.sysmld").includes("Vehicle::Rim") || shown("other/d.sysmld").includes("Vehicle::Rim");
+  await until("the node on the diagram of the copy", onCopy);
+  libUntouched("adding to the diagram of the copy");
+  await api.diagram.closeAll();
+  const kinds = await api.agent.call("sysml_relationship_kinds", { source: "Vehicle::Wheel", target: "Vehicle::Rim", project: "lib" });
+  assert.ok(kinds.isError, `lib has no Rim: ${kinds.text.slice(0, 200)}`);
+  assert.match(await call("sysml_relationship_kinds", { source: "Vehicle::Wheel", target: "Vehicle::Rim", project: "other" }), /dependency/);
+  await call("sysml_create_relationship", { kind: "dependency", source: "Vehicle::Wheel", target: "Vehicle::Rim", project: "other" });
+  await until("the relationship in the copy", () => /dependency .*Wheel.*Rim/.test(disk("other/lib.sysml")), () => disk("other/lib.sysml"));
+  libUntouched("a relationship in the copy");
+  await refused("sysml_find_replace", { find: "Wheel", replace: "Tyre", apply: true });
+  libUntouched("a refused find and replace");
+  console.log("ok - projects: agent writes on equal names change the project they name, and are refused without one");
+
+  // The list of diagrams of the copy is built in the copy.
+  writeFileSync(uri("other/diagrams.toml").fsPath, '[[diagram]]\npath = "built.sysmld"\nkind = "general"\nroot = "Vehicle::Wheel"\n');
+  assert.match(await call("sysml_build_diagrams", { project: "other" }), /other\/built\.sysmld|1 ok/);
+  assert.ok(existsSync(uri("other/built.sysmld").fsPath), "the diagram is beside the list");
+  assert.ok(!existsSync(uri("built.sysmld").fsPath) && !existsSync(uri("lib/built.sysmld").fsPath), "and nowhere else");
+  await api.diagram.closeAll();
+  console.log("ok - projects: Build Diagrams works on the list of the project it is given");
+
+  // A move by drag and drop in the tree, onto an element that lib has too.
+  await call("sysml_create_element", { owner: "Vehicle", kind: "part def", name: "Hub", project: "other" });
+  await api.serverIndex.settled();
+  const tree = api as unknown as TestApi;
+  const label = (n: ModelNode) => String(tree.provider.getTreeItem(n).label);
+  let kids: ModelNode[] = [];
+  for (const end = Date.now() + 30000; Date.now() < end && !kids.some((n) => label(n) === "Hub"); await sleep(150)) {
+    const top = (await elementRoots(tree)).find((n) => n.uri === uri("other/lib.sysml").toString() && label(n) === "Vehicle");
+    kids = top ? await tree.provider.getChildren(top) : [];
+  }
+  const kid = (n: string) => { const k = kids.find((x) => label(x) === n); assert.ok(k, `${n} in the tree of the copy: ${kids.map(label).join(", ")}`); return k; };
+  const dt = new vscode.DataTransfer();
+  tree.dnd.handleDrag([kid("Hub")], dt);
+  await tree.dnd.handleDrop(kid("Wheel"), dt);
+  await until("the move in the copy", () => /part def Wheel \{[^}]*part def Hub/.test(disk("other/lib.sysml")), () => disk("other/lib.sysml"));
+  libUntouched("a move in the copy");
+  await api.serverIndex.settled();
+  console.log("ok - projects: a drop in the tree moves the element of the project it was dragged in");
 
   // Find and Replace with a project changes that project only.
   const found = await (api.edit.findReplace as unknown as (o: object, only?: undefined, origin?: undefined, project?: string) => Promise<{ ok: boolean; reason?: string }>)({ find: "Wheel", replace: "Tyre" }, undefined, undefined, path.join(folder, "lib"));

@@ -7,9 +7,9 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { planChannels, type ChannelPlan } from "./agent-channels.js";
 import { callTool, toolDefinitions, ToolError, type BuildPlan, type BuildReport, type DiagramBuildHost, type DiagramService, type EditContext, type ToolContext, type ToolResult, type UiDriver } from "./agent-tools/index.js";
-import { fsPathToToolPath, type FolderInfo } from "./agent-paths.js";
+import { fsPathToToolPath, toolPathToFsPath, type FolderInfo } from "./agent-paths.js";
 import { workspaceFiles } from "./dodaf/workspace-files.js";
-import { routeTool, type ToolRouter } from "./client/tool-routing.js";
+import { routeTool, runHere, type ToolRouter } from "./client/tool-routing.js";
 import { McpServerController } from "./mcp/server-controller.js";
 import { startMcpServer } from "./mcp/server.js";
 import type { ModelReader } from "./shared/model/reader.js";
@@ -95,7 +95,11 @@ export class AgentIntegration implements vscode.Disposable {
         await router.syncDocuments?.();
         await router.settled?.();
         const diagrams = router.openContents?.() ?? [];
-        const r = await router.request({ name: "sysml_build_diagrams", arguments: input, trusted: router.trusted(), ...(diagrams.length ? { diagrams } : {}) });
+        // The list of a project names its diagrams below the project's root; the editor knows them below the workspace folder.
+        const root = input.project === undefined ? undefined : [{ name: "", fsPath: input.project }];
+        const inProject = (p: string): string[] => { const fs = root && toolPathToFsPath(this.folders, p); const own = fs === undefined ? undefined : fsPathToToolPath(root!, fs); return root ? (own === undefined ? [] : [own]) : [p]; };
+        const here = (p: string): string => { const fs = root && toolPathToFsPath(root, p); return (fs === undefined ? undefined : fsPathToToolPath(this.folders, fs)) ?? p; };
+        const r = await router.request({ name: "sysml_build_diagrams", arguments: { ...input, unsaved: input.unsaved.flatMap(inProject) }, trusted: router.trusted(), ...(diagrams.length ? { diagrams } : {}) });
         if (r.isError) throw new ToolError(r.text);
         const s = (r.structured ?? {}) as { diagrams?: BuildReport[]; needsLayout?: string[] };
         const plan = (r.tsPlan ?? {}) as { newFiles?: { uri: string; text: string }[]; diagramUpdates?: { uri: string; text: string }[]; sources?: { uri: string; length: number; hash: string }[] };
@@ -104,7 +108,7 @@ export class AgentIntegration implements vscode.Disposable {
           const source = f.created ? undefined : plan.sources?.find((x) => x.uri === f.uri);
           return path === undefined ? [] : [{ path, text: f.text, created: f.created, ...(source ? { source } : {}) }];
         });
-        return { reports: s.diagrams ?? [], needsLayout: s.needsLayout ?? [], files };
+        return { reports: (s.diagrams ?? []).map((d) => ({ ...d, path: here(d.path) })), needsLayout: (s.needsLayout ?? []).map(here), files };
       },
       withProgress: (run) =>
         Promise.resolve(
@@ -129,6 +133,11 @@ export class AgentIntegration implements vscode.Disposable {
    */
   call(name: string, input: object): Promise<ToolResult> {
     return this.router ? routeTool(name, input, this.router) : this.callLocal(name, input);
+  }
+
+  /** Run a tool the server hands over (a call over its socket) in-process, in the project it means. */
+  callHere(name: string, input: object): Promise<ToolResult> {
+    return this.router ? runHere(name, input, this.router) : this.callLocal(name, input);
   }
 
   /** Run a tool in-process with the TypeScript handlers. */
