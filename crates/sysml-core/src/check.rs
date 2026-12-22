@@ -8,7 +8,9 @@ use crate::ids::Sidecar;
 use crate::model::Visibility;
 use crate::resolve::Resolver;
 use crate::tools::{self, ToolContext};
-use crate::validate::{validate_document_with, Severity, SYNTAX_CODE, UNRESOLVED_CODE};
+use crate::validate::{
+    validate_document_with, Severity, DUPLICATE_CODE, SYNTAX_CODE, UNRESOLVED_CODE,
+};
 use crate::workspace::Eid;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -68,6 +70,7 @@ fn hint_for(code: &str) -> &'static str {
     match code {
         SYNTAX_CODE => "fix the syntax at this position (a missing ';', '}' or keyword is the usual cause); other problems of this file show once it parses",
         UNRESOLVED_CODE => "declare the name, import its package (`import Pkg::*;`) or correct the spelling; `sysml query --name '<pattern>'` finds elements",
+        DUPLICATE_CODE => "rename or remove one of the two in the text; one parameter that is both `in` and `out` is written `inout`",
         "validateMultiplicityBounds" => "write the lower bound at or below the upper bound",
         "validateFeatureTypingType" => "type a feature by a definition of its kind (an attribute by an attribute def or data type, a part by a part def)",
         "validateFeatureDirectionConjugation" => "drop the `~` or type the port by a port definition",
@@ -208,91 +211,6 @@ fn walk_inherited(p: &Project, r: &Resolver, d: &Doc, el: Eid, out: &mut Vec<Pro
     }
 }
 
-/// The comparison class of a member for `duplicate-name`: two members clash only when they are of
-/// the same class (KerML `isDistinguishableFrom` also lets unrelated metaclasses share a name; when
-/// in doubt there is no warning). Definitions and packages share one class, directed parameters
-/// another (so `in x` and `out x` clash), other usages their kind. Unnamed members, imports,
-/// aliases, redefinitions and derived names are never compared.
-fn duplicate_class(p: &Project, m: Eid) -> Option<String> {
-    let me = p.el(m);
-    if me.name.is_none() && me.short_name.is_none() {
-        return None;
-    }
-    if me.name_implicit
-        || !me.redefines.is_empty()
-        || me.alias_for.is_some()
-        || me.import_info.is_some()
-        || matches!(me.kind.as_str(), "import" | "expose" | "alias" | "unknown")
-    {
-        return None;
-    }
-    if me.is_definition || me.kind.ends_with("package") {
-        Some("def".into())
-    } else if me.is_usage && me.ends.len() < 2 {
-        Some(if me.direction.is_some() {
-            "param".into()
-        } else {
-            me.kind.clone()
-        })
-    } else {
-        None
-    }
-}
-
-/// Two members of one element with the same name or short name (same comparison class): later
-/// references resolve to one of them silently (KerML requires owned memberships to be
-/// distinguishable). One problem per duplicate, at the later declaration; linear in the members.
-fn walk_duplicates(p: &Project, d: &Doc, el: Eid, out: &mut Vec<Problem>) {
-    let mut first: std::collections::HashMap<(String, String), Eid> =
-        std::collections::HashMap::new();
-    for m in p.ws.members(el) {
-        let me = p.el(m);
-        if let Some(class) = duplicate_class(p, m) {
-            let mut dup: Option<(String, Eid)> = None;
-            for n in [&me.name, &me.short_name].into_iter().flatten() {
-                match first.get(&(class.clone(), n.clone())) {
-                    Some(&f) if f != m => {
-                        if dup.is_none() {
-                            dup = Some((n.clone(), f));
-                        }
-                    }
-                    _ => {
-                        first.insert((class.clone(), n.clone()), m);
-                    }
-                }
-            }
-            if let Some((n, f)) = dup {
-                let fe = p.el(f);
-                let s = me.name_span.unwrap_or(me.span);
-                let owner = p.el(el).qualified_name.clone().unwrap_or_default();
-                let fix = if class == "param" {
-                    "rename one of them, or declare one parameter `inout` if it is both `in` and `out`"
-                } else if class == "def" {
-                    "rename or remove one of the definitions"
-                } else {
-                    "rename or remove one of the members"
-                };
-                out.push(Problem {
-                    file: d.file.clone(),
-                    line: s.start_pos.line,
-                    column: s.start_pos.column,
-                    end_line: s.end_pos.line,
-                    end_column: s.end_pos.column,
-                    severity: Severity::Warning,
-                    code: "duplicate-name".into(),
-                    message: format!(
-                        "'{n}' is already declared in '{owner}' at line {}; references to the name resolve to only one of them; this is line {}",
-                        fe.span.start_pos.line + 1,
-                        me.span.start_pos.line + 1
-                    ),
-                    hint: fix.into(),
-                });
-            }
-        }
-        walk_duplicates(p, d, m, out);
-    }
-}
-
 /// The problems of the files `only` (workspace-relative paths; all files when `None`), checked in
 /// the context of the whole project. The list is sorted by file and position.
 pub fn check_project(p: &Project, only: Option<&[String]>, dodaf: bool) -> Vec<Problem> {
@@ -329,7 +247,6 @@ pub fn check_project(p: &Project, only: Option<&[String]>, dodaf: bool) -> Vec<P
         }
         for root in p.ws.doc_roots(d.slot) {
             walk_inherited(p, &r, d, root, &mut out);
-            walk_duplicates(p, d, root, &mut out);
         }
     }
     split_duplicates(p, only, &mut out);
@@ -344,7 +261,7 @@ pub fn check_project(p: &Project, only: Option<&[String]>, dodaf: bool) -> Vec<P
 }
 
 /// A definition with the name of a definition of the same package in another file (packages are
-/// often split across files; within one file `walk_duplicates` reports it).
+/// often split across files; within one file the validator reports it).
 fn split_duplicates(p: &Project, only: Option<&[String]>, out: &mut Vec<Problem>) {
     let mut docs: Vec<&Doc> = p.docs.iter().collect();
     docs.sort_by(|a, b| a.file.cmp(&b.file));
@@ -381,7 +298,7 @@ fn split_duplicates(p: &Project, only: Option<&[String]>, out: &mut Vec<Problem>
                                 end_line: s.end_pos.line,
                                 end_column: s.end_pos.column,
                                 severity: Severity::Warning,
-                                code: "duplicate-name".into(),
+                                code: DUPLICATE_CODE.into(),
                                 message: format!(
                                     "'{n}' is already defined in '{pkg}' in {f} at line {}; references to the name resolve to only one of them",
                                     line + 1
