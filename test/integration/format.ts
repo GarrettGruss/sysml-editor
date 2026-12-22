@@ -122,6 +122,14 @@ export async function formatTests(folder: string): Promise<void> {
     assert.strictEqual(p2.getText(), unsaved, "listing changed no buffer");
     console.log("ok - format: List Files to Format lists the files and the skipped ones and changes nothing");
 
+    // A diagram of a formatted file is in front: the project is still found, and the diagram is not changed.
+    const diagram = vscode.Uri.file(path.join(folder, "vehicle.sysmld"));
+    const model = path.join(folder, "vehicle.sysml");
+    await vscode.commands.executeCommand("vscode.openWith", diagram, "sysml.diagram");
+    const tab = () => vscode.window.tabGroups.all.flatMap((g) => g.tabs).find((t) => t.input instanceof vscode.TabInputCustom && t.input.uri.toString() === diagram.toString());
+    await until("the diagram tab", () => tab() !== undefined);
+    const before = { dirty: tab()!.isDirty, diagram: readFileSync(diagram.fsPath, "utf8"), model: readFileSync(model, "utf8") };
+
     const s = (await vscode.commands.executeCommand("sysml.formatProject")) as { checked: number; changed: string[]; unsaved: string[]; skipped: { file: string }[] };
     assert.ok(s.changed.includes("fmt-p1.sysml") && s.changed.includes("fmt-p2.sysml"), `both files changed: ${JSON.stringify(s)}`);
     assert.ok(s.skipped.some((k) => k.file === "fmt-bad.sysml"), "the syntax error is reported as skipped");
@@ -132,6 +140,12 @@ export async function formatTests(folder: string): Promise<void> {
     assert.ok(p2.isDirty, "and left unsaved");
     assert.ok(readFileSync(p2.uri.fsPath, "utf8").includes("package Q"), "its disk text is untouched");
     assert.strictEqual(readFileSync(path.join(folder, "fmt-bad.sysml"), "utf8"), "package B {\n  part def  A\n", "the syntax error file is untouched");
+
+    const p1 = await vscode.workspace.openTextDocument(vscode.Uri.file(path.join(folder, "fmt-p1.sysml")));
+    assert.ok(!p1.isDirty, "the closed file was saved");
+    assert.notStrictEqual(readFileSync(model, "utf8"), before.model, "the diagram's model file was formatted");
+    await sleep(1000); // the diagram follows the model
+    assert.deepStrictEqual([tab()?.isDirty, readFileSync(diagram.fsPath, "utf8")], [before.dirty, before.diagram], "formatting does not change an open diagram");
     console.log("ok - format: Format Project formats the files, keeps unsaved files unsaved and skips the syntax error");
   }
 }

@@ -39,6 +39,18 @@ describe("SurfaceTracker", () => {
   });
 });
 
+describe("the context box of a Sequence View (#833)", () => {
+  it("is reported as the selected element, the root", async () => {
+    const index = await modelOf({ [URI]: "package P { part def Flow { part a; part b; message m from a to b; } }" });
+    const { ctx, diagrams } = await setup();
+    diagrams.files.set("s.sysmld", { version: 1, kind: "sequence", root: "P::Flow", sources: ["m.sysml"], nodes: [{ id: "n1", ref: "P::Flow" }, { id: "n2", ref: "P::Flow::a", parent: "n1" }, { id: "n3", ref: "P::Flow::b", parent: "n1" }], edges: [] });
+    diagrams.open.add("s.sysmld");
+    diagrams.editor = { active: { path: "s.sysmld", focused: true, selection: ["n1"] }, open: [] } as never;
+    const r = await read({ ...ctx, index });
+    expect(r.selected).toMatchObject([{ id: "n1", type: "node", resolved: true, element: { qualifiedName: "P::Flow" } }]);
+  });
+});
+
 describe("SurfaceTracker, stale state", () => {
   it("leaves out names that no longer resolve and forgets a closed text editor", () => {
     const live = new Set(["P::Car", "P::R", "P::Car::wheel"]);

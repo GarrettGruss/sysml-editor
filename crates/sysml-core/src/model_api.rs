@@ -516,7 +516,9 @@ pub fn documents_without(
                             if resolved.contains_key(&n) {
                                 continue;
                             }
-                            if let Some(t) = r.resolve(&n, me) {
+                            // A redefined feature is one the owner inherits, not a member of the same name.
+                            let redefined = e.redefines.contains(&n).then(|| r.redefined(&n, me)).flatten();
+                            if let Some(t) = redefined.or_else(|| r.resolve(&n, me)) {
                                 resolved.insert(n, target(slot, t));
                             }
                         }

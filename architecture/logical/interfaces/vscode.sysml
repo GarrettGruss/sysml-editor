@@ -748,14 +748,14 @@ package SysMLEditorVsCode {
     }
 
     action def 'sysml.formatProject' {
-        doc /* Format Project: format every own file of the current project (the one of the active editor, else the only one, else the user picks) with the server request sysml/format, apply the edits as one undo step per file, save the files that had no unsaved edits, and report how many files changed, were already formatted or were skipped (a syntax error, or a file that changed meanwhile). The handler is registered by `registerFormatCommands` (src/client/format-host.ts); the logic is in src/client/format-commands.ts. */
+        doc /* Format Project: format every own file of the current project (the one of the active editor, else the only one, else the user picks) with the server request sysml/format, apply the edits of all files as one undo step, save the files that had no unsaved edits, and report how many files changed, were already formatted or were skipped (a syntax error, a read-only file, or a file that changed meanwhile). Menus: view/title group 2_format@1; command palette only when sysml.hasModelFiles. The handler is registered by `registerFormatCommands` (src/client/format-host.ts); the logic is in src/client/format-commands.ts. */
         @VsCodeCommand { commandId = "sysml.formatProject"; title = "Format Project"; }
         out summary : String;
         action implementedBy : FormatSource;
     }
 
     action def 'sysml.listUnformattedFiles' {
-        doc /* List Files to Format: list the own files of the current project that sysml fmt would change, and the skipped ones, in a quick pick that opens the chosen file; nothing is changed. The handler is registered by `registerFormatCommands` (src/client/format-host.ts). */
+        doc /* List Files to Format: list the own files of the current project that sysml fmt would change, and the skipped ones, in a quick pick that opens the chosen file; nothing is changed. Menus: view/title group 2_format@2; command palette only when sysml.hasModelFiles. The handler is registered by `registerFormatCommands` (src/client/format-host.ts). */
         @VsCodeCommand { commandId = "sysml.listUnformattedFiles"; title = "List Files to Format"; }
         out files : String [0..*];
         action implementedBy : FormatSource;
@@ -973,6 +973,12 @@ package SysMLEditorVsCode {
         @Contribution { kind = ContributionKind::menuGroup; id = "view/title:1_edit"; }
         attribute commands : String = "sysml.findReplace";
         attribute whenClause : String = "view == sysmlModel && sysml.treeFilter != diagrams";
+    }
+    item def ViewTitle2FormatGroup {
+        doc /* Title bar of the Model view, group 2_format: sysml.formatProject, sysml.listUnformattedFiles. Registered under the menu location view/title. */
+        @Contribution { kind = ContributionKind::menuGroup; id = "view/title:2_format"; }
+        attribute commands : String = "sysml.formatProject, sysml.listUnformattedFiles";
+        attribute whenClause : String = "view == sysmlModel && sysml.treeFilter != diagrams && sysml.hasModelFiles";
     }
     item def ViewTitleNavigationGroup {
         doc /* Title bar of the Model view, group navigation: sysml.tree.newFile, sysml.tree.newFolder, sysml.tree.refresh, sysml.tree.changeView, sysml.search.previous, sysml.search.next, sysml.tree.clearSearch. Registered under the menu location view/title. */

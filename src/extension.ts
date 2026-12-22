@@ -386,7 +386,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     }),
     registerDodafCommands(context.extensionUri, agent, () => treeIndex, treeReady),
     registerProjectCommands(rustClient),
-    registerFormatCommands(rustClient),
+    registerFormatCommands(rustClient, async () => { const r = await syncDocuments(); return r.refused ? { refused: r.refused } : {}; }),
     registerCommand("sysml.tree.openRelated", (node?: ModelNode) => goToDefinition(treeIndex, node, logger, "sysml.tree.openRelated command")),
     registerCommand("sysml.goToDefinition", (arg?: ModelNode | string) => goToDefinition(treeIndex, goToTarget(treeIndex, arg), logger, "sysml.goToDefinition command")),
     registerCommand("sysml.tree.changeView", async (arg?: unknown) => {

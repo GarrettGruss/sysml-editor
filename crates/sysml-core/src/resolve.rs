@@ -618,18 +618,41 @@ impl<'w> Resolver<'w> {
 
     // ---- inherited members and supertypes as the validator sees them
 
-    /// The elements `id` is typed by or specializes (resolved from `id` itself), without duplicates.
+    /// The elements `id` is typed by, specializes, subsets or redefines, without duplicates. A
+    /// redefinition is a specialization of the redefined feature (KerML: `Redefinition` is a kind
+    /// of `Subsetting`, which is a kind of `Specialization`), also when the feature writes its own type or a subsetting, so it
+    /// inherits that feature's members too (D183, same as the editor).
     pub fn supertypes_of(&self, id: Eid) -> Vec<Eid> {
         let e = self.ws.el(id);
         let mut out = Vec::new();
         for text in e.type_names.iter().chain(&e.specializes).chain(&e.subsets) {
             if let Some(t) = self.resolve(text, id) {
-                if t != id && !out.contains(&t) {
-                    out.push(t);
+                if t != id {
+                    push_unique(&mut out, t);
                 }
             }
         }
+        for text in &e.redefines {
+            if let Some(t) = self.redefined(text, id) {
+                push_unique(&mut out, t);
+            }
+        }
         out
+    }
+
+    /// The feature `text` (a `redefines` of `id`) names: a feature the owner inherits comes first,
+    /// so a member of `id` with the same name is not taken for it.
+    pub fn redefined(&self, text: &str, id: Eid) -> Option<Eid> {
+        let segs = split_qualified(text);
+        if let ([seg], Some(owner)) = (segs.as_slice(), self.ws.owner(id)) {
+            let hit = self.inherited_lookup(owner, seg, false, Some(id));
+            if let Some(t) = hit.into_iter().find(|t| *t != id) {
+                return Some(t);
+            }
+        }
+        self.resolve_all_for(text, id, id)
+            .into_iter()
+            .find(|t| *t != id && self.ws.owner(*t) != Some(id))
     }
 
     fn own_names(&self, id: Eid) -> HashSet<String> {
