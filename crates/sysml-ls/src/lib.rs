@@ -469,6 +469,16 @@ fn sync_watches(
         }
     }
     watched.retain(|w| !gone.contains(w));
+    // Taking a watch away also takes those of the folders below it: a folder still wanted that
+    // holds one of these, or lies in one, is watched again.
+    if let Some(w) = watcher.as_mut() {
+        for d in watched
+            .iter()
+            .filter(|d| gone.iter().any(|g| path_under(g, d) || path_under(d, g)))
+        {
+            let _ = w.watch(d, notify::RecursiveMode::Recursive);
+        }
+    }
     let new: Vec<PathBuf> = wanted
         .into_iter()
         .filter(|d| !watched.contains(d))
@@ -790,6 +800,10 @@ struct Server {
     vanished: Vec<PathBuf>,
     /// The roots of the discovery records changed since they were last written (D248).
     records_stale: bool,
+    /// Counts the rebuilds of `models`: an index into them is only good within one layout.
+    layout: u64,
+    /// Workspace roots that were removed while the server runs: files in them are not loaded again.
+    closed_roots: Vec<PathBuf>,
     /// The client answers `sysml/applyPlan` and `sysml/uiTool` (it declared `reverseRequests`).
     reverse: bool,
     /// The client's workspace trust, when it told (initialization option, `sysml/trust`).
@@ -879,6 +893,8 @@ impl Server {
             folders: roots.clone(),
             projects_option,
             records_stale: false,
+            layout: 0,
+            closed_roots: Vec::new(),
             vanished: Vec::new(),
             reverse: false,
             client_trust: None,
@@ -1199,7 +1215,8 @@ impl Server {
             self.keep_foreign_ids(mi);
             let m = &mut self.models[mi];
             m.ids_dirty_since = None;
-            if let Some(root) = &m.root {
+            // A root that is gone is not made again.
+            if let Some(root) = m.root.as_ref().filter(|r| r.is_dir()) {
                 let _ = m
                     .ids
                     .save(&sysml_core::ids::Sidecar::path_for(root), now, shutdown);
@@ -1503,10 +1520,20 @@ impl Server {
         out
     }
 
+    /// Whether `p` lies in a workspace folder that was removed, and in nothing that is still open.
+    fn in_closed_root(&self, p: &Path) -> bool {
+        self.closed_roots.iter().any(|r| path_under(p, r))
+            && !self.roots.iter().any(|r| path_under(p, r))
+            && !self.in_dependency(p)
+    }
+
     /// Whether the model file `p` belongs to the model: a file under a project root or one of its
     /// dependencies must be in that project's scope (a nested project's file belongs to that
     /// project only, D152); a file under a root with no manifest always is.
     fn file_allowed(&self, p: &Path) -> bool {
+        if self.in_closed_root(p) {
+            return false;
+        }
         if self.no_project {
             return true;
         }
@@ -1619,7 +1646,11 @@ impl Server {
             project_roots(&self.folders)
         };
         self.records_stale |= roots != self.roots;
-        self.roots = roots;
+        let old = std::mem::replace(&mut self.roots, roots);
+        self.closed_roots.extend(old);
+        let open = &self.roots;
+        self.closed_roots
+            .retain(|r| !open.iter().any(|o| same_path(o, r)));
         self.projects = if self.no_project {
             Vec::new()
         } else {
@@ -1735,7 +1766,9 @@ impl Server {
         }
         // The IDs are written under the roots they had.
         self.sync_ids(false);
-        self.save_ids(true);
+        // Not as at shutdown: an element removed a moment ago can still be found in another file
+        // (a checkout that moves files and manifests), so it is no tombstone yet.
+        self.save_ids(false);
         changed.extend(self.all_keys());
         for (i, m) in self.models.iter().enumerate() {
             let Some(r) = &m.root else { continue };
@@ -1785,6 +1818,7 @@ impl Server {
         // A model whose project went away: its problems are cleared when its files leave (below).
         self.models = models;
         self.divided = divided_now;
+        self.layout += 1;
         self.records_stale = true;
         for (k, t) in open_texts {
             if self.models[self.owner(&k)].engine.text(&k).is_none() {
@@ -1804,7 +1838,14 @@ impl Server {
         }
         pending.extend(self.migrate_ids());
         for mi in 0..self.models.len() {
-            if let Some(root) = self.models[mi].root.clone() {
+            if self.models[mi].ids.is_dirty() {
+                // They could not be written, so the file does not have them: go on with these.
+                let held = self.models[mi].ids.unsaved();
+                self.models[mi].ids = held;
+                for (_, more) in pending.extract_if(.., |u| u.0 == mi) {
+                    self.models[mi].ids.keep(more);
+                }
+            } else if let Some(root) = self.models[mi].root.clone() {
                 let (sc, _warnings) = sysml_core::ids::Sidecar::load(
                     &sysml_core::ids::Sidecar::path_for(&root),
                     &root,
@@ -1938,6 +1979,36 @@ impl Server {
         }
     }
 
+    /// Whether the folder `dir` came or went with a project in it (a folder that is renamed gives no
+    /// event for the manifest inside). Only where projects have models of their own.
+    fn projects_moved(&self, dir: &Path) -> bool {
+        if !self.projects_option || self.no_project || watched_file(dir) || excluded(dir) {
+            return false;
+        }
+        let known = |d: &Path| self.projects.iter().any(|p| same_path(&p.root, d));
+        if !dir.is_dir() {
+            return !dir.exists() && self.projects.iter().any(|p| path_under(&p.root, dir));
+        }
+        let mut found = Vec::new();
+        match dir.join(sysml_core::manifest::MANIFEST_FILE).is_file() {
+            true => found.push(dir.to_path_buf()),
+            false => nested_projects(dir, 0, &mut found),
+        }
+        if found.iter().all(|d| known(d)) {
+            return false;
+        }
+        // Only a project the workspace loads counts: not one inside another, or too deep.
+        let mut all = Vec::new();
+        for r in &self.roots {
+            if !r.join(sysml_core::manifest::MANIFEST_FILE).is_file() {
+                nested_projects(r, 0, &mut all);
+            } else if found.contains(r) {
+                all.push(r.clone());
+            }
+        }
+        found.iter().any(|d| !known(d) && all.contains(d))
+    }
+
     /// A folder appeared or vanished: sync the documents under it.
     fn folder_event(&mut self, dir: &Path, changed: &mut Vec<String>, affected: &mut Vec<String>) {
         if !dir.exists() {
@@ -1970,6 +2041,9 @@ impl Server {
         self.rescans.retain(|(t, _)| *t > now);
         let mut changed = Vec::new();
         let mut affected = Vec::new();
+        if due.iter().any(|d| self.projects_moved(d)) {
+            self.reload_projects(conn, &mut changed, &mut affected);
+        }
         for d in due {
             if d.is_dir() {
                 self.scan_dir(&d, &mut changed, &mut affected);
@@ -1987,10 +2061,15 @@ impl Server {
         let mut changed = Vec::new();
         let mut affected = Vec::new();
         let mut dep_touched = false;
+        // Several manifests at once (a checkout) are one reload: it reads all of them.
+        if paths
+            .iter()
+            .any(|p| is_manifest_path(p) || self.projects_moved(p))
+        {
+            self.reload_projects(conn, &mut changed, &mut affected);
+        }
         for p in paths {
             if is_manifest_path(&p) {
-                self.reload_projects(conn, &mut changed, &mut affected);
-                dep_touched = false;
                 continue;
             }
             dep_touched |= self.in_dependency(&p);
@@ -2333,11 +2412,21 @@ impl Server {
             writes.push((path_of(&d.uri)?, d.text.clone()));
         }
         let mut changed = BTreeSet::new();
+        let mut before: Vec<(&PathBuf, bool, Option<Vec<u8>>)> = Vec::new();
         for (path, text) in &writes {
-            if let Some(dir) = path.parent() {
-                std::fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", path.display()))?;
+            before.push((path, path.exists(), std::fs::read(path).ok()));
+            let dir = path.parent().map_or(Ok(()), std::fs::create_dir_all);
+            if let Err(e) = dir.and_then(|()| std::fs::write(path, text)) {
+                // All files or none: put back what was written.
+                for (p, existed, old) in before.into_iter().rev() {
+                    let _ = match old {
+                        Some(b) => std::fs::write(p, b),
+                        None if existed => Ok(()),
+                        None => std::fs::remove_file(p),
+                    };
+                }
+                return Err(format!("{}: {e}", path.display()));
             }
-            std::fs::write(path, text).map_err(|e| format!("{}: {e}", path.display()))?;
             changed.insert(path.clone());
         }
         self.watched(conn, changed);
@@ -2847,7 +2936,11 @@ impl Server {
                     self.open.remove(&key);
                     self.dirty.remove(&key);
                     self.versions.remove(&key);
-                    affected = self.reload_disk(&key);
+                    // The last document of a folder that was removed goes when it is closed.
+                    affected = match self.paths.get(&key).is_some_and(|p| self.in_closed_root(p)) {
+                        true => self.remove_all(&key),
+                        false => self.reload_disk(&key),
+                    };
                     changed.push(key.clone());
                     self.forget_if_gone(conn, &key);
                 }
@@ -2884,10 +2977,16 @@ impl Server {
                 if let Ok(p) =
                     serde_json::from_value::<lsp_types::DidChangeWatchedFilesParams>(n.params)
                 {
+                    let reload = p.changes.iter().any(|ev| {
+                        uri_to_path(ev.uri.as_str())
+                            .is_some_and(|p| is_manifest_path(&p) || self.projects_moved(&p))
+                    });
+                    if reload {
+                        self.reload_projects(conn, &mut changed, &mut affected);
+                    }
                     for ev in p.changes {
                         if let Some(path) = uri_to_path(ev.uri.as_str()) {
                             if is_manifest_path(&path) {
-                                self.reload_projects(conn, &mut changed, &mut affected);
                                 continue;
                             }
                             dep_touched |= self.in_dependency(&path);

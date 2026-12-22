@@ -46,10 +46,18 @@ export function resolveTarget(m: Manifest, t: Target): Resolution {
 export const unknownItemMessage = (item: string): string => `${MISMATCH} The diagram has no item "${item}".`;
 
 /** Selecting an item replaces the current history step, so Back goes to the previous diagram and not through every click. Opening a diagram is a link (`#/case/diagram`), which the browser adds as a step. */
-export interface HistoryLike { replaceState(state: unknown, title: string, url: string): void }
+export interface HistoryLike { readonly state?: unknown; replaceState(state: unknown, title: string, url: string): void }
 
 export function selectItem(h: HistoryLike, t: Target): void {
-  try { h.replaceState(null, "", formatHash(t)); } catch { /* the address bar cannot be changed here: the page still works */ }
+  // The state stays: it holds the way the reader came (D255).
+  try { h.replaceState(h.state ?? null, "", formatHash(t)); } catch { /* the address bar cannot be changed here: the page still works */ }
+}
+
+/** Opening a level is a new step with the origin as its state; the hash is the address. */
+export interface PushLike extends HistoryLike { pushState(state: unknown, title: string, url: string): void }
+
+export function pushLevel(h: PushLike, t: Target, state: unknown): boolean {
+  try { h.pushState(state, "", formatHash(t)); return true; } catch { return false; }
 }
 
 /** Browser storage that may throw on any access (blocked cookies, private mode): a failure only means the choice is forgotten. */

@@ -250,3 +250,231 @@ fn apply_ops_keeps_the_dependents_texts_current_for_the_next_step() {
     assert_eq!(done.followed[0].references, 2);
     assert!(done.plan.edits.iter().any(|e| e.uri.ends_with("app.sysml")));
 }
+
+/// Projects by name, each with one file and the names of the projects it holds; the first is the
+/// edited one. The final texts of the others by name.
+struct Net(Vec<(&'static str, &'static str, Vec<&'static str>)>);
+
+impl Net {
+    fn file(&self, n: &str) -> SourceFile {
+        let p = self.0.iter().find(|p| p.0 == n).unwrap();
+        SourceFile {
+            uri: format!("file:///{n}/{n}.sysml"),
+            file: format!("{n}.sysml"),
+            text: p.1.to_string(),
+        }
+    }
+    fn edited(&self) -> Project {
+        let f = self.file(self.0[0].0);
+        Project::new(&[f], &Sidecar::default())
+    }
+    fn dependents(&self) -> Dependents {
+        let of = |p: &(&str, &str, Vec<&str>)| {
+            let mut i = input(p.0, &[], &[], &[]);
+            i.sources = vec![self.file(p.0)];
+            i.dependencies = p.2.iter().map(|d| self.file(d)).collect();
+            i
+        };
+        Dependents::new(self.0[1..].iter().map(of).collect())
+    }
+    fn run(&self, op: impl Fn(&Project) -> Op) -> Result<Followed, String> {
+        let p = self.edited();
+        let plan = p.plan(&op(&p)).map_err(|r| r.refused)?;
+        let mut d = self.dependents();
+        d.step(&plan).map_err(|r| r.refused)?;
+        Ok(d.finish())
+    }
+    fn rename(&self, qn: &str, new: &str) -> Result<Followed, String> {
+        self.run(|p| Op::Rename {
+            id: id_of(p, qn),
+            new_name: new.into(),
+        })
+    }
+}
+
+fn text_of(f: &Followed, name: &str) -> String {
+    let end = format!("/{name}.sysml");
+    let found = f.files.iter().find(|x| x.0.ends_with(&end));
+    found.map(|x| x.1.clone()).unwrap_or_default()
+}
+
+const BASE: &str =
+    "package Plant {\n\tpart def Engine { part pump; }\n\tpart def Car { part motor : Engine; }\n}\n";
+
+#[test]
+fn a_name_that_comes_through_another_dependent_is_followed() {
+    // Mid imports Engine by name and redefines `motor` without a name; Top uses both through Mid.
+    let net = Net(vec![
+        ("base", BASE, vec![]),
+        (
+            "mid",
+            "package Mid {\n\tpublic import Plant::Engine;\n\tpart def Truck :> Plant::Car { part :>> motor; }\n}\n",
+            vec!["base"],
+        ),
+        (
+            "top",
+            "package Top {\n\tpart e : Mid::Engine;\n\tpart t : Mid::Truck;\n\tref part m :> t.motor;\n\tref part q :> t.motor.pump;\n}\n",
+            vec!["base", "mid"],
+        ),
+    ]);
+    let f = net.rename("Plant::Engine", "Drive").unwrap();
+    assert!(text_of(&f, "mid").contains("import Plant::Drive;"));
+    assert!(text_of(&f, "top").contains("e : Mid::Drive;"), "{f:?}");
+    let f = net.rename("Plant::Car::motor", "drive").unwrap();
+    assert!(text_of(&f, "mid").contains(":>> drive;"), "{f:?}");
+    let top = text_of(&f, "top");
+    assert!(
+        top.contains(":> t.drive;") && top.contains(":> t.drive.pump;"),
+        "{top}"
+    );
+    // A delete counts the use that goes through the import Mid loses.
+    let f = net
+        .run(|p| Op::Delete {
+            id: id_of(p, "Plant::Engine"),
+        })
+        .unwrap();
+    let top = f.reports.iter().find(|r| r.name == "top").unwrap();
+    // Its type through Mid, and the member of Engine in the chain.
+    assert_eq!(top.uses, 2, "{f:?}");
+}
+
+#[test]
+fn a_diamond_is_followed_once_in_each_project() {
+    let net = Net(vec![
+        ("base", BASE, vec![]),
+        ("left", "package Left { public import Plant::Engine; alias L for Engine; }\n", vec!["base"]),
+        ("right", "package Right { public import Plant::*; part r : Engine; }\n", vec!["base"]),
+        (
+            "top",
+            "package Top {\n\tpart a : Left::Engine;\n\tpart b : Right::Engine;\n\tpart c : Left::L;\n}\n",
+            vec!["base", "left", "right"],
+        ),
+    ]);
+    let f = net.rename("Plant::Engine", "a b").unwrap();
+    assert_eq!(f.edits.len(), 3);
+    assert!(text_of(&f, "left").contains("import Plant::'a b'; alias L for 'a b';"));
+    assert!(text_of(&f, "right").contains("r : 'a b';"));
+    let top = text_of(&f, "top");
+    assert!(top.contains("Left::'a b'") && top.contains("Right::'a b'"));
+    assert!(top.contains("Left::L;"), "{top}");
+}
+
+#[test]
+fn a_renamed_package_is_followed_in_imports_and_names() {
+    let net = Net(vec![
+        ("base", BASE, vec![]),
+        (
+            "top",
+            "package Top {\n\tprivate import Plant::*;\n\tprivate import Plant::Car::**;\n\tpart a : Plant::Engine;\n}\n",
+            vec!["base"],
+        ),
+    ]);
+    let f = net.rename("Plant", "My Plant").unwrap();
+    let top = text_of(&f, "top");
+    assert!(top.contains("import 'My Plant'::*;"), "{top}");
+    assert!(top.contains("import 'My Plant'::Car::**;"), "{top}");
+    assert!(top.contains("a : 'My Plant'::Engine;"), "{top}");
+}
+
+#[test]
+fn a_new_name_that_a_dependent_already_has_is_refused() {
+    // Whichever file comes first, and whether or not a reference shows it.
+    for name in ["aaa", "zzz"] {
+        let net = Net(vec![
+            ("base", BASE, vec![]),
+            (
+                name,
+                "package Other;\npackage Use { part e : Plant::Engine; }\n",
+                vec!["base"],
+            ),
+        ]);
+        let e = net.rename("Plant", "Other").unwrap_err();
+        assert!(e.contains(&format!("Project {name} cannot follow")), "{e}");
+        assert!(net.rename("Plant", "Free").is_ok());
+    }
+}
+
+#[test]
+fn an_element_of_the_same_name_in_another_dependency_is_not_taken_for_it() {
+    let net = Net(vec![
+        ("base", BASE, vec![]),
+        (
+            "top",
+            "package Top { part e : Plant::Engine; }\n",
+            vec!["base", "other"],
+        ),
+        ("other", "package Plant { part def Engine; }\n", vec![]),
+    ]);
+    let e = net.rename("Plant::Engine", "Drive").unwrap_err();
+    assert!(e.contains("also declared at other.sysml:1"), "{e}");
+}
+
+#[test]
+fn a_dependent_file_with_a_syntax_error_is_reported() {
+    let net = Net(vec![
+        ("base", BASE, vec![]),
+        (
+            "bad",
+            "package Bad { part e : Plant::Engine; part ; def }\n",
+            vec!["base"],
+        ),
+    ]);
+    let f = net.rename("Plant::Engine", "Drive").unwrap();
+    assert!(f.edits.is_empty());
+    assert_eq!(f.reports[0].not_examined, ["file:///bad/bad.sysml"]);
+    // A file that does not have the name is no news.
+    let f = net.rename("Plant::Car", "Auto").unwrap();
+    assert!(f.reports.is_empty(), "{f:?}");
+}
+
+#[test]
+fn a_rename_with_other_properties_is_checked_in_the_dependents_too() {
+    let run = |top: &'static str| {
+        let net = Net(vec![("base", BASE, vec![]), ("top", top, vec!["base"])]);
+        let ops = crate::apply::parse_ops(
+            r#"[{"tool":"sysml_set_element_properties","args":{"element":"Plant::Engine","name":"Drive","documentation":"Drives."}}]"#,
+        )
+        .unwrap();
+        crate::apply::run_ops_following(
+            "file:///base/",
+            vec![net.file("base")],
+            Vec::new(),
+            Vec::new(),
+            &Sidecar::default(),
+            &ops,
+            true,
+            Some(net.dependents()),
+        )
+        .map_err(|e| e.error)
+    };
+    let done = run("package Top { private import Plant::*; part e : Engine; }\n").unwrap();
+    assert!(done.follows);
+    let top = done.files.iter().find(|f| f.0.ends_with("top.sysml"));
+    assert!(top.unwrap().1.contains("e : Drive;"));
+    // `Drive` in Top is Top's own: the reference would change what it means.
+    let e = run("package Top { private import Plant::*; part def Drive; part e : Engine; }\n");
+    assert!(e.err().unwrap().contains("Project top cannot follow"));
+}
+
+#[test]
+fn the_diagrams_that_show_a_deleted_element_are_named() {
+    let v2 = r#"{"version":2,"kind":"general","root":{"hint":"App"},"sources":[],"nodes":[{"key":"n1","hint":"Lib::Wheel::size"}],"edges":[]}"#;
+    let mk = || {
+        let a = [("a/app.sysml", "package App;\n")];
+        vec![input(
+            "A",
+            &a,
+            &[("b/lib.sysml", B)],
+            &[("a/two.sysmld", v2)],
+        )]
+    };
+    let pb = project(&[("b/lib.sysml", B)]);
+    let of = |qn: &str| match pb.follow_of_delete(&id_of(&pb, qn)) {
+        Some(Followable::Delete { uri, start, end }) => {
+            Dependents::preview_delete(mk(), &uri, start, end)
+        }
+        _ => panic!(),
+    };
+    assert_eq!(of("Lib::Wheel")[0].diagrams, ["file:///a/two.sysmld"]);
+    assert!(of("Lib::Axle").is_empty());
+}

@@ -108,3 +108,16 @@ describe("planning names the project of the edited element", () => {
     expect(seen).toEqual([undefined]);
   });
 });
+
+describe("delete confirmation with dependents", () => {
+  test("a use in a dependent alone asks, names the project and the projects not checked", async () => {
+    const { confirmationText, needsConfirmation } = await import("./support.js");
+    const impact = { ownedMembers: 0, references: 0, unjudged: 0, locations: [], dependents: [{ name: "app", root: "/w/app", references: 0, uses: 2, imports: 1, unjudged: 0, diagrams: ["file:///w/app/d.sysmld"] }], notUpdated: ["old (/w/old)"] };
+    expect(needsConfirmation(impact)).toBe(true);
+    const el = { kind: "part def", name: "Engine" } as never;
+    const t = confirmationText(el, impact);
+    expect(t.detail).toContain("Project app uses it in 3 places and 1 diagram");
+    expect(t.detail).toContain("old (/w/old)");
+    expect(needsConfirmation({ ownedMembers: 0, references: 0, unjudged: 0, locations: [] })).toBe(false);
+  });
+});

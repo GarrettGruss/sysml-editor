@@ -133,6 +133,12 @@ impl Editor {
             let seen = seen.clone();
             let path = ws.0.join("a.sysml");
             let uri = ws.uri();
+            let drop_manifests: Vec<PathBuf> = opts["testDropManifests"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .map(|m| PathBuf::from(m.as_str().unwrap()))
+                .collect();
             std::thread::spawn(move || {
                 while let Some(m) = frame(&mut out) {
                     let (Some(method), Some(id)) = (m["method"].as_str(), m.get("id")) else {
@@ -143,6 +149,21 @@ impl Editor {
                     };
                     seen.lock().unwrap().push(m.clone());
                     let result = match method {
+                        // The manifests go away while the plan is with the editor, which refuses it.
+                        "sysml/applyPlan" if !drop_manifests.is_empty() => {
+                            let mut changes = Vec::new();
+                            for m in &drop_manifests {
+                                std::fs::remove_file(m).unwrap();
+                                changes.push(json!({ "uri": file_uri(m), "type": 3 }));
+                            }
+                            send(
+                                &mut *stdin.lock().unwrap(),
+                                &json!({ "jsonrpc": "2.0",
+                                    "method": "workspace/didChangeWatchedFiles",
+                                    "params": { "changes": changes } }),
+                            );
+                            json!({ "ok": false, "reason": "not now" })
+                        }
                         "sysml/applyPlan" => {
                             let edits = m["params"]["plan"]["edits"].as_array().unwrap().clone();
                             let mut b = buf.lock().unwrap();
@@ -591,11 +612,16 @@ fn two_projects(tag: &str) -> (Ws, Editor, impl Fn(&str) -> String) {
         let text = format!("package Same {{ part def X; }}\npackage P{n} {{ part def Y; }}\n");
         std::fs::write(d.join("m.sysml"), text).unwrap();
     }
-    let ed = Editor::start_with(&ws, json!({ "projects": true }), None);
+    let (ed, model) = open_projects(&ws, json!({ "projects": true }));
+    (ws, ed, model)
+}
+
+fn open_projects(ws: &Ws, opts: Value) -> (Editor, impl Fn(&str) -> String) {
+    let ed = Editor::start_with(ws, opts, None);
     wait_record(&ws.0, ed.pid());
     let root = ws.0.clone();
     let model = move |n: &str| std::fs::read_to_string(root.join(n).join("m.sysml")).unwrap();
-    (ws, ed, model)
+    (ed, model)
 }
 
 #[test]
@@ -664,4 +690,26 @@ fn apply_is_one_transaction_in_one_project() {
     assert!(v.to_string().contains("No SysML server"), "{v}");
     assert_eq!(model("a"), before.0);
     std::mem::forget(in_a);
+}
+
+#[test]
+fn projects_that_go_away_while_an_edit_is_with_the_editor_do_no_harm() {
+    let (ws, ed, _) = two_projects("inflight");
+    ed.stop();
+    let gone: Vec<PathBuf> = ["a", "b"].map(|n| ws.0.join(n).join("sysml.toml")).into();
+    let (mut ed, model) = open_projects(
+        &ws,
+        json!({ "projects": true, "reverseRequests": true, "trusted": true, "testDropManifests": gone }),
+    );
+    let before = (model("a"), model("b"));
+    let op = json!([{ "tool": "sysml_create_element",
+        "args": { "owner": "Pb", "kind": "part def", "name": "N", "project": "pb" } }]);
+    let (code, v) = cli_apply(&ws, &op);
+    assert_eq!(code, 1, "{v}");
+    assert!(v.to_string().contains("not now"), "{v}");
+    assert_eq!(before, (model("a"), model("b")));
+    // The server lives on with one model, which has the files of both.
+    let r = ed.request("model/tree", json!({}));
+    assert_eq!(r["result"]["nodes"].as_array().unwrap().len(), 4, "{r}");
+    ed.stop();
 }

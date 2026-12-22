@@ -65,6 +65,8 @@ export interface FollowedProject {
   imports: number;
   /** Mentions that could not be judged there. */
   unjudged: number;
+  /** Delete: diagram files there that show the element; their nodes stay, unresolved. */
+  diagrams?: string[];
 }
 
 export interface PlanOk {

@@ -90,6 +90,8 @@ pub struct Applied {
     pub plan: Plan,
     /// What the open projects that depend on the edited one changed or lost (D247).
     pub followed: Vec<FollowReport>,
+    /// An operation renamed or deleted an element, which projects that depend on this one follow.
+    pub follows: bool,
 }
 
 /// The one-edit text change from `old` to `new` (common prefix and suffix trimmed, byte offsets).
@@ -276,6 +278,7 @@ pub fn run_ops_following(
     };
     let mut sc = sidecar.clone();
     let mut results = Vec::new();
+    let mut follows = false;
     for (i, op) in ops.iter().enumerate() {
         let fail = |error: String| OpFailure {
             index: i + 1,
@@ -305,6 +308,7 @@ pub fn run_ops_following(
         if let Some(plan) = &out.plan {
             drop(project);
             st.apply(plan).map_err(fail)?;
+            follows |= !plan.follows.is_empty();
             if let Some(d) = dependents.as_mut() {
                 d.step(plan).map_err(|r| fail(r.refused))?;
             }
@@ -364,5 +368,6 @@ pub fn run_ops_following(
         sidecar: final_sidecar,
         plan,
         followed,
+        follows,
     })
 }

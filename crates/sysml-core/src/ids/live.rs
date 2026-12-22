@@ -108,6 +108,19 @@ impl IdTable {
         }
     }
 
+    /// A table that starts from what this one would write (nothing is reconciled yet), for IDs that
+    /// could not be saved.
+    pub fn unsaved(&self) -> IdTable {
+        let mut sc = self.sidecar.clone();
+        for (id, t) in &self.pending {
+            sc.elements.insert(id.clone(), t.entry.clone());
+        }
+        IdTable {
+            dirty: true,
+            ..IdTable::new(sc)
+        }
+    }
+
     /// Whether removed elements are still waiting out their window.
     pub fn has_pending(&self) -> bool {
         !self.pending.is_empty()

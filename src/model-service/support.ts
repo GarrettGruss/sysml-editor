@@ -1,6 +1,6 @@
 /** Pure helpers for the interactive model edits (inputs, confirmation texts, completion). `vscode`-free. */
 import { nameClash } from "../shared/edit/insert.js";
-import type { SourceLocation } from "../shared/edit/types.js";
+import type { FollowedProject, SourceLocation } from "../shared/edit/types.js";
 import type { DeleteImpactReport } from "../shared/edit/delete-impact.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { type Element } from "../shared/model/types.js";
@@ -38,6 +38,10 @@ export interface DeleteImpact {
   statements?: string[];
   /** The statement text of an unnamed element (a succession, transition or message). */
   label?: string;
+  /** Uses in the open projects that depend on this one (D247). */
+  dependents?: FollowedProject[];
+  /** Dependent projects that are not loaded, so were not checked. */
+  notUpdated?: string[];
 }
 
 /** The same summary from the server's delete-impact report (`sysml.core` rust): nothing is read from a TypeScript index. */
@@ -45,7 +49,7 @@ export function impactFromReport(report: DeleteImpactReport, el: Element, index:
   let label: string | undefined;
   const text = el.name === undefined ? index.getDocument(el.uri)?.text.slice(el.range.start.offset, el.range.end.offset).replace(/\s+/g, " ").trim() : undefined;
   if (text) label = text.length > 70 ? text.slice(0, 67) + "..." : text;
-  return { ownedMembers: report.direct.ownedCount ?? report.direct.ownedMembers.length, references: report.direct.danglingReferences, unjudged: report.direct.unjudged, locations: report.direct.locations, statements: report.indirect.deletedWith ?? [], ...(label ? { label } : {}) };
+  return { ownedMembers: report.direct.ownedCount ?? report.direct.ownedMembers.length, references: report.direct.danglingReferences, unjudged: report.direct.unjudged, locations: report.direct.locations, statements: report.indirect.deletedWith ?? [], ...(label ? { label } : {}), ...(report.dependents?.length ? { dependents: report.dependents } : {}), ...(report.notUpdated?.length ? { notUpdated: report.notUpdated } : {}) };
 }
 
 /** `file.sysml:12` for a reference location. */
@@ -68,12 +72,18 @@ export function confirmationText(el: Element, impact: DeleteImpact): { message: 
   if (impact.unjudged) bits.push(`${impact.unjudged} other mention${impact.unjudged === 1 ? "" : "s"} of ${impact.unjudged === 1 ? "its name or a name inside it" : "these names"} (for example inside expressions) could not be checked, so ${impact.unjudged === 1 ? "it" : "they"} may also stop resolving.`);
   const stmts = impact.statements ?? [];
   if (stmts.length) bits.push(`It is connected by ${stmts.length} statement${stmts.length === 1 ? "" : "s"}, which ${stmts.length === 1 ? "is" : "are"} deleted with it: ${stmts.map((t) => `\`${t}\``).join(", ")}.`);
+  for (const d of impact.dependents ?? []) {
+    const n = d.uses + d.imports;
+    const dg = d.diagrams?.length ?? 0;
+    bits.push(`Project ${d.name} uses it in ${n} place${n === 1 ? "" : "s"}${dg ? ` and ${dg} diagram${dg === 1 ? "" : "s"}` : ""}; those uses are left and will no longer resolve${d.imports ? ` (${d.imports} import${d.imports === 1 ? " is" : "s are"} removed)` : ""}.`);
+  }
+  if (impact.notUpdated?.length) bits.push(`Not checked, because not loaded: ${impact.notUpdated.join(", ")}.`);
   if (!bits.length) bits.push("Nothing else owns or references it.");
   return { message: `Delete ${what} from the model?`, detail: `${bits.join(" ")} The declaration is removed from the .sysml file and saved. Undo restores it.` };
 }
 
 /** Whether Delete from Model needs to ask (owned members or references elsewhere). */
-export const needsConfirmation = (i: DeleteImpact): boolean => i.ownedMembers > 0 || i.references > 0 || i.unjudged > 0 || (i.statements?.length ?? 0) > 0;
+export const needsConfirmation = (i: DeleteImpact): boolean => i.ownedMembers > 0 || i.references > 0 || i.unjudged > 0 || (i.statements?.length ?? 0) > 0 || (i.dependents ?? []).some((d) => d.uses + d.imports + d.unjudged > 0 || (d.diagrams?.length ?? 0) > 0) || (i.notUpdated?.length ?? 0) > 0;
 
 /** Declaration kinds of definitions that can type a usage kind (`part` is typed by `part def`). */
 export function definitionKindFor(usageKind: string): string | undefined {

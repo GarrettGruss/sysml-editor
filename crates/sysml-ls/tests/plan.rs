@@ -696,3 +696,112 @@ fn a_project_that_is_not_open_is_reported_as_not_updated() {
     assert!(nu[0].as_str().unwrap().starts_with("inner"), "{r}");
     c.stop();
 }
+
+#[test]
+fn an_open_dependent_is_followed_in_its_buffer_and_only_at_a_known_version() {
+    let (_dir, [base, mid, top]) = chain(
+        "follow-buffer",
+        "package Top {\n\tpart m : Base::Engine;\n}\n",
+    );
+    let mut c = Client::start_folders(&[&base, &mid, &top], json!({"projects": true}));
+    let ut = format!("file://{}", top.join("top.sysml").display());
+    c.notify(
+        "textDocument/didOpen",
+        json!({"textDocument": {"uri": ut, "languageId": "sysml", "version": 7,
+            "text": "package Top {\n\tpart unsaved;\n\tpart m : Base::Engine;\n}\n"}}),
+    );
+    let ask = |c: &mut Client, versions: Value| {
+        c.request(
+            "model/plan",
+            json!({"project": base.to_string_lossy(), "docVersions": versions,
+                "intent": {"op": "rename", "id": "Base::Engine", "newName": "Motor"}}),
+        )
+    };
+    let r = ask(&mut c, json!({}));
+    assert!(r["refused"].as_str().unwrap().contains("top.sysml"), "{r}");
+    let r = ask(&mut c, json!({ (ut.clone()): 7 }));
+    let edits = r["edit"]["documentChanges"].as_array().unwrap();
+    let t = edits
+        .iter()
+        .find(|e| e["textDocument"]["uri"] == ut.as_str())
+        .unwrap();
+    assert_eq!(t["edits"][0]["range"]["start"]["line"], 2, "{r}");
+    // A closed dependent written from outside is read again first, not overwritten.
+    std::fs::write(
+        mid.join("mid.sysml"),
+        "package Mid {\n\n\talias E for Base::Engine;\n}\n",
+    )
+    .unwrap();
+    let r = ask(&mut c, json!({ (ut.clone()): 7 }));
+    let edits = r["edit"]["documentChanges"].as_array().unwrap();
+    let m = edits
+        .iter()
+        .find(|e| {
+            e["textDocument"]["uri"]
+                .as_str()
+                .unwrap()
+                .ends_with("mid.sysml")
+        })
+        .unwrap();
+    assert_eq!(m["edits"][0]["range"]["start"]["line"], 2, "{r}");
+    c.stop();
+}
+
+#[test]
+fn a_diagram_of_a_project_that_does_not_depend_on_it_is_left_alone() {
+    let dir = tmp("follow-unrelated");
+    let text = "package Lib {\n\tpart def Wheel;\n}\n";
+    let a = project(&dir, "a", "", "a.sysml", text);
+    let b = project(&dir, "b", "", "b.sysml", text);
+    let v1 = r#"{"version":1,"kind":"general","root":"Lib","sources":[],"nodes":[{"id":"n1","ref":"Lib::Wheel","x":0,"y":0}],"edges":[]}"#;
+    let uri = |p: &std::path::Path| format!("file://{}", p.join("d.sysmld").display());
+    let mut c = Client::start_folders(&[&a, &b], json!({"projects": true}));
+    let r = c.request(
+        "model/plan",
+        json!({"project": a.to_string_lossy(),
+            "intent": {"op": "rename", "id": "Lib::Wheel", "newName": "Tyre"},
+            "diagrams": [{"uri": uri(&a), "text": v1}, {"uri": uri(&b), "text": v1}]}),
+    );
+    let u = r["plan"]["diagramUpdates"].as_array().unwrap();
+    assert_eq!(u.len(), 1, "{r}");
+    assert_eq!(u[0]["uri"], uri(&a).as_str());
+    c.stop();
+}
+
+#[test]
+fn f2_on_a_feature_without_a_name_changes_every_project_or_none() {
+    let dir = tmp("follow-f2-implicit");
+    let base = project(
+        &dir,
+        "base",
+        "",
+        "base.sysml",
+        "package Lib {\n\tpart def Car { part motor; }\n\tpart def Truck :> Car { part :>> motor; }\n}\n",
+    );
+    let top = project(
+        &dir,
+        "top",
+        "[dependencies]\nbase = { path = \"../base\" }\n",
+        "top.sysml",
+        "package Top {\n\tpart t : Lib::Truck;\n\tref part m :> t.motor;\n}\n",
+    );
+    let mut c = Client::start_folders(&[&base, &top], json!({"projects": true}));
+    let ut = format!("file://{}", top.join("top.sysml").display());
+    let r = c.try_request(
+        "textDocument/rename",
+        json!({"textDocument": {"uri": ut}, "position": {"line": 2, "character": 18}, "newName": "drive"}),
+    );
+    match r {
+        Ok(v) => {
+            let n: usize = v["changes"]
+                .as_object()
+                .unwrap()
+                .values()
+                .map(|e| e.as_array().unwrap().len())
+                .sum();
+            assert_eq!(n, 3, "{v}");
+        }
+        Err(e) => assert!(e.to_string().contains("no name of its own"), "{e}"),
+    }
+    c.stop();
+}

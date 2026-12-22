@@ -10,15 +10,16 @@ use super::delete_impact::{position, Location};
 use super::diagrams;
 use super::refscan::scan_references;
 use super::rename::{
-    attach_rename_diagrams, check_resolution_preserved, unjudged_in_specializing_scope,
-    with_implicit_redefiners,
+    attach_rename_diagrams, check_resolution_preserved, collides_with, location,
+    unjudged_in_specializing_scope, with_implicit_redefiners,
 };
+use super::text::is_name;
 use super::{
     apply_edits, refuse, source_of, DiagramUpdate, Followable, LoadedDiagram, Plan, PlanSource,
     Project, Refused, SourceFile, TextEdit,
 };
 use crate::ids::Sidecar;
-use crate::model::names::quote_name;
+use crate::model::names::{quote_name, split_qualified, unquote_name};
 use crate::workspace::Eid;
 use serde::Serialize;
 use std::collections::HashSet;
@@ -50,20 +51,58 @@ pub struct FollowReport {
     pub imports: usize,
     /// Mentions that could not be judged.
     pub unjudged: usize,
-    /// Where the first uses are (delete).
+    /// Where the first uses (delete) or the first mentions that could not be judged (rename) are.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     pub locations: Vec<Location>,
+    /// Delete: diagram files that show the element; its nodes stay there, unresolved.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub diagrams: Vec<String>,
+    /// Files that hold the name but have syntax errors: they were not examined and not changed.
+    #[serde(rename = "filesNotExamined", skip_serializing_if = "Vec::is_empty")]
+    pub not_examined: Vec<String>,
+    /// Diagram files that could not be read and were not updated.
+    #[serde(rename = "skippedDiagrams", skip_serializing_if = "Vec::is_empty")]
+    pub skipped_diagrams: Vec<String>,
 }
+
+impl FollowReport {
+    /// Add what one more step did.
+    fn add(&mut self, r: FollowReport) {
+        self.references += r.references;
+        self.uses += r.uses;
+        self.imports += r.imports;
+        self.unjudged += r.unjudged;
+        self.locations.extend(r.locations);
+        self.locations.truncate(MAX_LOCATIONS);
+        for (all, more) in [
+            (&mut self.diagrams, r.diagrams),
+            (&mut self.not_examined, r.not_examined),
+            (&mut self.skipped_diagrams, r.skipped_diagrams),
+        ] {
+            for u in more {
+                if !all.contains(&u) {
+                    all.push(u);
+                }
+            }
+        }
+    }
+
+    /// Whether the dependent has nothing to do with the change.
+    fn is_empty(&self) -> bool {
+        self.references + self.uses + self.imports + self.unjudged == 0
+            && self.diagrams.is_empty()
+            && self.not_examined.is_empty()
+            && self.skipped_diagrams.is_empty()
+    }
+}
+
+const MAX_LOCATIONS: usize = 50;
 
 /// The result for one dependent of a followed plan.
 pub(super) struct Part {
     edits: Vec<TextEdit>,
     diagram_updates: Vec<DiagramUpdate>,
-    references: usize,
-    uses: usize,
-    imports: usize,
-    unjudged: usize,
-    locations: Vec<Location>,
+    report: FollowReport,
 }
 
 struct State {
@@ -164,9 +203,16 @@ impl Dependents {
     /// Follow one plan of the edited project. Refused, naming the project, when one dependent cannot
     /// follow safely; the caller then drops everything.
     pub fn step(&mut self, plan: &Plan) -> Result<(), Refused> {
-        for i in 0..self.list.len() {
-            let st = &mut self.list[i];
-            for f in &plan.follows {
+        for f in &plan.follows {
+            // Every dependent is planned against the texts before the step, so a name that reaches
+            // it through another dependent (an import, a redefinition there) still resolves; the
+            // edits of those before it are what its copies of their files read afterwards.
+            let mut done: Vec<TextEdit> = match f {
+                Followable::Rename { edits, .. } => edits.clone(),
+                Followable::Delete { .. } => Vec::new(),
+            };
+            let mut moved: Vec<TextEdit> = Vec::new();
+            for st in &mut self.list {
                 let part = {
                     let p = st.project();
                     match f {
@@ -174,7 +220,8 @@ impl Dependents {
                             uri,
                             name_start,
                             new_name,
-                        } => p.follow_rename(uri, *name_start, new_name, &plan.edits),
+                            ..
+                        } => p.follow_rename(uri, *name_start, new_name, &done),
                         Followable::Delete { uri, start, end } => {
                             p.follow_delete(uri, *start, *end)
                         }
@@ -195,41 +242,25 @@ impl Dependents {
                         None => st.input.diagrams.push((u.uri, u.text)),
                     }
                 }
-                st.report.references += part.references;
-                st.report.uses += part.uses;
-                st.report.imports += part.imports;
-                st.report.unjudged += part.unjudged;
-                if st.report.locations.len() < 50 {
-                    st.report.locations.extend(part.locations);
-                    st.report.locations.truncate(50);
-                }
+                st.report.add(part.report);
+                done.extend(part.edits.iter().cloned());
+                moved.extend(part.edits);
             }
-            // The edited project's files, as they are after the plan.
-            let mut uris: Vec<&str> = plan.edits.iter().map(|e| e.uri.as_str()).collect();
-            uris.sort();
-            uris.dedup();
-            for uri in uris {
-                let Some(dep) = st.input.dependencies.iter_mut().find(|d| d.uri == uri) else {
-                    continue;
-                };
-                let es: Vec<&TextEdit> = plan.edits.iter().filter(|e| e.uri == uri).collect();
-                dep.text = apply_edits(&dep.text, &es).map_err(|e| Refused { refused: e })?;
+            // The other dependents' copies of the files that changed.
+            for st in &mut self.list {
+                apply_to_sources(&mut st.input.dependencies, &moved)?;
             }
-            // Another dependent that holds a changed file of this one sees its new text.
-            let changed: Vec<(String, String)> = st
-                .input
-                .sources
-                .iter()
-                .map(|f| (f.uri.clone(), f.text.clone()))
-                .collect();
-            for (j, other) in self.list.iter_mut().enumerate() {
-                if j == i {
-                    continue;
-                }
-                for (uri, text) in &changed {
-                    if let Some(dep) = other.input.dependencies.iter_mut().find(|d| d.uri == *uri) {
-                        dep.text = text.clone();
-                    }
+        }
+        // The edited project's files, as they are after the plan.
+        for st in &mut self.list {
+            apply_to_sources(&mut st.input.dependencies, &plan.edits)?;
+            for n in &plan.new_files {
+                if is_model_file(&n.uri) && !st.input.dependencies.iter().any(|d| d.uri == n.uri) {
+                    st.input.dependencies.push(SourceFile {
+                        uri: n.uri.clone(),
+                        file: n.uri.clone(),
+                        text: n.text.clone(),
+                    });
                 }
             }
         }
@@ -265,7 +296,7 @@ impl Dependents {
                 out.sources.push(source_of(&d.0, old));
                 out.files.push((d.0.clone(), d.1.clone()));
             }
-            if st.report.references + st.report.uses + st.report.imports + st.report.unjudged > 0 {
+            if !st.report.is_empty() {
                 out.reports.push(st.report);
             }
         }
@@ -281,19 +312,49 @@ impl Dependents {
     ) -> Vec<FollowReport> {
         let mut out = Vec::new();
         for input in inputs {
-            let st = Dependents::new(vec![input]).list.remove(0);
+            let mut st = Dependents::new(vec![input]).list.remove(0);
             if let Ok(Some(part)) = st.project().follow_delete(uri, start, end) {
-                out.push(FollowReport {
-                    uses: part.uses,
-                    imports: part.imports,
-                    unjudged: part.unjudged,
-                    locations: part.locations,
-                    ..st.report
-                });
+                st.report.add(part.report);
+                if !st.report.is_empty() {
+                    out.push(st.report);
+                }
             }
         }
         out
     }
+}
+
+fn is_model_file(uri: &str) -> bool {
+    uri.ends_with(".sysml") || uri.ends_with(".kerml")
+}
+
+/// The locations of the first `at` (uri, byte offset).
+fn locations(p: &Project, at: &[(String, usize)]) -> Vec<Location> {
+    at.iter()
+        .take(MAX_LOCATIONS)
+        .filter_map(|(uri, off)| {
+            let (line, column) = position(&p.doc_by_uri(uri)?.text, *off);
+            Some(Location {
+                uri: uri.clone(),
+                line,
+                column,
+            })
+        })
+        .collect()
+}
+
+/// Of the files a scan skipped (syntax errors), those that hold one of the names.
+fn skipped_with(p: &Project, skipped: &[String], names: &HashSet<&str>) -> Vec<String> {
+    let holds = |d: &super::Doc| {
+        d.toks
+            .iter()
+            .any(|t| is_name(t) && names.contains(unquote_name(t.text(&d.text)).as_str()))
+    };
+    skipped
+        .iter()
+        .filter(|u| p.doc_by_uri(u).is_some_and(holds))
+        .cloned()
+        .collect()
 }
 
 fn apply_to_sources(sources: &mut [SourceFile], edits: &[TextEdit]) -> Result<(), Refused> {
@@ -375,17 +436,38 @@ impl Project {
         let Some(qn) = el.qualified_name.clone() else {
             return Ok(None);
         };
-        let mut decls: Vec<Eid> = self
+        // The declarations the plan renames. Another one with the same name (this project's own, or
+        // of another dependency) keeps it.
+        let renamed = |d: Eid| {
+            d == element
+                || self.el(d).name_span.is_some_and(|s| {
+                    let u = self.ws.uri(d.doc);
+                    dep_edits.iter().any(|e| e.uri == u && e.start == s.start)
+                })
+        };
+        let (mut decls, others): (Vec<Eid>, Vec<Eid>) = self
             .ws
             .with_qualified_name(&qn)
             .into_iter()
-            .filter(|d| !self.ws.is_library(*d) && !self.docs.iter().any(|x| x.slot == d.doc))
-            .collect();
+            .filter(|d| !self.ws.is_library(*d))
+            .partition(|&d| renamed(d));
         if !decls.contains(&element) {
             decls.push(element);
         }
+        if let Some(clash) = collides_with(self, element, &decls, new_name) {
+            return refuse(format!(
+                "it would then have two elements named '{new_name}' in the same scope ({}).",
+                location(self, clash)
+            ));
+        }
         let targets = with_implicit_redefiners(self, &decls);
         let scan = scan_references(self, &targets, false);
+        if let (Some(&o), false) = (others.first(), scan.replacements.is_empty()) {
+            return refuse(format!(
+                "{qn} is also declared at {}, which keeps the name, so its references cannot be told apart.",
+                location(self, o)
+            ));
+        }
         if let Some(msg) = unjudged_in_specializing_scope(self, &scan, &decls) {
             return refuse(msg);
         }
@@ -426,19 +508,34 @@ impl Project {
         let mut plan = Plan::default();
         attach_rename_diagrams(&mut plan, self, &scan, Some(&qn), new_name);
         if !self.diagrams.is_empty() {
-            let old_segs = crate::model::names::split_qualified(&qn);
+            let old_segs = split_qualified(&qn);
             let mut new_segs = old_segs[..old_segs.len() - 1].to_vec();
             new_segs.push(new_name.to_string());
-            diagrams::attach_v2_hints(&mut plan, self, &old_segs, &new_segs);
+            let mut renames = vec![(old_segs, new_segs)];
+            // A feature of a dependency that redefines the element without a name of its own.
+            for &t in targets.iter().filter(|t| !decls.contains(t)) {
+                let own = self.docs.iter().any(|d| d.slot == t.doc);
+                if let (false, Some(q)) = (own, &self.el(t).qualified_name) {
+                    let old = split_qualified(q);
+                    let mut new = old[..old.len() - 1].to_vec();
+                    new.push(new_name.to_string());
+                    renames.push((old, new));
+                }
+            }
+            diagrams::attach_v2_hints(&mut plan, self, &renames);
         }
+        let names = el.name.as_deref().into_iter().collect();
         Ok(Some(Part {
-            references: scan.replacements.len(),
-            unjudged: scan.unjudged.len(),
+            report: FollowReport {
+                references: edits.len(),
+                unjudged: scan.unjudged.len(),
+                locations: locations(self, &scan.unjudged),
+                not_examined: skipped_with(self, &scan.skipped, &names),
+                skipped_diagrams: plan.skipped_diagrams,
+                ..FollowReport::default()
+            },
             edits,
             diagram_updates: plan.diagram_updates,
-            uses: 0,
-            imports: 0,
-            locations: Vec::new(),
         }))
     }
 
@@ -509,7 +606,7 @@ impl Project {
             }
             if seen.insert((r.doc, r.run_start)) {
                 uses += 1;
-                if locations.len() < 50 {
+                if locations.len() < MAX_LOCATIONS {
                     let d = &self.docs[r.doc];
                     let (line, column) = position(&d.text, r.tok.start);
                     locations.push(Location {
@@ -539,14 +636,28 @@ impl Project {
         if !edits.is_empty() {
             self.validate(&edits)?;
         }
+        let names = targets
+            .iter()
+            .filter_map(|&t| self.el(t).name.as_deref())
+            .collect();
+        // The outermost element first: the others lie below its name.
+        let shown = targets
+            .first()
+            .and_then(|&t| self.el(t).qualified_name.as_deref())
+            .map(|qn| diagrams::showing(self, qn))
+            .unwrap_or_default();
         Ok(Some(Part {
+            report: FollowReport {
+                uses,
+                imports: imports.len(),
+                unjudged: scan.unjudged.len(),
+                locations,
+                diagrams: shown,
+                not_examined: skipped_with(self, &scan.skipped, &names),
+                ..FollowReport::default()
+            },
             edits,
             diagram_updates: Vec::new(),
-            references: 0,
-            uses,
-            imports: imports.len(),
-            unjudged: scan.unjudged.len(),
-            locations,
         }))
     }
 
