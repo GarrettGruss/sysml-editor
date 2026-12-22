@@ -184,11 +184,15 @@ export interface ViewModel {
  * The node a flow end is drawn at (`a.x` is the pin `x` of action `a`). A bare name (`flow from text to parse.text`) is a parameter of
  * the action that owns the flow: its pin on that action's frame (#728). Falls back to `dflt` when no pin is drawn for the name.
  */
-export function flowPinEnd(text: string, dflt: string, ownerNode: string | undefined, endNodeOf: (path: string) => string | undefined, pinsOf: ReadonlyMap<string, ReadonlyMap<string, string>>): string {
+export function flowPinEnd(text: string, dflt: string, ownerNode: string | undefined, endNodeOf: (path: string) => string | undefined, pinsOf: ReadonlyMap<string, ReadonlyMap<string, string>>, role?: "source" | "target"): string {
   const segs = text.replace(/\s+/g, "").split(".");
   const last = segs.pop();
   const action = segs.length ? endNodeOf(segs.join(".")) : ownerNode;
-  return (action !== undefined && last !== undefined ? pinsOf.get(action)?.get(last.replace(/^'|'$/g, "")) : undefined) ?? dflt;
+  if (action === undefined || last === undefined) return dflt;
+  const name = last.replace(/^'|'$/g, ""), pins = pinsOf.get(action);
+  // With an `in` and an `out` of one name, a flow's source is the `out` pin of a step (the `in` pin of the owner's own parameter) and its target the opposite (#956).
+  const want = role === undefined ? undefined : (role === "source") === (segs.length > 0) ? "out" : "in";
+  return (want !== undefined ? pins?.get(`${want}:${name}`) ?? pins?.get(`inout:${name}`) : undefined) ?? pins?.get(name) ?? dflt;
 }
 
 /** An `alt` frame: each branch is a guard and the ids of its message edges. */
@@ -220,7 +224,7 @@ function isPackage(e: Element): boolean {
 
 const USE_CASE_KINDS = new Set(["use case", "use case def", "include use case"]);
 
-function shapeOf(e: Element, kind: DiagramKind): ShapeKind {
+export function shapeOf(e: Element, kind: DiagramKind): ShapeKind {
   if (isPackage(e)) return "package";
   if (kind === "actionFlow" || kind === "stateTransition") {
     if (e.kind === "start" || e.kind === "done") return e.kind;
@@ -413,6 +417,12 @@ function sequenceFragments(edges: VmEdge[], resolution: Resolution, doc: Diagram
   return out;
 }
 
+/** Records a pin of an action: under `<direction>:<name>`, and under the bare name when no pin of another direction has that name. */
+function setPin(map: Map<string, string>, name: string, direction: string, id: string, dup: boolean): void {
+  map.set(`${direction}:${name}`, id);
+  if (!dup) map.set(name, id);
+}
+
 /**
  * Parameter pins (D36): the directed features of every action node, own and inherited. One the diagram stores (a node of the
  * feature under the action) becomes the pin; the others are drawn from the model with ids that start with `pin:`.
@@ -428,6 +438,8 @@ function addPins(nodes: VmNode[], resolution: Resolution, index: ModelReader, re
       ...el.members.filter((m) => m.direction && m.isUsage && m.name !== undefined).map((member) => ({ member })),
       ...inheritedMembers(index, el).filter((m) => m.member.direction && m.member.name !== undefined).map((m) => ({ member: m.member, from: m.declaredIn })),
     ];
+    const directions = new Map<string, Set<string>>();
+    for (const { member } of directed) directions.set(member.name!, (directions.get(member.name!) ?? new Set()).add(member.direction!));
     for (const { member, from } of directed) {
       const type = member.types.join(", ");
       const pin = { direction: member.direction!, ...(member.qualifiedName !== undefined ? { qualifiedName: member.qualifiedName } : {}), ...(type ? { type } : {}) };
@@ -435,8 +447,9 @@ function addPins(nodes: VmNode[], resolution: Resolution, index: ModelReader, re
       // Pins belong to their action: two usages of one definition each get their own.
       const mine = out.get(n.id) ?? out.set(n.id, new Map()).get(n.id)!;
       const existing = nodes.find((x) => x.parent === n.id && resolution.get(x.id) === member);
+      const dup = directions.get(member.name!)!.size > 1;
       if (existing) {
-        mine.set(member.name!, existing.id);
+        setPin(mine, member.name!, member.direction!, existing.id, dup);
         existing.shape = "port";
         existing.attachedTo = n.id;
         delete existing.parent;
@@ -446,7 +459,11 @@ function addPins(nodes: VmNode[], resolution: Resolution, index: ModelReader, re
         delete existing.keyword;
         continue;
       }
-      const vm: VmNode = { id: `pin:${n.id}:${member.name}`, shape: "port", label: member.name!, resolved: true, attachedTo: n.id, pin, tooltip, ...(from ? { inherited: { from: from.qualifiedName ?? from.name ?? "" } } : {}) };
+      // A name with two directions (an `in` and an `out`) gets the direction in its id, so both pins exist; other names keep `pin:<node>:<name>` (#956).
+      const id = dup ? `pin:${n.id}:${member.direction}:${member.name}` : `pin:${n.id}:${member.name}`;
+      // Two supertypes that declare the same parameter give one pin.
+      if (byId.has(id)) continue;
+      const vm: VmNode = { id, shape: "port", label: member.name!, resolved: true, attachedTo: n.id, pin, tooltip, ...(from ? { inherited: { from: from.qualifiedName ?? from.name ?? "" } } : {}) };
       const blocked = readOnly?.(member.uri);
       vm.props = {
         kind: member.kind,
@@ -461,7 +478,7 @@ function addPins(nodes: VmNode[], resolution: Resolution, index: ModelReader, re
       };
       nodes.push(vm);
       byId.set(vm.id, vm);
-      mine.set(member.name!, vm.id);
+      setPin(mine, member.name!, member.direction!, vm.id, dup);
     }
   }
   return out;
@@ -662,9 +679,9 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
           const f = analyze(index, el.owner).flows.find((x) => x.statement === el);
           if (f) {
             const ownerNode = nodeOfElement.get(el.owner);
-            const pinEnd = (text: string, dflt: string): string => flowPinEnd(text, dflt, ownerNode, (path) => endNode({ scope: el.owner!, text: path }), pinsOf);
-            source = pinEnd(f.sourceText, source);
-            target = pinEnd(f.targetText, target);
+            const pinEnd = (text: string, dflt: string, role: "source" | "target"): string => flowPinEnd(text, dflt, ownerNode, (path) => endNode({ scope: el.owner!, text: path }), pinsOf, role);
+            source = pinEnd(f.sourceText, source, "source");
+            target = pinEnd(f.targetText, target, "target");
           }
         }
         if (rel.kind === "derivation") { style = "derivation"; label = "«derive»"; }

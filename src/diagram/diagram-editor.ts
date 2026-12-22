@@ -50,9 +50,11 @@ import type { BarSummary, DiagramCommand, DiagramEdit, HostToWebview, ModelInten
 import type { DragReport } from "../ui-gestures.js";
 import { applyUpdates, relink, type ReferenceUpdate } from "./reconcile.js";
 import { OpenPhases } from "./open-phases.js";
-import { makeSourceMapper, resolveReference } from "./resolve.js";
+import { noLanesReason } from "./lane-plan.js";
+import { type ViewModel, buildViewModel } from "./view-model.js";
+import { makeSourceMapper, resolveDiagram, resolveReference } from "./resolve.js";
 import { referenceKey } from "../shared/reference-key.js";
-import { DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, refresh, unforceChange } from "./session.js";
+import { type Edit, DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, refresh, unforceChange } from "./session.js";
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
 import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem, ElementReference } from "../shared/diagram-format.js";
 import { parseDiagram, serializeDiagram, VERSION_2_MESSAGE } from "../shared/diagram-format.js";
@@ -124,6 +126,8 @@ export class SysmlDiagramDocument implements vscode.CustomDocument {
   pendingSelect?: string[];
   /** Resolvers of callers waiting for the webview's answer to an Auto-layout command. */
   layoutWaiters: Array<() => void> = [];
+  /** The edit that the next Auto-layout belongs to (turning swimlanes on or off). */
+  joinLayout?: Edit;
   /** While an agent layout waits: decides whether the webview's Auto-layout result is applied (false: rejected, nothing changes, #769). */
   layoutGate?: (next: FileDoc, bar?: BarSummary) => boolean;
   /** The bar of the last Auto-layout result (D217). */
@@ -244,6 +248,9 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlDiagramDocument>, vscode.Disposable {
   private readonly _onDidChange = new vscode.EventEmitter<vscode.CustomDocumentEditEvent<SysmlDiagramDocument> | vscode.CustomDocumentContentChangeEvent<SysmlDiagramDocument>>();
   readonly onDidChangeCustomDocument = this._onDidChange.event;
+  private readonly _onOutline = new vscode.EventEmitter<void>();
+  /** The diagram on show, its drawing or its selection may have changed: the Diagram Outline follows (D197). */
+  readonly onDidChangeOutline = this._onOutline.event;
   private readonly docs = new Map<string, SysmlDiagramDocument>();
   private readonly panels = new Map<string, Set<Panel>>();
   private readonly pending = new Map<number, Pending>();
@@ -296,11 +303,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   private get readReady(): Promise<void> { return this.reader.ready; }
 
   constructor(private readonly extensionUri: vscode.Uri, private readonly log: (m: string) => void = () => {}, private readonly logger: Logger = noopLogger, private readonly reader: { readonly ready: Promise<void>; readonly index: ModelReader }) {
-    this.subs.push(this.readIndex.onDidChange(() => this.scheduleRefresh()), this._onDidChange);
-    const sync = () => {
-      void vscode.commands.executeCommand("setContext", "sysml.diagramActive", this.activeDocument() !== undefined);
-      this.syncSelectionKey();
-    };
+    this.subs.push(this.readIndex.onDidChange(() => this.scheduleRefresh()), this._onDidChange, this._onOutline);
+    const sync = () => this.syncActive();
     this.subs.push(vscode.window.tabGroups.onDidChangeTabs(sync), vscode.window.tabGroups.onDidChangeTabGroups(sync));
     // A tab group with no tab left (closed, or emptied) forgets its Back and Forward entries.
     this.subs.push(vscode.window.tabGroups.onDidChangeTabs(() => this.history.retain(vscode.window.tabGroups.all.filter((g) => g.tabs.length > 0).map((g) => String(g.viewColumn)))));
@@ -359,6 +363,50 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (doc) this.selectIds(doc, ids);
   }
 
+  /**
+   * The context keys of the diagram commands and of the outline. VS Code reports the tab of a diagram before it asks for the document, so
+   * the tab events alone leave `sysml.diagramActive` false for a diagram that was just opened: `openCustomDocument` calls this too.
+   */
+  private syncActive(): void {
+    void vscode.commands.executeCommand("setContext", "sysml.diagramActive", this.activeDocument() !== undefined);
+    void vscode.commands.executeCommand("setContext", "sysml.diagramVisible", this.outlinedDocument() !== undefined);
+    this.syncSelectionKey();
+  }
+
+  /** The diagram the outline is about: the active one, else the last active one that is still visible, else any visible one (D197). */
+  private outlinedDocument(): SysmlDiagramDocument | undefined {
+    const active = this.activeDocument();
+    if (active) return active;
+    const last = this.lastActive;
+    if (last && this.panels.get(last.doc.key)?.has(last.p) && last.p.panel.visible) return last.doc;
+    for (const [key, doc] of this.docs) if ([...(this.panels.get(key) ?? [])].some((p) => p.panel.visible)) return doc;
+    return undefined;
+  }
+
+  /** What the Diagram Outline shows, and what is selected in it. No `viewModel`: the diagram is not drawn (yet), or its file cannot be read. */
+  outlineState(): { key: string; viewModel?: ViewModel; selection: readonly string[] } | undefined {
+    const doc = this.outlinedDocument();
+    if (!doc) return undefined;
+    const viewModel = doc.state.doc ? doc.state.viewModel : undefined;
+    return { key: doc.key, ...(viewModel ? { viewModel } : {}), selection: doc.selection };
+  }
+
+  /** Rows of the Diagram Outline of diagram `key` were chosen: select the items there and bring them into view. The focus stays in the outline. */
+  selectFromOutline(key: string, ids: string[]): void {
+    const doc = this.docs.get(key);
+    if (!doc || !ids.length) return;
+    doc.selection = ids;
+    doc.pendingSelect = undefined;
+    this.syncSelectionKey();
+    for (const p of this.panels.get(doc.key) ?? []) {
+      if (!p.ready || p.lastHash === undefined) { p.pendingShow = { ids, reveal: true }; continue; }
+      p.selection = ids;
+      this.scheduleRelations(doc, p);
+      this.post(p, { type: "select", ids, reveal: true });
+    }
+    this.followSelection(doc);
+  }
+
   /** The diagram document shown in the active editor group, if any. */
   activeDocument(): SysmlDiagramDocument | undefined {
     const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
@@ -371,6 +419,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   private syncSelectionKey(): void {
     this.selectionKey = this.activeDocument()?.selection.length ?? 0;
     void vscode.commands.executeCommand("setContext", "sysml.diagramSelection", this.selectionKey);
+    this._onOutline.fire();
   }
 
   dispose(): void {
@@ -427,6 +476,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       doc.initialText = pendingText;
     }
     this.docs.set(uri.toString(), doc);
+    this.syncActive();
     const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(vscode.Uri.joinPath(uri, ".."), uri.path.split("/").pop()!));
     const onDisk = async () => {
       try {
@@ -602,11 +652,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       const set = this.panels.get(key);
       set?.delete(p);
       if (set && !set.size) this.panels.delete(key);
+      this.syncActive();
     });
     // Hover belongs to the pointer: a hidden or inactive panel has none.
     webviewPanel.onDidChangeViewState(() => {
       if (webviewPanel.active) { this.lastActive = { doc, p }; this.visited(doc, webviewPanel); }
       if (!webviewPanel.visible && p.hover !== undefined) { p.hover = undefined; this.post(p, { type: "resetHover" }); }
+      this.syncActive();
     });
     if (webviewPanel.active) { this.lastActive = { doc, p }; this.visited(doc, webviewPanel); }
     webview.onDidReceiveMessage((m: WebviewToHost) => this.onMessage(doc, p, m));
@@ -819,10 +871,12 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   /**
    * Apply `next` as one undoable, dirtying edit (user actions and agent tool calls; layout and
-   * rename follow are not edits). Undo and redo do nothing once the document was reloaded.
+   * rename follow are not edits). Undo and redo do nothing once the document was reloaded. With `thenLayout` the Auto-layout that
+   * follows belongs to the edit: one undo takes back both.
    */
-  edit(doc: SysmlDiagramDocument, next: FileDoc, label: string): void {
+  edit(doc: SysmlDiagramDocument, next: FileDoc, label: string, thenLayout = false): void {
     const e = doc.state.apply(next);
+    doc.joinLayout = thenLayout ? e : undefined;
     const redraw = (applied: boolean) => {
       if (!applied) return;
       doc.state.snapshot = undefined; // an undone rename must not be detected again
@@ -972,7 +1026,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "style":
         next = applyDiagramStyle(cur, edit);
-        label = edit.quickHandles !== undefined ? (edit.quickHandles ? "Show Quick Handles" : "Hide Quick Handles") : edit.sequenceContext !== undefined ? (edit.sequenceContext ? "Show Context" : "Hide Context") : edit.layoutDirection !== undefined ? "Layout Direction" : edit.containment !== undefined ? (edit.containment ? "Show Containment" : "Hide Containment") : edit.legend !== undefined ? (edit.legend ? "Show Legend" : "Hide Legend") : edit.descriptions ? "Show Descriptions" : "Hide Descriptions";
+        label = edit.swimlanes !== undefined ? (edit.swimlanes ? "Show Swimlanes" : "Hide Swimlanes") : edit.quickHandles !== undefined ? (edit.quickHandles ? "Show Quick Handles" : "Hide Quick Handles") : edit.sequenceContext !== undefined ? (edit.sequenceContext ? "Show Context" : "Hide Context") : edit.layoutDirection !== undefined ? "Layout Direction" : edit.containment !== undefined ? (edit.containment ? "Show Containment" : "Hide Containment") : edit.legend !== undefined ? (edit.legend ? "Show Legend" : "Hide Legend") : edit.descriptions ? "Show Descriptions" : "Hide Descriptions";
         break;
       case "compartments":
         next = typeof edit.id === "string" ? applyCompartments(cur, edit.id, edit.hidden) : undefined;
@@ -995,7 +1049,14 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       }
     }
-    if (next) this.edit(doc, next, label);
+    if (edit.kind === "style" && edit.swimlanes !== undefined) {
+      if (next) this.showSwimlanes(doc, next, label);
+      return next !== undefined;
+    }
+    const join = edit.kind === "autoLayout" ? doc.joinLayout : undefined;
+    if (next && join?.amend(next)) this.rerender(doc);
+    else if (next) this.edit(doc, next, label);
+    if (join) doc.joinLayout = undefined;
     return next !== undefined;
   }
 
@@ -1077,10 +1138,17 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (text && to?.ready) this.post(to, { type: "editDone", text });
   }
 
-  /** A node command chosen from the command palette, a key or a menu of VS Code: it acts on the selection, and the active view says the result. */
-  async userNodeCommand(doc: SysmlDiagramDocument, command: NodeCommand): Promise<void> {
-    await this.sayCommand(doc, undefined, doc.selection, () => this.nodeCommand(doc, command));
+  /**
+   * A node command chosen from the command palette, a key or a menu of VS Code: it acts on `ids` (rows of the outline), else on the
+   * selection, and the active view says the result.
+   */
+  async userNodeCommand(doc: SysmlDiagramDocument, command: NodeCommand, ids?: string[]): Promise<void> {
+    const on = ids?.filter((i) => i !== doc.state.viewModel?.context?.id);
+    await this.sayCommand(doc, undefined, on ?? doc.selection, () => this.nodeCommand(doc, command, undefined, on));
   }
+
+  /** The open diagram with this key. */
+  documentOf(key: string): SysmlDiagramDocument | undefined { return this.docs.get(key); }
 
   /** Run a command of the user on the nodes `ids` and say what it did, from the label of the edit it made. */
   private async sayCommand(doc: SysmlDiagramDocument, p: Panel | undefined, ids: readonly string[], run: () => unknown): Promise<void> {
@@ -1813,6 +1881,26 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (next) this.edit(doc, next, on ? "Hide Legend" : "Show Legend");
   }
 
+  /** Turn swimlanes on or off for an Action Flow view (a layout edit, undoable, unsaved until saved) and lay the diagram out (D226). */
+  toggleSwimlanes(doc: SysmlDiagramDocument): void {
+    const cur = doc.state.doc;
+    if (!cur) return;
+    if (cur.kind !== "actionFlow") { this.ui.notify("Swimlanes are for Action Flow views."); return; }
+    const on = cur.style?.swimlanes === true;
+    const next = applyDiagramStyle(cur, { swimlanes: !on });
+    if (!next) return;
+    this.showSwimlanes(doc, next, on ? "Hide Swimlanes" : "Show Swimlanes");
+    this.sayDone(doc, on ? "swimlanes hidden" : "swimlanes shown");
+  }
+
+  /** The edit that turned lanes on or off, with the layout it asks for in one undo step, and why no lane is drawn when there is none (D223). */
+  private showSwimlanes(doc: SysmlDiagramDocument, next: FileDoc, label: string): void {
+    this.edit(doc, next, label, true);
+    this.runCommand(doc, "autoLayout", true, false);
+    const why = noLanesReason(buildViewModel(next, resolveDiagram(next, this.readIndex, this.opts(doc)), this.readIndex));
+    if (why) this.notice(doc, why);
+  }
+
   /** Save the nodes drawn now as an aspect, apply or clear one, or delete one (D49); layout edits. */
   async aspectCommand(doc: SysmlDiagramDocument, command: "save" | "apply" | "clear" | "delete"): Promise<void> {
     const cur = doc.state.doc;
@@ -1851,7 +1939,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const cur = doc.state.doc;
     if (!cur) throw new Error("This diagram cannot be edited: its file does not parse.");
     const r = addElements(cur, this.readIndex, elements, { ...this.opts(doc), ...(at ? { at } : {}) });
-    if (r.added.length) this.edit(doc, r.doc, elements.length === 1 ? "Add to Diagram" : "Add elements to Diagram");
+    const label = elements.length === 1 ? "Add to Diagram" : "Add elements to Diagram";
+    // The first actions of a new view turned its lanes on: it is laid out in them, in the same undo step (add-action-swimlanes D226).
+    if (r.doc.style?.swimlanes === true && cur.style?.swimlanes !== true) this.showSwimlanes(doc, r.doc, label);
+    else if (r.added.length) this.edit(doc, r.doc, label);
     this.selectIds(doc, r.ids);
     return { ids: r.ids, added: r.added.length };
   }
@@ -2135,6 +2226,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       this.post(p, { type: "render", viewModel: r.viewModel, generation: doc.state.generation });
       p.phases?.mark("posted");
     }
+    this._onOutline.fire();
     if (doc.pendingSelect) {
       const ids = doc.pendingSelect;
       doc.pendingSelect = undefined;

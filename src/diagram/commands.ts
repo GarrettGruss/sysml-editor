@@ -6,6 +6,7 @@ import type { ModelReader } from "../shared/model/reader.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import type { ModelNode } from "../tree/tree-model.js";
 import { resolveNode } from "../tree/tree-model.js";
+import { outlineTarget } from "../tree/outline-view.js";
 import { createDiagram, diagramKindsFor } from "./create.js";
 import { drillContext, insideOf, originOf, parentOf, type PathLevel } from "./inside.js";
 import type { DiagramEditorProvider } from "./diagram-editor.js";
@@ -452,6 +453,11 @@ export function registerDiagramCommands(deps: DiagramCommandDeps): vscode.Dispos
       if (!doc) { void showInfo("Open a diagram first."); return; }
       deps.diagrams.toggleLegend(doc);
     }),
+    registerCommand("sysml.diagram.toggleSwimlanes", () => {
+      const doc = active();
+      if (!doc) { void showInfo("Open a diagram first."); return; }
+      deps.diagrams.toggleSwimlanes(doc);
+    }),
     ...ASPECT_COMMANDS.map(([name, command]) =>
       registerCommand(`sysml.diagram.${name}`, () => {
         const doc = active();
@@ -459,10 +465,12 @@ export function registerDiagramCommands(deps: DiagramCommandDeps): vscode.Dispos
         return deps.diagrams.aspectCommand(doc, command);
       })),
     ...NODE_COMMANDS.map(([name, command]) =>
-      registerCommand(`sysml.diagram.${name}`, () => {
-        const doc = active();
+      registerCommand(`sysml.diagram.${name}`, (row?: unknown, rows?: unknown) => {
+        // From the row menu of the Diagram Outline: the row (or the selected rows it is one of), in the diagram the outline shows.
+        const target = outlineTarget(row, rows);
+        const doc = target ? deps.diagrams.documentOf(target.key) : active();
         if (!doc) { void showInfo("Open a diagram first."); return; }
-        return deps.diagrams.userNodeCommand(doc, command);
+        return deps.diagrams.userNodeCommand(doc, command, target?.ids);
       })),
   ];
 }

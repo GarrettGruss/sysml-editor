@@ -734,7 +734,7 @@ package SysMLEditorFunctions {
     #SystemFunction action def MirrorServerModel {
         doc /* Mirror the server's element model in the client, refetching on model/changed (src/client/server-index.ts, model-requests.ts). */
         in model : ModelSnapshot;
-        out model : ModelSnapshot;
+        out mirroredModel : ModelSnapshot;
     }
     #SystemFunction action def RouteToolCall {
         doc /* Send an agent tool call to the server as sysml/tool and apply the plan it returns (src/client/tool-routing.ts). */
@@ -788,7 +788,7 @@ package SysMLEditorFunctions {
         doc /* Resolve diagram references to elements, detect renames and mark unresolved entries after a model change (src/diagram/resolve.ts, reconcile.ts). */
         in document : DiagramDocument;
         in model : ModelSnapshot;
-        out document : DiagramDocument;
+        out reconciledDocument : DiagramDocument;
     }
     #SystemFunction action def RegisterDiagramCommands {
         doc /* Register the diagram commands, pickers and the diagram file watcher (src/diagram/commands.ts). */
@@ -890,7 +890,7 @@ package SysMLEditorFunctions {
     #SystemFunction action def DecorateDiagramLinks {
         doc /* Add a placeholder with the view model after each link to a .sysmld file in rendered Markdown (src/markdown/plugin.ts). */
         in markdown : MarkdownDocument;
-        out markdown : MarkdownDocument;
+        out decoratedMarkdown : MarkdownDocument;
     }
     #SystemFunction action def ResolveLinkedDiagram {
         doc /* Read the linked diagram file, resolve it against the model and build its view model, read-only (src/markdown/resolve.ts). */

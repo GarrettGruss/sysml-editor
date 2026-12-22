@@ -88,14 +88,14 @@ With direction right, lanes are rows, one above the other, with the header at th
 The result is the only candidate of D216 for this diagram. More than 6 lanes (TBR) gives the warning `many-lanes`, because each lane adds its full width; it does not fail the bar.
 
 ### D225: Dragging
-An action can be moved inside its lane. Dropped in another lane it returns to its own, and the editor says "The performer comes from the model." The model does not change, and the drop does not offer to change it. Dragging a lane header does nothing.
+An action can be moved inside its lane. Dropped in another lane, or moved there with the arrow keys or Align, it returns to its own, and the editor says "The performer comes from the model." The model does not change, and the drop does not offer to change it. Dragging a lane header does nothing.
 
 ### D226: Setting and tools
-- A new Action Flow view gets `style.swimlanes: true` when its actions have 2 to 6 performers (TBR), however it is created: editor, tool, build command or DoDAF generation. With one performer or more than 6 it gets `false`. The value is set once, when the view is created with its elements or gets its first ones; it does not change later when performers come or go. An existing diagram without the key is drawn without lanes, as before.
+- A new Action Flow view gets `style.swimlanes: true` when its actions have 2 to 6 performers (TBR), however it is created: editor, tool, build command or DoDAF generation. With one performer or more than 6 it gets `false`. The value is set once, when the view is created with its elements or when a view that shows only its root gets its first ones; it does not change later when performers come or go. Turning lanes off stores `false`, so "off" and "never decided" (no key) differ: only a view without the key and without more than its root gets the default. An existing diagram without the key is drawn without lanes, as before.
 - With more than 6 performers, the answer of the tool that created or built the view has `swimlanes: { on: false, performers: 9, note }`. The note says that lanes are off because of the number of performers, and suggests splitting the flow or showing part of it in a detail diagram (`add-diagram-drill-down`).
 - Lanes can be turned on for any flow, whatever the number of performers.
-- Toolbar button and command "Toggle Swimlanes": a layout edit, undoable, unsaved until the diagram is saved. Turning lanes on or off lays the diagram out.
-- `sysml_layout_diagram` and `sysml_diagram_view` take `swimlanes: true | false`. The answer and `sysml_read_diagram` list `lanes: [{ performer, actions }]`.
+- Toolbar button and command "Toggle Swimlanes": a layout edit, undoable, unsaved until the diagram is saved. Turning lanes on or off lays the diagram out; one undo takes back both.
+- `sysml_layout_diagram` and `sysml_diagram_view` take `swimlanes: true | false`. The answer and `sysml_read_diagram` list `lanes: [{ performer, actions }]`, in the order the lanes are drawn (D223.6), with the actions in flow order.
 - `[[diagram]]` entries in `diagrams.toml` may set `swimlanes`.
 
 ### D227: Variants (#865)

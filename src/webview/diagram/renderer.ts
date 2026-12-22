@@ -16,7 +16,8 @@ import { legendEntries } from "./legend.js";
 import { InlineInput } from "./inline-input.js";
 import { DOC_SHAPES, UNNAMED_KINDS, defaultStem, nextFreeName } from "../../diagram/authoring.js";
 import { addLoopPoint, lassoSelect, MIN_LASSO_POINTS } from "./lasso.js";
-import { DRAG_THRESHOLD, GRID, applyPlan, describeMove, dropFeedbackAt, handleBoxes, Interaction, planResize, snap, stepTab, tabOrder, type DropFeedback, type InteractionHost, type PointerInput, type Scene } from "./interaction.js";
+import { DRAG_THRESHOLD, GRID, applyPlan, describeMove, dropFeedbackAt, handleBoxes, Interaction, planResize, snap, stepTab, tabOrder, type DropFeedback, type InteractionHost, type LaneBounds, type PointerInput, type Scene } from "./interaction.js";
+import { laneFrames, planLanes } from "./swimlanes.js";
 import type { DragReport } from "../../ui-gestures.js";
 import type { LayoutResult } from "./layout.js";
 import { checkEdges, crossingPairs } from "./metrics.js";
@@ -81,6 +82,9 @@ export interface RendererCallbacks {
 
 /** A redraw this soon after the result of the user's own edit was said belongs to that edit. */
 const OWN_EDIT_MS = 1500;
+/** How long the reason of a return to a lane waits for the result of the move. */
+const LANE_REASON_MS = 500;
+
 
 export class SvgRenderer implements DiagramRenderer {
   private vm?: ViewModel;
@@ -194,6 +198,8 @@ export class SvgRenderer implements DiagramRenderer {
       onDropTarget: (t, dragged) => { this.dropTarget = t; this.dropFrom = dragged; this.repaintOverlay(); },
       onDropFeedback: (f) => { this.dropFb = f; this.repaintOverlay(); },
       onGuides: (g) => { this.guides = g; this.repaintOverlay(); },
+      // Said together with the result of the move, which would replace it otherwise.
+      onLaneReturn: () => { const why = "The performer comes from the model, so the action stays in its lane."; this.tools.notice(why, true); announcer().settle(why, LANE_REASON_MS); },
       onNest: (id, targetId) => { this.preview = undefined; this.repaint(); cb.onModel({ kind: "nest", id, ...(targetId !== undefined ? { targetId } : {}) }); },
       zoom: () => this.view.k,
       setTimer: (fn, ms) => setTimeout(fn, ms),
@@ -201,7 +207,7 @@ export class SvgRenderer implements DiagramRenderer {
     };
     this.ia = new Interaction(ihost);
     this.scene = this.ia.scene;
-    this.tools = new Tools(host, { onModel: (i) => cb.onModel(i), suggest: (id, q) => cb.suggest(id, q), chooseTool: (t) => { const was = this.tool; this.setTool(t); if (t) this.sayTool(); else if (was) this.say(keySays.toolOff(this.toolName(was))); }, toggleDescriptions: (show) => cb.onEdit({ kind: "style", descriptions: show }), toggleLegend: (show) => cb.onEdit({ kind: "style", legend: show }), toggleContainment: (show) => cb.onEdit({ kind: "style", containment: show }), toggleQuickHandles: (show) => cb.onEdit({ kind: "style", quickHandles: show }), toggleSequenceContext: (show) => cb.onEdit({ kind: "style", sequenceContext: show }), onFrameText: (part, text) => cb.onEdit({ kind: "frameText", part, text }), onRelation: (row) => cb.onRelation(row) });
+    this.tools = new Tools(host, { onModel: (i) => cb.onModel(i), suggest: (id, q) => cb.suggest(id, q), chooseTool: (t) => { const was = this.tool; this.setTool(t); if (t) this.sayTool(); else if (was) this.say(keySays.toolOff(this.toolName(was))); }, toggleDescriptions: (show) => cb.onEdit({ kind: "style", descriptions: show }), toggleLegend: (show) => cb.onEdit({ kind: "style", legend: show }), toggleContainment: (show) => cb.onEdit({ kind: "style", containment: show }), toggleQuickHandles: (show) => cb.onEdit({ kind: "style", quickHandles: show }), toggleSequenceContext: (show) => cb.onEdit({ kind: "style", sequenceContext: show }), toggleSwimlanes: (show) => cb.onEdit({ kind: "style", swimlanes: show }), onFrameText: (part, text) => cb.onEdit({ kind: "frameText", part, text }), onRelation: (row) => cb.onRelation(row) });
     this.wire();
   }
 
@@ -227,6 +233,7 @@ export class SvgRenderer implements DiagramRenderer {
     const quiet = this.hostSelecting;
     this.hostSelecting = true;
     try { this.ia.setScene(this.scene); } finally { this.hostSelecting = quiet; }
+    this.ia.lanes = this.laneBounds(viewModel);
     // An open connection survives a re-render while its source (and, for a moved line end, the line) still exists.
     const g = this.cg;
     if (!(g && this.scene.get(g.source) && (g.kind !== "reconnect" || viewModel.edges.some((e) => e.id === g.edge)))) this.dropConnect();
@@ -250,6 +257,15 @@ export class SvgRenderer implements DiagramRenderer {
     else this.tools.setSelection(viewModel, this.selectedContext && viewModel.context ? [viewModel.context.id] : this.ia.selection);
     this.routeFromHandle(known);
     this.followNewNode(knownNodes);
+  }
+
+  /** The lane box of each node of an Action Flow view with swimlanes (D225); undefined without lanes. */
+  private laneBounds(vm: ViewModel): LaneBounds | undefined {
+    const plan = vm.swimlanes ? planLanes(vm) : undefined;
+    if (!plan) return undefined;
+    const of = new Map<string, Box>();
+    for (const f of laneFrames(vm, absoluteBoxes(vm, this.rel), this.measure, plan)) for (const n of f.lane.nodes) of.set(n, f.box);
+    return { of, down: plan.down };
   }
 
   /** A node a handle gesture created has arrived: select it and, after a click or Alt+Arrow, open its name for rename (D151, D152). */
@@ -1269,7 +1285,8 @@ export class SvgRenderer implements DiagramRenderer {
     this.selectedEdge = undefined;
     this.selectedFrame = undefined;
     this.selectedRow = undefined;
-    this.lassoEdges.clear();
+    // Several items may have lines among them (rows of the outline): they are shown selected as after a lasso.
+    this.lassoEdges = new Set(ids.length > 1 ? ids.filter((i) => this.vm?.edges.some((e) => e.id === i)) : []);
     this.ia.setSelection(ids, false);
     this.repaint();
     this.tools.setSelection(this.vm, ids);
