@@ -7140,7 +7140,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_main {
-        // hash: 6334c5599df3f0b7
+        // hash: 3d52af346e544239
         @CodeRef { path = "src/webview/diagram/main.ts"; symbol = "src/webview/diagram/main"; 'language' = "typescript"; }
     }
     part src_webview_diagram_marker {

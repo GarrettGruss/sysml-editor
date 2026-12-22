@@ -325,7 +325,7 @@ function toolbar(): void {
   keys.type = "button";
   keys.textContent = "Keys";
   keys.title = "Keyboard shortcuts of the diagram editor (?)";
-  keys.setAttribute("aria-label", "Keyboard shortcuts (?)");
+  keys.setAttribute("aria-label", "Keys: keyboard shortcuts (?)");
   keys.addEventListener("click", openShortcuts);
   const toggle = (label: string, title: string, key: "snap" | "helpers", on: boolean, set: (on: boolean) => void) => {
     const b = document.createElement("button");

@@ -9,8 +9,7 @@ inferred from markup and are marked **TBR** (to be reviewed) until the sheet bel
 
 WCAG 2.2 level A and AA for desktop use in VS Code, on the diagram editor, the requirements editor (Document and Matrix
 views), the Properties view in the sidebar and the Markdown preview. The model tree and the diagram outline are native VS
-Code trees and out of scope. The checker (axe-core) comes with a later group of the change (D203, D204); until then no
-automated accessibility check runs in CI.
+Code trees and out of scope. The checker (axe-core) runs in the integration suite (see Automated checks).
 
 ## Status of the change
 
@@ -25,7 +24,7 @@ automated accessibility check runs in CI.
 | 7, 8, 11 | Outline, relationships in Properties, exports and preview | In other branches |
 | 9 | Panels: hide, show, resize; 24 px targets; pressed state in high contrast; reduced motion | Done |
 | 10 | "Laying out…", the empty message, the shortcut list (`?`, the Keys button, the command) | Done |
-| 12 | axe-core in the integration suite | Not done |
+| 12 | axe-core in the integration suite, and one keyboard-only scenario | Done (see Automated checks) |
 
 ## What is built (groups 2 and 3)
 
@@ -84,8 +83,9 @@ change; until that group is done, the criterion is not met.
 | 2.5.8 Target size (minimum) | 8 px resize handles and ports | Handles keep their drawn size | Menu commands and Tab selection | Exception |
 | 2.5.8 Target size (minimum) | Toolbar, palette, menu, find and strip buttons | At least 24 px high and wide (group 9) | | Met |
 | 1.4.3, 1.4.11 Contrast | Items the user has faded | Faded items are meant to recede | Unfade in the menu | Exception |
-| 1.4.3, 1.4.11 Contrast | Diagram editor | Checked once by hand, see below | axe-core in the integration suite (group 12) | **Gap**: no regular check |
-| 1.4.3, 1.4.11 Contrast | Requirements editor, Properties view, Markdown preview | Not yet checked by a tool | axe-core in the integration suite (group 12) | **Gap** (not measured) |
+| 1.4.3, 1.4.11 Contrast | Diagram editor | Checked by axe-core in CI in four theme kinds (group 12); drawn text is not covered by axe | Calculated once, see below | Met for the page; the drawing is checked by calculation |
+| 1.4.3, 1.4.11 Contrast | Requirements editor, Properties view | Checked by axe-core in CI in four theme kinds (group 12); open findings are listed under Accepted axe findings | | Met where nothing is listed |
+| 1.4.3, 1.4.11 Contrast | Markdown preview | Not in the CI check (it is a VS Code preview page, not a webview of ours) | Checked in the harness only | **Gap** |
 | 2.4.11 Focus not obscured | Item under a panel | Panels float over the canvas | Selection in view clears the panels (group 3); panels can be hidden (group 9) | Met |
 | 1.1.1 Text alternative | Exported SVG, Markdown preview | Not named yet | Group 11 | **Gap** |
 | 4.1.3 Status messages | Matrix filter count | Not announced yet | Group 11 | **Gap** |
@@ -219,3 +219,30 @@ Until a row is filled in, every statement above about what NVDA or Orca says is 
 - "Laying out…" shows (and is announced) when nothing is drawn 160 ms (TBR) after the page loaded. An empty diagram says how to add elements by mouse and by keyboard.
 - `?`, the Keys button or Diagram: Keyboard Shortcuts show the table of `keymap.ts` in a dialog; Escape closes it and gives the focus back to the canvas.
   `docs/diagram-keyboard.md` holds the same table, and a test compares them.
+
+## Automated checks (group 12, D203, D204)
+
+- axe-core (a development dependency, MPL-2.0, never bundled; see `THIRD-PARTY-NOTICES.md`) is run in the real webviews during the integration suite
+  (`test/integration/accessibility.ts`), over the DevTools connection that the pointer tests use, so the content security policy and the shipped code do not change.
+  It runs in the diagram editor (plain, and with the shortcut list open), the requirements editor (Document and Matrix) and the Properties view, each in the four
+  theme kinds (Default Dark Modern, Default Light Modern, Default High Contrast, Default High Contrast Light). The rules are WCAG 2.0 to 2.2 level A and AA and axe's best practices.
+- Every finding is printed in the log. A finding whose rule is not in the table below, for that surface, fails the test. To accept one, add a row with the reason; an unlisted new
+  finding is a defect to fix. `test/axe-accepted.test.ts` checks that each row has a known surface and a reason.
+- One scenario uses keys only (real key events through the same connection, so VS Code's own key handling takes part): Tab selects, Shift+F10 opens the menu, Escape closes it,
+  `?` shows the shortcut list and Escape returns the focus to the canvas, F2 renames and Enter applies it. The only step that is not a key is putting the focus into the page, as Tab from
+  the editor tab does for a person.
+- axe cannot judge the drawn canvas. Names and announcements are tested directly (groups 2 and 3).
+
+## Accepted axe findings
+
+Surfaces: `diagram`, `requirements`, `properties`, or `all`. Open findings are accepted until they are fixed; delete the row with the fix.
+
+| Rule | Surfaces | Reason |
+|---|---|---|
+| `region` | all | The page is a panel inside VS Code, not a document; the toolbar, palette and panels are named regions of their own (`role="toolbar"`, `role="region"`). No WCAG criterion fails (best practice only) |
+| `landmark-one-main` | all | The same: VS Code supplies the window around a webview, which has no page-level `main` landmark (best practice only) |
+| `page-has-heading-one` | all | The same: a panel has no page title of its own (best practice only) |
+| `aria-allowed-attr` | requirements | Open: `aria-selected` on rows of the Matrix and on sections of the Document view, found in the harness on 2026-12-22. Group 11 (11.2) replaces it with `aria-current` in the Matrix; the Document sections are still open |
+| `color-contrast` | requirements | Open: the covered status label (11 px) has 3.8:1 in the dark theme and the muted text on a selected row 4.4:1 (4.5:1 needed), found in the harness on 2026-12-22 |
+| `link-in-text-block` | requirements | Open: links inside the "via" text differ from it by colour alone (1.09:1 in the dark theme), found in the harness on 2026-12-22 |
+| `label-content-name-mismatch` | requirements | Open: the move buttons have a visible text that their name ("Move Calls up") does not contain, found in the harness on 2026-12-22 |

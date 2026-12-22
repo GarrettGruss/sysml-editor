@@ -23,6 +23,7 @@ import { requirementPartTests } from "./requirement-parts.js";
 import { occurrencesTests } from "./occurrences.js";
 import { useCaseTests } from "./use-case.js";
 import { markdownPreviewTests } from "./markdown-preview.js";
+import { accessibilityTests } from "./accessibility.js";
 import { elementRoots } from "./tree-util.js";
 import type { RequirementsGesture as ReqGesture } from "../../src/ui-gestures.js";
 import type { TestGesture as Gesture } from "../../src/diagram/protocol.js";
@@ -772,6 +773,7 @@ export async function run(): Promise<void> {
     ...behaviorTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...pointerSmokeTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...pointerTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
+    ...accessibilityTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...foldersTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...projectManifestTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),
     ...dodafTests({ api, folder, ext, artifactDir, renders, tabDirty, eventually }),

@@ -63,6 +63,6 @@ Files: `src/webview/diagram/svg.ts` (`wrapStandalone`, + tests and snapshots), `
 
 ## 12. Automated checks in CI
 Files: `package.json` and `package-lock.json` (devDependency `axe-core`), new `test/integration/accessibility.ts`, `test/integration/index.ts`, `test/integration/pointer.ts` (shared DevTools client), `THIRD-PARTY-NOTICES.md`
-- [ ] 12.1 axe-core as a development dependency, licence recorded (D203)
-- [ ] 12.2 Checker in each webview and theme kind (D204)
-- [ ] 12.3 Keyboard-only scenario (D204)
+- [x] 12.1 axe-core as a development dependency, licence recorded (D203)
+- [x] 12.2 Checker in each webview and theme kind (D204)
+- [x] 12.3 Keyboard-only scenario (D204)
