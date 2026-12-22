@@ -1,0 +1,190 @@
+# Accessibility
+
+The conformance record of the SysML Editor, and the sheet a person uses to test it with a screen reader. The change is
+`openspec/changes/add-accessibility-requirements/` (decisions D192 to D205). Statements about what a screen reader says are
+inferred from markup and are marked **TBR** (to be reviewed) until the sheet below has been run with a real screen reader
+(D205). Nothing here is a claim of conformance.
+
+## Target and scope (D192)
+
+WCAG 2.2 level A and AA for desktop use in VS Code, on the diagram editor, the requirements editor (Document and Matrix
+views), the Properties view in the sidebar and the Markdown preview. The model tree and the diagram outline are native VS
+Code trees and out of scope. The checker (axe-core) comes with a later group of the change (D203, D204); until then no
+automated accessibility check runs in CI.
+
+## Status of the change
+
+| Group | What | State |
+|---|---|---|
+| 1 | This record | Exceptions below; the screen reader sheet is written, nobody has run it (1.3 open) |
+| 2 | Live region, selection, edit results, refusals, notices, tutor callout, `sysml_ui_state` | Done |
+| 3 | Key map, lines in the Tab order, Home and End, zoom keys, selection kept in view | Done |
+| 4 to 12 | Add to the selection by key, place and connect by Enter, modes in place of dragging, outline, relationships in Properties, panels, loading and shortcut list, exports and preview, axe | Not done: the gaps below stay open |
+
+## What is built (groups 2 and 3)
+
+- One polite live region (`role="status"`) per webview: diagram, requirements editor and Properties view. It never takes
+  focus. A text that repeats within 400 ms (a held key, a drag) is spoken once; the same text after a pause is made
+  distinct so that it is spoken again. A run of selections (a held Tab) is spoken once, for the last item, after 150 ms.
+- Said, with the kind and the name first and never an id (texts in `src/diagram/spoken.ts` and `src/webview/diagram/names.ts`):
+  - a node: "part centre : DispatchCentre, 4 of 8, 3 lines" (", inherited" after the name when it is); a line: "connection from calls to
+    centre, 3 of 8"; several: "3 elements and 1 line selected"; Escape: "nothing selected"; a match of Find with its number;
+  - the result of an edit made in the diagram: "part centre renamed to hub", "connection from calls to centre added", "part map deleted from the
+    model", "part map moved", "diagram laid out", "Undone: Move". The host sends it (`editDone`) for a model edit, a command, Undo and Redo, only to
+    the view the user acted in; the page says its own layout edits. An edit that was cancelled says nothing;
+  - a refusal: its reason, or "part map was not moved" when there is none; every notice of the Properties panel and the requirements editor;
+  - the zoom after a zoom key, and the text of a tutor callout.
+- An edit made elsewhere (another view, an agent, the text) is not said, unless it changes what is selected: "part centre is now part hub",
+  "part centre is no longer on the diagram". A selection that only follows the model tree is not said. Open Inside, Go Up and a row of
+  Properties take the user to a node, so that node is said.
+- When a result arrives while a selection waits to be said (a nudge, then Tab at once), both are said as one text.
+- Keys (table in `src/webview/diagram/keymap.ts`, read by the handler): Tab and Shift+Tab move between nodes and, after each
+  node, the lines that start at it (ordered by where they end), its ports and what is inside it; after a removal Tab goes on from the same place. Home and End go to the first and last item; `+` or `=` and `-`
+  zoom, `0` fits, `1` shows 100%; Shift+F10 or the Menu key opens the menu of the selected node or line, of the first node
+  when several are selected. Each key works only while the canvas itself has focus (not in the find box, an inline editor, the
+  palette search or a menu), is left alone with Ctrl, Cmd or Alt and while an input method composes, works with Shift where a layout needs it (digits on a French keyboard), and stops propagation when it acts, because VS Code still
+  forwards a key to its own keybindings after `preventDefault`. Tab past the last item and Shift+Tab before the first are not
+  used, so focus leaves the canvas. Enter and Shift+Enter belong to drill-down.
+- The selected item is brought into view with the smallest pan, with a margin of one grid step, clear of the palette and
+  the Properties panel. An item that is wholly visible does not move the view. A node larger than the free area shows its top
+  left corner, a longer line its start. The pan is a view change only: it never marks the diagram changed.
+- The canvas is named "SysML diagram" with the name of what it shows, and described by its main keys. Lines are named in the page only (not in exported
+  SVG; that comes with group 11). `sysml_ui_state` reports the last announcement of each open editor as `announcements`.
+
+## Known exceptions and open gaps (1.1)
+
+An entry is an exception when it has a reason and an alternative. An entry marked **gap** is planned in a later group of the
+change; until that group is done, the criterion is not met.
+
+| Criterion | Surface | Reason | Alternative | Kind |
+|---|---|---|---|---|
+| 1.4.10 Reflow | Drawn diagram canvas | A diagram is a two-dimensional drawing | The diagram outline and the Properties panel give every fact as text (groups 7 and 8) | Exception; alternative is a **gap** |
+| 2.1.4 Character key shortcuts | `+`, `-`, `0`, `1`, `?` | Single-character keys | They act only while the canvas has focus; toolbar buttons and commands do the same | Exception (allowed by 2.1.4 for keys that act only on focus) |
+| 2.5.7 Dragging movements | Choosing a snap point of a line by pointer | It changes only the drawing | Bend and Reset Position in the menu | Exception |
+| 2.5.7 Dragging movements | Move, nest, resize, reconnect, bend, move label | Need modes | Arrow keys nudge today; Nest Into, Resize, Reconnect, Bend modes come in group 6 | **Gap** |
+| 2.1.1 Keyboard | Add to the selection, place with a tool, connect with a tool | Not yet by key | Shift+Space, Enter with a tool (groups 4 and 5) | **Gap** |
+| 2.5.8 Target size (minimum) | 8 px resize handles and ports | Handles keep their drawn size | Menu commands and Tab selection (groups 6 and 9) | Exception once group 6 exists; **gap** now |
+| 1.4.3, 1.4.11 Contrast | Items the user has faded | Faded items are meant to recede | Unfade in the menu | Exception |
+| 1.4.3, 1.4.11 Contrast | Diagram editor | Checked once by hand, see below | axe-core in the integration suite (group 12) | **Gap**: no regular check |
+| 1.4.3, 1.4.11 Contrast | Requirements editor, Properties view, Markdown preview | Not yet checked by a tool | axe-core in the integration suite (group 12) | **Gap** (not measured) |
+| 2.4.11 Focus not obscured | Item under a panel | Panels float over the canvas | Selection in view clears the panels (group 3, done); panels can be hidden (group 9) | Met for selection; **gap** for hiding |
+| 1.1.1 Text alternative | Exported SVG, Markdown preview | Not named yet | Group 11 | **Gap** |
+| 4.1.3 Status messages | Matrix filter count | Not announced yet | Group 11 | **Gap** |
+| 1.3.1, 4.1.2 | Matrix `aria-selected` on rows | Wrong state for a table row | `aria-current` (group 11) | **Gap** |
+| 2.5.7 Dragging | Nest and un-nest in the Document view | Drag only | Group 11 | **Gap** |
+| Shortcut list | `?` and the command | Not built | Group 10 | **Gap** |
+
+Not checked at all: whether Shift+Space (planned) reaches the page with Korean and some Chinese and Japanese input methods
+(D193, conflict 6), and whether Alt+Shift switches the input language on Windows at the moment of release (conflict 10).
+Both are **TBR**.
+
+## Check of the diagram editor with axe-core (2026-12-22)
+
+axe-core 4 in the real diagram page in headless Chromium (outside this repository), with the colours of the four default themes; plain, with a
+node selected, with a menu, the rename field, Find and the tutor callout open. No critical violation.
+
+| Finding | Done |
+|---|---|
+| Serious, 2.5.3: the button "Guides" had a name without the word on it | Fixed: the name starts with "Guides" |
+| Moderate, best practice: no `main` landmark, no level-one heading, toolbar, palette and menu outside a landmark | Accepted: the page is a panel inside VS Code, not a document. No WCAG criterion fails |
+| Not decided by axe: contrast of text drawn in the diagram | Calculated for the default colours: text at least 5.5:1, focus colour at least 3.6:1, in all four themes. Elements the user coloured are not covered |
+| Not decided by axe: "+", "−" and "×" on buttons | Named "Zoom in", "Zoom out" and "Close"; symbols, so 2.5.3 does not apply |
+| Found by reading the CSS: the reason why an element is locked was text in the warning colour, 3:1 in the light theme | Fixed: normal text colour with a coloured edge |
+
+## Screen reader sheet (1.2)
+
+For one person and one screen reader, about 45 minutes; no experience with a screen reader is needed. Do it with NVDA on Windows or with
+Orca on Linux; the other one can be another person. **Copy the exact words from the text window described below**; do not write
+from memory, and do not correct them. If a step does not work within two minutes, write "stuck" and go on.
+
+**1. Set up the screen reader (10 minutes)**
+
+| | NVDA (Windows) | Orca (Linux, GNOME) |
+|---|---|---|
+| Get it | Download from nvaccess.org, run it, choose "Continue running" (nothing is installed) | Usually there; otherwise install the package `orca` |
+| Start | Open the program. It speaks at once | Alt+Super+S, or run `orca` in a terminal |
+| Stop | Insert+Q, Enter | Alt+Super+S again |
+| Silence it for a moment | Ctrl | Ctrl |
+| See what it says as text | Insert+N, Tools, Speech viewer. Keep this window beside VS Code | Start it as `orca --debug-file=$HOME/orca.txt` and read the lines with `SPEECH OUTPUT` in that file |
+| Switch browse and focus mode | Insert+Space (a click sound: focus mode, keys go to the page) | Insert+A |
+
+The Insert key is the "screen reader key": hold it while you press the other key. On a laptop without Insert, NVDA can use Caps Lock (it asks at the
+start); Orca has a laptop layout in its preferences.
+
+**2. Set up the editor (10 minutes)**
+
+1. Install the extension: in VS Code, Extensions view, menu "...", "Install from VSIX...", and choose the file of the build to test. Write
+   down its version, and the versions of VS Code (Help, About), the screen reader and the operating system.
+2. Make an empty folder with one file `dispatch.sysml` with this text, and open the folder in VS Code (choose to trust it):
+
+   ```
+   package Dispatch {
+     part def Handling { part queue; part recorder; connection audio connect queue to recorder; }
+     part def System {
+       part calls : Handling;
+       part centre;
+       part map;
+       connection reportLink connect calls to centre;
+       connection mapFeed connect map to centre;
+     }
+     part station : Handling;
+   }
+   ```
+3. Press Ctrl+Shift+P, type "New Diagram", press Enter. Choose the Interconnection View and the element `System`. Then make a second one the same way
+   for the element `station`. Save both with Ctrl+S.
+4. Set the setting `editor.accessibilitySupport` to `on`. Start the screen reader now. The mouse may be used wherever a step does not name a key.
+
+**3. The test (25 minutes)**
+
+"Expected" is what the page asks the screen reader to say (**TBR**). Different words, an extra "image" or "graphic", or nothing at all are results,
+not mistakes of yours. In every row also note whether something was said **twice**. Put the diagram of `System` in front and click an empty place in it first.
+
+| # | Do this | Expected | Words spoken (exact) | Twice? |
+|---|---|---|---|---|
+| A1 | Press Shift+Tab, then Tab, so that the focus comes back to the drawing | "SysML diagram System", "application", and maybe a list of keys | | |
+| A2 | NVDA only: did it click and change to focus mode by itself? | Yes | | |
+| B1 | Press Home | "part def System, 1 of 6, no lines" (the numbers may differ) | | |
+| B2 | Press Tab, wait for the end, and again, until a line is said | "part calls : Handling, ..." then "connection from calls to centre, ..." | | |
+| B3 | Press End, then Tab | The last item, "6 of 6"; then the name of something outside the drawing | | |
+| B4 | Click the drawing, press Home, hold Tab for two seconds | One item, after you let go | | |
+| B5 | Press Ctrl+A, then Escape | "4 elements selected"; "nothing selected" | | |
+| B6 | Select `map` in the Model view at the side | The tree says it; the diagram says nothing more | | |
+| C1 | Click the box `map`, press Arrow Right, wait | "part map moved" | | |
+| C2 | Press F2, type `chart`, press Enter | "part map renamed to chart" | | |
+| C3 | Press Ctrl+Z | "Undone: ..." with what was undone | | |
+| C4 | Press `+`, `0`, `1`, waiting after each | "Zoom ...%"; "Diagram fitted, zoom ...%"; "Zoom 100%" | | |
+| C5 | With `map` selected press Shift+F10, Arrow Down twice, Escape | "menu", the first items; after Escape the drawing again | | |
+| C6 | With `map` selected press Alt+Delete, confirm | "part map deleted from the model" | | |
+| D1 | Open the diagram of `station`, select `queue` with Tab, press F2 | "part queue, inherited, ..."; then a reason why it cannot be renamed | | |
+| D2 | Press F2 again at once, then again after five seconds | Nothing or the reason; then the reason again | | |
+
+*Only if there is time left (10 minutes), in the requirements editor, for issue #875:* open a requirements document from the Model view. NVDA: press
+Insert+Space until it is in browse mode. Read down with Arrow Down.
+
+| # | Do this | Expected | Words spoken (exact) | Twice? |
+|---|---|---|---|---|
+| E1 | Read one requirement in the Document view | Its id, name and text, and the status as words | | |
+| E2 | Change to the Matrix view and read one row | The cells with their column names | | |
+| E3 | Change the name of a requirement | "Changed the name of ..." | | |
+
+**4. Hand in**
+
+Send the filled tables, the versions and one sentence: could you have done this work without looking at the screen, and if not, where did you lose
+your way? A maintainer adds the result to the record at the end of this page.
+
+**What to decide from the result** (for the maintainer)
+
+- If a node is spoken twice (once by focus, once by the live region), the live region may be dropped for nodes and the
+  canvas may get `aria-activedescendant` instead. Both live in `src/webview/shared/announce.ts` and one call in the renderer
+  (D195).
+- If a line is not spoken, or is spoken without its ends, change `edgeName` in `src/diagram/spoken.ts`.
+- If a held Tab speaks every item, raise `SETTLE_MS` in `announce.ts`.
+
+## Record of tests with a screen reader (D205)
+
+| Date | Screen reader and version | OS | VS Code | Build | Tester | Result |
+|---|---|---|---|---|---|---|
+| | NVDA | Windows | | | | Not tested (**TBR**) |
+| | Orca | Linux | | | | Not tested (**TBR**) |
+
+Until a row is filled in, every statement above about what NVDA or Orca says is **TBR**.

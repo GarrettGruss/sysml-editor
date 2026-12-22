@@ -77,3 +77,8 @@ export function processDocComment(raw: string): string {
   // Only blank lines at the start and whitespace at the end are dropped; the indentation of the first text line is kept.
   return lines.join("\n").replace(/^(?:[ \t]*\n)+/, "").trimEnd();
 }
+
+/** Qualified names as a listener wants them: only the last name. */
+export function lastNames(text: string): string {
+  return text.replace(/(?:(?:'[^']*'|[\p{L}\p{N}_$]+)::)+(?=['\p{L}\p{N}_$])/gu, "");
+}
