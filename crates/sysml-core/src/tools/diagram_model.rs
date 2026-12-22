@@ -136,6 +136,180 @@ pub(super) fn is_action_like(kind: &str) -> bool {
     matches!(kind, "action" | "action def" | "perform" | "perform action")
 }
 
+// ---------------------------------------------------------------- lanes (src/diagram/lanes.ts)
+
+/// A new Action Flow view has swimlanes with this many performers or more, up to [`LANES_MAX`] (TBR, D226).
+pub(super) const LANES_MIN: usize = 2;
+pub(super) const LANES_MAX: usize = 6;
+/// The lane of actions that nobody performs: the view's root (D223.4).
+pub(super) const ROOT_LANE: &str = "root";
+
+/// `VmNode.performer` (view-model.ts `performerOf`): the part usage that owns an action's `perform action`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) struct Performer {
+    /// The qualified name, or the path when the performer has none.
+    pub id: String,
+    /// The names of the part usages that own it, joined by `.`.
+    pub path: String,
+    pub type_name: Option<String>,
+}
+
+fn is_performer_kind(kind: &str) -> bool {
+    ["part", "item", "actor", "occurrence", "individual"]
+        .iter()
+        .any(|k| kind == *k || kind.ends_with(&format!(" {k}")))
+}
+
+pub(super) fn performer_of(ctx: &ToolContext, e: Eid) -> Option<Performer> {
+    let ws = &ctx.project.ws;
+    let owner = ws.owner(e)?;
+    let o = ws.el(owner);
+    if !o.is_usage || !is_performer_kind(&o.kind) || o.name.is_none() {
+        return None;
+    }
+    let mut names: Vec<String> = Vec::new();
+    let mut cur = Some(owner);
+    while let Some(c) = cur {
+        let x = ws.el(c);
+        if !(x.is_usage && is_performer_kind(&x.kind) && x.name.is_some() && names.len() < 50) {
+            break;
+        }
+        names.insert(0, x.name.clone().unwrap_or_default());
+        cur = ws.owner(c);
+    }
+    let path = names.join(".");
+    Some(Performer {
+        id: o.qualified_name.clone().unwrap_or_else(|| path.clone()),
+        path,
+        type_name: o.types.first().cloned(),
+    })
+}
+
+/// The shape of a node of an Action Flow view is `action` (view-model.ts `shapeOf`): not a package, start, done, fork, decision or a state.
+fn is_action_shape(kind: &str) -> bool {
+    !(is_package(kind)
+        || matches!(
+            kind,
+            "start" | "done" | "fork" | "join" | "decide" | "merge" | "state" | "state def"
+        )
+        || kind.ends_with(" state"))
+}
+
+/// The lane of each action node of an Action Flow view: the performer's id, or `root`.
+pub(super) fn lane_of_nodes(
+    ctx: &ToolContext,
+    doc: &Value,
+    res: &Resolution,
+) -> Vec<(String, String)> {
+    if doc["kind"] != "actionFlow" {
+        return Vec::new();
+    }
+    items(doc, "nodes")
+        .iter()
+        .filter_map(|n| {
+            let id = id_of(n);
+            let e = res.get(id).copied().flatten()?.el()?;
+            if !is_action_shape(&ctx.project.ws.el(e).kind) {
+                return None;
+            }
+            let lane = performer_of(ctx, e).map_or_else(|| ROOT_LANE.to_string(), |p| p.id);
+            Some((id.to_string(), lane))
+        })
+        .collect()
+}
+
+/// The lanes of a diagram as the tools list them: the root's lane first, the others in the order of their first action.
+pub(super) fn lane_report(ctx: &ToolContext, doc: &Value, res: &Resolution) -> Vec<Value> {
+    let mut lanes: Vec<(String, Vec<String>)> = Vec::new();
+    for (id, lane) in lane_of_nodes(ctx, doc, res) {
+        match lanes.iter_mut().find(|l| l.0 == lane) {
+            Some(l) => l.1.push(id),
+            None => lanes.push((lane, vec![id])),
+        }
+    }
+    // No part performs a drawn action: no lanes are drawn (D223).
+    if lanes.iter().all(|l| l.0 == ROOT_LANE) {
+        return Vec::new();
+    }
+    lanes.sort_by_key(|l| l.0 != ROOT_LANE);
+    lanes
+        .into_iter()
+        .map(|(performer, actions)| json!({"performer": performer, "actions": actions}))
+        .collect()
+}
+
+/// How many parts perform the drawn actions.
+pub(super) fn performer_count(ctx: &ToolContext, doc: &Value, res: &Resolution) -> usize {
+    lane_of_nodes(ctx, doc, res)
+        .into_iter()
+        .map(|l| l.1)
+        .filter(|l| l != ROOT_LANE)
+        .collect::<HashSet<_>>()
+        .len()
+}
+
+/// A new Action Flow view gets `style.swimlanes: true` with 2 to 6 performers, else none (D226).
+pub(super) fn with_default_lanes(ctx: &ToolContext, uri: &str, doc: Value) -> Value {
+    let n = performer_count(ctx, &doc, &resolve_doc(ctx, uri, &doc));
+    if (LANES_MIN..=LANES_MAX).contains(&n) {
+        super::diagram_tools::patch_style(&doc, &[("swimlanes", Some(json!(true)))]).unwrap_or(doc)
+    } else {
+        doc
+    }
+}
+
+fn no_lanes_note(doc: &Value) -> &'static str {
+    let ns = items(doc, "nodes");
+    let tops = ns.iter().filter(|n| n.get("parent").is_none()).count();
+    if ns.iter().any(|n| n.get("parent").is_some()) && tops > 1 {
+        "No lanes are drawn: actions are nested in other actions on this diagram."
+    } else {
+        "No lanes are drawn: no part performs the actions on this diagram."
+    }
+}
+
+/// A flow that gets its first performers by an add gets the default too (D226); one that has the setting, or had performers, keeps it.
+pub(super) fn default_lanes_after_add(
+    ctx: &ToolContext,
+    uri: &str,
+    before: &Value,
+    after: Value,
+) -> Value {
+    if after["kind"] != "actionFlow"
+        || !before["style"]["swimlanes"].is_null()
+        || performer_count(ctx, before, &resolve_doc(ctx, uri, before)) > 0
+    {
+        return after;
+    }
+    with_default_lanes(ctx, uri, after)
+}
+
+pub(super) fn many_performers_note(performers: usize) -> String {
+    format!("Swimlanes are off because the flow has {performers} performers (more than {LANES_MAX}, each lane adds its full width). Split the flow, or show part of it in a detail diagram (drill-down); turn lanes on anyway with sysml_diagram_view swimlanes: true.")
+}
+
+/// What the answer of a tool that made or changed a view says about lanes (lanes.ts `swimlanesAnswer`).
+pub(super) fn swimlanes_answer(ctx: &ToolContext, uri: &str, doc: &Value) -> Option<Value> {
+    if doc["kind"] != "actionFlow" {
+        return None;
+    }
+    let res = resolve_doc(ctx, uri, doc);
+    let performers = performer_count(ctx, doc, &res);
+    if doc["style"]["swimlanes"] == true {
+        let lanes = lane_report(ctx, doc, &res);
+        let mut out = json!({"on": true, "performers": performers, "lanes": lanes});
+        if out["lanes"].as_array().is_some_and(Vec::is_empty) {
+            out["note"] = json!(no_lanes_note(doc));
+        }
+        return Some(out);
+    }
+    let mut out = json!({"on": false, "performers": performers});
+    if performers > LANES_MAX {
+        out["note"] = json!(many_performers_note(performers));
+    }
+    Some(out)
+}
+
 /// `behaviorEnds`: the source and target of a succession, transition or flow.
 fn behavior_ends(ctx: &ToolContext, n: N) -> Option<(N, N)> {
     let p = ctx.project;
@@ -2692,6 +2866,10 @@ fn create_behavior(
             }
             doc = add_element(ctx, r, uri, &doc, cand, None, Some(&res))?.doc;
         }
+    }
+    // A new Action Flow view has lanes with 2 to 6 performers (add-action-swimlanes D226).
+    if kind == "actionFlow" {
+        doc = with_default_lanes(ctx, uri, doc);
     }
     Ok(doc)
 }

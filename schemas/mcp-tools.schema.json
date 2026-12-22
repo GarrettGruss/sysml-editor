@@ -930,6 +930,10 @@
           "replacePlaced": {
             "type": "boolean",
             "description": "Also lay out the nodes the user placed by hand (default false: they keep their position and size, as pinned nodes do; the answer's `placedKept` counts them)."
+          },
+          "swimlanes": {
+            "type": "boolean",
+            "description": "Action Flow views: draw the flow with one lane for each performer (true) or without lanes (false), stored in the diagram's style, and lay it out that way. Omit to keep the setting. The answer lists `swimlanes.lanes`; above 6 performers a new view has no lanes and the answer suggests splitting the flow."
           }
         },
         "required": [
@@ -1521,6 +1525,10 @@
               "nodes"
             ],
             "additionalProperties": false
+          },
+          "swimlanes": {
+            "type": "boolean",
+            "description": "Action Flow views: draw (true) or do not draw (false) one lane for each part that performs an action. The lanes come from the model; only this setting is stored. Run sysml_layout_diagram afterwards to place the nodes in lanes (or pass `swimlanes` to it). The answer lists `swimlanes.lanes` ({ performer, actions })."
           }
         },
         "required": [

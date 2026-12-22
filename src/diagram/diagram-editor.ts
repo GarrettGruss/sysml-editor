@@ -964,7 +964,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "style":
         next = applyDiagramStyle(cur, edit);
-        label = edit.quickHandles !== undefined ? (edit.quickHandles ? "Show Quick Handles" : "Hide Quick Handles") : edit.sequenceContext !== undefined ? (edit.sequenceContext ? "Show Context" : "Hide Context") : edit.layoutDirection !== undefined ? "Layout Direction" : edit.containment !== undefined ? (edit.containment ? "Show Containment" : "Hide Containment") : edit.legend !== undefined ? (edit.legend ? "Show Legend" : "Hide Legend") : edit.descriptions ? "Show Descriptions" : "Hide Descriptions";
+        label = edit.swimlanes !== undefined ? (edit.swimlanes ? "Show Swimlanes" : "Hide Swimlanes") : edit.quickHandles !== undefined ? (edit.quickHandles ? "Show Quick Handles" : "Hide Quick Handles") : edit.sequenceContext !== undefined ? (edit.sequenceContext ? "Show Context" : "Hide Context") : edit.layoutDirection !== undefined ? "Layout Direction" : edit.containment !== undefined ? (edit.containment ? "Show Containment" : "Hide Containment") : edit.legend !== undefined ? (edit.legend ? "Show Legend" : "Hide Legend") : edit.descriptions ? "Show Descriptions" : "Hide Descriptions";
         break;
       case "compartments":
         next = typeof edit.id === "string" ? applyCompartments(cur, edit.id, edit.hidden) : undefined;
@@ -988,6 +988,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       }
     }
     if (next) this.edit(doc, next, label);
+    // Turning lanes on or off lays the diagram out (add-action-swimlanes D226).
+    if (next && edit.kind === "style" && edit.swimlanes !== undefined) this.runCommand(doc, "autoLayout", true, false);
     return next !== undefined;
   }
 
@@ -1803,6 +1805,18 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     const on = cur.style?.legend === true;
     const next = applyDiagramStyle(cur, { legend: !on });
     if (next) this.edit(doc, next, on ? "Hide Legend" : "Show Legend");
+  }
+
+  /** Turn swimlanes on or off for an Action Flow view (a layout edit, undoable, unsaved until saved) and lay the diagram out (D226). */
+  toggleSwimlanes(doc: SysmlDiagramDocument): void {
+    const cur = doc.state.doc;
+    if (!cur) return;
+    if (cur.kind !== "actionFlow") { this.ui.notify("Swimlanes are for Action Flow views."); return; }
+    const on = cur.style?.swimlanes === true;
+    const next = applyDiagramStyle(cur, { swimlanes: !on });
+    if (!next) return;
+    this.edit(doc, next, on ? "Hide Swimlanes" : "Show Swimlanes");
+    this.runCommand(doc, "autoLayout", true, false);
   }
 
   /** Save the nodes drawn now as an aspect, apply or clear one, or delete one (D49); layout edits. */

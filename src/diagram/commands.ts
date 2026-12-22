@@ -427,6 +427,11 @@ export function registerDiagramCommands(deps: DiagramCommandDeps): vscode.Dispos
       if (!doc) { void showInfo("Open a diagram first."); return; }
       deps.diagrams.toggleLegend(doc);
     }),
+    registerCommand("sysml.diagram.toggleSwimlanes", () => {
+      const doc = active();
+      if (!doc) { void showInfo("Open a diagram first."); return; }
+      deps.diagrams.toggleSwimlanes(doc);
+    }),
     ...ASPECT_COMMANDS.map(([name, command]) =>
       registerCommand(`sysml.diagram.${name}`, () => {
         const doc = active();

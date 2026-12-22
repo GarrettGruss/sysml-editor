@@ -10,6 +10,7 @@ import { endElement, relationOf, type Relation } from "./relations.js";
 import { makeSourceMapper, ownedCandidates, resolveReference, referenceFor, resolveDiagram, type Resolution, type ResolveOptions, type SourceMapper } from "./resolve.js";
 import { referenceKey } from "../shared/reference-key.js";
 import { buildViewModel, edgeStyleOf } from "./view-model.js";
+import { withDefaultLanes } from "./lanes.js";
 
 export interface CreateOptions {
   /** Restrict the members shown to these qualified names (the root is always shown). */
@@ -108,7 +109,8 @@ function createBehavior(doc0: DiagramDocument, index: ModelReader, root: Element
     }
   }
   for (const s of inherited.statements) doc = addElement(doc, index, s, undefined, { sourceOf, resolution, standIn }).doc;
-  return doc;
+  // A new Action Flow view has lanes with 2 to 6 performers (add-action-swimlanes D226).
+  return kind === "actionFlow" ? withDefaultLanes(doc, index, { sourceOf }) : doc;
 }
 
 /** What a usage inherits from its user-defined definitions, as a new diagram draws it (D183). */

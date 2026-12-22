@@ -294,7 +294,7 @@ export class VsCodeDiagramService implements DiagramService {
       if (!this.provider.openDocument(uri)) {
         // A closed diagram (D217): a temporary panel measures the saved layout and the new one, and the better one is in the file afterwards.
         const { text, doc: cur } = await this.loadText(uri, path);
-        const turned = direction ? applyDiagramStyle(cur, { layoutDirection: direction }) : undefined;
+        const turned = direction || opts.swimlanes !== undefined ? applyDiagramStyle(cur, { ...(direction ? { layoutDirection: direction } : {}), ...(opts.swimlanes !== undefined ? { swimlanes: opts.swimlanes } : {}) }) : undefined;
         let v: Verdict | undefined;
         try {
           const laid = await this.provider.layoutClosed(uri, turned ? serializeDiagram(turned) : text, (_base, next, drawnBefore, drawnAfter) => {
@@ -320,8 +320,8 @@ export class VsCodeDiagramService implements DiagramService {
       const before = open?.state.doc;
       if (!open || !before) throw new ToolError(`"${path}" is open but is not a valid diagram file, so it cannot be laid out.`);
       const was = JSON.stringify(before);
-      const styled = direction ? applyDiagramStyle(before, { layoutDirection: direction }) : undefined;
-      if (styled) this.provider.edit(open, styled, "Layout Direction (agent)");
+      const styled = direction || opts.swimlanes !== undefined ? applyDiagramStyle(before, { ...(direction ? { layoutDirection: direction } : {}), ...(opts.swimlanes !== undefined ? { swimlanes: opts.swimlanes } : {}) }) : undefined;
+      if (styled) this.provider.edit(open, styled, opts.swimlanes !== undefined && !direction ? (opts.swimlanes ? "Show Swimlanes (agent)" : "Hide Swimlanes (agent)") : "Layout Direction (agent)");
       // The new layout is compared with the current one before it is applied: a worse one is refused (no edit, nothing unsaved, #769).
       // A new direction always takes the new layout (the old one ran the other way).
       const base = open.state.doc ?? before;

@@ -1169,6 +1169,26 @@ export function behaviorTests(c: Ctx): Test[] {
       }
     }],
 
+    ["a flow with three performers opens with three lanes and the right actions in each", async () => {
+      const file = vscode.Uri.joinPath(folder, "tmp-lanes3.sysml");
+      const diagram = "tmp-lanes3.sysmld";
+      writeFileSync(file.fsPath, "package Lanes3 {\n  action def Act;\n  part def S {\n    part a { perform action a1 : Act; }\n    part b { perform action b1 : Act; }\n    part c { perform action c1 : Act; }\n    first a1 then b1; first b1 then c1;\n  }\n}\n");
+      const refs = ["Lanes3::S::a::a1", "Lanes3::S::b::b1", "Lanes3::S::c::c1"];
+      writeFileSync(uriOf(diagram).fsPath, JSON.stringify({ version: 1, kind: "actionFlow", root: refs[0], sources: ["tmp-lanes3.sysml"], style: { swimlanes: true }, nodes: refs.map((ref, i) => ({ id: `n${i}`, ref })), edges: [] }));
+      try {
+        await api.model.ready;
+        await vscode.workspace.openTextDocument(file);
+        await waitFor(() => api.model.index.findByQualifiedName("Lanes3::S::c::c1").length > 0, 300000, "Lanes3 is in the model");
+        await vscode.commands.executeCommand("vscode.openWith", uriOf(diagram), "sysml.diagram");
+        const read = JSON.parse((await viaLm("sysml_read_diagram", { path: diagram })).text);
+        assert.deepStrictEqual(read.lanes.map((l: { performer: string; actions: string[] }) => [l.performer, l.actions]), [["Lanes3::S::a", ["n0"]], ["Lanes3::S::b", ["n1"]], ["Lanes3::S::c", ["n2"]]]);
+      } finally {
+        await close();
+        rmSync(file.fsPath, { force: true });
+        rmSync(uriOf(diagram).fsPath, { force: true });
+      }
+    }],
+
     ["sysml_create_diagram still writes the file at once", async () => {
       const file = vscode.Uri.joinPath(folder, "tmp-au-agent.sysml");
       const diagram = "tmp-au-agent.sysmld";

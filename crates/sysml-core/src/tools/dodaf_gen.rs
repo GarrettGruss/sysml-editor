@@ -781,6 +781,10 @@ fn make_diagram(d: &Dx, b: &Build, uri: &str, keep_frame: bool) -> Result<Value,
     if !keep_frame {
         doc = drop_package_frame(doc, d.kind(b.root), d.qn(b.root));
     }
+    // A new Action Flow view has lanes with 2 to 6 performers (add-action-swimlanes D226).
+    if doc["kind"] == "actionFlow" {
+        doc = super::diagram_model::with_default_lanes(ctx, uri, doc);
+    }
     doc["dodaf"] = json!(true);
     Ok(doc)
 }
