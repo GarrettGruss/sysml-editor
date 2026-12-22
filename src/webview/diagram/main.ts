@@ -1,12 +1,14 @@
 /** Entry point of the diagram webview bundle (`dist/webview/diagram.js`). */
 import { exportBox, exportHighlight } from "./export-map.js";
 import { Highlighter, bindHighlighter, domEnv } from "../shared/highlight.js";
+import { announcer } from "../shared/announce.js";
 import ELK from "elkjs/lib/elk.bundled.js";
 import type { DiagramEdit, HostToWebview, InsideState, NodeBox, PngTheme, WebviewToHost } from "../../diagram/protocol.js";
 import type { ViewModel } from "../../diagram/view-model.js";
 import { FONT_FAMILY, FONT_SIZE, SMALL_SIZE, type Measure, type TextStyle } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
-import { drawnRoutes, drawnSelectionEdges } from "./drawn-routes.js";
+import { wholeLayout } from "./auto-layout.js";
+import { drawnSelectionEdges } from "./drawn-routes.js";
 import { layoutSelection } from "./selection-layout.js";
 import { showMenu } from "./menu.js";
 import { fitPath, renderStrip } from "./path-strip.js";
@@ -14,6 +16,7 @@ import type { VisibilityCommand } from "../../ui-gestures.js";
 import { SvgRenderer, type View } from "./renderer.js";
 import { hopsEnabled, setHopsEnabled } from "./crossings.js";
 import { exportBackground, mergeCandidates } from "./svg.js";
+import { editWords, type EditWords } from "../../diagram/spoken.js";
 
 interface VsCodeApi {
   postMessage(m: WebviewToHost): void;
@@ -26,7 +29,10 @@ declare function acquireVsCodeApi(): VsCodeApi;
 
 const vscode = acquireVsCodeApi();
 const post = (m: WebviewToHost) => vscode.postMessage(m);
-const highlighter = new Highlighter(domEnv((t) => (t.node !== undefined ? document.querySelector(`g[data-node="${CSS.escape(t.node)}"]`) : t.selector !== undefined ? document.querySelector(t.selector) : null)));
+// The one live region of the page (D195). The host keeps the last text for `sysml_ui_state`.
+const live = announcer();
+live.onSaid((text) => post({ type: "announced", text }));
+const highlighter = new Highlighter(domEnv((t) => (t.node !== undefined ? document.querySelector(`g[data-node="${CSS.escape(t.node)}"]`) : t.selector !== undefined ? document.querySelector(t.selector) : null)), (text) => live.say(text, true));
 bindHighlighter(highlighter, document.body);
 const fail = (e: unknown) => post({ type: "error", message: e instanceof Error ? `${e.message}\n${e.stack ?? ""}` : String(e) });
 window.addEventListener("error", (e) => fail(e.error ?? e.message));
@@ -78,9 +84,16 @@ const measure: Measure = (text: string, style: TextStyle) => {
 const elk = new ELK() as unknown as ElkLike;
 const saved = vscode.getState();
 let lastCrossings: string | undefined;
+/** The diagram edits sent and not yet answered, oldest first, in words: the host answers each one in turn. Named when sent, as a removed node is gone afterwards. */
+const sentEdits: (EditWords | undefined)[] = [];
+/** Send a diagram edit. `silent`: made for an agent, so its result is not said. */
+function sendEdit(edit: DiagramEdit, gen = generation, silent = false): void {
+  sentEdits.push(current && !silent ? editWords(current, edit, renderer.ia.selection) : undefined);
+  post({ type: "edit", edit, ...(gen !== undefined ? { generation: gen } : {}) });
+}
 const renderer = new SvgRenderer(document.body, measure, {
   onView: (view) => vscode.setState({ ...vscode.getState(), view }),
-  onEdit: (edit: DiagramEdit) => post({ type: "edit", edit, ...(generation !== undefined ? { generation } : {}) }),
+  onEdit: (edit: DiagramEdit) => sendEdit(edit),
   onSelection: (ids) => { post({ type: "selection", ids }); refreshStrip(); },
   onOpenInside: (id) => post({ type: "openInside", ...(id !== undefined ? { id } : {}) }),
   onGoUp: () => post({ type: "goUp" }),
@@ -157,8 +170,9 @@ async function render(vm: ViewModel, gen: number): Promise<void> {
   {
     // Posted only when the crossings changed, so a render that moves nothing sends the host nothing.
     const pairs = renderer.crossingPairs(), intents = renderer.intentFailures();
-    const key = pairs.map((p) => `${p.aId}|${p.bId}|${p.x}|${p.y}`).join(";") + "#" + intents.map((f) => `${f.edge}:${f.failed.map((x) => `${x.intent}=${x.shortfall}`).join(",")}`).join(";");
-    if (key !== lastCrossings) { lastCrossings = key; post({ type: "crossings", edgeCrossings: pairs.length, pairs, intents }); }
+    const bar = renderer.drawnBar();
+    const key = (bar ? `${JSON.stringify(bar.problems)}@${bar.width}x${bar.height}` : "") + pairs.map((p) => `${p.aId}|${p.bId}|${p.x}|${p.y}`).join(";") + "#" + intents.map((f) => `${f.edge}:${f.failed.map((x) => `${x.intent}=${x.shortfall}`).join(",")}`).join(";");
+    if (key !== lastCrossings) { lastCrossings = key; post({ type: "crossings", edgeCrossings: pairs.length, pairs, intents, ...(bar ? { bar } : {}) }); }
   }
   lastBoxes = new Map([...layout.boxes].map(([id, b]) => [id, { x: b.x, y: b.y, w: b.w, h: b.h }]));
   if (first) {
@@ -177,33 +191,33 @@ async function render(vm: ViewModel, gen: number): Promise<void> {
   }
 }
 
+/** Whether the node or a node that holds it is one of `ids`. */
+function inSelection(vm: ViewModel, id: string, ids: readonly string[]): boolean {
+  for (let cur: string | undefined = id, i = 0; cur !== undefined && i < 100; i++) {
+    if (ids.includes(cur)) return true;
+    const n = vm.nodes.find((x) => x.id === cur);
+    cur = n?.attachedTo ?? n?.parent;
+  }
+  return false;
+}
+
 /** Auto-layout: the selected nodes, or everything when none is selected, are laid out again and sent as one edit. */
-async function autoLayout(whole = false): Promise<void> {
+async function autoLayout(whole = false, keepPlaced = false): Promise<void> {
   const vm = current;
   if (!vm) return;
   const gen = generation;
   // A pinned node keeps its place (D111): it is not laid out as part of a selection, and the whole layout puts it back.
-  const pinned = new Set(vm.nodes.filter((n) => n.pinned).map((n) => n.id));
+  // An agent layout also keeps the nodes placed by hand, unless asked to replace them (D217); the toolbar button replaces them.
+  const pinned = new Set(vm.nodes.filter((n) => n.pinned || (keepPlaced && n.placed)).map((n) => n.id));
   const picked = renderer.ia.selection.filter((id) => !pinned.has(id));
   const part = whole || (renderer.ia.selection.length > 0 && picked.length === 0) ? undefined : await layoutSelection(vm, picked, lastBoxes, elk, measure);
   if (part) {
-    post({ type: "edit", edit: { kind: "autoLayout", boxes: part.boxes, edges: drawnSelectionEdges(vm, lastBoxes, part, measure).filter((x) => !mergeCandidates(vm).has(x.id)) }, ...(gen !== undefined ? { generation: gen } : {}) });
+    sendEdit({ kind: "autoLayout", boxes: part.boxes, edges: drawnSelectionEdges(vm, lastBoxes, part, measure).filter((x) => !mergeCandidates(vm).has(x.id)), replaced: vm.nodes.filter((n) => n.placed && inSelection(vm, n.id, picked)).map((n) => n.id) }, gen, whole);
     return;
   }
-  const stripped: ViewModel = {
-    ...vm,
-    nodes: vm.nodes.map(({ geometry: _g, ...n }) => n),
-    edges: vm.edges.map(({ points: _p, ...e }) => e),
-  };
-  const layout = await layoutDiagram(stripped, elk, measure);
-  const boxes: NodeBox[] = vm.nodes.flatMap((n) => {
-    const kept = pinned.has(n.id) ? lastBoxes.get(n.id) : undefined;
-    return kept ? [{ id: n.id, ...kept }] : layout.boxes.has(n.id) ? [{ id: n.id, ...layout.boxes.get(n.id)! }] : [];
-  });
-  const merged = mergeCandidates(stripped);
-  const drawn = drawnRoutes(stripped, layout, measure);
-  const edges = vm.edges.filter((e) => !merged.has(e.id) && layout.routes.has(e.id) && !pinned.has(e.source) && !pinned.has(e.target)).map((e) => ({ id: e.id, points: drawn.get(e.id) ?? layout.routes.get(e.id)! }));
-  post({ type: "edit", edit: { kind: "autoLayout", boxes, edges }, ...(gen !== undefined ? { generation: gen } : {}) });
+  const keep = new Set([...pinned].filter((id) => lastBoxes.has(id)));
+  const { boxes, edges, bar } = await wholeLayout(vm, lastBoxes, keep, elk, measure);
+  sendEdit({ kind: "autoLayout", boxes, edges, bar, replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen, whole);
 }
 
 function toolbar(): void {
@@ -238,7 +252,7 @@ function toolbar(): void {
   add("Direction", "Cycle the layout direction (down, right, up, left); use Auto-layout to apply it", () => {
     const k = current?.kind;
     const cur = current?.layoutDirection ?? (k === "actionFlow" || k === "stateTransition" ? "down" : "right");
-    post({ type: "edit", edit: { kind: "style", layoutDirection: cur === "down" ? "right" : cur === "right" ? "up" : cur === "up" ? "left" : "down" } });
+    sendEdit({ kind: "style", layoutDirection: cur === "down" ? "right" : cur === "right" ? "up" : cur === "up" ? "left" : "down" });
   });
   add("View", "View options: icons, inherited members, filter, expose a package, show hidden nodes", () => viewMenu(bar));
   const toggle = (label: string, title: string, key: "snap" | "helpers", on: boolean, set: (on: boolean) => void) => {
@@ -260,7 +274,7 @@ function toolbar(): void {
     bar.append(b);
   };
   toggle("Snap", "Snap to grid while moving and resizing (on by default; kept with this diagram view)", "snap", saved?.snap !== false, (v) => renderer.setSnap(v));
-  toggle("Guides", "Helper lines: show lines that align the dragged element with its neighbours (kept with this diagram view)", "helpers", saved?.helpers === true, (v) => renderer.setHelperLines(v));
+  toggle("Guides", "Guides: show helper lines that align the dragged element with its neighbours (kept with this diagram view)", "helpers", saved?.helpers === true, (v) => renderer.setHelperLines(v));
   document.body.append(bar);
 }
 
@@ -414,7 +428,7 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
       queue = queue.then(() => render(m.viewModel, m.generation)).catch(fail);
       break;
     case "getMetrics":
-      queue = queue.then(() => post({ type: "metricsResult", requestId: m.requestId, ...renderer.getMetrics(), ...(highlighter.shownText !== undefined ? { highlight: highlighter.shownText } : {}) })).catch(fail);
+      queue = queue.then(() => post({ type: "metricsResult", requestId: m.requestId, ...renderer.getMetrics(), ...(highlighter.shownText !== undefined ? { highlight: highlighter.shownText } : {}), ...(live.last ? { announcement: live.last } : {}) })).catch(fail);
       break;
     case "copyImage":
       queue = queue
@@ -435,7 +449,7 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
       break;
     case "command":
       queue = queue.then(async () => {
-        if (m.name === "autoLayout") await autoLayout(m.whole === true);
+        if (m.name === "autoLayout") await autoLayout(m.whole === true, m.keepPlaced === true);
         else if (m.name === "fit") renderer.fit();
         else if (m.name === "zoomIn") renderer.zoomBy(1.25);
         else if (m.name === "zoomOut") renderer.zoomBy(0.8);
@@ -465,12 +479,24 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
       nameChecks.delete(m.requestId);
       break;
     case "editApplied":
-    case "editRejected":
+    case "editRejected": {
+      // The result is said; a refusal waits a moment so that the reason the host sends as a notice is the one spoken (D195).
+      const sent = sentEdits.shift();
+      if (sent) {
+        renderer.editSaid();
+        if (m.type === "editApplied") live.say(sent.done);
+        else live.settle(sent.refused, 400, true);
+      }
       // After any render the edit caused (the queue keeps the order): the preview is dropped and the committed state drawn.
       queue = queue.then(() => renderer.editRejected()).catch(fail);
       break;
+    }
+    case "editDone":
+      renderer.editSaid();
+      live.say(m.text);
+      break;
     case "notice":
-      renderer.tools.notice(m.message);
+      renderer.tools.notice(m.message, m.quiet === true);
       break;
     case "highlight": {
       const err = highlighter.show({ ...(m.node !== undefined ? { node: m.node } : {}), ...(m.selector !== undefined ? { selector: m.selector } : {}) }, m.text);

@@ -30,6 +30,7 @@ use sysml_core::pipeline::{load_file, load_files};
 use sysml_core::validate::Severity;
 use sysml_core::workspace::Workspace;
 
+mod format;
 mod plan;
 
 /// Quiet period of the file watcher before its events are applied (design D130).
@@ -132,6 +133,8 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
         }),
         workspace_symbol_provider: Some(OneOf::Left(true)),
         inlay_hint_provider: Some(OneOf::Left(true)),
+        document_formatting_provider: Some(OneOf::Left(true)),
+        document_range_formatting_provider: Some(OneOf::Left(true)),
         semantic_tokens_provider: Some(
             lsp_types::SemanticTokensServerCapabilities::SemanticTokensOptions(
                 lsp_types::SemanticTokensOptions {
@@ -310,6 +313,7 @@ fn serve_loop(
                             Err((code, msg)) => Response::new_err(req.id, code as i32, msg),
                         };
                         conn.sender.send(Message::Response(resp))?;
+                        server.send_format_messages(conn);
                         if synced {
                             sync_watches(server, roots, &mut watcher, &mut watched_roots, &watch_tx);
                         }
@@ -426,6 +430,7 @@ pub(crate) const SYNC_METHODS: &[&str] = &[
     "sysml/applyOps",
     "model/plan",
     "model/preview",
+    "sysml/format",
 ];
 
 /// A `.sysml` or `.kerml` file outside hidden, `node_modules` and `target` directories.
@@ -705,6 +710,9 @@ struct Server {
     versions: HashMap<String, i32>,
     /// Open documents with edits not yet saved.
     dirty: HashSet<String>,
+    /// Documents the user was told cannot be formatted, and what is still to be told.
+    format_refused: std::cell::RefCell<HashSet<String>>,
+    format_messages: std::cell::RefCell<Vec<String>>,
     /// Folders to read again at the given time (files written moments after the folder).
     rescans: Vec<(Instant, PathBuf)>,
     /// Projects (roots with a `sysml.toml`) and the settings that shape their scope.
@@ -753,6 +761,8 @@ impl Server {
             client_trust: None,
             versions: HashMap::new(),
             dirty: HashSet::new(),
+            format_refused: Default::default(),
+            format_messages: Default::default(),
             rescans: Vec::new(),
             projects: if no_project {
                 Vec::new()
@@ -2095,6 +2105,9 @@ impl Server {
                 };
                 Ok(serde_json::to_value(list).unwrap_or(Value::Null))
             }
+            "textDocument/formatting" => Ok(self.format_edits(&params, false)),
+            "textDocument/rangeFormatting" => Ok(self.format_edits(&params, true)),
+            "sysml/format" => Ok(self.format_project(&params)),
             "textDocument/inlayHint" => {
                 let key = canonical(params["textDocument"]["uri"].as_str().unwrap_or(""));
                 let r: Range = serde_json::from_value(params["range"].clone()).map_err(bad)?;
@@ -2427,6 +2440,7 @@ fn to_lsp(d: sysml_core::validate::Diagnostic) -> Diagnostic {
         severity: Some(match d.severity {
             Severity::Error => DiagnosticSeverity::ERROR,
             Severity::Warning => DiagnosticSeverity::WARNING,
+            Severity::Hint => DiagnosticSeverity::HINT,
         }),
         code: Some(NumberOrString::String(d.code)),
         source: Some("sysml".to_string()),

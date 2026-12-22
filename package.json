@@ -1536,7 +1536,7 @@
       {
         "name": "sysml_diagram_check",
         "displayName": "SysML: Diagram Check",
-        "modelDescription": "Check diagram files (.sysmld) against the model, as `sysml diagram check` does. Errors: diagram-unreadable (not valid JSON or an unsupported version), unknown-element (a node or edge refers to an element that no longer exists), edge-missing-end. Warnings: stale-route (a saved route no longer joins its end boxes), edge-crossings and node-overlap (measured from the saved positions and routes, so they can differ slightly from the editor's drawing), unresolved-pin, unresolved-derived-edge. `paths` are workspace-relative .sysmld files (default: every diagram). A diagram that has lines but stores no route for them has no edge-crossings check: it is listed under `crossings.notMeasured`, with `crossings.measured: false`. Returns JSON: files, summary { errors, warnings }, ok (false on errors, or on warnings with `strict`), diagnostics [{ file, range, severity, code, message }] and, only when a diagram is not measured, crossings { measured, notMeasured, note }. Read-only.",
+        "modelDescription": "Check diagram files (.sysmld) against the model, as `sysml diagram check` does. Errors: diagram-unreadable (not valid JSON, an unsupported version, or a version 2 file written by `sysml diagram migrate`, which the editor cannot open yet: the message says how to get back to version 1), unknown-element (a node or edge refers to an element that no longer exists), edge-missing-end. Warnings: stale-route (a saved route no longer joins its end boxes), edge-crossings and node-overlap (measured from the saved positions and routes, so they can differ slightly from the editor's drawing), unresolved-pin, unresolved-derived-edge. `paths` are workspace-relative .sysmld files (default: every diagram). A diagram that has lines but stores no route for them has no edge-crossings check: it is listed under `crossings.notMeasured`, with `crossings.measured: false`. Returns JSON: files, summary { errors, warnings }, ok (false on errors, or on warnings with `strict`), diagnostics [{ file, range, severity, code, message }] and, only when a diagram is not measured, crossings { measured, notMeasured, note }. Read-only.",
         "toolReferenceName": "sysmlDiagramCheck",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1622,7 +1622,7 @@
       {
         "name": "sysml_add_to_diagram",
         "displayName": "SysML: Add To Diagram",
-        "modelDescription": "Add model elements to an existing diagram as nodes (relationship statements such as satisfy or connect become edges when both ends are on the diagram). `elements` are qualified names. They start at the root package; when none exists, the refusal lists them and suggests full names that end with what was given. A nested element is placed inside the node of its nearest shown owner, a port on its owner, which is added when it is not shown (as sysml_create_diagram does with `elements`). Elements already on the diagram are left where they are. Changes the diagram only, never the model, as one edit: if the diagram is open in an editor the change is applied to the open document as an undoable, unsaved edit (the tab shows it as modified); if it is not open the file is written. Returns JSON with `applied` (editor, file or none), what was added and the diagram as it is now. Not available in an untrusted workspace.",
+        "modelDescription": "Add model elements to an existing diagram as nodes (relationship statements such as satisfy or connect become edges when both ends are on the diagram). `elements` are qualified names. They start at the root package; when none exists, the refusal lists them and suggests full names that end with what was given. A nested element is placed inside the node of its nearest shown owner, a port on its owner, which is added when it is not shown (as sysml_create_diagram does with `elements`). Lines: adding a node draws the relationship lines between that node and the nodes shown, of a kind the diagram shows already or draws as its main lines (Action Flow View: succession and flow; State Transition View: transition; Sequence View: message; Requirements View: satisfy, verify, derivation; Interconnection View: connection, interface, binding, flow; General View: allocation, connection, interface, binding, flow, succession, transition, message, satisfy, verify, derivation), and never a line between two nodes that were both on the diagram before. `lines` names more kinds (for example dependency) to draw among all shown nodes, also when the elements are on the diagram already. The answer lists the lines drawn in `linesDrawn` and, in `linesLeftOut`, how many it did not draw by kind and how to add them. Elements already on the diagram are left where they are. Changes the diagram only, never the model, as one edit: if the diagram is open in an editor the change is applied to the open document as an undoable, unsaved edit (the tab shows it as modified); if it is not open the file is written. Returns JSON with `applied` (editor, file or none), what was added and the diagram as it is now. Not available in an untrusted workspace.",
         "toolReferenceName": "sysmlAddToDiagram",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1650,6 +1650,14 @@
                 "minLength": 1
               },
               "description": "Qualified names of the elements to add (at most 200)."
+            },
+            "lines": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": "Kinds of line to draw as well, among all the nodes shown (default: only the lines around the added nodes, of the kinds the diagram shows or draws as its main lines)."
             }
           },
           "required": [
@@ -1706,7 +1714,7 @@
       {
         "name": "sysml_layout_diagram",
         "displayName": "SysML: Layout Diagram",
-        "modelDescription": "Arrange all nodes and edges of a diagram again (automatic layout), discarding manual positions. If the diagram is open in an editor this runs the editor's Auto-layout command: the new layout is shown at once as an undoable, unsaved edit. If it is not open, no editor is opened: the stored positions and routes are cleared in the file (pinned nodes keep theirs) so that the layout is computed the next time the diagram is opened or rendered (the returned description then has no positions). Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is no layout engine and the call is refused, changing nothing. Returns JSON with `applied` (editor, file or none), the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept, note }: for an open diagram, when the new layout has more line crossings than the current one it is not applied (`kept: true`, the previous layout stays and nothing is left unsaved) unless `force` is true; a new `direction` always takes the new layout. Only the diagram changes. Not available in an untrusted workspace.",
+        "modelDescription": "Arrange the nodes and edges of a diagram again (automatic layout). Pinned nodes and nodes the user placed by hand keep their position and size unless `replacePlaced` is true. If the diagram is open in an editor this runs the editor's Auto-layout command: the new layout is shown at once as an undoable, unsaved edit. If it is not open, no editor tab is opened: a temporary panel lays it out by the same rules and the file is saved with the positions, sizes and routes; the editor cannot undo that write, so commit the file first if you may want it back. Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is no layout engine and the call is refused, changing nothing. Returns JSON with `applied` (editor, file or none), the diagram as it is now and `layout` { crossingsBefore, crossingsAfter, kept, note, meetsBar, problems, line, size, placedKept }: `line` is `ok` or exactly what is wrong with the elements concerned (codes crossings, line-through-node, node-overlap, label-over-node, outside, unresolved), counted on the lines as drawn; `problems` lists them with the items concerned; `size` is { elements, max, over, split }. When the new layout is worse than the current one (fewest problems other than crossings, then fewest crossings, then smallest area) it is not applied (`kept: true`) unless `force` is true; a new `direction` always takes the new layout. Only the diagram changes. Not available in an untrusted workspace.",
         "toolReferenceName": "sysmlLayoutDiagram",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",
@@ -1738,7 +1746,11 @@
             },
             "force": {
               "type": "boolean",
-              "description": "Apply the new layout even when it has more line crossings than the current one (default false: the previous layout is kept then)."
+              "description": "Apply the new layout even when it is worse than the current one (default false: the previous layout is kept then)."
+            },
+            "replacePlaced": {
+              "type": "boolean",
+              "description": "Also lay out the nodes the user placed by hand (default false: they keep their position and size, as pinned nodes do; the answer's `placedKept` counts them)."
             }
           },
           "required": [
@@ -3831,7 +3843,7 @@
       {
         "name": "sysml_ui_state",
         "displayName": "SysML: Ui State",
-        "modelDescription": "Observe the editor window: whether UI control is enabled, the active editor and its dirty flag, the selection in open diagrams, open context menus and their items, the undo and redo labels of each diagram, the messages shown to the user (information, warning, error) since the last read (each is reported once), open prompts, navigation history of the requirements editor, `diagrams` (for each open diagram its path, `breadcrumb`, `canGoUp` and `unsaved`), and what the clipboard holds (none, text, image or elements; never its content). When UI control is off or the workspace is untrusted it answers `enabled: false` with the reason instead of failing. Read-only; every call is logged.",
+        "modelDescription": "Observe the editor window: whether UI control is enabled, the active editor and its dirty flag, the selection in open diagrams, open context menus and their items, the undo and redo labels of each diagram, the messages shown to the user (information, warning, error) since the last read (each is reported once), open prompts, navigation history of the requirements editor, `diagrams` (for each open diagram its path, `breadcrumb`, `canGoUp` and `unsaved`), and what the clipboard holds (none, text, image or elements; never its content), and `announcements` (the last text the live region of each open diagram and requirements editor said, which is what a screen reader user last heard). When UI control is off or the workspace is untrusted it answers `enabled: false` with the reason instead of failing. Read-only; every call is logged.",
         "toolReferenceName": "sysmlUiState",
         "canBeReferencedInPrompt": true,
         "when": "config.sysml.agent.channels != 'mcp'",

@@ -18,7 +18,7 @@ VS Code is open on that workspace.
 | `sysml_read_diagram` | One diagram as JSON (kind, root, nodes and edges with resolved names, kinds and types, containment, positions, unresolved references). `includeImage: true` adds a PNG. |
 | `sysml_create_diagram` | Create a diagram of a given kind for a root element (optionally only some members) and return its path and description. |
 | `sysml_dodaf_generate` | Generate a DoDAF 2.02 document (`root`, `folder` default `docs/dodaf`, `views`, `format` svg or png, `plan`): table views as Markdown, diagram views created beside the root (never overwriting a `.sysmld`) and exported as images; `plan: true` writes nothing. Reports gaps and missing annotations. Refused in untrusted workspaces. |
-| `sysml_add_to_diagram` | Add elements (qualified names) to a diagram. |
+| `sysml_add_to_diagram` | Add elements (qualified names) to a diagram, with the lines between each new node and the nodes shown, of the kinds the diagram shows or draws as its main lines; `lines` names more kinds. The answer lists the lines drawn and how many were left out. |
 | `sysml_remove_from_diagram` | Remove nodes or edges (ids from `sysml_read_diagram`) from a diagram. |
 | `sysml_layout_diagram` | Arrange a diagram again (automatic layout). |
 | `sysml_diagram_view` | Hide, show, fade or pin nodes, turn node icons and inherited members on or off, set a diagram frame, a banner and node style (fill, line, font colour, bold), and expose a package (optionally recursive); stored in the diagram, never the model. |
@@ -83,9 +83,10 @@ Each write tool call is one edit, applied without an approval prompt:
   The tab shows as modified, the editor updates at once, and the user can undo it (Ctrl+Z) or save it. `sysml_read_diagram` of an
   open diagram describes the in-memory content, including unsaved changes (`open` and `unsaved` in the result say so).
   `sysml_layout_diagram` runs the same code path as the Auto-layout command.
-- **The diagram is not open**: the change is written to the `.sysmld` file. `sysml_layout_diagram` cannot compute a layout
-  without the editor, so for a closed diagram it clears the stored positions and routes in the file; the layout is
-  computed the next time the diagram is opened or rendered. Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is
+- **The diagram is not open**: the change is written to the `.sysmld` file. `sysml_layout_diagram` lays the
+  diagram out in a temporary panel, by the same rules as an open one, and saves positions, sizes and routes. The better of the
+  saved and the new layout is kept (`force` takes the new one). The editor cannot undo that write; version control has the
+  earlier file. It is the only call that saves a layout: a model edit never does. Without VS Code (the `sysml` CLI or `sysml mcp` alone) there is
   no layout engine, so `sysml_layout_diagram` refuses with a message saying so and changes nothing.
 - `sysml_create_diagram` always writes a new file. Without `path` it goes beside the root's source file under the root's name
   (a library element or a source outside the workspace uses the first workspace folder) and never overwrites: a taken name gets a number.

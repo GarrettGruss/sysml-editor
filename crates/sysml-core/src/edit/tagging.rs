@@ -639,7 +639,8 @@ pub(super) fn plan_with_metadata(
     }
     let parts = metadata_parts(p, owner, specs)?;
     let imp = import_edits(p, &parts.needs)?;
-    let unit = detect_indent_unit(p.doc_of(owner).map_or("", |d| d.text.as_str()));
+    let doc_text = p.doc_of(owner).map_or("", |d| d.text.as_str());
+    let (eol, unit) = (detect_eol(doc_text), detect_indent_unit(doc_text));
     let mut done = false;
     let mut failed = false;
     let mut merged: Vec<TextEdit> = Vec::new();
@@ -698,7 +699,7 @@ pub(super) fn plan_with_metadata(
             t = format!("{}{}{}", &t[..kw_at], parts.prefix, &t[kw_at..]);
         }
         let mut ne = e.clone();
-        ne.new_text = t;
+        ne.new_text = t.replace("\r\n", "\n").replace('\n', eol);
         merged.push(ne);
     }
     if !done || failed {

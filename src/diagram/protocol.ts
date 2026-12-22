@@ -53,8 +53,8 @@ export interface EdgePoints {
 /** User edits from the webview. Each one is a single undoable edit of the diagram file only. */
 export type DiagramEdit =
   /** `routes` and `drop`: the stored routes of lines at the moved or resized nodes, adjusted by the webview (or to be removed), in the same edit. */
-  | { kind: "layout"; label: "Move" | "Resize" | "Nudge" | "Align"; boxes: BoxPatch[]; routes?: EdgePoints[]; drop?: string[]; /** Nodes pinned in the same edit (a Ctrl drag, D144). */ pin?: string[] }
-  | { kind: "autoLayout"; boxes: NodeBox[]; edges: EdgePoints[] }
+  | { kind: "layout"; label: "Move" | "Resize" | "Nudge" | "Align"; boxes: BoxPatch[]; routes?: EdgePoints[]; drop?: string[]; /** Nodes pinned in the same edit (a Ctrl drag, D144). */ pin?: string[]; /** Of `boxes`, the nodes the user placed (D217); the others only followed (a container that grew). */ placed?: string[] }
+  | { kind: "autoLayout"; boxes: NodeBox[]; edges: EdgePoints[]; /** The bar of the layout as drawn (D217). */ bar?: BarSummary; /** Nodes placed by hand that this layout placed anew: they lose their mark (D217). */ replaced?: string[] }
   /** The per-diagram style (D35): show or hide the descriptions (first `doc`) on the nodes. Layout only; the `.sysml` text is untouched. */
   | { kind: "style"; descriptions?: boolean; /** The legend of the kinds drawn (D49). */ legend?: boolean; containment?: boolean; /** Layout direction (D71). */ layoutDirection?: "down" | "right" | "left" | "up"; /** Quick handles on or off (#680). */ quickHandles?: boolean; /** Draw the owner of a Sequence View as its context (#788). */ sequenceContext?: boolean }
   /** Show or hide compartments of one node (D49); `hidden` lists the titles that are hidden. Diagram style only. */
@@ -119,6 +119,9 @@ export type { ConnectRelation, NodeCommand };
 
 
 export type AlignCommand = "alignLeft" | "alignRight" | "alignTop" | "alignBottom" | "alignCenter" | "alignMiddle" | "distributeHorizontal" | "distributeVertical" | "arrangeRow" | "arrangeColumn" | "arrangeGrid" | "sameWidth" | "sameHeight" | "sameSize";
+/** The bar problems of a drawn diagram (webview `bar.ts`), and the area it covers. */
+export interface BarSummary { meetsBar: boolean; crossings: number; problems: { code: string; /** How many there are; `items` names the first 10. */ count: number; items: string[]; message: string }[]; width: number; height: number }
+
 export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | AlignCommand;
 
 /** `relationRow`: click the row of Connected to or Flows in Properties with this text (integration tests only). */
@@ -132,7 +135,7 @@ export type HostToWebview =
   | { type: "exportPng"; requestId: number; theme: PngTheme; /** The SVG text of the whole diagram instead of a PNG (`pngResult.svg`). */ svg?: boolean; /** Cap on the image width in px (default 1600). */ maxWidth?: number; /** Test artifact: the editor window with the palette and properties panel drawn from the live DOM, in the editor's own theme. */ panels?: boolean }
   | { type: "getMetrics"; requestId: number }
   /** `whole`: Auto-layout lays out the whole diagram even when nodes are selected (the agent tool). */
-  | { type: "command"; name: DiagramCommand; whole?: boolean }
+  | { type: "command"; name: DiagramCommand; whole?: boolean; /** With `whole`: nodes placed by hand keep their box (D217). */ keepPlaced?: boolean }
   /** The host cleared its hover state: the webview reports its next hover even when it is unchanged. */
   | { type: "resetHover" }
   /**
@@ -155,7 +158,12 @@ export type HostToWebview =
   /** The answer to `nameCheck`: why the name cannot be used (absent: fine), and the default name of the kind. */
   | { type: "nameCheckResult"; requestId: number; problem?: string; suggested?: string }
   /** A model edit was refused or failed; shown in the properties panel as well as in a notification. */
-  | { type: "notice"; message: string }
+  | { type: "notice"; message: string; /** Shown but not spoken: another view of this diagram speaks it. */ quiet?: boolean }
+  /**
+   * What the user just did from this page (a model edit, a command, Undo or Redo) is done: `text` says it for a screen reader (D195). Sent only to the
+   * view the user acted in, never for an edit made elsewhere.
+   */
+  | { type: "editDone"; text: string }
   /** The host did not apply the last diagram edit (stale or refused): the webview draws the committed state again. */
   | { type: "editRejected" }
   /** The host applied the last diagram edit; sent after any render it caused, so a preview is dropped even when the drawing did not change. */
@@ -222,6 +230,8 @@ export interface DiagramMetrics {
   selected: string[];
   /** The tutor callout text while a highlight is shown. */
   highlight?: string;
+  /** The last text the live region said (D195). */
+  announcement?: string;
   /** Labels of the open context menu's items (empty when none is open). */
   menu: string[];
   /** Selected nodes that carry an accessible name (aria-label). */
@@ -348,10 +358,12 @@ export type WebviewToHost =
   /** Positions the webview computed for nodes that had none (relative to the parent node), and routes for edges. */
   | { type: "layoutChanged"; nodes: NodeBox[]; edges: EdgePoints[] }
   /** The line crossings of the drawing after a layout or render (D148): the lint reads them; the host routes nothing. */
-  | { type: "crossings"; edgeCrossings: number; pairs: CrossingPair[]; intents?: IntentFailureReport[] }
+  | { type: "crossings"; edgeCrossings: number; pairs: CrossingPair[]; intents?: IntentFailureReport[]; /** The bar of the drawing (D217). */ bar?: BarSummary }
   /** `generation` is that of the last render the edit was made on. */
   | { type: "edit"; edit: DiagramEdit; generation?: number }
   | { type: "selection"; ids: string[] }
+  /** The live region said this (D195); the host keeps the last one for `sysml_ui_state`. */
+  | { type: "announced"; text: string }
   /** The node or edge id under the pointer; `id` absent when the pointer left the diagram. Throttled by the webview. */
   | { type: "hover"; id?: string }
   | { type: "relink"; id: string }

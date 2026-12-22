@@ -277,7 +277,7 @@ fn diagnostic(d: &Diagnostic) -> Value {
     json!({
         "range": {"start": pos(crate::model::Position { line: d.start.line, column: d.start.column }),
                   "end": pos(crate::model::Position { line: d.end.line, column: d.end.column })},
-        "severity": match d.severity { Severity::Error => "error", Severity::Warning => "warning" },
+        "severity": d.severity.as_str(),
         "code": d.code,
         "message": d.message,
         "element": d.element,
@@ -312,6 +312,7 @@ pub fn validate_without(
             match d.severity {
                 Severity::Error => errors += 1,
                 Severity::Warning => warnings += 1,
+                Severity::Hint => {}
             }
         }
         files.push(
@@ -515,7 +516,9 @@ pub fn documents_without(
                             if resolved.contains_key(&n) {
                                 continue;
                             }
-                            if let Some(t) = r.resolve(&n, me) {
+                            // A redefined feature is one the owner inherits, not a member of the same name.
+                            let redefined = e.redefines.contains(&n).then(|| r.redefined(&n, me)).flatten();
+                            if let Some(t) = redefined.or_else(|| r.resolve(&n, me)) {
                                 resolved.insert(n, target(slot, t));
                             }
                         }

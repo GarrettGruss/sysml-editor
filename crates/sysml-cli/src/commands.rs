@@ -83,14 +83,20 @@ pub fn run(cli: &Cli) -> i32 {
             strict,
         } => crate::check_cmd::run(&ws, &rebase(files), *dodaf, *strict),
         Command::Apply { ops, server } => crate::apply_cmd::run(&ws, ops, server),
-        Command::Format {
-            files,
+        Command::Fmt {
+            paths,
             check,
-            write,
-        } => format(&ws, &rebase(files), *check, *write),
+            stdin,
+            ..
+        } => crate::fmt_cmd::run(&ws, &rebase(paths), *check, *stdin, cli.format == Format::Json),
         Command::Diagram {
-            action: DiagramAction::Migrate { files },
-        } => diagram_migrate(&ws, &rebase(files)),
+            action:
+                DiagramAction::Migrate {
+                    files,
+                    allow_version_2,
+                    to,
+                },
+        } => diagram_migrate(&ws, &rebase(files), *allow_version_2, to.unwrap_or(2)),
         Command::Diagram {
             action: DiagramAction::Check { paths, strict },
         } => crate::diagram_check_cmd::run(&ws, &rebase(paths), *strict),
@@ -460,42 +466,14 @@ fn parse(ws: &Path, files: &[PathBuf], tree: bool) -> Outcome {
     }
 }
 
-fn format(ws: &Path, files: &[PathBuf], check: bool, write: bool) -> Outcome {
-    let list = match files_of(ws, files) {
-        Ok(l) => l,
-        Err(e) => return io_error(e.to_string()),
-    };
-    let mut changed = Vec::new();
-    for f in &list {
-        let text = match std::fs::read_to_string(f) {
-            Ok(t) => t,
-            Err(e) => return io_error(format!("{}: {e}", f.display())),
-        };
-        let new = sysml_core::format_stub(&text);
-        if new != text {
-            if write {
-                if let Err(e) = std::fs::write(f, &new) {
-                    return io_error(format!("{}: {e}", f.display()));
-                }
-            }
-            changed.push(rel(ws, f));
-        }
+fn diagram_migrate(ws: &Path, files: &[PathBuf], allow_v2: bool, to: u8) -> Outcome {
+    use sysml_core::diagram::{downgrade_file, migrate_file, FileStatus, Loaded};
+    if to == 2 && !allow_v2 {
+        return usage(
+            "Nothing was written. Version 2 diagrams (stable IDs) cannot be opened by the editor, the Markdown preview or the web viewer yet, only by the CLI and the language server. Add --allow-version-2 if you use only the CLI. To turn version 2 files back into version 1, run `sysml diagram migrate --to 1 FILE`."
+                .to_string(),
+        );
     }
-    Outcome {
-        exit: if check && !changed.is_empty() {
-            EXIT_FINDINGS
-        } else {
-            EXIT_OK
-        },
-        text: format!("{} checked, {} changed", list.len(), changed.len()),
-        data: json!({"checked": list.len(), "changed": changed}),
-        diagnostics: vec![],
-        error: None,
-    }
-}
-
-fn diagram_migrate(ws: &Path, files: &[PathBuf]) -> Outcome {
-    use sysml_core::diagram::{migrate_file, FileStatus, Loaded};
     let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
@@ -512,7 +490,11 @@ fn diagram_migrate(ws: &Path, files: &[PathBuf]) -> Outcome {
         } else {
             ws.join(f)
         };
-        let o = migrate_file(&path, &dir, true);
+        let o = if to == 1 {
+            downgrade_file(&path, &dir, true)
+        } else {
+            migrate_file(&path, &dir, true)
+        };
         let name = rel(ws, &path);
         match o.status {
             FileStatus::Error => worst = EXIT_IO,
@@ -533,7 +515,7 @@ fn diagram_migrate(ws: &Path, files: &[PathBuf]) -> Outcome {
         out.push(json!({"file": name, "status": o.status.as_str(),
                         "unresolvedRefs": o.report.unresolved.len()}));
     }
-    if any_ok {
+    if any_ok && to == 2 {
         if let Err(e) = loaded.save_sidecar(ws) {
             return io_error(format!("{}: {e}", ws.display()));
         }
@@ -602,6 +584,7 @@ fn validate(
             match d.severity {
                 Sev::Error => errors += 1,
                 Sev::Warning => warnings += 1,
+                Sev::Hint => {}
             }
             all.push((uri.clone(), d));
         }

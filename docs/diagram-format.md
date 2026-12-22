@@ -30,7 +30,7 @@ JSON paths such as `$.nodes[2].parent`. A unit test keeps schema and parser in a
 
 ## Fields
 
-- `version`: always `1`. `kind`: `general`, `interconnection`, `requirements`, `actionFlow`, `stateTransition` or `sequence` (the last three match `ActionFlowView`, `StateTransitionView` and `SequenceView` of the standard view definitions; use cases have no view of their own and are drawn in the `general` kind).
+- `version`: always `1`. (`sysml diagram migrate --allow-version-2` writes a version 2 file with stable IDs; the editor, Markdown preview and web viewer cannot read it. `sysml diagram migrate --to 1 FILE` writes version 1 again.) `kind`: `general`, `interconnection`, `requirements`, `actionFlow`, `stateTransition` or `sequence` (the last three match `ActionFlowView`, `StateTransitionView` and `SequenceView` of the standard view definitions; use cases have no view of their own and are drawn in the `general` kind).
 - `root`: qualified name of the root element. `sources`: workspace-relative paths of the `.sysml` files
   the diagram draws from; when a qualified name is declared in several files, the declaration in a
   listed source wins.
@@ -176,3 +176,7 @@ Trigger, guard and effect are never stored in the diagram file. They are read fr
 ## Frame, banner and node style
 
 `frame` is an optional object `{ "title": string, "kind": string, "legend": string }` (all optional): the diagram draws a frame round its content with a `kind title` tab, and the `legend` text once inside the frame below the drawing (no length limit; files without it load as before). Click the tab, the legend or the banner on the canvas to select it; double-click or F2 edits it in place, and Properties shows its fields. `banner` is an optional string drawn above and below the diagram, for example a classification marking. A node's `style` may hold `fill` and `line` (a colour) and `font` (`{ "color": colour, "bold": true }`). A colour is `#rgb`, `#rrggbb`, `#rrggbbaa` or a CSS colour name; any other value is ignored. They are layout: set from the "Set Diagram Frame...", "Set Diagram Banner..." and "Style..." commands, kept in memory until the diagram is saved, and never written by a model edit.
+
+## Nodes placed by hand
+
+A node's `style.placed: true` says the user moved, resized, aligned or arranged it in the editor. `sysml_layout_diagram` keeps the position and size of such a node, as it keeps a pinned one, and lays out the rest around it; `replacePlaced: true` lays it out too and removes the mark (a pinned node stays). The toolbar "Auto-layout" replaces placed nodes, because the user asks for it there. A file written before v0.14.0 has no mark, so only its pinned nodes keep their place.

@@ -8,6 +8,7 @@ import {
   FONT_FAMILY, FONT_SIZE, SMALL_SIZE, TAB_PAD, absoluteBoxes, boundsOf, describeBox, diamondPoints, headPoints, tabWidth,
   type Box, type Measure, type Pt, type TextStyle,
 } from "./geometry.js";
+import { nodeName } from "../../diagram/spoken.js";
 import { HANDLES, handleBoxes } from "./interaction.js";
 import { laidOutLabel, labelHandleBoxes, LABEL_LINE, type LabelLayout } from "./labels.js";
 import { drawnCrossings, hopsEnabled, hopsOf, hoppedPath, type Crossing } from "./crossings.js";
@@ -102,12 +103,6 @@ function text(o: SvgOptions, x: number, y: number, s: string, style: TextStyle, 
   const weight = style === "bold" || nodeStyle?.bold ? ' font-weight="bold"' : "";
   const slant = style === "italic" ? ' font-style="italic"' : "";
   return `<text x="${f(x)}" y="${f(y)}" font-size="${size}"${weight}${slant} text-anchor="${anchor}"${paint(o, role, "none")}>${esc(s)}</text>`;
-}
-
-/** Accessible name of a node: its kind and label. */
-export function nodeName(n: VmNode): string {
-  const kind = n.keyword ? n.keyword.replace(/[«»]/g, "") : n.shape === "package" ? "package" : n.shape;
-  return `${kind} ${n.label}`.trim();
 }
 
 /** The hover tooltip of a node: why an inherited element cannot be edited here, and the full description. */
@@ -261,11 +256,41 @@ export function fanRoute(pts: Pt[], n: number, src: Box, tgt: Box, step = 16): P
   return out;
 }
 
+/** The selection outline of a Sequence View's context box; also added alone when only the selection changed. */
+export function contextHighlightSvg(b: Box, o: SvgOptions): string {
+  return `<rect data-highlight="true" x="${f(b.x)}" y="${f(b.y)}" width="${f(b.w)}" height="${f(b.h)}" stroke-width="3" pointer-events="none"${paint(o, "none", "sel")}/>`;
+}
+
+/** The highlight of a selected line, drawn under it. */
+export function highlightSvg(pts: readonly Pt[], o: SvgOptions): string {
+  return `<polyline data-highlight="true" points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}" stroke-width="8" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round"${paint(o, "none", "sel")}/>`;
+}
+
 /** The least gap between the parallel risers of compositions from one whole (issue 275). */
 const RISER_GAP = 16;
 const DASHED = new Set(["typing", "satisfy", "verify", "derivation", "flow", "include", "dependency", "allocation"]);
 /** The dash pattern of the lines that are not plain dashed or solid: subsetting is dotted, redefinition dash-dot, binding a short dash (D113). */
 const PATTERNS: Readonly<Record<string, string>> = { subsetting: "2 4", redefinition: "10 3 2 3", binding: "3 3" };
+
+/**
+ * The symbol at the owner's end `tip` of a line that comes from `from`, as in the images of the standard
+ * (`owned-membership.svg` and `portion-relationship.svg` in fixtures/sysml-v2-release/bnf/images): a circled plus whose
+ * arms reach the circle, or a filled disc with a notch that opens toward the line, 54 degrees to each side, down to the centre.
+ */
+function ownerSymbol(style: "variant" | "portion", tip: Pt, from: Pt, o: SvgOptions, role: Role): string {
+  const len = Math.hypot(from.x - tip.x, from.y - tip.y) || 1;
+  const d = { x: (from.x - tip.x) / len, y: (from.y - tip.y) / len };
+  const r = 7;
+  const c = { x: tip.x + d.x * r, y: tip.y + d.y * r };
+  /** The point of the circle at `a` radians from the direction of the line. */
+  const at = (a: number) => `${f(c.x + r * (d.x * Math.cos(a) - d.y * Math.sin(a)))},${f(c.y + r * (d.y * Math.cos(a) + d.x * Math.sin(a)))}`;
+  if (style === "variant") {
+    const arm = (a: number) => `<polyline points="${at(a)} ${at(a + Math.PI)}"${paint(o, "none", role)}/>`;
+    return `<circle cx="${f(c.x)}" cy="${f(c.y)}" r="${r}"${paint(o, "bg", role)}/>${arm(0)}${arm(Math.PI / 2)}`;
+  }
+  const notch = 0.3 * Math.PI;
+  return `<path d="M ${at(notch)} A ${r} ${r} 0 1 1 ${at(-notch)} L ${f(c.x)},${f(c.y)} Z"${paint(o, "edge", role)}/>`;
+}
 
 function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, lines: string[], selected = false, merged = false, headless = false, hl: Pt[] = pts, hops: readonly Crossing[] = []): string {
   const first = pts[0]!;
@@ -274,7 +299,7 @@ function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, l
   const before = pts[pts.length - 2] ?? first;
   const dashed = DASHED.has(e.style) || e.style in PATTERNS || !e.resolved || e.reply === true;
   const roleLine: Role = e.resolved ? "edge" : "warn";
-  let g = `<g data-edge="${esc(e.id)}" data-style="${e.style}"${e.order !== undefined ? ` data-order="${e.order}"` : ""}${e.unordered ? ' data-unordered="true"' : ""}${e.reply ? ' data-reply="true"' : ""}${selected ? ' data-selected="true"' : ""}${merged ? ' data-merged="true"' : ""}>${selected ? `<polyline data-highlight="true" points="${hl.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}" stroke-width="8" stroke-opacity="0.35" stroke-linecap="round" stroke-linejoin="round"${paint(o, "none", "sel")}/>` : ""}${hops.length ? `<path data-hops="${hops.length}" d="${hoppedPath(pts, hops)}"` : `<polyline points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"`}${dashed ? ` stroke-dasharray="${PATTERNS[e.style] ?? "6 4"}"` : ""}${paint(o, "none", roleLine)}/>`;
+  let g = `<g data-edge="${esc(e.id)}" data-style="${e.style}"${e.order !== undefined ? ` data-order="${e.order}"` : ""}${e.unordered ? ' data-unordered="true"' : ""}${e.reply ? ' data-reply="true"' : ""}${selected ? ' data-selected="true"' : ""}${merged ? ' data-merged="true"' : ""}>${selected ? highlightSvg(hl, o) : ""}${hops.length ? `<path data-hops="${hops.length}" d="${hoppedPath(pts, hops)}"` : `<polyline points="${pts.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"`}${dashed ? ` stroke-dasharray="${PATTERNS[e.style] ?? "6 4"}"` : ""}${paint(o, "none", roleLine)}/>`;
   // Drawn on the line it is merged with: only its selection highlight is its own.
   if (merged) return g.slice(0, Math.max(g.lastIndexOf("<polyline points="), g.lastIndexOf("<path data-hops="))) + "</g>";
   const poly = (ps: Pt[], fill: Role | "none") => `<polygon points="${ps.map((p) => `${f(p.x)},${f(p.y)}`).join(" ")}"${paint(o, fill, roleLine)}/>`;
@@ -283,6 +308,8 @@ function drawEdge(e: VmEdge, pts: Pt[], o: SvgOptions, label: Box | undefined, l
     // A generalization tree draws its one head itself.
     case "specialization": if (!headless) g += poly(headPoints(last, before, 14, 7), "bg"); break;
     case "message": g += poly(headPoints(last, before, 10, 4), "edge"); break;
+    // D227: a circled plus at the variation. D228: a disc with a notch at the occurrence, the notch toward the line.
+    case "variant": case "portion": g += ownerSymbol(e.style, last, before, o, roleLine); break;
     // An interface usage ends in small filled squares, a binding connector in filled dots.
     case "interface": { const sq = (p: Pt) => `<rect x="${f(p.x - 3)}" y="${f(p.y - 3)}" width="6" height="6"${paint(o, "edge", roleLine)}/>`; g += sq(first) + sq(last); break; }
     case "binding": { const dot = (p: Pt) => `<circle cx="${f(p.x)}" cy="${f(p.y)}" r="3"${paint(o, "edge", roleLine)}/>`; g += dot(first) + dot(last); break; }
@@ -416,9 +443,12 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   // The owner of a Sequence View's lifelines, drawn behind them as the box they sit in (issue 788).
   const seqCtx = vm.kind === "sequence" ? sequenceContext(vm, abs, measure) : undefined;
   if (seqCtx) {
-    out += `<g data-context="${esc(seqCtx.id)}" role="img" aria-label="${esc(`${seqCtx.keyword} ${seqCtx.label}`)}"><rect x="${f(seqCtx.x)}" y="${f(seqCtx.y)}" width="${f(seqCtx.w)}" height="${f(seqCtx.h)}"${paint(o, "none", "edge")}/>`
+    const ctxSel = selected.has(seqCtx.id);
+    out += `<g data-context="${esc(seqCtx.id)}"${ctxSel ? ' data-selected="true"' : ""} role="img" aria-label="${esc(`${seqCtx.keyword} ${seqCtx.label}`)}"><rect x="${f(seqCtx.x)}" y="${f(seqCtx.y)}" width="${f(seqCtx.w)}" height="${f(seqCtx.h)}"${paint(o, "none", "edge")}/>`
       + `<line x1="${f(seqCtx.x)}" y1="${f(seqCtx.y + SEQ_CTX_HEAD)}" x2="${f(seqCtx.x + seqCtx.w)}" y2="${f(seqCtx.y + SEQ_CTX_HEAD)}"${paint(o, "none", "edge")}/>`
-      + text(o, seqCtx.x + seqCtx.w / 2, seqCtx.y + 12, seqCtx.keyword, "small", "subtext", "middle") + text(o, seqCtx.x + seqCtx.w / 2, seqCtx.y + 25, seqCtx.label, "bold", "text", "middle") + "</g>";
+      + text(o, seqCtx.x + seqCtx.w / 2, seqCtx.y + 12, seqCtx.keyword, "small", "subtext", "middle") + text(o, seqCtx.x + seqCtx.w / 2, seqCtx.y + 25, seqCtx.label, "bold", "text", "middle")
+      + (ctxSel ? contextHighlightSvg(seqCtx, o) : "")
+      + "</g>";
   }
   for (const n of order) if (n.shape !== "port") out += drawNode(n, abs.get(n.id)!, o, measure, selected.has(n.id));
   const parentIds = new Set(vm.nodes.map((n) => n.parent).filter((x): x is string => x !== undefined));
@@ -557,7 +587,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   // Two lines whose middle legs cross in one gap trade those legs (issue 299).
   uncrossLegs(movable.map((d) => ({ pts: d.pts, ok: okFor(d) })));
   // A bend right next to an end leaves no room for its diamond or head, and a line hugging the node it ends at (issue 248).
-  const stub = (style: string, start: boolean) => (style === "composition" && start ? 24 : style === "specialization" && !start ? 22 : SETBACK);
+  const stub = (style: string, start: boolean) => (style === "composition" && start ? 24 : (style === "specialization" || style === "variant" || style === "portion") && !start ? 22 : SETBACK);
   lengthenStubs(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, minStart: stub(d.e.style, true), minEnd: stub(d.e.style, false), ok: okFor(d) })));
   // An end on a compartment divider seems to attach to the compartment: it moves off it, into the header where it can (issue 253).
   const dividerEnd = (id: string) => {

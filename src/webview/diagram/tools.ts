@@ -2,6 +2,7 @@
  * The palette and the properties panel of the diagram editor (HTML next to the SVG drawing), and
  * what they report to the test API. The panels only collect user input; the host runs the model edit.
  */
+import { announcer } from "../shared/announce.js";
 import { CONNECT_TOOLS, paletteFor, type PaletteItem } from "../../diagram/palette.js";
 import type { ConnectRelation, ModelIntent, PropertyChanges, RelationRow, RelationsState } from "../../diagram/protocol.js";
 import { renderRelations } from "./relations.js";
@@ -372,7 +373,9 @@ export class Tools {
     const keepFocus = this.props.contains(document.activeElement) && ids.length === 1 && this.shown?.id === ids[0];
     if (vm && ids.length === 0) return this.showDiagram(vm);
     if (!vm || ids.length !== 1) return this.showNothing(ids.length > 1 ? "Select a single element to edit its properties." : "Select one element to edit its properties.");
-    const node = vm.nodes.find((n) => n.id === ids[0]);
+    // A Sequence View's context box is the root element, not a node (#833).
+    const ctx = vm.context?.id === ids[0] ? vm.context : undefined;
+    const node: VmNode | undefined = ctx ? { id: ctx.id, shape: "definition", label: ctx.label, resolved: true, ...(ctx.props ? { props: ctx.props } : {}) } : vm.nodes.find((n) => n.id === ids[0]);
     if (!node) return this.showNothing("Select one element to edit its properties.");
     if (keepFocus && this.shown && JSON.stringify(this.shown.props) === JSON.stringify(node.props)) {
       this.shown = node;
@@ -470,9 +473,11 @@ export class Tools {
     this.list.replaceChildren(...items.map((i) => { const o = el("option"); o.value = i.qualifiedName; o.label = i.name + (i.library ? " (library)" : ""); return o; }));
   }
 
-  notice(message: string): void {
+  notice(message: string, quiet = false): void {
     this.noticeLine.textContent = message;
     this.noticeLine.hidden = message === "";
+    // One path for the visible and the spoken notice (D195); quiet in a second view of the diagram, or it is heard twice.
+    if (message !== "" && !quiet) announcer().say(message);
   }
 
   /** A refused edit, with "Go to Definition" for an inherited element, as a refused delete offers it. */

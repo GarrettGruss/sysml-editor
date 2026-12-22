@@ -53,6 +53,8 @@ interface Panel {
   lastHash?: string;
   /** The requirement or section selected in this panel. */
   selected?: string;
+  /** What the page's live region last said (D195). */
+  lastAnnouncement?: string;
 }
 
 export const scopeKey = (s: RequirementsScope): string => (s.kind === "file" ? `file:${s.uri}` : `${s.kind}:${s.qualifiedName}`);
@@ -265,6 +267,9 @@ export class RequirementsEditor implements vscode.Disposable {
       case "viewChanged":
         p.view = m.view;
         break;
+      case "announced":
+        if (typeof m.text === "string") p.lastAnnouncement = m.text;
+        break;
       case "selected": {
         p.selected = typeof m.qn === "string" ? m.qn : undefined;
         // Only the panel that owns the reported selection may clear it.
@@ -308,7 +313,10 @@ export class RequirementsEditor implements vscode.Disposable {
     }
     if (result.conflict) this.post(p, { type: "conflict", fieldKey: result.conflict.fieldKey, current: result.conflict.current });
     else if (!result.ok && result.message) this.post(p, { type: "notice", level: "error", message: result.message });
-    else if (result.message !== "cancelled") this.post(p, { type: "notice", level: "info", message: "" });
+    else if (result.message !== "cancelled") {
+      this.post(p, { type: "notice", level: "info", message: "" });
+      if (result.said) this.post(p, { type: "editDone", text: result.said });
+    }
     // Always draw what the model says now (a refused edit must not leave a changed field on screen).
     await this.render(p, true);
     return result;
@@ -382,6 +390,11 @@ export class RequirementsEditor implements vscode.Disposable {
       });
       this.post(p, make(id));
     });
+  }
+
+  /** What the live region of each open editor last said, for `sysml_ui_state` (D195). */
+  announcements(): { name: string; text: string }[] {
+    return [...this.panels.values()].filter((p) => p.lastAnnouncement !== undefined).map((p) => ({ name: titleOf(p.scope), text: p.lastAnnouncement! }));
   }
 
   readonly testApi: RequirementsTestApi = {
