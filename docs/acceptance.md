@@ -41,6 +41,14 @@ The final step of a version's acceptance copies the median run into `docs/galler
 
 It copies `report.md`, the model (`.sysml`, `.sysmld`) and the generated document with its `images/*.svg` (from `<runDir>/docs/dodaf`). It refuses a document with no SVG images (the headless CLI cannot draw them; use a VS Code run) or one that links missing images. The raw per-run records stay on the `acceptance/<case>-<date>` branches.
 
+For a version with a diagram viewer (v0.14.0 on), the same PR also adds the viewer and the data it reads. The release job has no `sysml` binary and no `npm ci`, so all of it is prepared and committed here:
+
+    cargo build -p sysml-cli
+    npx tsx scripts/viewer-data.ts <runDir> docs/gallery/<version>/<case>
+    npx tsx scripts/gallery-viewer.ts <version>
+
+`viewer-data` writes `<case>/viewer/` (manifest, view models, details) from the run folder with its `.sysml/ids.json`; it stops and names the file when a diagram cannot be built. `gallery-viewer` writes `<version>/viewer/` (`index.html`, `viewer.js`, `viewer.css`). Commit both, and check that the viewer opens a case over HTTP (for example `npx serve` on the built gallery). `gallery-build` copies the viewer and adds a "Diagrams" list to each case page that has data, and stops with an error when a case has data but its version has no viewer. Earlier versions have no viewer data and are never given any: their pages stay byte for byte as they were. A published viewer is never rebuilt.
+
 On the `v*` tag, the Release workflow runs `npx tsx scripts/gallery-build.ts <outDir>` and deploys the static site to GitHub Pages (release index, one page per case with the rendered document, report and downloads, and a score trend across releases). An empty `docs/gallery/` builds and deploys nothing. Pages must be enabled with source "GitHub Actions" in the repository settings.
 
 Expected `report.md` format for the trend: a Markdown table whose header's first cell is `Metric` (first such table wins), one row per metric, a numeric `Median` column (else the last numeric cell of the row is used):

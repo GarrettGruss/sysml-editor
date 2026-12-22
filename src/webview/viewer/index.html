@@ -10,6 +10,12 @@
 <body data-state="loading">
 <header class="bar">
 <h1 id="title">SysML diagram viewer</h1>
+<form class="find" id="find-form" role="search" aria-label="Find in diagram">
+<input type="search" id="find" aria-label="Find a node by its label" placeholder="Find (/)" autocomplete="off">
+<button type="button" id="find-prev" aria-label="Previous match" title="Previous match (Shift+Enter)">&uarr;</button>
+<button type="button" id="find-next" aria-label="Next match" title="Next match (Enter)">&darr;</button>
+<span id="find-status" role="status" aria-live="polite"></span>
+</form>
 <div class="controls" role="toolbar" aria-label="View">
 <button type="button" id="zoom-in" aria-label="Zoom in" title="Zoom in (+)">+</button>
 <button type="button" id="zoom-out" aria-label="Zoom out" title="Zoom out (-)">&minus;</button>
@@ -19,7 +25,11 @@
 </header>
 <p id="needs-http">This page needs a web server: open it from the published gallery, or serve the folder over HTTP. Browsers block the files of a page opened from disk.</p>
 <p id="status" role="status" hidden></p>
+<div class="panes">
+<nav id="diagrams" aria-label="Diagrams of this case"></nav>
 <main id="stage" class="stage"></main>
+<aside id="details" aria-label="Details"></aside>
+</div>
 <script src="viewer.js"></script>
 </body>
 </html>
