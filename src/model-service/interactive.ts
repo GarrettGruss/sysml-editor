@@ -1,7 +1,8 @@
 /** The questions and messages around model edits, shared by the tree commands and the diagram editor. */
 import * as vscode from "vscode";
 import type { Element } from "../shared/model/types.js";
-import type { ModelReader } from "../shared/model/reader.js";
+import { projectNames } from "../tree/project-roots.js";
+import { readerFor, type ModelReader } from "../shared/model/reader.js";
 import type { DiagramUi } from "../diagram/diagram-editor.js";
 import { ADD_KINDS, confirmationText, definitionKindFor, impactFromReport, kindLabel, nameProblem, needsConfirmation, spot } from "./support.js";
 import { allowedChildKinds, kindProblem } from "./kinds.js";
@@ -177,7 +178,8 @@ export class ModelActions {
         if (e.qualifiedName !== undefined && e !== same && elements.every((x) => duplicateOwnerProblem(x, e) === undefined)) candidates.push(e);
         for (const m of e.members) walk(m);
       };
-      for (const uri of this.index.uris()) if (!this.index.isReadOnly(uri)) for (const r of this.index.getDocument(uri)?.model.roots ?? []) walk(r);
+      const own = readerFor(this.index, elements[0]!);
+      for (const uri of own.uris()) if (!own.isReadOnly(uri)) for (const r of own.getDocument(uri)?.model.roots ?? []) walk(r);
       const items = [
         ...(same ? [{ label: `Same owner (${same.qualifiedName ?? same.name ?? same.kind})`, description: "default", target: same as Element | undefined }] : []),
         ...candidates.map((c) => ({ label: c.qualifiedName!, description: c.kind, target: c as Element | undefined })),
@@ -230,9 +232,10 @@ export class ModelActions {
   /** Import Package…: choose a package from another file; `private import <it>::*;` is added to `owner`. */
   async importPackage(owner: Element): Promise<OpResult | undefined> {
     const items: { label: string; description: string; target: Element }[] = [];
-    for (const uri of this.index.uris()) {
-      if (uri === owner.uri || this.index.isReadOnly(uri)) continue;
-      for (const r of this.index.getDocument(uri)?.model.roots ?? []) {
+    const own = readerFor(this.index, owner);
+    for (const uri of own.uris()) {
+      if (uri === owner.uri || own.isReadOnly(uri)) continue;
+      for (const r of own.getDocument(uri)?.model.roots ?? []) {
         if (r.kind === "package" && r.qualifiedName !== undefined) items.push({ label: r.qualifiedName, description: decodeURIComponent(uri.split("/").pop() ?? ""), target: r });
       }
     }
@@ -386,9 +389,18 @@ export class ModelActions {
     if (!picked) return undefined;
     const has = (k: string) => picked.some((p) => p.key === k);
     const o: FindReplaceOptions = { find, replace, scope: has("documentation") ? "both" : "names", matchCase: has("matchCase"), wholeWord: has("wholeWord") };
+    // With several projects the replacement runs in one of them: the one named here (D244).
+    let project: string | undefined;
+    const list = (this.index as { projects?(): { name: string | null; root: string | null }[] }).projects?.() ?? [];
+    if (list.length > 1) {
+      const names = projectNames(list);
+      const pick = await this.ui().pick(list.map((p, i) => ({ label: names[i]!, description: p.root ?? "", root: p.root ?? undefined })), { title: "Find and Replace: project", placeHolder: "Choose the project to change" });
+      if (!pick) return undefined;
+      project = pick.root;
+    }
     let shown: FindReplaceItem[] | undefined;
     for (;;) {
-      const pre = await this.service.previewFindReplace(o);
+      const pre = await this.service.previewFindReplace(o, project);
       if (!pre.ok) return this.report({ ok: false, reason: pre.clashes?.length ? `${pre.reason} ${pre.clashes.slice(0, 5).join(" ")}` : pre.reason }, "");
       if (pre.items.length === 0) {
         void showInfo(`Nothing to replace: '${find}' was not found${pre.skippedReadOnly ? ` outside library files (${pre.skippedReadOnly} match${pre.skippedReadOnly === 1 ? "" : "es"} in read-only library files are never changed)` : ""}.`);
@@ -409,7 +421,7 @@ export class ModelActions {
       if (!chosen || chosen.length === 0) return undefined;
       const now = await this.service.previewFindReplace(o);
       if (!now.ok || key(now.items) !== key(shown)) continue;
-      const r = await this.service.findReplace(o, new Set(chosen.map((c) => c.item.id)));
+      const r = await this.service.findReplace(o, new Set(chosen.map((c) => c.item.id)), undefined, project);
       const out = await this.report(r, r.ok ? r.description : "");
       if (out.ok) void showInfo(`${out.description}. Undo with Ctrl+Z.`);
       return out;

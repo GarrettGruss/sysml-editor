@@ -863,6 +863,9 @@ package Allocations {
     allocation a_e_ahex6dpghzd2_a24b5b6c {
         @Allocation { source = "e_ahex6dpghzd2"; target = "e_ykthvm4xqz7z"; targetPath = "src/tree/tree-model.ts"; targetSymbol = "src/tree/tree-model"; }
     }
+    allocation a_e_ahex6dpghzd2_7bb15830 {
+        @Allocation { source = "e_ahex6dpghzd2"; target = "e_zm0jprjt8trv"; targetPath = "src/tree/project-roots.ts"; targetSymbol = "src/tree/project-roots"; }
+    }
     allocation a_e_ahq8mhn43ysz_3abd84b2 {
         @Allocation { source = "e_ahq8mhn43ysz"; target = "e_styg52whhzzh"; targetPath = "crates/sysml-core/src/tools/read.rs"; targetSymbol = "crates::sysml-core::tools::read"; }
     }
@@ -917,7 +920,7 @@ package Allocations {
     allocation a_e_b0szwfzmncxs_ed1dd434 {
         @Allocation { source = "e_b0szwfzmncxs"; target = "e_gth4rraqk639"; targetPath = "src/client/server-index.ts"; targetSymbol = "src/client/server-index"; }
     }
-    allocation a_e_b0szwfzmncxs_model_readers {
+    allocation a_e_b0szwfzmncxs_87445e00 {
         @Allocation { source = "e_b0szwfzmncxs"; target = "e_nr45vmj8ttyw"; targetPath = "src/client/model-readers.ts"; targetSymbol = "src/client/model-readers"; }
     }
     allocation a_e_b1fsxq7qzd9q_ee331058 {

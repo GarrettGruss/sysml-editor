@@ -22,12 +22,13 @@ const FILTER_KEY = "sysml.treeFilter";
 export const DIAGRAM_VIEW_TYPE_ID = "sysml.diagram";
 
 /** The directory listing and exclusion rules of the tree, backed by the workspace. */
-export function workspaceFolderEnv(): FolderEnv {
+export function workspaceFolderEnv(projectRoots?: (folders: { name: string; uri: string }[]) => { name: string; uri: string }[]): FolderEnv {
   let key = "";
   let filter: (rel: string) => boolean = () => false;
   return {
     get roots() {
-      return (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, uri: uriKey(f.uri) }));
+      const folders = (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, uri: uriKey(f.uri) }));
+      return projectRoots ? projectRoots(folders) : folders;
     },
     async list(folderUri) {
       const entries = await vscode.workspace.fs.readDirectory(vscode.Uri.parse(folderUri));

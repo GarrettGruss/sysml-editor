@@ -6,7 +6,7 @@ import { inheritedMembers } from "../shared/model/inherited.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { quoteName } from "../shared/model/names.js";
 import { type Element } from "../shared/model/types.js";
-import { type ModelReader } from "../shared/model/reader.js";
+import { readerFor, type ModelReader } from "../shared/model/reader.js";
 import { redefineProblem } from "../shared/edit/redefine.js";
 import { canHaveDirection } from "../shared/edit/direction.js";
 import { nodeForElement, resolveNode, type ModelNode } from "../tree/tree-model.js";
@@ -212,7 +212,7 @@ export async function handlePropertiesMessage(deps: PropertiesEdits, msg: Proper
     if (name !== undefined && qn !== undefined && name !== el.name) {
       const parts = qn.split("::");
       parts[parts.length - 1] = quoteName(name);
-      const moved = deps.index.findByQualifiedName(parts.join("::"))[0];
+      const moved = readerFor(deps.index, el).findByQualifiedName(parts.join("::"))[0];
       const node = moved && nodeForElement(deps.index, moved);
       if (node) deps.reselect(node);
     }

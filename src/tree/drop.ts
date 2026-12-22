@@ -1,6 +1,6 @@
 /** Moving an element by dropping it in the tree (D118). Pure: the move itself goes through the model service. */
 import type { Element } from "../shared/model/types.js";
-import type { ModelReader } from "../shared/model/reader.js";
+import { readerFor, type ModelReader } from "../shared/model/reader.js";
 import { resolveNode, isFileNode, isFolderNode, isErrorNode, type ModelNode } from "./tree-model.js";
 import { inLibraryFolder } from "./filters.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
@@ -21,8 +21,10 @@ export function planTreeDrop(index: ModelReader, names: readonly string[], targe
   if (!owner) return { ok: false, reason: "The drop target is no longer in the model." };
   if (isLibraryUri(owner.uri) || inLibraryFolder(owner.uri, libraryFolders)) return { ok: false, reason: `${owner.name ?? "The target"} is in a read-only library, so nothing can be moved into it.` };
   const moves: DropMove[] = [];
+  // The dragged names are looked up in the project of the drop target: copied projects share names (D249).
+  const own = readerFor(index, owner);
   for (const qn of names) {
-    const el = index.findByQualifiedName(qn)[0];
+    const el = own.findByQualifiedName(qn)[0];
     if (!el) return { ok: false, reason: `${qn} is no longer in the model.` };
     const label = el.name ?? qn;
     if (isLibraryUri(el.uri) || inLibraryFolder(el.uri, libraryFolders)) return { ok: false, reason: `${label} is in a read-only library and cannot be moved.` };
