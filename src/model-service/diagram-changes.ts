@@ -4,7 +4,7 @@
  * last SAVED state of every diagram file on disk and to the in-memory document (without dirtying
  * it); its `revert` undoes it, so a combined undo can reverse the diagram part as well.
  */
-import type { ModelReader } from "../shared/model/reader.js";
+import { readerFor, type ModelReader } from "../shared/model/reader.js";
 import type { Element } from "../shared/model/types.js";
 import { addElement } from "../diagram/create.js";
 import { removeItems } from "../diagram/edits.js";
@@ -55,12 +55,15 @@ export function placeElementChange(index: ModelReader, element: () => Element | 
     target: { uri: placement.diagram },
     label,
     apply(doc, ctx) {
-      const el = element();
-      if (!el) return doc;
+      const made = element();
+      if (!made) return doc;
+      // A diagram is read in the model of its own project, which holds its own copy of an element of a dependency.
+      const own = readerFor(index, ctx.uri);
+      const el = own === index || made.qualifiedName === undefined ? made : own.findByQualifiedName(made.qualifiedName).find((x) => x.uri === made.uri && x.kind === made.kind) ?? made;
       const parent = placement.parentNode !== undefined && doc.nodes.some((n) => n.id === placement.parentNode) ? placement.parentNode : undefined;
-      const r = addElement(doc, index, el, parent, { sourceOf: ctx.sourceOf });
+      const r = addElement(doc, own, el, parent, { sourceOf: ctx.sourceOf });
       if (!r.added || !r.id) return r.doc;
-      const ref = referenceFor(el, index);
+      const ref = referenceFor(el, own);
       if (ref) {
         keys.push(referenceKey(ref));
         declared.set(referenceKey(ref), el.uri);
@@ -328,6 +331,24 @@ export function nameNodesChange(named: readonly { oldKey: string | undefined; re
       });
       return changed ? { ...doc, nodes } : doc;
     },
+  };
+}
+
+/**
+ * `change` for the diagrams `reaches` accepts only: with several projects an edit changes the diagrams of its own project, not
+ * those of another one that has elements of the same names. What was decided for a diagram holds for the undo and redo too.
+ */
+export function limitChange(change: DiagramChange, reaches: (uri: string) => boolean): DiagramChange {
+  const decided = new Map<string, boolean>();
+  const mine = (uri: string): boolean => {
+    let yes = decided.get(uri);
+    if (yes === undefined) decided.set(uri, (yes = reaches(uri)));
+    return yes;
+  };
+  return {
+    ...change,
+    apply: (doc, ctx) => (mine(ctx.uri) ? change.apply(doc, ctx) : doc),
+    revert: (doc, ctx) => (mine(ctx.uri) ? change.revert(doc, ctx) : doc),
   };
 }
 

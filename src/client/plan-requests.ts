@@ -4,7 +4,7 @@
  * Pure: no `vscode` import, so it runs under Vitest.
  */
 import type { LoadedDiagram } from "../shared/edit/rename.js";
-import type { PlanFailure, PlanOk, PlanResult } from "../shared/edit/types.js";
+import type { FollowedProject, PlanFailure, PlanOk, PlanResult } from "../shared/edit/types.js";
 
 /** A planner operation (the `Op` of `crates/sysml-core/src/edit`), addressed by qualified name or stable ID. */
 export type ServerIntent = { op: string } & Record<string, unknown>;
@@ -19,6 +19,10 @@ export interface PlanResponse {
   edit?: { documentChanges: { textDocument: { uri: string; version: number | null }; edits: { range: unknown; newText: string }[] }[] };
   /** The plan in the shape of the extension's planner (UTF-16 offset edits, sources, diagram updates). */
   plan?: Omit<PlanOk, "ok">;
+  /** Rename and delete: what the open dependent projects took (D247). */
+  followed?: FollowedProject[];
+  /** Dependent projects the server cannot reach (not loaded). */
+  notUpdated?: string[];
   /** IDs of the elements the plan changes. */
   selection?: string[];
   description?: string;
@@ -39,7 +43,9 @@ export type RequestFn = <T>(method: string, params: unknown) => Promise<T>;
 export function toPlanResult(r: PlanResponse): PlanResult {
   if (r.refused !== undefined) return { ok: false, reason: r.refused } satisfies PlanFailure;
   if (!r.plan) return { ok: false, reason: "The SysML server returned no plan." };
-  return { ...r.plan, ok: true, edits: r.plan.edits ?? [], description: r.plan.description ?? r.description ?? "Edit" };
+  const followed = r.followed ?? r.plan.followed;
+  const notUpdated = r.notUpdated ?? r.plan.notUpdated;
+  return { ...r.plan, ok: true, edits: r.plan.edits ?? [], description: r.plan.description ?? r.description ?? "Edit", ...(followed?.length ? { followed } : {}), ...(notUpdated?.length ? { notUpdated } : {}) };
 }
 
 /** Plans on the server. A version mismatch means the server had not yet seen the latest text: it is asked again. */
@@ -53,7 +59,12 @@ export class ServerPlanner {
     private readonly versions: () => Record<string, number>,
   ) {}
 
-  async plan(intent: ServerIntent | ServerIntent[], diagrams: readonly LoadedDiagram[] = []): Promise<PlanResult> {
+  /**
+   * `project`: the root of the project the edited element belongs to, for a workspace with several (the server refuses a plan
+   * that names nothing as `project-ambiguous`). `diagrams` also holds the diagram files of the projects that depend on it, so
+   * a rename or delete can follow into their references.
+   */
+  async plan(intent: ServerIntent | ServerIntent[], diagrams: readonly LoadedDiagram[] = [], project?: string): Promise<PlanResult> {
     let last: PlanResponse = {};
     for (let attempt = 0; attempt < 3; attempt++) {
       this.count++;
@@ -61,6 +72,7 @@ export class ServerPlanner {
         intent,
         docVersions: this.versions(),
         diagrams: diagrams.map((d) => ({ uri: d.uri, text: d.text })),
+        ...(project !== undefined ? { project } : {}),
       });
       if (!last.stale) return toPlanResult(last);
       await new Promise((r) => setTimeout(r, 50 * (attempt + 1)));
