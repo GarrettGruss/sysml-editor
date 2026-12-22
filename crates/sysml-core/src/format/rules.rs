@@ -219,7 +219,7 @@ fn inline_ok(body: SyntaxNode<'_>) -> bool {
     if members.iter().all(|m| m.kind() == ResultExpressionMember) {
         return true;
     }
-    if members.iter().all(|m| m.kind() == MetadataBodyUsage) {
+    if body.parent().is_some_and(|p| p.kind() == MetadataFeature) {
         return true;
     }
     members.iter().all(|m| {

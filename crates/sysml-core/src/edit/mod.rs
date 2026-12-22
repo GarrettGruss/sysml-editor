@@ -49,6 +49,8 @@ mod tests_behavior;
 #[cfg(test)]
 mod tests_diagrams;
 #[cfg(test)]
+mod tests_format;
+#[cfg(test)]
 mod tests_packages;
 #[cfg(test)]
 mod tests_requirements;

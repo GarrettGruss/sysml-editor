@@ -8,9 +8,9 @@ Each numbered group is one agent PR and names the files it touches. Do them in t
 - [x] 1.3 `format/tests.rs`: rule examples, comment positions, line endings, KerML, all fixtures with IDs and a second run (D241)
 
 ## 2. Formatter core: one member per line and planner parity (`sysml-core`)
-- [ ] 2.1 Rule 10 of D231 with the kept forms; tests per form; fixture run again
-- [ ] 2.2 Planner parity test and the planner fix in `edit/requirement_parts.rs` (D230)
-- [ ] 2.3 `[format]` table (`indent`, `check`) in `crates/sysml-core/src/manifest.rs` (D237, D239)
+- [x] 2.1 Rule 10 of D231 with the kept forms; tests per form; fixture run again
+- [x] 2.2 Planner parity test and the planner fix in `edit/requirement_parts.rs` (D230)
+- [x] 2.3 `[format]` table (`indent`, `check`) in `crates/sysml-core/src/manifest.rs` (D237, D239)
 
 ## 3. CLI (`crates/sysml-cli`, `schemas/cli.schema.json`)
 - [ ] 3.1 `sysml fmt` with the `format` alias in `args.rs`, `commands.rs`, `help.rs`; scope and folders, `--stdin`, envelope, exit codes (D238); remove `format_stub` from `crates/sysml-core/src/lib.rs`

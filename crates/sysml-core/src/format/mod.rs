@@ -17,7 +17,7 @@ use crate::parser::{parse_with, Dialect};
 use crate::syntax_kind::SyntaxKind;
 
 /// One member per line with the short bodies kept on one line (D231 rule 10).
-const SPLIT_MEMBERS: bool = false;
+const SPLIT_MEMBERS: bool = true;
 
 /// Formatter options. The only one is the indent unit (D237).
 #[derive(Debug, Clone, Default, PartialEq, Eq)]

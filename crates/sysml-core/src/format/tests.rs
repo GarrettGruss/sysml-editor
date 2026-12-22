@@ -240,7 +240,7 @@ fn doc_and_textual_bodies() {
     let _ = fmt(rep);
     assert_eq!(
         fmt("action def A { rep inl language \"alf\" /*  x   :=  1;  */\n}\n"),
-        "action def A { rep inl language \"alf\" /*  x   :=  1;  */\n}\n"
+        "action def A {\n    rep inl language \"alf\" /*  x   :=  1;  */\n}\n"
     );
 }
 
@@ -254,7 +254,7 @@ fn quoted_names_kept() {
 fn kerml_files() {
     assert_eq!(
         fmt_k("classifier A{feature x:Real;}\n"),
-        "classifier A {feature x : Real; }\n".replace("{feature", "{ feature")
+        "classifier A {\n    feature x : Real;\n}\n"
     );
 }
 
@@ -276,4 +276,57 @@ fn indent_unit_from_the_file() {
     let c = "/*\n        deep\n        deeper\n        deepest\n*/\npackage P {\n  part a;\n}\n";
     let o = format_text(c, Dialect::SysML, &FormatOptions::default()).unwrap();
     assert!(o.contains("\n  part a;"), "{o}");
+}
+
+#[test]
+fn one_member_per_line() {
+    assert_eq!(
+        fmt("part x { attribute y; attribute z; }\n"),
+        "part x {\n    attribute y;\n    attribute z;\n}\n"
+    );
+    assert_eq!(fmt("part a; part b;\n"), "part a;\npart b;\n");
+    assert_eq!(
+        fmt("package P { part def A { part x; } part def B; }\n"),
+        "package P {\n    part def A {\n        part x;\n    }\n    part def B;\n}\n"
+    );
+    // A body on several lines is never joined.
+    let s = "part x {\n    attribute y;\n}\n";
+    assert_eq!(fmt(s), s);
+    // A comment stays with the member before it.
+    assert_eq!(
+        fmt("part x { attribute y; /* c */ attribute z; }\n"),
+        "part x {\n    attribute y; /* c */\n    attribute z;\n}\n"
+    );
+    // A body with a comment is never kept on one line.
+    assert_eq!(
+        fmt("calc c { /* c */ in x; }\n"),
+        "calc c { /* c */\n    in x;\n}\n"
+    );
+}
+
+#[test]
+fn short_bodies_kept() {
+    let kept = [
+        "part p {\n    constraint { mass < limit }\n}\n",
+        "part p {\n    attribute p : Factor { :>> quantity = isq.L; :>> exponent = 1; }\n}\n",
+        "part p {\n    attribute p : Factor { :>> quantity { :>> a = 1; } }\n}\n",
+        "part p {\n    @Safety { isMandatory = true; }\n}\n",
+        "state s {\n    entry; then off;\n    state off;\n}\n",
+        "part p {\n    attribute x = items->collect {in x; x.mass};\n}\n",
+    ];
+    for s in kept {
+        assert_eq!(fmt(s), s, "{s}");
+    }
+    assert_eq!(
+        fmt("part p {\nconstraint {mass<limit}\n}\n"),
+        "part p {\n    constraint { mass<limit }\n}\n"
+    );
+    // Parameters are split.
+    assert_eq!(
+        fmt("action a { in x; out y; }\n"),
+        "action a {\n    in x;\n    out y;\n}\n"
+    );
+    // A short body written over several lines stays that way.
+    let s = "part p {\n    constraint {\n        mass < limit\n    }\n}\n";
+    assert_eq!(fmt(s), s);
 }
