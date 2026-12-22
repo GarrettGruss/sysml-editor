@@ -95,6 +95,12 @@
           "initialSize": 12
         },
         {
+          "id": "sysmlDiagramOutline",
+          "name": "Diagram Outline",
+          "initialSize": 8,
+          "when": "sysml.diagramVisible"
+        },
+        {
           "type": "webview",
           "id": "sysmlProperties",
           "name": "Properties",
@@ -176,13 +182,13 @@
         "command": "sysml.diagram.showHideParts",
         "title": "Show/Hide Parts and Ports…",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.displayRelated",
         "title": "Display Related Elements…",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.styleNodes",
@@ -212,31 +218,31 @@
         "command": "sysml.diagram.hideNodes",
         "title": "Hide Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.fadeNodes",
         "title": "Fade Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.unfadeNodes",
         "title": "Unfade Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.pinNodes",
         "title": "Pin Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.unpinNodes",
         "title": "Unpin Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.showHiddenNodes",
@@ -296,25 +302,25 @@
         "command": "sysml.diagram.selectSameKind",
         "title": "Select Nodes of the Same Kind",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.selectSameOwner",
         "title": "Select Nodes of the Same Owner",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.copyNodes",
         "title": "Copy Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.diagram.pasteNodes",
         "title": "Paste Nodes",
         "category": "SysML",
-        "enablement": "sysml.diagramActive"
+        "enablement": "sysml.diagramActive || view == sysmlDiagramOutline"
       },
       {
         "command": "sysml.tree.addChild",
@@ -668,6 +674,61 @@
         }
       ],
       "view/item/context": [
+        {
+          "command": "sysml.diagram.showHideParts",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@0"
+        },
+        {
+          "command": "sysml.diagram.displayRelated",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@1"
+        },
+        {
+          "command": "sysml.diagram.hideNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@2"
+        },
+        {
+          "command": "sysml.diagram.fadeNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@3"
+        },
+        {
+          "command": "sysml.diagram.unfadeNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@4"
+        },
+        {
+          "command": "sysml.diagram.pinNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@5"
+        },
+        {
+          "command": "sysml.diagram.unpinNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "1_diagram@6"
+        },
+        {
+          "command": "sysml.diagram.selectSameKind",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "2_select@7"
+        },
+        {
+          "command": "sysml.diagram.selectSameOwner",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "2_select@8"
+        },
+        {
+          "command": "sysml.diagram.copyNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "3_clipboard@9"
+        },
+        {
+          "command": "sysml.diagram.pasteNodes",
+          "when": "view == sysmlDiagramOutline && viewItem == sysmlOutlineNode",
+          "group": "3_clipboard@10"
+        },
         {
           "command": "sysml.goToDefinition",
           "when": "view == sysmlModel && viewItem =~ /^sysmlElement/",
@@ -1400,7 +1461,12 @@
         ],
         "inputSchema": {
           "type": "object",
-          "properties": {},
+          "properties": {
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
+            }
+          },
           "additionalProperties": false
         }
       },
@@ -1428,6 +1494,10 @@
               "maximum": 10,
               "default": 2,
               "description": "Levels to return, root level = 1."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "additionalProperties": false
@@ -1450,6 +1520,10 @@
             "qualifiedName": {
               "type": "string",
               "description": "Qualified name, segments separated by ::, quotes kept for names like 'My Part'."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -1475,6 +1549,10 @@
             "file": {
               "type": "string",
               "description": "Workspace-relative path of one file. Default: whole workspace."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "additionalProperties": false
@@ -1522,7 +1600,12 @@
         ],
         "inputSchema": {
           "type": "object",
-          "properties": {},
+          "properties": {
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
+            }
+          },
           "additionalProperties": false
         }
       },
@@ -1558,6 +1641,10 @@
               ],
               "default": "png",
               "description": "Image format with includeImage: png (default, a second content item) or svg (the SVG text in the JSON)."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -1592,6 +1679,10 @@
             "strict": {
               "type": "boolean",
               "description": "Set ok to false on warnings too (as `--strict`)."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "additionalProperties": false
@@ -1643,6 +1734,10 @@
             "path": {
               "type": "string",
               "description": "Workspace-relative path of the new .sysmld file. Default: beside the root's source file."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -1691,6 +1786,10 @@
                 "minLength": 1
               },
               "description": "Kinds of line to draw as well, among all the nodes shown (default: only the lines around the added nodes, of the kinds the diagram shows or draws as its main lines)."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -1735,6 +1834,10 @@
             "keepMembers": {
               "type": "boolean",
               "description": "Remove only the named nodes and keep the nodes drawn inside them (default false: they are removed too)."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -1784,6 +1887,10 @@
             "replacePlaced": {
               "type": "boolean",
               "description": "Also lay out the nodes the user placed by hand (default false: they keep their position and size, as pinned nodes do; the answer's `placedKept` counts them)."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -1878,6 +1985,10 @@
               "minLength": 1,
               "maxLength": 200,
               "description": "apply: the name of the aspect."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -1933,6 +2044,10 @@
                 "maxLength": 200
               },
               "description": "Names of parts and ports to remove from the diagram."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -2105,6 +2220,10 @@
                 "nodes"
               ],
               "additionalProperties": false
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -2256,6 +2375,10 @@
             "diagram": {
               "type": "string",
               "description": "Optional workspace-relative path of a .sysmld diagram to place the new element on (as a node, or an edge for a relationship). The diagram file is updated on top of its last saved state; pending layout in an open diagram stays unsaved."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -2317,6 +2440,10 @@
                 "ends"
               ],
               "additionalProperties": false
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "additionalProperties": false
@@ -2350,6 +2477,10 @@
               "type": "string",
               "minLength": 1,
               "description": "Alias for newName; if both are given they must be equal."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -2442,6 +2573,10 @@
                 "minLength": 1
               },
               "description": "Names of metadata usages to remove (#Tag or @Annotation, written with or without the symbol)."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -2586,6 +2721,10 @@
             "diagram": {
               "type": "string",
               "description": "Optional workspace-relative path of a .sysmld diagram to place the new element on (as a node, or an edge for a relationship). The diagram file is updated on top of its last saved state; pending layout in an open diagram stays unsaved."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -2660,6 +2799,10 @@
             "effect": {
               "type": "string",
               "description": "Effect text (after do); empty removes it."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "additionalProperties": false
@@ -2736,6 +2879,10 @@
             "with": {
               "type": "string",
               "description": "replace: qualified name of the element to reference instead."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -2779,6 +2926,10 @@
             "value": {
               "type": "string",
               "description": "Optional value expression."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -2833,6 +2984,10 @@
             "apply": {
               "type": "boolean",
               "description": "Apply the replace. Default false: return the preview only."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -2887,6 +3042,10 @@
               "type": "string",
               "minLength": 1,
               "description": "Name of the copy, for a single element. Default `<name>_copy`."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "additionalProperties": false
@@ -2923,6 +3082,10 @@
                 "copy"
               ],
               "description": "move (default) or copy."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -2972,6 +3135,10 @@
             "action": {
               "type": "string",
               "description": "The action, a name or `action name`; not for remove."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3018,6 +3185,10 @@
               "type": "string",
               "minLength": 1,
               "description": "Definition that types it, e.g. Driver or Model::Vehicle."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3120,6 +3291,10 @@
             "asVariant": {
               "type": "boolean",
               "description": "Change: true marks `element`, a member of a variation, as a variant."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "additionalProperties": false
@@ -3153,6 +3328,10 @@
               "type": "string",
               "minLength": 1,
               "description": "Name of the variant to choose; omit to clear the choice."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3221,6 +3400,10 @@
               "type": "string",
               "minLength": 1,
               "description": "remove: qualified name of the part."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3247,6 +3430,10 @@
               "type": "string",
               "minLength": 1,
               "description": "Qualified name of the element."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3283,6 +3470,10 @@
                 "none"
               ],
               "description": "The visibility keyword; `none` removes it."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3311,6 +3502,10 @@
               "minLength": 1,
               "maxLength": 4096,
               "description": "Qualified name of the element."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3338,6 +3533,10 @@
               "minLength": 1,
               "maxLength": 4096,
               "description": "Qualified name of the element."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3402,6 +3601,10 @@
             "text": {
               "type": "string",
               "description": "The expression text, for example `mass > 10` (no `;` and no braces)."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3433,6 +3636,10 @@
             "export": {
               "type": "boolean",
               "description": "Return the whole document, never truncated, under a line naming the package and the generation time (what the Export Document command and `sysml export requirements` write). Default false."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3480,6 +3687,10 @@
             "definition": {
               "type": "boolean",
               "description": "Create a requirement def instead of a requirement usage."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3526,6 +3737,10 @@
                 "maxLength": 256
               },
               "description": "Attribute columns to show after the seven fixed ones, in order; default all the requirements' definitions declare."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -3624,6 +3839,10 @@
             "plan": {
               "type": "boolean",
               "description": "Only report what would be produced and the gaps; write nothing."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "additionalProperties": false
@@ -3826,6 +4045,10 @@
               "type": "string",
               "minLength": 1,
               "description": "Qualified name of the element it ends at."
+            },
+            "project": {
+              "type": "string",
+              "description": "Project root or name, if several are open."
             }
           },
           "required": [
@@ -4417,6 +4640,7 @@
     "build": "npm run generate:skills && node esbuild.mjs",
     "pretest": "cargo build -q -p sysml-cli --profile test-bin",
     "test": "vitest run",
+    "test:page": "vitest run --config vitest.page.config.mts",
     "test:integration": "npm run build && tsc -p tsconfig.integration.json && node out/test/integration/runTest.js",
     "generate:parser-reference": "antlr-ng -Dlanguage=TypeScript -v -o tools/parser-reference/generated --lib vendor/sysml-v2-grammar vendor/sysml-v2-grammar/SysMLv2Lexer.g4 vendor/sysml-v2-grammar/SysMLv2Parser.g4",
     "gate:parser:rust": "npm run generate:parser-reference && cargo build --release -p sysml-cli && tsx tools/parser-reference/gate.ts",
@@ -4436,7 +4660,9 @@
     "ajv": "^8.20.0",
     "antlr-ng": "^1.0.10",
     "antlr4ng": "^3.0.16",
+    "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
     "tsx": "^4.23.15",
     "turndown": "^7.2.5",
     "typescript": "^7.0.2",
