@@ -19,7 +19,6 @@
   --vscode-editorHoverWidget-background:#f6f8fa;
   --vscode-editorHoverWidget-border:#d0d7de;
   --vscode-editorHoverWidget-foreground:#1f2328;
-  --vscode-editorInfo-foreground:#0969da;
   --vscode-editorWarning-foreground:#9a6700;
   --vscode-editorWidget-background:#f6f8fa;
   --vscode-editorWidget-border:#d0d7de;
@@ -42,8 +41,8 @@
   --vscode-menu-foreground:#1f2328;
   --vscode-menu-selectionBackground:#ddf4ff;
   --vscode-menu-selectionForeground:#1f2328;
-  --vscode-panel-border:#d0d7de;
-  --vscode-textLink-activeForeground:#0550ae;
+  --vscode-editorInfo-foreground:#0969da;
+  --vscode-textLink-activeForeground:#0969da;
   --vscode-textLink-foreground:#0969da;
   --vscode-toolbar-hoverBackground:#eaeef2;
   --vscode-widget-shadow:rgba(0,0,0,0.16);
@@ -67,7 +66,6 @@
   --vscode-editorHoverWidget-background:#161b22;
   --vscode-editorHoverWidget-border:#3d444d;
   --vscode-editorHoverWidget-foreground:#e6edf3;
-  --vscode-editorInfo-foreground:#2f81f7;
   --vscode-editorWarning-foreground:#d29922;
   --vscode-editorWidget-background:#161b22;
   --vscode-editorWidget-border:#3d444d;
@@ -90,8 +88,8 @@
   --vscode-menu-foreground:#e6edf3;
   --vscode-menu-selectionBackground:#1f3a5f;
   --vscode-menu-selectionForeground:#e6edf3;
-  --vscode-panel-border:#3d444d;
-  --vscode-textLink-activeForeground:#79c0ff;
+  --vscode-editorInfo-foreground:#4493f8;
+  --vscode-textLink-activeForeground:#4493f8;
   --vscode-textLink-foreground:#4493f8;
   --vscode-toolbar-hoverBackground:#30363d;
   --vscode-widget-shadow:rgba(0,0,0,0.6);
@@ -115,7 +113,6 @@
   --vscode-editorHoverWidget-background:#161b22;
   --vscode-editorHoverWidget-border:#3d444d;
   --vscode-editorHoverWidget-foreground:#e6edf3;
-  --vscode-editorInfo-foreground:#2f81f7;
   --vscode-editorWarning-foreground:#d29922;
   --vscode-editorWidget-background:#161b22;
   --vscode-editorWidget-border:#3d444d;
@@ -138,8 +135,8 @@
   --vscode-menu-foreground:#e6edf3;
   --vscode-menu-selectionBackground:#1f3a5f;
   --vscode-menu-selectionForeground:#e6edf3;
-  --vscode-panel-border:#3d444d;
-  --vscode-textLink-activeForeground:#79c0ff;
+  --vscode-editorInfo-foreground:#4493f8;
+  --vscode-textLink-activeForeground:#4493f8;
   --vscode-textLink-foreground:#4493f8;
   --vscode-toolbar-hoverBackground:#30363d;
   --vscode-widget-shadow:rgba(0,0,0,0.6);
@@ -166,7 +163,6 @@
   --vscode-editorHoverWidget-background:Canvas;
   --vscode-editorHoverWidget-border:CanvasText;
   --vscode-editorHoverWidget-foreground:CanvasText;
-  --vscode-editorInfo-foreground:LinkText;
   --vscode-editorWarning-foreground:CanvasText;
   --vscode-editorWidget-background:Canvas;
   --vscode-editorWidget-border:CanvasText;
@@ -189,7 +185,7 @@
   --vscode-menu-foreground:CanvasText;
   --vscode-menu-selectionBackground:Highlight;
   --vscode-menu-selectionForeground:HighlightText;
-  --vscode-panel-border:CanvasText;
+  --vscode-editorInfo-foreground:CanvasText;
   --vscode-textLink-activeForeground:LinkText;
   --vscode-textLink-foreground:LinkText;
   --vscode-toolbar-hoverBackground:Highlight;
