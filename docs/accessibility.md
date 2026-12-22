@@ -190,7 +190,7 @@ not mistakes of yours. In every row also note whether something was said **twice
 | A1 | Press Shift+Tab, then Tab, so that the focus comes back to the drawing | "SysML diagram System", "application", and maybe a list of keys | | |
 | A2 | NVDA only: did it click and change to focus mode by itself? | Yes | | |
 | B1 | Press Home | "part def System, 1 of 6, no lines" (the numbers may differ) | | |
-| B2 | Press Tab, wait for the end, and again, until a line is said | "part calls : Handling, ..." then "connection from calls to centre, ..." | | |
+| B2 | Press Tab, wait for the end, and again, until a line is said | "part calls : Handling, ..." then "connection reportLink from calls to centre, ..." | | |
 | B3 | Press End, then Tab | The last item, "6 of 6"; then the name of something outside the drawing | | |
 | B4 | Click the drawing, press Home, hold Tab for two seconds | One item, after you let go | | |
 | B5 | Press Ctrl+A, then Escape | "4 elements selected"; "nothing selected" | | |

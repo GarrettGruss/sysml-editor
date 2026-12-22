@@ -1,5 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { buildOutline } from "./outline.js";
+import { edgeName } from "./spoken.js";
 import { modelOf } from "../../test/support/model.js";
 import type { ServerIndex } from "../client/server-index.js";
 import { parseDiagram, serializeDiagram, type DiagramDocument } from "../shared/diagram-format.js";
@@ -500,5 +502,16 @@ describe("idResolverFromSidecar (#731)", () => {
     const sc = JSON.stringify({ elements: { e_a: { path: ["A"] }, e_b: { path: ["e_a", "B"] }, e_c: { path: ["e_b", "C"] } } });
     expect(idResolverFromSidecar(sc, ix)("e_c")?.name).toBe("C");
     expect(idResolverFromSidecar(sc, ix)("e_x")).toBeUndefined();
+  });
+});
+
+describe("names of lines (4.1.2)", () => {
+  it("a named connection is said with its name, which the drawing leaves out", async () => {
+    const ix = await modelOf({ "file:///ws/r.sysml": "package R { part def Net { part centre; part units; connection radioLink connect centre to units; } }" });
+    const doc = { version: 1, kind: "interconnection", root: "R::Net", sources: ["r.sysml"], nodes: [{ id: "n1", ref: "R::Net::centre" }, { id: "n2", ref: "R::Net::units" }], edges: [{ id: "e1", ref: "R::Net::radioLink", source: "n1", target: "n2" }] } as unknown as Parameters<typeof buildViewModel>[0];
+    const vm = buildViewModel(doc, resolveDiagram(doc, ix), ix);
+    expect(vm.edges[0]!.label).toBeUndefined();
+    expect(edgeName(vm.edges[0]!, vm.nodes)).toBe("connection radioLink from centre to units");
+    expect(buildOutline(vm)[0]!.children[0]!.label).toBe("connection radioLink to units");
   });
 });

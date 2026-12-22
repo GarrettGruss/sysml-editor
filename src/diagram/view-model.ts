@@ -112,6 +112,8 @@ export interface VmEdge {
   target: string;
   style: EdgeStyle;
   label?: string;
+  /** The declared name of a line that is drawn without one (`connection radioLink`): said by its accessible name and the outline (4.1.2). */
+  name?: string;
   /** True for edges derived from the model; they are not stored in the file. */
   derived: boolean;
   resolved: boolean;
@@ -710,6 +712,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       }
     }
     if (label) out.label = label;
+    else if (el?.name) out.name = el.name;
     if (!el) {
       out.unresolvedRef = referenceText(e);
       out.label = out.unresolvedRef;

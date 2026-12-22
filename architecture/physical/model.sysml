@@ -4062,7 +4062,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_outline {
-        // hash: 9938df896b507c2e
+        // hash: 9e4420763708d3b8
         @CodeRef { path = "src/diagram/outline.ts"; symbol = "src/diagram/outline"; 'language' = "typescript"; }
         action buildOutline {
             // hash: ace0fe09be29d98a
@@ -4346,7 +4346,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_spoken {
-        // hash: 15fcbc4293adda40
+        // hash: c7dc0cbd78d79dbc
         @CodeRef { path = "src/diagram/spoken.ts"; symbol = "src/diagram/spoken"; 'language' = "typescript"; }
         action commandDone {
             // hash: 02dd93ae0cd24cfe
@@ -4365,7 +4365,7 @@ package PhysicalModel {
             @CodeRef { path = "src/diagram/spoken.ts"; symbol = "src/diagram/spoken#describeOffset"; 'language' = "typescript"; }
         }
         action edgeName {
-            // hash: 407f82902a76a4fb
+            // hash: 145a5619f9925135
             @CodeRef { path = "src/diagram/spoken.ts"; symbol = "src/diagram/spoken#edgeName"; 'language' = "typescript"; }
         }
         action editWords {
@@ -4522,10 +4522,10 @@ package PhysicalModel {
         }
     }
     part src_diagram_view_model {
-        // hash: eaba40f2a11fa8f5
+        // hash: f562e956a89d0620
         @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model"; 'language' = "typescript"; }
         action buildViewModel {
-            // hash: 6049a355be4c83b3
+            // hash: dacfe11802833108
             @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model#buildViewModel"; 'language' = "typescript"; }
         }
         action edgeStyleOf {

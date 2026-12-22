@@ -294,7 +294,6 @@ export function accessibilityTests(c: Ctx): Test[] {
           const said = (JSON.parse((await viaLm("sysml_ui_state", {})).text) as { announcements: { name: string; text: string }[] }).announcements.find((x) => x.name.endsWith("tmp-axe-kb.sysmld"))?.text;
           assert.match(said ?? "", /^connection feed from map to calls/);
         }, "the line of map is next, and sysml_ui_state reports what was said");
-        await agent.update("uiControl", undefined, vscode.ConfigurationTarget.Global);
         // Place a part.
         await tool("part");
         await p.key("Home");
@@ -326,6 +325,7 @@ export function accessibilityTests(c: Ctx): Test[] {
         q!.close();
         assert.deepStrictEqual(api.diagram.errors(), [], "no webview errors");
       } finally {
+        await vscode.workspace.getConfiguration("sysml.agent").update("uiControl", undefined, vscode.ConfigurationTarget.Global);
         page?.close();
         for (let i = 0; i < 10 && vscode.window.tabGroups.all.some((g) => g.tabs.length); i++) await vscode.commands.executeCommand("workbench.action.revertAndCloseActiveEditor");
         await vscode.commands.executeCommand("workbench.action.closeAllEditors");

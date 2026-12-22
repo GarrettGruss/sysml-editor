@@ -34,7 +34,7 @@ const listed = (parts: readonly (string | undefined)[]): string => parts.filter(
 /** The kind and label of a line, and what is said after its other end: a guard, a trigger, an effect. */
 function lineWords(e: VmEdge): { head: string; name: string; tail: string } {
   const kind = e.style === "generic" ? e.elementKind ?? "relationship" : e.reply ? "reply" : e.style;
-  let name = e.label ?? "", tail = "";
+  let name = e.label ?? e.name ?? "", tail = "";
   if (e.style === "transition" && e.transition) {
     const { trigger, guard, effect } = e.transition;
     const body = Boolean(trigger || guard || effect);
