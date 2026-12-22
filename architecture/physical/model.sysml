@@ -2335,7 +2335,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__diagram_tools {
-        // hash: 14e74c674e3b1f24
+        // hash: f9c8e7f4af3573d4
         @CodeRef { path = "crates/sysml-core/src/tools/diagram_tools.rs"; symbol = "crates::sysml-core::tools::diagram_tools"; 'language' = "rust"; }
         action active_aspect {
             // hash: e8292dabe5819c05
@@ -3988,11 +3988,15 @@ package PhysicalModel {
         @CodeRef { path = "src/diagram/crossing-store.ts"; symbol = "src/diagram/crossing-store"; 'language' = "typescript"; }
     }
     part src_diagram_describe {
-        // hash: 29a10377463a51c5
+        // hash: 3c993a7fac1ada8c
         @CodeRef { path = "src/diagram/describe.ts"; symbol = "src/diagram/describe"; 'language' = "typescript"; }
         action describeDiagram {
-            // hash: f2253c06cc226a76
+            // hash: 2529b165cfcf6e64
             @CodeRef { path = "src/diagram/describe.ts"; symbol = "src/diagram/describe#describeDiagram"; 'language' = "typescript"; }
+        }
+        action staleRoutes {
+            // hash: 4de9b63bf0113d3a
+            @CodeRef { path = "src/diagram/describe.ts"; symbol = "src/diagram/describe#staleRoutes"; 'language' = "typescript"; }
         }
     }
     part src_diagram_diagram_editor {
@@ -4510,7 +4514,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_route_fit {
-        // hash: daf3aa19e6ae5e04
+        // hash: 6fcd306cee6a7d8b
         @CodeRef { path = "src/diagram/route-fit.ts"; symbol = "src/diagram/route-fit"; 'language' = "typescript"; }
         action contains {
             // hash: 71be400f0a3779ba
@@ -4525,7 +4529,7 @@ package PhysicalModel {
             @CodeRef { path = "src/diagram/route-fit.ts"; symbol = "src/diagram/route-fit#onBorder"; 'language' = "typescript"; }
         }
         action routeFits {
-            // hash: a6a8ba14ffa3bf65
+            // hash: ece0ba7255741ab4
             @CodeRef { path = "src/diagram/route-fit.ts"; symbol = "src/diagram/route-fit#routeFits"; 'language' = "typescript"; }
         }
         action routeThroughBox {
@@ -10885,6 +10889,8 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_diagram_describe_to_src_diagram_route_fit from src_diagram_describe to src_diagram_route_fit;
     /* import edge */
+    dependency import_src_diagram_describe_to_src_diagram_view_model from src_diagram_describe to src_diagram_view_model;
+    /* import edge */
     dependency import_src_diagram_describe_to_src_shared_diagram_format from src_diagram_describe to src_shared_diagram_format;
     /* import edge */
     dependency import_src_diagram_describe_to_src_shared_model_behavior from src_diagram_describe to src_shared_model_behavior;
@@ -15247,6 +15253,8 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_create_sharedLines_to_src_shared_model_behavior_analyze from src_diagram_create::sharedLines to src_shared_model_behavior::analyze;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_diagram_describe_describeDiagram_to_src_diagram_describe_staleRoutes from src_diagram_describe::describeDiagram to src_diagram_describe::staleRoutes;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_describe_describeDiagram_to_src_diagram_lanes_lanesOf from src_diagram_describe::describeDiagram to src_diagram_lanes::lanesOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_describe_describeDiagram_to_src_diagram_resolve_makeSourceMapper from src_diagram_describe::describeDiagram to src_diagram_resolve::makeSourceMapper;
@@ -15257,11 +15265,13 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_describe_describeDiagram_to_src_diagram_resolve_statementFingerprint from src_diagram_describe::describeDiagram to src_diagram_resolve::statementFingerprint;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_diagram_describe_describeDiagram_to_src_diagram_route_fit_routeFits from src_diagram_describe::describeDiagram to src_diagram_route_fit::routeFits;
-    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_describe_describeDiagram_to_src_shared_model_behavior_interactionOf from src_diagram_describe::describeDiagram to src_shared_model_behavior::interactionOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_describe_describeDiagram_to_src_shared_model_behavior_isSynthetic from src_diagram_describe::describeDiagram to src_shared_model_behavior::isSynthetic;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_diagram_describe_staleRoutes_to_src_diagram_route_fit_routeFits from src_diagram_describe::staleRoutes to src_diagram_route_fit::routeFits;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_diagram_describe_staleRoutes_to_src_diagram_view_model_buildViewModel from src_diagram_describe::staleRoutes to src_diagram_view_model::buildViewModel;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_diagram_edits_applyAutoLayout_to_src_diagram_edits_applyDiagramStyle from src_diagram_edits::applyAutoLayout to src_diagram_edits::applyDiagramStyle;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

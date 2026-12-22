@@ -786,3 +786,52 @@ fn a_flow_that_ends_at_the_pins_is_not_stale() {
         "removed-stale-route"
     ));
 }
+
+/// `sysml_read_diagram`, `sysml_diagram_check` and the build agree on what a stale route is. The
+/// TypeScript side runs the same table in `src/diagram/diagram.test.ts`.
+#[test]
+fn read_check_and_build_agree_on_stale_routes() {
+    let table: Value =
+        serde_json::from_str(include_str!("../../../test/fixtures/stale-routes.json")).unwrap();
+    let model = table["model"].as_str().unwrap();
+    for c in table["cases"].as_array().unwrap() {
+        let (name, d) = (&c["name"], &c["doc"]);
+        let files = vec![("file:///w/d.sysmld".to_string(), d.to_string())];
+        let p = project_of(model, &files);
+        let ctx = ToolContext {
+            project: &p,
+            trusted: true,
+        };
+        let call = |tool: &str, args: Value| -> Value {
+            serde_json::from_str(&sysml_core::tools::call(&ctx, tool, &args).result.text).unwrap()
+        };
+        let read = call("sysml_read_diagram", json!({"path": "d.sysmld"}));
+        assert_eq!(read["unresolved"], json!([]), "{name}");
+        let stale: Vec<&Value> = read["edges"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|e| e["routeStale"] == true)
+            .map(|e| &e["id"])
+            .collect();
+        assert_eq!(json!(stale), c["stale"], "read: {name}");
+        let told = c["stale"] != json!([]);
+        let check = call("sysml_diagram_check", json!({"paths": ["d.sysmld"]}));
+        assert_eq!(
+            check.to_string().contains("stale-route"),
+            told,
+            "check: {name}"
+        );
+        let l = DiagramList::parse(&format!(
+            "[[diagram]]\npath = \"d.sysmld\"\nkind = {}\nroot = {}\n",
+            d["kind"], d["root"]
+        ))
+        .unwrap();
+        let run = build_with(model, &files, &l, &BuildOptions::default());
+        assert_eq!(
+            has(&run.reports[0].warnings, "removed-stale-route"),
+            told,
+            "build: {name}"
+        );
+    }
+}

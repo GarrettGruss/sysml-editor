@@ -851,7 +851,7 @@ fn contains(o: Bx, i: Bx) -> bool {
     i.0 >= o.0 - t && i.1 >= o.1 - t && i.0 + i.2 <= o.0 + o.2 + t && i.1 + i.3 <= o.1 + o.3 + t
 }
 
-fn route_fits(pts: &[(f64, f64)], src: Bx, tgt: Bx) -> bool {
+fn route_fits(pts: &[(f64, f64)], src: Bx, tgt: Bx, tol: (f64, f64)) -> bool {
     if pts.len() < 2 {
         return false;
     }
@@ -862,7 +862,7 @@ fn route_fits(pts: &[(f64, f64)], src: Bx, tgt: Bx) -> bool {
     {
         return false;
     }
-    if !on_border(pts[0], src, 1.5) || !on_border(pts[pts.len() - 1], tgt, 1.5) {
+    if !on_border(pts[0], src, tol.0) || !on_border(pts[pts.len() - 1], tgt, tol.1) {
         return false;
     }
     let nested = contains(src, tgt) || contains(tgt, src);
@@ -876,7 +876,7 @@ const PIN_REACH: f64 = 8.5;
 
 /// The ids of the stored lines whose saved route no longer joins their ends, so the editor draws
 /// another one. A flow is drawn from pin to pin (#728) while the file names the actions: an end
-/// at a pin may lie on the pin, just outside the action. A line that is not drawn is not told.
+/// at a pin may lie on the pin, half outside its action (`staleRoutes` in describe.ts). A line that is not drawn is not told.
 fn stale_routes(
     ctx: &ToolContext,
     r: &crate::resolve::Resolver,
@@ -901,7 +901,7 @@ fn stale_routes(
         .iter()
         .filter(|e| {
             let pts = points(e);
-            pts.len() >= 2 && ends(e).is_some_and(|(s, t)| !route_fits(&pts, s, t))
+            pts.len() >= 2 && ends(e).is_some_and(|(s, t)| !route_fits(&pts, s, t, (1.5, 1.5)))
         })
         .collect();
     if suspects.is_empty() {
@@ -909,28 +909,23 @@ fn stale_routes(
     }
     let res = super::diagram_model::resolve_doc(ctx, uri, doc);
     let vm = super::diagram_model::view_model(ctx, r, doc, &res);
+    let pins = super::diagram_model::pin_nodes(ctx, doc, &res);
     suspects
         .into_iter()
         .filter(|e| {
             let Some(l) = vm.edges.iter().find(|l| e["id"] == l.id.as_str()) else {
                 return false;
             };
-            let (at_s, at_t) = (
-                e["source"] != l.source.as_str(),
-                e["target"] != l.target.as_str(),
-            );
-            let (Some((s, t)), pts) = (ends(e), points(e)) else {
-                return false;
+            let reach = |end: &str, k: &str| {
+                let pin = |p: &(String, bool, String, Value)| p.0 == end && e[k] == p.2.as_str();
+                if pins.iter().any(pin) {
+                    PIN_REACH
+                } else {
+                    1.5
+                }
             };
-            let eq = |a: f64, b: f64| (a - b).abs() < 0.01;
-            let reach = |pin: bool| if pin { PIN_REACH } else { 1.5 };
-            let straight = pts
-                .windows(2)
-                .all(|w| eq(w[1].0, w[0].0) || eq(w[1].1, w[0].1));
-            !((at_s || at_t)
-                && straight
-                && on_border(pts[0], s, reach(at_s))
-                && on_border(pts[pts.len() - 1], t, reach(at_t)))
+            let tol = (reach(&l.source, "source"), reach(&l.target, "target"));
+            ends(e).is_some_and(|(s, t)| !route_fits(&points(e), s, t, tol))
         })
         .filter_map(|e| e["id"].as_str().map(str::to_string))
         .collect()
@@ -974,10 +969,12 @@ fn describe(ctx: &ToolContext, f: &File, doc: &Value) -> Map<String, Value> {
             Value::Object(o)
         })
         .collect();
-    let by_id: HashMap<&str, &Value> = nodes_all
-        .iter()
-        .map(|n| (n["id"].as_str().unwrap_or_default(), n))
-        .collect();
+    let stale = stale_routes(
+        ctx,
+        &crate::resolve::Resolver::new(&ctx.project.ws),
+        &f.uri,
+        doc,
+    );
     let edges: Vec<Value> = edges_all
         .iter()
         .take(MAX_EDGES)
@@ -992,23 +989,8 @@ fn describe(ctx: &ToolContext, f: &File, doc: &Value) -> Map<String, Value> {
                 .filter(|p| !p.is_empty())
             {
                 o.insert("points".into(), Value::Array(pts.clone()));
-                let ps: Vec<(f64, f64)> = pts
-                    .iter()
-                    .map(|p| {
-                        (
-                            num(p, "x").unwrap_or(f64::NAN),
-                            num(p, "y").unwrap_or(f64::NAN),
-                        )
-                    })
-                    .collect();
-                let sb = abs_box(&by_id, e["source"].as_str().unwrap_or_default(), 0);
-                let tb = abs_box(&by_id, e["target"].as_str().unwrap_or_default(), 0);
-                if let (Some(sb), Some(tb)) = (sb, tb) {
-                    if !ps.iter().all(|p| p.0.is_finite() && p.1.is_finite())
-                        || !route_fits(&ps, sb, tb)
-                    {
-                        o.insert("routeStale".into(), json!(true));
-                    }
+                if stale.contains(&id) {
+                    o.insert("routeStale".into(), json!(true));
                 }
             }
             if let Some(l) = e.get("label") {
