@@ -292,3 +292,18 @@ describe("a root action drawn as a frame", () => {
     expect(draw(vm, one)).toBe(draw(plain, two));
   });
 });
+
+describe("an in and an out parameter of one name (#956)", () => {
+  it("both pins are drawn with lanes, one on each side, each with its label once", async () => {
+    const src = `package R { item def Md; action def Act { in item md : Md; out item md : Md; }
+      part def S { part p { perform action a : Act; } part q { perform action b : Act; } first p.a then q.b; } }`;
+    const vm = await flow(src, "R::S", ["R::S::p::a", "R::S::q::b"], [["p.a", "q.b"]]);
+    const { r, abs: at } = await abs(vm);
+    const { content } = buildSvg(vm, r.boxes, measure, { palette: LIGHT_PALETTE }, { routes: r.routes });
+    for (const n of ["n0", "n1"]) {
+      expect(at.get(`pin:${n}:in:md`)!.x).toBeLessThan(at.get(n)!.x);
+      expect(at.get(`pin:${n}:out:md`)!.x).toBeGreaterThan(at.get(n)!.x + at.get(n)!.w / 2);
+    }
+    expect(content.match(/>\^?md</g)).toHaveLength(4);
+  });
+});
