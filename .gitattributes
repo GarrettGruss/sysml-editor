@@ -1,0 +1,6 @@
+# Files embedded into the binaries (include_str!) keep LF on every platform, so a Windows build writes the same
+# library files and checksums as the others.
+/resources/**/*.sysml text eol=lf
+/crates/*/resources/** text eol=lf
+/src/skills/**/*.md text eol=lf
+/schemas/*.json text eol=lf
