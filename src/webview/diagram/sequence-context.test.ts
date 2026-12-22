@@ -111,3 +111,15 @@ describe("flow ends at the action's own parameters (#728)", () => {
     expect(flowPinEnd("other", "root", "root", endNodeOf, pins)).toBe("root");
   });
 });
+
+describe("flow ends at the right pin of an in and an out with one name (#956)", () => {
+  const m = (a: string) => new Map([["in:md", `pin:${a}:in:md`], ["out:md", `pin:${a}:out:md`]]);
+  const pins = new Map([["root", m("root")], ["parse", m("parse")]]);
+  const endNodeOf = (p: string) => (p === "parse" ? "parse" : undefined);
+  it("a step's source is its out pin, its target the in pin; the owner's own parameters are the opposite", () => {
+    expect(flowPinEnd("parse.md", "x", "root", endNodeOf, pins, "source")).toBe("pin:parse:out:md");
+    expect(flowPinEnd("parse.md", "x", "root", endNodeOf, pins, "target")).toBe("pin:parse:in:md");
+    expect(flowPinEnd("md", "x", "root", endNodeOf, pins, "source")).toBe("pin:root:in:md");
+    expect(flowPinEnd("md", "x", "root", endNodeOf, pins, "target")).toBe("pin:root:out:md");
+  });
+});
