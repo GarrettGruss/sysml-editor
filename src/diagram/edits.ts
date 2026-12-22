@@ -304,7 +304,7 @@ export function materializePins(doc: DiagramDocument, patches: readonly BoxPatch
  * showing removes the key); `legend` turns the legend on (`style.legend: true`). An empty `style` is removed. Layout only.
  * Undefined when nothing changes.
  */
-export function applyDiagramStyle(doc: DiagramDocument, patch: { descriptions?: boolean; legend?: boolean; containment?: boolean; layoutDirection?: "down" | "right" | "left" | "up"; quickHandles?: boolean; sequenceContext?: boolean }): DiagramDocument | undefined {
+export function applyDiagramStyle(doc: DiagramDocument, patch: { descriptions?: boolean; legend?: boolean; containment?: boolean; layoutDirection?: "down" | "right" | "left" | "up"; quickHandles?: boolean; sequenceContext?: boolean; swimlanes?: boolean }): DiagramDocument | undefined {
   const d = typeof patch?.descriptions === "boolean" ? patch.descriptions : undefined;
   const l = typeof patch?.legend === "boolean" ? patch.legend : undefined;
   const c = typeof patch?.containment === "boolean" ? patch.containment : undefined;
@@ -322,6 +322,8 @@ export function applyDiagramStyle(doc: DiagramDocument, patch: { descriptions?: 
     if (c) style.containment = true;
     else delete style.containment;
   }
+  // On and off are both stored: no key means that nobody decided, so only then a new view's default applies (add-action-swimlanes D226).
+  if (typeof patch?.swimlanes === "boolean" && doc.kind === "actionFlow") style.swimlanes = patch.swimlanes;
   // Both default to on; only the off state is stored, so old files and new files without the key read the same.
   for (const k of ["quickHandles", "sequenceContext"] as const) {
     const v = patch?.[k];

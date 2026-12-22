@@ -31,6 +31,16 @@ describe("ServerPlanner", () => {
     expect(r).toEqual({ ok: false, reason: "old" });
     expect(n).toBe(-7);
   });
+  it("names the project and reads what the dependents took", async () => {
+    const calls: unknown[] = [];
+    const followed = [{ name: "app", root: "/w/app", references: 2, uses: 0, imports: 0, unjudged: 0 }];
+    const p = new ServerPlanner(async <T>(_m: string, params: unknown) => (calls.push(params), { plan, followed, notUpdated: ["old (/w/old)"] } as T), () => ({}));
+    const r = await p.plan(renameIntent("A::B", "C"), [], "/w/lib");
+    expect(calls[0]).toMatchObject({ project: "/w/lib" });
+    expect(r).toMatchObject({ ok: true, followed, notUpdated: ["old (/w/old)"] });
+    await p.plan(renameIntent("A::B", "C"));
+    expect(calls[1]).not.toHaveProperty("project");
+  });
   it("asks for a diagram", async () => {
     const p = new ServerPlanner(async <T>(m: string, params: unknown) => ({ m, params }) as T, () => ({}));
     expect(await p.diagram("file:///d.sysmld")).toEqual({ m: "model/diagram", params: { uri: "file:///d.sysmld" } });

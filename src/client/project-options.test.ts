@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { workspaceUris } from "../tree/tree-model.js";
 import { rootCandidates } from "../dodaf/command-flow.js";
 import { ServerIndex, type ServerDocumentDto } from "./server-index.js";
-import { isDependencyUri, affectsServerOptions, bundledLibraries, dependencyFolders, initArgs, initializationOptions, resolveLibraryPaths } from "./project-options.js";
+import { isDependencyUri, affectsServerOptions, bundledLibraries, dependencyFolders, initArgs, initializationOptions, resolveLibraryPaths, severalProjects } from "./project-options.js";
 
 describe("project options", () => {
   it("passes exclude, library paths, bundled folders and noProject to the server", () => {
@@ -26,6 +26,19 @@ describe("project options", () => {
   it("lists dependency folders once", () => {
     expect(dependencyFolders({ projects: [{ root: "/a", dependencies: [{ name: "x", version: "1", source: "path", root: "/l" }, { name: "d", version: "2", source: "bundled", root: null }] }, { root: "/b", dependencies: [{ name: "x", version: "1", source: "path", root: "/l" }] }] })).toEqual(["/l"]);
     expect(dependencyFolders(undefined)).toEqual([]);
+  });
+  it("leaves the roots of open projects out of the read-only dependency folders", () => {
+    const reply = { projects: [{ root: "/w/app", dependencies: [{ name: "lib", version: "1", source: "path", root: "/w/lib" }, { name: "x", version: "1", source: "path", root: "/ext/x" }] }, { root: "/w/lib", dependencies: [] }] };
+    // Not divided: every path dependency is read-only, as before.
+    expect(dependencyFolders(reply)).toEqual(["/w/lib", "/ext/x"]);
+    expect(dependencyFolders({ ...reply, models: [{ name: "app", root: "/w/app" }, { name: "lib", root: "/w/lib" }] })).toEqual(["/ext/x"]);
+  });
+  it("asks for several projects only when told to, in one place", () => {
+    expect(severalProjects({})).toBe(false);
+    expect(severalProjects({ SYSML_PROJECTS: "1" })).toBe(true);
+    const base = { exclude: [], libraryPaths: [], ignoreManifest: false };
+    expect(initializationOptions(base, { reverseRequests: true, trusted: true }, "/e", undefined, () => false)).not.toHaveProperty("projects");
+    expect(initializationOptions({ ...base, projects: true }, { reverseRequests: true, trusted: true }, "/e", undefined, () => false)).toMatchObject({ projects: true });
   });
   it("builds the init arguments", () => {
     expect(initArgs("/p", "n", true)).toEqual(["init", "/p", "--name", "n", "--from-folder"]);

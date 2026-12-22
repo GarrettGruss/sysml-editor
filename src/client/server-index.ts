@@ -109,6 +109,13 @@ export interface ServerIndexOptions {
   editorTexts?(): ReadonlyMap<string, string>;
   /** The text of a file on disk (for `changedOnDisk`); undefined when it cannot be read. */
   readDisk?(key: string): Promise<string | undefined>;
+  /** The project (its root) this index mirrors; sent as `project` with every request. Absent while the workspace has one project. */
+  project?: string;
+  /**
+   * Another index whose library documents this one uses instead of loading them again (D249): the standard library is
+   * the same for every project and large. That index must have loaded them (`project` unset or the first one).
+   */
+  libraryFrom?: ServerIndex;
   /** First-load attempts before `ready` reports the server as not ready (default 240). */
   retries?: number;
   /** Milliseconds between first-load attempts (default 250). */
@@ -147,6 +154,8 @@ const range = (r: RangeDto): SourceRange => ({ start: { ...r.start }, end: { ...
 
 export class ServerIndex implements ModelReader {
   private readonly docs = new Map<string, Doc>();
+  /** The index whose library documents this one reads (`ServerIndexOptions.libraryFrom`). */
+  private readonly lib: ServerIndex | undefined;
   /** Keys of the manifest dependency documents (read-only, see `ServerIndexOptions.dependency`). */
   private readonly deps = new Set<string>();
   private readonly excluded = new Map<string, string>();
@@ -183,7 +192,8 @@ export class ServerIndex implements ModelReader {
   private async loadFirst(): Promise<void> {
     if (this.loaded || this.disposed) return;
     try {
-      await this.load({ library: true }, true);
+      if (this.lib) await this.lib.whenReady();
+      await this.load({ library: !this.lib }, true, !!this.lib);
       this.loaded = true;
     } catch (err) {
       this.opts.log?.(`model/documents failed: ${err instanceof Error ? err.message : String(err)}`);
@@ -191,6 +201,7 @@ export class ServerIndex implements ModelReader {
   }
 
   constructor(private readonly source: ServerIndexSource, private readonly opts: ServerIndexOptions) {
+    this.lib = opts.libraryFrom;
     // The server may still be starting: the first load tries again until it answers (or the index is disposed, or the
     // retries run out; a later call or a model/changed notification then tries again).
     this.initial = this.enqueue(async () => {
@@ -275,16 +286,30 @@ export class ServerIndex implements ModelReader {
   }
 
   uris(): string[] {
-    return [...this.docs.keys()];
+    return this.lib ? [...this.docs.keys(), ...this.libraryKeys()] : [...this.docs.keys()];
+  }
+
+  /** The library documents another index holds for this one. */
+  private libraryKeys(): string[] {
+    return this.lib ? [...this.lib.docs.keys()].filter(isLibraryUri) : [];
+  }
+
+  /** A document of this model, or a library document of the index this one shares them with. */
+  private docOf(key: string): Doc | undefined {
+    return this.docs.get(key) ?? (this.lib && isLibraryUri(key) ? this.lib.docs.get(key) : undefined);
+  }
+
+  private tableOf(e: Element): Record<string, Target> | undefined {
+    return this.resolved.get(e) ?? this.lib?.resolved.get(e);
   }
 
   /** The server's text of a document, including documents left out of the model by the include predicate. */
   textOf(uri: string): string | undefined {
-    return this.docs.get(uri)?.state.text ?? this.excluded.get(uri);
+    return this.docOf(uri)?.state.text ?? this.excluded.get(uri);
   }
 
   getDocument(uri: string): DocumentState | undefined {
-    return this.docs.get(uri)?.state;
+    return this.docOf(uri)?.state;
   }
 
   isReadOnly(target: string | Element): boolean {
@@ -296,6 +321,7 @@ export class ServerIndex implements ModelReader {
     if (!this.byQn) {
       this.byQn = new Map();
       for (const d of this.docs.values()) for (const r of d.state.model.roots) this.addQn(r);
+      for (const k of this.libraryKeys()) for (const r of this.lib!.docs.get(k)!.state.model.roots) this.addQn(r);
     }
     return this.byQn.get(qn) ?? [];
   }
@@ -343,9 +369,9 @@ export class ServerIndex implements ModelReader {
    * element there has the name the server gave; else the target is found by that name.
    */
   private lookup(e: Element, nameText: string): Element | undefined | null {
-    const hit = this.resolved.get(e)?.[nameText];
+    const hit = this.tableOf(e)?.[nameText];
     if (!hit) return null;
-    const doc = this.docs.get(hit.key);
+    const doc = this.docOf(hit.key);
     if (!doc) return undefined;
     if (doc.gen <= hit.gen) {
       const at = doc.elements[hit.idx];
@@ -377,7 +403,7 @@ export class ServerIndex implements ModelReader {
     const r: Record<string, Target> = {};
     for (const [name, [u, idx, qn]] of Object.entries(x.resolved)) {
       const key = isLibraryUri(u) ? u : this.opts.key(u);
-      const doc = fresh.get(key) ?? this.docs.get(key);
+      const doc = fresh.get(key) ?? this.docOf(key);
       const at = doc?.elements[idx];
       const t: Target = { key, idx, gen: this.gen, qn: qn === undefined ? at?.qualifiedName : (qn ?? undefined) };
       // The document itself and the library never change under a resolution.
@@ -423,7 +449,7 @@ export class ServerIndex implements ModelReader {
 
   /** Fetch documents and apply them; `full` replaces the whole cache (documents not returned are gone). */
   private async load(params: { uris?: string[]; library?: boolean }, full: boolean, keepLibrary = false): Promise<void> {
-    const res = await this.source.request<DocumentsResult>("model/documents", params);
+    const res = await this.source.request<DocumentsResult>("model/documents", this.opts.project === undefined ? params : { ...params, project: this.opts.project });
     if (this.disposed) return;
     this.gen++;
     const changed = new Set<string>();
@@ -449,7 +475,7 @@ export class ServerIndex implements ModelReader {
     const fresh = new Map(built.map((b) => [b.key, b.next]));
     const target = (u: string, idx: number, qn?: string | null): string => {
       const k = isLibraryUri(u) ? u : this.opts.key(u);
-      const t = (fresh.get(k) ?? this.docs.get(k))?.elements[idx];
+      const t = (fresh.get(k) ?? this.docOf(k))?.elements[idx];
       return `${k}|${qn ?? (t ? (t.qualifiedName ?? `${t.kind}#${idx}`) : `?${idx}`)}`;
     };
     const sigOf = (d: ServerDocumentDto): string => JSON.stringify(d.elements.map((x) => Object.entries(x.resolved).map(([n, [u, i, qn]]) => [n, target(u, i, qn)])));

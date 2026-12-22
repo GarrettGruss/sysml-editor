@@ -889,12 +889,18 @@ fn describe(ctx: &ToolContext, f: &File, doc: &Value) -> Map<String, Value> {
     let id_of = |i: &Value| i["id"].as_str().unwrap_or_default().to_string();
     let nodes_all = items(doc, "nodes");
     let edges_all = items(doc, "edges");
+    // With swimlanes on, the lanes as drawn and the lane of each node (add-action-swimlanes D226).
+    let (lanes, lane_of) = super::diagram_model::lanes_of(ctx, doc, &res).unzip();
+    let lane_of: HashMap<String, String> = lane_of.unwrap_or_default();
     let nodes: Vec<Value> = nodes_all
         .iter()
         .take(MAX_NODES)
         .map(|n| {
             let id = id_of(n);
             let mut o = describe_item(ctx, &id, res.get(&id).copied().flatten());
+            if let Some(l) = lane_of.get(&id) {
+                o.insert("lane".into(), json!(l));
+            }
             for k in ["parent", "x", "y", "w", "h", "collapsed"] {
                 if let Some(v) = n.get(k) {
                     o.insert(k.into(), v.clone());
@@ -1024,6 +1030,9 @@ fn describe(ctx: &ToolContext, f: &File, doc: &Value) -> Map<String, Value> {
     out.insert("nodes".into(), Value::Array(nodes));
     out.insert("edges".into(), Value::Array(edges));
     out.insert("unresolved".into(), Value::Array(unresolved));
+    if let Some(l) = lanes {
+        out.insert("lanes".into(), Value::Array(l));
+    }
     if doc["kind"] == "sequence" {
         let root = doc["root"].as_str().unwrap_or_default();
         let root_el = nodes_all
@@ -1092,6 +1101,9 @@ fn list(ctx: &ToolContext) -> Handled {
             Ok(d) => {
                 let unresolved = describe(ctx, f, d)["unresolved"].as_array().map_or(0, Vec::len);
                 let mut m = json!({"path": f.path, "kind": d["kind"], "root": d["root"], "nodeCount": items(d, "nodes").len(), "parses": true, "open": false});
+                if d["style"]["swimlanes"] == true {
+                    m["swimlanes"] = json!(true);
+                }
                 if unresolved > 0 {
                     m["unresolved"] = json!(unresolved);
                 }
@@ -1577,6 +1589,9 @@ fn wrote(
         if let Some(n) = d.get("note") {
             m.insert("note".into(), n.clone());
         }
+        if let Some(l) = d.get("lanes") {
+            m.insert("lanes".into(), l.clone());
+        }
         m.insert(
             "summary".into(),
             json!("Pass `full: true` or call sysml_read_diagram for every node and edge."),
@@ -1638,6 +1653,9 @@ fn layout(ctx: &ToolContext, a: &Value) -> Handled {
     writable(ctx)?;
     let dir = a.get("direction");
     check_direction(dir)?;
+    if a.get("swimlanes").is_some_and(|v| !v.is_boolean()) {
+        return Err("swimlanes must be true or false.".into());
+    }
     let path = checked_path(a)?;
     load(ctx, &path)?;
     Err(format!(
@@ -1818,6 +1836,7 @@ fn view(ctx: &ToolContext, a: &Value) -> Handled {
     let expose = a.get("expose").and_then(Value::as_str);
     let frame = a.get("frame");
     let banner = a.get("banner").and_then(Value::as_str);
+    let swimlanes = a.get("swimlanes").and_then(Value::as_bool);
     let style_in = a.get("style");
     if let Some(s) = style_in {
         if strs(&s["nodes"]).len() > ELEMENT_CAP {
@@ -1830,15 +1849,17 @@ fn view(ctx: &ToolContext, a: &Value) -> Handled {
         && frame.is_none()
         && banner.is_none()
         && style_in.is_none()
+        && swimlanes.is_none()
         && lists.iter().all(|l| l.0.is_empty())
         && icons.is_none()
         && inherited.is_none()
         && !show_all
         && !stop
     {
-        return Err("Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner or style.".into());
+        return Err("Give at least one change: hide, show, fade, unfade, pin, unpin, showAllHidden, icons, inheritedMembers, expose, stopExposing, frame, banner, swimlanes or style.".into());
     }
     let added = std::cell::Cell::new(0usize);
+    let uri = load(ctx, &path)?.uri;
     edit(
         ctx,
         &path,
@@ -1885,6 +1906,12 @@ fn view(ctx: &ToolContext, a: &Value) -> Handled {
             }
             if let Some(n) = patch_style(&cur, &patch) {
                 cur = n;
+            }
+            if let Some(on) = swimlanes {
+                if doc["kind"] != "actionFlow" {
+                    return Err("swimlanes is for Action Flow views.".into());
+                }
+                cur = patch_style(&cur, &[("swimlanes", Some(json!(on)))]).unwrap_or(cur);
             }
             if stop {
                 cur = patch_style(&cur, &[("expose", None), ("recursive", None)]).unwrap_or(cur);
@@ -1971,12 +1998,18 @@ fn view(ctx: &ToolContext, a: &Value) -> Handled {
             }
             Ok((&cur != doc).then_some(cur))
         },
-        |_| {
-            vec![
+        |d| {
+            let mut v = vec![
                 ("edit", json!("layout")),
                 ("layoutNote", json!(LAYOUT_NOTE)),
                 ("added", json!(added.get())),
-            ]
+            ];
+            if swimlanes.is_some() {
+                if let Some(l) = super::diagram_model::swimlanes_answer(ctx, &uri, d) {
+                    v.push(("swimlanes", l));
+                }
+            }
+            v
         },
         a["full"] == true,
     )
@@ -2221,6 +2254,9 @@ fn create(ctx: &ToolContext, a: &Value) -> Handled {
     if !not_found.is_empty() {
         extra.push(("notFound", json!(not_found)));
     }
+    if let Some(l) = super::diagram_model::swimlanes_answer(ctx, &uri, &doc) {
+        extra.push(("swimlanes", l));
+    }
     let out = wrote(ctx, &f, &path, "file", &doc, extra, a["full"] == true);
     let plan = Plan {
         description: "Create Diagram".into(),
@@ -2348,6 +2384,8 @@ fn add(ctx: &ToolContext, a: &Value) -> Handled {
     }
     let r = super::diagram_model::Reader::new(ctx);
     let added = std::cell::Cell::new(0usize);
+    let lanes_decided = std::cell::Cell::new(false);
+    let uri = load(ctx, &path)?.uri;
     let drawn = std::cell::RefCell::new(Vec::<String>::new());
     let left_out = std::cell::RefCell::new(std::collections::BTreeMap::<String, usize>::new());
     let lines = super::diagram_model::Lines::Added {
@@ -2362,9 +2400,10 @@ fn add(ctx: &ToolContext, a: &Value) -> Handled {
             added.set(res.added.len());
             *drawn.borrow_mut() = res.drawn;
             *left_out.borrow_mut() = res.left_out;
+            lanes_decided.set(res.doc["style"]["swimlanes"] != doc["style"]["swimlanes"]);
             Ok((!res.added.is_empty()).then_some(res.doc))
         },
-        |_| {
+        |d| {
             let mut v = vec![("added", json!(added.get()))];
             if !drawn.borrow().is_empty() {
                 v.push(("linesDrawn", json!(*drawn.borrow())));
@@ -2380,6 +2419,11 @@ fn add(ctx: &ToolContext, a: &Value) -> Handled {
             }
             if !not_found.is_empty() {
                 v.push(("notFound", json!(not_found)));
+            }
+            if lanes_decided.get() {
+                if let Some(l) = super::diagram_model::swimlanes_answer(ctx, &uri, d) {
+                    v.push(("swimlanes", l));
+                }
             }
             v
         },

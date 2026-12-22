@@ -8,7 +8,7 @@ use crate::model::{Direction, Element, Position};
 use crate::parser::ParseError;
 use crate::resolve::Resolver;
 use crate::workspace::{Eid, Workspace};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Severity {
@@ -43,6 +43,36 @@ pub struct Diagnostic {
 
 pub const UNRESOLVED_CODE: &str = "unresolved-name";
 pub const SYNTAX_CODE: &str = "syntax-error";
+/// Two members of one element with the same name (KerML `validateNamespaceDistinguishibility`).
+pub const DUPLICATE_CODE: &str = "duplicate-name";
+
+/// The kinds of usage a kind specializes directly in the SysML metamodel, as far as it matters for
+/// names. A kind that is not listed conforms only to itself.
+fn super_kinds(kind: &str) -> &'static [&'static str] {
+    match kind {
+        "enum" => &["attribute"],
+        "item" | "port" | "action" | "constraint" | "event" | "event occurrence" => &["occurrence"],
+        "part" => &["item"],
+        "connection" | "view" | "rendering" => &["part"],
+        "interface" | "allocation" => &["connection"],
+        "state" | "calc" | "perform" | "perform action" | "flow" | "send" | "accept" | "assign"
+        | "terminate" | "if" | "while" | "fork" | "join" | "decide" | "merge" | "transition" => {
+            &["action"]
+        }
+        "message" | "succession flow" => &["flow"],
+        "exhibit" | "exhibit state" => &["state", "perform"],
+        "analysis" | "verification" | "use case" => &["case"],
+        "case" => &["calc"],
+        "include" | "include use case" => &["use case", "perform"],
+        "requirement" | "assert" | "assert constraint" => &["constraint"],
+        "concern" | "viewpoint" | "satisfy" => &["requirement"],
+        _ => &[],
+    }
+}
+
+fn kind_conforms(kind: &str, to: &str) -> bool {
+    kind == to || super_kinds(kind).iter().any(|k| kind_conforms(k, to))
+}
 
 /// Byte offset to line and UTF-16 column.
 struct Lines<'a> {
@@ -895,6 +925,82 @@ impl Validator<'_> {
     fn spec_rules(&self, doc: u32, out: &mut Vec<Diagnostic>) {
         for root in self.ws.doc_roots(doc) {
             self.walk_spec(root, out);
+            self.walk_duplicates(root, out);
+        }
+    }
+
+    /// Whether a member takes part in the `duplicate-name` rule. A name taken from a redefined
+    /// feature is not declared here, and imports and aliases are left out.
+    fn declares_name(&self, m: Eid) -> bool {
+        let e = self.el(m);
+        !e.name_implicit
+            && e.alias_for.is_none()
+            && e.import_info.is_none()
+            && e.kind != "unknown"
+            && (e.is_definition || e.is_usage || e.kind.ends_with("package"))
+    }
+
+    /// KerML `Membership::isDistinguishableFrom`, on the metaclasses: members of unrelated kinds
+    /// may share a name (a part and an action). Definitions and packages are all compared with each
+    /// other, which is stricter than KerML: a reference by name finds only one of them.
+    fn kinds_clash(&self, a: Eid, b: Eid) -> bool {
+        let (a, b) = (self.el(a), self.el(b));
+        if a.is_usage || b.is_usage {
+            return a.is_usage
+                && b.is_usage
+                && (kind_conforms(&a.kind, &b.kind) || kind_conforms(&b.kind, &a.kind));
+        }
+        true
+    }
+
+    /// Two members of one element with the same name or short name: one warning for each
+    /// duplicate, at the later declaration.
+    fn walk_duplicates(&self, id: Eid, out: &mut Vec<Diagnostic>) {
+        let mut seen: HashMap<&str, Vec<Eid>> = HashMap::new();
+        for m in self.ws.members(id) {
+            self.walk_duplicates(m, out);
+            if !self.declares_name(m) {
+                continue;
+            }
+            let me = self.el(m);
+            let mut dup = None;
+            for n in [&me.name, &me.short_name].into_iter().flatten() {
+                let list = seen.entry(n).or_default();
+                match list.iter().find(|f| **f != m && self.kinds_clash(**f, m)) {
+                    Some(f) => dup = dup.or(Some((n, *f))),
+                    None => list.push(m),
+                }
+            }
+            let Some((n, f)) = dup else { continue };
+            let first = self.el(f);
+            let owner = self.el(id);
+            let place = match &owner.qualified_name {
+                Some(q) => format!("'{q}'"),
+                None => format!("this {}", owner.kind),
+            };
+            let kind = |e: &Element| match e.direction {
+                Some(d) => format!("{} parameter", d.as_str()),
+                None => e.kind.clone(),
+            };
+            let fix = match (me.direction, first.direction) {
+                (Some(a), Some(b)) if a != b => "rename one, or declare one `inout` parameter",
+                _ => "rename or remove one",
+            };
+            self.report(
+                out,
+                DUPLICATE_CODE,
+                m,
+                format!(
+                    "{place} has two members named '{n}': the {} at line {} and the {} at line {}. References to the name find only one of them; {fix}",
+                    kind(first),
+                    first.span.start_pos.line + 1,
+                    kind(me),
+                    me.span.start_pos.line + 1,
+                ),
+            );
+            if let Some(d) = out.last_mut() {
+                d.severity = Severity::Warning;
+            }
         }
     }
 
