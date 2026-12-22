@@ -921,7 +921,7 @@ fn add_nested(d: &Dx, mut doc: Value, b: &Build, uri: &str) -> Result<Value, Str
     }
     let resolution = resolve_doc(ctx, uri, &doc);
     for &owner in b.scan.iter().flatten() {
-        for (cand, _) in owned(ctx, owner) {
+        for &(cand, _) in owned(ctx, owner).iter() {
             if relation_of(ctx, cand).is_some() {
                 doc = add_element(ctx, &d.r, uri, &doc, cand, None, Some(&resolution))?.doc;
             }

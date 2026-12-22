@@ -23,6 +23,10 @@ async function writeTemp(target: string, bytes: Uint8Array): Promise<string> {
 
 /** Replaces `target` (or creates it) atomically. On Windows a rename over a file that is open can fail: retried, then written directly. */
 export async function writeFileAtomic(target: string, bytes: Uint8Array): Promise<void> {
+  // A rename replaces a file whatever its own permissions are, so a read-only one is refused here.
+  await fs.access(target, constants.W_OK).catch((e: NodeJS.ErrnoException) => {
+    if (e.code !== "ENOENT") throw new Error(`${path.basename(target)} is read-only (${e.code ?? "no access"}); it was not changed`);
+  });
   const tmp = await writeTemp(target, bytes);
   try {
     for (let attempt = 0; ; attempt++) {
