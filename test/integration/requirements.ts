@@ -331,7 +331,7 @@ export function requirementsTests(c: Ctx): Test[] {
       await settledText(file, (t) => !/#derivation connection/.test(t), 90000, "the derivation is removed from the text");
       await clean(file);
       await parses(file);
-    }, { text: "package ReqPal {\n  import RequirementDerivation::*;\n  requirement <'R1'> a;\n  requirement <'R2'> b;\n  #derivation connection {\n    end #original ::> a;\n    end #derive ::> b;\n  }\n}\n", probe: "::b", view: "document" })],
+    }, { text: "package ReqPal {\n  private import RequirementDerivation::*;\n  requirement <'R1'> a;\n  requirement <'R2'> b;\n  #derivation connection {\n    end #original ::> a;\n    end #derive ::> b;\n  }\n}\n", probe: "::b", view: "document" })],
 
     ["Requirements table: navigation reveals in tree, text and diagrams; an edit in the text editor shows in the table, an edit in progress and the selection survive", scenario("ReqT4", async ({ file, scope, qn, m }) => {
       const target = qn("Safety::brakeDistance");
