@@ -26,6 +26,9 @@ export interface BuildAnswer {
   lines: string[];
 }
 
+/** The last line of a build without `FAIL`, as `NO_FURTHER_CHECK` in `sysml-core`. */
+export const NO_FURTHER_CHECK = "No further check is needed.";
+
 const message = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
 /** The warnings a build tells also for a diagram that is ok, as `DiagramReport::notes` in `sysml-core`. */
@@ -118,7 +121,9 @@ async function build(host: DiagramBuildHost, svc: DiagramService, input: BuildIn
     }
   });
   const lines = buildLines(reports, input.all === true);
-  return { ok: reports.every((r) => r.ok), summary: lines[lines.length - 1]!, lines };
+  const ok = reports.every((r) => r.ok);
+  const summary = lines[lines.length - 1]!;
+  return { ok, summary, lines: ok ? [...lines, NO_FURTHER_CHECK] : lines };
 }
 
 /** A problem with the items concerned; of crossings the first three are enough to see where they are. */

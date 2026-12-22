@@ -11,8 +11,8 @@
 //! the loaded project and the parsed [`DiagramList`]; `list_build` returns a plan to apply.
 
 use super::{
-    canonical_qn, files, items, patch_style, resolve_diagram, resolve_item, root_of, strs,
-    writable, File,
+    abs_box, canonical_qn, files, items, patch_style, resolve_diagram, resolve_item, root_of,
+    route_fits, strs, writable, File,
 };
 use crate::diagram::check::{bar_problems, BarEdge, BarNode, BAR_UNRESOLVED};
 use crate::diagram_list::{
@@ -976,6 +976,45 @@ pub fn list_build(
     Ok(run)
 }
 
+/// Drops the stored route of each line that no longer joins its end boxes (the editor draws
+/// another one, and `diagram check` warns); positions and valid routes stay. Returns the ids.
+fn drop_stale_routes(mut doc: Value) -> (Value, Vec<String>) {
+    let mut gone = Vec::new();
+    {
+        let nodes = items(&doc, "nodes");
+        let by_id: std::collections::HashMap<&str, &Value> = nodes
+            .iter()
+            .map(|n| (n["id"].as_str().unwrap_or_default(), n))
+            .collect();
+        for e in items(&doc, "edges") {
+            let pts = point_list(e.get("points"));
+            if pts.len() < 2 {
+                continue;
+            }
+            let sb = abs_box(&by_id, e["source"].as_str().unwrap_or_default(), 0);
+            let tb = abs_box(&by_id, e["target"].as_str().unwrap_or_default(), 0);
+            if let (Some(sb), Some(tb)) = (sb, tb) {
+                if !route_fits(&pts, sb, tb) {
+                    gone.push(e["id"].as_str().unwrap_or_default().to_string());
+                }
+            }
+        }
+    }
+    if let Some(edges) = doc.get_mut("edges").and_then(Value::as_array_mut) {
+        for e in edges {
+            if e["id"]
+                .as_str()
+                .is_some_and(|i| gone.iter().any(|g| g == i))
+            {
+                if let Some(o) = e.as_object_mut() {
+                    o.remove("points");
+                }
+            }
+        }
+    }
+    (doc, gone)
+}
+
 /// What the layout of a diagram needs ([`ListRun`]).
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Layout {
@@ -1035,7 +1074,20 @@ fn build_one(
             } else {
                 Done::Updated
             };
-            (done, s.doc, s.grown, s.turned, s.notes)
+            let mut notes = s.notes;
+            let (doc, renewed) = drop_stale_routes(s.doc);
+            let done = if renewed.is_empty() {
+                done
+            } else {
+                Done::Updated
+            };
+            if !renewed.is_empty() {
+                notes.push((
+                    "removed-stale-route".into(),
+                    format!("routes renewed ({})", renewed.join(", ")),
+                ));
+            }
+            (done, doc, s.grown, s.turned, notes)
         }
     };
     let f = File {
@@ -1322,9 +1374,14 @@ pub(in crate::tools) fn build_tool(ctx: &ToolContext, a: &Value) -> super::Handl
     let run = list_build(ctx, &list, &patterns, &opts)?;
     let lines = build_lines(&run.reports, a["all"].as_bool() == Some(true));
     let failing = run.reports.iter().filter(|r| !r.ok()).count();
+    let summary = lines.last().cloned().unwrap_or_default();
+    let mut lines = lines;
+    if failing == 0 && run.needs_layout.is_empty() {
+        lines.push(crate::diagram_list::NO_FURTHER_CHECK.to_string());
+    }
     let mut out = json!({
         "ok": failing == 0 && run.needs_layout.is_empty(),
-        "summary": lines.last().cloned().unwrap_or_default(),
+        "summary": summary,
         "lines": lines,
         "needsLayout": run.needs_layout,
     });

@@ -108,6 +108,25 @@ fn place(files: &mut [(String, String)]) {
     }
 }
 
+/// A route that joins the boxes of an edge whose nodes sit side by side in one row.
+fn joining(nodes: &Value, e: &Value) -> Value {
+    let at = |id: &Value| {
+        let n = nodes
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|n| n["id"] == *id)
+            .unwrap();
+        (n["x"].as_i64().unwrap(), n["y"].as_i64().unwrap() + 30)
+    };
+    let ((sx, y), (tx, _)) = (at(&e["source"]), at(&e["target"]));
+    if sx < tx {
+        json!([{"x": sx + 100, "y": y}, {"x": tx, "y": y}])
+    } else {
+        json!([{"x": sx, "y": y}, {"x": tx + 100, "y": y}])
+    }
+}
+
 fn refs(files: &[(String, String)]) -> Vec<String> {
     let v: Value = serde_json::from_str(&files[0].1).unwrap();
     v["nodes"]
@@ -338,8 +357,9 @@ fn a_line_without_a_saved_route_is_for_the_editor_to_measure() {
     assert!(run.plan.is_none() && run.needs_layout.is_empty());
     assert_eq!(run.unmeasured, ["d.sysmld"]);
     let mut v = doc(&files);
+    let nodes = v["nodes"].clone();
     for e in v["edges"].as_array_mut().unwrap() {
-        e["points"] = json!([{"x": 100, "y": 30}, {"x": 200, "y": 30}]);
+        e["points"] = joining(&nodes, e);
     }
     files[0].1 = serde_json::to_string_pretty(&v).unwrap();
     assert!(build(&files, &l).unmeasured.is_empty());
@@ -649,4 +669,42 @@ fn a_built_flow_gets_the_default_of_its_lanes_and_an_existing_one_keeps_what_it_
         let back = apply(next.clone(), &build_with(&model, &next, &off, &o).plan);
         assert_eq!(doc(&back)["style"]["swimlanes"], false);
     }
+}
+
+#[test]
+fn a_build_drops_a_stale_route_and_keeps_positions_and_valid_routes() {
+    let l = list(ABC);
+    let mut files = built(&l);
+    place(&mut files);
+    let mut v = doc(&files);
+    v["nodes"][1]["x"] = json!(250); // moved by hand
+    let good = joining(&v["nodes"], &v["edges"][0]);
+    v["edges"][0]["points"] = good.clone();
+    v["edges"][1]["points"] = json!([{"x": 5000, "y": 5000}, {"x": 5100, "y": 5000}]);
+    files[0].1 = serde_json::to_string_pretty(&v).unwrap();
+    let run = build(&files, &l);
+    assert!(run.plan.is_some());
+    assert_eq!(run.reports[0].done, Done::Updated);
+    assert!(run.reports[0]
+        .warnings
+        .iter()
+        .any(|(c, m)| c == "removed-stale-route" && m.contains("routes renewed")));
+    assert!(run.reports[0].short().contains("routes renewed"));
+    let after = apply(files.clone(), &run.plan);
+    let d = doc(&after);
+    assert_eq!(d["nodes"], v["nodes"]);
+    assert_eq!(d["edges"][0]["points"], good);
+    assert!(d["edges"][1].get("points").is_none());
+    // A second build finds nothing stale.
+    let again = build(&after, &l);
+    assert!(again.plan.is_none());
+}
+
+#[test]
+fn a_clean_diagram_stays_byte_for_byte() {
+    let l = list(ABC);
+    let mut files = built(&l);
+    place(&mut files);
+    let run = build(&files, &l);
+    assert!(run.plan.is_none());
 }

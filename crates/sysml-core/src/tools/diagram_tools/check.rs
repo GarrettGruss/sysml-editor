@@ -277,11 +277,17 @@ pub(in crate::tools) fn tool(ctx: &ToolContext, a: &Value) -> Handled {
     });
     let unmeasured = crossings_not_measured(ctx, &paths);
     if !unmeasured.is_empty() {
-        out["crossings"] = json!({
-            "measured": false,
-            "notMeasured": unmeasured,
-            "note": "These diagrams have lines but store no route for them, so their crossings are not measured: no edge-crossings warning does not mean no crossings. Open a diagram in the editor to measure it.",
-        });
+        // Over every diagram the answer is a number and one sentence; the paths are for `paths`.
+        let note = "These diagrams have lines but store no route for them, so their crossings are not measured: no edge-crossings warning does not mean no crossings. Open a diagram in the editor to measure it.";
+        out["crossings"] = if paths.is_empty() {
+            json!({
+                "measured": false,
+                "notMeasuredCount": unmeasured.len(),
+                "note": "Their crossings are not measured (no stored routes); pass `paths` to list which.",
+            })
+        } else {
+            json!({"measured": false, "notMeasured": unmeasured, "note": note})
+        };
     }
     json_out(out)
 }

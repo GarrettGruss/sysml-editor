@@ -68,8 +68,17 @@ describe("buildDiagrams", () => {
     const plan: BuildPlan = { reports: Array.from({ length: 30 }, (_, i) => rep(`d${i}.sysmld`, "unchanged")), needsLayout: [], files: [] };
     const f = fake(plan, {});
     const a = await buildDiagrams(f.host, f.svc, {});
-    expect(a).toEqual({ ok: true, summary: "30 diagrams: 30 ok (30 unchanged), 0 FAIL", lines: ["30 diagrams: 30 ok (30 unchanged), 0 FAIL"] });
+    expect(a).toEqual({ ok: true, summary: "30 diagrams: 30 ok (30 unchanged), 0 FAIL", lines: ["30 diagrams: 30 ok (30 unchanged), 0 FAIL", "No further check is needed."] });
     expect(f.laid).toEqual([]);
+  });
+
+  it("tells the routes a build renewed and ends a clean answer with the sentence", async () => {
+    const r = rep("a.sysmld", "updated");
+    r.warnings = [{ code: "removed-stale-route", message: "routes renewed (e12)" }];
+    const f = fake({ reports: [r], needsLayout: [], files: [{ path: "a.sysmld", text: "a", created: false }] }, {});
+    const a = await buildDiagrams(f.host, f.svc, {});
+    expect(a.lines).toEqual(["ok a.sysmld nodes=4 crossings=0 updated - removed-stale-route: routes renewed (e12)", "1 diagram: 1 ok (1 updated), 0 FAIL", "No further check is needed."]);
+    expect(a.summary).toBe("1 diagram: 1 ok (1 updated), 0 FAIL");
   });
 
   it("goes on after a failed write or layout and reports each", async () => {
@@ -157,7 +166,7 @@ describe("buildDiagrams, unmeasured", () => {
     f.svc.layout = async (...a) => { const r = await real(...a); return { ...r, applied: "none", layout: { ...r.layout!, kept: true, crossingsBefore: 1 } }; };
     const a = await buildDiagrams(f.host, f.svc, { all: true });
     expect(f.laid).toEqual(["old.sysmld"]);
-    expect(a.lines).toEqual(["ok old.sysmld nodes=3 crossings=1 unchanged", "ok new.sysmld nodes=4 crossings=0 unchanged", "2 diagrams: 2 ok (2 unchanged), 0 FAIL"]);
+    expect(a.lines).toEqual(["ok old.sysmld nodes=3 crossings=1 unchanged", "ok new.sysmld nodes=4 crossings=0 unchanged", "2 diagrams: 2 ok (2 unchanged), 0 FAIL", "No further check is needed."]);
   });
 });
 
