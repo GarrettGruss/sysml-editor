@@ -33,6 +33,11 @@ export function centreOn(box: Box, canvas: { w: number; h: number }, k: number):
   return { k, x: canvas.w / 2 - (box.x + box.w / 2) * k, y: canvas.h / 2 - (box.y + box.h / 2) * k };
 }
 
+/** How many nodes match, for a screen reader while the user types. */
+export function findCount(count: number, query: string): string {
+  return !query.trim() ? "" : count === 0 ? "No matches" : count === 1 ? "1 match" : `${count} matches`;
+}
+
 /** The "n of m" text beside the box. */
 export function findStatus(count: number, current: number, query: string): string {
   if (!query.trim()) return "";

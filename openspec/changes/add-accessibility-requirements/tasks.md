@@ -23,18 +23,18 @@ Files: new `src/webview/diagram/keymap.ts` (+ test), `src/webview/diagram/{inter
 
 ## 4. Add to the selection by keyboard
 Files: `src/webview/diagram/{interaction,renderer,menu,keymap}.ts` (+ tests), `src/webview/diagram/diagram.css`
-- [ ] 4.1 Shift+Space, moving without selecting, focus ring of the current item (D193)
-- [ ] 4.2 "Add to Selection" and "Remove from Selection" in the menus of nodes and lines
+- [x] 4.1 Shift+Space, moving without selecting, focus ring of the current item (D193)
+- [x] 4.2 "Add to Selection" and "Remove from Selection" in the menus of nodes and lines
 
 ## 5. Place and connect by Enter
 Files: `src/webview/diagram/{renderer,connect,keymap}.ts` (+ tests)
-- [ ] 5.1 Enter places with a palette tool (D193)
-- [ ] 5.2 Enter chooses source and target with a connection tool
+- [x] 5.1 Enter places with a palette tool (D193)
+- [x] 5.2 Enter chooses source and target with a connection tool
 
 ## 6. Modes in place of dragging
 Files: new `src/webview/diagram/key-modes.ts` (+ test), `src/webview/diagram/{renderer,menu,route-edit,labels,keymap}.ts`
-- [ ] 6.1 Pick modes: Reconnect Source, Reconnect Target, Nest Into… (D194)
-- [ ] 6.2 Arrow modes: Resize, Bend, Move Label, Resize Label (D194)
+- [x] 6.1 Pick modes: Reconnect Source, Reconnect Target, Nest Into… (D194)
+- [x] 6.2 Arrow modes: Resize, Bend, Move Label, Resize Label (D194)
 
 ## 7. Outline
 Files: new `src/diagram/outline.ts` (+ test), new `src/tree/outline-view.ts`, `src/extension.ts` (registration), `src/diagram/diagram-editor.ts` (event for the active view model), `package.json` (view)

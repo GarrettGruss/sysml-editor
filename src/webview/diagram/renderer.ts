@@ -32,12 +32,14 @@ import { buildScene } from "./scene.js";
 import { looksLikeShorthand, parseShorthand } from "../../shared/shorthand-parse.js";
 import { arrowPan, wheelFactor } from "./view-input.js";
 import { announcer } from "../shared/announce.js";
-import { edgeName, itemAnnouncement, selectionAnnouncement } from "./names.js";
-import { MODE_NAMES, acrossStep, arrowStep, describeOffset, firstFreeSpot, modeHint, pickStep, toggleAnnouncement, toggled, type ModeKind } from "./key-modes.js";
+import { MODE_NAMES, describeOffset, edgeName, keySays, modeHint, nodeName, toggleAnnouncement, type ModeKind } from "../../diagram/spoken.js";
+import { lastNames } from "../../shared/model/names.js";
+import { itemAnnouncement, selectionAnnouncement, selectionChange } from "./names.js";
+import { acrossStep, arrowStep, firstFreeSpot, pickStep, toggled } from "./key-modes.js";
 import { keyAction } from "./keymap.js";
 import { freeArea, panToReveal, type Rect } from "./reveal.js";
 import { refusal, Tools, type FramePart, type Suggestion, type Tool } from "./tools.js";
-import { DARK_PALETTE, LIGHT_PALETTE, applyNodeStyles, buildSvg, edgeHandlesSvg, esc, nodeName, overlaySvg, wrapStandalone } from "./svg.js";
+import { DARK_PALETTE, LIGHT_PALETTE, applyNodeStyles, buildSvg, edgeHandlesSvg, esc, highlightSvg, overlaySvg, wrapStandalone } from "./svg.js";
 
 export type Metrics = DiagramMetrics;
 
@@ -48,7 +50,7 @@ export interface DiagramRenderer {
   toSvgString(theme: PngTheme, o?: { markers?: boolean }): string;
 }
 
-import { centreOn, findKeyAction, findMatches, findStatus, stepMatch } from "./find.js";
+import { centreOn, findKeyAction, findMatches, findCount, findStatus, stepMatch } from "./find.js";
 const SVG_NS = "http://www.w3.org/2000/svg";
 
 /** Pan and zoom state. */
@@ -73,6 +75,9 @@ export interface RendererCallbacks {
   /** Whether a name is free for a new or renamed element, and the default name of the kind. */
   checkName(req: { name: string; kind?: string; ownerId?: string; siblingOf?: string; rename?: boolean }): Promise<{ problem?: string; suggested?: string }>;
 }
+
+/** A redraw this soon after the result of the user's own edit was said belongs to that edit. */
+const OWN_EDIT_MS = 1500;
 
 export class SvgRenderer implements DiagramRenderer {
   private vm?: ViewModel;
@@ -202,8 +207,10 @@ export class SvgRenderer implements DiagramRenderer {
   render(viewModel: ViewModel, layout: LayoutResult): void {
     const known = new Set(this.vm?.edges.map((e) => e.id));
     const knownNodes = new Set(this.vm?.nodes.map((n) => n.id));
+    this.sayChange(viewModel);
+    this.svg.setAttribute("aria-label", `SysML diagram ${viewModel.frame?.title || lastNames(viewModel.root)}`.trim());
     this.vm = viewModel;
-    if (this.mode) this.endMode("The diagram changed, so the mode ended without a change");
+    if (this.mode) this.endMode(keySays.changed);
     if (this.browse && !(this.scene.get(this.browse.cur) || viewModel.edges.some((e) => e.id === this.browse!.cur))) this.endBrowse();
     this.rel = new Map(layout.boxes);
     this.mins = new Map(layout.mins);
@@ -213,7 +220,10 @@ export class SvgRenderer implements DiagramRenderer {
     this.preview = undefined;
     this.band = undefined;
     this.scene = buildScene(viewModel, this.rel, this.mins, this.measure);
-    this.ia.setScene(this.scene);
+    // What the redraw leaves of the selection is not a choice of the user: `sayChange` has said what matters.
+    const quiet = this.hostSelecting;
+    this.hostSelecting = true;
+    try { this.ia.setScene(this.scene); } finally { this.hostSelecting = quiet; }
     // An open connection survives a re-render while its source (and, for a moved line end, the line) still exists.
     const g = this.cg;
     if (!(g && this.scene.get(g.source) && (g.kind !== "reconnect" || viewModel.edges.some((e) => e.id === g.edge)))) this.dropConnect();
@@ -278,15 +288,44 @@ export class SvgRenderer implements DiagramRenderer {
     return out;
   }
 
+  /** What the drawing in the page was built from; absent while a preview or an override is drawn. */
+  private built?: { vm: ViewModel; rel: ReadonlyMap<string, Box>; routes: ReadonlyMap<string, readonly Pt[]> };
+
+  private countStale(routes: ReadonlyMap<string, readonly Pt[]>): void {
+    for (const [id, pts] of this.pendingRoutes) {
+      const now = routes.get(id);
+      if (!now || now.length !== pts.length || now.some((q, i) => Math.abs(q.x - pts[i]!.x) > 0.5 || Math.abs(q.y - pts[i]!.y) > 0.5)) this.staleDraws++;
+    }
+  }
+
+  /** Move the highlight of the selected lines in the drawing as it is, the same as `buildSvg` draws it. */
+  private markSelectedLines(): void {
+    const on = this.selectedSet();
+    for (const g of this.world.querySelectorAll<SVGGElement>("g[data-edge]")) {
+      const id = g.getAttribute("data-edge") ?? "", has = g.hasAttribute("data-selected");
+      if (on.has(id) === has) continue;
+      if (has) { g.removeAttribute("data-selected"); g.querySelector(":scope > [data-highlight]")?.remove(); continue; }
+      g.setAttribute("data-selected", "true");
+      g.insertAdjacentHTML("afterbegin", highlightSvg(this.drawn.hitRoutes.get(id) ?? [], {}));
+    }
+  }
+
   private repaint(): void {
     if (!this.vm) return;
+    // Only the selection differs from what is drawn: routing every line again takes over a second on a large diagram, for each press of Tab.
+    const plain = !this.preview && this.overrides.size === 0;
+    const b = this.built;
+    if (plain && b && b.vm === this.vm && b.rel === this.rel && b.routes === this.layoutRoutes) {
+      this.countStale(this.drawn.routes);
+      this.markSelectedLines();
+      this.repaintOverlay();
+      return;
+    }
+    this.built = plain ? { vm: this.vm, rel: this.rel, routes: this.layoutRoutes } : undefined;
     const rel = this.currentRel();
     const r = buildSvg(this.vm, rel, this.measure, {}, { routes: this.layoutRoutes, selected: this.selectedSet(), overrides: this.overrides, ...(this.preview ? { preview: true } : {}) });
     this.drawn = { routes: r.routes, labels: r.labels, labelLines: r.labelLines, laidOut: r.laidOut, hitRoutes: r.hitRoutes, intentFailures: r.intentFailures };
-    for (const [id, pts] of this.pendingRoutes) {
-      const now = r.routes.get(id);
-      if (!now || now.length !== pts.length || now.some((q, i) => Math.abs(q.x - pts[i]!.x) > 0.5 || Math.abs(q.y - pts[i]!.y) > 0.5)) this.staleDraws++;
-    }
+    this.countStale(r.routes);
     this.world.innerHTML = r.content;
     this.markFramePart();
     this.nameLines();
@@ -448,14 +487,40 @@ export class SvgRenderer implements DiagramRenderer {
 
   /** Say what is selected, when the page has focus and the user made the change. Waits for a held key to end. */
   private announceSelection(ids: readonly string[]): void {
-    if (this.hostSelecting || !this.vm || !document.hasFocus()) return;
-    const text = selectionAnnouncement(this.vm, this.itemOrder(), ids);
-    if (text) announcer().settle(text);
+    if (!this.vm) return;
+    const order = this.itemOrder();
+    if (ids.length === 1) { const index = order.indexOf(ids[0]!); if (index >= 0) this.lastAt = { id: ids[0]!, index }; }
+    if (this.hostSelecting || !document.hasFocus()) return;
+    announcer().settle(selectionAnnouncement(this.vm, order, ids));
   }
 
-  /** The Tab order: nodes, each followed by its lines. */
+  private ownEditAt = -Infinity;
+
+  /** The result of an edit of this page was said: the redraw that belongs to it, before or after, is not said as a change made elsewhere. */
+  editSaid(): void { this.ownEditAt = performance.now(); }
+
+  /** A redraw changed what the user has selected (an agent, another view): say it. It waits, so that the result of the user's own edit replaces it. */
+  private sayChange(next: ViewModel): void {
+    if (!this.vm || performance.now() - this.ownEditAt < OWN_EDIT_MS) return;
+    const text = selectionChange(this.vm, next, [...this.selectedSet()]);
+    if (text) announcer().settle(text, OWN_EDIT_MS / 2, true);
+  }
+
+  /** The Tab order: nodes, each followed by its lines, of what is drawn. */
   private itemOrder(): string[] {
-    return tabOrder(this.scene, (this.vm?.edges ?? []).map((e) => ({ id: e.id, source: e.source, target: e.target })));
+    return tabOrder(this.scene, (this.vm?.edges ?? []).filter((e) => this.drawn.routes.has(e.id)).map((e) => ({ id: e.id, source: e.source, target: e.target })));
+  }
+
+  /** Where the last selected item was in the Tab order: after it was removed, Tab goes on from there and not from the start. */
+  private lastAt?: { id: string; index: number };
+
+  private stepItem(order: readonly string[], dir: 1 | -1): string | undefined {
+    const cur = this.currentItem(), last = this.lastAt;
+    if (cur === undefined && last && !this.vm?.nodes.some((n) => n.id === last.id) && !this.vm?.edges.some((e) => e.id === last.id) && order.length) {
+      const i = dir === 1 ? last.index : last.index - 1;
+      return order[Math.min(Math.max(i, 0), order.length - 1)];
+    }
+    return stepTab(order, cur, dir);
   }
 
   /** The one selected item, a node or a line, or undefined with none or several. */
@@ -466,6 +531,7 @@ export class SvgRenderer implements DiagramRenderer {
 
   /** Select an item of the Tab order, bring it into view and say it. */
   private goToItem(id: string): void {
+    this.ia.flushNudge(); // before the selection changes, so that its result names what was moved
     if (this.browse) {
       this.browse.cur = id;
       this.revealIds([id]);
@@ -474,7 +540,11 @@ export class SvgRenderer implements DiagramRenderer {
       return;
     }
     if (this.vm?.edges.some((e) => e.id === id) && !this.vm.nodes.some((n) => n.id === id)) this.selectEdge(id);
-    else { this.ia.flushNudge(); this.ia.setSelection([id]); }
+    else {
+      // The same node again, or one that is selected with lines, a frame part or a row: the interaction sees no change, but this one item is what the user asked for.
+      if (this.ia.selection.length === 1 && this.ia.selection[0] === id) { this.selectNodes([id]); this.announceSelection([id]); this.cb.onSelection([id]); }
+      else this.ia.setSelection([id]);
+    }
     this.revealIds([id]);
   }
 
@@ -492,7 +562,7 @@ export class SvgRenderer implements DiagramRenderer {
     switch (a) {
       case "next": case "prev": case "first": case "last": {
         const order = this.itemOrder();
-        const to = a === "first" ? order[0] : a === "last" ? order[order.length - 1] : stepTab(order, this.browse?.cur ?? this.currentItem(), a === "next" ? 1 : -1);
+        const to = a === "first" ? order[0] : a === "last" ? order[order.length - 1] : this.browse ? stepTab(order, this.browse.cur, a === "next" ? 1 : -1) : this.stepItem(order, a === "next" ? 1 : -1);
         if (to === undefined) acted = false;
         else {
           this.goToItem(to);
@@ -503,7 +573,7 @@ export class SvgRenderer implements DiagramRenderer {
       case "toggle": if (!e.repeat) this.shiftSpace(); break;
       case "zoomIn": this.zoomBy(1.25); say(`Zoom ${pct()}`); break;
       case "zoomOut": this.zoomBy(0.8); say(`Zoom ${pct()}`); break;
-      case "fit": this.fit(); say(`Fit, ${pct()}`); break;
+      case "fit": this.fit(); say(`Diagram fitted, zoom ${pct()}`); break;
       case "actual": this.zoomBy(1 / this.view.k); say("Zoom 100%"); break;
       case "menu": {
         if (this.browse) { this.openItemMenu(this.browse.cur); break; }
@@ -788,6 +858,7 @@ export class SvgRenderer implements DiagramRenderer {
     this.lassoEdges = new Set(edgeIds);
     this.repaint();
     this.tools.setSelection(this.vm, this.ia.selection);
+    this.announceSelection([...this.ia.selection, ...edgeIds]);
     this.cb.onSelection([...this.ia.selection, ...edgeIds]);
   }
 
@@ -1073,7 +1144,10 @@ export class SvgRenderer implements DiagramRenderer {
     this.hostSelecting = true;
     try { this.selectNodes(ids); } finally { this.hostSelecting = false; }
     if (reveal) this.revealIds(ids);
-    if (focus) this.svg.focus({ preventScroll: true });
+    if (!focus) return;
+    this.svg.focus({ preventScroll: true });
+    // The user is taken here (Open Inside, Go Up, a row of Properties): say where. A selection that only follows another view is not said (D195).
+    if (this.vm) announcer().settle(selectionAnnouncement(this.vm, this.itemOrder(), ids));
   }
 
   /** Screen box of an item (a node or a line), or undefined when it is not drawn. */
@@ -1101,7 +1175,14 @@ export class SvgRenderer implements DiagramRenderer {
     const boxes = ids.map((id) => this.screenBox(id)).filter((b): b is Rect => b !== undefined);
     if (!boxes.length) return void this.fit();
     const item = { left: Math.min(...boxes.map((b) => b.left)), top: Math.min(...boxes.map((b) => b.top)), right: Math.max(...boxes.map((b) => b.right)), bottom: Math.max(...boxes.map((b) => b.bottom)) };
-    const { dx, dy } = panToReveal(item, this.freeRect(), Math.max(4, GRID * this.view.k));
+    const free = this.freeRect();
+    // A line longer than the free area: the corner of its box may be empty, so its start is shown.
+    const start = ids.length === 1 && this.nodeBox(ids[0]!) === undefined ? this.drawn.routes.get(ids[0]!)?.[0] : undefined;
+    if (start && (item.right - item.left > free.right - free.left || item.bottom - item.top > free.bottom - free.top)) {
+      const x = start.x * this.view.k + this.view.x, y = start.y * this.view.k + this.view.y;
+      Object.assign(item, { left: x, right: x, top: y, bottom: y });
+    }
+    const { dx, dy } = panToReveal(item, free, Math.max(4, GRID * this.view.k));
     if (!dx && !dy) return;
     this.autoFit = false;
     this.setView({ k: this.view.k, x: this.view.x + dx, y: this.view.y + dy });
@@ -1149,7 +1230,7 @@ export class SvgRenderer implements DiagramRenderer {
     el.append(input, status, mk("\u2191", "Previous match (Shift+Enter)", -1), mk("\u2193", "Next match (Enter)", 1));
     const box = { el, input, status, matches: [] as string[], current: -1 };
     this.findBox = box;
-    input.addEventListener("input", () => { box.matches = findMatches(this.findable(), input.value); box.current = -1; status.textContent = findStatus(box.matches.length, -1, input.value); });
+    input.addEventListener("input", () => { box.matches = findMatches(this.findable(), input.value); box.current = -1; status.textContent = findStatus(box.matches.length, -1, input.value); announcer().settle(findCount(box.matches.length, input.value), 500); });
     input.addEventListener("keydown", (e) => {
       e.stopPropagation();
       const a = findKeyAction(e);
@@ -1181,8 +1262,10 @@ export class SvgRenderer implements DiagramRenderer {
     f.current = stepMatch(f.matches.length, f.current, dir);
     f.status.textContent = findStatus(f.matches.length, f.current, f.input.value);
     const id = f.matches[f.current];
-    if (id === undefined) return;
+    if (id === undefined) return announcer().settle(f.status.textContent ?? "");
     this.select([id]);
+    const found = this.vm?.nodes.find((n) => n.id === id);
+    if (found) announcer().settle(`${nodeName(found)}, match ${f.current + 1} of ${f.matches.length}`);
     const box = this.nodeBox(id);
     if (!box) return;
     this.autoFit = false;
@@ -1290,6 +1373,7 @@ export class SvgRenderer implements DiagramRenderer {
     this.lassoEdges = lines;
     this.repaint();
     this.tools.setSelection(this.vm, this.ia.selection);
+    this.announceSelection([...this.ia.selection, ...lines]);
     this.cb.onSelection([...this.ia.selection, ...lines]);
   }
 
@@ -1449,10 +1533,11 @@ export class SvgRenderer implements DiagramRenderer {
       if (e.key === "Escape" && (this.cg || this.quick)) { this.cancelConnect(); e.preventDefault(); return; }
       if (e.key === "Escape" && this.cancelLineGesture()) { e.preventDefault(); return; }
       if (e.key === "Escape" && !this.tool && this.lassoEdges.size > 0 && e.target === svg) { this.ia.setSelection([]); this.applyMixed(new Set()); e.preventDefault(); return; }
-      if (e.key === "Escape" && !this.tool && this.selectedEdge !== undefined) { this.selectedEdge = undefined; this.repaint(); this.tools.setSelection(this.vm, this.ia.selection); }
+      if (e.key === "Escape" && !this.tool && this.selectedEdge !== undefined) { this.selectedEdge = undefined; this.repaint(); this.tools.setSelection(this.vm, this.ia.selection); this.cb.onSelection([...this.ia.selection]); if (!this.ia.selection.length) announcer().settle("nothing selected"); }
       if (e.key === "Escape" && this.tool) { this.setTool(undefined); e.preventDefault(); return; }
       if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey && (this.toolEnter(e) || this.drillKey(e))) return;
       if (this.canvasKey(e)) return;
+      if (e.key === "Escape" && this.ia.selection.length > 0 && !this.ia.busy) announcer().settle("nothing selected");
       if (e.altKey && e.key === "Delete" && !this.editor && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
         const ids = this.selectedEdge !== undefined ? [this.selectedEdge] : [...this.ia.selection];
         if (ids.length) this.cb.onModel({ kind: "deleteFromModel", ids, impact: true });
@@ -1615,7 +1700,7 @@ export class SvgRenderer implements DiagramRenderer {
   private browseEscape(e: KeyboardEvent): boolean {
     if (!this.browse || e.key !== "Escape" || e.target !== this.svg || document.querySelector(".ctx-menu")) return false;
     this.endBrowse();
-    this.say("Moving without selecting ended, selection kept");
+    this.say(keySays.browseEnded);
     e.preventDefault();
     e.stopPropagation();
     return true;
@@ -1656,7 +1741,7 @@ export class SvgRenderer implements DiagramRenderer {
     const sel = this.singleNode();
     if (tool.kind === "add") {
       if (this.pg?.placed) return true;
-      if (sel !== undefined && this.scene.get(sel)?.owner !== undefined) { this.tools.notice("A port cannot contain anything."); return true; }
+      if (sel !== undefined && this.scene.get(sel)?.owner !== undefined) { this.tools.notice(keySays.portHolds); return true; }
       const size = defaultNodeSize(tool.item.kind);
       let area: Box, occupied: Box[];
       if (sel !== undefined) {
@@ -1675,15 +1760,15 @@ export class SvgRenderer implements DiagramRenderer {
       return true;
     }
     if (this.cg) {
-      if (sel === undefined || sel === this.cg.source) { this.say("Choose another element with Tab, then press Enter."); return true; }
+      if (sel === undefined || sel === this.cg.source) { this.say(keySays.chooseAnother); return true; }
       this.pressConnect(this.pointOnNode(sel));
       return true;
     }
-    if (sel === undefined) { this.say("Choose the source with Tab, then press Enter."); return true; }
+    if (sel === undefined) { this.say(keySays.chooseSource); return true; }
     this.toolClick(this.pointOnNode(sel) as PointerInput);
     if (this.cg) {
-      this.showHint("Connecting. Tab and Shift+Tab choose the target. Enter connects. Escape cancels.");
-      this.say(`Connecting from ${this.itemName(sel)}. Tab and Shift+Tab choose the target, Enter connects, Escape cancels.`);
+      this.showHint(keySays.connectHint);
+      this.say(keySays.connecting(this.itemName(sel)));
     }
     return true;
   }
@@ -1695,7 +1780,7 @@ export class SvgRenderer implements DiagramRenderer {
     if (!vm) return;
     const m: KeyMode = { kind, id, list: [], i: -1, dx: 0, dy: 0 };
     const order = this.itemOrder();
-    const refuse = () => this.tools.notice(`${MODE_NAMES[kind]} is not available for this item.`);
+    const refuse = () => this.tools.notice(keySays.notAvailable(MODE_NAMES[kind]));
     if (kind === "reconnectSource" || kind === "reconnectTarget") {
       const e = vm.edges.find((x) => x.id === id), pts = this.drawn.routes.get(id);
       if (!e || !pts || !this.reconnectable(id)) return refuse();
@@ -1754,7 +1839,7 @@ export class SvgRenderer implements DiagramRenderer {
     const picks = m.kind === "reconnectSource" || m.kind === "reconnectTarget" || m.kind === "nestInto" || m.kind === "bend";
     e.preventDefault();
     e.stopPropagation();
-    if (e.key === "Escape") this.endMode(`${MODE_NAMES[m.kind]} left without a change`);
+    if (e.key === "Escape") this.endMode(keySays.left(MODE_NAMES[m.kind]));
     else if (e.repeat && e.key === "Enter") return true;
     else if (e.key === "Enter") this.applyMode(m);
     else if (e.key === "Tab" && picks) this.pickMode(m, e.shiftKey ? -1 : 1);
@@ -1765,7 +1850,7 @@ export class SvgRenderer implements DiagramRenderer {
 
   private pickMode(m: KeyMode, dir: 1 | -1): void {
     m.i = pickStep(m.list.length, m.i, dir);
-    if (m.i < 0) { this.say("There is nothing to choose."); return; }
+    if (m.i < 0) { this.say(keySays.nothingToChoose); return; }
     if (m.kind === "bend") { this.bendSegment(m, m.i); return; }
     const c = m.list[m.i]!;
     if (m.kind === "nestInto") {
@@ -1773,20 +1858,20 @@ export class SvgRenderer implements DiagramRenderer {
       this.dropTarget = problem === undefined ? (c === "" ? {} : { id: c }) : undefined;
       this.dropFrom = m.id;
       this.repaintOverlay();
-      this.say(c === "" ? `The diagram's top level${problem ? `: ${problem}` : ", Enter moves it out"}` : `${this.itemName(c)}${problem ? `: ${problem}` : ", Enter nests it here"}`);
+      this.say(c === "" ? keySays.topLevel(problem) : keySays.container(this.itemName(c), problem));
       return;
     }
     this.moveConnect(this.pointOnNode(c));
     const g = this.cg;
     this.repaintOverlay();
-    this.say(`${this.itemName(c)}${g?.invalid ? `: ${g.invalid}` : ", Enter reconnects the line here"}`);
+    this.say(keySays.reconnectTo(this.itemName(c), g?.invalid));
   }
 
   /** Why the chosen container cannot take the node, or undefined: the same rule as a drop (the lists of `dropFeedbackAt`). */
   private nestProblem(m: KeyMode, c: string): string | undefined {
     if (c === "") return undefined;
     const fb = dropFeedbackAt(this.scene, m.id, { x: -1e9, y: -1e9 });
-    return fb?.invalid.includes(c) ? `${this.itemName(c)} cannot contain ${this.itemName(m.id)}` : undefined;
+    return fb?.invalid.includes(c) ? keySays.cannotContain(this.itemName(c), this.itemName(m.id)) : undefined;
   }
 
   private bendSegment(m: KeyMode, i: number, lead = ""): void {
@@ -1798,7 +1883,7 @@ export class SvgRenderer implements DiagramRenderer {
     m.horizontal = isHorizontal(r.pts[i]!, r.pts[i + 1]!);
     this.rg = { kind: "seg", id: m.id, i, start: { x: 0, y: 0 }, base: r.pts, src: r.src, tgt: r.tgt, moved: false };
     this.repaintOverlay();
-    this.say(`${lead ? lead + " " : ""}Segment ${i + 1} of ${r.pts.length - 1}, ${m.horizontal ? "horizontal, moves up and down" : "vertical, moves left and right"}`);
+    this.say(keySays.segment(i, r.pts.length - 1, m.horizontal, lead));
   }
 
   private arrowMode(m: KeyMode, step: Pt): void {
@@ -1810,18 +1895,18 @@ export class SvgRenderer implements DiagramRenderer {
       this.preview = plan.size ? applyPlan(this.scene, plan) : undefined;
       this.repaint();
       const b = plan.get(m.id) ?? this.scene.get(m.id)?.rel;
-      this.say(b ? `Width ${Math.round((b as { w?: number }).w ?? 0)}, height ${Math.round((b as { h?: number }).h ?? 0)}` : "No change");
+      this.say(b ? keySays.size((b as { w?: number }).w ?? 0, (b as { h?: number }).h ?? 0) : keySays.noChange);
       return;
     }
     if (m.kind === "bend") {
       const d = acrossStep(m.horizontal === true, step);
-      if (d === undefined) { this.say(m.horizontal ? "This segment moves up and down." : "This segment moves left and right."); return; }
+      if (d === undefined) { this.say(keySays.segmentAxis(m.horizontal === true)); return; }
       if (m.horizontal) m.dy += d; else m.dx += d;
     } else { m.dx += step.x; m.dy += step.y; }
     this.moveLineGesture(at(m.dx, m.dy));
     const g = this.rg;
-    if (g && g.moved && !g.out) this.say(m.kind === "bend" ? "That segment cannot move there." : "No change");
-    else this.say(`${m.kind === "bend" ? "Segment" : m.kind === "moveLabel" ? "Label moved" : "Label resized by"} ${describeOffset(m.dx, m.dy)}`);
+    if (g && g.moved && !g.out) this.say(m.kind === "bend" ? keySays.segmentStuck : keySays.noChange);
+    else this.say(keySays.moved(m.kind as "bend" | "moveLabel" | "resizeLabel", describeOffset(m.dx, m.dy)));
   }
 
   private applyMode(m: KeyMode): void {
@@ -1829,15 +1914,15 @@ export class SvgRenderer implements DiagramRenderer {
     switch (m.kind) {
       case "reconnectSource": case "reconnectTarget": {
         const g = this.cg;
-        if (!g || m.i < 0) return refuse("Choose an element with Tab first.");
-        if (g.target === undefined) return refuse(g.invalid ?? "That element cannot be the end of the line.");
+        if (!g || m.i < 0) return refuse(keySays.chooseElement);
+        if (g.target === undefined) return refuse(g.invalid ?? keySays.badEnd);
         const [end, nodeId] = [g.end!, g.target];
         this.endMode();
         this.cb.onModel({ kind: "reconnect", id: m.id, end, nodeId });
         return;
       }
       case "nestInto": {
-        if (m.i < 0) return refuse("Choose a container with Tab first.");
+        if (m.i < 0) return refuse(keySays.chooseContainer);
         const t = m.list[m.i]!;
         const problem = this.nestProblem(m, t);
         if (problem) return refuse(problem);
@@ -1847,15 +1932,15 @@ export class SvgRenderer implements DiagramRenderer {
       }
       case "resize": {
         const { dx, dy } = m;
-        if (!dx && !dy) return void this.endMode("Resize left without a change");
+        if (!dx && !dy) return void this.endMode(keySays.left("Resize"));
         this.endMode();
         this.ia.arrange((s) => planResize(s, m.id, "se", dx, dy, this.ia.snapping), "Resize");
         return;
       }
       default: {
         const g = this.rg;
-        if (!g || !g.moved || (!m.dx && !m.dy)) return void this.endMode(`${MODE_NAMES[m.kind]} left without a change`);
-        if (!g.out) return refuse(m.kind === "bend" ? "That segment cannot move there; move it back or press Escape." : "The label cannot be there.");
+        if (!g || !g.moved || (!m.dx && !m.dy)) return void this.endMode(keySays.left(MODE_NAMES[m.kind]));
+        if (!g.out) return refuse(m.kind === "bend" ? keySays.segmentRefused : keySays.labelRefused);
         this.mode = undefined;
         this.hint.hidden = true;
         this.endLineGesture();
@@ -3028,7 +3113,7 @@ export class SvgRenderer implements DiagramRenderer {
   // ---- metrics and export ----------------------------------------------------------------
 
   /** Draws the scene again (a view option such as line hops changed). */
-  redraw(): void { this.repaint(); }
+  redraw(): void { this.built = undefined; this.repaint(); }
 
   /** The route of a line as it is on the screen, after every drawing pass (issue 873). */
   drawnRoute(id: string): readonly Pt[] | undefined { return this.drawn.routes.get(id); }

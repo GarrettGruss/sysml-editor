@@ -173,6 +173,8 @@ export type Gesture = RequirementsGesture;
 export type HostToWebview =
   | { type: "render"; state: RequirementsState; scope: RequirementsScope; view?: ViewMode; generation: number }
   | { type: "notice"; level: "info" | "error"; message: string }
+  /** The edit the user made in this editor is done: `text` says it for a screen reader (D195). */
+  | { type: "editDone"; text: string }
   | { type: "getMetrics"; requestId: number }
   | { type: "exportPng"; requestId: number }
   | { type: "testGesture"; requestId: number; gesture: Gesture }

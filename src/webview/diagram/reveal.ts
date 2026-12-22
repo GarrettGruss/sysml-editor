@@ -2,9 +2,9 @@
 export interface Rect { left: number; top: number; right: number; bottom: number }
 
 /** One axis. An item that fits is moved only when it is not wholly inside, and then just far enough (with `margin` when both sides allow it).
- *  An item larger than the free span keeps its start in view: its top left corner. */
+ *  An item larger than the free span keeps its start in view, in the first half of the span: its top left corner. */
 function shift(start: number, end: number, lo: number, hi: number, margin: number): number {
-  if (end - start > hi - lo) return start >= lo && start <= hi - margin ? 0 : lo + margin - start;
+  if (end - start > hi - lo) return start >= lo && start <= (lo + hi) / 2 ? 0 : lo + margin - start;
   if (start >= lo && end <= hi) return 0;
   const m = Math.min(margin, (hi - lo - (end - start)) / 2);
   return start < lo ? lo + m - start : hi - m - end;

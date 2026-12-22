@@ -55,7 +55,8 @@ html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: 
 .props-section { font-size: 0.9em; margin: 10px 0 4px; }
 label.props-row.props-check { flex-direction: row; align-items: center; font-size: inherit; color: inherit; }
 .props .props-check input { width: auto; margin: 0 4px 0 0; }
-.props-reason { color: var(--vscode-editorWarning-foreground, inherit); }
+/* The warning colour marks the edge: as text it has less than 4.5:1 in the light theme. */
+.props-reason { color: inherit; border-left: 3px solid var(--vscode-editorWarning-foreground, currentColor); padding-left: 6px; }
 .props-notice { color: var(--vscode-errorForeground, inherit); }
 .props-goto { background: var(--vscode-button-background); color: var(--vscode-button-foreground); border: 1px solid var(--vscode-button-border, transparent); padding: 3px 10px; cursor: pointer; font-family: inherit; font-size: inherit; }
 .props-links { list-style: none; margin: 0 0 4px; padding: 0; }

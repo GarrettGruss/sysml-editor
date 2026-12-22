@@ -1270,6 +1270,7 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
         persist();
         draw();
         break;
+      case "editDone": live.say(m.text); break;
       case "notice":
         notice = { level: m.level, message: m.message };
         live.say(m.message);

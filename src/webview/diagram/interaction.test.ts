@@ -129,16 +129,16 @@ describe("rubber band and tab order", () => {
     expect(rubberBand(scene(), { x: 90, y: 90, w: 430, h: 330 }).sort()).toEqual(["box", "kid", "port"]);
     expect(rubberBand(scene(), { x: 130, y: 170, w: 140, h: 80 })).toEqual(["kid"]);
   });
-  it("orders by reading position", () => {
-    expect(tabOrder(scene())).toEqual(["box", "free", "kid", "port"]);
+  it("orders by reading position, with the ports and the inside of a node right after it", () => {
+    expect(tabOrder(scene())).toEqual(["box", "port", "kid", "free"]);
   });
   it("puts each line after its source, ordered by where it ends", () => {
     const lines = [{ id: "l2", source: "box", target: "kid" }, { id: "l1", source: "box", target: "free" }, { id: "l3", source: "kid", target: "port" }];
     // `free` lies above `kid`, so the line to it comes first.
-    expect(tabOrder(scene(), lines)).toEqual(["box", "l1", "l2", "free", "kid", "l3", "port"]);
+    expect(tabOrder(scene(), lines)).toEqual(["box", "l1", "l2", "port", "kid", "l3", "free"]);
   });
   it("keeps a line whose source is not drawn reachable, at the end", () => {
-    expect(tabOrder(scene(), [{ id: "z", source: "gone", target: "box" }, { id: "a", source: "gone", target: "box" }])).toEqual(["box", "free", "kid", "port", "a", "z"]);
+    expect(tabOrder(scene(), [{ id: "z", source: "gone", target: "box" }, { id: "a", source: "gone", target: "box" }])).toEqual(["box", "port", "kid", "free", "a", "z"]);
   });
   it("steps through the order and leaves it at both ends", () => {
     const o = ["a", "b", "c"];
@@ -316,7 +316,7 @@ describe("Interaction", () => {
     t.ia.keyDown({ key: "Tab", shift: false, mod: false });
     expect(t.ia.selection).toEqual(["box"]);
     t.ia.keyDown({ key: "Tab", shift: false, mod: false });
-    expect(t.ia.selection).toEqual(["free"]);
+    expect(t.ia.selection).toEqual(["port"]);
     t.ia.keyDown({ key: "Tab", shift: true, mod: false });
     expect(t.ia.selection).toEqual(["box"]);
     expect(t.ia.keyDown({ key: "Tab", shift: true, mod: false })).toBe(false);

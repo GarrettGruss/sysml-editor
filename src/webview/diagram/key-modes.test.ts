@@ -1,16 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { MODE_NAMES, acrossStep, arrowStep, describeOffset, firstFreeSpot, modeHint, pickStep, toggleAnnouncement, toggled, type ModeKind } from "./key-modes.js";
-
-describe("modeHint", () => {
-  test("every mode says its name, which keys work and how to leave", () => {
-    for (const k of Object.keys(MODE_NAMES) as ModeKind[]) {
-      const h = modeHint(k);
-      expect(h.startsWith(MODE_NAMES[k])).toBe(true);
-      expect(h).toMatch(/Escape leaves/);
-      if (k !== "browse") expect(h).toMatch(/Enter applies/);
-    }
-  });
-});
+import { acrossStep, arrowStep, firstFreeSpot, pickStep, toggled } from "./key-modes.js";
 
 describe("pickStep", () => {
   test("starts at the first or last and wraps", () => {
@@ -34,10 +23,6 @@ describe("arrows", () => {
     expect(acrossStep(false, { x: 8, y: 0 })).toBe(8);
     expect(acrossStep(false, { x: 0, y: 8 })).toBeUndefined();
   });
-  test("an offset is described in words", () => {
-    expect(describeOffset(8, -16)).toBe("8 right, 16 up");
-    expect(describeOffset(0, 0)).toBe("no change");
-  });
 });
 
 describe("firstFreeSpot", () => {
@@ -59,6 +44,5 @@ describe("toggled", () => {
   test("adds, then removes", () => {
     expect(toggled(["a"], "b")).toEqual({ list: ["a", "b"], added: true });
     expect(toggled(["a", "b"], "a")).toEqual({ list: ["b"], added: false });
-    expect(toggleAnnouncement("part x", true, 2)).toBe("Added part x, 2 selected");
   });
 });

@@ -27,6 +27,15 @@ describe("keyAction", () => {
       for (const m of ["ctrlKey", "metaKey", "altKey"] as const) expect(keyAction(k(key, { [m]: true, shiftKey: key === "F10" }))).toBeUndefined();
     }
   });
+  test("German, French and numpad keys, and an input method", () => {
+    expect(keyAction(k("=", { shiftKey: true }))).toBe("zoomIn"); // German: Shift+0
+    expect(keyAction(k("0", { shiftKey: true }))).toBe("fit"); // French digits need Shift
+    expect(keyAction(k("1", { shiftKey: true }))).toBe("actual");
+    expect(keyAction(k("_"))).toBeUndefined(); // French: a key of its own
+    expect(keyAction(k("+"))).toBe("zoomIn"); // German, and the numpad
+    expect(keyAction(k("Process"))).toBeUndefined();
+    expect(keyAction(k("0", { isComposing: true }))).toBeUndefined();
+  });
   test("F10 alone, Shift+Home and other keys are left alone", () => {
     expect(keyAction(k("F10"))).toBeUndefined();
     expect(keyAction(k("Home", { shiftKey: true }))).toBeUndefined();

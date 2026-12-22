@@ -40,11 +40,11 @@ export const KEYMAP: readonly KeyRow[] = [
 ];
 
 /** The part of a keyboard event that decides the action. */
-export interface KeyLike { key: string; shiftKey: boolean; ctrlKey: boolean; metaKey: boolean; altKey: boolean }
+export interface KeyLike { key: string; shiftKey: boolean; ctrlKey: boolean; metaKey: boolean; altKey: boolean; /** An input method is composing: the key belongs to it. */ isComposing?: boolean }
 
 /** The canvas action a key stands for, or undefined. A key with Ctrl, Cmd or Alt is never one of these (Ctrl+0 and Ctrl+= zoom the window, Alt+Tab belongs to the system). */
 export function keyAction(e: KeyLike): KeyAction | undefined {
-  if (e.ctrlKey || e.metaKey || e.altKey) return undefined;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return undefined;
   switch (e.key) {
     case " ": return e.shiftKey ? "toggle" : undefined;
     case "Tab": return e.shiftKey ? "prev" : "next";
@@ -54,9 +54,11 @@ export function keyAction(e: KeyLike): KeyAction | undefined {
     case "F10": return e.shiftKey ? "menu" : undefined;
     // `+` needs Shift on many layouts, so Shift does not matter for the zoom keys.
     case "+": case "=": return "zoomIn";
-    case "-": case "_": return "zoomOut";
-    case "0": return e.shiftKey ? undefined : "fit";
-    case "1": return e.shiftKey ? undefined : "actual";
+    case "-": return "zoomOut";
+    case "_": return e.shiftKey ? "zoomOut" : undefined; // a key of its own on a French layout
+    // Digits need Shift on a French layout; where they do not, Shift gives another character and another `key`.
+    case "0": return "fit";
+    case "1": return "actual";
     default: return undefined;
   }
 }
