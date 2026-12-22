@@ -120,7 +120,7 @@ export type { ConnectRelation, NodeCommand };
 
 export type AlignCommand = "alignLeft" | "alignRight" | "alignTop" | "alignBottom" | "alignCenter" | "alignMiddle" | "distributeHorizontal" | "distributeVertical" | "arrangeRow" | "arrangeColumn" | "arrangeGrid" | "sameWidth" | "sameHeight" | "sameSize";
 /** The bar problems of a drawn diagram (webview `bar.ts`), and the area it covers. */
-export interface BarSummary { meetsBar: boolean; crossings: number; problems: { code: string; /** How many there are; `items` names the first 10. */ count: number; items: string[]; message: string }[]; width: number; height: number }
+export interface BarSummary { meetsBar: boolean; crossings: number; /** The first 10 crossings, also when there are few enough. */ crossingItems?: string[]; problems: { code: string; /** How many there are; `items` names the first 10. */ count: number; items: string[]; message: string }[]; width: number; height: number }
 
 export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | AlignCommand;
 

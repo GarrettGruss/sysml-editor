@@ -233,3 +233,100 @@ fn a_line_named_in_elements_is_not_counted_as_left_out() {
     ]);
     assert_eq!(left_out(&answer(&a, 1)).0, 0, "{}", answer(&a, 1));
 }
+
+/// The lines of the diagram as sorted `source -> target` names of what the nodes show.
+fn lines_of(a: &Applied) -> Vec<String> {
+    let text = &a
+        .files
+        .iter()
+        .find(|f| f.0.ends_with("d.sysmld"))
+        .unwrap()
+        .1;
+    let doc: Value = serde_json::from_str(text).unwrap();
+    let name = |id: &Value| {
+        let nodes = doc["nodes"].as_array().unwrap();
+        let n = nodes.iter().find(|n| n["id"] == *id).unwrap();
+        n["ref"].as_str().unwrap().to_string()
+    };
+    let mut out: Vec<String> = doc["edges"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| format!("{} -> {}", name(&e["source"]), name(&e["target"])))
+        .collect();
+    out.sort();
+    out
+}
+
+const NESTED: &str = "package N {
+  part def S {
+    part e { part p; part q; part z; }
+    part f { part r; }
+    connect e.p to e.q;
+    connect e.p to f.r;
+    connect e.q to f.r;
+  }
+}
+";
+
+/// A line that cannot be drawn at first (both ends fall on the one node `e`, or an end is not
+/// shown) is drawn when a later element of the same call shows its end: one call gives what one
+/// call for each element gives, whatever the order.
+#[test]
+fn a_line_that_failed_first_is_drawn_when_its_end_comes_later_in_the_same_call() {
+    let run = |ops: &[Op]| {
+        let files = vec![SourceFile {
+            uri: "file:///w/m.sysml".into(),
+            file: "m.sysml".into(),
+            text: NESTED.into(),
+        }];
+        run_ops(
+            "file:///w/",
+            files,
+            vec![],
+            vec![],
+            &Sidecar::default(),
+            ops,
+            true,
+        )
+        .unwrap_or_else(|f| panic!("{}", f.error))
+    };
+    let all = [
+        "N::S::e::p -> N::S::e::q",
+        "N::S::e::p -> N::S::f::r",
+        "N::S::e::q -> N::S::f::r",
+    ];
+    for order in [
+        ["e", "e::z", "e::p", "e::q", "f", "f::r"],
+        ["f", "e", "e::z", "e::q", "f::r", "e::p"],
+        ["e::p", "f::r", "e::z", "e::q", "f", "e"],
+    ] {
+        let names: Vec<String> = order.iter().map(|x| format!("N::S::{x}")).collect();
+        for kind in ["general", "interconnection"] {
+            let start = || [create("N::S", kind, json!([])), remove(json!(["N::S"]))];
+            let mut once = start().to_vec();
+            once.push(add(json!(names), None));
+            assert_eq!(lines_of(&run(&once)), all, "{kind} {order:?}");
+            let mut each = start().to_vec();
+            each.extend(names.iter().map(|n| add(json!([n]), None)));
+            assert_eq!(lines_of(&run(&each)), all, "{kind} {order:?} one by one");
+            let made = run(&[create("N::S", kind, json!(names))]);
+            assert_eq!(lines_of(&made), all, "{kind} {order:?} created");
+        }
+    }
+}
+
+/// Each operation of a transaction reads the model the ones before it left.
+#[test]
+fn an_operation_after_a_model_edit_sees_the_new_model() {
+    let a = run(&[
+        create("P", "general", json!(["P::A", "P::C"])),
+        op(
+            "sysml_create_relationship",
+            json!({"kind": "dependency", "source": "P::A", "target": "P::D"}),
+        ),
+        add(json!(["P::D"]), Some(json!(["dependency", "allocation"]))),
+    ]);
+    let d = drawn(&answer(&a, 2));
+    assert!(d.iter().any(|x| x == "dependency P::A -> P::D"), "{d:?}");
+}

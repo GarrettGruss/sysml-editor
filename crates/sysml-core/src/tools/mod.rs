@@ -37,7 +37,7 @@ use std::sync::OnceLock;
 
 pub use diagram_tools::check::{check_diagrams, diagnostic_json};
 pub use diagram_tools::list::{
-    list_build, list_check, list_init, reports_json, BuildOptions, ListRun,
+    list_build, list_check, list_init, missing_list, reports_json, BuildOptions, ListRun,
 };
 pub use schema::validate_schema;
 
@@ -158,6 +158,7 @@ pub const CORE_TOOLS: &[&str] = &[
     "sysml_read_diagram",
     "sysml_remove_from_diagram",
     "sysml_layout_diagram",
+    "sysml_build_diagrams",
     "sysml_apply_diagram_aspect",
     "sysml_diagram_view",
     "sysml_show_hide_diagram_members",
@@ -260,6 +261,7 @@ pub fn call(ctx: &ToolContext, name: &str, input: &Value) -> ToolOutcome {
         | "sysml_read_diagram"
         | "sysml_remove_from_diagram"
         | "sysml_layout_diagram"
+        | "sysml_build_diagrams"
         | "sysml_apply_diagram_aspect"
         | "sysml_diagram_view"
         | "sysml_show_hide_diagram_members"
