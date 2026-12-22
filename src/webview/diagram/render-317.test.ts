@@ -72,7 +72,7 @@ describe("edge labels sit off boxes and other lines, near their own (#317)", () 
       for (const n of vm.nodes) {
         const b = abs.get(n.id);
         if (!b) continue;
-        const box = inside(l, b) ? { ...b, h: Math.min(b.h, describeBox(n, measure).bodyTop) } : b;
+        const box = inside(l, b) ? { ...b, h: Math.min(b.h, describeBox(n, measure, b.w).bodyTop) } : b;
         expect(overlaps(l, box), `${id} label ${JSON.stringify(l)} overlaps ${n.id} ${JSON.stringify(box)}`).toBe(false);
       }
     }

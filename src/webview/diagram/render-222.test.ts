@@ -77,7 +77,7 @@ describe("container header bands (#222)", () => {
     const ids = new Set(vm.nodes.map((n) => n.parent).filter((x): x is string => x !== undefined));
     for (const n of vm.nodes.filter((m) => ids.has(m.id) && abs.has(m.id))) {
       const b = abs.get(n.id)!;
-      const band = { x: b.x, y: b.y, w: b.w, h: Math.min(b.h, describeBox(n, measure).bodyTop) };
+      const band = { x: b.x, y: b.y, w: b.w, h: Math.min(b.h, describeBox(n, measure, b.w).bodyTop) };
       for (const e of vm.edges) {
         const pts = svg.routes.get(e.id);
         if (pts && !e.fixed) expect(routeThroughBox(pts, band), `${e.id} through header of ${n.id}`).toBe(false);

@@ -3,7 +3,6 @@
  * Pure: no `vscode` import, no positions and no locale, so the extension's Diagram Outline view and the web viewer's HTML outline build
  * the same list, and equal input gives equal text.
  */
-import { typeNamer } from "./type-names.js";
 import { laneNameOf } from "./lane-plan.js";
 import { contextName, nodeName } from "./spoken.js";
 import type { ViewModel, VmEdge, VmNode } from "./view-model.js";
@@ -90,7 +89,7 @@ class Builder {
 
   nodeLabel(n: VmNode): string {
     const lane = n.pin ? undefined : laneNameOf(this.vm, n.id);
-    const text = n.pin ? `${portName(n)}${n.pin.type ? ` : ${typeNamer([])(n.pin.type)}` : ""}` : `${nodeName(n)}${lane ? ` in ${lane}` : ""}`;
+    const text = n.pin ? `${portName(n)}${n.pin.type ? ` : ${n.pin.shownType ?? n.pin.type}` : ""}${n.props?.multiplicity ? ` ${n.props.multiplicity}` : ""}` : `${nodeName(n)}${lane ? ` in ${lane}` : ""}`;
     return n.faded ? `${text}, faded` : text;
   }
 

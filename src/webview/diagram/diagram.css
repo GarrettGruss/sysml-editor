@@ -188,7 +188,7 @@ svg, svg * { -webkit-user-select: none; user-select: none; }
 /* Less detail when zoomed out: view only. The detail goes, the large name (drawn by zoom-detail.ts) comes; boxes and lines stay. */
 .diagram .zd-big { display: none; }
 .diagram.zd-low .zd-big { display: inline; }
-.diagram.zd-low [data-zd="d"], .diagram.zd-low [data-edge-label], .diagram.zd-low [data-zd-on] [data-zd="n"] { display: none; }
+.diagram.zd-low [data-zd="d"], .diagram.zd-low [data-edge-label], .diagram.zd-low [data-label-ground], .diagram.zd-low [data-zd-on] [data-zd="n"] { display: none; }
 .zd-tip { position: fixed; z-index: 11; pointer-events: none; padding: 2px 6px; max-width: 40vw; background: var(--vscode-editorHoverWidget-background, var(--vscode-editorWidget-background)); color: var(--vscode-editorHoverWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-editorHoverWidget-border, var(--vscode-contrastBorder, transparent)); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
 /* Focus on the selected element: the rest is dimmed to 0.6 (text stays above 3:1 in the light and dark themes), a faded node keeps its own 0.35. */
 .diagram.focus-on .fc-dim { opacity: 0.6; }

@@ -28,7 +28,7 @@ import { markerAt, markerRect, markerSvg, pinShift, type MarkerSpec } from "./ma
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
 import { addBend, adjustRoute, staleRoute, moveEndToSnap, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
 import { clean, pickEdge, routeFits, type Side } from "./routing.js";
-import { afterIndexOf, landingIndex, lifelineHandle, messageRowYs, ordinalOf, defaultNodeSize, handleOwner, endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleKey, handleKeyActs, handleRelation, handleSides, hasHandles, inHandleZone, nearestLifeline, pickerKey, sideAt, successorPlacement } from "./connect.js";
+import { afterIndexOf, landingIndex, lifelineHandle, messageRowYs, ordinalOf, defaultNodeSize, handleOwner, endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleKey, handleKeyActs, handleRelation, handleSides, hasHandles, inHandleZone, lineRelation, nearestLifeline, pickerKey, sideAt, successorPlacement } from "./connect.js";
 import { handlePickerItems, quickBarItems, type PaletteItem } from "../../diagram/palette.js";
 import { buildScene } from "./scene.js";
 import { looksLikeShorthand, parseShorthand } from "../../shared/shorthand-parse.js";
@@ -2063,7 +2063,7 @@ export class SvgRenderer implements DiagramRenderer {
       const here = end === "source" ? e.source : e.target, other = end === "source" ? e.target : e.source;
       m.list = order.filter((x) => vm.nodes.some((n) => n.id === x) && x !== here && (x !== other || e.style === "transition"));
       const at = end === "source" ? pts[0]! : pts[pts.length - 1]!;
-      this.cg = { kind: "reconnect", source: other, relation: e.style as ConnGesture["relation"], edge: id, end, at, start: at, down: false, moved: true, sticky: false };
+      this.cg = { kind: "reconnect", source: other, relation: lineRelation(e.style), edge: id, end, at, start: at, down: false, moved: true, sticky: false };
     } else if (kind === "nestInto") {
       const fb = this.nestChoices(id);
       if (!it || !fb) return refuse();
@@ -2852,7 +2852,7 @@ export class SvgRenderer implements DiagramRenderer {
   private startReconnect(id: string, end: "source" | "target", p: Pt): void {
     const e = this.vm?.edges.find((x) => x.id === id);
     if (!e) return;
-    this.cg = { kind: "reconnect", source: end === "source" ? e.target : e.source, relation: e.style as ConnGesture["relation"], edge: id, end, at: p, start: p, down: true, moved: false, sticky: false };
+    this.cg = { kind: "reconnect", source: end === "source" ? e.target : e.source, relation: lineRelation(e.style), edge: id, end, at: p, start: p, down: true, moved: false, sticky: false };
     this.moveConnect(p, false);
   }
 
@@ -2917,7 +2917,7 @@ export class SvgRenderer implements DiagramRenderer {
     const n = this.vm?.nodes.find((x) => x.id === id);
     const box = this.scene.get(id)?.abs;
     if (!n || !n.doc || !box) return false;
-    const a = describeBox(n, this.measure).docArea;
+    const a = describeBox(n, this.measure, box.w).docArea;
     return !!a && p.x >= box.x && p.x <= box.x + box.w && p.y >= box.y + a.y - 2 && p.y <= box.y + a.y + a.h + 2;
   }
 
@@ -3019,13 +3019,13 @@ export class SvgRenderer implements DiagramRenderer {
     }
     const original = n.props.documentation ?? "";
     this.editing = id;
-    const c = describeBox(n, this.measure);
+    const c = describeBox(n, this.measure, box.w);
     const r = this.svg.getBoundingClientRect();
     const top = c.docArea ? box.y + c.docArea.y - 2 : box.y + c.headerH;
     const k = this.view.k;
     this.editor = new InlineInput({
       left: r.left + this.view.x + (box.x + 4) * k, top: r.top + this.view.y + top * k, width: Math.max(180, (box.w - 8) * k), anchor: { x: box.x + 4, y: top },
-      anchorNow: () => { const b = this.scene.get(id)?.abs; const nn = this.vm?.nodes.find((x) => x.id === id); if (!b || !nn) return undefined; const cc = describeBox(nn, this.measure); return { x: b.x + 4, y: cc.docArea ? b.y + cc.docArea.y - 2 : b.y + cc.headerH }; },
+      anchorNow: () => { const b = this.scene.get(id)?.abs; const nn = this.vm?.nodes.find((x) => x.id === id); if (!b || !nn) return undefined; const cc = describeBox(nn, this.measure, b.w); return { x: b.x + 4, y: cc.docArea ? b.y + cc.docArea.y - 2 : b.y + cc.headerH }; },
       height: Math.max(56, ((c.docArea?.h ?? 0) + 14) * k),
       value: original, multiline: true, purpose: "doc", label: `Description of ${n.props.name ?? n.label}`,
       onCommit: (v) => {
@@ -3248,7 +3248,7 @@ export class SvgRenderer implements DiagramRenderer {
         const n = this.vm?.nodes.find((x) => x.id === g.id);
         const box = this.scene.get(g.id)?.abs;
         if (!n || !box) throw new Error(`no node ${g.id}`);
-        const c = describeBox(n, this.measure);
+        const c = describeBox(n, this.measure, box.w);
         const label = c.rows.find((r) => r.kind === "label");
         const at: Pt = g.area === "doc"
           ? (c.docArea ? { x: box.x + box.w / 2, y: box.y + c.docArea.y + c.docArea.h / 2 } : (() => { throw new Error(`node ${g.id} shows no description`); })())

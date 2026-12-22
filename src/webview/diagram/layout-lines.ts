@@ -45,7 +45,7 @@ export function routeTogether(vm: ViewModel, abs: ReadonlyMap<string, Box>, meas
   const obstacles: { box: Box; id?: string }[] = [];
   for (const n of vm.nodes) if (n.shape !== "port" && abs.has(n.id)) obstacles.push({ box: abs.get(n.id)!, id: n.id });
   const contents = new Map<string, ReturnType<typeof describeBox>>();
-  const content = (n: VmNode) => { let c = contents.get(n.id); if (!c) contents.set(n.id, (c = describeBox(n, measure))); return c; };
+  const content = (n: VmNode) => { let c = contents.get(n.id); if (!c) contents.set(n.id, (c = describeBox(n, measure, abs.get(n.id)?.w))); return c; };
   for (const n of vm.nodes) if (holders.has(n.id) && abs.has(n.id)) { const b = abs.get(n.id)!; obstacles.push({ box: { ...b, h: Math.min(b.h, content(n).bodyTop) } }); }
   const loops = new Map<string, (string | undefined)[]>();
   for (const e of vm.edges) if (e.source === e.target && !e.fixed && abs.has(e.source)) loops.set(e.source, [...(loops.get(e.source) ?? []), e.label]);

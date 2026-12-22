@@ -1497,6 +1497,38 @@ fn is_structure_view(doc: &Value) -> bool {
     )
 }
 
+/// The node a step of the root of an Action Flow view goes into when it is added: the root's frame, or the nearest shown action
+/// on the way up (#1009). The rule of creation: only steps the root owns, directly or through the part usages it owns.
+fn step_parent(ctx: &ToolContext, doc: &Value, res: &Resolution, n: N) -> Option<String> {
+    let p = ctx.project;
+    if doc["kind"] != "actionFlow" || !bm::is_action_node(p, n) {
+        return None;
+    }
+    let root_qn = doc["root"].as_str()?;
+    let shown = |o: Eid| {
+        items(doc, "nodes")
+            .iter()
+            .find(|i| res.get(id_of(i)).copied().flatten() == Some(N::El(o)))
+            .map(|i| id_of(i).to_string())
+    };
+    let mut near: Option<String> = None;
+    let mut cur = bm::owner_of(p, n);
+    while let Some(o) = cur {
+        let x = p.ws.el(o);
+        if x.qualified_name.as_deref() == Some(root_qn) {
+            return near.or_else(|| shown(o));
+        }
+        if !(x.is_usage && (is_performer_kind(&x.kind) || bm::is_action_node(p, N::El(o)))) {
+            return None;
+        }
+        if near.is_none() {
+            near = shown(o);
+        }
+        cur = p.ws.owner(o);
+    }
+    None
+}
+
 /// How many owners an element has above it.
 fn depth_of(ctx: &ToolContext, n: N) -> usize {
     let ws = &ctx.project.ws;
@@ -1655,6 +1687,9 @@ pub(super) fn add_elements(
         }
         if parent.is_none() {
             parent = nearest_owner_node(ctx, &out.doc, &res0, el);
+        }
+        if parent.is_none() {
+            parent = step_parent(ctx, &out.doc, &res0, el);
         }
         let a = add_element(ctx, r, uri, &out.doc, el, parent.as_deref(), None)?;
         out.doc = a.doc;
@@ -3375,7 +3410,10 @@ fn create_behavior(
             let a = add_element(ctx, r, uri, doc, N::El(m), Some(id), None)?;
             *doc = a.doc;
             if let Some(mid) = a.id {
-                if depth < 8 && bm::members_of(p, m).into_iter().any(shown) {
+                if depth < 8
+                    && (bm::members_of(p, m).into_iter().any(shown)
+                        || (kind == "actionFlow" && !performed_steps(ctx, m, 0).is_empty()))
+                {
                     add_tree(
                         ctx,
                         r,

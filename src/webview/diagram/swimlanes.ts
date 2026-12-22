@@ -252,7 +252,7 @@ export function layoutLanes(vm: ViewModel, measure: Measure): LayoutResult | und
   for (const [owner, ps] of pins) {
     const ob = res.boxes.get(owner);
     if (!ob) continue;
-    const top = describeBox(byId.get(owner)!, measure).headerH;
+    const top = describeBox(byId.get(owner)!, measure, ob.w).headerH;
     const sides: VmNode[][] = [[], []];
     for (const p of ps) sides[p.pin?.direction === "in" ? 0 : p.pin?.direction === "out" ? 1 : sides[0]!.length <= sides[1]!.length ? 0 : 1]!.push(p);
     sides.forEach((list, side) => list.forEach((p, k) => {

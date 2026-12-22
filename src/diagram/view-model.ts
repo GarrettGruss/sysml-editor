@@ -17,7 +17,7 @@ import { allocationLines, type IdResolver } from "./allocation-lines.js";
 import { nestFamily } from "../shared/nest-family.js";
 import { unescapeTerminator } from "../shared/terminator.js";
 import { DOC_SHAPES } from "./authoring.js";
-import { typeNamer } from "./type-names.js";
+import { markTrigger, typeMark, typeNamer } from "./type-names.js";
 import type { DiagramGroup } from "../shared/diagram-groups.js";
 import { bannerOf, frameOf, nodeStyleOf, exposedPackage, hidesInherited, isFlagged, showsIcons, hiddenCompartments, layoutDirectionOf, showsContainment, showsQuickHandles, showsSequenceContext, showsSwimlanes, showsLegend, visibleDocument } from "./style.js";
 
@@ -71,7 +71,7 @@ export interface VmNode {
   /** Nesting by dropping (D33): the family of declarations that nest into each other (`state`, `action`, `part`, or `package`), and whether this node can be dragged into another. */
   nest?: { family: string; movable: boolean };
   /** A parameter pin of an Action Flow action (D36): a directed feature drawn on its owner's border (shape `port`, `attachedTo` the action). `id` of a pin the diagram does not store starts with `pin:`. */
-  pin?: { direction: string; qualifiedName?: string; type?: string };
+  pin?: { direction: string; qualifiedName?: string; type?: string; /** The type as the diagram shows it (its last name), when that differs from `type`. */ shownType?: string };
   /** Tooltip text (a pin's type). */
   tooltip?: string;
   /** An action of an Action Flow view: the part usage that owns its `perform action` (D223). Its `path` heads the lane, `type` follows the name. */
@@ -247,9 +247,15 @@ export function shapeOf(e: Element, kind: DiagramKind): ShapeKind {
   return e.isDefinition ? "definition" : "usage";
 }
 
-function typed(e: Element): string {
-  return (e.types.length ? ` : ${e.types.join(", ")}` : "") + (e.multiplicity ? ` ${e.multiplicity}` : "");
+/** A name written in `from`, marked as a type (`type-names.ts`): the marks are gone when `buildViewModel` returns. */
+const markIn = (index: ModelReader, from: Element, written: string, name = written): string => typeMark(written, index.resolve(name, from)?.qualifiedName);
+
+function typed(e: Element, index: ModelReader): string {
+  return typedOnly(e, index) + (e.multiplicity ? ` ${e.multiplicity}` : "");
 }
+
+/** The types alone, without the multiplicity. */
+const typedOnly = (e: Element, index: ModelReader): string => (e.types.length ? ` : ${e.types.map((t, i) => markIn(index, e, t, e.typeNames[i])).join(", ")}` : "");
 
 /** A lifeline for an unnamed part that redefines another (`ref part :>> driver`) is labelled with that name. */
 function participantLabel(e: Element): string {
@@ -257,10 +263,10 @@ function participantLabel(e: Element): string {
   return (r !== undefined ? r.split(/::|\./).pop() : undefined) ?? "(unnamed)";
 }
 
-function labelOf(e: Element, shape: ShapeKind): string {
+function labelOf(e: Element, shape: ShapeKind, index: ModelReader): string {
   const name = e.name ?? "(unnamed)";
   if (shape === "requirement") return e.shortName ? `<${e.shortName}> ${name}` : name;
-  if (shape === "usage" || shape === "port" || shape === "lifeline" || shape === "action") return name + typed(e);
+  if (shape === "usage" || shape === "port" || shape === "lifeline" || shape === "action") return name + typed(e, index);
   if (shape === "start" || shape === "done" || shape === "fork" || shape === "decision") return e.name ?? "";
   return name;
 }
@@ -299,7 +305,7 @@ function compartmentsOf(e: Element, shown: Set<Element>, index: ModelReader, wit
       // Lines of a node that is itself inherited (or lies beneath an inherited feature) are inherited too.
       if (inheritedOwner !== undefined) g.inherited[g.lines.length] = inheritedOwner;
       row(g, m, inheritedOwner);
-      g.lines.push(directed(m) + name + typed(m));
+      g.lines.push(directed(m) + name + typed(m, index));
     }
   }
   // Features inherited through typing and specialization, after the own ones.
@@ -308,7 +314,7 @@ function compartmentsOf(e: Element, shown: Set<Element>, index: ModelReader, wit
     const g = group(portionOf(index, member) ?? (member.direction && member.kind !== "port" ? "parameter" : member.kind));
     g.inherited[g.lines.length] = declaredIn.qualifiedName ?? declaredIn.name ?? "";
     row(g, member, g.inherited[g.lines.length]);
-    g.lines.push(directed(member) + member.name + typed(member));
+    g.lines.push(directed(member) + member.name + typed(member, index));
   }
   return [...groups].map(([kind, g]) => ({ title: kind.endsWith("s") ? kind : kind + "s", lines: g.lines, ...(Object.keys(g.inherited).length ? { inherited: g.inherited } : {}), ...(Object.keys(g.rows).length ? { rows: g.rows } : {}) }));
 }
@@ -330,10 +336,10 @@ function propsOf(el: Element, inherited: boolean, blocked: string | undefined): 
 
 const REQUIREMENT_PARTS: readonly [kind: string, title: string][] = [["require constraint", "require"], ["assume constraint", "assume"], ["stakeholder", "stakeholders"], ["frame concern", "frames"]];
 
-function requirementPartCompartments(e: Element, shown: Set<Element>): Compartment[] {
+function requirementPartCompartments(e: Element, shown: Set<Element>, index: ModelReader): Compartment[] {
   const out: Compartment[] = [];
   for (const [kind, title] of REQUIREMENT_PARTS) {
-    const lines = e.members.filter((m) => m.kind === kind && !shown.has(m)).map((m) => `${m.name ?? kind}${m.references.length ? ` ::> ${m.references.join(", ")}` : ""}${m.types.length ? ` : ${m.types.join(", ")}` : ""}`);
+    const lines = e.members.filter((m) => m.kind === kind && !shown.has(m)).map((m) => `${m.name ?? kind}${m.references.length ? ` ::> ${m.references.map((r) => markIn(index, m, r)).join(", ")}` : ""}${typedOnly(m, index)}`);
     if (lines.length) out.push({ title, lines });
   }
   return out;
@@ -356,6 +362,9 @@ export function transitionLabel(name: string | undefined, t: { trigger?: string;
   return (n ? (body ? `${n}: ${body}` : n) : body).replace(/\s+/g, " ");
 }
 
+/** A transition whose trigger has its type marked; the guard and the effect are expressions and stay as they are. */
+const triggerMarked = <T extends { trigger?: string }>(t: T, index: ModelReader, owner: Element): T => (t.trigger ? { ...t, trigger: markTrigger(t.trigger, (n) => index.resolve(n, owner)?.qualifiedName) } : t);
+
 /** A message's label is its exact name, plus ` : PayloadType` when the message has an `of` type. */
 export function messageLabel(name: string | undefined, itemType: string | undefined): string {
   return [name, itemType].filter((x) => x !== undefined).join(" : ");
@@ -374,19 +383,20 @@ function behaviorEdge(index: ModelReader, el: Element): Partial<VmEdge> {
   if (el.kind === "flow" || el.kind === "succession flow" || f) {
     if (!f) return {};
     const nm = f.statement.name;
-    const lbl = f.item !== undefined && nm !== undefined && nm !== f.item ? `${nm} : ${f.item}` : (f.item ?? `${f.sourceText} \u2192 ${f.targetText}`);
+    const item = f.item !== undefined ? typeMark(f.item, (index.resolve(f.item, el) ?? index.resolve(f.item, owner))?.qualifiedName) : undefined;
+    const lbl = item !== undefined && nm !== undefined && nm !== f.item ? `${nm} : ${item}` : (item ?? `${f.sourceText} \u2192 ${f.targetText}`);
     return { label: lbl };
   }
   if (el.kind === "transition") {
     const t = analyze(index, owner).transitions.find((x) => x.statement === el);
     if (!t) return {};
-    const text = transitionLabel(el.name, t);
+    const text = transitionLabel(el.name, triggerMarked(t, index, owner));
     return { ...(text ? { label: text } : {}), transition: { trigger: t.trigger ?? "", guard: t.guard ?? "", effect: t.effect ?? "" } };
   }
   if (el.kind === "message") {
     const m = interactionOf(index, owner).messages.find((x) => x.statement === el);
     if (!m) return {};
-    const name = messageLabel(m.name, m.itemType);
+    const name = messageLabel(m.name, m.itemType !== undefined ? typeMark(m.itemType, (index.resolve(m.itemType, el) ?? index.resolve(m.itemType, owner))?.qualifiedName) : undefined);
     const reply = interactionOf(index, owner).messages.some((x) => x.order < m.order && x.fromParticipant === m.toParticipant && x.toParticipant === m.fromParticipant);
     return { fixed: true, order: m.order, unordered: m.unordered, label: name || "message", ...(reply ? { reply: true } : {}) };
   }
@@ -449,8 +459,8 @@ function addPins(nodes: VmNode[], resolution: Resolution, index: ModelReader, re
     for (const { member } of directed) directions.set(member.name!, (directions.get(member.name!) ?? new Set()).add(member.direction!));
     for (const { member, from } of directed) {
       const type = member.types.join(", ");
-      const pin = { direction: member.direction!, ...(member.qualifiedName !== undefined ? { qualifiedName: member.qualifiedName } : {}), ...(type ? { type } : {}) };
-      const tooltip = `${member.direction} ${member.name}${type ? ` : ${type}` : ""}${from ? ` (inherited from ${from.name ?? from.kind})` : ""}`;
+      const pin = { direction: member.direction!, ...(member.qualifiedName !== undefined ? { qualifiedName: member.qualifiedName } : {}), ...(type ? { type, shownType: typedOnly(member, index).slice(3) } : {}) };
+      const tooltip = `${member.direction} ${member.name}${type ? ` : ${type}` : ""}${member.multiplicity ? ` ${member.multiplicity}` : ""}${from ? ` (inherited from ${from.name ?? from.kind})` : ""}`;
       // Pins belong to their action: two usages of one definition each get their own.
       const mine = out.get(n.id) ?? out.set(n.id, new Map()).get(n.id)!;
       const existing = nodes.find((x) => x.parent === n.id && resolution.get(x.id) === member);
@@ -495,13 +505,13 @@ function addPins(nodes: VmNode[], resolution: Resolution, index: ModelReader, re
  * The performer of an action (D223): the part usage that owns its `perform action`, with the path through the part usages that own it
  * (`part0.part1`) and its type. Undefined for an action nobody performs (owned by an action, a definition or a package).
  */
-export function performerOf(el: Element): NodeVmPerformer | undefined {
+export function performerOf(el: Element, index: ModelReader): NodeVmPerformer | undefined {
   const owner = el.owner;
   if (!owner || !owner.isUsage || !/(^|\s)(part|item|actor|occurrence|individual)$/.test(owner.kind) || owner.name === undefined) return undefined;
   const names: string[] = [];
   for (let o: Element | undefined = owner; o?.isUsage && /(^|\s)(part|item|actor|occurrence|individual)$/.test(o.kind) && o.name !== undefined && names.length < 50; o = o.owner) names.unshift(o.name);
   const type = owner.types[0];
-  return { id: owner.qualifiedName ?? names.join("."), path: names.join("."), ...(type ? { type } : {}) };
+  return { id: owner.qualifiedName ?? names.join("."), path: names.join("."), ...(type ? { type: markIn(index, owner, type, owner.typeNames[0]) } : {}) };
 }
 type NodeVmPerformer = NonNullable<VmNode["performer"]>;
 
@@ -567,7 +577,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     const portOwner = n.parent ?? (el.owner ? nodeOfElement.get(el.owner) : undefined);
     if (shape === "port" && (portOwner === undefined || !doc.nodes.some((x) => x.id === portOwner))) shape = "usage";
     out.shape = shape;
-    out.label = labelOf(el, shape);
+    out.label = labelOf(el, shape, index);
     if (shape === "lifeline" && out.label === "(unnamed)") out.label = participantLabel(el);
     const portion = portionOf(index, el);
     if (!isPackage(el)) out.keyword = `«${isVariation(index, el) ? "variation " : isVariant(index, el) && el.kind !== "variant" ? "variant " : ""}${portion !== undefined && portion !== el.kind ? `${portion} ` : ""}${el.kind}»`;
@@ -602,7 +612,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       if (trs.length) {
         titles.push("transitions");
         if (!hidden.includes("transitions")) {
-          const lines = trs.map((t) => `${t.source.name ?? t.source.kind} \u2192 ${t.target.name ?? t.target.kind}${transitionLabel(undefined, t) ? `: ${transitionLabel(undefined, t)}` : ""}`);
+          const lines = trs.map((t0) => triggerMarked(t0, index, el)).map((t) => `${t.source.name ?? t.source.kind} \u2192 ${t.target.name ?? t.target.kind}${transitionLabel(undefined, t) ? `: ${transitionLabel(undefined, t)}` : ""}`);
           out.compartments = [...(out.compartments ?? []), { title: "transitions", lines }];
         }
       }
@@ -617,10 +627,10 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
         titles.push("items");
         if (!hidden.includes("items")) {
           const inherited: Record<number, string> = {};
-          const lines = own.map((m) => directed(m) + "item " + m.name + typed(m));
+          const lines = own.map((m) => directed(m) + "item " + m.name + typed(m, index));
           for (const { member, declaredIn } of inh) {
             inherited[lines.length] = declaredIn.qualifiedName ?? declaredIn.name ?? "";
-            lines.push(directed(member) + "item " + member.name + typed(member));
+            lines.push(directed(member) + "item " + member.name + typed(member, index));
           }
           out.compartments = [...(out.compartments ?? []), { title: "items", lines, ...(Object.keys(inherited).length ? { inherited } : {}) }];
         }
@@ -634,7 +644,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     }
     // A requirement lists its parts (D117): `require`, `assume`, stakeholders and framed concerns, unless they are nodes of their own.
     if (shape === "requirement") {
-      const c = requirementPartCompartments(el, shown);
+      const c = requirementPartCompartments(el, shown, index);
       for (const x of c) titles.push(x.title);
       const kept = c.filter((x) => !hidden.includes(x.title));
       if (kept.length) out.compartments = [...(out.compartments ?? []), ...kept];
@@ -654,7 +664,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     }
     out.props = propsOf(el, from !== undefined, blocked);
     if (doc.kind === "actionFlow" && shape === "action") {
-      const perf = performerOf(el);
+      const perf = performerOf(el, index);
       if (perf) out.performer = perf;
     }
     if (shape === "port") {
@@ -885,17 +895,20 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
   return hidesInherited(doc) ? withoutInherited(vm) : vm;
 }
 
-/** Every text a diagram draws writes a type by its last name (see `type-names.ts`); the tooltip and `props` keep what is written. */
+/** Every type that a text of the diagram shows is written by its last name (see `type-names.ts`); the tooltip and `props` keep what is written. */
 function shortenTypeNames(vm: ViewModel): void {
-  const texts = (): string[] => [
-    ...vm.nodes.flatMap((n) => [n.label, ...(n.compartments ?? []).flatMap((c) => c.lines), ...(n.performer?.type !== undefined ? [n.performer.type] : [])]),
-    ...vm.edges.flatMap((e) => (e.label !== undefined ? [e.label] : [])),
-  ];
-  const short = typeNamer(texts());
+  const short = typeNamer([
+    ...vm.nodes.flatMap((n) => [n.label, n.pin?.shownType ?? "", n.performer?.type ?? "", ...(n.compartments ?? []).flatMap((c) => c.lines)]),
+    ...vm.edges.map((e) => e.label ?? ""),
+  ]);
   for (const n of vm.nodes) {
     n.label = short(n.label);
     for (const c of n.compartments ?? []) c.lines = c.lines.map(short);
     if (n.performer?.type !== undefined) n.performer = { ...n.performer, type: short(n.performer.type) };
+    if (n.pin?.shownType !== undefined) {
+      const { shownType, ...pin } = n.pin, shown = short(shownType);
+      n.pin = shown === pin.type ? pin : { ...pin, shownType: shown };
+    }
   }
   for (const e of vm.edges) if (e.label !== undefined) e.label = short(e.label);
 }

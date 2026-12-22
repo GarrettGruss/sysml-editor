@@ -255,7 +255,7 @@ export function countOverCompartments(vm: ViewModel, abs: ReadonlyMap<string, Bo
     const parent = byId.get(n.parent);
     const b = abs.get(n.id);
     const p = abs.get(n.parent);
-    if (parent && b && p && b.y < p.y + describeBox(parent, measure).bodyTop - 0.5) count++;
+    if (parent && b && p && b.y < p.y + describeBox(parent, measure, p.w).bodyTop - 0.5) count++;
   }
   return count;
 }
@@ -274,6 +274,6 @@ export function countOutsideParent(vm: ViewModel, abs: ReadonlyMap<string, Box>)
 
 /** The boxes of the rows of a node's parts compartment, in the node's own coordinates: each is a diagram object of its own (issue 681). */
 export function partRows(n: VmNode, box: Box, measure: Measure): { ref: string; box: Box }[] {
-  const c = describeBox(n, measure);
+  const c = describeBox(n, measure, box.w);
   return c.rows.filter((r) => r.ref !== undefined).map((r) => ({ ref: r.ref!, box: { x: box.x, y: box.y + r.y - 12, w: box.w, h: 16 } }));
 }
