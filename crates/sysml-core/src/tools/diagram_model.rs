@@ -766,9 +766,16 @@ pub(super) fn member_of(
     depth: u32,
 ) -> Option<Eid> {
     let p = ctx.project;
-    let own =
-        p.ws.members(el)
-            .find(|&m| p.ws.el(m).name.as_deref() == Some(name));
+    // A package declared in several files is one namespace: its members are in all of them.
+    let merged = if matches!(p.ws.el(el).kind.as_str(), "package" | "library package") {
+        r.equivalents(el)
+    } else {
+        vec![el]
+    };
+    let own = merged.into_iter().find_map(|d| {
+        p.ws.members(d)
+            .find(|&m| p.ws.el(m).name.as_deref() == Some(name))
+    });
     if own.is_some() || depth > 5 {
         return own;
     }
@@ -3086,6 +3093,7 @@ pub(super) fn not_placed(
     let drawn = drawn_keys(doc);
     let res = resolve_doc(ctx, uri, doc);
     let shown = shown_nodes(doc, &res);
+    let resolver = Resolver::new(&p.ws);
     let mut out = Vec::new();
     for q in names {
         let Some(e) = p.ws.with_qualified_name(q).into_iter().next() else {
@@ -3108,7 +3116,7 @@ pub(super) fn not_placed(
                 })
                 .map_or_else(
                     || match relation_of(ctx, n) {
-                        Some(_) => "its ends are not both on the diagram".to_string(),
+                        Some(rel) => ends_reason(ctx, &resolver, doc, &res, &rel),
                         None => "one of its ends names no element".to_string(),
                     },
                     |s| shared_reason(p, &s),
@@ -3123,6 +3131,27 @@ pub(super) fn not_placed(
         out.push(json!({"element": q, "reason": reason}));
     }
     out
+}
+
+/// Why a line is not drawn: an end that is not on the diagram, or ends that are both shown with a
+/// line the view does not draw.
+fn ends_reason(
+    ctx: &ToolContext,
+    r: &Resolver,
+    doc: &Value,
+    res: &Resolution,
+    rel: &Relation,
+) -> String {
+    let both = end_node(ctx, r, doc, &rel.source, res).is_some()
+        && end_node(ctx, r, doc, &rel.target, res).is_some();
+    if both {
+        format!(
+            "both its ends are on the diagram, but a {} diagram draws no line for it",
+            doc["kind"].as_str().unwrap_or("this")
+        )
+    } else {
+        "its ends are not both on the diagram".to_string()
+    }
 }
 
 /// Why the line of a [`bm::SharedEnd`] is not drawn.

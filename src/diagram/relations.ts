@@ -92,8 +92,15 @@ export function endElement(index: ModelReader, end: RelationEnd, has: (e: Elemen
   return hit;
 }
 
+function declarations(index: ModelReader, el: Element): readonly Element[] {
+  if (el.qualifiedName === undefined || (el.owner && !el.kind.includes("package"))) return [el];
+  const all = index.findByQualifiedName(el.qualifiedName);
+  return all.length > 1 && all.includes(el) ? all : [el];
+}
+
 function memberOf(index: ModelReader, el: Element, name: string, depth = 0): Element | undefined {
-  const own = el.members.find((m) => m.name === name);
+  // A package declared in several files is one namespace: its members are in all of them.
+  const own = declarations(index, el).flatMap((d) => d.members).find((m) => m.name === name);
   if (own || depth > 5) return own;
   for (const t of [...el.typeNames, ...el.specializes]) {
     const def = index.resolve(t, el);
