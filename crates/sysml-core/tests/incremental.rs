@@ -385,6 +385,7 @@ fn every_document_whose_resolutions_change_is_listed() {
     type Docs<'a> = Vec<(&'a str, &'a str)>;
     // (what, documents, the changed document, its text before (`None`: absent) and after, a
     // document that must be listed).
+    #[allow(clippy::type_complexity)] // a table of cases, read as one
     let cases: Vec<(&str, Docs, &str, Option<&str>, &str, &str)> = vec![
         ("a rename", vec![(b, "package B { private import A::*; part x : Car; }")], a,
             Some("package A { part def Car; }"), "package A { part def Bus; }", b),
