@@ -711,6 +711,40 @@ pub(super) fn add_elements(
                 }
             }
         }
+        let general = out.doc["kind"] == "general";
+        if parent.is_none() && general && bm::kind(p, el) != "port" {
+            // Inside the node of the nearest shown owner (the root frame when that is the root).
+            let root_el = out.doc["root"]
+                .as_str()
+                .and_then(|q| p.ws.with_qualified_name(q).first().copied());
+            let mut up = el_owner;
+            while let Some(o) = up {
+                let is_use_case_root = Some(o) == root_el
+                    && matches!(p.ws.el(o).kind.as_str(), "use case" | "use case def");
+                if let (false, Some(pid)) = (is_use_case_root, node_of(&|x| x == N::El(o))) {
+                    parent = Some(pid);
+                    break;
+                }
+                up = p.ws.owner(o);
+            }
+        }
+        if parent.is_none() && bm::kind(p, el) == "port" {
+            // A port sits on its owner: the owner is added when it is not shown.
+            if let Some(o) = el_owner.filter(|&o| {
+                !p.ws.is_library(o)
+                    && relation_of(ctx, N::El(o)).is_none()
+                    && !is_package(&p.ws.el(o).kind)
+            }) {
+                let a = add_element(ctx, r, uri, &out.doc, N::El(o), None, None)?;
+                out.doc = a.doc;
+                if let Some(oid) = a.id {
+                    if a.added {
+                        out.added.push(oid.clone());
+                    }
+                    parent = Some(oid);
+                }
+            }
+        }
         let a = add_element(ctx, r, uri, &out.doc, el, parent.as_deref(), None)?;
         out.doc = a.doc;
         let Some(id) = a.id else { continue };
@@ -1298,11 +1332,21 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
                             let first = flat.split('.').next().unwrap_or("");
                             targets.push(r.resolve(first, inc).map(N::El));
                         }
-                        targets.push(node_of.contains_key(&N::El(inc)).then_some(N::El(inc)));
+                        // One line per include: to the included use case when it is drawn, else to
+                        // the include usage's own node (#896).
+                        let mut drawn: Vec<String> = Vec::new();
                         for t in targets.into_iter().flatten() {
                             if let Some(tid) = node_of.get(&t).cloned() {
-                                add(&mut vm.edges, "include", id, &tid);
+                                if !drawn.contains(&tid) {
+                                    drawn.push(tid);
+                                }
                             }
+                        }
+                        if drawn.is_empty() {
+                            drawn.extend(node_of.get(&N::El(inc)).cloned());
+                        }
+                        for tid in drawn {
+                            add(&mut vm.edges, "include", id, &tid);
                         }
                     }
                 }
@@ -2036,11 +2080,22 @@ pub(super) fn create_diagram(
         )?
         .doc;
     }
-    let extra_nodes: Vec<N> = extra
+    // Owners before what they own, so a nested element lands inside its owner's node (#826).
+    let depth = |e: Eid| {
+        let mut d = 0;
+        let mut up = p.ws.owner(e);
+        while let Some(o) = up {
+            d += 1;
+            up = p.ws.owner(o);
+        }
+        d
+    };
+    let mut extra_nodes: Vec<N> = extra
         .iter()
         .filter(|&&e| !is_rel(e))
         .map(|&e| N::El(e))
         .collect();
+    extra_nodes.sort_by_key(|n| n.el().map_or(0, depth));
     if !extra_nodes.is_empty() {
         doc = add_elements(ctx, &r, uri, &doc, &extra_nodes)?.doc;
     }

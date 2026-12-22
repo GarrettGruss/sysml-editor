@@ -429,6 +429,35 @@ fn metadata_type(s: &str) -> Option<String> {
     (n > 0).then(|| s[..n].to_string())
 }
 
+/// `variation: true` on a variation, `variant: true` on a variant (#896).
+fn mark_variability(p: &Project, e: Eid, o: &mut Map<String, Value>) {
+    if crate::edit::is_variation(p, e) {
+        o.insert("variation".into(), json!(true));
+    }
+    if crate::edit::is_variant(p, e) {
+        o.insert("variant".into(), json!(true));
+    }
+}
+
+/// The guard of a succession or transition `r` owned by `owner`.
+fn guard_of(p: &Project, owner: Eid, r: Eid) -> Option<String> {
+    use crate::edit::behavior_model as bm;
+    let n = bm::N::El(r);
+    match bm::kind(p, n) {
+        "succession" => bm::analyze(p, owner)
+            .successions
+            .iter()
+            .find(|s| s.statement == n)
+            .and_then(|s| s.guard.clone()),
+        "transition" => bm::analyze(p, owner)
+            .transitions
+            .iter()
+            .find(|t| t.statement == r)
+            .and_then(|t| t.guard.clone()),
+        _ => None,
+    }
+}
+
 fn describe_element(ctx: &ToolContext, e: Eid) -> Value {
     let p = ctx.project;
     let el = p.el(e);
@@ -479,6 +508,7 @@ fn describe_element(ctx: &ToolContext, e: Eid) -> Value {
         .and_then(|d| documentation(&d.tree, &d.text, e.el as usize));
     m.insert("documentation".into(), json!(doc_text));
     set(&mut m, "expression", expression_text(p, e));
+    mark_variability(p, e, &mut m);
     if let Some(d) = el.direction {
         m.insert("direction".into(), json!(d.as_str()));
     }
@@ -505,6 +535,7 @@ fn describe_element(ctx: &ToolContext, e: Eid) -> Value {
         if ce.is_reference {
             o.insert("ref".into(), json!(true));
         }
+        mark_variability(p, c, &mut o);
         set(&mut o, "type", type_of(ce));
         Value::Object(o)
     };
@@ -549,7 +580,11 @@ fn describe_element(ctx: &ToolContext, e: Eid) -> Value {
         .map(|r| {
             let re = p.el(*r);
             let (s, en) = lines(re);
-            json!({"kind": re.kind, "name": re.name, "ends": re.ends, "startLine": s, "endLine": en})
+            let mut o = json!({"kind": re.kind, "name": re.name, "ends": re.ends, "startLine": s, "endLine": en});
+            if let Some(g) = guard_of(p, e, *r) {
+                o["expression"] = json!(g);
+            }
+            o
         })
         .collect();
     m.insert("relationships".into(), Value::Array(rel_json));

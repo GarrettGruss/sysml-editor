@@ -499,6 +499,20 @@ impl Workspace {
     }
 
     /// Elements with this qualified name across all documents (merged declarations).
+    /// Qualified names of workspace elements that end with the segments of `tail` (`unit::radio`
+    /// matches `A::B::unit::radio`), sorted; the full name itself is not listed.
+    pub fn qualified_names_ending(&self, tail: &str) -> Vec<String> {
+        let suffix = format!("::{tail}");
+        let mut out: Vec<String> = self
+            .by_qn
+            .keys()
+            .filter(|k| k.ends_with(&suffix))
+            .cloned()
+            .collect();
+        out.sort();
+        out
+    }
+
     pub fn with_qualified_name(&self, qn: &str) -> Vec<Eid> {
         let mut out: Vec<Eid> = self.lib.by_qn.get(qn).cloned().unwrap_or_default();
         if let Some(w) = self.by_qn.get(qn) {

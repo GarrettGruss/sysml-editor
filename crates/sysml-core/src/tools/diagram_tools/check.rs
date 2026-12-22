@@ -261,10 +261,29 @@ pub(in crate::tools) fn tool(ctx: &ToolContext, a: &Value) -> Handled {
         .filter(|(_, p)| p.severity == Severity::Error)
         .count();
     let warnings = problems.len() - errors;
-    json_out(json!({
+    let mut out = json!({
         "files": files,
         "summary": {"errors": errors, "warnings": warnings},
         "ok": errors == 0 && !(strict && warnings > 0),
         "diagnostics": problems.iter().map(|(f, p)| diagnostic_json(f, p)).collect::<Vec<_>>(),
-    }))
+    });
+    let unmeasured = crossings_not_measured(ctx, &paths);
+    if !unmeasured.is_empty() {
+        out["crossings"] = json!({
+            "measured": false,
+            "notMeasured": unmeasured,
+            "note": "Crossings are not measured for these diagrams: they store no routes, so no edge-crossings warning means nothing. Open the diagram in the editor, or run sysml_layout_diagram, to measure them.",
+        });
+    }
+    json_out(out)
+}
+
+/// The paths of the checked diagrams that have lines but store no route for any of them.
+fn crossings_not_measured(ctx: &ToolContext, paths: &[String]) -> Vec<String> {
+    files(ctx)
+        .iter()
+        .filter(|f| paths.is_empty() || paths.contains(&f.path))
+        .filter(|f| f.doc.as_ref().is_ok_and(super::no_stored_routes))
+        .map(|f| f.path.clone())
+        .collect()
 }

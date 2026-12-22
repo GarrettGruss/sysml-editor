@@ -57,6 +57,19 @@ describe("view model: general view", async () => {
   });
 });
 
+describe("view model: directed ports", () => {
+  it("lists a directed port under ports and a directed attribute under parameters (#889)", async () => {
+    const ix = await modelOf({ "file:///ws/d.sysml": "package D { port def P; part def U { in port feed : P; out port drain : P; in attribute level : Real; } }" });
+    const doc = { version: 1, kind: "general", root: "D", sources: ["d.sysml"], nodes: [{ id: "n1", ref: "D::U", x: 0, y: 0 }], edges: [] } as unknown as DiagramDocument;
+    const vm = buildViewModel(doc, resolveDiagram(doc, ix), ix);
+    const titles = vm.nodes[0]!.compartments!.map((c) => c.title);
+    expect(titles).toContain("ports");
+    expect(titles).toContain("parameters");
+    expect(vm.nodes[0]!.compartments!.find((c) => c.title === "ports")!.lines).toEqual(["in feed : P", "out drain : P"]);
+    expect(vm.nodes[0]!.compartments!.find((c) => c.title === "parameters")!.lines).toEqual(["in level : Real"]);
+  });
+});
+
 describe("view model: specialization and unresolved", () => {
   it("derives specialization between shown definitions and marks unresolved items", async () => {
     const ix = await modelOf({ ["file:///ws/m.sysml"]: "package P { part def A; part def B :> A; }" });

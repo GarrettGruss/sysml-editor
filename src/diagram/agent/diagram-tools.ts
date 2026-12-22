@@ -122,6 +122,11 @@ function derivedEdges(ctx: ToolContext, doc: DiagramDocument, sourceOf: SourceMa
   }
 }
 
+/** Whether any line of the diagram has a stored route; without one its crossings cannot be counted from the file (#896). */
+function storesRoutes(doc: DiagramDocument): boolean {
+  return doc.edges.some((e) => (e.points?.length ?? 0) >= 2) || Object.values(doc.derivedEdges ?? {}).some((l) => (l.points?.length ?? 0) >= 2);
+}
+
 /** The crossings of the saved routes, for a diagram the editor has not measured (closed, or not drawn yet). Always a count (#759). */
 export function savedCrossings(doc: DiagramDocument): { count: number; lines: { a: string; b: string; aId: string; bId: string }[]; measuredWhileOpen: false; source: "saved routes" } {
   const routes = new Map<string, { x: number; y: number }[]>();
@@ -175,7 +180,7 @@ const readDiagram: ToolDefinition = {
   description:
     "Read one diagram: its kind, root element, and every node and edge with the element it shows (name, qualified name, kind, types, relationship ends), " +
     "containment (`parent`), stored positions (x, y, w, h, relative to the parent node, when known), edge routes (`points`; `routeStale: true` when the route no longer joins its end boxes, so the renderer does not draw it as stored) and unresolved references (items whose element no longer exists). " +
-    "If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved, crossings } where `crossings` ({ count, lines: [{ a, b, aId, bId }], measuredWhileOpen }) lists the places where drawn lines cross, as the open diagram view last measured them (for a diagram the editor has not measured, the crossings of its saved routes, `measuredWhileOpen: false`; always present, 0 without routes); fix them by moving nodes or running sysml_layout_diagram. `nodes` also lists the parameter pins an Action Flow view draws from the model (`pin: true`, `derived: true` when the diagram does not store them, `attachedTo` the action, and an `element` with kind, name, qualifiedName, direction and type). `edges` also lists the lines the view derives from the model (specialization, composition, typing; not stored in the file) with `derived: true`, a `relationship` and the source and target node ids. " +
+    "If the diagram is open in an editor, its in-memory content is described, including unsaved changes. Returns JSON { path, open, unsaved, kind, root, sources, nodes, edges, unresolved, crossings } where `crossings` ({ count, lines: [{ a, b, aId, bId }], measuredWhileOpen }) lists the places where drawn lines cross, as the open diagram view last measured them (for a diagram the editor has not measured, the crossings of its saved routes, `measuredWhileOpen: false`; for one that stores no routes `count` is null with `measured: false` and a \"not measured\" note); fix them by moving nodes or running sysml_layout_diagram. `nodes` also lists the parameter pins an Action Flow view draws from the model (`pin: true`, `derived: true` when the diagram does not store them, `attachedTo` the action, and an `element` with kind, name, qualifiedName, direction and type). `edges` also lists the lines the view derives from the model (specialization, composition, typing; not stored in the file) with `derived: true`, a `relationship` and the source and target node ids. " +
     "With `includeImage: true` the result also carries a PNG of the diagram (light theme, at most 1600 px wide) rendered by the diagram view as a second content item; with `format: \"svg\"` it carries the SVG text instead, in the JSON as `image.svg`. " +
     "If the diagram is not open, it is rendered in a short-lived editor tab beside the current one that is closed again at once (focus and the active editor stay as they are); " +
     "if rendering fails or times out, the JSON is returned with an `image` note saying the image is unavailable and why. Large diagrams are truncated with a note.",
@@ -197,7 +202,7 @@ const readDiagram: ToolDefinition = {
     const described = describeDiagram(c.doc, ctx.index, { sourceOf: c.sourceOf });
     const pins = pinItems(ctx, c.doc, c.sourceOf);
     const nodes = [...described.nodes.map((n) => { const p = pins.get(n.id); return p ? { ...n, pin: true, attachedTo: p.attachedTo } : n; }), ...[...pins.values()].filter((p) => p.derived)];
-    const out: Record<string, unknown> = { path: c.path, open: c.open, unsaved: c.unsaved, ...described, nodes, edges: [...described.edges, ...derivedEdges(ctx, c.doc, c.sourceOf, new Set(described.edges.map((e) => e.id)), c.elementOfId)], crossings: c.crossings ? { count: c.crossings.count, lines: c.crossings.pairs.map((p) => ({ a: p.a, b: p.b, aId: p.aId, bId: p.bId })), measuredWhileOpen: c.crossings.open } : savedCrossings(c.doc) };
+    const out: Record<string, unknown> = { path: c.path, open: c.open, unsaved: c.unsaved, ...described, nodes, edges: [...described.edges, ...derivedEdges(ctx, c.doc, c.sourceOf, new Set(described.edges.map((e) => e.id)), c.elementOfId)], crossings: c.crossings ? { count: c.crossings.count, lines: c.crossings.pairs.map((p) => ({ a: p.a, b: p.b, aId: p.aId, bId: p.bId })), measuredWhileOpen: c.crossings.open } : storesRoutes(c.doc) ? savedCrossings(c.doc) : { count: null, measured: false, lines: [], measuredWhileOpen: false, source: "saved routes", note: "not measured: the diagram stores no routes. Open it in the editor, or run sysml_layout_diagram, to measure its crossings." } };
     if (input.includeImage !== true) return json(out);
     const format = input.format === "svg" ? "svg" : "png";
     const img = await svc.renderImage(path, format);

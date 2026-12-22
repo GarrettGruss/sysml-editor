@@ -885,10 +885,24 @@ fn read(ctx: &ToolContext, a: &Value) -> Handled {
     json_out(Value::Object(out))
 }
 
+/// A diagram without a stored route for any line: its crossings cannot be counted from the file (#896).
+fn no_stored_routes(doc: &Value) -> bool {
+    let has_route = |v: &Value| v["points"].as_array().is_some_and(|a| a.len() >= 2);
+    !items(doc, "edges").iter().any(has_route)
+        && !doc
+            .get("derivedEdges")
+            .and_then(Value::as_object)
+            .is_some_and(|d| d.values().any(has_route))
+}
+
 /// The crossings of the saved routes (stored lines and the saved routes of derived lines), as the
 /// editor counts them. `measuredWhileOpen` is false: the editor's own measurement is current only
 /// while the diagram is open. Always present, 0 for a diagram without routes (#759).
 fn saved_crossings(doc: &Value) -> Value {
+    if no_stored_routes(doc) {
+        return json!({"count": null, "measured": false, "lines": [], "measuredWhileOpen": false, "source": "saved routes",
+            "note": "not measured: the diagram stores no routes. Open it in the editor, or run sysml_layout_diagram, to measure its crossings."});
+    }
     fn pts(v: &Value) -> Vec<(f64, f64)> {
         v["points"]
             .as_array()
@@ -1954,6 +1968,40 @@ fn canonical_qn(ctx: &ToolContext, q: &str) -> String {
     q.to_string()
 }
 
+/// The refusal for names that match nothing. A name that is the end of longer names (written
+/// without the root package) says so and lists those (#889).
+fn missing_elements(ctx: &ToolContext, names: &[String]) -> String {
+    let ws = &ctx.project.ws;
+    let mut msg = format!(
+        "None of the elements exist: {}. Use sysml_get_element_tree to find qualified names.",
+        names
+            .iter()
+            .take(10)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join(", ")
+    );
+    let mut hints: Vec<String> = Vec::new();
+    for n in names.iter().take(10) {
+        for q in ws
+            .qualified_names_ending(&n.replace('.', "::"))
+            .into_iter()
+            .take(5)
+        {
+            if !hints.contains(&q) {
+                hints.push(q);
+            }
+        }
+    }
+    if !hints.is_empty() {
+        msg.push_str(&format!(
+            " Names start at the root package. Did you mean: {}?",
+            hints.join(", ")
+        ));
+    }
+    msg
+}
+
 fn add(ctx: &ToolContext, a: &Value) -> Handled {
     writable(ctx)?;
     let path = checked_path(a)?;
@@ -1979,15 +2027,7 @@ fn add(ctx: &ToolContext, a: &Value) -> Handled {
         els.push(N::El(workspace_element(ctx, q)?));
     }
     if els.is_empty() {
-        return Err(format!(
-            "None of the elements exist: {}. Use sysml_get_element_tree to find qualified names.",
-            names
-                .iter()
-                .take(10)
-                .cloned()
-                .collect::<Vec<_>>()
-                .join(", ")
-        ));
+        return Err(missing_elements(ctx, &names));
     }
     let r = crate::resolve::Resolver::new(&p.ws);
     let added = std::cell::Cell::new(0usize);
@@ -2047,7 +2087,10 @@ mod frame_tests {
     #[test]
     fn saved_crossings_is_always_a_count() {
         let none = json!({"nodes": [], "edges": []});
-        assert_eq!(saved_crossings(&none)["count"], 0);
+        let c0 = saved_crossings(&none);
+        assert!(c0["count"].is_null());
+        assert_eq!(c0["measured"], false);
+        assert!(c0["note"].as_str().unwrap().starts_with("not measured"));
         let two = json!({"edges": [
             {"id": "e1", "points": [{"x": 0, "y": 5}, {"x": 10, "y": 5}]},
             {"id": "e2", "points": [{"x": 5, "y": 0}, {"x": 5, "y": 10}]}
