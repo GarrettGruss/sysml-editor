@@ -26,7 +26,7 @@ Each numbered group is one agent PR and names the files it touches. Do them in t
 - [x] 5.3 One plan from all open dependents, F2 through the same plan, `sysml/applyOps`, dependents that are not loaded: `lib.rs`, `plan.rs`, `hub.rs`, `apply.rs`; tests in `tests/plan.rs` with a chain of three projects
 
 ## 6. Folder and manifest changes (`crates/sysml-ls`, `crates/sysml-cli/src/server_cmd.rs`)
-- [ ] 6.1 `workspace/didChangeWorkspaceFolders`, manifests created and deleted, IDs moved, diagnostics cleared, watches and records updated (D248)
+- [x] 6.1 `workspace/didChangeWorkspaceFolders`, manifests created and deleted, IDs moved, diagnostics cleared, watches and records updated (D248)
 
 ## 7. Client: one reader per project and the edit service (`src/client/`, `src/model-service/`, `src/extension.ts`)
 - [ ] 7.1 `ServerIndex` per project over shared library documents, `readerFor(uri)` (`server-index.ts`, `project-options.ts`) (D249)

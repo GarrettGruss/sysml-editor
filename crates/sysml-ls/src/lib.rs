@@ -79,7 +79,38 @@ pub fn contained(path: &Path, roots: &[PathBuf]) -> bool {
 
 /// Called once the workspace roots are known and the socket listens (`None`: no socket on this
 /// platform); returns the discovery records written, which are removed when the server exits.
-pub type OnListen = Box<dyn FnOnce(&[PathBuf], Option<&str>) -> Vec<PathBuf>>;
+///
+/// It is called again, with the new roots, when workspace folders or projects change (D248); the
+/// records of roots that are gone are then removed.
+pub type OnListen = Box<dyn FnMut(&[PathBuf], Option<&str>) -> Vec<PathBuf>>;
+
+/// The discovery records written for the roots of the workspace, kept in step with them.
+struct Records {
+    on_listen: Option<OnListen>,
+    socket: Option<String>,
+    files: Vec<PathBuf>,
+}
+
+impl Records {
+    fn update(&mut self, roots: &[PathBuf]) {
+        let Some(f) = self.on_listen.as_mut() else {
+            return;
+        };
+        let new = f(roots, self.socket.as_deref());
+        for old in &self.files {
+            if !new.contains(old) {
+                let _ = std::fs::remove_file(old);
+            }
+        }
+        self.files = new;
+    }
+
+    fn clear(&mut self) {
+        for r in self.files.drain(..) {
+            let _ = std::fs::remove_file(r);
+        }
+    }
+}
 
 /// Name of the core crate this server builds on.
 pub fn core_name() -> &'static str {
@@ -122,6 +153,13 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
                 ..Default::default()
             },
         )),
+        workspace: Some(lsp_types::WorkspaceServerCapabilities {
+            workspace_folders: Some(lsp_types::WorkspaceFoldersServerCapabilities {
+                supported: Some(true),
+                change_notifications: Some(OneOf::Left(true)),
+            }),
+            file_operations: None,
+        }),
         definition_provider: Some(OneOf::Left(true)),
         references_provider: Some(OneOf::Left(true)),
         rename_provider: Some(OneOf::Right(RenameOptions {
@@ -198,6 +236,7 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
         .into_iter()
         .map(PathBuf::from)
         .collect();
+    let folders = roots.clone();
     // Each folder stands for the project that holds it (nearest `sysml.toml` upward, D163).
     let roots = if no_project {
         roots
@@ -219,6 +258,7 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
         bundled_dirs(&opts),
         divided,
     );
+    server.folders = folders;
     // Reverse requests and workspace trust as the client declares them (design D128).
     server.reverse = opts
         .get("reverseRequests")
@@ -238,9 +278,13 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
     }
     let (sock_tx, sock_rx) = crossbeam_channel::unbounded::<socket::SockEvent>();
     let mut hub = hub::Hub::default();
-    let mut records = Vec::new();
-    let _listener = match on_listen {
-        Some(f) => {
+    let mut records = Records {
+        on_listen,
+        socket: None,
+        files: Vec::new(),
+    };
+    let _listener = match records.on_listen.is_some() {
+        true => {
             let l = match socket::listen(sock_tx) {
                 Ok(l) => Some(l),
                 Err(e) => {
@@ -248,15 +292,22 @@ pub fn run_with(conn: &Connection, on_listen: Option<OnListen>) -> Result<i32, B
                     None
                 }
             };
-            records = f(&server.record_roots(), l.as_ref().map(|l| l.path.as_str()));
+            records.socket = l.as_ref().map(|l| l.path.clone());
+            records.update(&server.record_roots());
             l
         }
-        None => None,
+        false => None,
     };
-    let result = serve_loop(conn, &mut server, &mut hub, &sock_rx, &roots, can_watch);
-    for r in &records {
-        let _ = std::fs::remove_file(r);
-    }
+    let result = serve_loop(
+        conn,
+        &mut server,
+        &mut hub,
+        &sock_rx,
+        &roots,
+        can_watch,
+        &mut records,
+    );
+    records.clear();
     result
 }
 
@@ -267,6 +318,7 @@ fn serve_loop(
     sock_rx: &crossbeam_channel::Receiver<socket::SockEvent>,
     roots: &[PathBuf],
     can_watch: bool,
+    records: &mut Records,
 ) -> Result<i32, BoxError> {
     server.publish(conn, &server.all_keys(), None);
     server.publish_manifests(conn);
@@ -278,6 +330,9 @@ fn serve_loop(
     let mut pending: BTreeSet<PathBuf> = BTreeSet::new();
     let mut deadline: Option<Instant> = None;
     loop {
+        if std::mem::take(&mut server.records_stale) {
+            records.update(&server.record_roots());
+        }
         // Dependents wait for a quiet moment: any queued message or watcher event comes first,
         // and every pass validates at the then-current revision, so a stale pass never runs.
         if server.has_pending()
@@ -333,7 +388,7 @@ fn serve_loop(
                         conn.sender.send(Message::Response(resp))?;
                         server.send_format_messages(conn);
                         if synced {
-                            sync_watches(server, roots, &mut watcher, &mut watched_roots, &watch_tx);
+                            sync_watches(server, &mut watcher, &mut watched_roots, &watch_tx);
                         }
                     }
                     Message::Notification(n) => {
@@ -359,7 +414,7 @@ fn serve_loop(
                             }
                         }
                         server.notification(conn, n);
-                        sync_watches(server, roots, &mut watcher, &mut watched_roots, &watch_tx);
+                        sync_watches(server, &mut watcher, &mut watched_roots, &watch_tx);
                     }
                     Message::Response(resp) => hub.response(server, resp),
                 }
@@ -367,7 +422,7 @@ fn serve_loop(
             recv(sock_rx) -> ev => {
                 if let Ok(ev) = ev {
                     hub.event(server, conn, ev);
-                    sync_watches(server, roots, &mut watcher, &mut watched_roots, &watch_tx);
+                    sync_watches(server, &mut watcher, &mut watched_roots, &watch_tx);
                 }
             }
             recv(watch_rx) -> path => {
@@ -384,7 +439,7 @@ fn serve_loop(
                 deadline = None;
                 let paths = std::mem::take(&mut pending);
                 server.watched(conn, paths);
-                sync_watches(server, roots, &mut watcher, &mut watched_roots, &watch_tx);
+                sync_watches(server, &mut watcher, &mut watched_roots, &watch_tx);
             }
         }
     }
@@ -394,14 +449,26 @@ fn serve_loop(
 /// resolved (the folder list at startup is not enough, D161).
 fn sync_watches(
     server: &Server,
-    roots: &[PathBuf],
     watcher: &mut Option<notify::RecommendedWatcher>,
     watched: &mut Vec<PathBuf>,
     tx: &crossbeam_channel::Sender<PathBuf>,
 ) {
     use notify::Watcher;
-    let new: Vec<PathBuf> = server
-        .dependency_roots(roots)
+    // The workspace folders as they are now (they change, D248), and the dependency folders outside them.
+    let mut wanted: Vec<PathBuf> = server.roots.clone();
+    wanted.extend(server.dependency_roots(&server.roots));
+    let gone: Vec<PathBuf> = watched
+        .iter()
+        .filter(|w| !wanted.contains(w))
+        .cloned()
+        .collect();
+    if let Some(w) = watcher.as_mut() {
+        for d in &gone {
+            let _ = w.unwatch(d);
+        }
+    }
+    watched.retain(|w| !gone.contains(w));
+    let new: Vec<PathBuf> = wanted
         .into_iter()
         .filter(|d| !watched.contains(d))
         .collect();
@@ -713,6 +780,15 @@ struct Server {
     cache: Option<ParseCache>,
     /// Every workspace root: plans are never written outside them.
     roots: Vec<PathBuf>,
+    /// The workspace folders as the client named them (each stands for the project at or above it).
+    folders: Vec<PathBuf>,
+    /// The client asked for one model per project (initialization option `projects`, D250); the
+    /// model is divided while a manifest exists.
+    projects_option: bool,
+    /// Roots of models that went away since the ID files were last read: their entries move on.
+    vanished: Vec<PathBuf>,
+    /// The roots of the discovery records changed since they were last written (D248).
+    records_stale: bool,
     /// The client answers `sysml/applyPlan` and `sysml/uiTool` (it declared `reverseRequests`).
     reverse: bool,
     /// The client's workspace trust, when it told (initialization option, `sysml/trust`).
@@ -762,6 +838,7 @@ impl Server {
             load_projects(&roots, &library_paths)
         };
         // Without a manifest anywhere there is one model, which is today's.
+        let projects_option = divided;
         let divided = divided && !projects.is_empty();
         let new_engine = || Engine::new(Workspace::with_embedded_library());
         let models: Vec<ProjectModel> = if divided {
@@ -796,6 +873,10 @@ impl Server {
             paths: HashMap::new(),
             cache,
             roots: roots.clone(),
+            folders: roots.clone(),
+            projects_option,
+            records_stale: false,
+            vanished: Vec::new(),
             reverse: false,
             client_trust: None,
             versions: HashMap::new(),
@@ -1497,9 +1578,67 @@ impl Server {
         if self.no_project {
             return;
         }
+        // A manifest above a folder moves the project that folder stands for.
+        let roots = project_roots(&self.folders);
+        self.records_stale |= roots != self.roots;
+        self.roots = roots;
         self.projects = load_projects(&self.roots, &self.library_paths);
+        self.reshape(conn, changed, affected);
+    }
+
+    /// Workspace folders added or removed: the projects, models, watches and discovery records
+    /// follow without a restart; IDs are saved first, the problems of what goes away are cleared (D248).
+    fn folders_changed(
+        &mut self,
+        conn: &Connection,
+        added: Vec<PathBuf>,
+        removed: Vec<PathBuf>,
+        changed: &mut Vec<String>,
+        affected: &mut Vec<String>,
+    ) {
+        let mut folders = self.folders.clone();
+        folders.retain(|f| !removed.iter().any(|r| same_path(r, f)));
+        for a in added {
+            if !folders.iter().any(|f| same_path(f, &a)) {
+                folders.push(a);
+            }
+        }
+        self.folders = folders;
+        let roots = if self.no_project {
+            self.folders.clone()
+        } else {
+            project_roots(&self.folders)
+        };
+        self.records_stale |= roots != self.roots;
+        self.roots = roots;
+        self.projects = if self.no_project {
+            Vec::new()
+        } else {
+            load_projects(&self.roots, &self.library_paths)
+        };
+        self.reshape(conn, changed, affected);
+        self.manifest_texts = self.read_manifests();
+    }
+
+    /// Bring the models and their files to the projects there are now.
+    fn reshape(
+        &mut self,
+        conn: &Connection,
+        changed: &mut Vec<String>,
+        affected: &mut Vec<String>,
+    ) {
+        let divided_now = self.projects_option && !self.projects.is_empty();
+        let before = self.all_keys();
+        let layout_changed = self.rebuild_models(divided_now, changed);
         if self.divided {
             self.resync_models(conn, changed, affected);
+            if layout_changed {
+                self.reload_sidecars();
+            }
+            // The problems of documents that no model holds any more are cleared.
+            for k in &before {
+                self.forget_if_gone(conn, k);
+            }
             self.sync_virtual_docs(affected);
             self.publish_manifests(conn);
             return;
@@ -1534,8 +1673,138 @@ impl Server {
                 self.add_file(f, changed, affected);
             }
         }
+        if layout_changed {
+            self.reload_sidecars();
+        }
+        for k in &before {
+            self.forget_if_gone(conn, k);
+        }
         self.sync_virtual_docs(affected);
         self.publish_manifests(conn);
+    }
+
+    /// Give the models the layout the projects now have (D248): one per project and the shared
+    /// one last, or one for everything. Models that stay keep their files and IDs; IDs are saved
+    /// first. Returns whether anything changed. Every document is announced, so the problems of
+    /// those that change model are published again by their new owner.
+    fn rebuild_models(&mut self, divided_now: bool, changed: &mut Vec<String>) -> bool {
+        let want_roots: Vec<Option<PathBuf>> = if divided_now {
+            self.projects
+                .iter()
+                .map(|p| Some(p.root.clone()))
+                .chain(std::iter::once(None))
+                .collect()
+        } else {
+            vec![None]
+        };
+        let shared_root = if divided_now {
+            self.roots
+                .iter()
+                .find(|r| !self.projects.iter().any(|p| same_path(&p.root, r)))
+                .cloned()
+        } else {
+            self.roots.first().cloned()
+        };
+        let have: Vec<Option<PathBuf>> = self.models.iter().map(|m| m.project.clone()).collect();
+        let same_layout = self.divided == divided_now
+            && have.len() == want_roots.len()
+            && have.iter().zip(&want_roots).all(|(a, b)| match (a, b) {
+                (Some(a), Some(b)) => same_path(a, b),
+                (None, None) => true,
+                _ => false,
+            });
+        let shared_moved = {
+            let last = self.models.last().and_then(|m| m.root.clone());
+            match (&last, &shared_root) {
+                (Some(a), Some(b)) => !same_path(a, b),
+                (None, None) => false,
+                _ => true,
+            }
+        };
+        if same_layout && !shared_moved {
+            return false;
+        }
+        // The IDs are written under the roots they had.
+        self.sync_ids(false);
+        self.save_ids(true);
+        changed.extend(self.all_keys());
+        for (i, m) in self.models.iter().enumerate() {
+            let Some(r) = &m.root else { continue };
+            let kept = if i + 1 == self.models.len() {
+                shared_root.as_ref().is_some_and(|s| same_path(s, r))
+            } else {
+                divided_now && self.projects.iter().any(|p| same_path(&p.root, r))
+            };
+            if !kept {
+                self.vanished.push(r.clone());
+            }
+        }
+        // Open documents keep their text, whatever model they end up in.
+        let open_texts: Vec<(String, String)> = self
+            .open
+            .iter()
+            .filter_map(|k| self.text_of(k).map(|t| (k.clone(), t.clone())))
+            .collect();
+        let mut old: Vec<Option<ProjectModel>> = std::mem::take(&mut self.models)
+            .into_iter()
+            .map(Some)
+            .collect();
+        let new_engine = || Engine::new(Workspace::with_embedded_library());
+        let last = old.len() - 1;
+        let mut shared = old[last]
+            .take()
+            .unwrap_or_else(|| ProjectModel::new(new_engine(), None, None));
+        let mut models: Vec<ProjectModel> = Vec::new();
+        if divided_now {
+            for p in &self.projects {
+                let found = old
+                    .iter_mut()
+                    .find(|m| {
+                        m.as_ref()
+                            .and_then(|m| m.project.as_deref())
+                            .is_some_and(|r| same_path(r, &p.root))
+                    })
+                    .and_then(Option::take);
+                models.push(found.unwrap_or_else(|| {
+                    ProjectModel::new(new_engine(), Some(p.root.clone()), Some(p.root.clone()))
+                }));
+            }
+        }
+        shared.project = None;
+        shared.root = shared_root;
+        models.push(shared);
+        // A model whose project went away: its problems are cleared when its files leave (below).
+        self.models = models;
+        self.divided = divided_now;
+        self.records_stale = true;
+        for (k, t) in open_texts {
+            if self.models[self.owner(&k)].engine.text(&k).is_none() {
+                self.set_text_all(&k, t);
+            }
+        }
+        true
+    }
+
+    /// Read the ID files again after the models were reshaped: the entries of files that changed
+    /// project are first moved to the ID file of their new project (D245), then every model
+    /// reconciles its own files against what it read.
+    fn reload_sidecars(&mut self) {
+        for r in std::mem::take(&mut self.vanished) {
+            self.migrate_root(&r, None);
+        }
+        self.migrate_ids();
+        for mi in 0..self.models.len() {
+            if let Some(root) = self.models[mi].root.clone() {
+                let (sc, _warnings) = sysml_core::ids::Sidecar::load(
+                    &sysml_core::ids::Sidecar::path_for(&root),
+                    &root,
+                )
+                .unwrap_or_default();
+                self.models[mi].ids = sysml_core::ids::IdTable::new(sc);
+            }
+            self.models[mi].touch = self.owned_keys(mi).into_iter().collect();
+        }
+        self.sync_ids(true);
     }
 
     /// Bring each model of a divided workspace to the files it should hold now: a dependency added
@@ -2557,6 +2826,24 @@ impl Server {
                     }
                 }
                 return;
+            }
+            "workspace/didChangeWorkspaceFolders" => {
+                if let Ok(p) =
+                    serde_json::from_value::<lsp_types::DidChangeWorkspaceFoldersParams>(n.params)
+                {
+                    let paths = |l: &[lsp_types::WorkspaceFolder]| -> Vec<PathBuf> {
+                        l.iter()
+                            .filter_map(|f| uri_to_path(f.uri.as_str()))
+                            .collect()
+                    };
+                    self.folders_changed(
+                        conn,
+                        paths(&p.event.added),
+                        paths(&p.event.removed),
+                        &mut changed,
+                        &mut affected,
+                    );
+                }
             }
             DidChangeWatchedFiles::METHOD => {
                 if let Ok(p) =

@@ -2245,3 +2245,121 @@ fn discovery_records_are_written_for_each_project_root() {
         "{roots:?}"
     );
 }
+
+// ---- folders and manifests while running (add-project-servers, group 6) ----
+
+fn folders_event(c: &Client, added: &[&std::path::Path], removed: &[&std::path::Path]) {
+    let f = |l: &[&std::path::Path]| -> Vec<Value> {
+        l.iter()
+            .map(|p| json!({"uri": furi(p), "name": "w"}))
+            .collect()
+    };
+    c.notify(
+        "workspace/didChangeWorkspaceFolders",
+        json!({"event": {"added": f(added), "removed": f(removed)}}),
+    );
+}
+
+fn watched_event(c: &Client, p: &std::path::Path, typ: u32) {
+    c.notify(
+        "workspace/didChangeWatchedFiles",
+        json!({"changes": [{"uri": furi(p), "type": typ}]}),
+    );
+}
+
+#[test]
+fn a_folder_added_and_removed_adds_and_removes_its_project() {
+    let dir = tmp("wf-add-remove");
+    let (a, b) = (dir.join("a"), dir.join("b"));
+    named_manifest(&a, "pa", "");
+    named_manifest(&b, "pb", "");
+    write(&a.join("a.sysml"), "package Pa { part def Car; }");
+    write(
+        &b.join("b.sysml"),
+        "package Pb { part def Bad :> Missing; }",
+    );
+    let mut c = Client::start_folders(&[&a], json!({"projects": true}));
+    let ub = furi(&b.join("b.sysml"));
+    folders_event(&c, &[&b], &[]);
+    // Its problems are published from its own model, and it answers requests by its root.
+    assert!(!c.diags(&ub).is_empty());
+    let t = tree_ids(&mut c, Some(&b));
+    assert_eq!(t[0].0, "Pb");
+    let id = t[0].1.clone();
+    // Removing the folder clears its problems; its IDs are saved first.
+    folders_event(&c, &[], &[&b]);
+    assert!(c.diags(&ub).is_empty());
+    assert!(
+        ids_of(&b).elements.contains_key(&id),
+        "IDs saved at removal"
+    );
+    // The other project is unchanged, and the folder can come back with the same IDs.
+    assert_eq!(tree_ids(&mut c, Some(&a))[0].0, "Pa");
+    folders_event(&c, &[&b], &[]);
+    assert_eq!(tree_ids(&mut c, Some(&b))[0].1, id);
+    c.stop();
+}
+
+#[test]
+fn a_manifest_created_and_deleted_moves_files_and_keeps_their_ids() {
+    let dir = tmp("wf-manifest");
+    let (p, x) = (dir.join("p"), dir.join("x"));
+    named_manifest(&p, "proj", "");
+    write(&p.join("p.sysml"), "package P;");
+    write(&x.join("top.sysml"), "package Top;");
+    write(&x.join("sub/s.sysml"), "package S { part def Thing; }");
+    let mut c = Client::start_folders(&[&p, &x], json!({"projects": true}));
+    let shared = |c: &mut Client| tree_ids(c, Some(&x));
+    let before = shared(&mut c);
+    let s_id = before.iter().find(|n| n.0 == "S").unwrap().1.clone();
+    // A manifest appears in the subfolder: its files form a project, with the same IDs.
+    named_manifest(&x.join("sub"), "inner", "");
+    watched_event(&c, &x.join("sub/sysml.toml"), 1);
+    let sub = tree_ids(&mut c, Some(&x.join("sub")));
+    assert_eq!(sub.iter().find(|n| n.0 == "S").unwrap().1, s_id, "{sub:?}");
+    assert!(shared(&mut c).iter().all(|n| n.0 != "S"));
+    // The manifest goes away again: the files return to the shared model, still with their IDs.
+    std::fs::remove_file(x.join("sub/sysml.toml")).unwrap();
+    watched_event(&c, &x.join("sub/sysml.toml"), 3);
+    let back = shared(&mut c);
+    assert_eq!(
+        back.iter().find(|n| n.0 == "S").unwrap().1,
+        s_id,
+        "{back:?}"
+    );
+    c.stop();
+}
+
+#[test]
+fn folders_change_without_the_option_as_before() {
+    let dir = tmp("wf-plain");
+    let (a, b) = (dir.join("a"), dir.join("b"));
+    write(&a.join("a.sysml"), "package A;");
+    write(&b.join("b.sysml"), "package B;");
+    let mut c = Client::start_folders(&[&a], Value::Null);
+    let (ua, ub) = (furi(&a.join("a.sysml")), furi(&b.join("b.sysml")));
+    folders_event(&c, &[&b], &[]);
+    let t = c.tree();
+    assert!(has(&t, &ua) && has(&t, &ub), "{t:?}");
+    folders_event(&c, &[], &[&b]);
+    let t = c.tree();
+    assert!(has(&t, &ua) && !has(&t, &ub), "{t:?}");
+    c.stop();
+}
+
+#[test]
+fn an_open_document_of_a_removed_folder_stays_in_the_shared_model() {
+    let dir = tmp("wf-open");
+    let (a, b) = (dir.join("a"), dir.join("b"));
+    named_manifest(&a, "pa", "");
+    named_manifest(&b, "pb", "");
+    write(&a.join("a.sysml"), "package Pa;");
+    write(&b.join("b.sysml"), "package Pb;");
+    let mut c = Client::start_folders(&[&a, &b], json!({"projects": true}));
+    let ub = furi(&b.join("b.sysml"));
+    c.open(&ub, "package Pb { part def Open; }");
+    folders_event(&c, &[], &[&b]);
+    let r = c.request("model/documents", json!({"uris": [ub]}));
+    assert!(r["missing"].as_array().unwrap().is_empty(), "{r}");
+    c.stop();
+}

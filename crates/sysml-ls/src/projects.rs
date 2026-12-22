@@ -747,37 +747,41 @@ impl Server {
             return;
         }
         for mi in 0..self.models.len() {
-            let Some(root) = self.models[mi].root.clone() else {
-                continue;
-            };
-            let others: Vec<PathBuf> = (0..self.models.len())
-                .filter(|&o| o != mi)
-                .filter_map(|o| self.models[o].root.clone())
-                .filter(|r| !same_path(r, &root))
-                .collect();
-            let owners: Vec<usize> = (0..self.models.len())
-                .filter(|&o| o != mi)
-                .filter(|&o| {
-                    self.models[o]
-                        .root
-                        .as_ref()
-                        .is_some_and(|r| !same_path(r, &root))
-                })
-                .collect();
-            let route = |f: &str| -> Option<Route> {
-                let p = Self::stored_path(f, &root)?;
-                let o = self.owner_of_path(&p);
-                if o == mi {
-                    return None;
-                }
-                let target = owners.iter().position(|&x| x == o)?;
-                Some(Route {
-                    target,
-                    file: Self::stored_file(&p, &others[target]),
-                })
-            };
-            let _ = migrate(&root, &others, &route, &mut |_: Step| false);
+            if let Some(root) = self.models[mi].root.clone() {
+                self.migrate_root(&root, Some(mi));
+            }
         }
+    }
+
+    /// Move the entries of the ID file at `root` that belong to other models to their ID files.
+    /// `mi` is the model of `root` (`None`: a project that went away, its files belong to others now).
+    pub(crate) fn migrate_root(&self, root: &Path, mi: Option<usize>) {
+        let owners: Vec<usize> = (0..self.models.len())
+            .filter(|&o| Some(o) != mi)
+            .filter(|&o| {
+                self.models[o]
+                    .root
+                    .as_ref()
+                    .is_some_and(|r| !same_path(r, root))
+            })
+            .collect();
+        let others: Vec<PathBuf> = owners
+            .iter()
+            .filter_map(|&o| self.models[o].root.clone())
+            .collect();
+        let route = |f: &str| -> Option<Route> {
+            let p = Self::stored_path(f, root)?;
+            let o = self.owner_of_path(&p);
+            if Some(o) == mi {
+                return None;
+            }
+            let target = owners.iter().position(|&x| x == o)?;
+            Some(Route {
+                target,
+                file: Self::stored_file(&p, &others[target]),
+            })
+        };
+        let _ = migrate(root, &others, &route, &mut |_: Step| false);
     }
 
     /// Whether the project of model `d` has the project of model `f` as a `path` dependency.
