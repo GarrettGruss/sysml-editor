@@ -2871,7 +2871,7 @@ package PhysicalModel {
         @CodeRef { path = "src/agent-tools/ui-driver.ts"; symbol = "src/agent-tools/ui-driver"; 'language' = "typescript"; }
     }
     part src_agent_tools_ui_support {
-        // hash: 81c7096256eaf198
+        // hash: 25668b07a84a5bda
         @CodeRef { path = "src/agent-tools/ui-support.ts"; symbol = "src/agent-tools/ui-support"; 'language' = "typescript"; }
         action formatAuditLine {
             // hash: af8ff4d98375a7ba
@@ -2892,6 +2892,14 @@ package PhysicalModel {
         action looksLikePath {
             // hash: abe12ee07423f29a
             @CodeRef { path = "src/agent-tools/ui-support.ts"; symbol = "src/agent-tools/ui-support#looksLikePath"; 'language' = "typescript"; }
+        }
+        action modalRefusal {
+            // hash: 706183876b808b14
+            @CodeRef { path = "src/agent-tools/ui-support.ts"; symbol = "src/agent-tools/ui-support#modalRefusal"; 'language' = "typescript"; }
+        }
+        action nativeDialogNote {
+            // hash: 9799097ff5166eb0
+            @CodeRef { path = "src/agent-tools/ui-support.ts"; symbol = "src/agent-tools/ui-support#nativeDialogNote"; 'language' = "typescript"; }
         }
         action realPathOf {
             // hash: 029ee638bf640923
@@ -2935,7 +2943,7 @@ package PhysicalModel {
         }
     }
     part src_agent_tools_ui_tools {
-        // hash: 6258de69280af6b0
+        // hash: 876cda7c61b5ec3e
         @CodeRef { path = "src/agent-tools/ui-tools.ts"; symbol = "src/agent-tools/ui-tools"; 'language' = "typescript"; }
         action gateReason {
             // hash: 9120242b41f46385
@@ -2952,7 +2960,7 @@ package PhysicalModel {
         @Infrastructure;
     }
     part src_agent_ui_driver {
-        // hash: ab9e67ed02c40093
+        // hash: aff94699dc577de6
         @CodeRef { path = "src/agent-ui-driver.ts"; symbol = "src/agent-ui-driver"; 'language' = "typescript"; }
     }
     part src_client_core_setting {
@@ -3116,11 +3124,11 @@ package PhysicalModel {
         @CodeRef { path = "src/client/supervisor.ts"; symbol = "src/client/supervisor"; 'language' = "typescript"; }
     }
     part src_client_sync_open_documents {
-        // hash: 659adbda870bf326
+        // hash: 1be20b1a204d7463
         @CodeRef { path = "src/client/sync-open-documents.ts"; symbol = "src/client/sync-open-documents"; 'language' = "typescript"; }
     }
     part src_client_tool_routing {
-        // hash: 5c670cd7307089df
+        // hash: ff15aa520c69c912
         @CodeRef { path = "src/client/tool-routing.ts"; symbol = "src/client/tool-routing"; 'language' = "typescript"; }
         action isDiagramWriteTool {
             // hash: b702919a54242fd3
@@ -3135,7 +3143,7 @@ package PhysicalModel {
             @CodeRef { path = "src/client/tool-routing.ts"; symbol = "src/client/tool-routing#needsOpenEditor"; 'language' = "typescript"; }
         }
         action routeTool {
-            // hash: 37a648e6de2d7b06
+            // hash: b3eb9a6c1c7c59d5
             @CodeRef { path = "src/client/tool-routing.ts"; symbol = "src/client/tool-routing#routeTool"; 'language' = "typescript"; }
         }
     }
@@ -4334,10 +4342,10 @@ package PhysicalModel {
         }
     }
     part src_extension {
-        // hash: 1f32358f3091bb02
+        // hash: ae7a0886ba17a86f
         @CodeRef { path = "src/extension.ts"; symbol = "src/extension"; 'language' = "typescript"; }
         action activate {
-            // hash: 1cdcf046979f47a1
+            // hash: f34d682fd3f3c000
             @CodeRef { path = "src/extension.ts"; symbol = "src/extension#activate"; 'language' = "typescript"; }
         }
         action deactivate {
@@ -4671,7 +4679,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_service {
-        // hash: 574e307336a3852e
+        // hash: f3dffc3a9434e9cb
         @CodeRef { path = "src/model-service/service.ts"; symbol = "src/model-service/service"; 'language' = "typescript"; }
         action commonOwner {
             // hash: 244c347eeff912b6

@@ -92,6 +92,8 @@ export interface OpOk {
   diagramProblems?: { failed: string[]; skipped: string[] };
   /** Closed diagram files that changed on disk after the plan was made and so were not updated. */
   diagramsChangedMeanwhile?: string[];
+  /** Closed diagram files a server plan rewrote, with the text before and after: undo and redo restore them (#862). */
+  closedWrites?: { uri: string; before: string; after: string }[];
 }
 
 export type OpResult = OpOk | OpFailure;
@@ -474,6 +476,7 @@ export class ModelService {
       await this.host.sync();
       const diagramFiles: string[] = [];
       const changedMeanwhile: string[] = [];
+      const closedWrites: { uri: string; before: string; after: string }[] = [];
       // A plan the server made against the open diagrams names what a delete drops from them.
       // What open diagrams take from a server plan is part of the edit: its undo reverts it with the text.
       const followed: DiagramChange[] = [];
@@ -494,8 +497,11 @@ export class ModelService {
           if (followedItems.has(u.uri)) continue;
           if (took(u.uri, await this.host.followOpenDiagram?.(u.uri, u.text))) continue;
           const src = sources.find((x) => x.uri === u.uri);
-          if (src && sourceMatches(src, await this.host.currentText(u.uri))) fresh.push(u);
-          else changedMeanwhile.push(u.uri);
+          const nowText = await this.host.currentText(u.uri);
+          if (src && sourceMatches(src, nowText)) {
+            fresh.push(u);
+            if (this.externalPlan && nowText !== undefined) closedWrites.push({ uri: u.uri, before: nowText, after: u.text });
+          } else changedMeanwhile.push(u.uri);
         }
         if (fresh.length) await this.host.writeDiagramFiles(fresh);
         diagramFiles.push(...fresh.map((u) => u.uri));
@@ -522,6 +528,7 @@ export class ModelService {
         record,
         ...(change ? { diagramChange: change } : {}),
         diagramFiles,
+        ...(closedWrites.length ? { closedWrites } : {}),
         ...(unsaved.length ? { saveError: { unsaved, message: unsavedMessage(unsaved) } } : {}),
         ...(diagramProblems ? { diagramProblems } : {}),
         ...(changedMeanwhile.length ? { diagramsChangedMeanwhile: changedMeanwhile } : {}),
@@ -1721,8 +1728,27 @@ export class ModelService {
       await this.host.sync();
       for (const f of created) if ((await this.host.currentText(f.uri)) === f.text) await this.host.removeFiles?.([f.uri]);
       if (result.diagramChange) await this.host.forceDiagramChange(result.diagramChange, "revert");
+      const kept = await this.swapClosed(result, "revert");
+      if (kept.length) {
+        const w = `${kept.map(nameOfUri).join(", ")} changed on disk after the edit and ${kept.length === 1 ? "was" : "were"} kept as it is.`;
+        this.warn(`Undo: ${w}`);
+        return { textReverted: true, warning: w };
+      }
       return { textReverted: true };
     });
+  }
+
+  /** Puts the closed diagram files a server plan wrote back (revert) or forward (apply); returns those that changed on disk meanwhile and were kept. */
+  private async swapClosed(result: OpOk, mode: "apply" | "revert"): Promise<string[]> {
+    const kept: string[] = [];
+    const updates: DiagramUpdate[] = [];
+    for (const w of result.closedWrites ?? []) {
+      const expect = mode === "revert" ? w.after : w.before;
+      if ((await this.host.currentText(w.uri)) === expect) updates.push({ uri: w.uri, text: mode === "revert" ? w.before : w.after });
+      else kept.push(w.uri);
+    }
+    if (updates.length) await this.host.writeDiagramFiles(updates);
+    return kept;
   }
 
   redo(result: OpOk): Promise<{ textApplied: boolean; warning?: string }> {
@@ -1761,6 +1787,12 @@ export class ModelService {
       }
       await this.host.sync();
       if (result.diagramChange) await this.host.forceDiagramChange(result.diagramChange, "apply");
+      const kept = await this.swapClosed(result, "apply");
+      if (kept.length) {
+        const w = `${kept.map(nameOfUri).join(", ")} changed on disk after the edit and ${kept.length === 1 ? "was" : "were"} kept as it is.`;
+        this.warn(`Redo: ${w}`);
+        return { textApplied: true, warning: w };
+      }
       return { textApplied: true };
     });
   }

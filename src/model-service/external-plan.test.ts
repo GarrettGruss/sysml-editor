@@ -165,6 +165,36 @@ describe("applyExternalPlan (sysml/applyPlan shares the model edit path)", () =>
   });
 });
 
+describe("undo and redo of a server plan restore the closed diagram files it wrote (#862)", () => {
+  const setup = async () => {
+    const host = new FakeHost();
+    await host.addDocument(U, TEXT);
+    host.addDiagram(D1, diagram("P::A"));
+    host.addDiagram(D2, diagram("P::A"), true);
+    const plan = rename(TEXT, { diagramUpdates: [{ uri: D1, text: diagram("P::B") }], sources: [sourceOf(U, TEXT), sourceOf(D1, diagram("P::A"))] });
+    const svc = new ModelService(host);
+    const r = await svc.applyExternalPlan(plan);
+    if (!r.ok) throw new Error(r.reason);
+    return { host, svc, r };
+  };
+  test("one undo restores the text and the closed file; redo writes it again", async () => {
+    const { host, svc, r } = await setup();
+    expect(r.closedWrites).toEqual([{ uri: D1, before: diagram("P::A"), after: diagram("P::B") }]);
+    expect((await svc.undo(r)).textReverted).toBe(true);
+    expect(host.disk.get(U)).toBe(TEXT);
+    expect(host.diagramDisk.get(D1)).toBe(diagram("P::A"));
+    expect((await svc.redo(r)).textApplied).toBe(true);
+    expect(host.diagramDisk.get(D1)).toBe(diagram("P::B"));
+  });
+  test("a file that changed on disk after the edit is kept, and undo says so", async () => {
+    const { host, svc, r } = await setup();
+    host.diagramDisk.set(D1, diagram("P::B").replace('"x":1', '"x":9'));
+    const u = await svc.undo(r);
+    expect(u.warning).toContain("closed.sysmld");
+    expect(host.diagramDisk.get(D1)).toContain('"x":9');
+  });
+});
+
 describe("undo of a server plan reverts what open diagrams took", () => {
   test("delete with the diagram open, undo: the node is back", async () => {
     const host = new FakeHost();

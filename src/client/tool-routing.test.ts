@@ -96,15 +96,39 @@ describe("tool routing (sysml.core rust)", () => {
     expect(f.request).toHaveBeenCalled();
   });
 
-  it("refuses a model tool when the document sync reports a conflict, and changes nothing", async () => {
-    const f = fake({ text: "x", tsPlan: {} as never }, { syncDocuments: async () => "m.sysml has unsaved changes and was changed on disk" });
-    expect(await routeTool("sysml_rename_element", {}, f.router)).toEqual({ isError: true, text: "m.sysml has unsaved changes and was changed on disk" });
+  it("refuses a model tool when VS Code did not reload a file, and changes nothing", async () => {
+    const f = fake({ text: "x", tsPlan: {} as never }, { syncDocuments: async () => ({ refused: "m.sysml changed on disk but VS Code did not reload it" }) });
+    expect(await routeTool("sysml_rename_element", {}, f.router)).toEqual({ isError: true, text: "m.sysml changed on disk but VS Code did not reload it" });
     expect(f.request).not.toHaveBeenCalled();
     expect(f.applyPlan).not.toHaveBeenCalled();
   });
 
+  it("a conflict only adds a warning to a read, naming the files (#892)", async () => {
+    const f = fake({ text: '{"a":1}', structured: { a: 1 } }, { syncDocuments: async () => ({ conflicts: [{ uri: "file:///w/m.sysml", name: "m.sysml" }], notComparable: ["x.kerml"] }) });
+    const r = await routeTool("sysml_get_element", {}, f.router);
+    expect(f.request).toHaveBeenCalled();
+    expect(r.isError).toBeUndefined();
+    expect(r.text).toMatch(/Warning: m\.sysml has unsaved changes.*x\.kerml has unsaved changes and is not UTF-8/s);
+    expect(r.structured?.a).toBe(1);
+    expect(r.structured?.warning).toContain("m.sysml");
+  });
+
+  it("an edit is refused only when its plan touches a conflicting file", async () => {
+    const sync = async () => ({ conflicts: [{ uri: "file:///w/m.sysml", name: "m.sysml" }] });
+    const touching = fake({ text: "x", tsPlan: { description: "Rename", edits: [{ uri: "file:///w/m.sysml", range: { start: 0, end: 1 }, newText: "b" }] } as never }, { syncDocuments: sync });
+    const r = await routeTool("sysml_rename_element", {}, touching.router);
+    expect(r.isError).toBe(true);
+    expect(r.text).toMatch(/m\.sysml has unsaved changes.*nothing was changed/s);
+    expect(touching.applyPlan).not.toHaveBeenCalled();
+    const other = fake({ text: "x", tsPlan: { description: "Rename", edits: [{ uri: "file:///w/other.sysml", range: { start: 0, end: 1 }, newText: "b" }] } as never }, { syncDocuments: sync });
+    const ok = await routeTool("sysml_rename_element", {}, other.router);
+    expect(ok.isError).toBeUndefined();
+    expect(other.applyPlan).toHaveBeenCalled();
+    expect(ok.text).toContain("Warning: m.sysml");
+  });
+
   it("does not sync before UI tools", async () => {
-    const sync = vi.fn(async () => "refused");
+    const sync = vi.fn(async () => ({ refused: "refused" }));
     const f = fake({}, { syncDocuments: sync });
     expect((await routeTool("sysml_ui_tree", {}, f.router)).text).toBe("local sysml_ui_tree");
     expect(sync).not.toHaveBeenCalled();

@@ -4,7 +4,8 @@
  * An agent writes a file from outside (`sed -i`, a file write) and calls a tool at once; VS Code may not have reloaded the
  * clean buffer yet, so the tool would edit the old text and the save would fail ("newer file"). Here, before each call:
  * - a clean document whose file changed: the call waits until VS Code's own file watcher has reloaded it and the model holds it;
- * - a dirty document whose file changed since the editor last matched it is a real conflict: refused, nothing is changed;
+ * - a dirty document whose file changed since the editor last matched it is a real conflict: reported in `conflicts`, so a read can
+ *   warn and an edit that touches the file is refused (#892); the unsaved text is never discarded or overwritten;
  * - a dirty document whose file did not change (the user is typing) is left alone.
  *
  * This class never changes a document. The only command that reloads one, `workbench.action.files.revert`, acts on whatever
@@ -36,8 +37,10 @@ export interface SyncHost {
   documents(): OpenText[];
   /** undefined when the file is missing. */
   stat(path: string): Promise<FileStat | undefined>;
-  /** undefined when the file is missing or not UTF-8 text (it cannot be compared then). */
+  /** undefined when the file is missing or not UTF-8 text (`hashFile` compares it by its bytes then). */
   readFile(path: string): Promise<string | undefined>;
+  /** A digest of the file's bytes, for a file `readFile` cannot decode; undefined when missing or not offered. */
+  hashFile?(path: string): Promise<string | undefined>;
   /** Waits until the edits queued before are applied and saved: their half-written files are not outside changes. Asked, for a bounded time, only when a conflict is seen. */
   idle?(): Promise<void>;
   /** Waits until the server and the index hold the editors' current text. */
@@ -46,7 +49,15 @@ export interface SyncHost {
   now?(): number;
 }
 
-export type SyncResult = { ok: true; reloaded: string[] } | { ok: false; reason: string };
+/** A document in conflict: unsaved editor text and a file that also changed on disk. */
+export interface Conflict {
+  uri: string;
+  path: string;
+}
+
+export type SyncResult =
+  | { ok: true; reloaded: string[]; conflicts?: Conflict[]; notComparable?: string[] }
+  | { ok: false; reason: string };
 
 const norm = (t: string): string => (t.charCodeAt(0) === 0xfeff ? t.slice(1) : t).replace(/\r\n?/g, "\n");
 const base = (p: string): string => p.replace(/\\/g, "/").split("/").pop() ?? p;
@@ -65,6 +76,8 @@ const RACY_MS = 2_500;
 interface Baseline {
   /** The disk text the editor's document is based on. */
   text: string;
+  /** Set for a file that is not UTF-8: the digest of its bytes (`text` is empty). */
+  bytes?: string;
   /** The stat of a disk state known to hold `text`; undefined when the file has to be read again. */
   stat?: FileStat;
 }
@@ -83,7 +96,7 @@ export class OpenDocumentSync {
     if (!restored) this.known.set(doc.uri, { text: held });
     return this.note(async () => {
       const disk = await this.read(doc.path);
-      if (disk && (restored ? !this.known.has(doc.uri) : disk.text === held)) this.known.set(doc.uri, disk);
+      if (disk && (restored ? !this.known.has(doc.uri) : disk.text === held || disk.bytes !== undefined)) this.known.set(doc.uri, disk);
     });
   }
 
@@ -114,18 +127,22 @@ export class OpenDocumentSync {
     await Promise.all(this.noting);
     const reloaded = new Set<string>();
     let conflictFor = 0;
+    let conflicts: Conflict[] = [];
+    let notComparable: string[] = [];
     for (let waited = 0; ; waited += POLL_MS) {
       // The documents are listed anew each round: one may be closed, saved, reloaded or typed in while this waits.
       const states = await Promise.all(this.host.documents().map(async (doc) => ({ doc, state: await this.check(doc) })));
       const stale = states.filter((s) => s.state === "stale").map((s) => s.doc);
       const conflict = states.filter((s) => s.state === "conflict").map((s) => s.doc);
-      if (!stale.length && !conflict.length) break;
+      notComparable = states.filter((s) => s.state === "unknown").map((s) => base(s.doc.path));
       stale.forEach((d) => reloaded.add(d.uri));
       conflictFor = conflict.length ? conflictFor + POLL_MS : 0;
       if (conflictFor === POLL_MS && this.host.idle) await Promise.race([this.host.idle(), sleep(IDLE_MS)]);
-      if (conflict.length && (conflictFor > CONFLICT_MS || waited >= RELOAD_MS)) {
-        const one = conflict.length === 1;
-        return { ok: false, reason: `${conflict.map((d) => base(d.path)).join(", ")} ${one ? "has" : "have"} unsaved changes in the editor and ${one ? "was" : "were"} also changed on disk, so nothing was changed. Resolve it first: keep the editor's text (save it and choose Overwrite) or take the file's (File > Revert File, or close the editor and discard the changes), then repeat the call.` };
+      // A conflict must last a moment (a save under way looks like one); other documents are still waited for meanwhile.
+      const confirmed = conflict.length > 0 && (conflictFor > CONFLICT_MS || waited >= RELOAD_MS);
+      if (!stale.length && (!conflict.length || confirmed)) {
+        conflicts = confirmed ? conflict.map((d) => ({ uri: d.uri, path: d.path })) : [];
+        break;
       }
       if (waited >= RELOAD_MS) {
         return { ok: false, reason: `${stale.map((d) => base(d.path)).join(", ")} changed on disk but VS Code did not reload it, so nothing was changed. Run File > Revert File on it, or close and reopen it, then repeat the call.` };
@@ -133,7 +150,7 @@ export class OpenDocumentSync {
       await sleep(POLL_MS);
     }
     if (reloaded.size) await this.host.settle();
-    return { ok: true, reloaded: [...reloaded] };
+    return { ok: true, reloaded: [...reloaded], ...(conflicts.length ? { conflicts } : {}), ...(notComparable.length ? { notComparable } : {}) };
   }
 
   private note(work: () => Promise<void>): Promise<void> {
@@ -147,20 +164,32 @@ export class OpenDocumentSync {
     const before = await this.host.stat(path);
     if (!before) return undefined;
     const text = await this.host.readFile(path);
-    if (text === undefined) return undefined;
+    // Not UTF-8: compared by its bytes, if the host can digest them.
+    const bytes = text === undefined ? await this.host.hashFile?.(path) : undefined;
+    if (text === undefined && bytes === undefined) return undefined;
     const after = await this.host.stat(path);
     const now = (this.host.now ?? Date.now)();
     const trusted = after !== undefined && sameStat(before, after) && now - Math.max(after.mtimeMs, after.ctimeMs) > RACY_MS;
-    return { text: norm(text), ...(trusted ? { stat: after } : {}) };
+    return { text: text === undefined ? "" : norm(text), ...(bytes !== undefined ? { bytes } : {}), ...(trusted ? { stat: after } : {}) };
   }
 
-  private async check(doc: OpenText): Promise<"ok" | "stale" | "conflict"> {
+  /** "unknown": a file that is not UTF-8 and cannot be compared (no digest, or no baseline to compare with). */
+  private async check(doc: OpenText): Promise<"ok" | "stale" | "conflict" | "unknown"> {
     const was = this.known.get(doc.uri);
     const st = await this.host.stat(doc.path);
     if (!st) return "ok"; // missing: the buffer is all there is
     let disk: Baseline | undefined = was?.stat && sameStat(was.stat, st) ? was : undefined;
     if (!disk) disk = await this.read(doc.path);
-    if (!disk) return "ok";
+    if (!disk) return doc.isDirty ? "unknown" : "ok";
+    if (disk.bytes !== undefined) {
+      // A clean document is VS Code's to reload; a dirty one is in conflict when the bytes changed since the editor last matched them.
+      const wasNow = this.known.get(doc.uri);
+      if (!doc.isDirty || !wasNow || wasNow.bytes === undefined) {
+        if (!doc.isDirty || !wasNow) this.known.set(doc.uri, disk);
+        return doc.isDirty ? "unknown" : "ok";
+      }
+      return wasNow.bytes === disk.bytes ? "ok" : "conflict";
+    }
     // From here on nothing is awaited: the text and the dirty flag belong together.
     if (disk.text === norm(doc.text())) {
       this.known.set(doc.uri, disk);

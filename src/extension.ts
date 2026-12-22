@@ -188,6 +188,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     documents: () => vscode.workspace.textDocuments.filter((d) => !d.isClosed && isSysmlFile(d)).map(openText),
     stat: async (p) => { try { const s = await statFile(p); return { mtimeMs: s.mtimeMs, ctimeMs: s.ctimeMs, size: s.size }; } catch { return undefined; } },
     readFile: async (p) => { try { return new TextDecoder("utf-8", { fatal: true }).decode(await readFileBytes(p)); } catch { return undefined; } },
+    hashFile: async (p) => { try { return createHash("sha256").update(await readFileBytes(p)).digest("hex"); } catch { return undefined; } },
     idle: () => edit.idle(),
     settle: () => serverIndex.settled(),
   });
@@ -209,7 +210,10 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       trusted: () => vscode.workspace.isTrusted,
       // Edits queued before (and the open diagrams they change) finish first; then the server must hold the editors' text.
       settled: async () => { await edit.idle(); await serverIndex.settled(); },
-      syncDocuments: async () => { const r = await docSync.sync(); return r.ok ? undefined : r.reason; },
+      syncDocuments: async () => {
+        const r = await docSync.sync();
+        return r.ok ? { conflicts: (r.conflicts ?? []).map((c) => ({ uri: uriKey(vscode.Uri.parse(c.uri)), name: c.path.replace(/\\/g, "/").split("/").pop() ?? c.path })), notComparable: r.notComparable ?? [] } : { refused: r.reason };
+      },
       openDiagrams: () => { const s = diagramService.editorState(); return s.active ? [...s.open, s.active.path] : s.open; },
       openContents: () => diagrams.openContents(),
     });
