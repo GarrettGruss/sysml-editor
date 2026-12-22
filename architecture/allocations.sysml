@@ -596,9 +596,6 @@ package Allocations {
     allocation a_e_6n854gxfggbx_81465dd1 {
         @Allocation { source = "e_6n854gxfggbx"; target = "e_ty9x4akqekt8"; targetPath = "src/webview/diagram/find.ts"; targetSymbol = "src/webview/diagram/find#findKeyAction"; }
     }
-    allocation a_e_6n854gxfggbx_6a44af7a {
-        @Allocation { source = "e_6n854gxfggbx"; target = "e_a5902dxvjbgz"; targetPath = "src/webview/diagram/panels.ts"; targetSymbol = "src/webview/diagram/panels"; }
-    }
     allocation a_e_6wpgka5yztx6_8449bc24 {
         @Allocation { source = "e_6wpgka5yztx6"; target = "e_1dywg0a354g2"; targetPath = "src/webview/diagram/layout-groups.ts"; targetSymbol = "src/webview/diagram/layout-groups"; }
     }
@@ -2178,12 +2175,6 @@ package Allocations {
     allocation a_e_vya4rmcwwfs3_c9a63be8 {
         @Allocation { source = "e_vya4rmcwwfs3"; target = "e_1n6c13jxj11p"; targetPath = "src/webview/diagram/snap.ts"; targetSymbol = "src/webview/diagram/snap"; }
     }
-<<<<<<< HEAD
-    allocation a_e_vya4rmcwwfs3_66dc5854 {
-        @Allocation { source = "e_vya4rmcwwfs3"; target = "e_jjferh9rqqff"; targetPath = "src/webview/diagram/shortcuts.ts"; targetSymbol = "src/webview/diagram/shortcuts"; }
-    }
-=======
->>>>>>> origin/deploy/v0.14.0
     allocation a_e_vya4rmcwwfs3_c74a7a10 {
         @Allocation { source = "e_vya4rmcwwfs3"; target = "e_432j4e3hy9jc"; targetPath = "src/webview/diagram/key-modes.ts"; targetSymbol = "src/webview/diagram/key-modes"; }
     }
