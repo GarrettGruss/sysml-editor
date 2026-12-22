@@ -23,18 +23,18 @@ Files: new `src/webview/diagram/keymap.ts` (+ test), `src/webview/diagram/{inter
 
 ## 4. Add to the selection by keyboard
 Files: `src/webview/diagram/{interaction,renderer,menu,keymap}.ts` (+ tests), `src/webview/diagram/diagram.css`
-- [ ] 4.1 Shift+Space, moving without selecting, focus ring of the current item (D193)
-- [ ] 4.2 "Add to Selection" and "Remove from Selection" in the menus of nodes and lines
+- [x] 4.1 Shift+Space, moving without selecting, focus ring of the current item (D193)
+- [x] 4.2 "Add to Selection" and "Remove from Selection" in the menus of nodes and lines
 
 ## 5. Place and connect by Enter
 Files: `src/webview/diagram/{renderer,connect,keymap}.ts` (+ tests)
-- [ ] 5.1 Enter places with a palette tool (D193)
-- [ ] 5.2 Enter chooses source and target with a connection tool
+- [x] 5.1 Enter places with a palette tool (D193)
+- [x] 5.2 Enter chooses source and target with a connection tool
 
 ## 6. Modes in place of dragging
 Files: new `src/webview/diagram/key-modes.ts` (+ test), `src/webview/diagram/{renderer,menu,route-edit,labels,keymap}.ts`
-- [ ] 6.1 Pick modes: Reconnect Source, Reconnect Target, Nest Into… (D194)
-- [ ] 6.2 Arrow modes: Resize, Bend, Move Label, Resize Label (D194)
+- [x] 6.1 Pick modes: Reconnect Source, Reconnect Target, Nest Into… (D194)
+- [x] 6.2 Arrow modes: Resize, Bend, Move Label, Resize Label (D194)
 
 ## 7. Outline
 Files: new `src/diagram/outline.ts` (+ test), new `src/tree/outline-view.ts`, `src/extension.ts` (registration), `src/diagram/diagram-editor.ts` (event for the active view model), `package.json` (view)
@@ -43,7 +43,7 @@ Files: new `src/diagram/outline.ts` (+ test), new `src/tree/outline-view.ts`, `s
 
 ## 8. Relationships in Properties
 Files: `src/webview/diagram/tools.ts`, `src/diagram/connections.ts` (+ tests), `src/diagram/protocol.ts`, `src/diagram/diagram-editor.ts`
-- [ ] 8.1 Groups Typed by, Satisfies and Shown in after the Connected to and Flows of `add-diagram-drill-down` (D198)
+- [x] 8.1 Groups Typed by, Satisfies and Shown in after the Connected to and Flows of `add-diagram-drill-down` (D198)
 
 ## 9. Panels and targets
 Files: new `src/webview/diagram/panels.ts` (+ test), `src/webview/diagram/{main,tools,renderer}.ts`, `src/webview/diagram/diagram.css`, `src/diagram/commands.ts`, `src/diagram/protocol.ts`, `package.json` (commands)
@@ -57,9 +57,9 @@ Files: `src/webview/diagram/main.ts`, new `src/webview/diagram/shortcuts.ts` (+ 
 
 ## 11. Exports, preview and requirements editor
 Files: `src/webview/diagram/svg.ts` (`wrapStandalone`, + tests and snapshots), `src/webview/markdown/preview.ts`, `src/webview/markdown/preview.css`, `src/webview/requirements/{matrix-view,doc-menu,main}.ts`, `src/webview/requirements/requirements.css`
-- [ ] 11.1 SVG role, title and description; preview name and summary from `outline.ts` (D202)
-- [ ] 11.2 Matrix: `aria-current` in place of `aria-selected` (also in `matrixMetrics`), filter count announced
-- [ ] 11.3 Document view: Nest, Un-nest, focusable handle (D202)
+- [x] 11.1 SVG role, title and description; preview name and summary from `outline.ts` (D202)
+- [x] 11.2 Matrix: `aria-current` in place of `aria-selected` (also in `matrixMetrics`), filter count announced
+- [x] 11.3 Document view: Nest, Un-nest, focusable handle (D202)
 
 ## 12. Automated checks in CI
 Files: `package.json` and `package-lock.json` (devDependency `axe-core`), new `test/integration/accessibility.ts`, `test/integration/index.ts`, `test/integration/pointer.ts` (shared DevTools client), `THIRD-PARTY-NOTICES.md`

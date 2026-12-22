@@ -36,21 +36,23 @@ Touches: `src/skills/sysml-modeling/SKILL.md`, `bundle.generated.ts` (generated)
 
 ## 5. Group format (Rust and TypeScript)
 Touches: `crates/sysml-core/src/diagram/mod.rs`, `diagram/check.rs`, `src/shared/diagram-format.ts`, `src/diagram/edits.ts`, `docs/diagram-format.md`, tests.
-- [ ] 5.1 `groups` and `style.layoutStrategy`: read, validate, write; an older reader keeps them (D210)
-- [ ] 5.2 The warnings of D212
-- [ ] 5.3 Removing a node updates its group; rename and model delete leave groups alone (D211)
+- [x] 5.1 `groups` and `style.layoutStrategy`: read, validate, write; an older reader keeps them (D210)
+- [x] 5.2 The warnings of D212
+- [x] 5.3 Removing a node updates its group; rename and model delete leave groups alone (D211)
 
 ## 6. Group levels and algorithms (webview)
 Touches: `src/webview/diagram/layout.ts`, `layout-groups.ts` (new), tests.
-- [ ] 6.1 Groups as levels of the recursion; lifting of deeper members (D212, D213)
-- [ ] 6.2 `columns` (D215)
-- [ ] 6.3 `tree`, `radial` and `stress` with the conditions of D215 and the fallback to `layered`
-- [ ] 6.4 Tests: nested groups, mixed algorithms, deep members, same result twice, no overlap for each algorithm on a star, a cycle and two components
+- [x] 6.1 Groups as levels of the recursion; lifting of deeper members (D212, D213)
+- [x] 6.2 `columns` (D215)
+- [x] 6.3 `tree`, `radial` and `stress` with the conditions of D215 and the fallback to `layered`
+- [x] 6.4 Tests: nested groups, mixed algorithms, deep members, same result twice, no overlap for each algorithm on a star, a cycle and two components
+- [x] 6.5 `row`, `column` and the order inside a group, `given` or `auto` (D210, D215)
 
 ## 7. Lines across groups, and node size (webview)
-Touches: `src/webview/diagram/routing.ts`, `layout-size.ts` (new), `layout.ts` (`sizeOf`), tests.
-- [ ] 7.1 Parallel channels between two groups; no line follows a dashed hull (D214)
-- [ ] 7.2 Node size from line count, with a hub of 28 lines (D220, #898)
+Touches: `src/webview/diagram/channel-router.ts` (new), `layout-lines.ts` (new), `layout-size.ts` (new), `layout.ts`, `layout-groups.ts`, `svg.ts`, tests.
+- [x] 7.1 Parallel channels between two groups; no line follows a dashed hull (D214)
+- [x] 7.2 Node size from line count, with a hub of 28 lines (D220, #898)
+- [x] 7.3 Lines stay inside their container, labels clearly at one line, the lines of a hub in the order of its partners (D214, D220)
 
 ## 8. Automatic strategies
 Touches: `src/webview/diagram/layout-strategies.ts` (new), `main.ts`, `src/diagram/agent/diagram-tools.ts`, `crates/sysml-core/src/tools/diagram_tools.rs` (schema), parity goldens, tests.

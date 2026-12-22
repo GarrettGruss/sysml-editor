@@ -19,7 +19,12 @@ automated accessibility check runs in CI.
 | 1 | This record | Exceptions below; the screen reader sheet is written, nobody has run it (1.3 open) |
 | 2 | Live region, selection, edit results, refusals, notices, tutor callout, `sysml_ui_state` | Done |
 | 3 | Key map, lines in the Tab order, Home and End, zoom keys, selection kept in view | Done |
-| 4 to 12 | Add to the selection by key, place and connect by Enter, modes in place of dragging, outline, relationships in Properties, panels, loading and shortcut list, exports and preview, axe | Not done: the gaps below stay open |
+| 4 | Shift+Space, Add to Selection and Remove from Selection | Done |
+| 5 | Enter places with a palette tool and connects with a connection tool | Done |
+| 6 | Modes in place of dragging: Reconnect Source, Reconnect Target, Nest Into, Resize, Bend, Move Label, Resize Label | Done |
+| 8 | Typed by, Satisfies and Shown in in both Properties views | Done |
+| 11 | Exported SVG, Markdown preview, requirements editor | Done |
+| 7, 9, 10, 12 | Outline, panels, loading and shortcut list, axe in CI | Not done: the gaps below stay open |
 
 ## What is built (groups 2 and 3)
 
@@ -49,7 +54,36 @@ automated accessibility check runs in CI.
   the Properties panel. An item that is wholly visible does not move the view. A node larger than the free area shows its top
   left corner, a longer line its start. The pan is a view change only: it never marks the diagram changed.
 - The canvas is named "SysML diagram" with the name of what it shows, and described by its main keys. Lines are named in the page only (not in exported
-  SVG; that comes with group 11). `sysml_ui_state` reports the last announcement of each open editor as `announcements`.
+  SVG; an exported picture has one name and description). `sysml_ui_state` reports the last announcement of each open editor as `announcements`.
+
+## What is built (groups 8 and 11)
+
+- Properties of the diagram editor lists Typed by, Satisfies and Shown in after Connected to and Flows; the Properties view in the sidebar lists the
+  same facts with the same words. A row is a button (a link in the sidebar) that Enter activates. An end on the open diagram is
+  selected there; one on another diagram opens it, with a choice when there are several; a requirement that no other diagram shows opens in the
+  requirements editor, selected and with the focus; otherwise a message says that no diagram shows it.
+- An exported SVG has `role="img"`, a `<title>` ("DispatchSystem (interconnection view)") and a `<desc>` (kind, number of elements and lines, the
+  outermost elements). They have no ids, so several pictures can be inline on one page.
+- The Markdown preview names each picture and has a closed "Text summary" under it: the elements as a nested list and the lines with their ends.
+- Requirements editor: the page is drawn again after every change, and the focus returns to the same control, also when the requirement moved to
+  another owner. Nest and Un-nest are in the menu of a requirement and on Alt+Shift+Right and Alt+Shift+Left (on macOS from the drag handle only,
+  because these keys select a word in a text field). The result, or the reason why it is not possible, is said once. The filter of the Matrix says
+  how many requirements it leaves. The current requirement has `aria-current="true"`: it is the one whose details other views show; there is always at
+  most one, and it is not a multiple selection.
+- The requirements editor has no undo of its own: a move is undone in the text editor of the file (or by the opposite move), and the
+  focus in the requirements editor follows it.
+
+## What is built (groups 4 to 6)
+
+- Shift+Space starts moving without selecting: a solid ring shows the current item, Tab, Home and End move it, Shift+Space adds or removes it.
+  Escape ends it and keeps the selection. "Add to Selection" and "Remove from Selection" are in the menus. Delete removes the selected nodes and lines.
+- With a palette tool, Enter places the element in the selected element, or on the diagram with nothing selected, at the first free place on
+  screen, and then asks for the name. With a connection tool, Enter chooses the source and then the target; a refused target leaves the line waiting.
+- The modes start from the menu (Shift+F10). Each sends the edit that the same drag sends, as one undo step. Enter applies. Escape, a pointer press, a
+  redraw and the loss of focus leave without a change, and that is said.
+- Add Bend in the menu of a line does what a double-click on it does; a straight line has no segment to bend before that.
+- Each tool and mode says its keys and the way out when it starts, and shows them at the bottom of the canvas (a tool chosen with the mouse only says them).
+- A Sequence View offers no Nest Into, Bend, Reconnect or label mode; a lifeline can be made wider, not higher.
 
 ## Known exceptions and open gaps (1.1)
 
@@ -61,20 +95,16 @@ change; until that group is done, the criterion is not met.
 | 1.4.10 Reflow | Drawn diagram canvas | A diagram is a two-dimensional drawing | The diagram outline and the Properties panel give every fact as text (groups 7 and 8) | Exception; alternative is a **gap** |
 | 2.1.4 Character key shortcuts | `+`, `-`, `0`, `1`, `?` | Single-character keys | They act only while the canvas has focus; toolbar buttons and commands do the same | Exception (allowed by 2.1.4 for keys that act only on focus) |
 | 2.5.7 Dragging movements | Choosing a snap point of a line by pointer | It changes only the drawing | Bend and Reset Position in the menu | Exception |
-| 2.5.7 Dragging movements | Move, nest, resize, reconnect, bend, move label | Need modes | Arrow keys nudge today; Nest Into, Resize, Reconnect, Bend modes come in group 6 | **Gap** |
-| 2.1.1 Keyboard | Add to the selection, place with a tool, connect with a tool | Not yet by key | Shift+Space, Enter with a tool (groups 4 and 5) | **Gap** |
-| 2.5.8 Target size (minimum) | 8 px resize handles and ports | Handles keep their drawn size | Menu commands and Tab selection (groups 6 and 9) | Exception once group 6 exists; **gap** now |
+| 2.5.7 Dragging movements | Move, nest, resize, reconnect, bend, move label | A drag needs a pointer | Arrow keys move; Nest Into, Resize, Reconnect Source and Target, Bend, Move Label and Resize Label in the menu | Met |
+| 2.1.1 Keyboard | Add to the selection, place with a tool, connect with a tool | | Shift+Space or the menu; Enter with a tool | Met |
+| 2.5.8 Target size (minimum) | 8 px resize handles and ports | Handles keep their drawn size | Menu commands and Tab selection | Exception |
 | 1.4.3, 1.4.11 Contrast | Items the user has faded | Faded items are meant to recede | Unfade in the menu | Exception |
 | 1.4.3, 1.4.11 Contrast | Diagram editor | Checked once by hand, see below | axe-core in the integration suite (group 12) | **Gap**: no regular check |
-| 1.4.3, 1.4.11 Contrast | Requirements editor, Properties view, Markdown preview | Not yet checked by a tool | axe-core in the integration suite (group 12) | **Gap** (not measured) |
+| 1.4.3, 1.4.11 Contrast | Requirements editor, Properties view, Markdown preview | Checked once by hand, see below | axe-core in the integration suite (group 12) | **Gap**: no regular check |
 | 2.4.11 Focus not obscured | Item under a panel | Panels float over the canvas | Selection in view clears the panels (group 3, done); panels can be hidden (group 9) | Met for selection; **gap** for hiding |
-| 1.1.1 Text alternative | Exported SVG, Markdown preview | Not named yet | Group 11 | **Gap** |
-| 4.1.3 Status messages | Matrix filter count | Not announced yet | Group 11 | **Gap** |
-| 1.3.1, 4.1.2 | Matrix `aria-selected` on rows | Wrong state for a table row | `aria-current` (group 11) | **Gap** |
-| 2.5.7 Dragging | Nest and un-nest in the Document view | Drag only | Group 11 | **Gap** |
 | Shortcut list | `?` and the command | Not built | Group 10 | **Gap** |
 
-Not checked at all: whether Shift+Space (planned) reaches the page with Korean and some Chinese and Japanese input methods
+Not checked at all: whether Shift+Space reaches the page with Korean and some Chinese and Japanese input methods
 (D193, conflict 6), and whether Alt+Shift switches the input language on Windows at the moment of release (conflict 10).
 Both are **TBR**.
 
@@ -90,6 +120,19 @@ node selected, with a menu, the rename field, Find and the tutor callout open. N
 | Not decided by axe: contrast of text drawn in the diagram | Calculated for the default colours: text at least 5.5:1, focus colour at least 3.6:1, in all four themes. Elements the user coloured are not covered |
 | Not decided by axe: "+", "−" and "×" on buttons | Named "Zoom in", "Zoom out" and "Close"; symbols, so 2.5.3 does not apply |
 | Found by reading the CSS: the reason why an element is locked was text in the warning colour, 3:1 in the light theme | Fixed: normal text colour with a coloured edge |
+
+## Check of the requirements editor, Properties and the Markdown preview with axe-core (2026-12-22)
+
+The same method, with the rules of WCAG 2.0 to 2.2 A and AA: Matrix, table and Document view, plain, with a requirement selected and with its menu
+open; the relationship groups, the Properties view and the preview. No violation is left in the four themes.
+
+| Finding | Done |
+|---|---|
+| 1.4.3: status words, "Delete", grey text on the selected row, the active tab in high contrast dark (2.5:1 to 4.4:1) | Fixed: signal colours are mixed with the text colour, the border keeps the pure colour |
+| 1.4.1: a link inside "centre via C1" differed by colour only | Fixed: underlined |
+| 2.5.3: "Move up", "Move down" and "Hide legend" had names without the words on them | Fixed |
+| 2.5.8: rows of the relationship groups were 18 to 22 px high | Fixed: 24 px |
+| Found in the pictures: the menu of a requirement was cut off at the bottom of the window, Nest and Un-nest with it | Fixed: it moves up, and scrolls in a low window |
 
 ## Screen reader sheet (1.2)
 

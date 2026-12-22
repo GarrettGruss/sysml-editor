@@ -5,6 +5,7 @@
 import type { Element } from "../shared/model/types.js";
 import type { ModelReader } from "../shared/model/reader.js";
 import type { DiagramDocument, DiagramEdge, DiagramNode, ElementReference } from "../shared/diagram-format.js";
+import { withoutGroupMembers } from "../shared/diagram-groups.js";
 import {
   makeSourceMapper, ownedCandidates, referenceFor, resolveDiagram, resolveReference,
   type Resolution, type ResolveOptions,
@@ -178,9 +179,9 @@ export function removeItem(doc: DiagramDocument, itemId: string): DiagramDocumen
     grew = false;
     for (const n of doc.nodes) if (n.parent !== undefined && gone.has(n.parent) && !gone.has(n.id)) { gone.add(n.id); grew = true; }
   }
-  return {
+  return withoutGroupMembers({
     ...doc,
     nodes: doc.nodes.filter((n) => !gone.has(n.id)),
     edges: doc.edges.filter((e) => !gone.has(e.id) && !gone.has(e.source) && !gone.has(e.target)),
-  };
+  }, gone);
 }

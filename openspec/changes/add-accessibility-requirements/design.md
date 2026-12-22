@@ -40,7 +40,7 @@ Inside a mode (D194) the arrows, Tab, Enter and Escape belong to the mode. Hide 
 
 **Shift+Space (decided).** With one item selected, the first press keeps the selection and starts *moving without selecting*: Tab, Home and End move the current item. Each further Shift+Space adds the current item or removes it. Escape or a pointer press ends it and keeps the selection; a second Escape clears the selection. With nothing selected, the first press selects the first item. The menu commands "Add to Selection" and "Remove from Selection" do the same for the item the menu is on, so the key is never the only way.
 
-**Placing with Enter.** The element goes into the selected container, or into the diagram's root with nothing selected, at the first free grid position in the visible part of it. The rest is the click path (`toolClick`): the same refusals, the inline name editor, no name for control nodes. A connection tool uses `connectProblem` as the pointer does.
+**Placing with Enter.** The element goes into the selected container, or into the diagram's root with nothing selected, at the first free grid position in the visible part of it; when that is full, elsewhere in it, and when all is full, under its content. The rest is the click path (`toolClick`): the same refusals, the inline name editor, no name for control nodes. A connection tool uses `connectProblem` as the pointer does.
 
 ### Conflicts found and how each is resolved
 
@@ -71,13 +71,13 @@ Checked against the keys the webview handles today (`renderer.ts`, `interaction.
 ### D194: Lines and keyboard modes
 `tabOrder` returns each node, then the lines whose source it is, ordered by the position of the target, then its ports and the nodes inside it. Today it covers scene items only and a selected line lives in the renderer (`selectedEdge`), so the interaction model gets the lines too. A line's name is "<kind> <label> from <source> to <target>".
 
-Modes start from the menu only, are named in the announcement and in a hint on the canvas, and end with Enter (one undo step) or Escape (as before):
+Modes start from the menu only, are named in the announcement and in a hint on the canvas, and end with Enter (one undo step) or Escape (as before). A pointer press, a redraw and the loss of focus also end a mode without a change, and say so. The tools say their keys in the same way:
 
 | Mode | On | Keys in the mode |
 |---|---|---|
 | Reconnect Source, Reconnect Target | Line | Tab and Shift+Tab choose the node; refusals as when dragging |
-| Nest Into… | Node | Tab and Shift+Tab choose the container, or the diagram's root to un-nest |
-| Resize | Node | Arrows move the right and bottom edges by one grid step, Shift by four |
+| Nest Into… | Node | Tab and Shift+Tab choose the container, or out of the present one: one level up, as a drop outside it does. Not in a Sequence View |
+| Resize | Node | Arrows move the right and bottom edges by one grid step, Shift by four; a lifeline only gets wider |
 | Bend | Line | Tab chooses a segment; arrows move it across its direction |
 | Move Label, Resize Label | Line with a label | Arrows |
 
@@ -91,6 +91,7 @@ How each pointer action is reached without a pointer (the shortcut list and the 
 | Drop on a node, or out of it | Nest Into… |
 | Resize handles | Resize |
 | Bend and segment handles, snap points | Bend; Reset Position in the menu. The choice of a snap point by key is an exception listed in `docs/accessibility.md`: it changes only the drawing |
+| Double-click on a line, to add a bend | Add Bend, in the middle of its longest segment |
 | Line end | Reconnect Source, Reconnect Target |
 | Label drag and resize | Move Label, Resize Label; the label's own menu items join the line's menu |
 | Quick handles, quick bar | Alt+Arrow, Alt+Shift+Arrow |

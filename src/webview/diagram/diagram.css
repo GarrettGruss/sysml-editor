@@ -60,7 +60,7 @@ label.props-row.props-check { flex-direction: row; align-items: center; font-siz
 .props-notice { color: var(--vscode-errorForeground, inherit); }
 .props-goto { background: var(--vscode-button-background); color: var(--vscode-button-foreground); border: 1px solid var(--vscode-button-border, transparent); padding: 3px 10px; cursor: pointer; font-family: inherit; font-size: inherit; }
 .props-links { list-style: none; margin: 0 0 4px; padding: 0; }
-.props-link { overflow-wrap: anywhere; background: none; border: 0; padding: 2px 0; color: var(--vscode-textLink-foreground); cursor: pointer; font-family: inherit; font-size: inherit; text-align: left; text-decoration: underline; }
+.props-link { min-height: 24px; overflow-wrap: anywhere; background: none; border: 0; padding: 2px 0; color: var(--vscode-textLink-foreground); cursor: pointer; font-family: inherit; font-size: inherit; text-align: left; text-decoration: underline; }
 .props-link:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 1px; }
 .props-inside { margin: 0 0 4px; overflow-wrap: anywhere; }
 .inline-wrap { position: fixed; z-index: 11; box-sizing: border-box; }
@@ -135,3 +135,9 @@ svg, svg * { -webkit-user-select: none; user-select: none; }
 .diagram:not(.tool-active) .marker { pointer-events: all; cursor: pointer; }
 .ctx-menu button[data-key]::after { content: attr(data-key); float: right; margin-left: 24px; opacity: 0.7; }
 .ctx-menu button[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+
+/* The current item while moving without selecting, and the choice in a keyboard mode (D193, D194). */
+.cur-ring { stroke: var(--vscode-focusBorder, #0078d4); }
+.vscode-high-contrast .cur-ring, .vscode-high-contrast-light .cur-ring { stroke: var(--vscode-contrastActiveBorder, var(--vscode-focusBorder, #f38518)); }
+.mode-hint { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 12; max-width: min(640px, calc(100vw - 24px)); padding: 6px 10px; pointer-events: none; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-focusBorder, var(--vscode-contrastBorder, transparent)); box-shadow: 0 2px 6px var(--vscode-widget-shadow, transparent); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+.mode-hint[hidden] { display: none; }
