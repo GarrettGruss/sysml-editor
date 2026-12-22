@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "EmergencyDispatch::ResponseConfiguration",
+  "sources": [
+    "model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "EmergencyDispatch::ResponseConfiguration"
+    },
+    {
+      "id": "n2",
+      "ref": "EmergencyDispatch::ResponseConfiguration::responder",
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "EmergencyDispatch::ResponseConfiguration::responder::ambulanceKind"
+    },
+    {
+      "id": "n4",
+      "ref": "EmergencyDispatch::ResponseConfiguration::responder::fireEngineKind"
+    },
+    {
+      "id": "n5",
+      "ref": "EmergencyDispatch::ResponseConfiguration::responder::policeCarKind"
+    },
+    {
+      "id": "n6",
+      "ref": "EmergencyDispatch::responseExample"
+    }
+  ],
+  "edges": []
+}
