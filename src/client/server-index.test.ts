@@ -224,7 +224,7 @@ describe("ServerIndex resolution", () => {
     ] };
     f.fire({ revision: 2, changed: ["file:///w/a.sysml"], affected: [] });
     await ix.settled();
-    // Shown: the last good model; b's older table no longer answers into the rebuilt document.
+    // Shown: the last good model.
     expect(ix.getDocument("file:///w/a.sysml")!.model.roots[0]!.members).toHaveLength(2);
     // (b's table is found again by the qualified name it had: the server's current Car, never the element now at index 1.)
     expect(ix.resolve("A::Car", ix.findByQualifiedName("B::p")[0]!)?.kind).toBe("part def");
@@ -270,6 +270,62 @@ describe("ServerIndex resolution", () => {
     f.fire({ revision: 5, changed: ["file:///w/a.sysml"], affected: [] });
     await ix.settled();
     expect(car()).toBe("A::Car");
+  });
+
+  // `b` as the server writes it now: the target's name with its index.
+  const named = (idx: number, qn: string): ServerDocumentDto => {
+    const d = b(["file:///w/a.sysml", idx]);
+    d.elements[1]!.resolved["A::Car"] = ["file:///w/a.sysml", idx, qn];
+    return d;
+  };
+  const holding = (text: string, ...names: string[]): ServerDocumentDto => ({ uri: "file:///w/a.sysml", library: false, text, errors: [], roots: [0], elements: [
+    el({ kind: "package", name: "A", qualifiedName: "A", members: names.map((_, i) => i + 1) }),
+    ...names.map((n) => el({ kind: "part def", name: n, qualifiedName: `A::${n}`, owner: 0 })),
+  ] });
+
+  it("#886: an answer ahead of the target document held here never gives the element at the old index", async () => {
+    let at = holding("1", "Bus", "Car");
+    let bt = named(2, "A::Car");
+    const f = fake(() => [at, bt]);
+    const ix = new ServerIndex(f.source, opts);
+    await ix.ready;
+    const car = () => ix.resolve("A::Car", ix.findByQualifiedName("B::p")[0]!)?.qualifiedName;
+    // b is answered after a second edit put an element above Car in a.sysml, whose own notification is still to come.
+    bt = { ...named(3, "A::Car"), text: "package B " };
+    f.fire({ revision: 2, changed: ["file:///w/b.sysml"], affected: [] });
+    await ix.settled();
+    expect(car()).toBe("A::Car");
+    at = holding("2", "New", "Bus", "Car");
+    f.fire({ revision: 3, changed: ["file:///w/a.sysml"], affected: [] });
+    await ix.settled();
+    expect(car()).toBe("A::Car");
+    // The same for a target the document held here does not have yet: nothing until it comes, then the target.
+    bt = { ...named(1, "A::Van"), text: "package B  " };
+    f.fire({ revision: 4, changed: ["file:///w/b.sysml"], affected: [] });
+    await ix.settled();
+    expect(car()).toBeUndefined();
+    at = holding("3", "Van", "New", "Bus", "Car");
+    f.fire({ revision: 5, changed: ["file:///w/a.sysml"], affected: [] });
+    await ix.settled();
+    expect(car()).toBe("A::Van");
+  });
+
+  it("#886: of several elements with one name, the one the server chose is found after they move, and none when their number changed", async () => {
+    let at = holding("1", "Car", "Car");
+    const f = fake(() => [at, named(2, "A::Car")]);
+    const ix = new ServerIndex(f.source, opts);
+    await ix.ready;
+    const hit = () => ix.resolve("A::Car", ix.findByQualifiedName("B::p")[0]!);
+    const cars = () => ix.findByQualifiedName("A::Car");
+    expect(hit()).toBe(cars()[1]);
+    at = holding("2", "New", "Car", "Car");
+    f.fire({ revision: 2, changed: ["file:///w/a.sysml"], affected: [] });
+    await ix.settled();
+    expect(hit()).toBe(cars()[1]);
+    at = holding("3", "Car", "Car", "Car");
+    f.fire({ revision: 3, changed: ["file:///w/a.sysml"], affected: [] });
+    await ix.settled();
+    expect(hit()).toBeUndefined();
   });
 
   it("a refetch that changes only resolutions is announced; an identical one is not", async () => {

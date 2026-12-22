@@ -9,10 +9,12 @@
  * - `model/documents` returns whole documents as the TypeScript `Element` shape (all members, ranges as UTF-16
  *   offsets, short-name range, payload types, expression refs, scope names, documentation) with element indices for
  *   owner and members, plus `resolved`: the server's resolution of every name an element writes (types, supertypes,
- *   ends, payload types, alias and import targets, expression refs) as `[uri, element index]`.
+ *   ends, payload types, alias and import targets, expression refs) as `[uri, element index]`, and for a target in
+ *   another workspace document also its qualified name.
  * - The cache loads every workspace document and the standard library once (`ready`), then on `model/changed` fetches
- *   the changed and affected documents again (both, so resolutions into a changed document stay valid) and fires
- *   `onDidChange` with their keys. A notification without documents (a restarted server) reloads everything.
+ *   the changed and affected documents again and fires `onDidChange` with their keys. Affected are the documents whose
+ *   resolutions may differ; one whose targets only moved within a changed document is not sent again, and its targets are
+ *   found by qualified name (`lookup`). A notification without documents (a restarted server) reloads everything.
  * - `resolve` answers from the element's `resolved` table, then its owners' (a name written in an owner's scope),
  *   then by qualified name. The TypeScript resolver is not used: the server's resolution is the one shown.
  * - A document with syntax errors keeps its last good model (`stale`), as the TypeScript index does; a document that
@@ -64,7 +66,8 @@ export interface ServerElementDto {
   bodyRange: RangeDto | null;
   expressionRefs: { name: string; range: RangeDto }[];
   scopeNames: string[];
-  resolved: Record<string, [string, number]>;
+  /** Name text to `[uri, element index, qualified name]`; the last only for a target in another workspace document. */
+  resolved: Record<string, [string, number, (string | null)?]>;
 }
 
 export interface ServerDocumentDto {
@@ -115,15 +118,28 @@ export interface ServerIndexOptions {
 /** What consumers see while the server has not answered the first load. */
 export const SERVER_NOT_READY = "SysML language server is not ready";
 
+/** One name an element writes, as the server resolved it. */
+interface Target {
+  key: string;
+  /** The target's index in its document as the server held that document then. */
+  idx: number;
+  /** The load that brought this resolution. */
+  gen: number;
+  /** The target's qualified name; undefined when it has none. */
+  qn: string | undefined;
+  /** Set when several elements of the document have that name: which of how many it is (`of` 0: not known). */
+  dup?: { nth: number; of: number };
+}
+
 interface Doc {
   state: DocumentState;
-  /** The load that built `elements`; a resolution made before a later rebuild of its target is not used. */
+  /** The load that built `elements`; a resolution made before a later rebuild finds its target by name, not by index. */
   gen: number;
   /** The document's resolution tables as the server sent them, to tell a refetch that changed only resolutions. */
   resolvedSig: string;
   /** Elements by server index (the current text's; the shown model may be an older, stale one). */
   elements: Element[];
-  /** `elements` by qualified name, built when a resolution made against an older load has to find its target again. */
+  /** `elements` by qualified name, built on the first resolution from another document that needs it (`named`). */
   byQn?: Map<string, Element[]>;
 }
 
@@ -135,8 +151,8 @@ export class ServerIndex implements ModelReader {
   private readonly deps = new Set<string>();
   private readonly excluded = new Map<string, string>();
   private readonly listeners = new Set<(e: ModelChangeEvent) => void>();
-  /** Per element: name text to `[key, element index]` as the server resolved it. */
-  private readonly resolved = new WeakMap<Element, Record<string, [string, number, number, string | null]>>();
+  /** Per element: name text to what the server resolved it to. */
+  private readonly resolved = new WeakMap<Element, Record<string, Target>>();
   /** Number of the current load; a document built by it carries it as `gen`. */
   private gen = 0;
   private byQn: Map<string, Element[]> | undefined;
@@ -311,7 +327,7 @@ export class ServerIndex implements ModelReader {
         if (!table) continue;
         for (const [name, hit] of Object.entries(table)) {
           // Only whole written names (not the `::` prefixes the table also holds for the reference scan).
-          if (hit[0] !== uri || !isWritten(e, name)) continue;
+          if (hit.key !== uri || !isWritten(e, name)) continue;
           if (this.lookup(e, name)) per.set(key, (per.get(key) ?? 0) + 1);
         }
       }
@@ -321,19 +337,29 @@ export class ServerIndex implements ModelReader {
 
   /**
    * `undefined` when the table has the name but its target is gone (never a wrong element); `null` when it lacks it.
-   * The index points into the target document as the server held it when this table was made. When that document was
-   * rebuilt since and the server did not list the referring document as affected, the table is still the server's
-   * answer: the target is found again by the qualified name it had (a reference across files survives a reload of the
-   * target's file); a target that no longer exists, or whose name is now ambiguous, gives nothing.
+   * The index points into the target document as the server held it when it answered. The document held here can be a
+   * later one (rebuilt since, while the referring document was not affected: the reference still means the same element)
+   * or, for a moment, an earlier one (an edit whose `model/changed` is still queued). So the index counts only when the
+   * element there has the name the server gave; else the target is found by that name.
    */
   private lookup(e: Element, nameText: string): Element | undefined | null {
     const hit = this.resolved.get(e)?.[nameText];
     if (!hit) return null;
-    const doc = this.docs.get(hit[0]);
+    const doc = this.docs.get(hit.key);
     if (!doc) return undefined;
-    if (doc.gen <= hit[2]) return doc.elements[hit[1]];
-    const qn = hit[3];
-    if (!qn) return undefined;
+    if (doc.gen <= hit.gen) {
+      const at = doc.elements[hit.idx];
+      if (at?.qualifiedName === hit.qn) return at;
+    }
+    if (hit.qn === undefined) return undefined;
+    const same = this.named(doc, hit.qn);
+    // Elements of one name keep their order while their number is unchanged (another number is a change of that name, so
+    // the server lists the referring document).
+    if (hit.dup || same.length > 1) return hit.dup?.of === same.length ? same[hit.dup.nth] : undefined;
+    return same[0];
+  }
+
+  private named(doc: Doc, qn: string): readonly Element[] {
     if (!doc.byQn) {
       doc.byQn = new Map();
       for (const t of doc.elements) {
@@ -343,17 +369,23 @@ export class ServerIndex implements ModelReader {
         else doc.byQn.set(t.qualifiedName, [t]);
       }
     }
-    const found = doc.byQn.get(qn);
-    if (!found) return undefined;
-    return found.length === 1 ? found[0] : found.find((t) => t === doc.elements[hit[1]]);
+    return doc.byQn.get(qn) ?? [];
   }
 
-  /** Stamp a table as made by this load, with the qualified name of each target (to find it again after a rebuild). */
-  private table(x: ServerElementDto, fresh: Map<string, Doc>): Record<string, [string, number, number, string | null]> {
-    const r: Record<string, [string, number, number, string | null]> = {};
-    for (const [name, [u, idx]] of Object.entries(x.resolved)) {
-      const k = isLibraryUri(u) ? u : this.opts.key(u);
-      r[name] = [k, idx, this.gen, (fresh.get(k) ?? this.docs.get(k))?.elements[idx]?.qualifiedName ?? null];
+  /** The resolutions of one element of the document `from`, stamped as made by this load. */
+  private table(x: ServerElementDto, from: string, fresh: Map<string, Doc>): Record<string, Target> {
+    const r: Record<string, Target> = {};
+    for (const [name, [u, idx, qn]] of Object.entries(x.resolved)) {
+      const key = isLibraryUri(u) ? u : this.opts.key(u);
+      const doc = fresh.get(key) ?? this.docs.get(key);
+      const at = doc?.elements[idx];
+      const t: Target = { key, idx, gen: this.gen, qn: qn === undefined ? at?.qualifiedName : (qn ?? undefined) };
+      // The document itself and the library never change under a resolution.
+      if (doc && t.qn !== undefined && key !== from && !isLibraryUri(key)) {
+        const same = this.named(doc, t.qn);
+        if (same.length > 1) t.dup = at && same.includes(at) ? { nth: same.indexOf(at), of: same.length } : { nth: 0, of: 0 };
+      }
+      r[name] = t;
     }
     return r;
   }
@@ -415,12 +447,12 @@ export class ServerIndex implements ModelReader {
     // index: an edit that only moves the elements of a target document (one inserted above) leaves the documents that
     // refer into it as they were, so they are not announced and their elements stay the same objects.
     const fresh = new Map(built.map((b) => [b.key, b.next]));
-    const target = (u: string, idx: number): string => {
+    const target = (u: string, idx: number, qn?: string | null): string => {
       const k = isLibraryUri(u) ? u : this.opts.key(u);
       const t = (fresh.get(k) ?? this.docs.get(k))?.elements[idx];
-      return `${k}|${t ? (t.qualifiedName ?? `${t.kind}#${idx}`) : `?${idx}`}`;
+      return `${k}|${qn ?? (t ? (t.qualifiedName ?? `${t.kind}#${idx}`) : `?${idx}`)}`;
     };
-    const sigOf = (d: ServerDocumentDto): string => JSON.stringify(d.elements.map((x) => Object.entries(x.resolved).map(([n, [u, i]]) => [n, target(u, i)])));
+    const sigOf = (d: ServerDocumentDto): string => JSON.stringify(d.elements.map((x) => Object.entries(x.resolved).map(([n, [u, i, qn]]) => [n, target(u, i, qn)])));
     const sigs = new Map<string, string>();
     for (const b of built) {
       // The previous signature is computed with the targets as they were (before this load replaced any of them).
@@ -428,7 +460,7 @@ export class ServerIndex implements ModelReader {
       sigs.set(b.key, sig);
       b.next.resolvedSig = sig;
     }
-    for (const { d, next } of built) d.elements.forEach((x, i) => this.resolved.set(next.elements[i]!, this.table(x, fresh)));
+    for (const { key, d, next } of built) d.elements.forEach((x, i) => this.resolved.set(next.elements[i]!, this.table(x, key, fresh)));
     for (const { key, d, prev, next } of built) {
       // Same text, errors and resolutions (a document refetched because another changed): the views are not told, so a
       // refresh does not drop their selection for nothing.
@@ -441,8 +473,7 @@ export class ServerIndex implements ModelReader {
         // Their resolutions (the same indices) are stamped with this load, as the targets may have been rebuilt by it.
         quiet = true;
         prev.elements.forEach((e, i) => {
-          if (d.elements[i]) this.resolved.set(e, this.table(d.elements[i]!, fresh));
-          else this.resolved.set(e, {});
+          this.resolved.set(e, this.resolved.get(next.elements[i]!) ?? {});
         });
       }
     }

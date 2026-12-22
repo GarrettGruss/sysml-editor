@@ -341,3 +341,125 @@ fn nav_reference_index_is_cached_per_revision() {
     );
     assert_eq!(refs(&e), first + 1, "an edit invalidates the cached index");
 }
+
+/// Per document, what `model/documents` resolves, by target name (positions left out).
+fn resolved_by_name(e: &Engine) -> HashMap<String, Vec<String>> {
+    let uri = |k: &str| k.to_string();
+    let v = sysml_core::model_api::documents(e, &uri, None, false);
+    let docs = v["documents"].as_array().unwrap();
+    let name_of = |hit: &serde_json::Value| {
+        docs.iter().find(|d| d["uri"] == hit[0]).map_or_else(
+            || hit.to_string(),
+            |d| {
+                let t = &d["elements"][hit[1].as_u64().unwrap() as usize];
+                // Into another document the answer names the target too, as the client relies on it.
+                assert!(hit[2].is_null() || hit[2] == t["qualifiedName"], "{hit}");
+                format!("{}#{}", hit[0], t["qualifiedName"])
+            },
+        )
+    };
+    docs.iter()
+        .map(|d| {
+            let names = d["elements"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .flat_map(|x| x["resolved"].as_object().unwrap())
+                .map(|(n, hit)| format!("{n} -> {}", name_of(hit)))
+                .collect();
+            (d["uri"].as_str().unwrap().to_string(), names)
+        })
+        .collect()
+}
+
+/// #886: the client asks again only for the documents a change lists, so every document whose
+/// resolutions change must be listed: names that resolve elsewhere, no longer, or for the first time.
+#[test]
+fn every_document_whose_resolutions_change_is_listed() {
+    let (a, b, c, r) = (
+        "file:///t/a.sysml",
+        "file:///t/b.sysml",
+        "file:///t/c.sysml",
+        "file:///t/r.sysml",
+    );
+    type Docs<'a> = Vec<(&'a str, &'a str)>;
+    // (what, documents, the changed document, its text before (`None`: absent) and after, a
+    // document that must be listed).
+    let cases: Vec<(&str, Docs, &str, Option<&str>, &str, &str)> = vec![
+        ("a rename", vec![(b, "package B { private import A::*; part x : Car; }")], a,
+            Some("package A { part def Car; }"), "package A { part def Bus; }", b),
+        ("a target created after the reference", vec![(b, "package B { private import A::*; part x : Car; }")], a,
+            Some("package A;"), "package A { part def Car; }", b),
+        ("a file created after the reference", vec![(b, "package B { private import A::*; part x : Car; }")], a,
+            None, "package A { part def Car; }", b),
+        ("an import change", vec![(r, "package R { part def Car; }"), (b, "package B { private import A::*; part x : Car; }")], a,
+            Some("package A;"), "package A { public import R::*; }", b),
+        ("a created file that re-exports, through a second re-export",
+            vec![(r, "package R { part def Car; }"), (b, "package B { public import A::*; }"), (c, "package C { private import B::*; part x : Car; }")], a,
+            None, "package A { public import R::*; }", c),
+        ("a created file that imports into a shared namespace",
+            vec![(r, "package R { part def Car; }"), (b, "package P { part x : Car; }")], a,
+            None, "package P { private import R::*; }", b),
+        ("a created file reached by the import of a shared namespace",
+            vec![(r, "package R { part def Car; }"), (c, "package P { private import A::*; }"), (b, "package P { part x : Car; }")], a,
+            None, "package A { public import R::*; }", b),
+        ("a supertype change passed on inside the changed file",
+            vec![(r, "package R { part def R1 { part f; } part def R2 { part f; } }"), (b, "package B { part x : A::Mid { part :>> f; } }")], a,
+            Some("package A { part def Top :> R::R1; part def Mid :> Top; }"), "package A { part def Top :> R::R2; part def Mid :> Top; }", b),
+        ("a supertype change of an imported definition",
+            vec![(r, "package R { part def R1 { part def F; } part def R2 { part def F; } }"), (b, "package B { public import A::Top::*; }"), (c, "package C { private import B::*; part x : F; }")], a,
+            Some("package A { part def Top :> R::R1; }"), "package A { part def Top :> R::R2; }", c),
+        ("a metadata tag", vec![(b, "package B { private import A::*; #Mark part x; part y { @Seal; } }")], a,
+            Some("package A;"), "package A { metadata def Mark; metadata def Seal; }", b),
+        ("a flow payload", vec![(b, "package B { private import A::*; part p { port o; port i; flow of Fuel from o to i; } }")], a,
+            Some("package A;"), "package A { item def Fuel; }", b),
+    ];
+    for (what, docs, key, before, after, must) in cases {
+        let mut e = engine_of(&docs);
+        if let Some(t) = before {
+            e.set_text(key, t.into());
+        }
+        let mut check = |text: Option<&str>| {
+            let old = resolved_by_name(&e);
+            let listed = match text {
+                Some(t) => e.set_text(key, t.into()),
+                None => e.remove(key),
+            };
+            let new = resolved_by_name(&e);
+            assert_ne!(
+                old.get(must),
+                new.get(must),
+                "{what}: nothing changed in {must}"
+            );
+            for (k, v) in &new {
+                if k != key && old.get(k) != Some(v) {
+                    assert!(
+                        listed.contains(k),
+                        "{what}: {k} is not listed in {listed:?}"
+                    );
+                }
+            }
+        };
+        check(Some(after));
+        // And back.
+        check(before);
+    }
+}
+
+/// An edit that only moves elements lists no other document (they need not be sent again): the
+/// client finds their targets by the names `model/documents` gave.
+#[test]
+fn an_edit_that_only_moves_elements_lists_no_dependents() {
+    let (a, b) = ("file:///t/a.sysml", "file:///t/b.sysml");
+    let mut e = engine_of(&[
+        (a, "package A { part def Car; }"),
+        (b, "package B { part x : A::Car; }"),
+    ]);
+    let old = resolved_by_name(&e);
+    let listed = e.set_text(
+        a,
+        "package A { part def New; /* note */ part def Car; }".into(),
+    );
+    assert_eq!(listed, [a]);
+    assert_eq!(old[b], resolved_by_name(&e)[b]);
+}

@@ -16,18 +16,22 @@ interface Pending {
   reject(e: Error): void;
 }
 
-class Session {
+/** One `sysml server` child on the workspace folder `root` (a `file:` URI; the planner tests' does not exist on disk). */
+export class Session {
   private proc: ChildProcessWithoutNullStreams;
   private buffer = Buffer.alloc(0);
   private next = 1;
   private readonly pending = new Map<number, Pending>();
-  private ready: Promise<unknown>;
+  readonly ready: Promise<unknown>;
   /** Documents open on the server: text and version. */
   readonly docs = new Map<string, { text: string; version: number }>();
   private version = 0;
   owner: unknown;
 
-  constructor() {
+  /** Called for each notification of the server, in order with its answers. */
+  onNotification: ((method: string, params: unknown) => void) | undefined;
+
+  constructor(root = "file:///w") {
     this.proc = spawn(binary, ["server", "--stdio", "--no-project"], { stdio: ["pipe", "pipe", "pipe"], cwd: mkdtempSync(path.join(tmpdir(), "sysml-plan-")) });
     this.proc.stdout.on("data", (c: Buffer) => this.onData(c));
     this.proc.stderr.on("data", () => {});
@@ -43,7 +47,11 @@ class Session {
     this.proc.unref();
     for (const s of [this.proc.stdout, this.proc.stderr, this.proc.stdin] as unknown as { unref?(): void }[]) s.unref?.();
     process.once("exit", () => this.proc.kill());
-    this.ready = this.request("initialize", { processId: null, rootUri: "file:///w", capabilities: {}, workspaceFolders: [{ uri: "file:///w", name: "w" }] }).then(() => this.notify("initialized", {}));
+    this.ready = this.request("initialize", { processId: null, rootUri: root, capabilities: {}, workspaceFolders: [{ uri: root, name: "w" }] }).then(() => this.notify("initialized", {}));
+  }
+
+  dispose(): void {
+    this.proc.kill();
   }
 
   private onData(chunk: Buffer): void {
@@ -56,8 +64,9 @@ class Session {
       if (this.buffer.length < end + 4 + len) return;
       const body = this.buffer.subarray(end + 4, end + 4 + len).toString("utf8");
       this.buffer = this.buffer.subarray(end + 4 + len);
-      const msg = JSON.parse(body) as { id?: number | string; method?: string; result?: unknown; error?: { message: string } };
+      const msg = JSON.parse(body) as { id?: number | string; method?: string; params?: unknown; result?: unknown; error?: { message: string } };
       if (msg.method !== undefined && msg.id !== undefined) this.send({ jsonrpc: "2.0", id: msg.id, result: null }); // server-to-client requests
+      else if (msg.method !== undefined) this.onNotification?.(msg.method, msg.params);
       else if (typeof msg.id === "number" && this.pending.has(msg.id)) {
         const p = this.pending.get(msg.id)!;
         this.pending.delete(msg.id);
