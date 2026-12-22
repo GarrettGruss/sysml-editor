@@ -917,6 +917,9 @@ package Allocations {
     allocation a_e_b0szwfzmncxs_ed1dd434 {
         @Allocation { source = "e_b0szwfzmncxs"; target = "e_gth4rraqk639"; targetPath = "src/client/server-index.ts"; targetSymbol = "src/client/server-index"; }
     }
+    allocation a_e_b0szwfzmncxs_model_readers {
+        @Allocation { source = "e_b0szwfzmncxs"; target = "e_q4gq2er8vcsa"; targetPath = "src/client/model-readers.ts"; targetSymbol = "src/client/model-readers"; }
+    }
     allocation a_e_b1fsxq7qzd9q_ee331058 {
         @Allocation { source = "e_b1fsxq7qzd9q"; target = "e_hnn10c9456z9"; targetPath = "scripts/gallery-add.ts"; targetSymbol = "scripts/gallery-add"; }
     }

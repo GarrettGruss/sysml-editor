@@ -34,3 +34,26 @@ export interface ModelReader {
   /** URIs whose error details are still being computed. */
   pendingDetails(): string[];
 }
+
+/**
+ * A reader that holds one model per project (`ModelReaders`, src/client/model-readers.ts) answers "the model of this file or
+ * element" (D249). Copied projects share element IDs and qualified names, so an element is never looked up by name alone
+ * across projects: a consumer that works on one file or element asks for that one's reader first.
+ */
+export interface ProjectReaders {
+  readerFor(target: string | { uri: string }): ModelReader;
+  /** The root of the project a file belongs to; undefined while there is one project (requests then name none). */
+  projectOf(target: string | { uri: string }): string | undefined;
+}
+
+const isProjectReaders = (r: ModelReader): r is ModelReader & ProjectReaders => typeof (r as Partial<ProjectReaders>).readerFor === "function";
+
+/** The model of a file or element: the reader itself when it holds one project, which is every reader but `ModelReaders`. */
+export function readerFor(reader: ModelReader, target: string | { uri: string }): ModelReader {
+  return isProjectReaders(reader) ? reader.readerFor(target) : reader;
+}
+
+/** The project of a file or element to name in a request, or undefined when the reader holds one project. */
+export function projectOf(reader: ModelReader, target: string | { uri: string }): string | undefined {
+  return isProjectReaders(reader) ? reader.projectOf(target) : undefined;
+}

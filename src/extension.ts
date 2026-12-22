@@ -41,7 +41,7 @@ import { runUiTool } from "./client/reverse-requests.js";
 import { refusePlan, type ServerToolReply, type SyncReport } from "./client/tool-routing.js";
 import { startRustClient, warnDeprecatedCore, type RustClient } from "./client/index.js";
 import { isDependencyUri } from "./client/project-options.js";
-import { ServerIndex } from "./client/server-index.js";
+import { ModelReaders } from "./client/model-readers.js";
 import type { ModelReader } from "./shared/model/reader.js";
 
 /** Returned from `activate` so integration tests can reach the internals. */
@@ -50,7 +50,7 @@ export interface TestApi {
   /** The Model view's provider (the server's `model/tree`). */
   rustTree: RustTreeProvider | undefined;
   /** The client's mirror of the server's model: what the Model and Properties views read. */
-  serverIndex: ServerIndex | undefined;
+  serverIndex: ModelReaders | undefined;
   model: WorkspaceFiles;
   provider: Pick<ModelTreeProvider, "getParent" | "filter" | "setFilter" | "getTreeItem" | "isHanded" | "viewKnows" | "onDidChangeTreeData" | "ioCalls" | "pendingFolderRescans" | "diagramUris" | "diagramLog" | "query" | "setExpanded"> & { getChildren: ModelTreeProvider["getChildren"]; viewGetChildren: ModelTreeProvider["getChildren"]; /** The product reveal (an explicit one, held through refreshes). */ reveal(n: ModelNode): Promise<void> };
   view: vscode.TreeView<ModelNode>;
@@ -86,9 +86,12 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   // No sysml binary: the extension cannot run (the error with the install link is shown), there is no fallback (D4).
   const rustClient = startRustClient(context, (m) => log.info(m));
   if (!rustClient) throw new Error("SysML: no sysml binary was found. Set sysml.server.path or install the platform build of the extension.");
-  // Every consumer reads the server's model through ServerIndex.
+  // Every consumer reads the server's model through ModelReaders (one ServerIndex per project).
   const model = new WorkspaceFiles();
-  const serverIndex = new ServerIndex({ request: (m, p) => rustClient.requests.raw(m, p), onChanged: (l) => rustClient.requests.onChanged(l) }, {
+  const serverIndex = new ModelReaders({ request: (m, p) => rustClient.requests.raw(m, p), onChanged: (l) => rustClient.requests.onChanged(l) }, {
+      // Several projects only when the option is on: one reader, no `project` sent otherwise (D250).
+      ...(rustClient.projects ? { listProjects: async () => (await rustClient.listProjects()).models } : {}),
+      rootKey: (root) => uriKey(vscode.Uri.file(root)),
       key: (u) => uriKey(vscode.Uri.parse(u)),
       include: (k) => { const u = vscode.Uri.parse(k); return model.indexable(u) || isDependencyUri(k, !!vscode.workspace.getWorkspaceFolder(u)); },
       dependency: (k) => isDependencyUri(k, !!vscode.workspace.getWorkspaceFolder(vscode.Uri.parse(k))),
@@ -101,6 +104,12 @@ export function activate(context: vscode.ExtensionContext): TestApi {
     const w = vscode.workspace.createFileSystemWatcher("**/*.{sysml,kerml}");
     const note = (u: vscode.Uri) => serverIndex.changedOnDisk(uriKey(u));
     context.subscriptions.push(w, w.onDidChange(note), w.onDidCreate(note));
+  }
+  if (rustClient.projects) {
+    // Folders and manifests change while the server runs (D248): the readers ask for the projects again.
+    const manifests = vscode.workspace.createFileSystemWatcher("**/sysml.toml");
+    const again = () => void serverIndex.refreshProjects();
+    context.subscriptions.push(manifests, manifests.onDidCreate(again), manifests.onDidDelete(again), vscode.workspace.onDidChangeWorkspaceFolders(again));
   }
   /** What the Model view, the Properties view and the element details read. */
   const treeIndex: ModelReader = serverIndex;
@@ -124,6 +133,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
   diagrams.serverDiagramMs = async (uri) => (await rustClient.requests.raw<{ server_ms: number }>("model/diagram", { uri })).server_ms;
   // The Rust server plans the model edits (D133); the apply, save and undo path stays this one.
   modelHost.dependencyFolders = () => rustClient.dependencyFolders();
+  modelHost.projectOfUri = (u) => serverIndex.projectOf(u);
   modelHost.planner = new ServerPlanner((m, p) => rustClient.requests.raw(m, p), () => Object.fromEntries(vscode.workspace.textDocuments.filter((d) => !d.isClosed && d.uri.scheme === "file" && /\.(sysml|kerml)$/i.test(d.uri.path)).map((d) => [d.uri.toString(), d.version])));
   // A server plan is checked against the text the server planned from, not against a local index.
   modelHost.serverText = (u) => serverIndex.textOf(u);

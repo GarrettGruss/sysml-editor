@@ -53,9 +53,27 @@ export interface RemainingReferences {
   unjudged?: number;
 }
 
+/** What a rename or delete changed in an open project that depends on the edited one (D247), as the server reports it. */
+export interface FollowedProject {
+  name: string;
+  root: string;
+  /** Rename: references updated there. */
+  references: number;
+  /** Delete: uses left behind unresolved there. */
+  uses: number;
+  /** Delete: imports of the element removed there. */
+  imports: number;
+  /** Mentions that could not be judged there. */
+  unjudged: number;
+}
+
 export interface PlanOk {
   ok: true;
   edits: TextEdit[];
+  /** The open dependent projects the plan also changes (one plan, one undo). */
+  followed?: FollowedProject[];
+  /** Projects inside the workspace folders that depend on the edited one and are not loaded, so were not changed. */
+  notUpdated?: string[];
   diagramUpdates?: DiagramUpdate[];
   /** Unnamed control nodes the plan names (`fork;` to `fork fork1;`): their diagram entries must follow in the same change. */
   namedNodes?: { oldKey: string | undefined; ref: string }[];

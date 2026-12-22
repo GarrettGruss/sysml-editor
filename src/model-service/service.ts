@@ -20,10 +20,10 @@ import { parseShorthand } from "../shared/edit/shorthand.js";
 import { type DeleteImpactReport } from "../shared/edit/delete-impact.js";
 import { type DuplicateOptions } from "../shared/edit/duplicate.js";
 import { type FindReplaceOptions, type FindReplaceResult } from "../shared/edit/find-replace.js";
-import { type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences } from "../shared/edit/types.js";
+import { type FollowedProject, type PlanOk, type PlanResult, type PlanSource, type RemainingReferences, type TextEdit, type UnjudgedReferences } from "../shared/edit/types.js";
 import { type LoadedDiagram } from "../shared/edit/rename.js";
 import { libraryRefusal } from "../tree/filters.js";
-import type { ModelReader } from "../shared/model/reader.js";
+import { projectOf, readerFor, type ModelReader } from "../shared/model/reader.js";
 import { inheritedVia, locate } from "../shared/model/inherited.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
 import { quoteName } from "../shared/model/names.js";
@@ -77,6 +77,10 @@ export interface OpOk {
   remainingReferences?: RemainingReferences;
   /** Rename: diagram files that could not be parsed and were not updated. */
   skippedDiagrams?: string[];
+  /** Rename and delete: what the open projects that depend on the edited one took; the same undo step reverses it (D247). */
+  followed?: FollowedProject[];
+  /** Projects inside the workspace folders that depend on the edited one and were not loaded, so were not changed. */
+  notUpdated?: string[];
   /** What the operation did to the text, for undo and redo. */
   record: EditRecord;
   /** What it forced on diagram files, if anything. */
@@ -170,7 +174,7 @@ export interface ModelHost {
    */
   writeBlocker?(uri: string): string | undefined;
   /** Plan an operation on the server (`model/plan`); the plan is applied by `applyAndSave`. Every model edit is planned there. */
-  serverPlan(intent: ServerIntent | ServerIntent[], diagrams: readonly LoadedDiagram[]): Promise<PlanResult>;
+  serverPlan(intent: ServerIntent | ServerIntent[], diagrams: readonly LoadedDiagram[], project?: string): Promise<PlanResult>;
   /** With the Rust core: the text the server's model holds for a document (what a server plan was computed from). */
   planText?(uri: string): string | undefined;
   /**
@@ -329,21 +333,23 @@ export class ModelService {
    * reader only knows names the server resolved for text that exists, so a name about to be written needs this.
    */
   private nameInScope(name: string, el: Element): boolean {
-    if (this.index.findByQualifiedName(name).length) return true;
+    const ix = this.rd(el);
+    if (ix.findByQualifiedName(name).length) return true;
     for (let o = el.owner; o; o = o.owner) {
-      if (o.qualifiedName !== undefined && this.index.findByQualifiedName(`${o.qualifiedName}::${name.replace(/\./g, "::")}`).length) return true;
+      if (o.qualifiedName !== undefined && ix.findByQualifiedName(`${o.qualifiedName}::${name.replace(/\./g, "::")}`).length) return true;
     }
     return false;
   }
 
   /** The element as it is in the current model (it may have been re-parsed since the caller read it). */
   private fresh(el: Element): Element | undefined {
-    const state = this.index.getDocument(el.uri);
+    const ix = this.rd(el);
+    const state = ix.getDocument(el.uri);
     if (!state) return undefined;
     let root = el;
     while (root.owner) root = root.owner;
     if (state.model.roots.includes(root)) return el;
-    if (el.qualifiedName !== undefined) return this.index.findByQualifiedName(el.qualifiedName).find((x) => x.kind === el.kind && x.uri === el.uri);
+    if (el.qualifiedName !== undefined) return ix.findByQualifiedName(el.qualifiedName).find((x) => x.kind === el.kind && x.uri === el.uri);
     // An unnamed element of another model of the same text (the Rust server's mirror, #536): the one declared at the same place.
     if (state.text === undefined) return undefined;
     const at = (list: readonly Element[]): Element | undefined => {
@@ -397,7 +403,18 @@ export class ModelService {
 
   /** With the Rust core: the server plans (`model/plan`). */
   private srv(op: ServerIntent | ServerIntent[], closed: readonly LoadedDiagram[] = []): Promise<PlanResult> {
-    return this.host.serverPlan(op, closed);
+    // With several projects the plan names the project of the file it edits: an element of an open dependency is planned in its
+    // own project, also when the edit is made from a dependent (D246).
+    const project = this.planUris[0] === undefined ? undefined : projectOf(this.index, this.planUris[0]);
+    return this.host.serverPlan(op, closed, project);
+  }
+
+  /** The files the edit being planned works on (set by `run`; edits run one at a time). */
+  private planUris: string[] = [];
+
+  /** The model of a file or element: its project's, with several projects. */
+  private rd(target: string | { uri: string }): ModelReader {
+    return readerFor(this.index, target);
   }
 
   private warn(message: string, action?: { label: string; command: string }): void {
@@ -416,6 +433,7 @@ export class ModelService {
     const timer = startTimer(this.logger, "debug", "model.edit", {}, origin?.logId);
     for (let attempt = 0; attempt < 2; attempt++) {
       await this.host.sync();
+      this.planUris = touched();
       const p = await plan();
       if (!p.ok) return this.failure(p.reason, touched());
       // A server plan may change diagram files only (the server's `sysml_add_to_diagram` placing a new element on a closed diagram).
@@ -509,7 +527,7 @@ export class ModelService {
       // What open diagrams take from a server plan is part of the edit: its undo reverts it with the text.
       const followed: DiagramChange[] = [];
       const took = (uri: string, f: false | { change?: DiagramChange } | undefined) => {
-        if (f && f.change && this.externalPlan) {
+        if (f && f.change && (this.externalPlan || (p.followed?.length ?? 0) > 0)) {
           followed.push(f.change);
           this.followedUris.push(uri);
         }
@@ -551,6 +569,8 @@ export class ModelService {
         ...(p.created ? { created: p.created } : {}),
         ...(p.remainingReferences ? { remainingReferences: p.remainingReferences } : {}),
         ...(p.skippedDiagrams?.length ? { skippedDiagrams: p.skippedDiagrams } : {}),
+        ...(p.followed?.length ? { followed: p.followed } : {}),
+        ...(p.notUpdated?.length ? { notUpdated: p.notUpdated } : {}),
         record,
         ...(change ? { diagramChange: change } : {}),
         diagramFiles,
@@ -635,14 +655,15 @@ export class ModelService {
   private inScope(text: string, from: Element): Element | undefined {
     for (let o: Element | undefined = from.owner; o; o = o.owner) {
       if (o.qualifiedName === undefined) continue;
-      const hit = this.index.findByQualifiedName(`${o.qualifiedName}::${text}`)[0];
+      const hit = this.rd(from).findByQualifiedName(`${o.qualifiedName}::${text}`)[0];
       if (hit) return hit;
     }
     return undefined;
   }
 
   private resolveType(text: string, from: Element): Element | OpFailure {
-    const direct = this.index.findByQualifiedName(text)[0] ?? this.index.resolve(text, from) ?? this.inScope(text, from) ?? (/^\w+$/.test(text) ? this.index.findByQualifiedName(`ScalarValues::${text}`)[0] : undefined);
+    const ix = this.rd(from);
+    const direct = ix.findByQualifiedName(text)[0] ?? ix.resolve(text, from) ?? this.inScope(text, from) ?? (/^\w+$/.test(text) ? ix.findByQualifiedName(`ScalarValues::${text}`)[0] : undefined);
     return direct ?? fail(`No element named '${text}' was found to use as a type.`);
   }
 
@@ -660,7 +681,7 @@ export class ModelService {
       const sig = (m: Element) => `${m.kind}\0${m.name ?? ""}\0${m.ends.join("|")}`;
       let ownerNow: Element | undefined;
       const findOwner = (): Element | undefined => {
-        if (ownerQn !== undefined) return this.index.findByQualifiedName(ownerQn).find((x) => x.uri === owner.uri && x.kind === owner.kind) ?? this.index.findByQualifiedName(ownerQn)[0];
+        if (ownerQn !== undefined) return this.rd(owner).findByQualifiedName(ownerQn).find((x) => x.uri === owner.uri && x.kind === owner.kind) ?? this.rd(owner).findByQualifiedName(ownerQn)[0];
         return this.fresh(owner);
       };
       return this.run(
@@ -824,7 +845,8 @@ export class ModelService {
     const fresh = this.fresh(el) ?? el;
     {
       const open = (await this.host.openDiagrams?.()) ?? [];
-      const r = (await this.host.serverPreview({ kind: "deleteImpact", id: ref(fresh), diagrams: (await this.host.closedDiagrams()).map((d) => ({ uri: d.uri, text: d.text })), refs: open.map((d) => ({ uri: d.uri, refs: (d.doc?.nodes ?? []).flatMap((n) => (n.ref !== undefined ? [n.ref] : [])) })) })) as DeleteImpactReport & { refused?: string };
+      const project = projectOf(this.index, fresh.uri);
+      const r = (await this.host.serverPreview({ kind: "deleteImpact", id: ref(fresh), ...(project !== undefined ? { project } : {}), diagrams: (await this.host.closedDiagrams()).map((d) => ({ uri: d.uri, text: d.text })), refs: open.map((d) => ({ uri: d.uri, refs: (d.doc?.nodes ?? []).flatMap((n) => (n.ref !== undefined ? [n.ref] : [])) })) })) as DeleteImpactReport & { refused?: string };
       if (r.refused !== undefined) throw new Error(r.refused);
       return r;
     }
@@ -875,7 +897,7 @@ export class ModelService {
     if (old.qualifiedName === undefined) return undefined;
     const parts = old.qualifiedName.split("::");
     parts[parts.length - 1] = quoteName(newName);
-    return this.index.findByQualifiedName(parts.join("::"))[0];
+    return this.rd(old).findByQualifiedName(parts.join("::"))[0];
   }
 
   setProperties(t: Target, props: Properties, origin?: Origin): Promise<OpResult> {
@@ -955,7 +977,7 @@ export class ModelService {
       const sig = (m: Element) => `${m.kind}\0${m.name ?? ""}\0${m.ends.join("|")}`;
       const pre = new Map<string, number>();
       const ownerQn = owner.qualifiedName;
-      const findOwner = () => (ownerQn !== undefined ? this.index.findByQualifiedName(ownerQn).find((x) => x.uri === owner.uri) : this.fresh(owner));
+      const findOwner = () => (ownerQn !== undefined ? this.rd(owner).findByQualifiedName(ownerQn).find((x) => x.uri === owner.uri) : this.fresh(owner));
       return this.run(
         () => {
           const o = findOwner();
@@ -995,7 +1017,7 @@ export class ModelService {
       const sig = (m: Element) => `${m.kind}\0${m.name ?? ""}\0${m.ends.join("|")}\0${this.index.getDocument(m.uri)?.text.slice(m.range.start.offset, m.range.end.offset) ?? ""}`;
       const pre = new Map<string, number>();
       const ownerQn = owner.qualifiedName;
-      const findOwner = () => (ownerQn !== undefined ? this.index.findByQualifiedName(ownerQn).find((x) => x.uri === owner.uri && x.kind === owner.kind) ?? this.index.findByQualifiedName(ownerQn)[0] : this.fresh(owner));
+      const findOwner = () => (ownerQn !== undefined ? this.rd(owner).findByQualifiedName(ownerQn).find((x) => x.uri === owner.uri && x.kind === owner.kind) ?? this.rd(owner).findByQualifiedName(ownerQn)[0] : this.fresh(owner));
       let named: NonNullable<PlanOk["namedNodes"]> = [];
       return this.run(
         async () => {
@@ -1051,7 +1073,7 @@ export class ModelService {
     return this.statementIn(owner, "flow", (o2) => {
       const spec: FlowSpec = { ...(opts.name ? { name: opts.name } : {}), ...(opts.documentation ? { documentation: opts.documentation } : {}) };
       const it = opts.itemType?.trim();
-      if (it) spec.itemType = this.index.findByQualifiedName(it)[0] ?? this.index.resolve(it, o2) ?? it;
+      if (it) spec.itemType = this.rd(o2).findByQualifiedName(it)[0] ?? this.index.resolve(it, o2) ?? it;
       {
         const base = { op: "flow", owner: ref(o2), from, to, ...(opts.name ? { name: opts.name } : {}), ...(opts.documentation ? { documentation: opts.documentation } : {}), ...(it ? { itemType: endOf(spec.itemType as Element | string) } : {}) };
         return this.srv(opts.metadata?.length ? { op: "withMetadata", base, owner: ref(o2), keyword: "flow", specs: opts.metadata } : base);
@@ -1122,7 +1144,7 @@ export class ModelService {
     return this.statementIn(owner, "message", (o) => {
       const ms: MessageSpec = { ...(spec.name !== undefined && spec.name !== "" ? { name: spec.name } : {}), ...(spec.newPart ? { newPart: true } : {}) };
       if (spec.itemType !== undefined && spec.itemType.trim() !== "") {
-        const t = this.index.findByQualifiedName(spec.itemType.trim())[0] ?? this.index.resolve(spec.itemType.trim(), o);
+        const t = this.rd(o).findByQualifiedName(spec.itemType.trim())[0] ?? this.index.resolve(spec.itemType.trim(), o);
         ms.itemType = t ?? spec.itemType.trim();
       }
       return this.srv({ op: "addMessage", owner: ref(o), from, to, ...(ms.newPart ? { newPart: true } : {}), ...(spec.after !== undefined ? { after: spec.after } : {}), ...(ms.name ? { name: ms.name } : {}), ...(ms.itemType ? { itemType: endOf(ms.itemType as Element | string) } : {}) });
@@ -1150,7 +1172,7 @@ export class ModelService {
         () => ({
           element: () => {
             // The rewritten statement names its source: find it again by its ends and parts.
-            const o = ownerQn !== undefined ? this.index.findByQualifiedName(ownerQn).find((x) => x.uri === transition.uri) : undefined;
+            const o = ownerQn !== undefined ? this.rd(transition).findByQualifiedName(ownerQn).find((x) => x.uri === transition.uri) : undefined;
             if (!o || !want) return undefined;
             const w = want;
             now = analyze(this.index, o).transitions.find((t) => (t.source.name ?? t.source.kind) === w.src && (t.target.name ?? t.target.kind) === w.tgt && norm(t.trigger) === norm(w.trigger) && norm(t.guard) === norm(w.guard) && norm(t.effect) === norm(w.effect))?.statement;
@@ -1183,7 +1205,7 @@ export class ModelService {
       const ownerQn = owner.qualifiedName;
       const sig = (m: Element) => `${m.kind}\0${m.name ?? ""}\0${m.ends.join("|")}\0${this.index.getDocument(m.uri)?.text.slice(m.range.start.offset, m.range.end.offset) ?? ""}`;
       const pre = new Map<string, number>();
-      const findOwner = () => (ownerQn !== undefined ? this.index.findByQualifiedName(ownerQn).find((x) => x.uri === owner.uri && x.kind === owner.kind) ?? this.index.findByQualifiedName(ownerQn)[0] : this.fresh(owner));
+      const findOwner = () => (ownerQn !== undefined ? this.rd(owner).findByQualifiedName(ownerQn).find((x) => x.uri === owner.uri && x.kind === owner.kind) ?? this.rd(owner).findByQualifiedName(ownerQn)[0] : this.fresh(owner));
       const label = `Add ${kind} and ${relation}`;
       // Looked up again on every apply, so a redo does not use elements of an older index.
       // `done` is the action's one final node (virtual, no declaration): the line is found by what is new.
@@ -1250,7 +1272,7 @@ export class ModelService {
       let named: NonNullable<PlanOk["namedNodes"]> = [];
       let at = -1;
       const ownerQn = statement.owner?.qualifiedName;
-      const findOwner = () => (ownerQn !== undefined ? this.index.findByQualifiedName(ownerQn).find((x) => x.uri === statement.uri) : statement.owner ? this.fresh(statement.owner) : undefined);
+      const findOwner = () => (ownerQn !== undefined ? this.rd(statement).findByQualifiedName(ownerQn).find((x) => x.uri === statement.uri) : statement.owner ? this.fresh(statement.owner) : undefined);
       const label = `Move ${end} of line`;
       return this.run(
         async () => {
@@ -1290,7 +1312,7 @@ export class ModelService {
       if (el.owner?.qualifiedName !== undefined && el.owner.qualifiedName !== owner.qualifiedName) return `The ${role} ${el.kind} node belongs to ${el.owner.name ?? el.owner.kind}, not to ${owner.name ?? owner.kind}.`;
       return virtualNode(owner, el.kind);
     }
-    const now = el.qualifiedName !== undefined ? this.index.findByQualifiedName(el.qualifiedName).find((x) => x.uri === el.uri && x.kind === el.kind) ?? this.index.findByQualifiedName(el.qualifiedName)[0] : this.fresh(el);
+    const now = el.qualifiedName !== undefined ? this.rd(el).findByQualifiedName(el.qualifiedName).find((x) => x.uri === el.uri && x.kind === el.kind) ?? this.rd(el).findByQualifiedName(el.qualifiedName)[0] : this.fresh(el);
     if (!now) return `The ${role} ${el.name ?? el.kind} no longer exists in the model (it was renamed, moved or deleted since the diagram was drawn); reopen or refresh the diagram.`;
     return now;
   }
@@ -1644,7 +1666,7 @@ export class ModelService {
           return r;
         },
         () => ({
-          element: () => (nested ? this.index.findByQualifiedName(nested.newQn)[0] : undefined),
+          element: () => (nested ? this.rd(owner).findByQualifiedName(nested.newQn)[0] : undefined),
           change: () => (nested ? nestChange(nested.oldQn, nested.newQn, owner.qualifiedName ?? "", nested.ends, "Move into owner") : undefined),
         }),
         origin,
@@ -1670,7 +1692,7 @@ export class ModelService {
     }, () => [...new Set([...elements.map((e) => e.uri), ...(opts.owner ? [opts.owner.uri] : [])])], origin, () => ({
       element: () => {
         const first = createdFor.find((n): n is string => n !== null);
-        return first ? this.index.findByQualifiedName(first)[0] : undefined;
+        return first ? this.rd(opts.owner ?? elements[0]!).findByQualifiedName(first)[0] : undefined;
       },
       ...(origin?.diagram
         ? {
@@ -1682,7 +1704,7 @@ export class ModelService {
                 if (qn === null || seen.has(qn)) return;
                 seen.add(qn);
                 const pos = at.get(elements[i]!);
-                changes.push(placeElementChange(this.index, () => this.index.findByQualifiedName(qn)[0], { diagram, ...(pos?.parentNode !== undefined ? { parentNode: pos.parentNode } : {}), ...(pos?.x !== undefined ? { x: pos.x } : {}), ...(pos?.y !== undefined ? { y: pos.y } : {}) }, "Duplicate"));
+                changes.push(placeElementChange(this.index, () => this.rd(opts.owner ?? elements[0]!).findByQualifiedName(qn)[0], { diagram, ...(pos?.parentNode !== undefined ? { parentNode: pos.parentNode } : {}), ...(pos?.x !== undefined ? { x: pos.x } : {}), ...(pos?.y !== undefined ? { y: pos.y } : {}) }, "Duplicate"));
               });
               return changes.reduce<DiagramChange | undefined>((acc, c) => (acc ? composeChanges(acc, c, "Duplicate") : c), undefined);
             },

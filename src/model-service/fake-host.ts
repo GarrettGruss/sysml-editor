@@ -26,7 +26,7 @@ export class FakeHost implements ModelHost {
   }
   /** The Rust server plans every edit: its planner is fed the documents of `buffers` (see `test/support/plan-server.ts`). */
   private readonly server = testPlanner(this, () => new Map([...this.buffers].filter(([u]) => /\.(sysml|kerml)$/.test(u))));
-  serverPlan: ModelHost["serverPlan"] = (intent, diagrams) => this.server.planner.plan(intent, diagrams);
+  serverPlan: ModelHost["serverPlan"] = (intent, diagrams, project) => this.server.planner.plan(intent, diagrams, project);
   serverPreview: ModelHost["serverPreview"] = (params) => this.server.planner.preview(params);
   planText(uri: string): string | undefined {
     return this.server.textOf(uri);

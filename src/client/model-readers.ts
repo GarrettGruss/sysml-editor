@@ -1,0 +1,271 @@
+/**
+ * `ModelReaders`: the client's model, one `ServerIndex` per project over one set of library documents (D249).
+ *
+ * With one project (and always while the option `projects` is off) it holds exactly one index that sends no `project`, so
+ * requests, reads and timing are those of a bare `ServerIndex`. With several it holds one index per project, each asking the
+ * server for its project's documents. A consumer that works on one file or element asks `readerFor(target)` for the model
+ * of that file; the methods of `ModelReader` on this class are the whole-workspace view for consumers not yet moved over
+ * (the Model view, diagrams, documents and agent tools of task groups 8 to 10): `uris()` is the union and
+ * `findByQualifiedName` lists each project's element once. Copied projects share element IDs and names, so nothing here
+ * looks an element up by name alone across projects for a caller that names a file.
+ *
+ * Pure: no `vscode` import.
+ */
+import type { DocumentState, Element } from "../shared/model/types.js";
+import type { Disposable, ModelChangeEvent, ModelReader, ProjectReaders } from "../shared/model/reader.js";
+import { isLibraryUri } from "../shared/model/library-uri.js";
+import { ServerIndex, type ServerIndexOptions, type ServerIndexSource } from "./server-index.js";
+
+/** One model that counts as a project, as `sysml/projects` lists it in a divided workspace. */
+export interface ProjectModelInfo {
+  name: string | null;
+  root: string | null;
+  /** The model of the folders without a manifest. */
+  shared?: boolean;
+}
+
+export interface ModelReadersOptions extends Omit<ServerIndexOptions, "project" | "libraryFrom"> {
+  /**
+   * Lists the projects of the server; absent while the option `projects` is off (one index, no `project` sent). It returns
+   * undefined when the server does not divide the workspace.
+   */
+  listProjects?: () => Promise<ProjectModelInfo[] | undefined>;
+  /** The index key of a project root (a folder path); the key of a file is `key(uri)`. */
+  rootKey?(root: string): string;
+}
+
+interface Entry {
+  info: ProjectModelInfo | undefined;
+  /** Key of the root folder with a trailing slash, to tell which files lie below it. */
+  prefix: string | undefined;
+  index: ServerIndex;
+}
+
+const defaultRootKey = (root: string): string => {
+  const p = root.replace(/\\/g, "/");
+  return "file://" + (p.startsWith("/") ? "" : "/") + p;
+};
+
+export class ModelReaders implements ModelReader, ProjectReaders {
+  private entries: Entry[] = [];
+  private readonly listeners = new Set<(e: ModelChangeEvent) => void>();
+  private subs: Disposable[] = [];
+  private unsubscribe: (() => void) | undefined;
+  private disposed = false;
+  private bootstrap: Promise<void>;
+  /** Bumped when indexes are replaced, so `revision` never goes back. */
+  private base = 0;
+  private refreshing: Promise<void> = Promise.resolve();
+
+  constructor(private readonly source: ServerIndexSource, private readonly opts: ModelReadersOptions) {
+    if (!opts.listProjects) {
+      this.entries = [this.make(undefined, undefined)];
+      this.bootstrap = Promise.resolve();
+    } else {
+      this.bootstrap = this.refreshProjects();
+      // A restarted server may have another set of projects; the indexes reload themselves on the same notification.
+      this.unsubscribe = source.onChanged((e) => {
+        if (e.changed.length === 0 && e.affected.length === 0) void this.refreshProjects();
+      });
+    }
+  }
+
+  private make(info: ProjectModelInfo | undefined, lib: ServerIndex | undefined): Entry {
+    const root = info?.root ?? undefined;
+    const { listProjects: _l, rootKey: _r, ...rest } = this.opts;
+    const index = new ServerIndex(this.source, { ...rest, ...(root !== undefined ? { project: root } : {}), ...(lib ? { libraryFrom: lib } : {}) });
+    this.subs.push(
+      index.onDidChange((e) => {
+        for (const l of [...this.listeners]) l(e);
+      }),
+    );
+    const key = root === undefined ? undefined : (this.opts.rootKey ?? defaultRootKey)(root).replace(/\/+$/, "") + "/";
+    return { info, prefix: key, index };
+  }
+
+  /**
+   * Asks the server for its projects and makes one index for each (one index with no `project` when there is one). A change
+   * of the set replaces every index; the views are told every document changed. Called at start, on a restarted server,
+   * and by the extension when workspace folders or manifests change.
+   */
+  refreshProjects(): Promise<void> {
+    const run = async (): Promise<void> => {
+      const list = this.opts.listProjects;
+      if (!list || this.disposed) return;
+      let models: ProjectModelInfo[] | undefined;
+      for (let i = 0; i < (this.opts.retries ?? 240) && !this.disposed; i++) {
+        try {
+          models = await list();
+          break;
+        } catch (err) {
+          this.opts.log?.(`sysml/projects failed: ${err instanceof Error ? err.message : String(err)}`);
+          await new Promise((r) => setTimeout(r, this.opts.retryDelayMs ?? 250));
+        }
+      }
+      if (this.disposed) return;
+      const wanted = models && models.length > 1 ? models : undefined;
+      const same = wanted
+        ? this.entries.length === wanted.length && this.entries.every((e, i) => e.info?.root === wanted[i]!.root)
+        : this.entries.length === 1 && this.entries[0]!.info === undefined;
+      if (same) return;
+      const before = this.uris();
+      const old = this.entries;
+      this.base += old.reduce((n, e) => n + e.index.revision, 0) + 1;
+      for (const s of this.subs) s.dispose();
+      this.subs = [];
+      for (const e of old) e.index.dispose();
+      const entries: Entry[] = [];
+      for (const info of wanted ?? [undefined]) entries.push(this.make(info, entries[0]?.index));
+      this.entries = entries;
+      if (old.length) {
+        const all = [...new Set([...before, ...this.uris()])];
+        if (all.length) for (const l of [...this.listeners]) l({ uris: all });
+      }
+    };
+    const next = this.refreshing.then(run, run);
+    this.refreshing = next.catch(() => undefined);
+    return next;
+  }
+
+  // ---- project of a file -----------------------------------------------------------------------------------------
+
+  /** Number of models that count as projects. */
+  get projectCount(): number {
+    return this.entries.length;
+  }
+
+  /** The projects of a divided workspace (empty with one). */
+  projects(): ProjectModelInfo[] {
+    return this.entries.flatMap((e) => (e.info ? [e.info] : []));
+  }
+
+  /** The entry of the project a file belongs to: the nearest root above it, else the model that holds it, else the shared one. */
+  private entryFor(target: string | { uri: string }): Entry {
+    const only = this.entries[0];
+    if (this.entries.length === 1 && only) return only;
+    const uri = typeof target === "string" ? target : target.uri;
+    let best: Entry | undefined;
+    for (const e of this.entries) if (e.prefix && uri.startsWith(e.prefix) && (!best || e.prefix.length > best.prefix!.length)) best = e;
+    // A file outside every project: the model that holds it (the shared one), else the shared model.
+    best ??= this.entries.find((e) => e.info?.shared && e.index.getDocument(uri)) ?? this.entries.find((e) => e.index.getDocument(uri)) ?? this.entries.find((e) => e.info?.shared) ?? this.entries[0];
+    if (!best) throw new Error("SysML language server is not ready");
+    return best;
+  }
+
+  readerFor(target: string | { uri: string }): ServerIndex {
+    return this.entryFor(target).index;
+  }
+
+  projectOf(target: string | { uri: string }): string | undefined {
+    if (this.entries.length < 2) return undefined;
+    return this.entryFor(target).info?.root ?? undefined;
+  }
+
+  /** Every index, to ask each one (a change of a file reaches every model that holds it). */
+  readers(): readonly ServerIndex[] {
+    return this.entries.map((e) => e.index);
+  }
+
+  private owned(index: ServerIndex, uri: string): boolean {
+    return this.entries.length < 2 || this.entryFor(uri).index === index;
+  }
+
+  // ---- ServerIndex surface ---------------------------------------------------------------------------------------
+
+  get ready(): Promise<void> {
+    return this.whenReady();
+  }
+
+  async whenReady(): Promise<void> {
+    await this.bootstrap;
+    await this.refreshing;
+    await Promise.all(this.entries.map((e) => e.index.whenReady()));
+  }
+
+  reload(): Promise<void> {
+    return Promise.all(this.entries.map((e) => e.index.reload())).then(() => undefined);
+  }
+
+  expectFiles(created: readonly string[], removed: readonly string[]): void {
+    for (const e of this.entries) e.index.expectFiles(created, removed);
+  }
+
+  changedOnDisk(key: string): void {
+    for (const e of this.entries) e.index.changedOnDisk(key);
+  }
+
+  async settled(timeoutMs = 5000, verifyDisk = false): Promise<void> {
+    await this.refreshing;
+    await Promise.all(this.entries.map((e) => e.index.settled(timeoutMs, verifyDisk)));
+  }
+
+  get revision(): number {
+    return this.base + this.entries.reduce((n, e) => n + e.index.revision, 0);
+  }
+
+  pendingDetails(): string[] {
+    return [];
+  }
+
+  uris(): string[] {
+    const only = this.entries[0];
+    if (this.entries.length === 1 && only) return only.index.uris();
+    const out = new Set<string>();
+    for (const e of this.entries) for (const u of e.index.uris()) out.add(u);
+    return [...out];
+  }
+
+  textOf(uri: string): string | undefined {
+    if (this.entries.length === 0) return undefined;
+    return this.entryFor(uri).index.textOf(uri);
+  }
+
+  getDocument(uri: string): DocumentState | undefined {
+    if (this.entries.length === 0) return undefined;
+    return this.entryFor(uri).index.getDocument(uri);
+  }
+
+  isReadOnly(target: string | Element): boolean {
+    if (this.entries.length === 0) return typeof target === "string" ? isLibraryUri(target) : isLibraryUri(target.uri);
+    return this.entryFor(target as string | { uri: string }).index.isReadOnly(target);
+  }
+
+  resolve(nameText: string, from: Element): Element | undefined {
+    return this.entryFor(from).index.resolve(nameText, from);
+  }
+
+  resolveAll(nameText: string, from: Element): Element[] {
+    return this.entryFor(from).index.resolveAll(nameText, from);
+  }
+
+  /** Each project's elements of this name, once (an element of a dependency counts for its own project). */
+  findByQualifiedName(qn: string): readonly Element[] {
+    const only = this.entries[0];
+    if (this.entries.length === 1 && only) return only.index.findByQualifiedName(qn);
+    const out: Element[] = [];
+    for (const e of this.entries) for (const x of e.index.findByQualifiedName(qn)) if (isLibraryUri(x.uri) ? e === this.entries[0] : this.owned(e.index, x.uri)) out.push(x);
+    return out;
+  }
+
+  /** References from other documents into `uri`, from the model of the project that holds each one. */
+  referencesInto(uri: string): { uri: string; count: number }[] {
+    const only = this.entries[0];
+    if (this.entries.length === 1 && only) return only.index.referencesInto(uri);
+    const per = new Map<string, number>();
+    for (const e of this.entries) for (const r of e.index.referencesInto(uri)) if (this.owned(e.index, r.uri)) per.set(r.uri, (per.get(r.uri) ?? 0) + r.count);
+    return [...per].map(([u, count]) => ({ uri: u, count }));
+  }
+
+  onDidChange(listener: (e: ModelChangeEvent) => void): Disposable {
+    this.listeners.add(listener);
+    return { dispose: () => void this.listeners.delete(listener) };
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    this.unsubscribe?.();
+    for (const s of this.subs) s.dispose();
+    for (const e of this.entries) e.index.dispose();
+    this.listeners.clear();
+  }
+}

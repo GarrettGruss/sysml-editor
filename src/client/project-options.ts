@@ -5,6 +5,8 @@ export interface ProjectSettings {
   exclude: string[];
   libraryPaths: string[];
   ignoreManifest: boolean;
+  /** Ask the server for one model per project (D250); see `severalProjects`. */
+  projects?: boolean;
   /** `sysml.inlayHints.*`: which hint kinds the server computes (all on when absent). */
   inlayHints?: { inheritedTypes: boolean; implicitSpecializations: boolean; defaultMultiplicities: boolean; resolvedReferences: boolean };
 }
@@ -43,7 +45,17 @@ export function initializationOptions(s: ProjectSettings, base: { reverseRequest
     libraryPaths: resolveLibraryPaths(s.libraryPaths, firstRoot),
     bundledLibraries: bundledLibraries(extensionPath, exists),
     ...(s.ignoreManifest ? { noProject: true } : {}),
+    ...(s.projects ? { projects: true } : {}),
   };
+}
+
+/**
+ * Whether the extension asks for several projects (add-project-servers, D250). Off by default, and read only here: task
+ * group 10 turns it on and removes it. Until then the environment variable `SYSML_PROJECTS=1` turns it on for development
+ * and for the integration tests of group 11.
+ */
+export function severalProjects(env: Readonly<Record<string, string | undefined>>): boolean {
+  return /^(1|true|on)$/i.test(env.SYSML_PROJECTS ?? "");
 }
 
 /** Whether a settings change needs the server restarted (these are read once, at initialization). */
@@ -54,11 +66,23 @@ export function affectsServerOptions(affects: (key: string) => boolean): boolean
 /** Folders the dependencies of the open projects live in, as `sysml/projects` reports them. */
 export interface ProjectsReply {
   projects: { root: string; name?: string | null; dependencies: { name: string; version: string; source: string; root?: string | null }[] }[];
+  /** A workspace divided into projects: the models that count as projects (the shared model of folders without a manifest included). */
+  models?: { name: string | null; root: string | null; shared?: boolean }[];
 }
 
+const sameFolder = (a: string, b: string): boolean => {
+  const n = (x: string) => path.resolve(x).replace(/[\\/]+$/, "");
+  return process.platform === "win32" || process.platform === "darwin" ? n(a).toLowerCase() === n(b).toLowerCase() : n(a) === n(b);
+};
+
+/**
+ * The folders read-only like library content: the dependencies of the projects, except those that are projects of the workspace
+ * themselves when the server divides it (an open dependency is edited through its own project, D246).
+ */
 export function dependencyFolders(r: ProjectsReply | undefined): string[] {
+  const open = r?.models ? [...(r.projects ?? []).map((p) => p.root), ...r.models.flatMap((m) => (m.root ? [m.root] : []))] : [];
   const out = new Set<string>();
-  for (const p of r?.projects ?? []) for (const d of p.dependencies) if (d.root) out.add(d.root);
+  for (const p of r?.projects ?? []) for (const d of p.dependencies) if (d.root && !open.some((o) => sameFolder(o, d.root!))) out.add(d.root);
   return [...out];
 }
 

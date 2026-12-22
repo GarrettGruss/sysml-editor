@@ -35,6 +35,8 @@ export class VsCodeModelHost implements ModelHost {
   planner?: ServerPlanner;
   /** Folders of the dependencies of the open `sysml.toml` projects: read-only like library folders (D161). */
   dependencyFolders?: () => string[];
+  /** The project (its root) a file belongs to, when the workspace has several; undefined otherwise. */
+  projectOfUri?: (uri: string) => string | undefined;
   /** With `sysml.core` rust: the server's text of a document (the client's mirror of its model). */
   serverText?: (uri: string) => string | undefined;
   planText(uri: string): string | undefined {
@@ -140,8 +142,24 @@ export class VsCodeModelHost implements ModelHost {
   }
 
   /** Plans on the server, naming the version of every open document so a plan made against older text is rejected. */
-  serverPlan: ModelHost["serverPlan"] = async (intent, diagrams) =>
-    this.planner ? this.planner.plan(intent, diagrams) : { ok: false, reason: "The SysML server is not running, so nothing was changed." };
+  serverPlan: ModelHost["serverPlan"] = async (intent, diagrams, project) => {
+    if (!this.planner) return { ok: false, reason: "The SysML server is not running, so nothing was changed." };
+    return this.planner.plan(intent, project === undefined ? diagrams : [...diagrams, ...(await this.otherProjectsDiagrams(diagrams, project))], project);
+  };
+
+  /**
+   * The diagrams of other projects that are open in an editor, as saved: the closed ones are already sent. A rename or delete in
+   * this project follows into the diagrams of the projects that depend on it (D247); an open one takes the change in memory.
+   */
+  private async otherProjectsDiagrams(sent: readonly LoadedDiagram[], project: string): Promise<LoadedDiagram[]> {
+    const out: LoadedDiagram[] = [];
+    for (const d of this.diagrams.openContents()) {
+      if (this.projectOfUri?.(d.uri) === project || sent.some((s) => s.uri === d.uri)) continue;
+      const text = await this.savedText(d.uri);
+      if (text !== undefined) out.push({ uri: d.uri, text });
+    }
+    return out;
+  }
 
   serverPreview: ModelHost["serverPreview"] = async (params) => {
     if (!this.planner) throw new Error("The SysML server is not running.");

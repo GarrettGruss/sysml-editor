@@ -36,6 +36,17 @@ export class ModelActions {
       void Promise.resolve(this.ui().fail(r)).catch((e) => void showWarning(e instanceof Error ? e.message : String(e)));
       return r;
     }
+    if (r.followed?.length || r.notUpdated?.length) {
+      // What the edit changed in other projects (D247); one undo takes it back.
+      const parts = (r.followed ?? []).map((f) => {
+        const n = f.references + f.uses + f.imports;
+        return `${f.name}${n ? ` (${n} reference${n === 1 ? "" : "s"})` : ""}`;
+      });
+      const said: string[] = [];
+      if (parts.length) said.push(`also changed in ${parts.join(", ")}; undo reverts all of it`);
+      if (r.notUpdated?.length) said.push(`not updated, because ${r.notUpdated.length === 1 ? "it is" : "they are"} not loaded: ${r.notUpdated.join(", ")}`);
+      void showWarning(`${what}: ${said.join("; ")}.`);
+    }
     if (r.skippedDiagrams?.length) {
       const n = r.skippedDiagrams.length;
       void showWarning(`${what}. ${n} diagram file${n === 1 ? "" : "s"} could not be read and ${n === 1 ? "was" : "were"} not updated; ${n === 1 ? "it" : "they"} may refer to the old name.`);

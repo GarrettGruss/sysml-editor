@@ -1268,6 +1268,30 @@ fn equal_package_names_stay_in_their_projects() {
 }
 
 #[test]
+fn projects_reply_lists_the_models_only_when_divided() {
+    let dir = tmp("pm-models");
+    let (a, b) = (dir.join("a"), dir.join("b"));
+    named_manifest(&a, "pa", "");
+    named_manifest(&b, "pb", "");
+    write(&a.join("a.sysml"), "package A;");
+    write(&b.join("b.sysml"), "package B;");
+    let mut c = Client::start_folders(&[&a, &b], json!({"projects": true}));
+    let r = c.request("sysml/projects", json!({}));
+    let names: Vec<&str> = r["models"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|m| m["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(names, ["pa", "pb"], "{r}");
+    c.stop();
+    let mut c = Client::start_folders(&[&a, &b], json!({}));
+    let r = c.request("sysml/projects", json!({}));
+    assert!(r.get("models").is_none(), "{r}");
+    c.stop();
+}
+
+#[test]
 fn nested_project_belongs_to_itself_and_the_rest_is_shared() {
     let dir = tmp("pm-nested");
     write(&dir.join("top.sysml"), "package Top;");

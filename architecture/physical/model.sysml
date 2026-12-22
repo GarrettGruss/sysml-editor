@@ -2643,7 +2643,7 @@ package PhysicalModel {
         @CodeRef { path = "crates/sysml-ls/src/hub.rs"; symbol = "crates::sysml-ls::hub"; 'language' = "rust"; }
     }
     part crates__sysml_ls {
-        // hash: d6573b2a65865261
+        // hash: a9bd6b9c40ed0af2
         @CodeRef { path = "crates/sysml-ls/src/lib.rs"; symbol = "crates::sysml-ls"; 'language' = "rust"; }
         action contained {
             // hash: 21d977eb6999a037
@@ -3268,16 +3268,20 @@ package PhysicalModel {
         }
     }
     part src_client {
-        // hash: b4f52b66617bde18
+        // hash: 9a95cdbab32b0dd7
         @CodeRef { path = "src/client/index.ts"; symbol = "src/client"; 'language' = "typescript"; }
         action startRustClient {
-            // hash: aadb66ae0f3a9746
+            // hash: 598bd289a54390d2
             @CodeRef { path = "src/client/index.ts"; symbol = "src/client#startRustClient"; 'language' = "typescript"; }
         }
         action warnDeprecatedCore {
             // hash: ea8a1fd20202faf8
             @CodeRef { path = "src/client/index.ts"; symbol = "src/client#warnDeprecatedCore"; 'language' = "typescript"; }
         }
+    }
+    part src_client_model_readers {
+        // hash: a8075235ff236c36
+        @CodeRef { path = "src/client/model-readers.ts"; symbol = "src/client/model-readers"; 'language' = "typescript"; }
     }
     part src_client_model_requests {
         // hash: fc6e4d68feda80bd
@@ -3296,7 +3300,7 @@ package PhysicalModel {
         @CodeRef { path = "src/client/model-tree.ts"; symbol = "src/client/model-tree"; 'language' = "typescript"; }
     }
     part src_client_plan_requests {
-        // hash: c55ce154b94bd7bd
+        // hash: f11adb35856746b7
         @CodeRef { path = "src/client/plan-requests.ts"; symbol = "src/client/plan-requests"; 'language' = "typescript"; }
         action createIntent {
             // hash: 31c262c402df275f
@@ -3315,7 +3319,7 @@ package PhysicalModel {
             @CodeRef { path = "src/client/plan-requests.ts"; symbol = "src/client/plan-requests#renameIntent"; 'language' = "typescript"; }
         }
         action toPlanResult {
-            // hash: 47c3f6452c7208e2
+            // hash: 9c80164fcb893c4c
             @CodeRef { path = "src/client/plan-requests.ts"; symbol = "src/client/plan-requests#toPlanResult"; 'language' = "typescript"; }
         }
     }
@@ -3328,7 +3332,7 @@ package PhysicalModel {
         }
     }
     part src_client_project_options {
-        // hash: b39e048e3e36f5c1
+        // hash: ba39bf54d2814281
         @CodeRef { path = "src/client/project-options.ts"; symbol = "src/client/project-options"; 'language' = "typescript"; }
         action affectsServerOptions {
             // hash: b8a3d80ca97ba766
@@ -3343,7 +3347,7 @@ package PhysicalModel {
             @CodeRef { path = "src/client/project-options.ts"; symbol = "src/client/project-options#defaultProjectName"; 'language' = "typescript"; }
         }
         action dependencyFolders {
-            // hash: 2c6b73a4fcb76a60
+            // hash: c14ab5d20197bed4
             @CodeRef { path = "src/client/project-options.ts"; symbol = "src/client/project-options#dependencyFolders"; 'language' = "typescript"; }
         }
         action initArgs {
@@ -3351,7 +3355,7 @@ package PhysicalModel {
             @CodeRef { path = "src/client/project-options.ts"; symbol = "src/client/project-options#initArgs"; 'language' = "typescript"; }
         }
         action initializationOptions {
-            // hash: fcb864390976822b
+            // hash: 5e001c2c67158f42
             @CodeRef { path = "src/client/project-options.ts"; symbol = "src/client/project-options#initializationOptions"; 'language' = "typescript"; }
         }
         action isDependencyUri {
@@ -3361,6 +3365,10 @@ package PhysicalModel {
         action resolveLibraryPaths {
             // hash: d45e807904046af0
             @CodeRef { path = "src/client/project-options.ts"; symbol = "src/client/project-options#resolveLibraryPaths"; 'language' = "typescript"; }
+        }
+        action severalProjects {
+            // hash: 2644b8dd674c9502
+            @CodeRef { path = "src/client/project-options.ts"; symbol = "src/client/project-options#severalProjects"; 'language' = "typescript"; }
         }
     }
     part src_client_rename_save {
@@ -3400,7 +3408,7 @@ package PhysicalModel {
         }
     }
     part src_client_server_index {
-        // hash: 2b9645518213d094
+        // hash: ddbad7b01e5f63c3
         @CodeRef { path = "src/client/server-index.ts"; symbol = "src/client/server-index"; 'language' = "typescript"; }
     }
     part src_client_supervisor {
@@ -4790,10 +4798,10 @@ package PhysicalModel {
         }
     }
     part src_extension {
-        // hash: 29fe9596052c2601
+        // hash: b6c8f183e5638b90
         @CodeRef { path = "src/extension.ts"; symbol = "src/extension"; 'language' = "typescript"; }
         action activate {
-            // hash: 3b246ac1f23cf842
+            // hash: dea1d306918dd3d3
             @CodeRef { path = "src/extension.ts"; symbol = "src/extension#activate"; 'language' = "typescript"; }
         }
         action deactivate {
@@ -5058,7 +5066,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_fake_host {
-        // hash: 61295d6ea35c935d
+        // hash: fe2d32d3d12ea1db
         @CodeRef { path = "src/model-service/fake-host.ts"; symbol = "src/model-service/fake-host"; 'language' = "typescript"; }
         @Infrastructure;
     }
@@ -5067,7 +5075,7 @@ package PhysicalModel {
         @CodeRef { path = "src/model-service/index.ts"; symbol = "src/model-service"; 'language' = "typescript"; }
     }
     part src_model_service_interactive {
-        // hash: 35577fbc554a79ac
+        // hash: 79d88c300127c3a1
         @CodeRef { path = "src/model-service/interactive.ts"; symbol = "src/model-service/interactive"; 'language' = "typescript"; }
     }
     part src_model_service_kinds {
@@ -5127,7 +5135,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_service {
-        // hash: 5fda1077ef9ea5a1
+        // hash: 462b37bb9dfe7211
         @CodeRef { path = "src/model-service/service.ts"; symbol = "src/model-service/service"; 'language' = "typescript"; }
         action commonOwner {
             // hash: 244c347eeff912b6
@@ -5195,7 +5203,7 @@ package PhysicalModel {
         }
     }
     part src_model_service_vscode_host {
-        // hash: fb061dd593d83990
+        // hash: 120b328c7e30e5a7
         @CodeRef { path = "src/model-service/vscode-host.ts"; symbol = "src/model-service/vscode-host"; 'language' = "typescript"; }
         action showFailure {
             // hash: 74a8de4e46ef02ba
@@ -5719,7 +5727,7 @@ package PhysicalModel {
         }
     }
     part src_shared_edit_types {
-        // hash: 9ff6881b98ec3f3a
+        // hash: 36addd7911cc3d15
         @CodeRef { path = "src/shared/edit/types.ts"; symbol = "src/shared/edit/types"; 'language' = "typescript"; }
     }
     part src_shared_edit_use_case {
@@ -5911,8 +5919,16 @@ package PhysicalModel {
         }
     }
     part src_shared_model_reader {
-        // hash: a2ef51d055558b18
+        // hash: 1f3915b5ca411892
         @CodeRef { path = "src/shared/model/reader.ts"; symbol = "src/shared/model/reader"; 'language' = "typescript"; }
+        action projectOf {
+            // hash: c10b32e9fbf96469
+            @CodeRef { path = "src/shared/model/reader.ts"; symbol = "src/shared/model/reader#projectOf"; 'language' = "typescript"; }
+        }
+        action readerFor {
+            // hash: 1414041f8d67e585
+            @CodeRef { path = "src/shared/model/reader.ts"; symbol = "src/shared/model/reader#readerFor"; 'language' = "typescript"; }
+        }
     }
     part src_shared_model_tokenizer {
         // hash: c7fbdb9791e3613a
@@ -9537,6 +9553,14 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_client_format_host_to_src_ui_messages from src_client_format_host to src_ui_messages;
     /* import edge */
+    dependency import_src_client_model_readers_to_src_client_server_index from src_client_model_readers to src_client_server_index;
+    /* import edge */
+    dependency import_src_client_model_readers_to_src_shared_model_library_uri from src_client_model_readers to src_shared_model_library_uri;
+    /* import edge */
+    dependency import_src_client_model_readers_to_src_shared_model_reader from src_client_model_readers to src_shared_model_reader;
+    /* import edge */
+    dependency import_src_client_model_readers_to_src_shared_model_types from src_client_model_readers to src_shared_model_types;
+    /* import edge */
     dependency import_src_client_model_tree_to_src_client_model_requests from src_client_model_tree to src_client_model_requests;
     /* import edge */
     dependency import_src_client_plan_requests_to_src_shared_edit_rename from src_client_plan_requests to src_shared_edit_rename;
@@ -10353,6 +10377,8 @@ package PhysicalModel {
     /* import edge */
     dependency import_src_extension_to_src_client_format_host from src_extension to src_client_format_host;
     /* import edge */
+    dependency import_src_extension_to_src_client_model_readers from src_extension to src_client_model_readers;
+    /* import edge */
     dependency import_src_extension_to_src_client_model_requests from src_extension to src_client_model_requests;
     /* import edge */
     dependency import_src_extension_to_src_client_model_tree from src_extension to src_client_model_tree;
@@ -10364,8 +10390,6 @@ package PhysicalModel {
     dependency import_src_extension_to_src_client_project_options from src_extension to src_client_project_options;
     /* import edge */
     dependency import_src_extension_to_src_client_reverse_requests from src_extension to src_client_reverse_requests;
-    /* import edge */
-    dependency import_src_extension_to_src_client_server_index from src_extension to src_client_server_index;
     /* import edge */
     dependency import_src_extension_to_src_client_sync_open_documents from src_extension to src_client_sync_open_documents;
     /* import edge */
@@ -13476,6 +13500,8 @@ package PhysicalModel {
     dependency call_src_client_startRustClient_to_src_client_project_options_dependencyFolders from src_client::startRustClient to src_client_project_options::dependencyFolders;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_client_startRustClient_to_src_client_project_options_initializationOptions from src_client::startRustClient to src_client_project_options::initializationOptions;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_client_startRustClient_to_src_client_project_options_severalProjects from src_client::startRustClient to src_client_project_options::severalProjects;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_client_startRustClient_to_src_client_restart_policy_versionMatches from src_client::startRustClient to src_client_restart_policy::versionMatches;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

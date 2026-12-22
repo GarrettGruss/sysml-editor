@@ -29,8 +29,8 @@ Each numbered group is one agent PR and names the files it touches. Do them in t
 - [x] 6.1 `workspace/didChangeWorkspaceFolders`, manifests created and deleted, IDs moved, diagnostics cleared, watches and records updated (D248)
 
 ## 7. Client: one reader per project and the edit service (`src/client/`, `src/model-service/`, `src/extension.ts`)
-- [ ] 7.1 `ServerIndex` per project over shared library documents, `readerFor(uri)` (`server-index.ts`, `project-options.ts`) (D249)
-- [ ] 7.2 Planner requests with the project, edits of an open dependency through its own project, `dependencyFolders` without open projects (`plan-requests.ts`, `model-requests.ts`, `index.ts`, `src/model-service/`); test that one undo restores a rename in two projects
+- [x] 7.1 `ServerIndex` per project over shared library documents, `readerFor(uri)` (`server-index.ts`, `project-options.ts`) (D249)
+- [x] 7.2 Planner requests with the project, edits of an open dependency through its own project, `dependencyFolders` without open projects (`plan-requests.ts`, `model-requests.ts`, `index.ts`, `src/model-service/`); test that one undo restores a rename in two projects
 
 ## 8. Client: Model view (`src/tree/`, `src/client/model-tree.ts`)
 - [ ] 8.1 Project nodes and ids, commands with the project of the node, drag and drop, search (D249)
