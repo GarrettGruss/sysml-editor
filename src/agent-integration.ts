@@ -94,7 +94,8 @@ export class AgentIntegration implements vscode.Disposable {
       plan: async (input): Promise<BuildPlan> => {
         await router.syncDocuments?.();
         await router.settled?.();
-        const diagrams = router.openContents?.() ?? [];
+        // A document that an editor holds without a file on the disk is not a diagram the build can leave as it is: it writes the file.
+        const diagrams = (await router.openFiles?.(true)) ?? router.openContents?.() ?? [];
         // The list of a project names its diagrams below the project's root; the editor knows them below the workspace folder.
         const root = input.project === undefined ? undefined : [{ name: "", fsPath: input.project }];
         const inProject = (p: string): string[] => { const fs = root && toolPathToFsPath(this.folders, p); const own = fs === undefined ? undefined : fsPathToToolPath(root!, fs); return root ? (own === undefined ? [] : [own]) : [p]; };

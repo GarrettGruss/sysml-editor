@@ -53,6 +53,25 @@ describe("group outlines", () => {
     expect(live.content).toContain('data-faint="true"');
     expect(live.content).toContain('aria-label="group Core"');
   });
+  it("the outline of a group inside a box stands above the fill of that box and under its members", () => {
+    const frame = { ...node("p"), shape: "usage" as const };
+    const inside = ["a", "b"].map((id) => ({ ...node(id), parent: "p" }));
+    const v: ViewModel = { kind: "interconnection", root: "R", nodes: [frame, ...inside], edges: [], groups: [{ id: "g", title: "Core", members: ["a", "b"], hull: "dashed" }] };
+    const rel = new Map<string, Box>([["p", { x: 0, y: 0, w: 400, h: 200 }], ["a", { x: 40, y: 60, w: 50, h: 30 }], ["b", { x: 140, y: 60, w: 50, h: 30 }]]);
+    const c = buildSvg(v, rel, arialMeasure, { palette: LIGHT_PALETTE }, { selected: none }).content;
+    const at = (re: RegExp) => c.search(re);
+    expect(at(/data-group="g"/)).toBeGreaterThan(at(/data-node="p"/));
+    expect(at(/data-group="g"/)).toBeLessThan(at(/data-node="a"/));
+  });
+  it("groups in groups, and a group with members in two boxes, stand above every box round the members and under the members", () => {
+    const v: ViewModel = { kind: "interconnection", root: "R", edges: [], nodes: [node("p"), { ...node("q"), parent: "p" }, { ...node("r"), parent: "p" }, { ...node("a"), parent: "q" }, { ...node("b"), parent: "q" }, { ...node("c"), parent: "r" }],
+      groups: [{ id: "i", members: ["a", "b"], hull: "dashed" }, { id: "o", members: ["i", "c"], hull: "dashed" }] };
+    const box = (x: number, y: number, w: number, h: number): Box => ({ x, y, w, h });
+    const rel = new Map<string, Box>([["p", box(0, 0, 700, 300)], ["q", box(20, 60, 300, 200)], ["r", box(360, 60, 300, 200)], ["a", box(40, 80, 50, 30)], ["b", box(140, 80, 50, 30)], ["c", box(40, 80, 50, 30)]]);
+    const c = buildSvg(v, rel, arialMeasure, { palette: LIGHT_PALETTE }, { selected: none }).content;
+    const seen = [...c.matchAll(/data-(?:node|group)="(\w+)"/g)].map((m) => m[1]);
+    expect(seen).toEqual(["p", "q", "r", "o", "i", "a", "b", "c"]);
+  });
   const titles = (svg: string) => [...svg.matchAll(/<g data-group="([^"]*)".*?<\/g>/g)].map((m) => ({ id: m[1]!, text: />([^<>]+)<\/text>/.exec(m[0])?.[1], x: Number(/<text[^>]* x="([-\d.]+)"/.exec(m[0])?.[1]), y: Number(/<text[^>]* y="([-\d.]+)"/.exec(m[0])?.[1]) }));
   // Three levels, the innermost pair in each place of a 2 x 2 grid: every corner of the outer outlines.
   it.each([0, 1, 2, 3])("three levels, inner group at place %i of the grid: no title on a title, a node or a line", async (place) => {

@@ -37,6 +37,15 @@ describe("tool routing", () => {
     }
   });
 
+  it("a tool that only reads is not told of open diagrams whose file is gone; an edit is (#1020)", async () => {
+    const all = [{ uri: "file:///d.sysmld", text: "{}" }, { uri: "file:///gone.sysmld", text: "{}" }];
+    const f = fake({}, { openContents: () => all, openFiles: async () => all.slice(0, 1) });
+    await routeTool("sysml_list_diagrams", {}, f.router);
+    expect(f.request).toHaveBeenLastCalledWith(expect.objectContaining({ diagrams: all.slice(0, 1) }));
+    await routeTool("sysml_rename_element", {}, f.router);
+    expect(f.request).toHaveBeenLastCalledWith(expect.objectContaining({ diagrams: all }));
+  });
+
   it("marks the diagrams open in an editor in the diagram list (#766)", async () => {
     const text = JSON.stringify({ diagrams: [{ path: "a.sysmld", open: false }, { path: "b.sysmld", open: false }] });
     const f = fake({ text, structured: JSON.parse(text) }, { openDiagrams: () => ["b.sysmld"] });

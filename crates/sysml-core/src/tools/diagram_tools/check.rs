@@ -4,8 +4,9 @@
 
 use super::{abs_box, files, items, resolve_diagram, stale_routes, File};
 use crate::diagram::check::{
-    crossing_pairs, crossings_problem, overlaps, DiagramProblem, Pt, MISSING_END, OVERLAP,
-    STALE_ROUTE, UNKNOWN_ELEMENT, UNREADABLE, UNRESOLVED_DERIVED, UNRESOLVED_PIN,
+    crossing_pairs, crossings_problem, line_overlap_problem, overlap_pairs, overlaps,
+    DiagramProblem, Pt, MISSING_END, OVERLAP, STALE_ROUTE, UNKNOWN_ELEMENT, UNREADABLE,
+    UNRESOLVED_DERIVED, UNRESOLVED_PIN,
 };
 use crate::resolve::Resolver;
 use crate::tools::{json_out, Handled, ToolContext};
@@ -186,6 +187,7 @@ fn check_doc(ctx: &ToolContext, f: &File, doc: &Value, limit: usize) -> Vec<Diag
     if pairs.len() > limit {
         out.extend(crossings_problem(&pairs));
     }
+    out.extend(line_overlap_problem(&overlap_pairs(&routes)));
     // Overlaps between nodes that are not nested (positions are relative to the parent).
     let ancestors = |start: &str| -> HashSet<&str> {
         let mut v = HashSet::new();

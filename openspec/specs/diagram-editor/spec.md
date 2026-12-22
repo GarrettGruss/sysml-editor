@@ -96,6 +96,20 @@ Labels drawn on lines (names, guards, triggers, effects, keywords such as `«inc
 - **WHEN** the user right-clicks the label's handle and chooses "Reset Position and Size"
 - **THEN** the label returns to its computed place and size
 
+#### Scenario: A label is read as the name of its own line only (#1014)
+- **WHEN** a diagram has parallel lines whose labels cannot stand beside their lines clearly nearer to them than to any other line
+- **THEN** each label stands, in this order, beside its own line and clearly nearer to it than to any other; else on its own line, which the label's background interrupts, where it covers no other line, label or line end, moved sideways on an upright stretch where that keeps it off the lines beside it; else there wrapped after the colon; else on its own line where it covers the least
+- **AND** no label stands on a node or nearer to another line than to its own, and a place the user gave a label stays
+
+#### Scenario: Room for the labels of parallel lines (#1014)
+- **WHEN** a layout places two nodes that face each other with two or more labelled lines between them
+- **THEN** the gap between the nodes is long enough for the labels one above the other, or for the widest label where the lines run sideways
+- **AND** two loops on one side of a node stand one above the other, each with its label, where the node is tall enough
+
+#### Scenario: Nothing outside the frame (#1014)
+- **WHEN** a line or label of the diagram lies outside the boxes of the nodes
+- **THEN** the frame and the picture export contain it
+
 #### Scenario: Turn wrapping off
 - **WHEN** the user right-clicks the label's handle and unchecks "Wrap Text"
 - **THEN** the label shows its text on one line, ignoring its width
@@ -665,11 +679,19 @@ An interface usage SHALL be drawn with the `connection` edge style and its name 
 - **THEN** two connection edges have different routes and their labels do not overlap
 
 ### Requirement: Alternatives in the Sequence View
-The Sequence View SHALL draw alternative messages as a frame labelled `alt` with a guard for each branch, separated by dashed lines. Two or more messages that each follow the same message by a succession, and that the model leaves unordered against each other, SHALL be the branches: the guard of the first is its name, that of the others `else`. Reply messages (from the callee back to the caller) SHALL be drawn with a dashed line.
+The Sequence View SHALL draw alternative messages as a frame labelled `alt` with a guard for each branch, separated by dashed lines. Two or more messages that each follow the same message by a succession, and that the model leaves unordered against each other, SHALL be the branches: the guard of the first is its name, that of the others `else`. Reply messages SHALL be drawn with a dashed line: a message is a reply when a request the other way is still open, and it closes the newest such request; any other message is a request and stays open until answered, and a reply opens nothing. A message to oneself SHALL NOT be a reply. An alternative to a reply answers the same request and closes no other. The drawing, the outline and the spoken text SHALL use this one rule.
 
 #### Scenario: Ok or error
 - **WHEN** the view of `RequestSequence` has `first request then ok;` and `first request then error;` and no order between `ok` and `error`
 - **THEN** one `alt` frame holds `ok` under its guard and `error` under an `else` guard, and both are dashed
+
+#### Scenario: A request after a reply
+- **WHEN** a sequence has `a` to `b`, then `b` to `a`, then `a` to `b`
+- **THEN** only the second message is dashed
+
+#### Scenario: Nested calls
+- **WHEN** `a` calls `b`, `b` calls `a`, and the calls are answered in the reverse order
+- **THEN** each answer is dashed and closes the newest open call it answers
 
 ### Requirement: Create relationship from a selection
 Selecting two diagram elements SHALL offer "Create Relationship..." listing only the valid kinds. The webview SHALL send the request to the host by message. The relationship SHALL be written to the text and saved at once; diagram layout SHALL stay in memory until the diagram is saved. Undo SHALL restore the text.
@@ -1242,7 +1264,7 @@ An Action Flow view SHALL draw each parameter of an action as a pin and SHALL NO
 
 ### Requirement: A diagram shows the last name of a type
 
-Titles, compartments, lane headers, pins and labels of lines SHALL show a type by its last name (`saveDiagram : SaveDiagram`). Where two different types in one diagram have the same last name, each SHALL be shown with the owner before it (`DiagramEditing::SaveDiagram`), but never with more than the model writes. Only types are shortened: names, guards, effects and other expressions SHALL stay as written. Find in the diagram SHALL still find a node by the whole path of its type. A quoted name that contains `::` SHALL stay whole. The tooltip, Properties, the inline editor of the type and the model text SHALL keep what is written; the answers of agent tools keep qualified names.
+Titles, compartments, lane headers, pins and labels of lines SHALL show a type by its last name (`saveDiagram : SaveDiagram`). Where two different types in one diagram have the same last name, each SHALL be shown with the owner before it (`DiagramEditing::SaveDiagram`), but never with more than the model writes. Only types are shortened: names, guards and other expressions SHALL stay as written. The types written after a colon in the actions of a state (`do locate : Pkg::Locate`) and in the effect of a transition SHALL be shortened too; the tooltip keeps the path. Find in the diagram SHALL still find a node by the whole path of its type. A quoted name that contains `::` SHALL stay whole. The tooltip, Properties, the inline editor of the type and the model text SHALL keep what is written; the answers of agent tools keep qualified names.
 
 #### Scenario: A qualified type
 - **WHEN** an action is typed by `FnExtensionHostDiagram::DiagramEditing::SaveDiagram`
@@ -1255,3 +1277,33 @@ The description in a frame or box SHALL use the width of the box, at most three 
 #### Scenario: A wide frame
 - **WHEN** a frame is much wider than 250 px and holds a description that fits in two lines of that width
 - **THEN** the description is two lines, without an ellipsis
+
+### Requirement: A transition that is drawn is not listed
+A state machine SHALL NOT list in the `transitions` compartment of a state the transitions that the diagram draws as lines. A transition without a line in the diagram, also because its states are hidden, SHALL stay in the list.
+
+#### Scenario: All transitions drawn
+- **WHEN** every transition of a state machine is drawn as a line
+- **THEN** its frame has no `transitions` compartment
+
+#### Scenario: One transition not drawn
+- **WHEN** the line of one transition is not in the diagram
+- **THEN** the compartment lists that transition alone
+
+### Requirement: The outline of a group is seen inside a box
+The outline of a layout group that lies inside a box SHALL be drawn above the fill of the boxes its members lie in and below the members of the group and the lines, in the editor, in exports, in the Markdown preview and in the web viewer, in every theme. Hit test and selection of the outline SHALL stay as they are.
+
+#### Scenario: Group inside a part definition
+- **WHEN** an Interconnection view shows a part definition as a frame with two groups of parts inside it
+- **THEN** the dashed outline of each group is visible on the fill of the frame, and the parts stand above it
+
+### Requirement: Lines of an automatic layout do not lie on one track
+
+In an automatic layout no stretch of one line SHALL lie on the same track (the same x or y, within 1 px) as a stretch of another line over more than 2 px, whatever router, strategy, layout group, swimlane or state diagram produced the route, and also when one line is routed again after a node was moved by hand. A stretch on another line's track moves to the nearest free track, at least 8 px away where there is room; when it must cross the other line for that, it crosses it. Routes the user drew or moved, specialisation branches of one tree and lines drawn as one bundle (`mergeCandidates`) are left as they are. The readability bar SHALL name an overlap that is still left as the problem `line-overlap` with the names of both lines, so that `No further check is needed.` is not printed for a diagram that has one; when choosing between layouts an overlap counts worse than a crossing. `sysml diagrams check` applies the same rule to the stored routes.
+
+#### Scenario: Two lines share a height in the headers of their nodes
+- **WHEN** one line ends at the height at which another line starts, over 100 px, in the layout of a requirements diagram
+- **THEN** one of them runs at another height, no stretches of two lines overlap by more than 2 px, and the diagram is ok
+
+#### Scenario: An overlap that cannot be removed
+- **WHEN** two lines leave the same vertex of a decision diamond that has more lines than vertices
+- **THEN** the bar reports `line-overlap` with the names of the two lines

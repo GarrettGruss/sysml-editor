@@ -321,6 +321,7 @@ export function activate(context: vscode.ExtensionContext): TestApi {
       syncDocuments,
       openDiagrams: () => { const s = diagramService.editorState(); return s.active ? [...s.open, s.active.path] : s.open; },
       openContents: () => diagrams.openContents(),
+      openFiles: (saved) => diagramService.openContents(saved),
       // Several projects: tools that run here name their project like those in the server (D244), and UI answers say which one they act on.
       projects: () => {
         const folders = (vscode.workspace.workspaceFolders ?? []).map((f) => ({ name: f.name, fsPath: f.uri.fsPath }));
