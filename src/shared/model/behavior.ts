@@ -24,6 +24,7 @@
 import { isCode, tokenize, type Tok } from "./tokenizer.js";
 import type { ModelReader } from "./reader.js";
 import { unquoteName } from "./names.js";
+import { inheritedMembers } from "./inherited.js";
 import type { Element } from "./types.js";
 
 const ACTION_NODE_KINDS = new Set(["action", "perform", "send", "accept", "assign", "terminate", "if", "while", "loop", "for", "fork", "join", "decide", "merge", "perform action", "ref action"]);
@@ -57,7 +58,7 @@ export function cachedSynthetic(owner: Element): readonly Element[] {
 export function syntheticMembers(index: ModelReader, owner: Element): readonly Element[] {
   if (!owner.members.length) return [];
   const hit = synthetic.get(owner);
-  if (hit) return hit;
+  if (hit && !inheritedEnds.has(owner)) return hit;
   const a = analyze(index, owner);
   return a.synthetic;
 }
@@ -228,11 +229,15 @@ const EMPTY = (owner: Element): Analysis => ({ owner, nodes: [], successions: []
 
 /** Per-owner results; elements are immutable per parse, and everything read here is text of the owner's own document. */
 const analyses = new WeakMap<Element, Analysis>();
+/** Owners whose analysis names steps they inherit, with the revision of the model it was made for. */
+const inheritedEnds = new WeakMap<Element, number>();
 
 /** The behaviour statements of an element, in source order. */
 export function analyze(index: ModelReader, owner: Element): Analysis {
   const known = analyses.get(owner);
-  if (known) return known;
+  // An analysis that names inherited steps holds elements of other documents, which are rebuilt without this owner being rebuilt.
+  if (known && (inheritedEnds.get(owner) ?? index.revision) === index.revision) return known;
+  inheritedEnds.delete(owner);
   const state = index.getDocument(owner.uri);
   const text = state && !state.stale ? state.text : undefined;
   const out = EMPTY(owner);
@@ -243,7 +248,12 @@ export function analyze(index: ModelReader, owner: Element): Analysis {
   const synth: Element[] = [];
   const byName = (name: string): Element | undefined => {
     const n = unq(name);
-    return owner.members.find((m) => m.name === n && m.kind !== "import") ?? owner.members.find((m) => m.shortName === n);
+    const own = owner.members.find((m) => m.name === n && m.kind !== "import") ?? owner.members.find((m) => m.shortName === n);
+    if (own) return own;
+    // `first b then c;` in a usage may name a step that the usage inherits.
+    const inherited = inheritedMembers(index, owner).find((i) => i.member.name === n)?.member;
+    if (inherited) inheritedEnds.set(owner, index.revision);
+    return inherited;
   };
   /** `strict`: every segment of a dotted path must resolve (a succession or transition end); otherwise only the first (a flow end names a node and a feature of it). */
   const endEl = (txt: string | undefined, strict = false): Element | undefined => {

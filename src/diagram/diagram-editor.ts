@@ -863,13 +863,24 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (!d || !node) return undefined;
     const element = resolveReference(node, d, index, this.opts(doc));
     if (!element) return undefined;
-    if (edge) return { element };
+    if (edge) {
+      // A line that a node around its source only inherits belongs to the definition that declares it.
+      for (const anc of this.ancestry(doc, edge.source)) {
+        const ancNode = d.nodes.find((n) => n.id === anc);
+        const ancEl = ancNode ? resolveReference(ancNode, d, index, this.opts(doc)) : undefined;
+        if (ancEl && isInheritedIn(index, element, ancEl)) return { element, context: ancEl };
+      }
+      return { element };
+    }
     // Any container up the node ancestry that inherits the feature (or a feature it lies beneath) is its context.
     for (const anc of this.ancestry(doc, id).slice(1)) {
       const ancNode = d.nodes.find((n) => n.id === anc);
       const ancEl = ancNode ? resolveReference(ancNode, d, index, this.opts(doc)) : undefined;
       if (ancEl && isInheritedIn(index, element, ancEl)) return { element, context: ancEl };
     }
+    // What a use case inherits stands beside its oval, without a node around it.
+    const root = d.kind === "general" ? resolveReference({ ref: d.root }, d, index, this.opts(doc)) : undefined;
+    if (root?.kind === "use case" && isInheritedIn(index, element, root)) return { element, context: root };
     return { element };
   }
 

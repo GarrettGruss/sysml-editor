@@ -447,6 +447,11 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
   const shown = new Set(nodeOfElement.keys());
   const general = doc.kind === "general";
 
+  // What a use case (usage) inherits stands beside its oval, not in it: the oval's node is its container all the same.
+  const oval = general ? doc.nodes.find((n) => n.ref === doc.root && resolution.get(n.id)?.kind === "use case") : undefined;
+  const ovalEl = oval && resolution.get(oval.id);
+  /** The node of the element that owns `el`, or of the use case at the root that inherits it. */
+  const ownerNode = (el: Element): string | undefined => (el.owner && nodeOfElement.get(el.owner)) ?? (ovalEl && el.isUsage && inheritedFrom(index, el, ovalEl) ? oval!.id : undefined);
   /** Per node id: the declaring element when the node's feature is inherited by its container, or lies beneath such a node. */
   const inheritedBy = new Map<string, string | undefined>();
   const byNodeId = new Map(doc.nodes.map((x) => [x.id, x] as const));
@@ -455,7 +460,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     inheritedBy.set(n.id, undefined);
     const el = resolution.get(n.id);
     if (!el || depth > 50) return undefined;
-    const containerId = n.parent ?? (el.owner ? nodeOfElement.get(el.owner) : undefined);
+    const containerId = n.parent ?? ownerNode(el);
     const containerEl = containerId !== undefined ? resolution.get(containerId) : undefined;
     const direct = containerEl ? inheritedFrom(index, el, containerEl) : undefined;
     const container = containerId !== undefined ? byNodeId.get(containerId) : undefined;
@@ -635,6 +640,16 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       label = out.label ?? label;
       const blocked = isLibraryUri(el.uri) ? "Standard library content is read-only." : readOnly?.(el.uri);
       if (blocked) out.locked = blocked;
+      else {
+        // A line of the definition shown in a usage: changing it here would change every usage.
+        for (let c = byId.get(e.source), i = 0; c && i < 50; c = c.parent !== undefined ? byId.get(c.parent) : undefined, i++) {
+          const at = resolution.get(c.id);
+          const from = at && inheritedFrom(index, el, at);
+          if (!from) continue;
+          out.locked = `This line is inherited from ${from.name ?? from.kind}; change it there, which changes every usage of ${from.name ?? from.kind}.`;
+          break;
+        }
+      }
     }
     if (label) out.label = label;
     if (!el) {
@@ -703,8 +718,8 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
           else add("composition", owner, id, el.name ? el.name + (el.multiplicity ? ` ${el.multiplicity}` : "") : undefined);
         }
       }
-      if (el.isUsage && !el.owner?.isDefinition && el.owner && USE_CASE_KINDS.has(el.owner.kind) && (el.kind === "actor" || el.kind === "subject")) {
-        const owner = nodeOfElement.get(el.owner);
+      if (el.isUsage && el.owner && USE_CASE_KINDS.has(el.owner.kind) && (el.kind === "actor" || el.kind === "subject") && (!el.owner.isDefinition || !nodeOfElement.has(el.owner))) {
+        const owner = ownerNode(el);
         if (owner !== undefined && nodeParent !== owner) add("association", owner, id, el.kind === "subject" ? "«subject»" : undefined);
       }
       if (USE_CASE_KINDS.has(el.kind) || el.kind === "use case") {
