@@ -2,108 +2,153 @@
 
 ## Context
 
-Decision numbers continue after D181 (the highest in `openspec/` at the start); D182 to D191 belong to `add-diagram-drill-down`, so this change uses D192 to D205. Sources: issues #881, #875, #876, #878, #879, #880, #882, and `/home/garre/review/floorplan-comparison.md` (concepts only; no code or wording from the floorplan project is used). Facts about screen readers are inferred from markup and marked TBR until tested (D205).
+Decision numbers continue after D181 (the highest in `openspec/` at the start); D182 to D191 belong to `add-diagram-drill-down`, so this change uses D192 to D205. Sources: issues #881, #875, #876, #878, #879, #880, #882, and `/home/garre/review/floorplan-comparison.md` (concepts only; no code or wording from the floorplan project is used). Facts about screen readers are inferred from markup and marked TBR until tested (D205). "Properties panel" is the panel inside the diagram editor (`src/webview/diagram/tools.ts`); "Properties view" is the sidebar view (`src/webview/properties/`), which already lists relationships and is only checked here.
 
 ## Decisions
 
 ### D192: Target and scope
-WCAG 2.2 A and AA for desktop use, on the diagram editor, requirements editor (Document and Matrix views), Properties and Markdown preview. The model tree is a native VS Code tree and out of scope. Exceptions are listed in `docs/accessibility.md`.
+WCAG 2.2 A and AA for desktop use, on the diagram editor, requirements editor (Document and Matrix views), Properties view and Markdown preview. The model tree and the outline are native VS Code trees and out of scope. Exceptions are listed in `docs/accessibility.md`.
 
 ### D193: One key map for the canvas
-All keys work only while the canvas has focus and no inline editor, find box, or menu has it. Single-character keys also need no modifier other than Shift. Key names are `KeyboardEvent.key` values, so they follow the keyboard layout.
+The map is a table in `src/webview/diagram/keymap.ts`; the handler, the shortcut list and the test of the docs page read it. Unless noted, keys act only while the canvas itself has focus, so not in an inline editor, the find box, the palette search, a menu or the quick bar. Key names are `KeyboardEvent.key` values, so they follow the keyboard layout.
 
 | Key | Action | Status |
 |---|---|---|
-| Tab, Shift+Tab | Next, previous item: node, then its outgoing lines, then the next node | Existing for nodes; lines new |
-| Arrow keys, no selection | Pan; Shift for a larger step | Existing |
-| Arrow keys, selection | Nudge the selection; Shift for 4 steps | Existing |
+| Tab, Shift+Tab | Next, previous item: node, its outgoing lines, next node. Past the last or first item, focus leaves the canvas | Existing for nodes; lines new |
 | Home, End | First, last item in Tab order | New |
-| Escape | Cancel the current gesture or mode, then clear selection | Existing |
-| Ctrl/Cmd+A | Select all | Existing |
-| Shift+Space | Add or remove the current item in the selection. After it, Tab moves the current item without changing the selection until Escape | New |
-| Delete | Remove from Diagram | Existing |
-| Alt+Delete | Delete from model with impact | Existing |
-| Backspace | Remove a selected line or frame part | Existing |
-| F2 | Rename | Existing |
-| Enter | Open Inside (one selected node); with a palette tool active, place the element in the selected container, or pick the source and then the target | New (D184, D191) |
-| Shift+Enter | Go Up | New (D184) |
-| Shift+F10, Menu key | Context menu of the selection (node, line, label) | Existing; lines new |
+| Arrow keys, nothing selected | Pan; Shift for a larger step | Existing |
+| Arrow keys, nodes selected | Nudge; Shift for 4 steps | Existing |
+| Escape | Cancel the innermost thing: tutor callout, lasso, inline editor, connection, line drag, mode, tool, current item, selection | Existing; mode and current item new |
+| Ctrl/Cmd+A | Select all nodes | Existing |
+| Shift+Space | Start moving without selecting; then add or remove the current item (see below) | New |
+| Delete | Remove from Diagram: node, line or frame part | Existing |
+| Backspace | The same for a line or a frame part; nothing for a node | Existing |
+| Alt+Delete | Delete from model, showing the impact first | Existing |
+| F2 | Rename a node, edit a frame part | Existing |
+| Enter | One node selected: Open Inside. Palette tool active: place. Connection tool active: choose the source, then the target. Anything else: nothing | New (D184, D191) |
+| Shift+Enter | Go Up; nothing with a tool active | New (D184) |
+| Shift+F10, Menu key | Context menu of the selected node or line; with several selected, of the first one; of the current item while moving without selecting | Existing for one node; rest new |
 | Ctrl/Cmd+C, V, D | Copy, paste, duplicate | Existing |
-| Ctrl/Cmd+F | Find | Existing |
-| Alt+Arrow, Alt+Shift+Arrow | Create successor, open the picker | Existing |
+| Ctrl/Cmd+F | Find; from anywhere in the page except a text field | Existing |
+| Alt+Arrow, Alt+Shift+Arrow | Create the successor, open the picker | Existing |
+| Space held | A drag pans | Existing |
 | `+` or `=`, `-` | Zoom in, out | New |
 | `0`, `1` | Fit the diagram, 100% | New |
-| `?` | Open the keyboard shortcut list (D201) | New |
-| Mode keys (Reconnect, Resize, Bend, Move label) | Arrows move the end, size, bend or label by one grid step (Shift: 4); Enter commits; Escape cancels | New; entered from the menu only |
+| `?` | Shortcut list (D201) | New |
 
-No default key is given to Hide Palette, Hide Properties or Open Outline: they are commands users may bind.
+Inside a mode (D194) the arrows, Tab, Enter and Escape belong to the mode. Hide Palette, Hide Properties and the outline get no default key: they are commands that users may bind.
+
+**Shift+Space (decided).** With one item selected, the first press keeps the selection and starts *moving without selecting*: Tab, Home and End move the current item. Each further Shift+Space adds the current item or removes it. Escape or a pointer press ends it and keeps the selection; a second Escape clears the selection. With nothing selected, the first press selects the first item. The menu commands "Add to Selection" and "Remove from Selection" do the same for the item the menu is on, so the key is never the only way.
+
+**Placing with Enter.** The element goes into the selected container, or into the diagram's root with nothing selected, at the first free grid position in the visible part of it. The rest is the click path (`toolClick`): the same refusals, the inline name editor, no name for control nodes. A connection tool uses `connectProblem` as the pointer does.
 
 ### Conflicts found and how each is resolved
 
-Checked against the keys the webview handles today (`renderer.ts`, `interaction.ts`, `connect.ts`, `view-input.ts`, `menu.ts`) and against VS Code defaults.
+Checked against the keys the webview handles today (`renderer.ts`, `interaction.ts`, `connect.ts`, `view-input.ts`, `menu.ts`, `inline-input.ts`, `find.ts`, `highlight.ts`), the extension's own keybindings, VS Code defaults, and screen readers. Statements about screen readers are TBR (D205).
 
 | # | Conflict | Resolution |
 |---|---|---|
-| 1 | Enter and Shift+Enter: drill-down (#877) and palette placement (#878) both want them | Decided in #877/#878. Enter opens the inside, except that with a palette tool active it places. Shift+Enter is Go Up only. A selected line: Enter does nothing (menu via Shift+F10). |
-| 2 | Space: held Space turns a drag into a pan (`renderer.ts` sets `space`, `e.preventDefault()`), but "add to selection" wants a key | Shift+Space adds to the selection; plain held Space keeps panning. Ctrl+Space was rejected: it toggles input methods in some CJK input methods. |
-| 3 | Tab selects and moves; adding items to a selection by Tab has no way to keep the old selection | The "current item" idea: after Shift+Space, Tab moves the current item without changing the selection (see table). |
-| 4 | Arrow keys: pan with no selection, nudge with one; spatial navigation between nodes by arrows would collide | Keep both existing meanings; navigation is Tab, Home and End and the outline. |
-| 5 | Alt+Arrow creates successors on nodes with a handle, and VS Code uses Alt+Left and Alt+Right for navigate back and forward | Existing rule kept: the canvas consumes the key only when it acts; elsewhere the workbench keeps it. Not extended. |
-| 6 | Alt+Left, Alt+Right for nest and un-nest in the Requirements Document view | Rejected for the same reason as 5. Menu commands plus Alt+Shift+Right (nest) and Alt+Shift+Left (un-nest), which VS Code binds only in text editors. |
-| 7 | Backspace removes a selected line, so it cannot be Go Up | Go Up is Shift+Enter. |
-| 8 | Ctrl+= and Ctrl+- zoom the whole workbench; Ctrl+0 focuses the side bar; Ctrl+1 to 9 focus editor groups | The canvas uses `+`, `-`, `0`, `1` without Ctrl, only with canvas focus. Ctrl+wheel zoom is kept. |
-| 9 | Ctrl+F: VS Code find in a webview vs the canvas find | Existing: the canvas find opens wherever focus is on the diagram page, except in a text field. Unchanged. |
-| 10 | F6 cycles workbench parts, F1 opens the palette, Ctrl+Shift+P the command palette | Not used. Panes are reached with Tab; help is `?` and a command. |
-| 11 | `?` and `+` are single-character keys (WCAG 2.1.4) | Allowed because they act only while the canvas has focus; the same functions exist as toolbar buttons and commands that users can bind. |
-| 12 | Enter in the palette search box, the find box, inline editors and menus commits or activates there | Canvas Enter handling is skipped when the event target is one of these. |
-| 13 | Ctrl+D duplicates on the canvas and is "Add selection to next find match" in text editors | Existing and canvas-only; unchanged. |
-| 14 | Escape ladder: lasso, editor, connect, line gesture, tool, line selection, selection | Mode keys join the ladder first (cancel the mode). |
-| 15 | Shift+F10 and the Menu key on a line | Same handler as for nodes (`onMenu`), opened for the line. |
+| 1 | VS Code forwards every `keydown` that reaches the webview's window to its own keybindings, also after `preventDefault` (webview host page, VS Code 1.106 and 1.146). A comment in `renderer.ts` assumes that `preventDefault` is enough | A key that acts calls `stopPropagation` too. A key that does not act is left alone, so the workbench keeps it. The tutor's Escape and Ctrl+F listen outside the canvas and must keep working |
+| 2 | Alt+Left and Alt+Right create successors and are also VS Code's Back and Forward on Windows | Rule 1: only the canvas acts when the node has a handle on that side |
+| 3 | Alt+Delete is handled by the webview and is also a keybinding of the extension (`sysml.diagram.deleteImpact`), so it can run twice | Rule 1 for the webview; the keybinding stays for focus outside the canvas |
+| 4 | Enter: drill-down (#877) and placing (#878) | Decided: Enter opens the inside, except with a tool active |
+| 5 | Held Space pans, and today also with Shift | Shift+Space is handled first and does not set the pan flag |
+| 6 | Ctrl+Space toggles input methods in Chinese IMEs; Shift+Space switches Hangul or full width in Korean and some Chinese and Japanese IMEs, and then may not reach the page | Shift+Space stays, as decided; the menu command is the way out |
+| 7 | Tab replaces the selection, so items could not be added | Moving without selecting, above |
+| 8 | Arrow keys pan or nudge, so they cannot also move between nodes | Both meanings stay; moving is by Tab, Home, End and the outline |
+| 9 | Alt+Left, Alt+Right for nesting in the Document view | Rejected (see 2). Alt+Shift+Right nests and Alt+Shift+Left un-nests, with the handle or the title row focused; in a text field they are ignored, because on macOS they select words there |
+| 10 | Alt+Shift switches the input language on Windows | It acts on release without another key (TBR); the menu does the same |
+| 11 | Backspace removes a selected line | It is not used for Go Up |
+| 12 | Ctrl+=, Ctrl+- and Ctrl+Numpad0 zoom the window; Ctrl+0 focuses the side bar; Ctrl+1 to 9 focus editor groups | The canvas uses the keys without Ctrl |
+| 13 | `+`, `-`, `0`, `1` and `?` are single-character keys (2.1.4) | Allowed because they act only with the canvas focused; toolbar buttons and commands do the same |
+| 14 | NVDA and Orca use the numeric keypad for their own review commands | Main keys and toolbar buttons work; nothing depends on the keypad |
+| 15 | Browse mode takes letters, digits, arrows, Enter and Space before the page sees them | The canvas has `role="application"`, which switches NVDA and JAWS to focus mode when it gets focus. The Document view, Matrix and preview are read in browse mode, so everything there is also a button or a menu item. NVDA uses Alt+Up and Alt+Down in browse mode, so Move up and Move down need their menu items |
+| 16 | F6, F1, Ctrl+Shift+P | Not used |
+| 17 | Ctrl+D is "add next match" in text editors | Only with a text editor focused; unchanged |
+| 18 | Enter in the palette search, find box, inline editors, menus and quick bar | These handle it; the canvas handler ignores events from them |
+| 19 | A held key repeats | Enter, Shift+Enter, Shift+Space and `?` ignore repeats |
 
 ### D194: Lines and keyboard modes
-`tabOrder(scene)` returns node, then the lines whose source is that node, ordered by target position. A line has the accessible name "<kind> from <source> to <target>" (and its label). Reconnect, Bend, Move label and Resize are menu commands that start a mode (D193); each is one undo step, and Escape restores the state before the mode.
+`tabOrder` returns each node, then the lines whose source it is, ordered by the position of the target. Today it covers scene items only and a selected line lives in the renderer (`selectedEdge`), so the interaction model gets the lines too. A line's name is "<kind> <label> from <source> to <target>".
+
+Modes start from the menu only, are named in the announcement and in a hint on the canvas, and end with Enter (one undo step) or Escape (as before):
+
+| Mode | On | Keys in the mode |
+|---|---|---|
+| Reconnect Source, Reconnect Target | Line | Tab and Shift+Tab choose the node; refusals as when dragging |
+| Nest Into… | Node | Tab and Shift+Tab choose the container, or the diagram's root to un-nest |
+| Resize | Node | Arrows move the right and bottom edges by one grid step, Shift by four |
+| Bend | Line | Tab chooses a segment; arrows move it across its direction |
+| Move Label, Resize Label | Line with a label | Arrows |
+
+How each pointer action is reached without a pointer (the shortcut list and the docs page carry this table):
+
+| Pointer action | Keyboard |
+|---|---|
+| Click, Ctrl or Shift click, rubber band, lasso | Tab, Shift+Space, Ctrl+A |
+| Drag a node or port | Arrow keys |
+| Ctrl+drag to pin | Pin in the menu |
+| Drop on a node, or out of it | Nest Into… |
+| Resize handles | Resize |
+| Bend and segment handles, snap points | Bend; Reset Position in the menu. The choice of a snap point by key is an exception listed in `docs/accessibility.md`: it changes only the drawing |
+| Line end | Reconnect Source, Reconnect Target |
+| Label drag and resize | Move Label, Resize Label; the label's own menu items join the line's menu |
+| Quick handles, quick bar | Alt+Arrow, Alt+Shift+Arrow |
+| Palette click, connection drag | Enter with the tool active |
+| Double-click to rename or edit the description | F2, Edit Description in the menu |
+| Drag from the tree | Add to Diagram in the tree |
+| Frame, banner, legend | The commands Set Frame, Set Banner, Set Legend |
+| Wheel, drag to pan | `+`, `-`, `0`, `1`, arrow keys |
+| Marker | Enter |
 
 ### D195: Announcements
-One shared module `src/webview/shared/announce.ts` owns a visually hidden `role="status"` / `aria-live="polite"` element per webview. Text rules: "<kind> <name>, <n> of <total>, <k> lines" for selection; the edit's result sentence or the refusal reason for edits; the Matrix filter count. A repeated identical text is made distinct so it is announced again. The tutor callout gets `aria-labelledby`/`role="dialog"` with a name and its text goes through the live region. `sysml_ui_state` reports `announcement` (the last text) per open webview. The final markup (live region vs `aria-activedescendant` on the canvas) is decided after the screen reader test of D205.
+One shared module `src/webview/shared/announce.ts` owns a visually hidden `role="status"` element per webview (diagram, requirements, Properties view). Texts: "<kind> <name>, <n> of <total>, <k> lines" for a node; the name and position for a line; "<n> selected" for several; the edit's result or the refusal reason; the Matrix filter count. A repeated identical text is made distinct so that it is announced again. Selections that the host makes while the webview has no focus are not announced. The announcer listens to the same places that fill `tools.notice` and the requirements notice, so there is one path for visible and spoken notices.
+
+The tutor callout already has `role="dialog"`; it gets a name, and its text goes through the live region. `sysml_ui_state` adds `announcement` per open webview. The canvas label stays short ("SysML diagram <name>") and the keys move to a description.
+
+Whether the live region is enough, or the canvas also needs `aria-activedescendant`, depends on the test of D205. Both stay inside `announce.ts` and one call in the renderer.
 
 ### D196: Selection in view
-`ensureVisible(item)` pans the minimum distance to show the item, with a margin of one grid step, used by Tab, the tree, the outline, Find and Go Up. It calls `onView` as panning does today and never an edit, so the diagram is not dirty.
+One function in the renderer pans the smallest distance that shows the item with a margin of one grid step; for an item larger than the free area it shows the top left corner. The free area is the canvas without the palette and Properties, which float over it. `add-diagram-drill-down` adds the function for Go Up (D186); this change makes it aware of the panels and uses it for Tab, Home, End, the model tree and the outline. Find keeps centring the match, as its own requirement says. The pan is reported with `onView`, never as an edit.
 
 ### D197: Outline
-A pure module next to `src/diagram/describe.ts` builds the outline model (nodes nested, then lines, unresolved marked) from the view model with no `vscode` import. A native `TreeDataProvider` under `src/tree/` shows it for the active diagram; the Markdown preview calls the same function for its text summary. Selecting a row posts the item id to the diagram editor, which selects it and calls `ensureVisible`. See Open questions for view placement.
+A pure module next to `src/diagram/describe.ts` builds the outline model (nodes nested as drawn, each with its lines from both ends, unresolved marked) from the view model with no `vscode` import. A native tree in its own view "Diagram Outline" (`sysmlDiagramOutline`, SysML container, shown while a diagram is active) shows it for the active diagram (decided: not a branch of the Model view, which shows the model and not this diagram); the Markdown preview calls the same function for its text summary. Selecting a row posts the item id to the diagram editor, which selects it and brings it into view (D196). It is a list, not a second renderer.
 
 ### D198: Relationships in Properties
-Groups in order: Connections, Flows, Typed by, Satisfies, Shown in (default; see Open questions). Rows come from `src/diagram/related.ts` and `src/tree/related.ts`, reused. The Connections group is first built by `add-diagram-drill-down` (D188); this change adds the other groups and the shared row component.
+Groups in order (decided): Connections, Flows, Typed by, Satisfies, Shown in. The first two and the row component come from `add-diagram-drill-down` (D188). Rows for Typed by and Satisfies come from `relatedElements` (`src/diagram/related.ts`), and for Shown in from `shownIn` (`src/diagram/shown-in.ts`) without the open diagram. `relatedElements` reports typing and satisfy in both directions; Typed by lists only the definitions of a usage, and Satisfies only the requirements the element satisfies. A group without rows is left out. The "Inside" text of D188 stays above the groups.
 
 ### D199: Panels
-Two toggle buttons in the toolbar, `sysml.diagram.togglePalette` and `sysml.diagram.toggleProperties`, a splitter that is a focusable `role="separator"` adjusted with arrow keys (Shift for larger steps), and widths kept in the webview state, not the file. At 200% zoom (viewport about 640 CSS px wide, TBR) the panels default to hidden when the canvas would be narrower than 400 px (TBR).
+Two toggle buttons in the toolbar and the commands `sysml.diagram.togglePalette` and `sysml.diagram.toggleProperties`. The inner edge of each panel is a focusable `role="separator"` with `aria-valuenow`, moved with the arrow keys (Shift for larger steps). Visibility and width are kept in the webview state (`PanelState` in `main.ts`), not in the file. The panels start hidden when they would leave less than 400 px (TBR) of canvas; that is not stored as the user's choice. Notices are shown inside Properties today (`tools.notice`); with that panel hidden they are shown over the canvas.
 
 ### D200: Targets, contrast, motion
-Handles and ports keep their drawn size but get a 24 px hit area or an equivalent menu command (2.5.8 allows the equivalent). The CSS adds `@media (prefers-reduced-motion: reduce)` for any transition. Contrast is checked per theme kind by axe and by a unit test that every colour comes from a `--vscode-*` variable (exists in `theme.test.ts`).
+Handles and ports keep their drawn size. Where 24 px areas would overlap (small nodes, neighbouring ports), the menu commands of D194 and Tab selection are the equivalent that 2.5.8 allows. Toolbar, palette and menu buttons are at least 24 px high. Nothing animates today; the CSS adds `@media (prefers-reduced-motion: reduce)` so that later transitions are covered. Contrast is checked per theme kind by axe and by a unit test that every colour comes from a `--vscode-*` variable (exists in `theme.test.ts`).
 
 ### D201: Loading, empty, shortcuts
-"Laying out…" shows after 160 ms (TBR; a common flicker threshold). Empty text: "This diagram is empty. Drag elements from the model tree or choose a tool in the palette." Command `sysml.diagram.showShortcuts` shows the table of D193; `docs/diagram-keyboard.md` is linked from the walkthrough.
+"Laying out…" shows when nothing is drawn 160 ms after the page loaded (TBR; a common flicker threshold). That covers the wait for the model as well as the layout. Empty text: "This diagram is empty. Drag elements from the model tree or choose a tool in the palette." Command `sysml.diagram.showShortcuts`, titled "Diagram: Keyboard Shortcuts", shows the tables of D193 and D194 in a dialog in the webview; `docs/diagram-keyboard.md` is linked from the walkthrough.
 
 ### D202: Exports, preview, requirements editor
-Exported SVG: `role="img"`, `<title>`, `<desc>`. Markdown preview: `aria-label` plus a visually available `<details>` summary from the outline. Matrix rows lose `aria-selected`; the filter result goes to the live region. The Document view drag handle gets `tabindex="0"` and the same menu as the keys.
+The SVG root is built by `wrapStandalone` (`src/webview/diagram/svg.ts`), which the image export and the Markdown preview share: `role="img"`, `<title>`, `<desc>`. The preview keeps its own `aria-label` and adds a `<details>` summary from the outline function. Matrix rows get `aria-current="true"` in place of `aria-selected`; `matrixMetrics` reads that attribute and changes with it.
+
+Document view: Nest and Un-nest are items of the Edit group in `doc-menu.ts` and use the existing `moveRequirement` intent (`{ ownerQn, beforeQn? }`), so refusals and undo are those of dragging. The menu already opens with Shift+F10. The drag handle has `role="button"` already; it gets `tabindex="0"`, and Enter or Space opens the menu.
 
 ### D203: axe-core
 Development dependency only, MPL-2.0 (`npm view axe-core license` returned `MPL-2.0`, version 4.14.1, repository `dequelabs/axe-core`). It is not bundled into the extension; the test injects it into the webview under test. MPL-2.0 is file-level copyleft and applies to modified axe-core files only; the repository does not modify it. It is recorded in `THIRD-PARTY-NOTICES.md` as a development tool.
 
 ### D204: Test layers
-Unit tests for names, announcements, outline and key handling (Vitest). Integration: axe in each webview in dark, light, high contrast dark and high contrast light (the theme is set by the existing UI-agent theme control, TBR), and one keyboard-only scenario. Integration suites run one at a time on this machine.
+Unit tests for names, announcements, outline and key handling (Vitest). Integration: axe in each webview in the four theme kinds, set through `workbench.colorTheme` as the existing theme tests do, and one keyboard-only scenario. axe is evaluated in the webview over the DevTools connection that the pointer tests use (`test/integration/pointer.ts`), so the content security policy of the webviews and the shipped code do not change. Key events go the same way, so that VS Code's own key handling takes part. CI runs the suites; on the maintainer's machine only one runs at a time.
 
 ### D205: Screen reader record
-Before the live-region markup is final, test NVDA (Windows) and Orca (Linux) on the current build: selection by Tab, an edit, a refusal. Results go to `docs/accessibility.md`. All statements here about what a screen reader says are inferred and TBR until then.
+NVDA (Windows) and Orca (Linux) are tested on a real build: selection by Tab, an edit, a refusal, browse mode in the Document view. Issue #875 asks for this before the live region. A person must do it; an agent cannot. The live region is built without waiting, because 4.1.3 requires it whatever the test shows; the test decides whether it is enough (D195). Results go to `docs/accessibility.md`. All statements here about what a screen reader says are inferred and TBR until then.
 
-## Open questions
+## Decided by the lead (2026-12-21)
 
-1. Outline placement (#876): its own view in the SysML container, or a branch in the Model view. Recommended: its own view "Diagram Outline", because the Model view shows the model while this shows the open diagram.
-2. Relationship groups and order in Properties (#879). Recommended: Connections, Flows, Typed by, Satisfies, Shown in, as in the issue.
-3. Whether Shift+Space is acceptable as the add-to-selection key. Recommended: yes; alternative is a menu command only.
+1. The outline has its own view, "Diagram Outline" (D197).
+2. Relationship groups in Properties: Connections, Flows, Typed by, Satisfies, Shown in (D198).
+3. Shift+Space adds to the selection, and a menu command does the same (D193).
 
 ## Risks
 
 - axe cannot judge the drawn canvas; names and announcements are tested directly.
-- A live region may be heard twice with some screen readers if both selection and focus change are announced (TBR; D205).
-- Several groups edit `renderer.ts` and `tools.ts`; the task order in tasks.md avoids two agents in one file.
+- A live region may be heard twice with some screen readers (TBR; D205).
+- Several groups edit `renderer.ts`; the order in tasks.md keeps two agents out of one file.
+- Names on lines and the title of exported SVGs change the SVG snapshots and exported files.

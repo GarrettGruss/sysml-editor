@@ -2,64 +2,100 @@
 
 ## Context
 
-Decision numbers continue after D181 (the highest used under `openspec/`). Source: issue #877 and its approved mockup `docs/mockups/drill-down.html`. The maintainer settled four points: (1) Enter opens the inside of the selected element and Shift+Enter goes up; (2) the marker is shown on nodes that have a diagram of their own and is left out of exports; (3) a usage without its own diagram opens its definition's diagram, and the path still shows the usage the user came from; (4) an element with no diagram opens a new, unsaved one.
+Decision numbers continue after D181 (the highest used under `openspec/`). Source: issue #877 and its approved mockup, copied as a static page to `docs/mockups/drill-down.html`. The maintainer settled four points on 2026-12-21: (1) Enter opens the inside of the selected element and Shift+Enter goes up; (2) the marker is shown on nodes that have a diagram of their own and is left out of exports; (3) a usage without its own diagram opens its definition's diagram, and the path still shows the usage the user came from; (4) an element with no diagram opens a new, unsaved one. Several diagrams: a chooser with kinds and a New diagram entry. Double-click stays rename.
+
+"Properties panel" in this change is the panel inside the diagram editor (`src/webview/diagram/tools.ts`), not the Properties view in the sidebar (`src/webview/properties/`).
 
 ### Code that exists today (read for this design)
 
-- `showInDiagram` in `src/diagram/commands.ts` finds diagrams that *show* an element (`DiagramFileIndex.showing`) and opens one with `openAndSelect` (`diagram-editor.ts`). It does not find diagrams *about* an element.
-- `sysml_shown_in` (Rust `crates/sysml-core/src/tools/diagram_tools.rs`, TypeScript twin removed) answers the same "shows" question for agents.
-- New diagrams: `createNewDiagram`-style code in `commands.ts` builds a document with `createDiagram` and calls `deps.diagrams.openNew(uri, text)`, which keeps the text in memory until the user saves (D37). `diagramKindsFor` in `src/diagram/create.ts` lists the kinds that fit an element.
-- `DiagramFileIndex` (`src/diagram/diagram-index.ts`) parses diagram files lazily and is kept current by a file watcher. A document has a `root` (qualified name).
-- `NavHistory` (`src/diagram/nav-history.ts`) keeps Back and Forward per editor group, in memory.
-- The webview handles Tab, arrows, F2, Delete, Escape, Ctrl+A/C/V/D, Alt+Arrow, Shift+F10 and Space (`renderer.ts`, `interaction.ts`); Enter and Shift+Enter are free. Backspace removes a selected line, so it is not used for Go Up.
+- `showInDiagram` in `src/diagram/commands.ts` finds diagrams that *show* an element (`DiagramFileIndex.showing`) and opens one with `openAndSelect` (`diagram-editor.ts`). `shownInList` does the same with `shownIn` and adds the requirements tables. Neither finds diagrams *about* an element. `sysml_shown_in` (Rust, `crates/sysml-core/src/tools/diagram_tools.rs`) answers the "shows" question for agents and does not change.
+- `newDiagram` in `commands.ts` asks for a kind, chooses a free file name beside the element's file, builds the document with `createDiagram` and calls `deps.diagrams.openNew(uri, text)`, which keeps it in memory until the user saves (D37).
+- `diagramKindsFor` (`src/diagram/create.ts`) lists `general` first, then `interconnection` for structure, then always `requirements`, then the behaviour kinds. "The first kind after general" is therefore `requirements` for an action or a state, so it cannot be used as the default.
+- `createDiagram` draws the root and the members the root itself *owns*. A diagram rooted at a usage without members of its own would be empty.
+- `DiagramFileIndex` parses files lazily; `DiagramFiles` (`commands.ts`) keeps it current with a file watcher but reports no changes. `openDocuments()` gives the content of open diagrams, unsaved ones included.
+- `NavHistory` keeps Back and Forward per editor group, in memory. `navigate` skips and forgets an entry whose file does not exist, so today it forgets an unsaved diagram.
+- `openAndSelect` selects; it neither scrolls nor focuses the canvas.
+- The canvas fills the whole page; toolbar, palette and Properties float over it (`diagram.css`). The pin mark is drawn at the top right of a node (`svg.ts`).
+- The webview uses Tab, arrows, F2, Delete, Backspace, Escape, Ctrl/Cmd+A, C, V, D, F, Alt+Arrow, Alt+Shift+Arrow, Alt+Delete, Shift+F10, the Menu key and Space. Enter and Shift+Enter are free on the canvas; the inline editors, find box, palette search and quick bar use Enter themselves.
 
 ## Decisions
 
 ### D182: One resolution path, built on what exists
-"Has a diagram" and "open inside" use one host function `diagramsInside(element)`. It extends `DiagramFileIndex` with a map from root qualified name to diagram URIs, built where a document is parsed and kept current by the same watcher and the same open-document overlay that `showing` already uses (unsaved open documents count). The command `sysml.diagram.openInside` reuses `openAndSelect`-style opening and `openNew` for the unsaved case; `showInDiagram` is not duplicated. Reason: a second index would drift from the first.
+`DiagramFileIndex` gets `rootedAt(element, index, sourceOf, overrides)`, with the same parameters as `showing`. It narrows by the root's qualified name and then resolves the root the way nodes are resolved (`resolveReference` with the diagram's `sources` and URI), because several files may declare the same qualified name (#349). Unsaved open diagrams count. Marker, path, Open Inside and Go Up all use it. Opening goes through `openAndSelect` and `openNew`. Reason: a second index would drift from the first.
 
 ### D183: Which diagram opens
-For an element E:
-1. Diagrams whose root is E. If there are any, they are the candidates.
-2. Otherwise, if E is a usage, diagrams whose root is E's definition (the first definition reachable by typing, specialisation not followed). They are the candidates.
-3. One candidate opens directly. Several: a quick pick lists each file with its kind and ends with "New diagram…". None: a new unsaved diagram opens, rooted at E (a usage: at the usage, so the path and the content match what the user looked at), of the first kind in `diagramKindsFor(E)` after "general" when one fits, else "general" (default; see Open questions).
-4. An element that cannot be a root or has nothing inside (no members) is not opened; it stays selected and the status line and the announcement say "Nothing is inside <name>".
-The new unsaved diagram is created by the same code as "New Diagram…" and is saved only by the user; closing it asks as any unsaved diagram does.
+The *definition* of a usage is the first user-defined definition (not in a library) that it is typed by; when it declares no type, the one that the feature it subsets or redefines is typed by. Specialisations of the definition are not followed.
+
+| Case for element E | Result |
+|---|---|
+| Diagrams rooted at E | These are the candidates |
+| Else E is a usage and diagrams are rooted at its definition | These are the candidates |
+| One candidate | It opens |
+| Several candidates | A list: file, kind, last "New diagram…", which asks for the kind as New Diagram… does and uses the candidates' root |
+| None, and E or its definition has a member that a diagram can show, own or inherited from a user-defined definition | A new unsaved diagram |
+| None, and nothing inside | E stays selected; "Nothing is inside <name>" |
+| E unresolved | It stays selected; the message says it cannot be resolved |
+
+**Root of a new diagram (decided).** The definition, so that one diagram serves every usage and its contents can be edited (a usage cannot change what it inherits). The usage itself when it has no user-defined definition or declares members of its own; redefinitions count as members, documentation and comments do not. If the definition already has a diagram, that diagram opens even when the usage declares members, as approved; New Diagram… can still make one of the usage. The mockup's unsaved example shows the frame title `«part» calls : CallHandlingSystem`; under this rule the frame names the definition, `«part def» CallHandlingSystem`, and the path still shows `calls`.
+
+**Kind of a new diagram (decided).** Taken from the root:
+
+| Root | Kind |
+|---|---|
+| Part, item, interface or connection, definition or usage (`isStructure`), also when it performs actions | Interconnection View |
+| Action (`isActionLike`) | Action Flow View |
+| State (`isStateKind`) | State Transition View |
+| Anything else | General View |
+
+File name and folder come from the root as in New Diagram…. Without a workspace folder the existing message "Open a folder to create a diagram file." is shown. The unsaved diagram shows the notice "New diagram, not saved. Looking inside wrote no file." with a Save button that runs the normal save. The notice applies to every diagram that has never been saved, also one from New Diagram….
 
 ### D184: Ways in and what Enter does
-Enter on one selected node runs Open Inside. Shift+Enter runs Go Up. The node menu starts with "Open Inside" (shortcut label Enter), then "Go Up". The marker is a 16 px control at the node's top-right corner with the accessible name "Open the inside of <name>"; activating it runs Open Inside. Enter is ignored while an inline editor, the find box or a menu is open, with several nodes selected, with a line selected, and while a palette tool is active (then Enter places the element, D191). Double-click stays rename.
+Commands `sysml.diagram.openInside` and `sysml.diagram.goUp`. With a tree node as argument Open Inside uses that element; without one it uses the single node selected in the active diagram. No VS Code keybinding is contributed: the webview handles the keys, so they act only with the canvas focused.
 
-### D185: Breadcrumb and the remembered usage
-A `nav` above the canvas lists the owners of the diagram's root from the outermost package to the root, then the root. A level whose element has a diagram (D182) is a button that opens it; the others, and the last (`aria-current="page"`), are text. When a diagram opened for a usage through its definition (D183 step 2), the host remembers the usage in memory per editor tab as a "via" entry beside the `NavHistory` entry, and the breadcrumb shows the usage's path (`dispatchSystem / centre`) instead of the definition's. The entry is not written to any file and is dropped when the tab is closed. Opening the same diagram by another way shows the definition's own path. Long paths shorten in the middle and the full path is the button's tooltip.
+- Enter runs Open Inside for one selected node. Shift+Enter runs Go Up whatever is selected.
+- The node menu starts with "Open Inside" (Enter), then "Go Up" (Shift+Enter, disabled without a parent); "Shown In…" joins it and runs `sysml.shownIn`. The menu component today has no key labels and no disabled items; both are added.
+- The strip has the buttons "Go Up" and "Open Inside" of the mockup.
+- Guards: the exceptions in the spec, and `repeat` key events are ignored, so holding Enter does not fall through several levels.
+- The handler calls `preventDefault` and `stopPropagation`. VS Code forwards every `keydown` that reaches the webview's window to its own keybindings, whether or not `preventDefault` was called; only stopping propagation keeps a key from the workbench.
+- With a palette or connection tool active, Enter does not open the inside. Placing by Enter comes with `add-accessibility-requirements` (D193).
+
+### D185: Path and remembered origin
+When Open Inside opens a diagram, the host remembers an *origin* in memory, by editor group and diagram URI: the diagram the user came from, the node and element opened, and that diagram's own origin (so the chain survives when a preview tab is replaced). A later Open Inside into the same tab replaces it. It is dropped when the tab is closed and when one of our commands other than Back, Forward or Go Up opens the diagram; VS Code does not tell us that an open tab was only revealed from the Explorer, so it is kept then.
+
+- **Without an origin** the path is the owners of the root from the outermost package, then the root.
+- **With an origin** the path is the origin diagram's path, then the nodes that contain the opened node in that diagram (without its root node), then the opened element. It is the usage's name; when the diagram is the definition's, `name : Definition`. This holds for every Open Inside, not only for definitions: an inherited part is owned by the definition, so its owners would not show where the user came from.
+- A level is a button when `rootedAt` finds a diagram for it, or when it is an origin diagram; an origin level opens that origin diagram. Several diagrams of an ownership level: the chooser. Activating a level selects and shows the element of the next level, as Go Up does.
+- The last level has `aria-current="page"`. The `nav` is named "Where this diagram is in the model". Long paths shorten in the middle; the full path is available as a tooltip and in the accessible names.
+- The strip sits above the canvas, which gets smaller by its height; toolbar, palette and Properties move down with it.
 
 ### D186: Go Up
-Go Up opens the diagram of the nearest owner level that has a diagram (the previous via entry when there is one), selects the node that shows the element the user came from and scrolls it into view without marking the diagram changed. If the parent diagram no longer shows that element, nothing is selected and the view is fitted. With no parent diagram, Go Up is disabled and Shift+Enter does nothing. Back and Forward keep their own history; Go Up appends to it like any open.
+The parent is the origin diagram when it still exists (saved, or open and unsaved). Otherwise it is the diagram of the nearest owner of the root that has one; several give the chooser. The node to select is the origin node, or else the node that shows the root. It is scrolled into view with the smallest pan, without an edit, so nothing becomes dirty; if it is not shown, nothing is selected and the drawing is fitted. The canvas then has focus. `select` gets the optional fields `reveal` and `focus`; `add-accessibility-requirements` (D196) reuses the same function.
 
-### D187: The marker is editor chrome
-The marker is drawn in the webview next to the pin mark, is not part of the diagram document, is not in `.sysmld` files, and is left out of PNG and SVG export and of the Markdown preview. It is shown for a node whose element has a diagram by D183 steps 1 or 2. It never depends on a color alone: it is a shape, and it has a name. The set of marked nodes is sent by the host with the render message (`hasDiagram` ids) and refreshed when the index changes.
+Go Up opens a diagram like any other open, so Back returns to the inside. `navigate` treats an open unsaved diagram as existing; otherwise Back would forget the diagram the user just looked at.
 
-### D188: Connections that lie outside
-Ports stay on the frame in standard notation; no extra symbols are drawn. The Properties panel lists, under "Connected to", every connection of the selected element: the other end's name, the connector or flow name, and, when the other end is not on this diagram, the text "outside this diagram". Each row is a button: it selects the other end when it is on the diagram, otherwise it opens the nearest diagram that shows it (the existing shown-in lookup) with it selected. With nothing selected, the frame's outside connections are listed. The wider relationship groups of #879 belong to `add-accessibility-requirements`; this change only needs the Connections group.
+### D187: Marker
+The marker is the approved shape, a small square inside a square, at the node's top-right corner; the pin mark, if any, moves to its left on screen. It is drawn 16 px with a hit area of at least 24 px at 100% zoom. It is drawn in the overlay layer of `renderer.ts`, not by `buildSvg` in `svg.ts`, because image export and the Markdown preview use `buildSvg`. Nodes have `role="img"`, which hides children from assistive technology, so the marker is not a child of the node. It is not a Tab stop: Enter on the node does the same, and the node's accessible name says "has a diagram". The overlay ignores the pointer today, so the marker needs its own pointer handling before the node hit test.
+
+The host sends marker ids, path, parent and unsaved state in a new message `inside`, not in `render`: finding them reads every diagram file once, and the drawing must not wait for that (see `add-diagram-open-budget`). It is sent after the first drawing and when `DiagramFiles`, an open diagram or the model changes.
+
+### D188: Connections in Properties
+Ports stay on the frame in standard notation; no extra symbols are drawn. The host answers a selection with a `relations` message built from `relatedElements` (`src/diagram/related.ts`, kinds `connection` and `flow`), so the panel does not search the model. That function walks the whole model, so it runs once per settled selection and is cached by model revision.
+
+Groups: "Inside" (what Open Inside would do), "Connections" and "Flows"; a group without rows is left out. The mockup calls the list "Connected to"; the lead's decision on group names for #879 (Connections, Flows, Typed by, Satisfies, Shown in) replaces that title, and `add-accessibility-requirements` (D198) adds the last three groups. With nothing selected, the groups list what lies outside: for a diagram with an origin, the connections of the opened usage; else those of the root.
+
+A row selects the other end when it is on the diagram. Otherwise it opens the origin diagram if that shows it, else the diagram that shows it (`showing`), with the list of Show in Diagram when there are several.
 
 ### D189: Agent surface
-`sysml_ui_diagram` gets steps `openInside {id}`, `goUp`, `breadcrumb {label}` (clicks a button of the path) and `marker {id}`; the `key` gesture already reaches Enter and Shift+Enter. `sysml_ui_diagram` results and `sysml_ui_state` report, per open diagram: `breadcrumb` (labels, which are buttons, the current one), `markers` (node ids with a marker) and `unsaved` for a new diagram. The step results say which diagram opened (`path`, `unsaved`). `sysml_ui_state` navigation history lists the via entries. Tool descriptions in `package.json` and the `sysml-ui-testing` skill are updated.
+`DiagramGesture` gets `openInside {id}`, `goUp`, `breadcrumb {label}` and `marker {id}`; the gesture `key` already reaches Enter and Shift+Enter. After these the observation is of the diagram that is now active, not of the `path` that was asked: opening can replace the panel (a preview tab), and waiting for the old one would fail. The result adds `opened` (path), `unsaved`, `breadcrumb` (label, button, current), `markers` and `prompts`. `sysml_ui_state` adds `diagrams`: path, `breadcrumb`, `canGoUp`, `unsaved` for each open diagram. Its present `navigation` field is about the requirements editor and stays.
 
 ### D190: The Markdown preview stays read-only
-The preview draws no marker, no breadcrumb and handles no key. Its link still opens the diagram editor.
+The preview draws no marker, no path and handles no key. Its link still opens the diagram editor.
 
 ### D191: Shared key map
-Enter, Shift+Enter and the palette-tool exception follow the key map of `add-accessibility-requirements` (its design.md); this change adds only these two keys and the menu items.
-
-## Looking inside never writes a file
-
-Opening, choosing, going up and closing an unsaved diagram change no file. A new diagram is created in memory by `openNew`. Opening an existing diagram does not mark it changed, and neither does selecting or scrolling to the node on Go Up.
-
-## Open questions
-
-1. Default kind for a new diagram when none exists. Recommended: Interconnection View for a part, item, interface or connection (as `diagramKindsFor` puts it second), the first fitting behaviour kind for an action or state, otherwise General View. Alternative: always General View.
-2. Where a usage's new unsaved diagram is rooted when only the definition has no diagram. Recommended: at the usage (what the user looked at); alternative: at the definition, so one diagram serves every usage.
+Enter and Shift+Enter follow the key map of `add-accessibility-requirements` (D193). This change is done first and adds only these two keys, the menu items and the buttons.
 
 ## Risks
 
-- Diagram files are indexed lazily; the index must settle all pending files before the first marker pass (TBR cost for 1,000 diagrams, measured in the performance docs).
-- A root that is renamed or moved leaves a diagram with an unresolved root; it is not a candidate until it resolves.
+- The first marker pass reads every pending diagram file (cost for 1,000 diagrams TBR; measure it in `docs/performance.md`).
+- A root that was renamed outside the editor leaves a diagram whose root does not resolve; it is no candidate until it resolves.
+- The same diagram can be open in two editor groups with different origins; `inside` is therefore sent per panel, not per document.

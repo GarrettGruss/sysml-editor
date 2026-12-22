@@ -1,47 +1,64 @@
 # Tasks
 
-Each group is one agent PR. Order matters where a file is shared: 1 before 2, 3 and 6; 2 before 5; `add-diagram-drill-down` groups 3 and 4 before this change's groups 2 and 5 (same files). Decisions D192 to D205 are in design.md.
+`add-diagram-drill-down` is finished first. Then do the groups in this order, one PR each; each starts after the previous one is merged, because several share files. Decisions D192 to D205 are in design.md. Every group that changes code: unit tests for what it adds, and `architecture/` regenerated and new modules traced (CI fails without it).
 
-## 1. Screen reader test and conformance record (no code)
+## 1. Conformance record
 Files: `docs/accessibility.md`
-- [ ] 1.1 Test the current build with NVDA and Orca: Tab selection, an edit, a refusal; record results (D205)
-- [ ] 1.2 List the known WCAG 2.2 exceptions and alternatives (D192)
+- [ ] 1.1 Known exceptions to WCAG 2.2 A and AA with reason and alternative (D192)
+- [ ] 1.2 A test sheet for NVDA and Orca: Tab selection, an edit, a refusal, browse mode (D205)
+- [ ] 1.3 **A person with NVDA or Orca, not an agent:** run the sheet and record the result (D205). Does not block group 2; the result may change `announce.ts` later
 
-## 2. Announcer, selection in view, state
-Files: new `src/webview/shared/announce.ts` (+ test), `src/webview/shared/highlight.ts`, `src/webview/diagram/main.ts`, `src/webview/diagram/svg.ts` (names only), `src/diagram/protocol.ts` (`announcement` field), `src/agent-tools/ui-tools.ts`, `src/agent-tools/ui-support.ts`
-- [ ] 2.1 Live region and text rules; wire to selection, edit results and refusals (D195)
-- [ ] 2.2 Tutor callout name and announcement; `sysml_ui_state` `announcement`
-- [ ] 2.3 `ensureVisible` and its use by Tab, tree selection and Find (D196); test that the diagram is not dirty (touches `src/webview/diagram/renderer.ts` lines for selection only)
+## 2. Announcements
+Files: new `src/webview/shared/announce.ts` (+ test), `src/webview/shared/highlight.ts`, `src/webview/diagram/{main,renderer,tools}.ts`, `src/webview/requirements/main.ts`, `src/webview/properties/main.ts`, `src/diagram/protocol.ts`, `src/requirements/protocol.ts`, `src/agent-tools/ui-tools.ts`, `src/agent-ui-driver.ts`, `package.json` (tool description)
+- [ ] 2.1 Live region and text rules; selection, edit results, refusals and notices (D195)
+- [ ] 2.2 Tutor callout name and announcement; canvas description
+- [ ] 2.3 Last announcement in `sysml_ui_state`
 
-## 3. Keyboard canvas and lines
-Files: `src/webview/diagram/{interaction,renderer,menu,connect,svg}.ts`, new `src/webview/diagram/keymap.ts` (+ tests), `src/webview/diagram/interaction.test.ts`
-- [ ] 3.1 Key map table in code, lines in `tabOrder`, line names, Home/End, Shift+Space (D193, D194)
-- [ ] 3.2 Menu commands Reconnect, Bend, Move label, Resize with keyboard modes
-- [ ] 3.3 Palette placement and connect by Enter; zoom and fit keys
-- [ ] 3.4 Requirements Document: Nest and Un-nest menu items and keys, focusable drag handle (`src/webview/requirements/doc-menu.ts`, `main.ts`)
+## 3. Key map, lines in the Tab order, selection in view
+Files: new `src/webview/diagram/keymap.ts` (+ test), `src/webview/diagram/{interaction,renderer,menu,svg,view-input}.ts` (+ tests and snapshots)
+- [ ] 3.1 Key table in code; one handler that stops propagation of the keys it uses (D193)
+- [ ] 3.2 Lines in `tabOrder`, names of lines, Home and End, menu of a line and of several nodes by key (D194)
+- [ ] 3.3 Shift+Space, current item, "Add to Selection" and "Remove from Selection" (D193)
+- [ ] 3.4 Zoom and fit keys
+- [ ] 3.5 Selection in view clear of the panels, for Tab, Home, End and the model tree (D196)
 
-## 4. Outline
-Files: new `src/diagram/outline.ts` (+ test), new `src/tree/outline-view.ts`, `src/extension.ts` (registration), `package.json` (view and commands), `src/webview/markdown/preview.ts`
-- [ ] 4.1 Outline model without `vscode` (D197); unresolved items
-- [ ] 4.2 Tree view, row selects item and calls `ensureVisible`
-- [ ] 4.3 Markdown preview text summary
+## 4. Place and connect by Enter
+Files: `src/webview/diagram/{renderer,connect,keymap}.ts` (+ tests)
+- [ ] 4.1 Enter places with a palette tool (D193)
+- [ ] 4.2 Enter chooses source and target with a connection tool
 
-## 5. Properties relationships
-Files: `src/webview/diagram/tools.ts`, `src/diagram/related.ts`, `src/tree/related.ts` (+ tests)
-- [ ] 5.1 Groups and row buttons (D198); builds on the Connections group of `add-diagram-drill-down`
+## 5. Modes in place of dragging
+Files: new `src/webview/diagram/key-modes.ts` (+ test), `src/webview/diagram/{renderer,menu,route-edit,labels,keymap}.ts`
+- [ ] 5.1 Pick modes: Reconnect Source, Reconnect Target, Nest Into… (D194)
+- [ ] 5.2 Arrow modes: Resize, Bend, Move Label, Resize Label (D194)
 
-## 6. Panels, targets, empty and loading, shortcut list
-Files: `src/webview/diagram/main.ts`, `src/webview/diagram/diagram.css`, `src/diagram/commands.ts`, `package.json` (commands), `media/walkthroughs/`, `docs/diagram-keyboard.md`
-- [ ] 6.1 Toggle buttons, splitter and commands; state not saved to the file (D199)
-- [ ] 6.2 24 px hit areas, reduced motion (D200)
-- [ ] 6.3 Loading and empty messages; `sysml.diagram.showShortcuts` and the docs page (D201)
+## 6. Outline
+Files: new `src/diagram/outline.ts` (+ test), new `src/tree/outline-view.ts`, `src/extension.ts` (registration), `src/diagram/diagram-editor.ts` (event for the active view model), `package.json` (view)
+- [ ] 6.1 Outline content without `vscode` (D197)
+- [ ] 6.2 The view; a row selects and brings into view
 
-## 7. Exports and requirements editor semantics
-Files: `src/webview/diagram/export-map.ts`, `src/diagram/` export code that builds the SVG root, `src/webview/requirements/matrix-view.ts`, `src/webview/requirements/main.ts` (notices only)
-- [ ] 7.1 SVG role, title and description (D202)
-- [ ] 7.2 Remove `aria-selected` from plain rows; announce filter results; announce notices
+## 7. Relationships in Properties
+Files: `src/webview/diagram/tools.ts`, `src/diagram/connections.ts` (+ tests), `src/diagram/protocol.ts`, `src/diagram/diagram-editor.ts`
+- [ ] 7.1 Groups Typed by, Satisfies and Shown in after the Connections and Flows of `add-diagram-drill-down` (D198)
 
-## 8. Automated checks in CI
-Files: `package.json` and `package-lock.json` (devDependency `axe-core`), new `test/integration/accessibility.ts`, `test/integration/index.ts`, `THIRD-PARTY-NOTICES.md`
-- [ ] 8.1 Add axe-core as a development dependency; record the MPL-2.0 licence (D203)
-- [ ] 8.2 axe run in each webview in four theme kinds; one keyboard-only scenario (D204); known exceptions in an allow-list that cites `docs/accessibility.md`
+## 8. Panels and targets
+Files: new `src/webview/diagram/panels.ts` (+ test), `src/webview/diagram/{main,tools,renderer}.ts`, `src/webview/diagram/diagram.css`, `src/diagram/commands.ts`, `src/diagram/protocol.ts`, `package.json` (commands)
+- [ ] 8.1 Toggle buttons, edges that resize, commands; notices visible with Properties hidden (D199)
+- [ ] 8.2 24 px targets, reduced motion (D200)
+
+## 9. Loading, empty and shortcut list
+Files: `src/webview/diagram/main.ts`, new `src/webview/diagram/shortcuts.ts` (+ test), `src/webview/diagram/diagram.css`, `src/diagram/commands.ts`, `src/diagram/protocol.ts`, `package.json` (command), `media/walkthroughs/`, new `docs/diagram-keyboard.md`
+- [ ] 9.1 "Laying out…" and the empty message (D201)
+- [ ] 9.2 `sysml.diagram.showShortcuts` and `?`, from the table of `keymap.ts`; docs page and the test that compares them
+
+## 10. Exports, preview and requirements editor
+Files: `src/webview/diagram/svg.ts` (`wrapStandalone`, + tests and snapshots), `src/webview/markdown/preview.ts`, `src/webview/markdown/preview.css`, `src/webview/requirements/{matrix-view,doc-menu,main}.ts`, `src/webview/requirements/requirements.css`
+- [ ] 10.1 SVG role, title and description; preview name and summary from `outline.ts` (D202)
+- [ ] 10.2 Matrix: `aria-current` in place of `aria-selected` (also in `matrixMetrics`), filter count announced
+- [ ] 10.3 Document view: Nest, Un-nest, focusable handle (D202)
+
+## 11. Automated checks in CI
+Files: `package.json` and `package-lock.json` (devDependency `axe-core`), new `test/integration/accessibility.ts`, `test/integration/index.ts`, `test/integration/pointer.ts` (shared DevTools client), `THIRD-PARTY-NOTICES.md`
+- [ ] 11.1 axe-core as a development dependency, licence recorded (D203)
+- [ ] 11.2 Checker in each webview and theme kind (D204)
+- [ ] 11.3 Keyboard-only scenario (D204)
