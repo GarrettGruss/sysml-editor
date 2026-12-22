@@ -1533,10 +1533,10 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
     };
     let mut pins_of: HashMap<String, HashMap<String, String>> = HashMap::new();
     let pins = pin_nodes(ctx, &doc, res);
-    let mut count: HashMap<(&str, &str), usize> = HashMap::new();
+    let mut directions: HashMap<(&str, &str), HashSet<&str>> = HashMap::new();
     for (_, _, attached, el) in &pins {
-        if let Some(name) = el["name"].as_str() {
-            *count.entry((attached, name)).or_default() += 1;
+        if let (Some(name), Some(dir)) = (el["name"].as_str(), el["direction"].as_str()) {
+            directions.entry((attached, name)).or_default().insert(dir);
         }
     }
     for (pid, _, attached, el) in &pins {
@@ -1546,7 +1546,7 @@ pub(super) fn view_model(ctx: &ToolContext, r: &Resolver, full: &Value, res: &Re
                 format!("{}:{name}", el["direction"].as_str().unwrap_or_default()),
                 pid.clone(),
             );
-            if count[&(attached.as_str(), name)] == 1 {
+            if directions[&(attached.as_str(), name)].len() == 1 {
                 m.insert(name.to_string(), pid.clone());
             }
         }
@@ -1965,9 +1965,12 @@ pub(super) fn flow_pin_end(
     action
         .and_then(|a| {
             let pins = pins_of.get(&a)?;
-            want.and_then(|w| pins.get(&format!("{w}:{name}")))
-                .or_else(|| pins.get(name))
-                .cloned()
+            want.and_then(|w| {
+                pins.get(&format!("{w}:{name}"))
+                    .or_else(|| pins.get(&format!("inout:{name}")))
+            })
+            .or_else(|| pins.get(name))
+            .cloned()
         })
         .unwrap_or(dflt)
 }
@@ -1997,11 +2000,14 @@ pub(super) fn pin_nodes(
         }
         let inherited = r.inherited_members(act).into_iter().map(|i| i.member);
         let all: Vec<_> = p.ws.members(act).chain(inherited).collect();
-        let mut count: HashMap<String, usize> = HashMap::new();
+        let mut directions: HashMap<String, HashSet<&str>> = HashMap::new();
         for m in &all {
             let e = p.el(*m);
-            if let (Some(_), Some(name)) = (e.direction, &e.name) {
-                *count.entry(name.clone()).or_default() += 1;
+            if let (Some(dir), Some(name)) = (e.direction, &e.name) {
+                directions
+                    .entry(name.clone())
+                    .or_default()
+                    .insert(dir.as_str());
             }
         }
         for m in all {
@@ -2009,14 +2015,13 @@ pub(super) fn pin_nodes(
             let (Some(dir), Some(name)) = (e.direction, &e.name) else {
                 continue;
             };
-            let dup = count.get(name).copied().unwrap_or(0) > 1;
+            let dup = directions.get(name).is_some_and(|d| d.len() > 1);
             let stored = items(doc, "nodes").iter().find(|x| {
                 x["parent"].as_str() == Some(id)
                     && res.get(id_of(x)).copied().flatten() == Some(N::El(m))
             });
             let mut el =
                 json!({"kind": bm::kind(p, N::El(m)), "name": name, "direction": dir.as_str()});
-
             if let Some(q) = &e.qualified_name {
                 el["qualifiedName"] = json!(q);
             }
@@ -2028,6 +2033,10 @@ pub(super) fn pin_nodes(
                 None if dup => (format!("pin:{id}:{}:{name}", dir.as_str()), true),
                 None => (format!("pin:{id}:{name}"), true),
             };
+            // Two supertypes that declare the same parameter give one pin.
+            if derived && out.iter().any(|(x, ..)| *x == pid) {
+                continue;
+            }
             out.push((pid, derived, id.to_string(), el));
         }
     }
@@ -2771,9 +2780,9 @@ mod flow_pin_tests {
     #[test]
     fn flow_ends_at_the_right_pin_of_a_doubled_name() {
         let m = |a: &str| -> HashMap<String, String> {
-            [("in", "in:"), ("out", "out:")]
+            ["in", "out"]
                 .into_iter()
-                .map(|(d, _)| (format!("{d}:md"), format!("pin:{a}:{d}:md")))
+                .map(|d| (format!("{d}:md"), format!("pin:{a}:{d}:md")))
                 .collect()
         };
         let pins: HashMap<String, HashMap<String, String>> =
@@ -2789,6 +2798,27 @@ mod flow_pin_tests {
         assert_eq!(f("parse.md", "target"), "pin:parse:in:md");
         assert_eq!(f("md", "source"), "pin:root:in:md");
         assert_eq!(f("md", "target"), "pin:root:out:md");
+        let io: HashMap<String, HashMap<String, String>> = [(
+            "parse".to_string(),
+            [("in:md", "i"), ("inout:md", "io")]
+                .into_iter()
+                .map(|(k, v)| (k.to_string(), v.to_string()))
+                .collect(),
+        )]
+        .into_iter()
+        .collect();
+        let g = |r: &str| {
+            flow_pin_end(
+                "parse.md",
+                "x".into(),
+                Some("root"),
+                &end_node_of,
+                &io,
+                Some(r),
+            )
+        };
+        assert_eq!(g("source"), "io");
+        assert_eq!(g("target"), "i");
     }
 }
 

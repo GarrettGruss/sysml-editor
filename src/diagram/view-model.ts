@@ -192,7 +192,7 @@ export function flowPinEnd(text: string, dflt: string, ownerNode: string | undef
   const name = last.replace(/^'|'$/g, ""), pins = pinsOf.get(action);
   // With an `in` and an `out` of one name, a flow's source is the `out` pin of a step (the `in` pin of the owner's own parameter) and its target the opposite (#956).
   const want = role === undefined ? undefined : (role === "source") === (segs.length > 0) ? "out" : "in";
-  return (want !== undefined ? pins?.get(`${want}:${name}`) : undefined) ?? pins?.get(name) ?? dflt;
+  return (want !== undefined ? pins?.get(`${want}:${name}`) ?? pins?.get(`inout:${name}`) : undefined) ?? pins?.get(name) ?? dflt;
 }
 
 /** An `alt` frame: each branch is a guard and the ids of its message edges. */
@@ -417,7 +417,7 @@ function sequenceFragments(edges: VmEdge[], resolution: Resolution, doc: Diagram
   return out;
 }
 
-/** Records a pin of an action: under `<direction>:<name>`, and under the bare name when no other pin has that name. */
+/** Records a pin of an action: under `<direction>:<name>`, and under the bare name when no pin of another direction has that name. */
 function setPin(map: Map<string, string>, name: string, direction: string, id: string, dup: boolean): void {
   map.set(`${direction}:${name}`, id);
   if (!dup) map.set(name, id);
@@ -438,8 +438,8 @@ function addPins(nodes: VmNode[], resolution: Resolution, index: ModelReader, re
       ...el.members.filter((m) => m.direction && m.isUsage && m.name !== undefined).map((member) => ({ member })),
       ...inheritedMembers(index, el).filter((m) => m.member.direction && m.member.name !== undefined).map((m) => ({ member: m.member, from: m.declaredIn })),
     ];
-    const count = new Map<string, number>();
-    for (const { member } of directed) count.set(member.name!, (count.get(member.name!) ?? 0) + 1);
+    const directions = new Map<string, Set<string>>();
+    for (const { member } of directed) directions.set(member.name!, (directions.get(member.name!) ?? new Set()).add(member.direction!));
     for (const { member, from } of directed) {
       const type = member.types.join(", ");
       const pin = { direction: member.direction!, ...(member.qualifiedName !== undefined ? { qualifiedName: member.qualifiedName } : {}), ...(type ? { type } : {}) };
@@ -447,8 +447,9 @@ function addPins(nodes: VmNode[], resolution: Resolution, index: ModelReader, re
       // Pins belong to their action: two usages of one definition each get their own.
       const mine = out.get(n.id) ?? out.set(n.id, new Map()).get(n.id)!;
       const existing = nodes.find((x) => x.parent === n.id && resolution.get(x.id) === member);
+      const dup = directions.get(member.name!)!.size > 1;
       if (existing) {
-        setPin(mine, member.name!, member.direction!, existing.id, (count.get(member.name!) ?? 0) > 1);
+        setPin(mine, member.name!, member.direction!, existing.id, dup);
         existing.shape = "port";
         existing.attachedTo = n.id;
         delete existing.parent;
@@ -458,9 +459,11 @@ function addPins(nodes: VmNode[], resolution: Resolution, index: ModelReader, re
         delete existing.keyword;
         continue;
       }
-      const dup = (count.get(member.name!) ?? 0) > 1;
-      // A name that occurs twice (an `in` and an `out`) gets the direction in its id, so both pins exist; unique names keep `pin:<node>:<name>` (#956).
-      const vm: VmNode = { id: dup ? `pin:${n.id}:${member.direction}:${member.name}` : `pin:${n.id}:${member.name}`, shape: "port", label: member.name!, resolved: true, attachedTo: n.id, pin, tooltip, ...(from ? { inherited: { from: from.qualifiedName ?? from.name ?? "" } } : {}) };
+      // A name with two directions (an `in` and an `out`) gets the direction in its id, so both pins exist; other names keep `pin:<node>:<name>` (#956).
+      const id = dup ? `pin:${n.id}:${member.direction}:${member.name}` : `pin:${n.id}:${member.name}`;
+      // Two supertypes that declare the same parameter give one pin.
+      if (byId.has(id)) continue;
+      const vm: VmNode = { id, shape: "port", label: member.name!, resolved: true, attachedTo: n.id, pin, tooltip, ...(from ? { inherited: { from: from.qualifiedName ?? from.name ?? "" } } : {}) };
       const blocked = readOnly?.(member.uri);
       vm.props = {
         kind: member.kind,

@@ -122,4 +122,9 @@ describe("flow ends at the right pin of an in and an out with one name (#956)", 
     expect(flowPinEnd("md", "x", "root", endNodeOf, pins, "source")).toBe("pin:root:in:md");
     expect(flowPinEnd("md", "x", "root", endNodeOf, pins, "target")).toBe("pin:root:out:md");
   });
+  it("an inout pin takes the end that has no pin of its own direction", () => {
+    const io = new Map([["parse", new Map([["in:md", "i"], ["inout:md", "io"]])]]);
+    expect(flowPinEnd("parse.md", "x", "root", endNodeOf, io, "source")).toBe("io");
+    expect(flowPinEnd("parse.md", "x", "root", endNodeOf, io, "target")).toBe("i");
+  });
 });

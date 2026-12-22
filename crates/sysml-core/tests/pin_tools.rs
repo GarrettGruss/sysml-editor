@@ -44,11 +44,11 @@ fn read_diagram_lists_stored_and_model_drawn_pins() {
     assert!(nodes.iter().all(|n| n["id"] != "pin:n1:answer"));
 }
 
-/// Same case as "an in and an out of one name get an id each" in src/agent-tools/pin-items.test.ts (#956).
-#[test]
-fn an_in_and_an_out_of_one_name_get_an_id_each() {
-    let src = "package P { action def Handle { in item md : Text; out item md : Text; in item other : Text; } }";
-    let diagram = r#"{"version":1,"kind":"actionFlow","root":"P::Handle","sources":["m.sysml"],"nodes":[{"id":"n1","ref":"P::Handle"}],"edges":[]}"#;
+/// The ids of the pins drawn from the model on a diagram that shows `root` alone.
+fn drawn_pins(src: &str, root: &str) -> Vec<String> {
+    let diagram = format!(
+        r#"{{"version":1,"kind":"actionFlow","root":"{root}","sources":["m.sysml"],"nodes":[{{"id":"n1","ref":"{root}"}}],"edges":[]}}"#
+    );
     let p = Project::new(
         &[SourceFile {
             uri: "file:///ws/m.sysml".into(),
@@ -59,7 +59,7 @@ fn an_in_and_an_out_of_one_name_get_an_id_each() {
     )
     .with_diagrams(vec![LoadedDiagram::new(
         "file:///ws/a.sysmld".to_string(),
-        diagram,
+        &diagram,
     )]);
     let ctx = ToolContext {
         project: &p,
@@ -68,12 +68,29 @@ fn an_in_and_an_out_of_one_name_get_an_id_each() {
     let out = call(&ctx, "sysml_read_diagram", &json!({"path": "a.sysmld"}));
     assert!(!out.result.is_error, "{}", out.result.text);
     let v: serde_json::Value = serde_json::from_str(&out.result.text).unwrap();
-    let ids: Vec<&str> = v["nodes"]
+    v["nodes"]
         .as_array()
         .unwrap()
         .iter()
         .filter_map(|n| n["id"].as_str())
         .filter(|i| i.starts_with("pin:"))
-        .collect();
-    assert_eq!(ids, ["pin:n1:in:md", "pin:n1:out:md", "pin:n1:other"]);
+        .map(str::to_string)
+        .collect()
+}
+
+/// Same case as "an in and an out of one name get an id each" in src/agent-tools/pin-items.test.ts (#956).
+#[test]
+fn an_in_and_an_out_of_one_name_get_an_id_each() {
+    let src = "package P { action def Handle { in item md : Text; out item md : Text; in item other : Text; } }";
+    assert_eq!(
+        drawn_pins(src, "P::Handle"),
+        ["pin:n1:in:md", "pin:n1:out:md", "pin:n1:other"]
+    );
+}
+
+/// Same case as "two supertypes with the same parameter give one pin" in src/agent-tools/pin-items.test.ts (#956).
+#[test]
+fn two_supertypes_with_the_same_parameter_give_one_pin() {
+    let src = "package P { action def A { in item md; } action def B { in item md; } action def C :> A, B; }";
+    assert_eq!(drawn_pins(src, "P::C"), ["pin:n1:md"]);
 }
