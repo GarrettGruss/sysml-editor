@@ -82,3 +82,33 @@ describe("every compartment row that stands for a named element is an object of 
   });
 });
 
+describe("rows that could show or change another element (#1034)", () => {
+  const vmOf = async (text: string, kind: string, root: string, refs: string[], style?: object, readOnly?: (uri: string) => string | undefined) => {
+    const ix = await modelOf({ ["file:///ws/r.sysml"]: text });
+    const doc = parseDiagram(JSON.stringify({ version: 1, kind, root, sources: ["r.sysml"], nodes: refs.map((ref, i) => ({ id: `n${i + 1}`, ref })), edges: [], ...(style ? { style } : {}) }));
+    if (!doc.ok) throw new Error(JSON.stringify(doc.problems));
+    return buildViewModel(doc.doc, resolveDiagram(doc.doc, ix), ix, readOnly);
+  };
+  const comp = (vm: Awaited<ReturnType<typeof vmOf>>, title: string) => vm.nodes[0]!.compartments!.find((c) => c.title === title)!;
+  it("two features with one name: only the one the name leads to has a row", async () => {
+    const c = comp(await vmOf("package R { part def A { attribute m : Real; attribute m : Integer; } }", "general", "R", ["R::A"]), "attributes");
+    expect(c.lines).toHaveLength(2);
+    expect(Object.keys(c.rows ?? {})).toHaveLength(1);
+  });
+  it("with inherited members hidden the own rows stay selectable, each on its line", async () => {
+    const c = comp(await vmOf("package R { part def B { attribute a : Real; } part def A :> B { attribute x : Real; attribute y : Real; } }", "general", "R", ["R::A"], { hideInherited: true }), "attributes");
+    expect(c.lines.map((l) => l.split(" ")[0])).toEqual(["x", "y"]);
+    expect(Object.values(c.rows ?? {}).map((r) => r.props.name)).toEqual(["x", "y"]);
+  });
+  it("a row of a file that cannot be edited is locked, as its node is", async () => {
+    const c = comp(await vmOf("package R { part def A { attribute x : Real; } }", "general", "R", ["R::A"], undefined, () => "The file has syntax errors."), "attributes");
+    expect(c.rows![0]!.props).toMatchObject({ locked: "readonly", lockedReason: "The file has syntax errors." });
+  });
+  it("the named parts of a requirement and the items of an action in an Action Flow view have rows", async () => {
+    const q = await vmOf("package R { part def P; requirement def Q { stakeholder user : P; require constraint limit; } }", "requirements", "R", ["R::Q"]);
+    expect(comp(q, "stakeholders").rows![0]!.qualifiedName).toBe("R::Q::user");
+    expect(comp(q, "require").rows![0]!.qualifiedName).toBe("R::Q::limit");
+    const f = await vmOf("package R { item def I; action def F { action pack { item crate : I; } } }", "actionFlow", "R::F", ["R::F::pack"]);
+    expect(comp(f, "items").rows![0]!.qualifiedName).toBe("R::F::pack::crate");
+  });
+});

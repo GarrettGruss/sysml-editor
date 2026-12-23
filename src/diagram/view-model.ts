@@ -277,20 +277,14 @@ function directed(e: Element): string {
 }
 
 /** Direct members that are not shown as their own nodes, grouped by kind. */
-function compartmentsOf(e: Element, shown: Set<Element>, index: ModelReader, withOwn: boolean, inheritedOwner?: string, dodaf = false): Compartment[] {
+function compartmentsOf(e: Element, shown: Set<Element>, index: ModelReader, withOwn: boolean, inheritedOwner?: string, dodaf = false, readOnly?: (uri: string) => string | undefined): Compartment[] {
   // A DoDAF view does not list the standards a system cites (`ref item nena : NenaI3`, #259).
   const cited = (m: Element): boolean => dodaf && isRefUsage(index, m) && m.typeNames.some((t) => { const r = index.resolve(t, m); return r !== undefined && dodafNames(index, r).includes("Standard"); });
-  const groups = new Map<string, { lines: string[]; inherited: Record<number, string>; rows: Record<number, { qualifiedName: string; props: NodeProps }> }>();
+  const groups = new Map<string, { lines: string[]; inherited: Record<number, string>; rows: Rows }>();
   const group = (kind: string) => groups.get(kind) ?? groups.set(kind, { lines: [], inherited: {}, rows: {} }).get(kind)!;
-  const row = (g: { lines: string[]; rows: Record<number, { qualifiedName: string; props: NodeProps }> }, m: Element, locked?: string) => {
-    if (m.qualifiedName === undefined) return;
-    g.rows[g.lines.length] = { qualifiedName: m.qualifiedName, props: {
-      kind: m.kind, isUsage: m.isUsage, qualifiedName: m.qualifiedName,
-      ...(m.name !== undefined ? { name: m.name } : {}), ...(m.shortName !== undefined ? { shortName: m.shortName } : {}),
-      ...(m.types.length ? { type: m.types.join(", ") } : {}), ...(m.multiplicity !== undefined ? { multiplicity: m.multiplicity } : {}),
-      ...(m.documentation !== undefined ? { documentation: unescapeTerminator(m.documentation) } : {}),
-      ...(isLibraryUri(m.uri) ? { locked: "library" as const } : locked !== undefined ? { locked: "inherited" as const } : {}),
-    } };
+  const row = (g: { lines: string[]; rows: Rows }, m: Element, from?: string): void => {
+    const r = rowFor(m, index, from !== undefined, readOnly);
+    if (r) g.rows[g.lines.length] = r;
   };
   {
     for (const m of e.members) {
@@ -319,6 +313,18 @@ function compartmentsOf(e: Element, shown: Set<Element>, index: ModelReader, wit
   return [...groups].map(([kind, g]) => ({ title: kind.endsWith("s") ? kind : kind + "s", lines: g.lines, ...(Object.keys(g.inherited).length ? { inherited: g.inherited } : {}), ...(Object.keys(g.rows).length ? { rows: g.rows } : {}) }));
 }
 
+type Rows = NonNullable<Compartment["rows"]>;
+
+/**
+ * The element a compartment line stands for (#1034), or undefined when a click on the line can only mean the node: an element without a name,
+ * and one whose qualified name leads to another element (two features with one name), which Properties would show and change instead.
+ */
+function rowFor(m: Element, index: ModelReader, inherited: boolean, readOnly?: (uri: string) => string | undefined): Rows[number] | undefined {
+  if (m.qualifiedName === undefined || m.name === undefined || index.findByQualifiedName(m.qualifiedName)[0] !== m) return undefined;
+  return { qualifiedName: m.qualifiedName, props: propsOf(m, inherited, readOnly?.(m.uri)) };
+}
+const rowsField = (rows: readonly (Rows[number] | undefined)[]): { rows?: Rows } => (rows.some((r) => r) ? { rows: Object.fromEntries(rows.flatMap((r, i) => (r ? [[i, r] as const] : []))) } : {});
+
 /** What the Properties panel shows of an element, and why it cannot be edited there, if so. */
 function propsOf(el: Element, inherited: boolean, blocked: string | undefined): NodeProps {
   return {
@@ -336,11 +342,12 @@ function propsOf(el: Element, inherited: boolean, blocked: string | undefined): 
 
 const REQUIREMENT_PARTS: readonly [kind: string, title: string][] = [["require constraint", "require"], ["assume constraint", "assume"], ["stakeholder", "stakeholders"], ["frame concern", "frames"]];
 
-function requirementPartCompartments(e: Element, shown: Set<Element>, index: ModelReader): Compartment[] {
+function requirementPartCompartments(e: Element, shown: Set<Element>, index: ModelReader, inherited: boolean, readOnly?: (uri: string) => string | undefined): Compartment[] {
   const out: Compartment[] = [];
   for (const [kind, title] of REQUIREMENT_PARTS) {
-    const lines = e.members.filter((m) => m.kind === kind && !shown.has(m)).map((m) => `${m.name ?? kind}${m.references.length ? ` ::> ${m.references.map((r) => markIn(index, m, r)).join(", ")}` : ""}${typedOnly(m, index)}`);
-    if (lines.length) out.push({ title, lines });
+    const own = e.members.filter((m) => m.kind === kind && !shown.has(m));
+    const lines = own.map((m) => `${m.name ?? kind}${m.references.length ? ` ::> ${m.references.map((r) => markIn(index, m, r)).join(", ")}` : ""}${typedOnly(m, index)}`);
+    if (lines.length) out.push({ title, lines, ...rowsField(own.map((m) => rowFor(m, index, inherited, readOnly))) });
   }
   return out;
 }
@@ -669,19 +676,19 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
             inherited[lines.length] = declaredIn.qualifiedName ?? declaredIn.name ?? "";
             lines.push(directed(member) + "item " + member.name + typed(member, index));
           }
-          out.compartments = [...(out.compartments ?? []), { title: "items", lines, ...(Object.keys(inherited).length ? { inherited } : {}) }];
+          out.compartments = [...(out.compartments ?? []), { title: "items", lines, ...(Object.keys(inherited).length ? { inherited } : {}), ...rowsField([...own.map((m) => rowFor(m, index, fromName !== undefined, readOnly)), ...inh.map((m) => rowFor(m.member, index, true, readOnly))]) }];
         }
       }
     }
     if (general && (shape === "definition" || shape === "usage")) {
-      const c = compartmentsOf(el, shown, index, shape === "definition", fromName, doc.dodaf === true);
+      const c = compartmentsOf(el, shown, index, shape === "definition", fromName, doc.dodaf === true, readOnly);
       for (const x of c) titles.push(x.title);
       const kept = c.filter((x) => !hidden.includes(x.title));
       if (kept.length) out.compartments = kept;
     }
     // A requirement lists its parts (D117): `require`, `assume`, stakeholders and framed concerns, unless they are nodes of their own.
     if (shape === "requirement") {
-      const c = requirementPartCompartments(el, shown, index);
+      const c = requirementPartCompartments(el, shown, index, fromName !== undefined, readOnly);
       for (const x of c) titles.push(x.title);
       const kept = c.filter((x) => !hidden.includes(x.title));
       if (kept.length) out.compartments = [...(out.compartments ?? []), ...kept];
@@ -959,7 +966,11 @@ function withoutInherited(vm: ViewModel): ViewModel {
   }
   const nodes = vm.nodes.filter((n) => !gone.has(n.id)).map((n): VmNode => {
     if (!n.compartments?.some((c) => c.inherited)) return n;
-    const compartments = n.compartments.map((c) => (c.inherited ? { title: c.title, lines: c.lines.filter((_, i) => c.inherited![i] === undefined) } : c)).filter((c) => c.lines.length || c.title === "");
+    const compartments = n.compartments.map((c) => {
+      if (!c.inherited) return c;
+      const own = c.lines.map((_, i) => i).filter((i) => c.inherited![i] === undefined);
+      return { title: c.title, lines: own.map((i) => c.lines[i]!), ...rowsField(own.map((i) => c.rows?.[i])) };
+    }).filter((c) => c.lines.length || c.title === "");
     const { compartments: _c, ...rest } = n;
     return compartments.length ? { ...rest, compartments } : rest;
   });
