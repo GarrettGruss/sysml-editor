@@ -24,3 +24,61 @@ describe("part rows in the view model (issue 681)", () => {
     expect(comps.map((e) => e.ownerRow).sort()).toEqual(["P::Arch::ambulance", "P::Arch::dispatcher"]);
   });
 });
+
+const KINDS = `package Q {
+  part def Dispatcher;
+  item def Cargo;
+  port def Radio;
+  action def Step;
+  part def Arch {
+    doc /* what it is */
+    part dispatcher : Dispatcher;
+    attribute speed : Real;
+    item cargo : Cargo;
+    port radio : Radio;
+    action go : Step;
+    in attribute demand : Real;
+  }
+  part def Sub :> Arch;
+  action def Flow { action first1; decide choose; }
+}`;
+
+describe("every compartment row that stands for a named element is an object of its own (#1034)", () => {
+  const build = async (nodes: string[]) => {
+    const ix = await modelOf({ ["file:///ws/q.sysml"]: KINDS });
+    const doc = parseDiagram(JSON.stringify({ version: 1, kind: "general", root: "Q", sources: ["q.sysml"], nodes: nodes.map((r, i) => ({ id: `n${i + 1}`, ref: r })), edges: [] }));
+    if (!doc.ok) throw new Error(JSON.stringify(doc.problems));
+    return buildViewModel(doc.doc, resolveDiagram(doc.doc, ix), ix);
+  };
+  const rowsOf = (vm: Awaited<ReturnType<typeof build>>, id: string) => Object.fromEntries((vm.nodes.find((n) => n.id === id)!.compartments ?? []).map((c) => [c.title, Object.values(c.rows ?? {})]));
+  it("gives a row to parts, attributes, items, ports, actions and parameters, with the element's own props", async () => {
+    const rows = rowsOf(await build(["Q::Arch"]), "n1");
+    expect(Object.keys(rows).sort()).toEqual(["actions", "attributes", "items", "parameters", "parts", "ports"]);
+    expect(rows["attributes"]!.map((r) => [r.qualifiedName, r.props.kind, r.props.type])).toEqual([["Q::Arch::speed", "attribute", "Real"]]);
+    expect(rows["items"]![0]!.qualifiedName).toBe("Q::Arch::cargo");
+    expect(rows["ports"]![0]!.props.kind).toBe("port");
+    expect(rows["actions"]![0]!.qualifiedName).toBe("Q::Arch::go");
+    expect(rows["parameters"]![0]!.qualifiedName).toBe("Q::Arch::demand");
+    expect(rows["parts"]![0]!.props.locked).toBeUndefined();
+  });
+  it("a row of a feature the node inherits is locked as inherited, for every kind", async () => {
+    const rows = rowsOf(await build(["Q::Sub"]), "n1");
+    for (const title of ["parts", "attributes", "items", "ports", "actions", "parameters"]) {
+      expect(rows[title]!.length, title).toBeGreaterThan(0);
+      for (const r of rows[title]!) expect(r.props.locked, `${title} ${r.qualifiedName}`).toBe("inherited");
+    }
+  });
+  it("lists the own members of an action's `decides` too", async () => {
+    const rows = rowsOf(await build(["Q::Flow"]), "n1");
+    expect(rows["decides"]?.map((r) => r.qualifiedName)).toEqual(["Q::Flow::choose"]);
+  });
+  it("composition lines still start at part rows only", async () => {
+    const vm = await build(["Q::Arch", "Q::Dispatcher", "Q::Cargo"]);
+    for (const e of vm.edges.filter((x) => x.style === "composition" || x.style === "association")) {
+      const owner = vm.nodes.find((n) => n.id === e.source)!;
+      const row = e.ownerRow === undefined ? undefined : owner.compartments?.flatMap((c) => Object.values(c.rows ?? {})).find((r) => r.qualifiedName === e.ownerRow);
+      if (e.ownerRow !== undefined) expect(row?.props.kind).toBe("part");
+    }
+  });
+});
+

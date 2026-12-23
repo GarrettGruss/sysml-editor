@@ -187,6 +187,8 @@ interface Panel {
   modelReady?: boolean;
   /** Ids selected in this panel, as last reported. */
   selection: string[];
+  /** A row of a compartment (the qualified name of its element) or the description of the selected node, when that is what the user selected (#1034). */
+  row?: { row?: string; doc?: true };
   /** The page finished its first drawing: `inside` is not sent before that (D187). */
   drawn?: boolean;
   /** The last `inside` sent, to leave out one that says the same. */
@@ -829,6 +831,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "selection":
         p.selection = Array.isArray(m.ids) ? m.ids.filter((i) => typeof i === "string" && this.inView(doc, i)) : [];
+        p.row = typeof m.row === "string" && p.selection.length === 1 ? { row: m.row } : m.doc === true && p.selection.length === 1 ? { doc: true } : undefined;
         doc.selection = Array.isArray(m.ids) ? m.ids.filter((i) => typeof i === "string") : [];
         this.syncSelectionKey();
         this.logSelect(doc, p);
@@ -2460,7 +2463,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
    * What the user is looking at: the diagram in the active tab, else the diagram panel that was active last if it is still visible
    * (`focused` says which), with its hover and selection, and the other open diagrams.
    */
-  editorState(): { active?: { uri: string; focused: boolean; hover?: string; selection: string[] }; open: string[] } {
+  editorState(): { active?: { uri: string; focused: boolean; hover?: string; selection: string[]; row?: { row?: string; doc?: true } }; open: string[] } {
     let doc = this.activeDocument();
     let focused = true;
     let p: Panel | undefined;
@@ -2473,7 +2476,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     }
     const open = [...this.docs.keys()].filter((k) => k !== doc?.key);
     if (!doc) return { open };
-    return { active: { uri: doc.key, focused, ...(p?.hover !== undefined ? { hover: p.hover } : {}), selection: [...(p?.selection ?? doc.selection)] }, open };
+    return { active: { uri: doc.key, focused, ...(p?.hover !== undefined ? { hover: p.hover } : {}), selection: [...(p?.selection ?? doc.selection)], ...(p?.row ? { row: p.row } : {}) }, open };
   }
 
   /** A server plan's nodes and lines to drop from an open diagram (what a delete removes), through the forced-change path. False when it is not open. */

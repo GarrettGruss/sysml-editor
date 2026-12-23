@@ -39,7 +39,7 @@ export interface Compartment {
   lines: string[];
   /** Line index to the qualified name of the element that declares the inherited feature on that line. */
   inherited?: Record<number, string>;
-  /** Parts compartment: line index to the part usage the row stands for (issue 681). Each row is an object of its own: selectable, and the start of its composition line. */
+  /** Line index to the element the row stands for (parts, attributes, ports, ...; issues 681, 1034). Each row is an object of its own: selectable, and for a part also the start of its composition line. */
   rows?: Record<number, { qualifiedName: string; props: NodeProps }>;
 }
 
@@ -283,7 +283,7 @@ function compartmentsOf(e: Element, shown: Set<Element>, index: ModelReader, wit
   const groups = new Map<string, { lines: string[]; inherited: Record<number, string>; rows: Record<number, { qualifiedName: string; props: NodeProps }> }>();
   const group = (kind: string) => groups.get(kind) ?? groups.set(kind, { lines: [], inherited: {}, rows: {} }).get(kind)!;
   const row = (g: { lines: string[]; rows: Record<number, { qualifiedName: string; props: NodeProps }> }, m: Element, locked?: string) => {
-    if (m.kind !== "part" || m.qualifiedName === undefined) return;
+    if (m.qualifiedName === undefined) return;
     g.rows[g.lines.length] = { qualifiedName: m.qualifiedName, props: {
       kind: m.kind, isUsage: m.isUsage, qualifiedName: m.qualifiedName,
       ...(m.name !== undefined ? { name: m.name } : {}), ...(m.shortName !== undefined ? { shortName: m.shortName } : {}),

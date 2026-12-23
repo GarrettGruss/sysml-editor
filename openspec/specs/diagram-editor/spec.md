@@ -1365,3 +1365,14 @@ The text of a diagram frame (`frame.legend`) SHALL be drawn below the title tab,
 #### Scenario: Frame text above the drawing
 - **WHEN** a diagram has frame text
 - **THEN** the text stands between the title tab and the first element, the frame's lower edge and every element are where they are without the text, and the frame's upper edge is higher by the height of the text
+
+### Requirement: Every compartment row and the description can be selected
+A click on a row of any compartment that stands for a named element (parts, attributes, items, ports, actions, states, parameters, decides and the like) SHALL select that element as a click on a part row does: a dashed outline, and Properties shows that element with the same locks (inherited, library, read-only). Edits in Properties and Go to Definition SHALL reach that element. A click on the description SHALL outline the description, and Properties SHALL bring the Documentation field of the node into view without taking the focus. A row with no element of its own SHALL select the node. Dragging from a row SHALL still move the node. A selected row SHALL be said to a screen reader by kind and name, and `sysml_get_editor_context` SHALL report its element (`selectedPart`). Composition lines SHALL still start only at part rows, and the layout, exports, the Markdown preview and the web viewer SHALL NOT change.
+
+#### Scenario: Attribute row
+- **WHEN** the user clicks the row `speed : Real` of the attributes compartment
+- **THEN** the row has a dashed outline and Properties shows the attribute `speed`
+
+#### Scenario: Description
+- **WHEN** the user clicks the description of a node
+- **THEN** the description is outlined, Properties shows the node and its Documentation field is in view, and the focus stays on the canvas

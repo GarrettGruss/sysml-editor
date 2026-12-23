@@ -324,7 +324,7 @@ describe("the viewer page in a browser", () => {
     const small = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("button, summary, input, #diagrams a")].filter((e) => e.offsetParent !== null).map((e) => { const r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44 ? `${e.id || e.textContent}: ${r.width}x${r.height}` : ""; }).filter(Boolean));
     expect(small).toEqual([]);
     // What the marker offers in the drawing is a button outside it too.
-    await page.getByRole("button", { name: /^Open Inside/ }).click();
+    await page.getByRole("button", { name: "Open Inside the selected element" }).click();
     await page.waitForFunction(() => location.hash === "#/small/fn");
     const v = join(site, "0.14.0", "viewer");
     expect((await stat(join(v, "viewer.css"))).size).toBeLessThanOrEqual(60_000);

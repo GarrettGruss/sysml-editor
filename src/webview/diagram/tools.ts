@@ -356,6 +356,9 @@ export class Tools {
     this.build(node);
   }
 
+  /** Bring a field of the shown element into view, without taking the focus (#1034). */
+  revealField(field: Field): void { this.inputs.get(field)?.scrollIntoView?.({ block: "nearest" }); }
+
   /** Show the fields of the selected frame, legend or banner. */
   setFrameSelection(vm: ViewModel, part: FramePart): void {
     this.shown = undefined;

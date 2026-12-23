@@ -8,7 +8,7 @@ import type { GroupCommand, VisibilityCommand } from "../../ui-gestures.js";
 import { ELEMENT_MIME, TREE_MIME, draggedOf, treeHandlesOf, type ConnectRelation, type DiagramEdit, type Dragged, type EdgePatch, type DiagramMetrics, type IntentFailureReport, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type RelationRow, type TestGesture } from "../../diagram/protocol.js";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
 import { CULL_MIN_NODES, culledIds } from "./cull.js";
-import { PAD, absoluteBoxes, boundsOf, countOutsideParent, countOverCompartments, countOverlaps, describeBox, partRows, type Box, type Measure, type Pt } from "./geometry.js";
+import { PAD, absoluteBoxes, boundsOf, countOutsideParent, countOverCompartments, countOverlaps, describeBox, descriptionBox, partRows, type Box, type Measure, type Pt } from "./geometry.js";
 import { planAlign, planDistribute, type AlignMode, type DistributeMode } from "./align.js";
 import { planArrange, planSameSize, type ArrangeMode, type SameSizeMode } from "./arrange.js";
 import type { Guide } from "./guides.js";
@@ -67,7 +67,7 @@ export interface View { x: number; y: number; k: number }
 export interface RendererCallbacks {
   onView(v: View): void;
   onEdit(edit: DiagramEdit): void;
-  onSelection(ids: string[]): void;
+  onSelection(ids: string[], part?: { row?: string; doc?: true }): void;
   /** The node or edge id under the pointer; undefined when it left the diagram. Called only on a change. */
   onHover(id: string | undefined): void;
   onRelink(id: string): void;
@@ -255,11 +255,13 @@ export class SvgRenderer implements DiagramRenderer {
     if (this.selectedFrame !== undefined && !this.framePartExists(viewModel, this.selectedFrame)) { this.selectedFrame = undefined; this.closeFrameEditor(); }
     if (this.selectedGroup !== undefined && !viewModel.groups?.some((g) => g.id === this.selectedGroup)) { this.selectedGroup = undefined; this.closeFrameEditor(); }
     this.repaint();
-    const rowSel = this.selectedRow !== undefined ? viewModel.nodes.find((x) => x.id === this.selectedRow!.node)?.compartments?.flatMap((c) => Object.values(c.rows ?? {})).find((x) => x.qualifiedName === this.selectedRow!.ref) : undefined;
-    if (!rowSel) this.selectedRow = undefined;
+    const selNode = this.selectedRow !== undefined ? viewModel.nodes.find((x) => x.id === this.selectedRow!.node) : undefined;
+    const rowSel = this.selectedRow !== undefined && !this.selectedRow.doc ? selNode?.compartments?.flatMap((c) => Object.values(c.rows ?? {})).find((x) => x.qualifiedName === this.selectedRow!.ref) : undefined;
+    if (!rowSel && !(this.selectedRow?.doc && selNode?.doc)) this.selectedRow = undefined;
     if (this.selectedFrame !== undefined) this.tools.setFrameSelection(viewModel, this.selectedFrame);
     else if (this.selectedGroup !== undefined) this.tools.setGroupSelection(viewModel, this.selectedGroup);
     else if (rowSel && this.selectedRow) this.tools.setRowSelection(this.selectedRow.node, rowSel);
+    else if (this.selectedRow?.doc) { this.tools.setSelection(viewModel, [this.selectedRow.node]); this.tools.revealField("documentation"); }
     else if (edge) this.tools.setEdgeSelection(edge);
     else this.tools.setSelection(viewModel, this.selectedContext && viewModel.context ? [viewModel.context.id] : this.ia.selection);
     this.routeFromHandle(known);
@@ -460,7 +462,7 @@ export class SvgRenderer implements DiagramRenderer {
 
   private selectedFrame?: FramePart;
   /** A selected row of a parts compartment (issue 681): it stands for a part usage, and its node stays selected. */
-  private selectedRow?: { node: string; ref: string };
+  private selectedRow?: { node: string; ref: string; doc?: true };
   /** A Sequence View's context box is selected (issue 833): the root element, shown in Properties; never moved, removed or deleted. */
   private selectedContext = false;
 
@@ -506,37 +508,49 @@ export class SvgRenderer implements DiagramRenderer {
     this.selectContext();
     showMenu(document.body, cx, cy, [{ label: "Go to Definition", action: "goto" as MenuAction }], (a) => this.invoke(a, id), () => this.svg.focus({ preventScroll: true }));
   }
-  private rowPress?: { sx: number; sy: number; node: string; ref: string };
+  private rowRelease?: { sx: number; sy: number; node: string };
+  private rowPress?: { sx: number; sy: number; node: string; ref: string; doc?: true };
 
-  /** The row of a parts compartment under a point, if the node it belongs to is the one picked there. */
-  rowAt(p: Pt): { node: string; ref: string } | undefined {
+  /** The row of a compartment under a point that stands for an element, or the description of the node, if the node is the one picked there. */
+  rowAt(p: Pt): { node: string; ref: string; doc?: true } | undefined {
     const id = hit(this.scene, p);
     const n = id !== undefined ? this.vm?.nodes.find((x) => x.id === id) : undefined;
     const box = id !== undefined ? this.scene.get(id)?.abs : undefined;
-    if (!n || !box || !n.compartments?.some((c) => c.rows)) return undefined;
-    const r = partRows(n, box, this.measure).find((x) => p.x >= x.box.x && p.x <= x.box.x + x.box.w && p.y >= x.box.y && p.y <= x.box.y + x.box.h);
-    return r ? { node: n.id, ref: r.ref } : undefined;
+    if (!n || !box) return undefined;
+    const inside = (b: Box) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
+    if (n.compartments?.some((c) => c.rows)) {
+      const r = partRows(n, box, this.measure).find((x) => inside(x.box));
+      if (r) return { node: n.id, ref: r.ref };
+    }
+    const d = n.doc ? descriptionBox(n, box, this.measure) : undefined;
+    return d && inside(d) ? { node: n.id, ref: "", doc: true } : undefined;
   }
 
-  selectRow(node: string, ref: string): void {
+  selectRow(node: string, ref: string, doc?: true): void {
     this.selectedContext = false;
     const n = this.vm?.nodes.find((x) => x.id === node);
-    const row = n?.compartments?.flatMap((c) => Object.values(c.rows ?? {})).find((x) => x.qualifiedName === ref);
-    if (!n || !row) return;
+    const row = doc ? undefined : n?.compartments?.flatMap((c) => Object.values(c.rows ?? {})).find((x) => x.qualifiedName === ref);
+    if (!n || (doc ? !n.doc : !row)) return;
     this.selectedFrame = undefined;
     this.selectedGroup = undefined;
     this.selectedEdge = undefined;
     this.ia.setSelection([node], false);
-    this.selectedRow = { node, ref };
+    this.selectedRow = doc ? { node, ref: "", doc: true } : { node, ref };
     this.repaint();
-    this.tools.setRowSelection(node, row);
-    this.cb.onSelection([node]);
+    if (row) this.tools.setRowSelection(node, row);
+    else { this.tools.setSelection(this.vm, [node]); this.tools.revealField("documentation"); }
+    this.say(row ? `${row.props.kind} ${row.props.name ?? row.qualifiedName}` : `Description of ${n.props?.name ?? n.label}`);
+    this.cb.onSelection([node], row ? { row: row.qualifiedName } : { doc: true });
   }
 
   private rowOverlay(): string {
     const sel = this.selectedRow;
     const n = sel ? this.vm?.nodes.find((x) => x.id === sel.node) : undefined;
     const box = sel ? this.scene.get(sel.node)?.abs : undefined;
+    if (sel?.doc) {
+      const d = n && box ? descriptionBox(n, box, this.measure) : undefined;
+      return d ? `<rect data-row-sel="description" class="sel-line" x="${d.x + 1}" y="${d.y}" width="${d.w - 2}" height="${d.h}" pointer-events="none" stroke-dasharray="3 2"/>` : "";
+    }
     const r = sel && n && box ? partRows(n, box, this.measure).find((x) => x.ref === sel.ref) : undefined;
     return r ? `<rect data-row-sel="${esc(r.ref)}" class="sel-line" x="${r.box.x + 1}" y="${r.box.y}" width="${r.box.w - 2}" height="${r.box.h}" pointer-events="none" stroke-dasharray="3 2"/>` : "";
   }
@@ -1736,6 +1750,8 @@ export class SvgRenderer implements DiagramRenderer {
       if (e.button === 0 && !(e.shiftKey || e.ctrlKey || e.metaKey)) {
         const pin = this.toInput(e), row = this.rowAt(pin);
         if (row) this.rowPress = { sx: pin.sx, sy: pin.sy, ...row };
+        // A click on the node itself, outside the row that is selected, selects the node again (the selection does not change, so nothing else says it).
+        else if (this.selectedRow !== undefined && hit(this.scene, pin) === this.selectedRow.node) this.rowRelease = { sx: pin.sx, sy: pin.sy, node: this.selectedRow.node };
       }
       this.trackDoubleClick(this.toInput(e));
       const mod = e.shiftKey || e.ctrlKey || e.metaKey;
@@ -1793,7 +1809,15 @@ export class SvgRenderer implements DiagramRenderer {
       else if (this.lasso) this.endLasso(); else if (this.rg) this.endLineGesture(); else this.ia.pointerUp(up);
       const rp = this.rowPress;
       this.rowPress = undefined;
-      if (rp && up.button === 0 && Math.hypot(up.sx - rp.sx, up.sy - rp.sy) <= 4 && this.ia.selection.length === 1 && this.ia.selection[0] === rp.node) this.selectRow(rp.node, rp.ref);
+      const rr = this.rowRelease;
+      this.rowRelease = undefined;
+      if (rr && up.button === 0 && Math.hypot(up.sx - rr.sx, up.sy - rr.sy) <= 4 && this.selectedRow?.node === rr.node && this.ia.selection.length === 1 && this.ia.selection[0] === rr.node) {
+        this.selectedRow = undefined;
+        this.repaint();
+        this.tools.setSelection(this.vm, [rr.node]);
+        this.cb.onSelection([rr.node]);
+      }
+      if (rp && up.button === 0 && Math.hypot(up.sx - rp.sx, up.sy - rp.sy) <= 4 && this.ia.selection.length === 1 && this.ia.selection[0] === rp.node) this.selectRow(rp.node, rp.ref, rp.doc);
       if (this.keepLines) { const l = this.keepLines; this.keepLines = undefined; this.applyMixed(l); }
       this.finishDoubleClick(up);
     };

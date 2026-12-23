@@ -29,7 +29,7 @@ describe("frame legend, banner and selectable parts (issues 771 and 790)", () =>
   it("puts the legend below the title tab and above the drawing; the frame grows upwards and no element moves (#1035)", () => {
     const plain = buildSvg(vm({ frame: { title: "T" } }), rel, measure);
     const r = buildSvg(vm({ frame: { title: "T", legend: "first line\nsecond line" } }), rel, measure);
-    const box = /data-legend-box="([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)"/.exec(r.content)!.map(Number);
+    const box = /data-legend-box="([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)"/.exec(r.content)!.map(Number) as [number, number, number, number, number];
     const f = r.frameBox!, p = plain.frameBox!;
     expect(box[2]).toBeGreaterThanOrEqual(f.y + 22);
     expect(box[2] + box[4]).toBeLessThanOrEqual(0);

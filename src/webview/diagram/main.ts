@@ -108,7 +108,7 @@ function sendEdit(edit: DiagramEdit, gen = generation, silent = false): void {
 const renderer = new SvgRenderer(document.body, measure, {
   onView: (view) => vscode.setState({ ...vscode.getState(), view }),
   onEdit: (edit: DiagramEdit) => sendEdit(edit),
-  onSelection: (ids) => { post({ type: "selection", ids }); refreshStrip(); },
+  onSelection: (ids, part) => { post({ type: "selection", ids, ...part }); refreshStrip(); },
   onOpenInside: (id) => post({ type: "openInside", ...(id !== undefined ? { id } : {}) }),
   onGoUp: () => post({ type: "goUp" }),
   onRelation: (row) => {
