@@ -8,7 +8,7 @@ import type { GroupCommand, VisibilityCommand } from "../../ui-gestures.js";
 import { ELEMENT_MIME, TREE_MIME, draggedOf, treeHandlesOf, type ConnectRelation, type DiagramEdit, type Dragged, type EdgePatch, type DiagramMetrics, type IntentFailureReport, type AlignCommand, type ModelIntent, type NodeCommand, type PngTheme, type RelationRow, type TestGesture } from "../../diagram/protocol.js";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
 import { CULL_MIN_NODES, culledIds } from "./cull.js";
-import { PAD, absoluteBoxes, boundsOf, countOutsideParent, countOverCompartments, countOverlaps, describeBox, partRows, type Box, type Measure, type Pt } from "./geometry.js";
+import { PAD, absoluteBoxes, boundsOf, countOutsideParent, countOverCompartments, countOverlaps, describeBox, descriptionBox, partRows, type Box, type Measure, type Pt } from "./geometry.js";
 import { planAlign, planDistribute, type AlignMode, type DistributeMode } from "./align.js";
 import { planArrange, planSameSize, type ArrangeMode, type SameSizeMode } from "./arrange.js";
 import type { Guide } from "./guides.js";
@@ -23,12 +23,14 @@ import type { LayoutResult } from "./layout.js";
 import { checkEdges, crossingPairs } from "./metrics.js";
 import { snapPointsOf } from "./snap.js";
 import type { EdgeSnaps } from "../../shared/diagram-format.js";
-import { compartmentLabel, drillItems, relatePair, showMenu, type MenuItem } from "./menu.js";
+import { compartmentLabel, drillItems, relatePair, setMenuItemDisabled, showMenu, type MenuItem } from "./menu.js";
+import { outlineAt } from "./group-hulls.js";
+import { groupName, nodesOf } from "../../diagram/groups.js";
 import { markerAt, markerRect, markerSvg, pinShift, type MarkerSpec } from "./marker.js";
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
 import { addBend, adjustRoute, staleRoute, moveEndToSnap, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
 import { clean, pickEdge, routeFits, type Side } from "./routing.js";
-import { afterIndexOf, landingIndex, lifelineHandle, messageRowYs, ordinalOf, defaultNodeSize, handleOwner, endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleKey, handleKeyActs, handleRelation, handleSides, hasHandles, inHandleZone, lineRelation, nearestLifeline, pickerKey, sideAt, successorPlacement } from "./connect.js";
+import { afterIndexOf, landingIndex, lifelineHandle, messageRowYs, ordinalOf, defaultNodeSize, endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleKey, handleKeyActs, handleRelation, handleSides, hasHandles, lineRelation, nearestLifeline, pickerKey, sideAt, successorPlacement } from "./connect.js";
 import { handlePickerItems, quickBarItems, type PaletteItem } from "../../diagram/palette.js";
 import { buildScene } from "./scene.js";
 import { looksLikeShorthand, parseShorthand } from "../../shared/shorthand-parse.js";
@@ -43,7 +45,7 @@ import { acrossStep, arrowStep, movedSegment, pickStep, placeSpot, toggled } fro
 import { keyAction } from "./keymap.js";
 import { fitIn, freeArea, panToReveal, type Rect } from "./reveal.js";
 import { refusal, Tools, type FramePart, type Suggestion, type Tool } from "./tools.js";
-import { DARK_PALETTE, LIGHT_PALETTE, applyNodeStyles, buildSvg, edgeHandlesSvg, esc, contextHighlightSvg, highlightSvg, overlaySvg, wrapStandalone } from "./svg.js";
+import { DARK_PALETTE, LIGHT_PALETTE, applyNodeStyles, buildSvg, type SvgResult, edgeHandlesSvg, esc, contextHighlightSvg, highlightSvg, overlaySvg, wrapStandalone } from "./svg.js";
 
 export type Metrics = DiagramMetrics;
 
@@ -65,7 +67,7 @@ export interface View { x: number; y: number; k: number }
 export interface RendererCallbacks {
   onView(v: View): void;
   onEdit(edit: DiagramEdit): void;
-  onSelection(ids: string[]): void;
+  onSelection(ids: string[], part?: { row?: string; doc?: true }): void;
   /** The node or edge id under the pointer; undefined when it left the diagram. Called only on a change. */
   onHover(id: string | undefined): void;
   onRelink(id: string): void;
@@ -98,7 +100,7 @@ export class SvgRenderer implements DiagramRenderer {
   private scene: Scene;
   private preview?: Map<string, Box>;
   private band?: Box;
-  private drawn = { routes: new Map<string, Pt[]>(), labels: new Map<string, Box>(), labelLines: new Map<string, string[]>(), laidOut: new Set<string>(), hitRoutes: new Map<string, Pt[]>(), intentFailures: [] as { edge: string; failed: { intent: string; shortfall: number }[] }[], bounds: undefined as Box | undefined };
+  private drawn = { routes: new Map<string, Pt[]>(), labels: new Map<string, Box>(), labelLines: new Map<string, string[]>(), laidOut: new Set<string>(), hitRoutes: new Map<string, Pt[]>(), intentFailures: [] as { edge: string; failed: { intent: string; shortfall: number }[] }[], bounds: undefined as Box | undefined, hulls: [] as SvgResult["hulls"], frameBox: undefined as Box | undefined };
   /** A route or label gesture in progress, and what it draws instead of the stored layout. */
   private rg?: LineGesture;
   /** Alt is held: a dragged line end is not snapped to a snap point of a rectangle (D146). */
@@ -126,10 +128,10 @@ export class SvgRenderer implements DiagramRenderer {
   private cg?: ConnGesture;
   /** The quick bar over the end of a line released on empty canvas, and the line it belongs to. */
   private quick?: { el: HTMLElement; at: Pt; items: string[]; source: string; relation: "succession" | "transition"; side?: Side };
-  /** The node whose quick-connect handles show (the pointer is over it or over a handle). */
-  private handleNode?: string;
   /** The pointer height over the lifeline whose handle shows (issue 680): the handle sits on the dashed line at this height. */
   private handleY?: number;
+  /** The lifeline `handleY` is for: on another one the handle stands at its own place. */
+  private handleYOf?: string;
   /** A node a handle gesture asked the host to create: when it appears its name opens for rename (D151), until the deadline. */
   private pendingRename?: { until: number; rename: boolean };
   /** A line drawn from a handle: its route leaves from this side once the host has written it. */
@@ -190,7 +192,7 @@ export class SvgRenderer implements DiagramRenderer {
     this.hint.hidden = true;
     host.append(this.hint);
     const ihost: InteractionHost = {
-      onSelection: (ids) => { this.selectedContext = false; this.selectedEdge = undefined; this.selectedFrame = undefined; this.selectedRow = undefined; this.lassoEdges.clear(); this.repaint(); this.tools.setSelection(this.vm, ids); this.announceSelection(ids); cb.onSelection(ids); },
+      onSelection: (ids) => { this.clearMarks(); this.repaint(); this.tools.setSelection(this.vm, ids); this.announceSelection(ids); cb.onSelection(ids); },
       onPreview: (boxes, band) => { this.preview = boxes; this.band = band; this.repaint(); },
       onEdit: (edit) => cb.onEdit(this.withRoutes(edit)),
       onPan: (dx, dy) => {
@@ -223,6 +225,7 @@ export class SvgRenderer implements DiagramRenderer {
     const known = new Set(this.vm?.edges.map((e) => e.id));
     const knownNodes = new Set(this.vm?.nodes.map((n) => n.id));
     this.sayChange(viewModel);
+    const before = this.vm;
     this.svg.setAttribute("aria-label", `SysML diagram ${viewModel.frame?.title || lastNames(viewModel.root)}`.trim());
     this.vm = viewModel;
     if (this.mode) this.endMode(keySays.changed);
@@ -238,12 +241,24 @@ export class SvgRenderer implements DiagramRenderer {
     // What the redraw leaves of the selection is not a choice of the user: `sayChange` has said what matters.
     const quiet = this.hostSelecting;
     this.hostSelecting = true;
-    try { this.ia.setScene(this.scene); } finally { this.hostSelecting = quiet; }
+    // A selected group stays the selection while it exists, with the members it has now (undo, a member removed or added): what is highlighted is what Delete and a drag act on.
+    const group = this.selectedGroup;
+    try {
+      this.ia.setScene(this.scene);
+      if (group !== undefined) {
+        const members = viewModel.groups?.some((g) => g.id === group) ? this.groupMembers(group) : [];
+        if (members.length) {
+          const was = this.ia.selection;
+          this.ia.setSelection(members, false);
+          this.selectedGroup = group;
+          if (was.length !== members.length || members.some((m) => !was.includes(m))) this.cb.onSelection(members);
+        } else { this.selectedGroup = undefined; this.closeFrameEditor(); }
+      }
+    } finally { this.hostSelecting = quiet; }
     this.ia.lanes = this.laneBounds(viewModel);
     // An open connection survives a re-render while its source (and, for a moved line end, the line) still exists.
     const g = this.cg;
     if (!(g && this.scene.get(g.source) && (g.kind !== "reconnect" || viewModel.edges.some((e) => e.id === g.edge)))) this.dropConnect();
-    else this.handleNode = undefined;
     this.tools.setDiagram(viewModel);
     // An input for a new element belongs to the ghost, not to a node: a redraw (the host's layout answer, a file change) leaves it open.
     // One on a node stays while that node does.
@@ -254,11 +269,19 @@ export class SvgRenderer implements DiagramRenderer {
     if (!viewModel.context) this.selectedContext = false;
     for (const id of [...this.lassoEdges]) if (!viewModel.edges.some((e) => e.id === id)) this.lassoEdges.delete(id);
     if (this.selectedFrame !== undefined && !this.framePartExists(viewModel, this.selectedFrame)) { this.selectedFrame = undefined; this.closeFrameEditor(); }
+    // Before the drawing, so that the outline and the quick handles are those of what is selected now. A row that is gone leaves its node selected, and the host is told.
+    const selNode = this.selectedRow !== undefined ? viewModel.nodes.find((x) => x.id === this.selectedRow!.node) : undefined;
+    let rowSel = this.selectedRow !== undefined && !this.selectedRow.doc ? rowOf(selNode, this.selectedRow.ref) : undefined;
+    if (this.selectedRow !== undefined && !rowSel && !(this.selectedRow.doc && selNode?.doc)) {
+      rowSel = this.selectedRow.doc ? undefined : renamedRow(before?.nodes.find((x) => x.id === selNode?.id), selNode, this.selectedRow.ref);
+      this.selectedRow = rowSel && selNode ? { node: selNode.id, ref: rowSel.qualifiedName } : undefined;
+      if (selNode) this.cb.onSelection([...this.ia.selection], rowSel ? { row: rowSel.qualifiedName } : undefined);
+    }
     this.repaint();
-    const rowSel = this.selectedRow !== undefined ? viewModel.nodes.find((x) => x.id === this.selectedRow!.node)?.compartments?.flatMap((c) => Object.values(c.rows ?? {})).find((x) => x.qualifiedName === this.selectedRow!.ref) : undefined;
-    if (!rowSel) this.selectedRow = undefined;
     if (this.selectedFrame !== undefined) this.tools.setFrameSelection(viewModel, this.selectedFrame);
+    else if (this.selectedGroup !== undefined) this.tools.setGroupSelection(viewModel, this.selectedGroup);
     else if (rowSel && this.selectedRow) this.tools.setRowSelection(this.selectedRow.node, rowSel);
+    else if (this.selectedRow?.doc) { this.tools.setSelection(viewModel, [this.selectedRow.node]); this.tools.revealField("documentation"); }
     else if (edge) this.tools.setEdgeSelection(edge);
     else this.tools.setSelection(viewModel, this.selectedContext && viewModel.context ? [viewModel.context.id] : this.ia.selection);
     this.routeFromHandle(known);
@@ -282,6 +305,7 @@ export class SvgRenderer implements DiagramRenderer {
     const fresh = this.vm.nodes.find((n) => !known.has(n.id) && n.attachedTo === undefined);
     if (!fresh) return;
     this.pendingRename = undefined;
+    this.clearMarks();
     this.ia.setSelection([fresh.id], false);
     this.tools.setSelection(this.vm, this.ia.selection);
     this.repaintOverlay();
@@ -354,13 +378,14 @@ export class SvgRenderer implements DiagramRenderer {
     if (plain && b && b.vm === this.vm && b.rel === this.rel && b.routes === this.layoutRoutes) {
       this.countStale(this.drawn.routes);
       this.markSelectedLines();
+      this.markFramePart();
       this.repaintOverlay();
       return;
     }
     this.built = plain ? { vm: this.vm, rel: this.rel, routes: this.layoutRoutes } : undefined;
     const rel = this.currentRel();
     const r = buildSvg(this.vm, rel, this.measure, { screen: true }, { routes: this.layoutRoutes, selected: this.selectedSet(), overrides: this.overrides, ...(this.preview ? { preview: true } : {}) });
-    this.drawn = { routes: r.routes, labels: r.labels, labelLines: r.labelLines, laidOut: r.laidOut, hitRoutes: r.hitRoutes, intentFailures: r.intentFailures, bounds: r.bounds };
+    this.drawn = { routes: r.routes, labels: r.labels, labelLines: r.labelLines, laidOut: r.laidOut, hitRoutes: r.hitRoutes, intentFailures: r.intentFailures, bounds: r.bounds, hulls: r.hulls, frameBox: r.frameBox };
     this.countStale(r.routes);
     this.world.innerHTML = r.content;
     this.markFramePart();
@@ -456,9 +481,27 @@ export class SvgRenderer implements DiagramRenderer {
 
   // ---- the frame title, legend and banner (#790) ----------------------------------------------
 
+  /** Whatever is selected besides nodes (a line, a frame part, a group, a row, the context box) no longer is: each kind of selection ends the others. */
+  private clearMarks(): void {
+    this.selectedContext = false;
+    this.selectedEdge = undefined;
+    this.selectedFrame = undefined;
+    this.selectedGroup = undefined;
+    this.selectedRow = undefined;
+    this.lassoEdges.clear();
+  }
+
+  /** The nodes selected now stay selected and nothing else is: what a row, a group or lines stood for before is gone from the drawing, Properties and the host. */
+  private keepNodesOnly(): void {
+    this.clearMarks();
+    this.repaint();
+    this.tools.setSelection(this.vm, this.ia.selection);
+    this.cb.onSelection([...this.ia.selection]);
+  }
+
   private selectedFrame?: FramePart;
   /** A selected row of a parts compartment (issue 681): it stands for a part usage, and its node stays selected. */
-  private selectedRow?: { node: string; ref: string };
+  private selectedRow?: { node: string; ref: string; doc?: true };
   /** A Sequence View's context box is selected (issue 833): the root element, shown in Properties; never moved, removed or deleted. */
   private selectedContext = false;
 
@@ -470,6 +513,7 @@ export class SvgRenderer implements DiagramRenderer {
     this.lassoEdges.clear();
     this.selectedEdge = undefined;
     this.selectedFrame = undefined;
+    this.selectedGroup = undefined;
     this.selectedRow = undefined;
     this.selectedContext = true;
     this.repaint();
@@ -503,36 +547,47 @@ export class SvgRenderer implements DiagramRenderer {
     this.selectContext();
     showMenu(document.body, cx, cy, [{ label: "Go to Definition", action: "goto" as MenuAction }], (a) => this.invoke(a, id), () => this.svg.focus({ preventScroll: true }));
   }
-  private rowPress?: { sx: number; sy: number; node: string; ref: string };
+  /** A press on the one selected node while something else is selected with it (a row, its group, lines): a click selects just the node. */
+  private nodeRelease?: { sx: number; sy: number; node: string };
+  private rowPress?: { sx: number; sy: number; node: string; ref: string; doc?: true };
 
-  /** The row of a parts compartment under a point, if the node it belongs to is the one picked there. */
-  rowAt(p: Pt): { node: string; ref: string } | undefined {
+  /** The row of a compartment under a point that stands for an element, or the description of the node, if the node is the one picked there. */
+  rowAt(p: Pt): { node: string; ref: string; doc?: true } | undefined {
     const id = hit(this.scene, p);
     const n = id !== undefined ? this.vm?.nodes.find((x) => x.id === id) : undefined;
     const box = id !== undefined ? this.scene.get(id)?.abs : undefined;
-    if (!n || !box || !n.compartments?.some((c) => c.rows)) return undefined;
-    const r = partRows(n, box, this.measure).find((x) => p.x >= x.box.x && p.x <= x.box.x + x.box.w && p.y >= x.box.y && p.y <= x.box.y + x.box.h);
-    return r ? { node: n.id, ref: r.ref } : undefined;
+    if (!n || !box) return undefined;
+    const inside = (b: Box) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
+    if (n.compartments?.some((c) => c.rows)) {
+      const r = partRows(n, box, this.measure).find((x) => inside(x.box));
+      if (r) return { node: n.id, ref: r.ref };
+    }
+    const d = n.doc ? descriptionBox(n, box, this.measure) : undefined;
+    return d && inside(d) ? { node: n.id, ref: "", doc: true } : undefined;
   }
 
-  selectRow(node: string, ref: string): void {
-    this.selectedContext = false;
+  selectRow(node: string, ref: string, doc?: true): void {
     const n = this.vm?.nodes.find((x) => x.id === node);
-    const row = n?.compartments?.flatMap((c) => Object.values(c.rows ?? {})).find((x) => x.qualifiedName === ref);
-    if (!n || !row) return;
-    this.selectedFrame = undefined;
-    this.selectedEdge = undefined;
+    const row = doc ? undefined : rowOf(n, ref);
+    if (!n || (doc ? !n.doc : !row)) return;
+    this.clearMarks();
     this.ia.setSelection([node], false);
-    this.selectedRow = { node, ref };
+    this.selectedRow = doc ? { node, ref: "", doc: true } : { node, ref };
     this.repaint();
-    this.tools.setRowSelection(node, row);
-    this.cb.onSelection([node]);
+    if (row) this.tools.setRowSelection(node, row);
+    else { this.tools.setSelection(this.vm, [node]); this.tools.revealField("documentation"); }
+    this.say(row ? `${row.props.kind} ${row.props.name ?? row.qualifiedName}` : `Description of ${n.props?.name ?? n.label}`);
+    this.cb.onSelection([node], row ? { row: row.qualifiedName } : { doc: true });
   }
 
   private rowOverlay(): string {
     const sel = this.selectedRow;
     const n = sel ? this.vm?.nodes.find((x) => x.id === sel.node) : undefined;
     const box = sel ? this.scene.get(sel.node)?.abs : undefined;
+    if (sel?.doc) {
+      const d = n && box ? descriptionBox(n, box, this.measure) : undefined;
+      return d ? `<rect data-row-sel="description" class="sel-line" x="${d.x + 1}" y="${d.y}" width="${d.w - 2}" height="${d.h}" pointer-events="none" stroke-dasharray="3 2"/>` : "";
+    }
     const r = sel && n && box ? partRows(n, box, this.measure).find((x) => x.ref === sel.ref) : undefined;
     return r ? `<rect data-row-sel="${esc(r.ref)}" class="sel-line" x="${r.box.x + 1}" y="${r.box.y}" width="${r.box.w - 2}" height="${r.box.h}" pointer-events="none" stroke-dasharray="3 2"/>` : "";
   }
@@ -544,6 +599,9 @@ export class SvgRenderer implements DiagramRenderer {
 
   /** Outline the selected part of the frame or banner. */
   private markFramePart(): void {
+    // Also on a repaint that keeps the drawing: the mark of an earlier part goes first.
+    for (const old of this.world.querySelectorAll("[data-frame-sel]")) old.remove();
+    for (const g of this.world.querySelectorAll("[data-frame-part][data-selected]")) g.removeAttribute("data-selected");
     const part = this.selectedFrame;
     if (part === undefined) return;
     for (const g of this.world.querySelectorAll(`[data-frame-part="${part}"]`)) {
@@ -568,6 +626,7 @@ export class SvgRenderer implements DiagramRenderer {
     this.lassoEdges.clear();
     this.selectedEdge = undefined;
     this.selectedRow = undefined;
+    this.selectedGroup = undefined;
     this.selectedFrame = part;
     this.repaint();
     this.tools.setFrameSelection(this.vm, part);
@@ -616,6 +675,103 @@ export class SvgRenderer implements DiagramRenderer {
     showMenu<"edit" | "remove">(document.body, cx, cy, [{ label: `Edit ${what}`, action: "edit" }, { label: `Remove ${what}`, action: "remove" }], (a) => { if (a === "edit") this.openFrameEditor(part); else this.removeFramePart(part === "frame" ? "frame" : part); }, () => this.svg.focus({ preventScroll: true }));
   }
 
+  // ---- the outline of a layout group and the border of the frame (#1029) ------------------------
+
+  /** The layout group selected by its outline: its members are selected as well, and Properties shows its Layout group section. */
+  private selectedGroup?: string;
+  private lastGroupPress?: { id: string; t: number; sx: number; sy: number };
+
+  private groupMembers(gid: string): string[] {
+    return nodesOf(this.vm?.groups ?? [], gid).filter((id) => this.scene.get(id) !== undefined);
+  }
+
+  selectGroup(gid: string): void {
+    const vm = this.vm;
+    if (!vm || !vm.groups?.some((g) => g.id === gid)) return;
+    this.closeEditor();
+    const again = this.selectedGroup === gid;
+    this.clearMarks();
+    const members = this.groupMembers(gid);
+    this.ia.setSelection(members, false);
+    this.selectedGroup = gid;
+    this.repaint();
+    this.tools.setGroupSelection(vm, gid);
+    if (!again) announcer().settle(`Layout group ${groupName(vm.groups.find((g) => g.id === gid)!)}, ${members.length === 1 ? "1 element" : `${members.length} elements`} selected`);
+    this.cb.onSelection(members);
+  }
+
+  /**
+   * What a press or right-click at `p` takes: a drawn outline within reach (5 px on screen at any zoom, as a line) or its title, else the border of
+   * the frame. Anything on top wins: a node (a container only where no member lies), a port, a line, a label.
+   */
+  private outlinePick(p: Pt): { group: string; title: boolean } | { frame: true } | undefined {
+    const vm = this.vm;
+    if (!vm || (!this.drawn.hulls.length && !this.drawn.frameBox)) return undefined;
+    const top = hit(this.scene, p);
+    if (top !== undefined && !vm.nodes.some((n) => n.parent === top)) return undefined;
+    if (this.edgeAt(p) !== undefined || this.labelAtPoint(p) !== undefined || this.ia.handleAt(p) !== undefined) return undefined;
+    return outlineAt(p, this.drawn.hulls, this.drawn.frameBox, 5 / this.view.k + 1);
+  }
+
+  /** A left press on an outline or the frame border: select it, and a drag of a group's outline moves its members. */
+  private pressOutline(o: { group: string; title: boolean } | { frame: true }, e: PointerEvent): void {
+    const t = performance.now();
+    e.preventDefault();
+    // The outline takes the press: the box round it, which lies under the same point, is neither clicked nor double-clicked.
+    this.lastDown = undefined;
+    this.dbl = undefined;
+    this.rowPress = undefined;
+    this.nodeRelease = undefined;
+    if ("frame" in o) {
+      const again = this.lastFramePress && this.lastFramePress.part === "frame" && t - this.lastFramePress.t < 500;
+      this.lastFramePress = again ? undefined : { part: "frame", t };
+      this.selectFramePart("frame");
+      this.svg.focus({ preventScroll: true });
+      if (again) this.openFrameEditor("frame");
+      return;
+    }
+    const again = this.lastGroupPress && this.lastGroupPress.id === o.group && t - this.lastGroupPress.t < 500;
+    const at = this.toInput(e);
+    this.lastGroupPress = again ? undefined : { id: o.group, t, sx: at.sx, sy: at.sy };
+    this.selectGroup(o.group);
+    this.svg.focus({ preventScroll: true });
+    if (again && o.title) { this.openGroupEditor(o.group); return; }
+    try { this.svg.setPointerCapture(e.pointerId); } catch { /* synthetic pointers have no capture */ }
+    this.ia.pressOn(this.toInput(e), this.groupMembers(o.group));
+  }
+
+  /** Edit the title of the group in place (double-click on the title, the menu); empty removes the title. */
+  private openGroupEditor(gid: string): void {
+    const g = this.vm?.groups?.find((x) => x.id === gid), h = this.drawn.hulls.find((x) => x.id === gid);
+    if (!g || !h) return;
+    this.closeEditor();
+    this.closeFrameEditor();
+    const r = this.svg.getBoundingClientRect(), k = this.view.k, at = h.title ?? { x: h.box.x + 8, y: h.box.y + 4, w: 160, h: 16 };
+    const members = this.groupMembers(gid), original = g.title ?? "";
+    this.frameEditor = new InlineInput({
+      left: r.left + this.view.x + at.x * k, top: r.top + this.view.y + at.y * k, width: Math.max(160, at.w * k),
+      value: original, purpose: "frame", label: "Group title",
+      onCommit: (v) => { this.frameEditor = undefined; this.svg.focus({ preventScroll: true }); if (v !== original) this.cb.onNodeCommand("renameGroup", members[0], members, { group: gid, title: v }); },
+      onCancel: () => { this.frameEditor = undefined; this.svg.focus({ preventScroll: true }); },
+    });
+  }
+
+  private openGroupMenu(gid: string, cx: number, cy: number): void {
+    this.selectGroup(gid);
+    const members = this.groupMembers(gid);
+    showMenu<"rename" | "ungroup">(document.body, cx, cy, [{ label: "Rename Group\u2026", action: "rename" }, { label: "Ungroup", action: "ungroup" }], (a) => {
+      if (a === "rename") this.openGroupEditor(gid); else this.cb.onNodeCommand("ungroup", members[0], members, { group: gid });
+    }, () => this.svg.focus({ preventScroll: true }));
+  }
+
+  /** The highlight of the selected group's outline, in the overlay (so it follows every repaint). */
+  private groupHighlight(): string {
+    const h = this.selectedGroup !== undefined ? this.drawn.hulls.find((x) => x.id === this.selectedGroup) : undefined;
+    if (!h) return "";
+    const b = h.box;
+    return `<rect data-group-sel="${esc(h.id)}" class="sel-line" x="${b.x - 2}" y="${b.y - 2}" width="${b.w + 4}" height="${b.h + 4}" rx="7" fill="none" stroke-width="${2 / this.view.k}" pointer-events="none"/>`;
+  }
+
   private selectedSet(): Set<string> {
     return new Set([...this.ia.selection, ...this.lassoEdges, ...(this.selectedEdge !== undefined ? [this.selectedEdge] : []), ...(this.selectedContext && this.vm?.context ? [this.vm.context.id] : [])]);
   }
@@ -637,6 +793,7 @@ export class SvgRenderer implements DiagramRenderer {
   selectEdge(id: string): void {
     this.selectedContext = false;
     this.selectedFrame = undefined;
+    this.selectedGroup = undefined;
     this.selectedRow = undefined;
     this.ia.setSelection([], false);
     this.lassoEdges.clear();
@@ -721,6 +878,34 @@ export class SvgRenderer implements DiagramRenderer {
   /** Set by the page: show the list of keys (`?`). */
   onShortcuts?: () => void;
 
+  /**
+   * Keys while a row, the description, a group or a frame part is selected: they act on that, never on the node behind it. A row and a
+   * description cannot be deleted or copied from the drawing, so those keys say what to do instead.
+   */
+  private markKey(e: KeyboardEvent): boolean {
+    if (this.editor || this.frameEditor || this.mode || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return false;
+    const row = this.selectedRow, k = e.key.toLowerCase(), chord = (e.ctrlKey || e.metaKey) && !e.altKey;
+    if (row) {
+      if (e.key === "F2") {
+        if (row.doc) this.openDocEditor(row.node);
+        else if (!this.tools.focusName()) this.tools.notice(this.tools.props.hasAttribute("hidden") ? "Show Properties to rename the selected row." : "The selected row cannot be renamed here.");
+        return true;
+      }
+      if (e.key === "Delete" || (!row.doc && chord && !e.shiftKey && (k === "c" || k === "d")) || (!row.doc && e.key === "Enter" && !chord && !e.altKey && !e.shiftKey)) {
+        this.tools.notice(`${row.doc ? "The description" : "A row"} is selected, not the box: click the name in the box first.`);
+        return true;
+      }
+      return false;
+    }
+    if (this.selectedGroup !== undefined) {
+      if (e.key === "F2") { this.openGroupEditor(this.selectedGroup); return true; }
+      if (chord && e.shiftKey && k === "g") { const m = this.groupMembers(this.selectedGroup); this.cb.onNodeCommand("ungroup", m[0], m, { group: this.selectedGroup }); return true; }
+      return false;
+    }
+    if (this.selectedFrame !== undefined && e.key === "Escape" && !this.tool && !this.ia.busy) { this.keepNodesOnly(); announcer().settle("nothing selected"); return true; }
+    return false;
+  }
+
   private canvasKey(e: KeyboardEvent): boolean {
     const a = keyAction(e);
     if (!a || e.target !== this.svg || this.editor || this.frameEditor || this.quick || (this.cg && !(this.cg.sticky && this.tool)) || this.lasso || this.rg || document.querySelector(".ctx-menu")) return false;
@@ -753,7 +938,10 @@ export class SvgRenderer implements DiagramRenderer {
           const m = pts?.[Math.floor((pts.length - 1) / 2)];
           const r = this.svg.getBoundingClientRect();
           this.openEdgeMenu(line, m ? r.left + this.view.x + m.x * this.view.k : r.left + 20, m ? r.top + this.view.y + m.y * this.view.k : r.top + 20);
-        } else if (this.selectedEdge === undefined && this.ia.selection.length > 0) this.openMenu(this.ia.selection[0]!);
+        } else if (this.selectedGroup !== undefined) {
+          const h = this.drawn.hulls.find((x) => x.id === this.selectedGroup), c = h ? this.toClient({ x: (h.title ?? h.box).x, y: (h.title ?? h.box).y + 16 }) : { clientX: 20, clientY: 20 };
+          this.openGroupMenu(this.selectedGroup, c.clientX, c.clientY);
+        } else if (this.selectedEdge === undefined && this.ia.selection.length > 0) { if (this.selectedRow !== undefined) this.keepNodesOnly(); this.openMenu(this.ia.selection[0]!); }
         else acted = false;
         break;
       }
@@ -1007,13 +1195,7 @@ export class SvgRenderer implements DiagramRenderer {
       // Not a loop (a click): the press on empty canvas clears the selection, as a plain click there does, unless it adds.
       if (!l.add) {
         this.ia.setSelection([]);
-        if (this.selectedEdge !== undefined || this.lassoEdges.size > 0) {
-          this.selectedEdge = undefined;
-          this.lassoEdges.clear();
-          this.repaint();
-          this.tools.setSelection(this.vm, []);
-          this.cb.onSelection([]);
-        }
+        if (this.selectedEdge !== undefined || this.lassoEdges.size > 0 || this.selectedFrame !== undefined) this.keepNodesOnly();
       }
       this.repaintOverlay();
       return;
@@ -1024,7 +1206,7 @@ export class SvgRenderer implements DiagramRenderer {
     const nodeIds = [...new Set([...l.baseNodes, ...hitIds.nodes])];
     const edgeIds = [...new Set([...l.baseEdges, ...hitIds.edges])];
     this.ia.setSelection(nodeIds, false);
-    this.selectedEdge = undefined;
+    this.clearMarks();
     this.lassoEdges = new Set(edgeIds);
     this.repaint();
     this.tools.setSelection(this.vm, this.ia.selection);
@@ -1046,7 +1228,7 @@ export class SvgRenderer implements DiagramRenderer {
 
   private repaintOverlay(): void {
     const { boxes, handles } = this.selectionBoxes();
-    this.overlay.innerHTML = overlaySvg(boxes, handles, this.band, {}, this.view.k) + this.edgeHandles({}) + this.connectOverlay({}) + this.dropFeedbackSvg() + this.dropHighlight() + this.guidesSvg() + this.lassoOverlay() + this.snapPointsSvg() + this.rowOverlay() + this.ringSvg() + markerSvg(this.markerSpecs(), this.view.k);
+    this.overlay.innerHTML = overlaySvg(boxes, handles, this.band, {}, this.view.k) + this.edgeHandles({}) + this.connectOverlay({}) + this.dropFeedbackSvg() + this.dropHighlight() + this.guidesSvg() + this.lassoOverlay() + this.snapPointsSvg() + this.rowOverlay() + this.groupHighlight() + this.ringSvg() + markerSvg(this.markerSpecs(), this.view.k);
     // The drawing's `selected` flags follow the selection.
     for (const g of this.world.querySelectorAll<SVGGElement>("g[data-node]")) {
       this.markNode(g);
@@ -1161,9 +1343,18 @@ export class SvgRenderer implements DiagramRenderer {
     this.updateDetail();
   }
 
-  /** The single selected node (not a line, frame part or row), or undefined. */
+  /** What the host said Open Inside does for the selected node, for its menu item (#1033). */
+  private openable?: { node: string; can: boolean };
+  setOpenable(o: { node: string; can: boolean } | undefined): void {
+    this.openable = o;
+    // The answer for a node that a right-click just selected comes while its menu is open.
+    if (o && this.menuFor === o.node) setMenuItemDisabled("Open Inside", !o.can);
+  }
+  private menuFor?: string;
+
+  /** The single selected node (not a line, frame part, group or row; the description stands for its node), or undefined. */
   singleNode(): string | undefined {
-    if (this.ia.selection.length !== 1 || this.selectedEdge !== undefined || this.lassoEdges.size || this.selectedFrame !== undefined || this.selectedRow !== undefined) return undefined;
+    if (this.ia.selection.length !== 1 || this.selectedEdge !== undefined || this.lassoEdges.size || this.selectedFrame !== undefined || this.selectedGroup !== undefined || (this.selectedRow !== undefined && !this.selectedRow.doc)) return undefined;
     return this.ia.selection[0];
   }
 
@@ -1394,6 +1585,7 @@ export class SvgRenderer implements DiagramRenderer {
     // As after a click, but without telling the host, which asked for it: a line, frame part or row is no longer selected, and Properties shows the node.
     this.selectedEdge = undefined;
     this.selectedFrame = undefined;
+    this.selectedGroup = undefined;
     this.selectedRow = undefined;
     // Several items may have lines among them (rows of the outline): they are shown selected as after a lasso.
     this.lassoEdges = new Set(ids.length > 1 ? ids.filter((i) => this.vm?.edges.some((e) => e.id === i)) : []);
@@ -1567,8 +1759,8 @@ export class SvgRenderer implements DiagramRenderer {
 
   private keepLines?: Set<string>;
   private applyMixed(lines: Set<string>): void {
-    this.selectedEdge = undefined;
-    this.lassoEdges = lines;
+    this.clearMarks();
+    this.lassoEdges = new Set(lines);
     this.repaint();
     this.tools.setSelection(this.vm, this.ia.selection);
     this.announceSelection([...this.ia.selection, ...lines]);
@@ -1607,7 +1799,8 @@ export class SvgRenderer implements DiagramRenderer {
         if (!again) this.cb.onOpenInside(mk);
         return;
       }
-      const fpart = e.button === 0 ? this.framePartOf(e.target) : undefined;
+      // A handle of the selected node lies over the frame text when the node stands right below it: the handle has the press (it is not a target of its own).
+      const fpart = e.button === 0 && this.quickHandleAt(this.toInput(e)) === undefined && this.ia.handleAt(this.toInput(e)) === undefined ? this.framePartOf(e.target) : undefined;
       if (fpart !== undefined) {
         const t = performance.now(), again = this.lastFramePress && this.lastFramePress.part === fpart && t - this.lastFramePress.t < 500;
         this.lastFramePress = again ? undefined : { part: fpart, t };
@@ -1626,9 +1819,13 @@ export class SvgRenderer implements DiagramRenderer {
       // Panning (middle button, Space) and the menu button leave it selected.
       if (e.button === 0 && !this.space) this.leaveContext();
       this.rowPress = undefined;
+      this.nodeRelease = undefined;
       if (e.button === 0 && !(e.shiftKey || e.ctrlKey || e.metaKey)) {
-        const pin = this.toInput(e), row = this.rowAt(pin);
+        const pin = this.toInput(e), onHandle = this.ia.handleAt(pin) !== undefined || this.quickHandleAt(pin) !== undefined;
+        const row = onHandle ? undefined : this.rowAt(pin), only = this.ia.selection.length === 1 ? this.ia.selection[0] : undefined;
         if (row) this.rowPress = { sx: pin.sx, sy: pin.sy, ...row };
+        // A click on the node itself, outside the row that is selected, selects the node again (the selection does not change, so nothing else says it).
+        else if (!onHandle && only !== undefined && (this.selectedRow !== undefined || this.selectedGroup !== undefined || this.lassoEdges.size > 0) && hit(this.scene, pin) === only) this.nodeRelease = { sx: pin.sx, sy: pin.sy, node: only };
       }
       this.trackDoubleClick(this.toInput(e));
       const mod = e.shiftKey || e.ctrlKey || e.metaKey;
@@ -1644,13 +1841,14 @@ export class SvgRenderer implements DiagramRenderer {
         if (this.rg || this.cg) { try { svg.setPointerCapture(e.pointerId); } catch { /* synthetic pointers have no capture */ } }
         return;
       }
+      // The outline of a group and the border of the frame (#1029), where nothing else is under the press.
+      if (e.button === 0 && !mod && !this.space && !this.lassoMode && !e.altKey) {
+        const outline = this.outlinePick(this.toInput(e));
+        if (outline) { this.pressOutline(outline, e); return; }
+      }
       // A press on empty canvas confirms the dragged line and ends its selection, inside or outside an enclosing frame (D142).
-      if (e.button === 0 && !mod && (this.selectedEdge !== undefined || this.lassoEdges.size > 0) && hit(this.scene, this.toInput(e)) === undefined && this.edgeHit(this.toInput(e)) === undefined) {
-        this.selectedEdge = undefined;
-        this.lassoEdges.clear();
-        this.repaint();
-        this.tools.setSelection(this.vm, this.ia.selection);
-        this.cb.onSelection([...this.ia.selection]);
+      if (e.button === 0 && !mod && (this.selectedEdge !== undefined || this.lassoEdges.size > 0 || this.selectedFrame !== undefined) && hit(this.scene, this.toInput(e)) === undefined && this.edgeHit(this.toInput(e)) === undefined) {
+        this.keepNodesOnly();
       }
       try { svg.setPointerCapture(e.pointerId); } catch { /* synthetic pointers have no capture */ }
       if (e.button === 0 && (this.lassoMode || e.altKey) && this.beginLasso(this.toInput(e), e.shiftKey)) return;
@@ -1667,7 +1865,7 @@ export class SvgRenderer implements DiagramRenderer {
       else this.ia.pointerMove(this.toInput(e));
       this.setHover(e.buttons === 0 ? this.hoverAt(this.toInput(e)) : undefined);
     });
-    svg.addEventListener("pointerleave", () => { this.setHover(undefined); if (this.pg && !this.pg.placed) { delete this.pg.at; this.repaintOverlay(); } });
+    svg.addEventListener("pointerleave", () => { this.setHover(undefined); if (this.handleY !== undefined && !this.cg) { this.handleY = undefined; this.repaintOverlay(); } if (this.pg && !this.pg.placed) { delete this.pg.at; this.repaintOverlay(); } });
     document.addEventListener("visibilitychange", () => { if (document.hidden) this.setHover(undefined); else this.resendHover(); });
     document.addEventListener("pointerleave", () => this.setHover(undefined));
     document.addEventListener("mouseout", (e) => { if (e.relatedTarget === null) this.setHover(undefined); });
@@ -1679,14 +1877,20 @@ export class SvgRenderer implements DiagramRenderer {
       const up = this.toInput(e);
       if (this.cg) this.releaseConnect(up);
       else if (this.lasso) this.endLasso(); else if (this.rg) this.endLineGesture(); else this.ia.pointerUp(up);
+      // A press that became a drag is not the first click of a double-click.
+      const gp = this.lastGroupPress;
+      if (gp && Math.hypot(up.sx - gp.sx, up.sy - gp.sy) > 4) this.lastGroupPress = undefined;
       const rp = this.rowPress;
       this.rowPress = undefined;
-      if (rp && up.button === 0 && Math.hypot(up.sx - rp.sx, up.sy - rp.sy) <= 4 && this.ia.selection.length === 1 && this.ia.selection[0] === rp.node) this.selectRow(rp.node, rp.ref);
+      const nr = this.nodeRelease;
+      this.nodeRelease = undefined;
+      if (nr && up.button === 0 && Math.hypot(up.sx - nr.sx, up.sy - nr.sy) <= 4 && this.ia.selection.length === 1 && this.ia.selection[0] === nr.node) this.keepNodesOnly();
+      if (rp && up.button === 0 && Math.hypot(up.sx - rp.sx, up.sy - rp.sy) <= 4 && this.ia.selection.length === 1 && this.ia.selection[0] === rp.node) this.selectRow(rp.node, rp.ref, rp.doc);
       if (this.keepLines) { const l = this.keepLines; this.keepLines = undefined; this.applyMixed(l); }
       this.finishDoubleClick(up);
     };
     svg.addEventListener("pointerup", end);
-    svg.addEventListener("pointercancel", () => { if (this.lasso) this.cancelLasso(); else if (this.cg) this.cancelConnect(); else if (!this.cancelLineGesture()) this.ia.cancel(); });
+    svg.addEventListener("pointercancel", () => { this.rowPress = undefined; this.nodeRelease = undefined; if (this.lasso) this.cancelLasso(); else if (this.cg) this.cancelConnect(); else if (!this.cancelLineGesture()) this.ia.cancel(); });
     svg.addEventListener("contextmenu", (e) => {
       e.preventDefault();
       if (this.cg || this.quick) { this.cancelConnect(); return; }
@@ -1705,9 +1909,13 @@ export class SvgRenderer implements DiagramRenderer {
         this.openEdgeMenu(edge, e.clientX, e.clientY);
         return;
       }
+      const outline = this.outlinePick(p);
+      if (outline) { if ("frame" in outline) this.openFrameMenu("frame", e.clientX, e.clientY); else this.openGroupMenu(outline.group, e.clientX, e.clientY); return; }
       const id = hit(this.scene, p);
       if (id === undefined) { if (this.onContextHeader(p)) this.openContextMenu(e.clientX, e.clientY); return; }
       if (!this.ia.selection.includes(id)) this.ia.setSelection([id]);
+      // The menu is that of the node (or of the selected nodes), so that is what is shown selected.
+      else if (this.selectedRow !== undefined || this.selectedGroup !== undefined) this.keepNodesOnly();
       this.openMenu(id, e.clientX, e.clientY);
     });
     svg.addEventListener("wheel", (e) => {
@@ -1746,6 +1954,7 @@ export class SvgRenderer implements DiagramRenderer {
       if (e.key === "Enter" && !e.ctrlKey && !e.metaKey && !e.altKey && (this.toolEnter(e) || this.browseEnter(e) || this.drillKey(e))) return;
       if (this.canvasKey(e)) return;
       if (e.key === "Escape" && this.ia.selection.length > 0 && !this.ia.busy) announcer().settle("nothing selected");
+      if (this.markKey(e)) { e.preventDefault(); return; }
       if (e.altKey && e.key === "Delete" && !this.editor && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
         const ids = this.selectedEdge !== undefined ? [this.selectedEdge] : [...this.ia.selection];
         if (ids.length) this.cb.onModel({ kind: "deleteFromModel", ids, impact: true });
@@ -1791,7 +2000,7 @@ export class SvgRenderer implements DiagramRenderer {
       if (e.key === "F2" && this.ia.selection.length === 1) { this.openEditor(this.ia.selection[0]!); e.preventDefault(); return; }
       // Alt+Arrow creates the default successor on that side, Alt+Shift+Arrow opens the picker there (D152). A side the node has no handle on does nothing.
       const hk = handleKey({ key: e.key, alt: e.altKey, shift: e.shiftKey, ctrl: e.ctrlKey, meta: e.metaKey });
-      if (hk && !this.editor && !this.tool && this.selectedEdge === undefined && this.ia.selection.length === 1 && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
+      if (hk && !this.editor && !this.tool && this.handleHost() !== undefined && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLTextAreaElement)) {
         const sel = this.ia.selection[0]!;
         // Only a key that acts is consumed; on a node without a handle there the workbench keeps it (Alt+Left and Alt+Right navigate).
         if (this.vm && handleKeyActs(this.vm, this.vm.nodes.find((x) => x.id === sel), this.scene.get(sel)?.abs, hk.side)) {
@@ -2289,7 +2498,7 @@ export class SvgRenderer implements DiagramRenderer {
     const sel = this.ia.selection;
     const several = sel.length > 1 && sel.includes(id);
     const items: MenuItem<MenuAction>[] = [
-      ...drillItems(this.canGoUp, n.resolved),
+      ...drillItems(this.canGoUp, n.resolved, !(this.openable?.node === id && !this.openable.can)),
       ...(editable ? [{ label: "Rename", action: "rename" as const }] : []),
       ...(editable && DOC_SHAPES.has(n.shape) ? [{ label: n.props?.documentation ? "Edit Description" : "Add Description", action: "description" as const }] : []),
       ...this.selectionItems(id),
@@ -2322,9 +2531,11 @@ export class SvgRenderer implements DiagramRenderer {
       ...(n.shape === "unresolved" ? [{ label: "Re-link…", action: "relink" as const }] : []),
     ];
     showMenu(document.body, x, y, items, (a) => this.invoke(a, id), () => this.svg.focus({ preventScroll: true }));
+    this.menuFor = id;
   }
 
   private openEdgeMenu(id: string, cx: number, cy: number): void {
+    this.menuFor = undefined;
     const e = this.vm?.edges.find((x) => x.id === id);
     if (!e) return;
     const modelEditable = e.resolved && !e.derived && !e.implied && e.locked === undefined;
@@ -2455,6 +2666,7 @@ export class SvgRenderer implements DiagramRenderer {
     }
     if (id === undefined) return;
     const relation = this.tool?.kind === "connect" ? this.tool.relation : undefined;
+    this.clearMarks();
     this.ia.setSelection([id], false);
     this.cg = { kind: "connect", source: id, relation, at: p, start: p, down: true, moved: false, sticky: true };
     this.moveConnect(p, false, on ?? undefined);
@@ -2744,7 +2956,12 @@ export class SvgRenderer implements DiagramRenderer {
     this.quick = undefined;
     this.tip.hidden = true;
     this.svg.style.cursor = "";
-    this.handleNode = undefined;
+  }
+
+  /** Select `id` alone, as a click on it does: its quick handles show only then (#1036). */
+  private selectOnly(id: string): void {
+    this.ia.setSelection([id], false);
+    this.keepNodesOnly();
   }
 
   /** A line drawn from a quick-connect handle leaves from that side: write the route once the host has added the line. */
@@ -2760,27 +2977,20 @@ export class SvgRenderer implements DiagramRenderer {
     this.emitEdge("Route", { id: e.id, points: pts.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 })) });
   }
 
-  /** Quick-connect handles: shown on the state or Action Flow node under the pointer. */
-  private handleGrace?: ReturnType<typeof setTimeout>;
+  /**
+   * Quick-connect handles show only on the one selected node (#1036). On a selected lifeline the handle follows the pointer's height while
+   * the pointer is over the lifeline or its handle (#680), and otherwise stands where the keyboard selection puts it.
+   */
   private hoverHandles(p: Pt): void {
-    const vm = this.vm;
-    if (!vm) return;
-    const cur = this.handleNode;
-    const box = cur !== undefined ? this.scene.get(cur)?.abs : undefined;
-    const id = handleOwner(vm, cur, hit(this.scene, p), box !== undefined && inHandleZone(box, p, this.handleSize()));
-    if (id !== undefined && id === cur && this.handleGrace !== undefined) { clearTimeout(this.handleGrace); this.handleGrace = undefined; }
-    const lifeline = id !== undefined && vm.kind === "sequence" && vm.nodes.find((n) => n.id === id)?.shape === "lifeline";
-    if (lifeline && id === this.handleNode && this.handleY !== p.y) { this.handleY = p.y; this.repaintOverlay(); }
-    if (id === this.handleNode) return;
-    if (id === undefined && this.handleNode !== undefined) {
-      // A short grace before hiding covers a diagonal move towards a square.
-      this.handleGrace ??= setTimeout(() => { this.handleGrace = undefined; this.handleNode = undefined; this.repaintOverlay(); }, 200);
+    const id = this.handleHost(), vm = this.vm;
+    if (id === undefined || !vm || vm.kind !== "sequence" || vm.nodes.find((n) => n.id === id)?.shape !== "lifeline") {
+      if (this.handleY !== undefined) { this.handleY = undefined; this.repaintOverlay(); }
       return;
     }
-    if (this.handleGrace !== undefined) { clearTimeout(this.handleGrace); this.handleGrace = undefined; }
-    this.handleNode = id;
-    this.handleY = lifeline ? p.y : undefined;
-    this.repaintOverlay();
+    const hb = this.handleBoxOf(id, "R"), m = this.handleSize() / 2;
+    const onHandle = !!hb && p.x >= hb.x - m && p.x <= hb.x + hb.w + m && p.y >= hb.y - m && p.y <= hb.y + hb.h + m;
+    const y = hit(this.scene, p) === id || onHandle ? (onHandle && hit(this.scene, p) !== id ? (this.handleYOf === id ? this.handleY : undefined) : p.y) : undefined;
+    if (y !== this.handleY || this.handleYOf !== id) { this.handleY = y; this.handleYOf = id; this.repaintOverlay(); }
   }
 
   /** The height of a lifeline's part box, which carries no handle: the handle starts under it (issue 680). */
@@ -2794,42 +3004,41 @@ export class SvgRenderer implements DiagramRenderer {
     const box = this.scene.get(id)?.abs;
     if (!box) return undefined;
     const n = this.vm?.nodes.find((x) => x.id === id);
-    if (n?.shape === "lifeline" && this.vm?.kind === "sequence") return lifelineHandle(box, this.lifelineHeadH(id), this.handleY, this.handleSize());
+    if (n?.shape === "lifeline" && this.vm?.kind === "sequence") return lifelineHandle(box, this.lifelineHeadH(id), this.handleYOf === id ? this.handleY : undefined, this.handleSize());
     return handleBoxesOf(box, this.handleSize())[side];
   }
 
   /** The message rows of the diagram, top to bottom. */
   private rowYs(): number[] { return this.vm ? messageRowYs(this.vm, this.drawn.routes) : []; }
 
-  /** The node whose handles show: the hovered one, or the one node selected with the keyboard (D152). */
+  /** The node whose handles show: the one selected node, by mouse or keyboard (D152, #1036). */
   private handleHost(): string | undefined {
-    if (this.handleNode !== undefined) return this.handleNode;
     const vm = this.vm;
-    if (!vm || this.svg.hasAttribute("data-pointer") || this.selectedEdge !== undefined || this.ia.selection.length !== 1 || this.tool) return undefined;
+    if (!vm || this.selectedEdge !== undefined || (this.selectedRow !== undefined && !this.selectedRow.doc) || this.selectedFrame !== undefined || this.selectedGroup !== undefined || this.selectedContext || this.lassoEdges.size > 0 || this.ia.selection.length !== 1 || this.tool) return undefined;
     const n = vm.nodes.find((x) => x.id === this.ia.selection[0]);
     return n && hasHandles(vm, n) ? n.id : undefined;
   }
 
+  /** The quick-connect handle under a point: the node, its side, and on a lifeline the height of the message it starts (issue 680). */
+  private quickHandleAt(p: Pt): { id: string; side: Side; ly?: number } | undefined {
+    const vm = this.vm, id = this.handleHost();
+    if (!vm || id === undefined) return undefined;
+    const box = this.scene.get(id)?.abs, n = vm.nodes.find((x) => x.id === id);
+    if (!box || !n) return undefined;
+    if (n.shape === "lifeline" && vm.kind === "sequence") {
+      const hb = this.handleBoxOf(id, "R"), m = this.handleSize() / 2;
+      if (!hb || p.x < hb.x - m || p.x > hb.x + hb.w + m || p.y < hb.y - m || p.y > hb.y + hb.h + m) return undefined;
+      return { id, side: "R", ly: hb.y + hb.h / 2 };
+    }
+    const side = sideAt(box, p, this.handleSize(), handleSides(n, box));
+    return side ? { id, side } : undefined;
+  }
+
   /** A press on a quick-connect handle starts a line that leaves from that side. */
   private beginHandle(p: Pt): boolean {
-    const vm = this.vm;
-    const id = this.handleHost();
-    if (!vm || id === undefined) return false;
-    const box = this.scene.get(id)?.abs;
-    const n = vm.nodes.find((x) => x.id === id);
-    const relation = handleRelation(vm.kind);
-    if (box && n && n.shape === "lifeline" && vm.kind === "sequence" && relation) {
-      // The one handle of a lifeline: a press on it starts a message at that height (issue 680).
-      const hb = this.handleBoxOf(id, "R");
-      const m = this.handleSize() / 2;
-      if (!hb || p.x < hb.x - m || p.x > hb.x + hb.w + m || p.y < hb.y - m || p.y > hb.y + hb.h + m) return false;
-      this.cg = { kind: "connect", source: id, relation, side: "R", ly: hb.y + hb.h / 2, at: p, start: p, down: true, moved: false, sticky: false };
-      this.moveConnect(p, false);
-      return true;
-    }
-    const side = box && n ? sideAt(box, p, this.handleSize(), handleSides(n, box)) : undefined;
-    if (!side || !relation) return false;
-    this.cg = { kind: "connect", source: id, relation, side, at: p, start: p, down: true, moved: false, sticky: false };
+    const h = this.quickHandleAt(p), relation = this.vm ? handleRelation(this.vm.kind) : undefined;
+    if (!h || !relation) return false;
+    this.cg = { kind: "connect", source: h.id, relation, side: h.side, ...(h.ly !== undefined ? { ly: h.ly } : {}), at: p, start: p, down: true, moved: false, sticky: false };
     this.moveConnect(p, false);
     return true;
   }
@@ -3060,15 +3269,15 @@ export class SvgRenderer implements DiagramRenderer {
     return { clientX: r.left + this.view.x + p.x * this.view.k, clientY: r.top + this.view.y + p.y * this.view.k };
   }
 
-  /** A point of the node that hits the node itself (not a nested node or port on top of it). */
-  private pointOn(id: string): Pt {
+  /** A point of the node that hits the node itself (not a nested node or port on top of it); `whole`: nor one of its rows or its description, which a click selects instead. */
+  private pointOn(id: string, whole = false): Pt {
     const ctx = this.vm?.context?.id === id ? this.contextBox() : undefined;
     if (ctx) return { x: ctx.x + ctx.w / 2, y: ctx.y + SEQ_CTX_HEAD / 2 };
     const b = this.scene.get(id)?.abs;
     if (!b) throw new Error(`no node ${id}`);
     const c = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
     // A line that runs through a container would take the press instead of the container (edgeHit): keep off lines when a free point exists.
-    const free = (p: Pt) => hit(this.scene, p) === id && this.edgeHit(p) === undefined;
+    const free = (p: Pt) => hit(this.scene, p) === id && this.edgeHit(p) === undefined && !(whole && this.rowAt(p) !== undefined);
     if (free(c)) return c;
     for (let y = b.y + 4; y < b.y + b.h; y += 6) for (let x = b.x + 4; x < b.x + b.w; x += 6) if (free({ x, y })) return { x, y };
     if (hit(this.scene, c) === id) return c;
@@ -3116,7 +3325,7 @@ export class SvgRenderer implements DiagramRenderer {
   /** Replay a gesture as DOM events on the diagram, so it takes the paths real input takes. */
   async testGesture(g: TestGesture): Promise<{ move: DragReport } | void> {
     switch (g.kind) {
-      case "select": this.click(this.pointOn(g.id), g.shift); break;
+      case "select": this.click(this.pointOn(g.id, true), g.shift); break;
       case "drag": {
         const p = this.pointOn(g.id), steps = g.steps ?? 6;
         const move = describeMove(this.scene, this.ia.selection.includes(g.id) ? this.ia.selection : [g.id], g.id, g.dx, g.dy, this.ia.snapping);
@@ -3148,7 +3357,7 @@ export class SvgRenderer implements DiagramRenderer {
         break;
       }
       case "resize": {
-        if (!(this.ia.selection.length === 1 && this.ia.selection[0] === g.id)) this.click(this.pointOn(g.id));
+        if (!(this.ia.selection.length === 1 && this.ia.selection[0] === g.id)) this.click(this.pointOn(g.id, true));
         const b = this.scene.get(g.id)?.abs;
         const hb = b && (handleBoxes(b) as Record<string, Box | undefined>)[g.handle];
         if (!hb) throw new Error(`no handle ${g.handle} on ${g.id}`);
@@ -3300,6 +3509,7 @@ export class SvgRenderer implements DiagramRenderer {
         if (g.side) {
           const box = this.scene.get(g.source)?.abs;
           if (!box) throw new Error(`no node ${g.source}`);
+          this.selectOnly(g.source);
           this.fire("pointermove", from, { buttons: 0 });
           const hb = this.handleBoxOf(g.source, g.side);
           if (!hb) throw new Error(`node ${g.source} has no ${g.side} handle`);
@@ -3314,6 +3524,7 @@ export class SvgRenderer implements DiagramRenderer {
       case "handleClick": {
         const box = this.scene.get(g.source)?.abs;
         if (!box) throw new Error(`no node ${g.source}`);
+        this.selectOnly(g.source);
         this.fire("pointermove", this.pointOn(g.source), { buttons: 0 });
         const hb = this.handleBoxOf(g.source, g.side);
         if (!hb) throw new Error(`node ${g.source} has no ${g.side} handle`);
@@ -3406,7 +3617,7 @@ export class SvgRenderer implements DiagramRenderer {
         break;
       }
       case "inlineRename": {
-        const p = this.pointOn(g.id);
+        const p = this.pointOn(g.id, true);
         this.click(p);
         this.click(p);
         const ed = this.editor;
@@ -3598,6 +3809,21 @@ function themeOf(): string {
 const QUICK_GAP = 6;
 
 const closeMenu = (): void => document.querySelector(".ctx-menu")?.remove();
+
+/** The row of a node that stands for the element `ref`. */
+function rowOf(n: VmNode | undefined, ref: string): NonNullable<NonNullable<VmNode["compartments"]>[number]["rows"]>[number] | undefined {
+  return n?.compartments?.flatMap((c) => Object.values(c.rows ?? {})).find((x) => x.qualifiedName === ref);
+}
+
+/** The row that `ref` became: the element was renamed when the compartment has as many lines as before and only this line has another name. */
+function renamedRow(before: VmNode | undefined, now: VmNode | undefined, ref: string): ReturnType<typeof rowOf> {
+  const c = before?.compartments?.find((x) => Object.values(x.rows ?? {}).some((r) => r.qualifiedName === ref));
+  const next = c && now?.compartments?.find((x) => x.title === c.title);
+  if (!c?.rows || !next?.rows || next.lines.length !== c.lines.length) return undefined;
+  const at = Object.keys(c.rows).map(Number).find((i) => c.rows![i]!.qualifiedName === ref)!, row = next.rows[at];
+  const last = (r: { props: { name?: string } } | undefined) => r?.props.name;
+  return row && row.props.kind === c.rows[at]!.props.kind && c.lines.every((_, i) => i === at || last(c.rows![i]) === last(next.rows![i])) ? row : undefined;
+}
 
 function hit(scene: Scene, p: Pt): string | undefined {
   for (let i = scene.items.length - 1; i >= 0; i--) {

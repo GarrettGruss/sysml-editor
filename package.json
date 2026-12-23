@@ -43,6 +43,19 @@
           ".kerml"
         ],
         "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "sysmld",
+        "aliases": [
+          "SysML Diagram"
+        ],
+        "extensions": [
+          ".sysmld"
+        ],
+        "icon": {
+          "light": "./media/sysmld-light.svg",
+          "dark": "./media/sysmld-dark.svg"
+        }
       }
     ],
     "configurationDefaults": {
@@ -63,6 +76,11 @@
         "language": "kerml",
         "scopeName": "source.kerml",
         "path": "./syntaxes/kerml.tmLanguage.json"
+      },
+      {
+        "language": "sysmld",
+        "scopeName": "source.sysmld",
+        "path": "./syntaxes/sysmld.tmLanguage.json"
       }
     ],
     "markdown.markdownItPlugins": true,
@@ -1443,7 +1461,7 @@
         "sysml.diagram.quickHandles": {
           "type": "boolean",
           "default": true,
-          "description": "Whether a new diagram shows the quick handles that start a line from an element. Each diagram keeps its own choice (\"Show quick handles\" in its palette); the right-click menu offers every add and connect command either way."
+          "description": "Whether a new diagram shows the quick handles that start a line from an element, on the selected element only. Each diagram keeps its own choice (\"Show quick handles\" in its palette); the right-click menu offers every add and connect command either way."
         },
         "sysml.diagram.zoomDetail": {
           "type": "boolean",

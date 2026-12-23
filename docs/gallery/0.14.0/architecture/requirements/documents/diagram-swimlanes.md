@@ -1,4 +1,4 @@
-_Exported from package `ReqDiagramSwimlanes` on 2026-12-22T23:40:28Z. A snapshot: regenerate it to refresh._
+_Exported from package `ReqDiagramSwimlanes` on 2026-12-23T21:34:45Z. A snapshot: regenerate it to refresh._
 
 # ReqDiagramSwimlanes <!-- qn: ReqDiagramSwimlanes -->
 

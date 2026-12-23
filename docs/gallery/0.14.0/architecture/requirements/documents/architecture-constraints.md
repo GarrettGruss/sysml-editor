@@ -1,4 +1,4 @@
-_Exported from package `ReqArchitectureConstraints` on 2026-12-22T23:40:12Z. A snapshot: regenerate it to refresh._
+_Exported from package `ReqArchitectureConstraints` on 2026-12-23T21:33:03Z. A snapshot: regenerate it to refresh._
 
 # ReqArchitectureConstraints <!-- qn: ReqArchitectureConstraints -->
 

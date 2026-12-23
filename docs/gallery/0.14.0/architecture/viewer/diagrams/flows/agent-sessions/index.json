@@ -20,6 +20,18 @@
      "lines": [
       "tutorAllowed : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "tutorAllowed",
+        "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::tutorAllowed",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::tutorAllowed"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -88,6 +100,17 @@
      "lines": [
       "gate"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "gate",
+        "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::gate"
+       },
+       "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::gate"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -128,6 +151,28 @@
       "editorIsAttached : Boolean",
       "serverIsLive : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "editorIsAttached",
+        "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::editorIsAttached",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::editorIsAttached"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "serverIsLive",
+        "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::serverIsLive",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::serverIsLive"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -186,6 +231,26 @@
       "liveCheck",
       "editorCheck"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "liveCheck",
+        "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::liveCheck"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::liveCheck"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "editorCheck",
+        "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::editorCheck"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::editorCheck"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -226,6 +291,28 @@
       "noConflictWithDisk : Boolean",
       "planIsCurrent : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "noConflictWithDisk",
+        "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::noConflictWithDisk",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::noConflictWithDisk"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "planIsCurrent",
+        "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::planIsCurrent",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::planIsCurrent"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -284,6 +371,26 @@
       "diskCheck",
       "staleCheck"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "diskCheck",
+        "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::diskCheck"
+       },
+       "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::diskCheck"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "staleCheck",
+        "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::staleCheck"
+       },
+       "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::staleCheck"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -488,6 +595,28 @@
       "serverChoiceIsClear : Boolean",
       "serverIsLive : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "serverChoiceIsClear",
+        "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::serverChoiceIsClear",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::serverChoiceIsClear"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "serverIsLive",
+        "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::serverIsLive",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::serverIsLive"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -556,6 +685,17 @@
      "lines": [
       "liveServerFound"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "liveServerFound",
+        "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::liveServerFound"
+       },
+       "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::liveServerFound"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -759,6 +899,18 @@
      "lines": [
       "uiControlAllowed : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "uiControlAllowed",
+        "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::uiControlAllowed",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::uiControlAllowed"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -816,6 +968,17 @@
      "lines": [
       "gate"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "gate",
+        "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::gate"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::gate"
+      }
+     },
      "title": "decides"
     }
    ],

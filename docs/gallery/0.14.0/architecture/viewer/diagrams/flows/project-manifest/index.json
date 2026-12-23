@@ -20,6 +20,18 @@
      "lines": [
       "dependenciesResolve : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "dependenciesResolve",
+        "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::dependenciesResolve",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::dependenciesResolve"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -77,6 +89,17 @@
      "lines": [
       "canResolve"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "canResolve",
+        "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::canResolve"
+       },
+       "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::canResolve"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -118,6 +141,38 @@
       "onlyVerify : Boolean",
       "lockIsCurrent : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "dependenciesResolve",
+        "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::dependenciesResolve",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::dependenciesResolve"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "onlyVerify",
+        "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::onlyVerify",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::onlyVerify"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "lockIsCurrent",
+        "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::lockIsCurrent",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::lockIsCurrent"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -166,6 +221,35 @@
       "verifyOnly",
       "lockCheck"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "canResolve",
+        "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::canResolve"
+       },
+       "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::canResolve"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "verifyOnly",
+        "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::verifyOnly"
+       },
+       "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::verifyOnly"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "lockCheck",
+        "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::lockCheck"
+       },
+       "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::lockCheck"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -205,6 +289,18 @@
      "lines": [
       "archiveIsValid : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "archiveIsValid",
+        "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::archiveIsValid",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::archiveIsValid"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -251,6 +347,17 @@
      "lines": [
       "archiveCheck"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "archiveCheck",
+        "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::archiveCheck"
+       },
+       "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::archiveCheck"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -443,6 +550,18 @@
      "lines": [
       "dependentsCanFollow : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "dependentsCanFollow",
+        "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::dependentsCanFollow",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::dependentsCanFollow"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -500,6 +619,17 @@
      "lines": [
       "dependentsCheck"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "dependentsCheck",
+        "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::dependentsCheck"
+       },
+       "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow::dependentsCheck"
+      }
+     },
      "title": "decides"
     }
    ],

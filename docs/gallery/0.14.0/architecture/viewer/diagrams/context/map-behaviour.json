@@ -77,6 +77,68 @@
       "saved",
       "changedOnDisk"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The document is being made: read from the file, restored from a backup, or built by New Diagram.",
+        "isUsage": true,
+        "kind": "state",
+        "name": "opening",
+        "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::opening"
+       },
+       "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::opening"
+      },
+      "1": {
+       "props": {
+        "documentation": "A diagram from New Diagram, with no file yet. It is not marked unsaved until it is edited, or a model edit forces a node into it; VS Code keeps a backup of it.",
+        "isUsage": true,
+        "kind": "state",
+        "name": "newDiagram",
+        "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::newDiagram"
+       },
+       "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::newDiagram"
+      },
+      "2": {
+       "props": {
+        "documentation": "The diagram equals its file: just opened, reloaded from disk or reverted. A diagram undone back to the edit count of its last save is shown here too: it is unmarked, even when the file on disk has other text since.",
+        "isUsage": true,
+        "kind": "state",
+        "name": "clean",
+        "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::clean"
+       },
+       "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::clean"
+      },
+      "3": {
+       "props": {
+        "documentation": "The diagram has changes that are not in the file. VS Code keeps a backup of them, so that a closed window restores them.",
+        "isUsage": true,
+        "kind": "state",
+        "name": "dirty",
+        "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::dirty"
+       },
+       "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::dirty"
+      },
+      "4": {
+       "props": {
+        "documentation": "The diagram was just written in one piece. It is as clean as a clean diagram and says that this session saved it; an undo or a new edit makes it dirty again.",
+        "isUsage": true,
+        "kind": "state",
+        "name": "saved",
+        "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::saved"
+       },
+       "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::saved"
+      },
+      "5": {
+       "props": {
+        "documentation": "The file on disk changed while the diagram had unsaved changes (the stale state). The editor keeps both and warns the user once, on the change itself (not again at each edit); at the next save it asks: Overwrite, Revert, or dismiss, which cancels the save and keeps this state.",
+        "isUsage": true,
+        "kind": "state",
+        "name": "changedOnDisk",
+        "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::changedOnDisk"
+       },
+       "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::changedOnDisk"
+      }
+     },
      "title": "states"
     }
    ],
@@ -115,6 +177,18 @@
      "lines": [
       "crashesInWindow : Integer"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "crashesInWindow",
+        "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::crashesInWindow",
+        "type": "Integer"
+       },
+       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::crashesInWindow"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -127,6 +201,78 @@
       "stopping",
       "stopped"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The extension looks for the sysml program and runs it with --version; the status bar already says starting.",
+        "isUsage": true,
+        "kind": "state",
+        "name": "checkingProgram",
+        "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::checkingProgram"
+       },
+       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::checkingProgram"
+      },
+      "1": {
+       "props": {
+        "documentation": "The program is the right one; the extension has spawned sysml server --stdio, and the language client has not finished its start-up exchange yet.",
+        "isUsage": true,
+        "kind": "state",
+        "name": "starting",
+        "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::starting"
+       },
+       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::starting"
+      },
+      "2": {
+       "props": {
+        "documentation": "The server answers the editor. It first loads the workspace and publishes the first problems, then serves requests; the ID files are saved a short moment after a change.",
+        "isUsage": true,
+        "kind": "state",
+        "name": "running",
+        "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::running"
+       },
+       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::running"
+      },
+      "3": {
+       "props": {
+        "documentation": "The server has exited by itself; the extension waits 0.5 s, 1 s or 2 s and then starts a new one, which receives the open text again.",
+        "isUsage": true,
+        "kind": "state",
+        "name": "restarting",
+        "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::restarting"
+       },
+       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::restarting"
+      },
+      "4": {
+       "props": {
+        "documentation": "The extension does not run a server: no program was found, the program reports another version than the extension and is not started, or the server crashed four times within 60 seconds and is not restarted. The user gets the install link or Open log, and after crashes also Restart, and edits plain text without the model features.",
+        "isUsage": true,
+        "kind": "state",
+        "name": "failed",
+        "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::failed"
+       },
+       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::failed"
+      },
+      "5": {
+       "props": {
+        "documentation": "The window is closing; the extension has sent shutdown and exit, and the server saves its ID files before it ends.",
+        "isUsage": true,
+        "kind": "state",
+        "name": "stopping",
+        "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::stopping"
+       },
+       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::stopping"
+      },
+      "6": {
+       "props": {
+        "documentation": "The server has ended and the extension has released everything it owns.",
+        "isUsage": true,
+        "kind": "state",
+        "name": "stopped",
+        "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::stopped"
+       },
+       "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle::stopped"
+      }
+     },
      "title": "states"
     }
    ],
@@ -168,6 +314,58 @@
       "reconnecting",
       "closed"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The bridge has started and reads the discovery records of the workspace to find the server.",
+        "isUsage": true,
+        "kind": "state",
+        "name": "searching",
+        "qualifiedName": "StateServerAndBridge::McpBridgeConnection::searching"
+       },
+       "qualifiedName": "StateServerAndBridge::McpBridgeConnection::searching"
+      },
+      "1": {
+       "props": {
+        "documentation": "An upstream connection is open; each message of the agent is forwarded and each answer comes back.",
+        "isUsage": true,
+        "kind": "state",
+        "name": "connected",
+        "qualifiedName": "StateServerAndBridge::McpBridgeConnection::connected"
+       },
+       "qualifiedName": "StateServerAndBridge::McpBridgeConnection::connected"
+      },
+      "2": {
+       "props": {
+        "documentation": "The server closed the connection or reported an error; the bridge keeps running and waits for the next message of the agent.",
+        "isUsage": true,
+        "kind": "state",
+        "name": "disconnected",
+        "qualifiedName": "StateServerAndBridge::McpBridgeConnection::disconnected"
+       },
+       "qualifiedName": "StateServerAndBridge::McpBridgeConnection::disconnected"
+      },
+      "3": {
+       "props": {
+        "documentation": "The bridge looks for the live server of the workspace again, opens a new connection and replays the agent's initialize to it before it sends the message that is waiting. It tries this once for each message; when it fails the agent gets an error answer that says that VS Code must be open or that the server entry is stale.",
+        "isUsage": true,
+        "kind": "state",
+        "name": "reconnecting",
+        "qualifiedName": "StateServerAndBridge::McpBridgeConnection::reconnecting"
+       },
+       "qualifiedName": "StateServerAndBridge::McpBridgeConnection::reconnecting"
+      },
+      "4": {
+       "props": {
+        "documentation": "The bridge has ended: the agent closed its input, or no server could be found at the start.",
+        "isUsage": true,
+        "kind": "state",
+        "name": "closed",
+        "qualifiedName": "StateServerAndBridge::McpBridgeConnection::closed"
+       },
+       "qualifiedName": "StateServerAndBridge::McpBridgeConnection::closed"
+      }
+     },
      "title": "states"
     }
    ],

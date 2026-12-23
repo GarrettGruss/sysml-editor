@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
 import type { DiagramGroup } from "../../shared/diagram-groups.js";
 import type { Box } from "./geometry.js";
-import { groupHulls } from "./group-hulls.js";
+import { groupHulls, outlineAt } from "./group-hulls.js";
 import ELK from "elkjs/lib/elk.bundled.js";
 import { absoluteBoxes } from "./geometry.js";
 import { HULL_PAD, HULL_TITLE } from "./layout-groups.js";
@@ -102,5 +102,22 @@ describe("group outlines", () => {
     expect(h!.box.y).toBeGreaterThan(c.y + 15);
     expect(h!.box.y + h!.box.h).toBeLessThan(c.y + c.h);
     expect(h!.box.x + h!.box.w).toBeLessThan(c.x + c.w);
+  });
+});
+
+describe("outlineAt (#1029)", () => {
+  const outer = { id: "o", box: { x: 0, y: 0, w: 200, h: 100 }, title: { x: 8, y: 5, w: 40, h: 12 } }, inner = { id: "i", box: { x: 20, y: 20, w: 100, h: 60 } };
+  const frame = { x: -6, y: -6, w: 212, h: 112 };
+  it("takes the nearest outline within reach, the inner one on a tie, and its title", () => {
+    expect(outlineAt({ x: 3, y: 50 }, [outer, inner], frame, 5)).toEqual({ group: "o", title: false });
+    expect(outlineAt({ x: 21, y: 50 }, [outer, inner], frame, 5)).toEqual({ group: "i", title: false });
+    expect(outlineAt({ x: 100, y: 3 }, [outer, inner], frame, 5)).toEqual({ group: "o", title: false });
+    expect(outlineAt({ x: 30, y: 10 }, [outer, inner], frame, 1)).toEqual({ group: "o", title: true });
+  });
+  it("an outline wins over the frame border, the frame border is taken alone, the inside is not taken", () => {
+    expect(outlineAt({ x: -1, y: 50 }, [outer], frame, 5)).toEqual({ group: "o", title: false });
+    expect(outlineAt({ x: -5, y: 50 }, [outer], frame, 3)).toEqual({ frame: true });
+    expect(outlineAt({ x: 60, y: 50 }, [outer], frame, 5)).toBeUndefined();
+    expect(outlineAt({ x: 100, y: 50 }, [], undefined, 5)).toBeUndefined();
   });
 });

@@ -351,6 +351,10 @@ export interface RelationsState {
   node?: string;
   /** What Open Inside would do, for a selected node. */
   inside?: string;
+  /** For a selected node: whether Open Inside has anything to open from here (#1033). Absent: not answered. */
+  canOpenInside?: boolean;
+  /** Why it has not, for the tooltip of the disabled button and the menu item. */
+  openInsideWhy?: string;
   groups: RelationGroup[];
 }
 
@@ -388,7 +392,7 @@ export type WebviewToHost =
   | { type: "crossings"; edgeCrossings: number; pairs: CrossingPair[]; intents?: IntentFailureReport[]; /** The bar of the drawing (D217). */ bar?: BarSummary }
   /** `generation` is that of the last render the edit was made on. */
   | { type: "edit"; edit: DiagramEdit; generation?: number }
-  | { type: "selection"; ids: string[] }
+  | { type: "selection"; ids: string[]; /** A selected row of a compartment (the qualified name of its element), or the description of the node (#1034). */ row?: string; doc?: true }
   /** The live region said this (D195); the host keeps the last one for `sysml_ui_state`. */
   | { type: "announced"; text: string }
   /** The node or edge id under the pointer; `id` absent when the pointer left the diagram. Throttled by the webview. */

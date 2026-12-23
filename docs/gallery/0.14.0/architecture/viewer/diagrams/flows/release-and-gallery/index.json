@@ -20,6 +20,18 @@
      "lines": [
       "branchIsDeploy : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "branchIsDeploy",
+        "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::branchIsDeploy",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::branchIsDeploy"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -66,6 +78,17 @@
      "lines": [
       "branchCheck"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "branchCheck",
+        "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::branchCheck"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::branchCheck"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -106,6 +129,28 @@
       "versionMatchesTag : Boolean",
       "installerPassed : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "versionMatchesTag",
+        "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::versionMatchesTag",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::versionMatchesTag"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "installerPassed",
+        "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::installerPassed",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::installerPassed"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -175,6 +220,26 @@
       "versionCheck",
       "installerCheck"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "versionCheck",
+        "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::versionCheck"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::versionCheck"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "installerCheck",
+        "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::installerCheck"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::installerCheck"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -214,6 +279,18 @@
      "lines": [
       "siteWasBuilt : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "siteWasBuilt",
+        "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::siteWasBuilt",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::siteWasBuilt"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -260,6 +337,17 @@
      "lines": [
       "siteCheck"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "siteCheck",
+        "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::siteCheck"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::siteCheck"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -299,6 +387,18 @@
      "lines": [
       "documentIsComplete : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "documentIsComplete",
+        "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::documentIsComplete",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::documentIsComplete"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -378,6 +478,17 @@
      "lines": [
       "caseCheck"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "caseCheck",
+        "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::caseCheck"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::caseCheck"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -477,6 +588,18 @@
      "lines": [
       "elementHasDiagramInside : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "elementHasDiagramInside",
+        "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::elementHasDiagramInside",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::elementHasDiagramInside"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -523,6 +646,17 @@
      "lines": [
       "insideCheck"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "insideCheck",
+        "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::insideCheck"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::insideCheck"
+      }
+     },
      "title": "decides"
     }
    ],

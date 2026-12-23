@@ -72,7 +72,7 @@ describe("lifeline quick handle (#680)", () => {
   it("is kept on the line below the part box and above its end", () => {
     expect(lifelineHandle(box, 40, 20, 10)).toBeUndefined();
     expect(lifelineHandle(box, 40, 41, 10)!.y + 5).toBe(50);
-    expect(lifelineHandle(box, 40, 999, 10)!.y + 5).toBe(395);
+    expect(lifelineHandle(box, 40, 999, 10)!.y + 5).toBe(388); // 7 above the end: clear of the resize handle at the bottom (#1036)
   });
   it("the place in time order comes from the pointer height, before the first message too", () => {
     const rows = [100, 150, 200];

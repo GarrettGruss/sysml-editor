@@ -1,4 +1,4 @@
-_Exported from package `ReqTextFirstAuthoring` on 2026-12-22T23:41:16Z. A snapshot: regenerate it to refresh._
+_Exported from package `ReqTextFirstAuthoring` on 2026-12-23T21:39:37Z. A snapshot: regenerate it to refresh._
 
 | Number | Id | Name | Satisfied by | Verification method | Verified by | Status |
 | --- | --- | --- | --- | --- | --- | --- |

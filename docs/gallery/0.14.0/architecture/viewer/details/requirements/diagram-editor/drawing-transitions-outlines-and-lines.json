@@ -179,7 +179,7 @@
   ]
  },
  "n7": {
-  "documentation": "The outline of a layout group that lies inside a box SHALL be drawn above the fill of the boxes its members lie in and below the members of the group and the lines, in the editor, in exports, in the Markdown preview and in the web viewer, in every theme. Hit test and selection of the outline SHALL stay as they are.",
+  "documentation": "The outline of a layout group that lies inside a box SHALL be drawn above the fill of the boxes its members lie in and below the members of the group and the lines, in the editor, in exports, in the Markdown preview and in the web viewer, in every theme.",
   "kind": "requirement",
   "name": "TheOutlineOfAGroupIsSeenInsideABox",
   "owner": "ReqDiagramEditor::DiagramEditorCapability",

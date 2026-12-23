@@ -546,7 +546,8 @@ DED-78	diagram-editor	Multi-select with modifiers
 DED-78.1	diagram-editor	Multi-select with modifiers :: Ctrl+click on a fresh diagram	
 DED-78.2	diagram-editor	Multi-select with modifiers :: Shift+click on a transition	
 DED-79	diagram-editor	Quick-connect handles stay reachable	
-DED-79.1	diagram-editor	Quick-connect handles stay reachable :: Hover then drag	
+DED-79.1	diagram-editor	Quick-connect handles stay reachable :: Select, then drag	
+DED-79.2	diagram-editor	Quick-connect handles stay reachable :: Hover shows nothing	
 DED-80	diagram-editor	Outside click confirms a route	
 DED-80.1	diagram-editor	Outside click confirms a route :: Click outside the part def	
 DED-81	diagram-editor	Context menu stays visible	
@@ -598,10 +599,12 @@ DED-95.2	diagram-editor	Looking inside never writes a file :: Existing diagrams 
 DED-96	diagram-editor	Nothing inside	
 DED-96.1	diagram-editor	Nothing inside :: Empty part	
 DED-96.2	diagram-editor	Nothing inside :: Unresolved node	
+DED-96.3	diagram-editor	Nothing inside :: Parameter pin	
 DED-97	diagram-editor	Ways to open inside	
 DED-97.1	diagram-editor	Ways to open inside :: Same result	
 DED-97.2	diagram-editor	Ways to open inside :: Button without a node	
 DED-97.3	diagram-editor	Ways to open inside :: Double-click	
+DED-97.4	diagram-editor	Ways to open inside :: Nothing to open	
 DED-98	diagram-editor	Shown In from the diagram	
 DED-98.1	diagram-editor	Shown In from the diagram :: Shown In	
 DED-99	diagram-editor	Go Up	
@@ -631,6 +634,8 @@ DED-106.2	diagram-editor	Navigation aids are not part of the diagram :: Screensh
 DED-107	diagram-editor	Breadcrumb	
 DED-107.1	diagram-editor	Breadcrumb :: Path of a diagram opened directly	
 DED-107.2	diagram-editor	Breadcrumb :: Go up by the path	
+DED-107.3	diagram-editor	Breadcrumb :: Element with two diagrams	
+DED-107.4	diagram-editor	Breadcrumb :: Open Inside from one of two diagrams	
 DED-108	diagram-editor	The path shows where the user came from	
 DED-108.1	diagram-editor	The path shows where the user came from :: Usage remembered	
 DED-108.2	diagram-editor	The path shows where the user came from :: Forgotten after closing	
@@ -689,6 +694,18 @@ DED-128.1	diagram-editor	Lines of an automatic layout do not lie on one track ::
 DED-128.2	diagram-editor	Lines of an automatic layout do not lie on one track :: An overlap that cannot be removed	
 DED-128.3	diagram-editor	Lines of an automatic layout do not lie on one track :: More lines than vertices	
 DED-128.4	diagram-editor	Lines of an automatic layout do not lie on one track :: Two lines that look like one	
+DED-129	diagram-editor	The frame border and the outline of a group take the pointer	
+DED-129.1	diagram-editor	The frame border and the outline of a group take the pointer :: Select the frame by its border	
+DED-129.2	diagram-editor	The frame border and the outline of a group take the pointer :: Select a group by its outline	
+DED-129.3	diagram-editor	The frame border and the outline of a group take the pointer :: Drag the outline	
+DED-129.4	diagram-editor	The frame border and the outline of a group take the pointer :: Nested outlines	
+DED-129.5	diagram-editor	The frame border and the outline of a group take the pointer :: A line wins	
+DED-130	diagram-editor	The frame text stands at the top of the frame	
+DED-130.1	diagram-editor	The frame text stands at the top of the frame :: Frame text above the drawing	
+DED-131	diagram-editor	Every compartment row and the description can be selected	
+DED-131.1	diagram-editor	Every compartment row and the description can be selected :: Attribute row	
+DED-131.2	diagram-editor	Every compartment row and the description can be selected :: Description	
+DED-131.3	diagram-editor	Every compartment row and the description can be selected :: Delete with a row selected	
 DFI-01	diagram-files	Separate diagram file	
 DFI-01.1	diagram-files	Separate diagram file :: Moving a node	
 DFI-01.2	diagram-files	Separate diagram file :: Deleting the diagram	

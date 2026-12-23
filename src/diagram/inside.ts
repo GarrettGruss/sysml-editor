@@ -179,6 +179,8 @@ export interface PathLevel {
   choose?: RootedDiagram[];
   /** On the level of an origin diagram: the node to select there, as Go Up does. Other levels select the element of the next level. */
   nodeId?: string;
+  /** The last level is the title of the open diagram, which its element shares with other diagrams (#1032). */
+  title?: true;
 }
 
 function ownersOf(e: Element): Element[] {
@@ -197,21 +199,42 @@ function levelFor(e: Element, rootedAt: RootedAt): PathLevel {
   return { ...textLevel(e), ...(found.length === 1 ? { uri: found[0]!.uri } : {}), ...(found.length > 1 ? { choose: found } : {}) };
 }
 
+/** The file name without its folder and `.sysmld`. */
+const fileTitle = (uri: string): string => { const n = uri.split("/").at(-1) ?? uri; try { return decodeURIComponent(n).replace(/\.sysmld$/, ""); } catch { return n.replace(/\.sysmld$/, ""); } };
+
+/** The title of the diagram `uri` in a path (#1032): the title of its frame, else its file name; the file name too when another diagram of the root has the same title. */
+function pathTitle(ctx: DrillContext, uri: string, all: readonly RootedDiagram[]): string {
+  const frame = (u: string) => ctx.diagram(u)?.doc.frame?.title?.trim() || undefined;
+  const title = frame(uri);
+  return title === undefined || all.some((o) => o.uri !== uri && (frame(o.uri) ?? fileTitle(o.uri)) === title) ? fileTitle(uri) : title;
+}
+
+/**
+ * The last levels of a path: the level of `root` (or `level`, its text), and, when `root` is the root of several diagrams and the open one
+ * (`self`) is among them, the level of the element lists them and a last level, the current page, holds the title of the open diagram.
+ */
+function endOf(ctx: DrillContext, root: Element | undefined, self: string | undefined, level: PathLevel): PathLevel[] {
+  const found = root && self !== undefined ? ctx.rootedAt(root) : [];
+  if (found.length < 2 || !found.some((f) => f.uri === self)) return [level];
+  return [{ ...level, choose: found }, { label: pathTitle(ctx, self!, found), title: true }];
+}
+
 /**
  * The path above the diagram rooted at `root` (D185). Without an origin, or when the origin diagram is gone: the owners of `root` from the
  * outermost package, then the root. With one: the origin's path, the nodes that contain the opened node (without the origin's root), then
  * the opened element (`name : Definition` when the diagram is the definition's). When the opened element is gone, the root stands for it.
- * Everything is read from the model as it is now. The last level is the current diagram and is never a button.
+ * Everything is read from the model as it is now. The last level is the current diagram and is never a button. When `self` (the uri of the
+ * open diagram) is given and its root is the root of several diagrams, the path ends with the title of the open diagram (#1032).
  */
-export function pathOf(ctx: DrillContext, root: Element | undefined, origin?: Origin): PathLevel[] {
+export function pathOf(ctx: DrillContext, root: Element | undefined, origin?: Origin, self?: string): PathLevel[] {
   const from = origin && ctx.diagram(origin.uri);
-  if (!origin || !from) return root ? [...ownersOf(root).filter((o) => o.name !== undefined).map((o) => levelFor(o, ctx.rootedAt)), textLevel(root)] : [];
+  if (!origin || !from) return root ? [...ownersOf(root).filter((o) => o.name !== undefined).map((o) => levelFor(o, ctx.rootedAt)), ...endOf(ctx, root, self, textLevel(root))] : [];
   const opened = openedNode(ctx, root, origin);
-  const prefix = pathOf(ctx, from.root, origin.parent);
+  const prefix = pathOf(ctx, from.root, origin.parent, origin.uri);
   // An origin level opens the origin diagram, whatever other diagrams its element is the root of.
   const last = prefix.pop() ?? { label: from.doc.root };
   prefix.push({ ...last, uri: origin.uri, ...(opened ? { nodeId: opened.nodeId } : {}) });
-  if (!opened) return root ? [...prefix, textLevel(root)] : prefix;
+  if (!opened) return root ? [...prefix, ...endOf(ctx, root, self, textLevel(root))] : prefix;
   const containers: PathLevel[] = [];
   const seen = new Set([opened.nodeId]);
   for (let n = from.doc.nodes.find((x) => x.id === opened.nodeId); n?.parent !== undefined && !seen.has(n.parent); ) {
@@ -222,7 +245,7 @@ export function pathOf(ctx: DrillContext, root: Element | undefined, origin?: Or
     n = from.doc.nodes.find((x) => x.id === up);
   }
   const viaDefinition = root !== undefined && root !== opened.element && definitionOf(ctx.index, opened.element) === root;
-  return [...prefix, ...containers, textLevel(opened.element, viaDefinition ? `${labelOf(opened.element)} : ${labelOf(root)}` : undefined)];
+  return [...prefix, ...containers, ...endOf(ctx, root, self, textLevel(opened.element, viaDefinition ? `${labelOf(opened.element)} : ${labelOf(root!)}` : undefined))];
 }
 
 /** A diagram Go Up can open, and the node to select and reveal in it. Without `nodeId` nothing is selected and the drawing is fitted. */

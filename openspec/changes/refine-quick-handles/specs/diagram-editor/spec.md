@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Quick-connect handles
-Hovering or keyboard-selecting a state, an Action Flow node (action, decision, merge, fork, join, start, final, subject to its allowed sides) or a Sequence View lifeline SHALL show a small box at each allowed side, kept for a 200 ms grace after the pointer leaves. Dragging from one SHALL start a connection leaving from that side with the ghost line and highlighted valid targets. Dropping on a node SHALL write the relation like the palette tool. Dropping on empty canvas SHALL open a picker of valid node kinds, most likely first; choosing one SHALL create the node and the line as one model edit and one undo step, saved at once. Escape SHALL cancel and write nothing.
+Selecting (by mouse or keyboard) one state, an Action Flow node (action, decision, merge, fork, join, start, final, subject to its allowed sides) or a Sequence View lifeline SHALL show a small box at each allowed side for as long as it is the one selected node, wherever the pointer is; a pointer over another node SHALL show nothing, and a press on a node that is not selected SHALL select it and never start a line. A handle and a resize handle of the same node SHALL stay apart at every zoom. Dragging from one SHALL start a connection leaving from that side with the ghost line and highlighted valid targets. Dropping on a node SHALL write the relation like the palette tool. Dropping on empty canvas SHALL open a picker of valid node kinds, most likely first; choosing one SHALL create the node and the line as one model edit and one undo step, saved at once. Escape SHALL cancel and write nothing.
 
 #### Scenario: Handle to another state
 - **WHEN** the user drags from the right handle of `idle` onto `running`

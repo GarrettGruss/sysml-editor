@@ -1,6 +1,6 @@
 # Requirements and who satisfies them
 
-24 capabilities, 515 requirements, 831 acceptance criteria. A cell says how many requirements of the capability are satisfied by components of the subsystem (shown from three requirements or a fifth on). The complete mapping is in the matrix of each capability.
+24 capabilities, 518 requirements, 845 acceptance criteria. A cell says how many requirements of the capability are satisfied by components of the subsystem (shown from three requirements or a fifth on). The complete mapping is in the matrix of each capability.
 
 | Capability | Requirements | of these out of scope | Criteria | RustCore | ExtensionHost | Cli | DiagramWebview | McpServer | LanguageServer | BuildRelease | RequirementsWebview | MarkdownPreview | SysmlPhysical | WebViewer |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -9,7 +9,7 @@
 | agent-integration ([document](documents/agent-integration.md), [matrix](matrix/agent-integration.md)) | 48 |  | 95 | 25 | 9 |  | 3 | 22 |  |  |  |  |  |  |
 | architecture-constraints ([document](documents/architecture-constraints.md), [matrix](matrix/architecture-constraints.md)) | 23 | 4 | 0 | 4 | 8 | 3 |  | 3 | 3 | 7 |  |  |  |  |
 | cli ([document](documents/cli.md), [matrix](matrix/cli.md)) | 12 |  | 27 | 4 |  | 12 |  |  |  |  |  |  |  |  |
-| diagram-editor ([document](documents/diagram-editor.md), [matrix](matrix/diagram-editor.md)) | 128 |  | 234 | 24 | 65 |  | 87 | 3 |  |  |  |  |  |  |
+| diagram-editor ([document](documents/diagram-editor.md), [matrix](matrix/diagram-editor.md)) | 131 |  | 248 | 24 | 66 |  | 90 | 3 |  |  |  |  |  |  |
 | diagram-files ([document](documents/diagram-files.md), [matrix](matrix/diagram-files.md)) | 15 |  | 26 | 6 | 12 |  | 4 |  |  |  |  |  |  |  |
 | diagram-layout ([document](documents/diagram-layout.md), [matrix](matrix/diagram-layout.md)) | 20 | 1 | 39 | 11 | 10 | 3 | 9 |  |  |  |  |  |  |  |
 | diagram-swimlanes ([document](documents/diagram-swimlanes.md), [matrix](matrix/diagram-swimlanes.md)) | 12 |  | 21 | 4 | 8 |  | 6 |  |  |  |  |  |  |  |

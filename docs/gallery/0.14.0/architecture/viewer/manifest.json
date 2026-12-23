@@ -135,7 +135,20 @@
      },
      {
       "label": "EditorContext",
-      "qualifiedName": "Context::EditorContext"
+      "qualifiedName": "Context::EditorContext",
+      "to": [
+       "context/c1-people-and-vs-code",
+       "context/c2-agents-and-pipelines",
+       "context/c4-github",
+       "context/map-requirements-agents-cli-viewing",
+       "context/map-requirements-diagram-editor",
+       "context/map-requirements-requirements-dodaf-physical",
+       "context/map-requirements-text-model-project"
+      ]
+     },
+     {
+      "label": "People and VS Code",
+      "title": true
      }
     ]
    },
@@ -198,7 +211,20 @@
      },
      {
       "label": "EditorContext",
-      "qualifiedName": "Context::EditorContext"
+      "qualifiedName": "Context::EditorContext",
+      "to": [
+       "context/c1-people-and-vs-code",
+       "context/c2-agents-and-pipelines",
+       "context/c4-github",
+       "context/map-requirements-agents-cli-viewing",
+       "context/map-requirements-diagram-editor",
+       "context/map-requirements-requirements-dodaf-physical",
+       "context/map-requirements-text-model-project"
+      ]
+     },
+     {
+      "label": "Agents and pipelines",
+      "title": true
      }
     ]
    },
@@ -343,7 +369,20 @@
      },
      {
       "label": "SysMLEditor",
-      "qualifiedName": "SystemStructure::SysMLEditor"
+      "qualifiedName": "SystemStructure::SysMLEditor",
+      "to": [
+       "context/c3-who-touches-the-files",
+       "system/s0-subsystems",
+       "system/s1-text-server-and-command-line",
+       "system/s2-pages-that-draw",
+       "system/s3-agent-tools-in-the-editor",
+       "system/s4-agent-tools-and-the-core",
+       "system/s5-build-and-release"
+      ]
+     },
+     {
+      "label": "Who touches the user's files",
+      "title": true
      }
     ]
    },
@@ -406,7 +445,20 @@
      },
      {
       "label": "EditorContext",
-      "qualifiedName": "Context::EditorContext"
+      "qualifiedName": "Context::EditorContext",
+      "to": [
+       "context/c1-people-and-vs-code",
+       "context/c2-agents-and-pipelines",
+       "context/c4-github",
+       "context/map-requirements-agents-cli-viewing",
+       "context/map-requirements-diagram-editor",
+       "context/map-requirements-requirements-dodaf-physical",
+       "context/map-requirements-text-model-project"
+      ]
+     },
+     {
+      "label": "GitHub",
+      "title": true
      }
     ]
    },
@@ -593,7 +645,20 @@
      },
      {
       "label": "SysMLEditor",
-      "qualifiedName": "SystemStructure::SysMLEditor"
+      "qualifiedName": "SystemStructure::SysMLEditor",
+      "to": [
+       "context/c3-who-touches-the-files",
+       "system/s0-subsystems",
+       "system/s1-text-server-and-command-line",
+       "system/s2-pages-that-draw",
+       "system/s3-agent-tools-in-the-editor",
+       "system/s4-agent-tools-and-the-core",
+       "system/s5-build-and-release"
+      ]
+     },
+     {
+      "label": "What runs where",
+      "title": true
      }
     ]
    },
@@ -710,7 +775,20 @@
      },
      {
       "label": "SysMLEditor",
-      "qualifiedName": "SystemStructure::SysMLEditor"
+      "qualifiedName": "SystemStructure::SysMLEditor",
+      "to": [
+       "context/c3-who-touches-the-files",
+       "system/s0-subsystems",
+       "system/s1-text-server-and-command-line",
+       "system/s2-pages-that-draw",
+       "system/s3-agent-tools-in-the-editor",
+       "system/s4-agent-tools-and-the-core",
+       "system/s5-build-and-release"
+      ]
+     },
+     {
+      "label": "Text, server and command line",
+      "title": true
      }
     ]
    },
@@ -839,7 +917,20 @@
      },
      {
       "label": "SysMLEditor",
-      "qualifiedName": "SystemStructure::SysMLEditor"
+      "qualifiedName": "SystemStructure::SysMLEditor",
+      "to": [
+       "context/c3-who-touches-the-files",
+       "system/s0-subsystems",
+       "system/s1-text-server-and-command-line",
+       "system/s2-pages-that-draw",
+       "system/s3-agent-tools-in-the-editor",
+       "system/s4-agent-tools-and-the-core",
+       "system/s5-build-and-release"
+      ]
+     },
+     {
+      "label": "Pages that draw",
+      "title": true
      }
     ]
    },
@@ -954,7 +1045,20 @@
      },
      {
       "label": "SysMLEditor",
-      "qualifiedName": "SystemStructure::SysMLEditor"
+      "qualifiedName": "SystemStructure::SysMLEditor",
+      "to": [
+       "context/c3-who-touches-the-files",
+       "system/s0-subsystems",
+       "system/s1-text-server-and-command-line",
+       "system/s2-pages-that-draw",
+       "system/s3-agent-tools-in-the-editor",
+       "system/s4-agent-tools-and-the-core",
+       "system/s5-build-and-release"
+      ]
+     },
+     {
+      "label": "Agent tools in the editor",
+      "title": true
      }
     ]
    },
@@ -1052,7 +1156,20 @@
      },
      {
       "label": "SysMLEditor",
-      "qualifiedName": "SystemStructure::SysMLEditor"
+      "qualifiedName": "SystemStructure::SysMLEditor",
+      "to": [
+       "context/c3-who-touches-the-files",
+       "system/s0-subsystems",
+       "system/s1-text-server-and-command-line",
+       "system/s2-pages-that-draw",
+       "system/s3-agent-tools-in-the-editor",
+       "system/s4-agent-tools-and-the-core",
+       "system/s5-build-and-release"
+      ]
+     },
+     {
+      "label": "Agent tools and the core",
+      "title": true
      }
     ]
    },
@@ -1209,7 +1326,20 @@
      },
      {
       "label": "SysMLEditor",
-      "qualifiedName": "SystemStructure::SysMLEditor"
+      "qualifiedName": "SystemStructure::SysMLEditor",
+      "to": [
+       "context/c3-who-touches-the-files",
+       "system/s0-subsystems",
+       "system/s1-text-server-and-command-line",
+       "system/s2-pages-that-draw",
+       "system/s3-agent-tools-in-the-editor",
+       "system/s4-agent-tools-and-the-core",
+       "system/s5-build-and-release"
+      ]
+     },
+     {
+      "label": "Build and release",
+      "title": true
      }
     ]
    },
@@ -1243,7 +1373,16 @@
      },
      {
       "label": "BuildRelease",
-      "qualifiedName": "BuildReleaseStructure::BuildRelease"
+      "qualifiedName": "BuildReleaseStructure::BuildRelease",
+      "to": [
+       "allocation/build-release",
+       "satisfaction/build-release",
+       "structure/build-release"
+      ]
+     },
+     {
+      "label": "Build release: structure",
+      "title": true
      }
     ]
    },
@@ -1314,7 +1453,16 @@
      },
      {
       "label": "Cli",
-      "qualifiedName": "CliStructure::Cli"
+      "qualifiedName": "CliStructure::Cli",
+      "to": [
+       "allocation/cli-manifest-commands-diagram-list-commands",
+       "satisfaction/cli",
+       "structure/cli"
+      ]
+     },
+     {
+      "label": "CLI: structure",
+      "title": true
      }
     ]
    },
@@ -1347,7 +1495,15 @@
      },
      {
       "label": "ToolingCommands",
-      "qualifiedName": "CliStructure::ToolingCommands"
+      "qualifiedName": "CliStructure::ToolingCommands",
+      "to": [
+       "allocation/cli/tooling-commands",
+       "structure/cli/tooling-commands"
+      ]
+     },
+     {
+      "label": "Tooling commands: structure",
+      "title": true
      }
     ]
    },
@@ -1395,7 +1551,18 @@
      },
      {
       "label": "DiagramWebview",
-      "qualifiedName": "DiagramWebviewStructure::DiagramWebview"
+      "qualifiedName": "DiagramWebviewStructure::DiagramWebview",
+      "to": [
+       "allocation/diagram-webview-auto-layout-palette-and-properties",
+       "satisfaction/diagram-webview",
+       "structure/diagram-webview-drawing",
+       "structure/diagram-webview-gestures-and-keys",
+       "structure/diagram-webview-panels"
+      ]
+     },
+     {
+      "label": "Diagram webview: Drawing a diagram",
+      "title": true
      }
     ]
    },
@@ -1455,7 +1622,18 @@
      },
      {
       "label": "DiagramWebview",
-      "qualifiedName": "DiagramWebviewStructure::DiagramWebview"
+      "qualifiedName": "DiagramWebviewStructure::DiagramWebview",
+      "to": [
+       "allocation/diagram-webview-auto-layout-palette-and-properties",
+       "satisfaction/diagram-webview",
+       "structure/diagram-webview-drawing",
+       "structure/diagram-webview-gestures-and-keys",
+       "structure/diagram-webview-panels"
+      ]
+     },
+     {
+      "label": "Diagram webview: What the user does on the canvas",
+      "title": true
      }
     ]
    },
@@ -1503,7 +1681,18 @@
      },
      {
       "label": "DiagramWebview",
-      "qualifiedName": "DiagramWebviewStructure::DiagramWebview"
+      "qualifiedName": "DiagramWebviewStructure::DiagramWebview",
+      "to": [
+       "allocation/diagram-webview-auto-layout-palette-and-properties",
+       "satisfaction/diagram-webview",
+       "structure/diagram-webview-drawing",
+       "structure/diagram-webview-gestures-and-keys",
+       "structure/diagram-webview-panels"
+      ]
+     },
+     {
+      "label": "Diagram webview: Palette and Properties",
+      "title": true
      }
     ]
    },
@@ -1540,7 +1729,19 @@
      },
      {
       "label": "DiagramEditor",
-      "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor"
+      "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor",
+      "to": [
+       "allocation/extension-host/diagram-editor-diagram-commands-diagram-agent-service",
+       "allocation/extension-host/diagram-editor-diagram-editor-panel-diagram-navigation",
+       "allocation/extension-host/diagram-editor-diagram-lint",
+       "structure/extension-host/diagram-editor-agents-and-checks",
+       "structure/extension-host/diagram-editor-commands",
+       "structure/extension-host/diagram-editor-panel-and-state"
+      ]
+     },
+     {
+      "label": "Diagram editor: Opening and drawing a diagram",
+      "title": true
      }
     ]
    },
@@ -1577,7 +1778,19 @@
      },
      {
       "label": "DiagramEditor",
-      "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor"
+      "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor",
+      "to": [
+       "allocation/extension-host/diagram-editor-diagram-commands-diagram-agent-service",
+       "allocation/extension-host/diagram-editor-diagram-editor-panel-diagram-navigation",
+       "allocation/extension-host/diagram-editor-diagram-lint",
+       "structure/extension-host/diagram-editor-agents-and-checks",
+       "structure/extension-host/diagram-editor-commands",
+       "structure/extension-host/diagram-editor-panel-and-state"
+      ]
+     },
+     {
+      "label": "Diagram editor: The commands of a diagram",
+      "title": true
      }
     ]
    },
@@ -1614,7 +1827,19 @@
      },
      {
       "label": "DiagramEditor",
-      "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor"
+      "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor",
+      "to": [
+       "allocation/extension-host/diagram-editor-diagram-commands-diagram-agent-service",
+       "allocation/extension-host/diagram-editor-diagram-editor-panel-diagram-navigation",
+       "allocation/extension-host/diagram-editor-diagram-lint",
+       "structure/extension-host/diagram-editor-agents-and-checks",
+       "structure/extension-host/diagram-editor-commands",
+       "structure/extension-host/diagram-editor-panel-and-state"
+      ]
+     },
+     {
+      "label": "Diagram editor: Agent tools and warnings",
+      "title": true
      }
     ]
    },
@@ -1746,7 +1971,21 @@
      },
      {
       "label": "ExtensionHost",
-      "qualifiedName": "ExtensionHostStructure::ExtensionHost"
+      "qualifiedName": "ExtensionHostStructure::ExtensionHost",
+      "to": [
+       "satisfaction/extension-host-agents-command-line-and-viewing",
+       "satisfaction/extension-host-diagram-editor",
+       "satisfaction/extension-host-requirements-dodaf-and-physical-model",
+       "satisfaction/extension-host-text-model-and-project",
+       "structure/extension-host-diagram-editor-links",
+       "structure/extension-host-model-editing-and-the-tree",
+       "structure/extension-host-runtime-and-shared-model",
+       "structure/extension-host-shared-model-use"
+      ]
+     },
+     {
+      "label": "Extension host: Start-up and the shared model",
+      "title": true
      }
     ]
    },
@@ -1853,7 +2092,21 @@
      },
      {
       "label": "ExtensionHost",
-      "qualifiedName": "ExtensionHostStructure::ExtensionHost"
+      "qualifiedName": "ExtensionHostStructure::ExtensionHost",
+      "to": [
+       "satisfaction/extension-host-agents-command-line-and-viewing",
+       "satisfaction/extension-host-diagram-editor",
+       "satisfaction/extension-host-requirements-dodaf-and-physical-model",
+       "satisfaction/extension-host-text-model-and-project",
+       "structure/extension-host-diagram-editor-links",
+       "structure/extension-host-model-editing-and-the-tree",
+       "structure/extension-host-runtime-and-shared-model",
+       "structure/extension-host-shared-model-use"
+      ]
+     },
+     {
+      "label": "Extension host: Editing the model from the host",
+      "title": true
      }
     ]
    },
@@ -1972,7 +2225,21 @@
      },
      {
       "label": "ExtensionHost",
-      "qualifiedName": "ExtensionHostStructure::ExtensionHost"
+      "qualifiedName": "ExtensionHostStructure::ExtensionHost",
+      "to": [
+       "satisfaction/extension-host-agents-command-line-and-viewing",
+       "satisfaction/extension-host-diagram-editor",
+       "satisfaction/extension-host-requirements-dodaf-and-physical-model",
+       "satisfaction/extension-host-text-model-and-project",
+       "structure/extension-host-diagram-editor-links",
+       "structure/extension-host-model-editing-and-the-tree",
+       "structure/extension-host-runtime-and-shared-model",
+       "structure/extension-host-shared-model-use"
+      ]
+     },
+     {
+      "label": "Extension host: The diagram editor and the other components",
+      "title": true
      }
     ]
    },
@@ -2091,7 +2358,21 @@
      },
      {
       "label": "ExtensionHost",
-      "qualifiedName": "ExtensionHostStructure::ExtensionHost"
+      "qualifiedName": "ExtensionHostStructure::ExtensionHost",
+      "to": [
+       "satisfaction/extension-host-agents-command-line-and-viewing",
+       "satisfaction/extension-host-diagram-editor",
+       "satisfaction/extension-host-requirements-dodaf-and-physical-model",
+       "satisfaction/extension-host-text-model-and-project",
+       "structure/extension-host-diagram-editor-links",
+       "structure/extension-host-model-editing-and-the-tree",
+       "structure/extension-host-runtime-and-shared-model",
+       "structure/extension-host-shared-model-use"
+      ]
+     },
+     {
+      "label": "Extension host: Who uses the shared model code",
+      "title": true
      }
     ]
    },
@@ -2124,7 +2405,15 @@
      },
      {
       "label": "Runtime",
-      "qualifiedName": "ExtensionHostStructure::Runtime"
+      "qualifiedName": "ExtensionHostStructure::Runtime",
+      "to": [
+       "allocation/extension-host/runtime",
+       "structure/extension-host/runtime"
+      ]
+     },
+     {
+      "label": "Runtime: structure",
+      "title": true
      }
     ]
    },
@@ -2157,7 +2446,15 @@
      },
      {
       "label": "ModelEditing",
-      "qualifiedName": "ExtensionHostStructure::ModelEditing"
+      "qualifiedName": "ExtensionHostStructure::ModelEditing",
+      "to": [
+       "allocation/extension-host/model-editing",
+       "structure/extension-host/model-editing"
+      ]
+     },
+     {
+      "label": "Model editing: structure",
+      "title": true
      }
     ]
    },
@@ -2190,7 +2487,15 @@
      },
      {
       "label": "ModelTree",
-      "qualifiedName": "ExtensionHostStructure::ModelTree"
+      "qualifiedName": "ExtensionHostStructure::ModelTree",
+      "to": [
+       "allocation/extension-host/model-tree",
+       "structure/extension-host/model-tree"
+      ]
+     },
+     {
+      "label": "Model tree: structure",
+      "title": true
      }
     ]
    },
@@ -2223,7 +2528,15 @@
      },
      {
       "label": "SharedModel",
-      "qualifiedName": "ExtensionHostStructure::SharedModel"
+      "qualifiedName": "ExtensionHostStructure::SharedModel",
+      "to": [
+       "allocation/extension-host/shared-model",
+       "structure/extension-host/shared-model"
+      ]
+     },
+     {
+      "label": "Shared model: structure",
+      "title": true
      }
     ]
    },
@@ -2269,7 +2582,16 @@
      },
      {
       "label": "LanguageServer",
-      "qualifiedName": "LanguageServerStructure::LanguageServer"
+      "qualifiedName": "LanguageServerStructure::LanguageServer",
+      "to": [
+       "allocation/language-server",
+       "satisfaction/language-server",
+       "structure/language-server"
+      ]
+     },
+     {
+      "label": "Language server: structure",
+      "title": true
      }
     ]
    },
@@ -2324,7 +2646,16 @@
      },
      {
       "label": "MarkdownPreview",
-      "qualifiedName": "MarkdownPreviewStructure::MarkdownPreview"
+      "qualifiedName": "MarkdownPreviewStructure::MarkdownPreview",
+      "to": [
+       "allocation/markdown-preview",
+       "satisfaction/markdown-preview",
+       "structure/markdown-preview"
+      ]
+     },
+     {
+      "label": "Markdown preview: structure",
+      "title": true
      }
     ]
    },
@@ -2371,7 +2702,16 @@
      },
      {
       "label": "McpServer",
-      "qualifiedName": "McpServerStructure::McpServer"
+      "qualifiedName": "McpServerStructure::McpServer",
+      "to": [
+       "allocation/mcp-server-http-server-agent-guides",
+       "satisfaction/mcp-server",
+       "structure/mcp-server"
+      ]
+     },
+     {
+      "label": "MCP server: structure",
+      "title": true
      }
     ]
    },
@@ -2404,7 +2744,15 @@
      },
      {
       "label": "Integration",
-      "qualifiedName": "McpServerStructure::Integration"
+      "qualifiedName": "McpServerStructure::Integration",
+      "to": [
+       "allocation/mcp-server/integration",
+       "structure/mcp-server/integration"
+      ]
+     },
+     {
+      "label": "Integration: structure",
+      "title": true
      }
     ]
    },
@@ -2438,7 +2786,16 @@
      },
      {
       "label": "SysmlPhysical",
-      "qualifiedName": "SysmlPhysicalStructure::SysmlPhysical"
+      "qualifiedName": "SysmlPhysicalStructure::SysmlPhysical",
+      "to": [
+       "allocation/sysml-physical",
+       "satisfaction/sysml-physical",
+       "structure/sysml-physical"
+      ]
+     },
+     {
+      "label": "SysML physical: structure",
+      "title": true
      }
     ]
    },
@@ -2484,7 +2841,16 @@
      },
      {
       "label": "RequirementsWebview",
-      "qualifiedName": "RequirementsWebviewStructure::RequirementsWebview"
+      "qualifiedName": "RequirementsWebviewStructure::RequirementsWebview",
+      "to": [
+       "allocation/requirements-webview",
+       "satisfaction/requirements-webview",
+       "structure/requirements-webview"
+      ]
+     },
+     {
+      "label": "Requirements webview: structure",
+      "title": true
      }
     ]
    },
@@ -2540,7 +2906,17 @@
      },
      {
       "label": "EditPlanner",
-      "qualifiedName": "RustCoreEditStructure::EditPlanner"
+      "qualifiedName": "RustCoreEditStructure::EditPlanner",
+      "to": [
+       "allocation/rust-core/edit-planner-behaviour-edits-diagram-sync",
+       "allocation/rust-core/edit-planner-plan-core-relation-edits",
+       "structure/rust-core/edit-planner-base-and-simple-plans",
+       "structure/rust-core/edit-planner-plans-that-build-on-others"
+      ]
+     },
+     {
+      "label": "Edit planner: The base and the simple plans",
+      "title": true
      }
     ]
    },
@@ -2575,7 +2951,17 @@
      },
      {
       "label": "EditPlanner",
-      "qualifiedName": "RustCoreEditStructure::EditPlanner"
+      "qualifiedName": "RustCoreEditStructure::EditPlanner",
+      "to": [
+       "allocation/rust-core/edit-planner-behaviour-edits-diagram-sync",
+       "allocation/rust-core/edit-planner-plan-core-relation-edits",
+       "structure/rust-core/edit-planner-base-and-simple-plans",
+       "structure/rust-core/edit-planner-plans-that-build-on-others"
+      ]
+     },
+     {
+      "label": "Edit planner: Plans that build on other plans",
+      "title": true
      }
     ]
    },
@@ -2609,7 +2995,16 @@
      },
      {
       "label": "ToolHandlers",
-      "qualifiedName": "RustCoreEditStructure::ToolHandlers"
+      "qualifiedName": "RustCoreEditStructure::ToolHandlers",
+      "to": [
+       "allocation/rust-core/tool-handlers-dodaf-tools",
+       "allocation/rust-core/tool-handlers-tool-dispatch-requirements-tools",
+       "structure/rust-core/tool-handlers"
+      ]
+     },
+     {
+      "label": "Tool handlers: structure",
+      "title": true
      }
     ]
    },
@@ -2642,7 +3037,15 @@
      },
      {
       "label": "Api",
-      "qualifiedName": "RustCoreEditStructure::Api"
+      "qualifiedName": "RustCoreEditStructure::Api",
+      "to": [
+       "allocation/rust-core/api",
+       "structure/rust-core/api"
+      ]
+     },
+     {
+      "label": "Api: structure",
+      "title": true
      }
     ]
    },
@@ -2745,7 +3148,20 @@
      },
      {
       "label": "RustCore",
-      "qualifiedName": "RustCoreStructure::RustCore"
+      "qualifiedName": "RustCoreStructure::RustCore",
+      "to": [
+       "satisfaction/rust-core-agents-command-line-and-viewing",
+       "satisfaction/rust-core-diagram-editor",
+       "satisfaction/rust-core-requirements-dodaf-and-physical-model",
+       "satisfaction/rust-core-text-model-and-project",
+       "structure/rust-core-editing-and-tools",
+       "structure/rust-core-reading-and-answering",
+       "structure/rust-core-tools-and-api-reading"
+      ]
+     },
+     {
+      "label": "Rust core: From text to answers",
+      "title": true
      }
     ]
    },
@@ -2890,7 +3306,20 @@
      },
      {
       "label": "RustCore",
-      "qualifiedName": "RustCoreStructure::RustCore"
+      "qualifiedName": "RustCoreStructure::RustCore",
+      "to": [
+       "satisfaction/rust-core-agents-command-line-and-viewing",
+       "satisfaction/rust-core-diagram-editor",
+       "satisfaction/rust-core-requirements-dodaf-and-physical-model",
+       "satisfaction/rust-core-text-model-and-project",
+       "structure/rust-core-editing-and-tools",
+       "structure/rust-core-reading-and-answering",
+       "structure/rust-core-tools-and-api-reading"
+      ]
+     },
+     {
+      "label": "Rust core: Planning edits and running tools",
+      "title": true
      }
     ]
    },
@@ -3007,7 +3436,20 @@
      },
      {
       "label": "RustCore",
-      "qualifiedName": "RustCoreStructure::RustCore"
+      "qualifiedName": "RustCoreStructure::RustCore",
+      "to": [
+       "satisfaction/rust-core-agents-command-line-and-viewing",
+       "satisfaction/rust-core-diagram-editor",
+       "satisfaction/rust-core-requirements-dodaf-and-physical-model",
+       "satisfaction/rust-core-text-model-and-project",
+       "structure/rust-core-editing-and-tools",
+       "structure/rust-core-reading-and-answering",
+       "structure/rust-core-tools-and-api-reading"
+      ]
+     },
+     {
+      "label": "Rust core: What the tools and the API read",
+      "title": true
      }
     ]
    },
@@ -3040,7 +3482,15 @@
      },
      {
       "label": "Syntax",
-      "qualifiedName": "RustCoreStructure::Syntax"
+      "qualifiedName": "RustCoreStructure::Syntax",
+      "to": [
+       "allocation/rust-core/syntax",
+       "structure/rust-core/syntax"
+      ]
+     },
+     {
+      "label": "Syntax: structure",
+      "title": true
      }
     ]
    },
@@ -3073,7 +3523,15 @@
      },
      {
       "label": "Model",
-      "qualifiedName": "RustCoreStructure::Model"
+      "qualifiedName": "RustCoreStructure::Model",
+      "to": [
+       "allocation/rust-core/model",
+       "structure/rust-core/model"
+      ]
+     },
+     {
+      "label": "Model: structure",
+      "title": true
      }
     ]
    },
@@ -3106,7 +3564,15 @@
      },
      {
       "label": "Analysis",
-      "qualifiedName": "RustCoreStructure::Analysis"
+      "qualifiedName": "RustCoreStructure::Analysis",
+      "to": [
+       "allocation/rust-core/analysis",
+       "structure/rust-core/analysis"
+      ]
+     },
+     {
+      "label": "Analysis: structure",
+      "title": true
      }
     ]
    },
@@ -3139,7 +3605,15 @@
      },
      {
       "label": "Project",
-      "qualifiedName": "RustCoreStructure::Project"
+      "qualifiedName": "RustCoreStructure::Project",
+      "to": [
+       "allocation/rust-core/project",
+       "structure/rust-core/project"
+      ]
+     },
+     {
+      "label": "Project: structure",
+      "title": true
      }
     ]
    },
@@ -3172,7 +3646,15 @@
      },
      {
       "label": "Diagrams",
-      "qualifiedName": "RustCoreStructure::Diagrams"
+      "qualifiedName": "RustCoreStructure::Diagrams",
+      "to": [
+       "allocation/rust-core/diagrams",
+       "structure/rust-core/diagrams"
+      ]
+     },
+     {
+      "label": "Diagrams: structure",
+      "title": true
      }
     ]
    },
@@ -3206,7 +3688,16 @@
      },
      {
       "label": "WebViewer",
-      "qualifiedName": "WebViewerStructure::WebViewer"
+      "qualifiedName": "WebViewerStructure::WebViewer",
+      "to": [
+       "allocation/web-viewer",
+       "satisfaction/web-viewer",
+       "structure/web-viewer"
+      ]
+     },
+     {
+      "label": "Web viewer: structure",
+      "title": true
      }
     ]
    },
@@ -3291,7 +3782,16 @@
     "path": [
      {
       "label": "SurfaceVscode",
-      "qualifiedName": "SurfaceVscode"
+      "qualifiedName": "SurfaceVscode",
+      "to": [
+       "surfaces/vscode-commands",
+       "surfaces/vscode-settings",
+       "surfaces/vscode-views-menus-and-other-contributions"
+      ]
+     },
+     {
+      "label": "VS Code: commands",
+      "title": true
      }
     ]
    },
@@ -3308,7 +3808,16 @@
     "path": [
      {
       "label": "SurfaceVscode",
-      "qualifiedName": "SurfaceVscode"
+      "qualifiedName": "SurfaceVscode",
+      "to": [
+       "surfaces/vscode-commands",
+       "surfaces/vscode-settings",
+       "surfaces/vscode-views-menus-and-other-contributions"
+      ]
+     },
+     {
+      "label": "VS Code: settings",
+      "title": true
      }
     ]
    },
@@ -3325,7 +3834,16 @@
     "path": [
      {
       "label": "SurfaceVscode",
-      "qualifiedName": "SurfaceVscode"
+      "qualifiedName": "SurfaceVscode",
+      "to": [
+       "surfaces/vscode-commands",
+       "surfaces/vscode-settings",
+       "surfaces/vscode-views-menus-and-other-contributions"
+      ]
+     },
+     {
+      "label": "VS Code: views, menus and other contributions",
+      "title": true
      }
     ]
    },
@@ -6663,7 +7181,15 @@
     "path": [
      {
       "label": "FlowDiagramAuthoring",
-      "qualifiedName": "FlowDiagramAuthoring"
+      "qualifiedName": "FlowDiagramAuthoring",
+      "to": [
+       "flows/diagram-authoring/index-drawing-and-arranging",
+       "flows/diagram-authoring/index-editing-drilling-and-building"
+      ]
+     },
+     {
+      "label": "Diagram authoring: drawing and arranging",
+      "title": true
      }
     ]
    },
@@ -6780,7 +7306,15 @@
     "path": [
      {
       "label": "FlowDiagramAuthoring",
-      "qualifiedName": "FlowDiagramAuthoring"
+      "qualifiedName": "FlowDiagramAuthoring",
+      "to": [
+       "flows/diagram-authoring/index-drawing-and-arranging",
+       "flows/diagram-authoring/index-editing-drilling-and-building"
+      ]
+     },
+     {
+      "label": "Diagram authoring: editing, drilling and building",
+      "title": true
      }
     ]
    },
@@ -7401,7 +7935,15 @@
      },
      {
       "label": "Syntax",
-      "qualifiedName": "RustCoreStructure::Syntax"
+      "qualifiedName": "RustCoreStructure::Syntax",
+      "to": [
+       "allocation/rust-core/syntax",
+       "structure/rust-core/syntax"
+      ]
+     },
+     {
+      "label": "Code ownership: Syntax",
+      "title": true
      }
     ]
    },
@@ -7422,7 +7964,15 @@
      },
      {
       "label": "Model",
-      "qualifiedName": "RustCoreStructure::Model"
+      "qualifiedName": "RustCoreStructure::Model",
+      "to": [
+       "allocation/rust-core/model",
+       "structure/rust-core/model"
+      ]
+     },
+     {
+      "label": "Code ownership: Model",
+      "title": true
      }
     ]
    },
@@ -7443,7 +7993,15 @@
      },
      {
       "label": "Analysis",
-      "qualifiedName": "RustCoreStructure::Analysis"
+      "qualifiedName": "RustCoreStructure::Analysis",
+      "to": [
+       "allocation/rust-core/analysis",
+       "structure/rust-core/analysis"
+      ]
+     },
+     {
+      "label": "Code ownership: Analysis",
+      "title": true
      }
     ]
    },
@@ -7464,7 +8022,15 @@
      },
      {
       "label": "Project",
-      "qualifiedName": "RustCoreStructure::Project"
+      "qualifiedName": "RustCoreStructure::Project",
+      "to": [
+       "allocation/rust-core/project",
+       "structure/rust-core/project"
+      ]
+     },
+     {
+      "label": "Code ownership: Project",
+      "title": true
      }
     ]
    },
@@ -7485,7 +8051,15 @@
      },
      {
       "label": "Diagrams",
-      "qualifiedName": "RustCoreStructure::Diagrams"
+      "qualifiedName": "RustCoreStructure::Diagrams",
+      "to": [
+       "allocation/rust-core/diagrams",
+       "structure/rust-core/diagrams"
+      ]
+     },
+     {
+      "label": "Code ownership: Diagrams",
+      "title": true
      }
     ]
    },
@@ -7506,7 +8080,17 @@
      },
      {
       "label": "EditPlanner",
-      "qualifiedName": "RustCoreEditStructure::EditPlanner"
+      "qualifiedName": "RustCoreEditStructure::EditPlanner",
+      "to": [
+       "allocation/rust-core/edit-planner-behaviour-edits-diagram-sync",
+       "allocation/rust-core/edit-planner-plan-core-relation-edits",
+       "structure/rust-core/edit-planner-base-and-simple-plans",
+       "structure/rust-core/edit-planner-plans-that-build-on-others"
+      ]
+     },
+     {
+      "label": "Code ownership: Edit planner: Plan core, Property edits, Rename move and Relation edits",
+      "title": true
      }
     ]
    },
@@ -7527,7 +8111,17 @@
      },
      {
       "label": "EditPlanner",
-      "qualifiedName": "RustCoreEditStructure::EditPlanner"
+      "qualifiedName": "RustCoreEditStructure::EditPlanner",
+      "to": [
+       "allocation/rust-core/edit-planner-behaviour-edits-diagram-sync",
+       "allocation/rust-core/edit-planner-plan-core-relation-edits",
+       "structure/rust-core/edit-planner-base-and-simple-plans",
+       "structure/rust-core/edit-planner-plans-that-build-on-others"
+      ]
+     },
+     {
+      "label": "Code ownership: Edit planner: Behaviour edits, Requirement edits and Diagram sync",
+      "title": true
      }
     ]
    },
@@ -7548,7 +8142,16 @@
      },
      {
       "label": "ToolHandlers",
-      "qualifiedName": "RustCoreEditStructure::ToolHandlers"
+      "qualifiedName": "RustCoreEditStructure::ToolHandlers",
+      "to": [
+       "allocation/rust-core/tool-handlers-dodaf-tools",
+       "allocation/rust-core/tool-handlers-tool-dispatch-requirements-tools",
+       "structure/rust-core/tool-handlers"
+      ]
+     },
+     {
+      "label": "Code ownership: Tool handlers: Tool dispatch, Diagram tools, Model edit tools and Requirements tools",
+      "title": true
      }
     ]
    },
@@ -7569,7 +8172,16 @@
      },
      {
       "label": "ToolHandlers",
-      "qualifiedName": "RustCoreEditStructure::ToolHandlers"
+      "qualifiedName": "RustCoreEditStructure::ToolHandlers",
+      "to": [
+       "allocation/rust-core/tool-handlers-dodaf-tools",
+       "allocation/rust-core/tool-handlers-tool-dispatch-requirements-tools",
+       "structure/rust-core/tool-handlers"
+      ]
+     },
+     {
+      "label": "Code ownership: Tool handlers: DoDAF tools",
+      "title": true
      }
     ]
    },
@@ -7590,7 +8202,15 @@
      },
      {
       "label": "Api",
-      "qualifiedName": "RustCoreEditStructure::Api"
+      "qualifiedName": "RustCoreEditStructure::Api",
+      "to": [
+       "allocation/rust-core/api",
+       "structure/rust-core/api"
+      ]
+     },
+     {
+      "label": "Code ownership: Api",
+      "title": true
      }
     ]
    },
@@ -7611,7 +8231,16 @@
      },
      {
       "label": "LanguageServer",
-      "qualifiedName": "LanguageServerStructure::LanguageServer"
+      "qualifiedName": "LanguageServerStructure::LanguageServer",
+      "to": [
+       "allocation/language-server",
+       "satisfaction/language-server",
+       "structure/language-server"
+      ]
+     },
+     {
+      "label": "Code ownership: Language server",
+      "title": true
      }
     ]
    },
@@ -7674,7 +8303,15 @@
      },
      {
       "label": "ToolingCommands",
-      "qualifiedName": "CliStructure::ToolingCommands"
+      "qualifiedName": "CliStructure::ToolingCommands",
+      "to": [
+       "allocation/cli/tooling-commands",
+       "structure/cli/tooling-commands"
+      ]
+     },
+     {
+      "label": "Code ownership: Tooling commands",
+      "title": true
      }
     ]
    },
@@ -7695,7 +8332,16 @@
      },
      {
       "label": "Cli",
-      "qualifiedName": "CliStructure::Cli"
+      "qualifiedName": "CliStructure::Cli",
+      "to": [
+       "allocation/cli-manifest-commands-diagram-list-commands",
+       "satisfaction/cli",
+       "structure/cli"
+      ]
+     },
+     {
+      "label": "Code ownership: CLI: Manifest commands and Diagram list commands",
+      "title": true
      }
     ]
    },
@@ -7716,7 +8362,16 @@
      },
      {
       "label": "SysmlPhysical",
-      "qualifiedName": "SysmlPhysicalStructure::SysmlPhysical"
+      "qualifiedName": "SysmlPhysicalStructure::SysmlPhysical",
+      "to": [
+       "allocation/sysml-physical",
+       "satisfaction/sysml-physical",
+       "structure/sysml-physical"
+      ]
+     },
+     {
+      "label": "Code ownership: SysML physical",
+      "title": true
      }
     ]
    },
@@ -7737,7 +8392,15 @@
      },
      {
       "label": "Runtime",
-      "qualifiedName": "ExtensionHostStructure::Runtime"
+      "qualifiedName": "ExtensionHostStructure::Runtime",
+      "to": [
+       "allocation/extension-host/runtime",
+       "structure/extension-host/runtime"
+      ]
+     },
+     {
+      "label": "Code ownership: Runtime",
+      "title": true
      }
     ]
    },
@@ -7758,7 +8421,15 @@
      },
      {
       "label": "ModelEditing",
-      "qualifiedName": "ExtensionHostStructure::ModelEditing"
+      "qualifiedName": "ExtensionHostStructure::ModelEditing",
+      "to": [
+       "allocation/extension-host/model-editing",
+       "structure/extension-host/model-editing"
+      ]
+     },
+     {
+      "label": "Code ownership: Model editing",
+      "title": true
      }
     ]
    },
@@ -7779,7 +8450,15 @@
      },
      {
       "label": "ModelTree",
-      "qualifiedName": "ExtensionHostStructure::ModelTree"
+      "qualifiedName": "ExtensionHostStructure::ModelTree",
+      "to": [
+       "allocation/extension-host/model-tree",
+       "structure/extension-host/model-tree"
+      ]
+     },
+     {
+      "label": "Code ownership: Model tree",
+      "title": true
      }
     ]
    },
@@ -7842,7 +8521,15 @@
      },
      {
       "label": "SharedModel",
-      "qualifiedName": "ExtensionHostStructure::SharedModel"
+      "qualifiedName": "ExtensionHostStructure::SharedModel",
+      "to": [
+       "allocation/extension-host/shared-model",
+       "structure/extension-host/shared-model"
+      ]
+     },
+     {
+      "label": "Code ownership: Shared model",
+      "title": true
      }
     ]
    },
@@ -7863,7 +8550,19 @@
      },
      {
       "label": "DiagramEditor",
-      "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor"
+      "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor",
+      "to": [
+       "allocation/extension-host/diagram-editor-diagram-commands-diagram-agent-service",
+       "allocation/extension-host/diagram-editor-diagram-editor-panel-diagram-navigation",
+       "allocation/extension-host/diagram-editor-diagram-lint",
+       "structure/extension-host/diagram-editor-agents-and-checks",
+       "structure/extension-host/diagram-editor-commands",
+       "structure/extension-host/diagram-editor-panel-and-state"
+      ]
+     },
+     {
+      "label": "Code ownership: Diagram editor: Diagram editor panel, Diagram file IO, Diagram layout commands and Diagram navigation",
+      "title": true
      }
     ]
    },
@@ -7884,7 +8583,19 @@
      },
      {
       "label": "DiagramEditor",
-      "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor"
+      "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor",
+      "to": [
+       "allocation/extension-host/diagram-editor-diagram-commands-diagram-agent-service",
+       "allocation/extension-host/diagram-editor-diagram-editor-panel-diagram-navigation",
+       "allocation/extension-host/diagram-editor-diagram-lint",
+       "structure/extension-host/diagram-editor-agents-and-checks",
+       "structure/extension-host/diagram-editor-commands",
+       "structure/extension-host/diagram-editor-panel-and-state"
+      ]
+     },
+     {
+      "label": "Code ownership: Diagram editor: Diagram commands, Diagram state, Diagram view model and Diagram agent service",
+      "title": true
      }
     ]
    },
@@ -7905,7 +8616,19 @@
      },
      {
       "label": "DiagramEditor",
-      "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor"
+      "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor",
+      "to": [
+       "allocation/extension-host/diagram-editor-diagram-commands-diagram-agent-service",
+       "allocation/extension-host/diagram-editor-diagram-editor-panel-diagram-navigation",
+       "allocation/extension-host/diagram-editor-diagram-lint",
+       "structure/extension-host/diagram-editor-agents-and-checks",
+       "structure/extension-host/diagram-editor-commands",
+       "structure/extension-host/diagram-editor-panel-and-state"
+      ]
+     },
+     {
+      "label": "Code ownership: Diagram editor: Diagram lint",
+      "title": true
      }
     ]
    },
@@ -7968,7 +8691,18 @@
      },
      {
       "label": "DiagramWebview",
-      "qualifiedName": "DiagramWebviewStructure::DiagramWebview"
+      "qualifiedName": "DiagramWebviewStructure::DiagramWebview",
+      "to": [
+       "allocation/diagram-webview-auto-layout-palette-and-properties",
+       "satisfaction/diagram-webview",
+       "structure/diagram-webview-drawing",
+       "structure/diagram-webview-gestures-and-keys",
+       "structure/diagram-webview-panels"
+      ]
+     },
+     {
+      "label": "Code ownership: Diagram webview: Auto layout, Edge routing, Renderer and Palette and properties",
+      "title": true
      }
     ]
    },
@@ -7989,7 +8723,16 @@
      },
      {
       "label": "RequirementsWebview",
-      "qualifiedName": "RequirementsWebviewStructure::RequirementsWebview"
+      "qualifiedName": "RequirementsWebviewStructure::RequirementsWebview",
+      "to": [
+       "allocation/requirements-webview",
+       "satisfaction/requirements-webview",
+       "structure/requirements-webview"
+      ]
+     },
+     {
+      "label": "Code ownership: Requirements webview",
+      "title": true
      }
     ]
    },
@@ -8010,7 +8753,16 @@
      },
      {
       "label": "MarkdownPreview",
-      "qualifiedName": "MarkdownPreviewStructure::MarkdownPreview"
+      "qualifiedName": "MarkdownPreviewStructure::MarkdownPreview",
+      "to": [
+       "allocation/markdown-preview",
+       "satisfaction/markdown-preview",
+       "structure/markdown-preview"
+      ]
+     },
+     {
+      "label": "Code ownership: Markdown preview",
+      "title": true
      }
     ]
    },
@@ -8031,7 +8783,16 @@
      },
      {
       "label": "WebViewer",
-      "qualifiedName": "WebViewerStructure::WebViewer"
+      "qualifiedName": "WebViewerStructure::WebViewer",
+      "to": [
+       "allocation/web-viewer",
+       "satisfaction/web-viewer",
+       "structure/web-viewer"
+      ]
+     },
+     {
+      "label": "Code ownership: Web viewer",
+      "title": true
      }
     ]
    },
@@ -8052,7 +8813,15 @@
      },
      {
       "label": "Integration",
-      "qualifiedName": "McpServerStructure::Integration"
+      "qualifiedName": "McpServerStructure::Integration",
+      "to": [
+       "allocation/mcp-server/integration",
+       "structure/mcp-server/integration"
+      ]
+     },
+     {
+      "label": "Code ownership: Integration",
+      "title": true
      }
     ]
    },
@@ -8073,7 +8842,16 @@
      },
      {
       "label": "McpServer",
-      "qualifiedName": "McpServerStructure::McpServer"
+      "qualifiedName": "McpServerStructure::McpServer",
+      "to": [
+       "allocation/mcp-server-http-server-agent-guides",
+       "satisfaction/mcp-server",
+       "structure/mcp-server"
+      ]
+     },
+     {
+      "label": "Code ownership: MCP server: HTTP server, Node bridge, SysML MCP command, Agent tools and Agent guides",
+      "title": true
      }
     ]
    },
@@ -8094,7 +8872,16 @@
      },
      {
       "label": "BuildRelease",
-      "qualifiedName": "BuildReleaseStructure::BuildRelease"
+      "qualifiedName": "BuildReleaseStructure::BuildRelease",
+      "to": [
+       "allocation/build-release",
+       "satisfaction/build-release",
+       "structure/build-release"
+      ]
+     },
+     {
+      "label": "Code ownership: Build release",
+      "title": true
      }
     ]
    },
@@ -8136,7 +8923,20 @@
      },
      {
       "label": "AccessibilityCapability",
-      "qualifiedName": "ReqAccessibility::AccessibilityCapability"
+      "qualifiedName": "ReqAccessibility::AccessibilityCapability",
+      "to": [
+       "requirements/accessibility/announcements-and-instructions",
+       "requirements/accessibility/colour-size-motion-and-panels",
+       "requirements/accessibility/keys-of-the-canvas",
+       "requirements/accessibility/lines-outline-and-selection",
+       "requirements/accessibility/menu-selection-and-focus",
+       "requirements/accessibility/other-outputs-and-tests",
+       "requirements/accessibility/placing-connecting-and-reshaping-by-keyboard"
+      ]
+     },
+     {
+      "label": "Accessibility: keys of the canvas",
+      "title": true
      }
     ]
    },
@@ -8157,7 +8957,20 @@
      },
      {
       "label": "AccessibilityCapability",
-      "qualifiedName": "ReqAccessibility::AccessibilityCapability"
+      "qualifiedName": "ReqAccessibility::AccessibilityCapability",
+      "to": [
+       "requirements/accessibility/announcements-and-instructions",
+       "requirements/accessibility/colour-size-motion-and-panels",
+       "requirements/accessibility/keys-of-the-canvas",
+       "requirements/accessibility/lines-outline-and-selection",
+       "requirements/accessibility/menu-selection-and-focus",
+       "requirements/accessibility/other-outputs-and-tests",
+       "requirements/accessibility/placing-connecting-and-reshaping-by-keyboard"
+      ]
+     },
+     {
+      "label": "Accessibility: menu, selection and focus",
+      "title": true
      }
     ]
    },
@@ -8178,7 +8991,20 @@
      },
      {
       "label": "AccessibilityCapability",
-      "qualifiedName": "ReqAccessibility::AccessibilityCapability"
+      "qualifiedName": "ReqAccessibility::AccessibilityCapability",
+      "to": [
+       "requirements/accessibility/announcements-and-instructions",
+       "requirements/accessibility/colour-size-motion-and-panels",
+       "requirements/accessibility/keys-of-the-canvas",
+       "requirements/accessibility/lines-outline-and-selection",
+       "requirements/accessibility/menu-selection-and-focus",
+       "requirements/accessibility/other-outputs-and-tests",
+       "requirements/accessibility/placing-connecting-and-reshaping-by-keyboard"
+      ]
+     },
+     {
+      "label": "Accessibility: placing, connecting and reshaping by keyboard",
+      "title": true
      }
     ]
    },
@@ -8199,7 +9025,20 @@
      },
      {
       "label": "AccessibilityCapability",
-      "qualifiedName": "ReqAccessibility::AccessibilityCapability"
+      "qualifiedName": "ReqAccessibility::AccessibilityCapability",
+      "to": [
+       "requirements/accessibility/announcements-and-instructions",
+       "requirements/accessibility/colour-size-motion-and-panels",
+       "requirements/accessibility/keys-of-the-canvas",
+       "requirements/accessibility/lines-outline-and-selection",
+       "requirements/accessibility/menu-selection-and-focus",
+       "requirements/accessibility/other-outputs-and-tests",
+       "requirements/accessibility/placing-connecting-and-reshaping-by-keyboard"
+      ]
+     },
+     {
+      "label": "Accessibility: lines, outline and selection",
+      "title": true
      }
     ]
    },
@@ -8220,7 +9059,20 @@
      },
      {
       "label": "AccessibilityCapability",
-      "qualifiedName": "ReqAccessibility::AccessibilityCapability"
+      "qualifiedName": "ReqAccessibility::AccessibilityCapability",
+      "to": [
+       "requirements/accessibility/announcements-and-instructions",
+       "requirements/accessibility/colour-size-motion-and-panels",
+       "requirements/accessibility/keys-of-the-canvas",
+       "requirements/accessibility/lines-outline-and-selection",
+       "requirements/accessibility/menu-selection-and-focus",
+       "requirements/accessibility/other-outputs-and-tests",
+       "requirements/accessibility/placing-connecting-and-reshaping-by-keyboard"
+      ]
+     },
+     {
+      "label": "Accessibility: announcements and instructions",
+      "title": true
      }
     ]
    },
@@ -8268,7 +9120,20 @@
      },
      {
       "label": "AccessibilityCapability",
-      "qualifiedName": "ReqAccessibility::AccessibilityCapability"
+      "qualifiedName": "ReqAccessibility::AccessibilityCapability",
+      "to": [
+       "requirements/accessibility/announcements-and-instructions",
+       "requirements/accessibility/colour-size-motion-and-panels",
+       "requirements/accessibility/keys-of-the-canvas",
+       "requirements/accessibility/lines-outline-and-selection",
+       "requirements/accessibility/menu-selection-and-focus",
+       "requirements/accessibility/other-outputs-and-tests",
+       "requirements/accessibility/placing-connecting-and-reshaping-by-keyboard"
+      ]
+     },
+     {
+      "label": "Accessibility: colour, size, motion and panels",
+      "title": true
      }
     ]
    },
@@ -8289,7 +9154,20 @@
      },
      {
       "label": "AccessibilityCapability",
-      "qualifiedName": "ReqAccessibility::AccessibilityCapability"
+      "qualifiedName": "ReqAccessibility::AccessibilityCapability",
+      "to": [
+       "requirements/accessibility/announcements-and-instructions",
+       "requirements/accessibility/colour-size-motion-and-panels",
+       "requirements/accessibility/keys-of-the-canvas",
+       "requirements/accessibility/lines-outline-and-selection",
+       "requirements/accessibility/menu-selection-and-focus",
+       "requirements/accessibility/other-outputs-and-tests",
+       "requirements/accessibility/placing-connecting-and-reshaping-by-keyboard"
+      ]
+     },
+     {
+      "label": "Accessibility: other outputs and tests",
+      "title": true
      }
     ]
    },
@@ -8791,7 +9669,17 @@
      },
      {
       "label": "ArchitectureConstraintsCapability",
-      "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability"
+      "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+      "to": [
+       "requirements/architecture-constraints/architecture-rules",
+       "requirements/architecture-constraints/model-and-agent-rules",
+       "requirements/architecture-constraints/toolchain-and-build",
+       "satisfaction/not-satisfied-by-code"
+      ]
+     },
+     {
+      "label": "Architecture constraints: toolchain and build",
+      "title": true
      }
     ]
    },
@@ -8869,7 +9757,17 @@
      },
      {
       "label": "ArchitectureConstraintsCapability",
-      "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability"
+      "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+      "to": [
+       "requirements/architecture-constraints/architecture-rules",
+       "requirements/architecture-constraints/model-and-agent-rules",
+       "requirements/architecture-constraints/toolchain-and-build",
+       "satisfaction/not-satisfied-by-code"
+      ]
+     },
+     {
+      "label": "Architecture constraints: architecture rules",
+      "title": true
      }
     ]
    },
@@ -8890,7 +9788,17 @@
      },
      {
       "label": "ArchitectureConstraintsCapability",
-      "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability"
+      "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+      "to": [
+       "requirements/architecture-constraints/architecture-rules",
+       "requirements/architecture-constraints/model-and-agent-rules",
+       "requirements/architecture-constraints/toolchain-and-build",
+       "satisfaction/not-satisfied-by-code"
+      ]
+     },
+     {
+      "label": "Architecture constraints: model and agent rules",
+      "title": true
      }
     ]
    },
@@ -9723,7 +10631,16 @@
      },
      {
       "label": "DiagramFilesCapability",
-      "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability"
+      "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability",
+      "to": [
+       "requirements/diagram-files/creating-and-saving",
+       "requirements/diagram-files/view-state-and-unresolved-references",
+       "requirements/diagram-files/what-a-diagram-file-holds"
+      ]
+     },
+     {
+      "label": "Diagram files: what a diagram file holds",
+      "title": true
      }
     ]
    },
@@ -9744,7 +10661,16 @@
      },
      {
       "label": "DiagramFilesCapability",
-      "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability"
+      "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability",
+      "to": [
+       "requirements/diagram-files/creating-and-saving",
+       "requirements/diagram-files/view-state-and-unresolved-references",
+       "requirements/diagram-files/what-a-diagram-file-holds"
+      ]
+     },
+     {
+      "label": "Diagram files: view state and unresolved references",
+      "title": true
      }
     ]
    },
@@ -9765,7 +10691,16 @@
      },
      {
       "label": "DiagramFilesCapability",
-      "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability"
+      "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability",
+      "to": [
+       "requirements/diagram-files/creating-and-saving",
+       "requirements/diagram-files/view-state-and-unresolved-references",
+       "requirements/diagram-files/what-a-diagram-file-holds"
+      ]
+     },
+     {
+      "label": "Diagram files: creating and saving",
+      "title": true
      }
     ]
    },
@@ -9807,7 +10742,15 @@
      },
      {
       "label": "DiagramLayoutCapability",
-      "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability"
+      "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability",
+      "to": [
+       "requirements/diagram-layout/diagram-list-build-and-groups",
+       "requirements/diagram-layout/layout-quality"
+      ]
+     },
+     {
+      "label": "Diagram layout: layout quality",
+      "title": true
      }
     ]
    },
@@ -9828,7 +10771,15 @@
      },
      {
       "label": "DiagramLayoutCapability",
-      "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability"
+      "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability",
+      "to": [
+       "requirements/diagram-layout/diagram-list-build-and-groups",
+       "requirements/diagram-layout/layout-quality"
+      ]
+     },
+     {
+      "label": "Diagram layout: diagram list, build and groups",
+      "title": true
      }
     ]
    },
@@ -9891,7 +10842,16 @@
      },
      {
       "label": "FormatterCapability",
-      "qualifiedName": "ReqFormatter::FormatterCapability"
+      "qualifiedName": "ReqFormatter::FormatterCapability",
+      "to": [
+       "requirements/formatter/command-and-editor",
+       "requirements/formatter/layout-rules",
+       "requirements/formatter/safety-guarantees"
+      ]
+     },
+     {
+      "label": "Formatter: layout rules",
+      "title": true
      }
     ]
    },
@@ -9912,7 +10872,16 @@
      },
      {
       "label": "FormatterCapability",
-      "qualifiedName": "ReqFormatter::FormatterCapability"
+      "qualifiedName": "ReqFormatter::FormatterCapability",
+      "to": [
+       "requirements/formatter/command-and-editor",
+       "requirements/formatter/layout-rules",
+       "requirements/formatter/safety-guarantees"
+      ]
+     },
+     {
+      "label": "Formatter: safety guarantees",
+      "title": true
      }
     ]
    },
@@ -9933,7 +10902,16 @@
      },
      {
       "label": "FormatterCapability",
-      "qualifiedName": "ReqFormatter::FormatterCapability"
+      "qualifiedName": "ReqFormatter::FormatterCapability",
+      "to": [
+       "requirements/formatter/command-and-editor",
+       "requirements/formatter/layout-rules",
+       "requirements/formatter/safety-guarantees"
+      ]
+     },
+     {
+      "label": "Formatter: command and editor",
+      "title": true
      }
     ]
    },
@@ -10017,7 +10995,15 @@
      },
      {
       "label": "ModelSynchronizationCapability",
-      "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability"
+      "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability",
+      "to": [
+       "requirements/model-synchronization/edits-and-views",
+       "requirements/model-synchronization/text-as-the-source-of-truth"
+      ]
+     },
+     {
+      "label": "Model synchronization: text as the source of truth",
+      "title": true
      }
     ]
    },
@@ -10038,7 +11024,15 @@
      },
      {
       "label": "ModelSynchronizationCapability",
-      "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability"
+      "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability",
+      "to": [
+       "requirements/model-synchronization/edits-and-views",
+       "requirements/model-synchronization/text-as-the-source-of-truth"
+      ]
+     },
+     {
+      "label": "Model synchronization: edits and views",
+      "title": true
      }
     ]
    },
@@ -10059,7 +11053,17 @@
      },
      {
       "label": "ModelTreeViewCapability",
-      "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability"
+      "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability",
+      "to": [
+       "requirements/model-tree-view/actions-on-files-and-diagrams",
+       "requirements/model-tree-view/editing-from-the-tree",
+       "requirements/model-tree-view/search-and-shown-in",
+       "requirements/model-tree-view/the-tree-and-what-it-shows"
+      ]
+     },
+     {
+      "label": "Model tree view: the tree and what it shows",
+      "title": true
      }
     ]
    },
@@ -10080,7 +11084,17 @@
      },
      {
       "label": "ModelTreeViewCapability",
-      "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability"
+      "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability",
+      "to": [
+       "requirements/model-tree-view/actions-on-files-and-diagrams",
+       "requirements/model-tree-view/editing-from-the-tree",
+       "requirements/model-tree-view/search-and-shown-in",
+       "requirements/model-tree-view/the-tree-and-what-it-shows"
+      ]
+     },
+     {
+      "label": "Model tree view: search and Shown In",
+      "title": true
      }
     ]
    },
@@ -10101,7 +11115,17 @@
      },
      {
       "label": "ModelTreeViewCapability",
-      "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability"
+      "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability",
+      "to": [
+       "requirements/model-tree-view/actions-on-files-and-diagrams",
+       "requirements/model-tree-view/editing-from-the-tree",
+       "requirements/model-tree-view/search-and-shown-in",
+       "requirements/model-tree-view/the-tree-and-what-it-shows"
+      ]
+     },
+     {
+      "label": "Model tree view: editing from the tree",
+      "title": true
      }
     ]
    },
@@ -10122,7 +11146,17 @@
      },
      {
       "label": "ModelTreeViewCapability",
-      "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability"
+      "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability",
+      "to": [
+       "requirements/model-tree-view/actions-on-files-and-diagrams",
+       "requirements/model-tree-view/editing-from-the-tree",
+       "requirements/model-tree-view/search-and-shown-in",
+       "requirements/model-tree-view/the-tree-and-what-it-shows"
+      ]
+     },
+     {
+      "label": "Model tree view: actions on files and diagrams",
+      "title": true
      }
     ]
    },
@@ -10164,7 +11198,15 @@
      },
      {
       "label": "ProjectManifestCapability",
-      "qualifiedName": "ReqProjectManifest::ProjectManifestCapability"
+      "qualifiedName": "ReqProjectManifest::ProjectManifestCapability",
+      "to": [
+       "requirements/project-manifest/lock-file-runs-and-interchange",
+       "requirements/project-manifest/manifest-settings-and-dependencies"
+      ]
+     },
+     {
+      "label": "Project manifest: manifest, settings and dependencies",
+      "title": true
      }
     ]
    },
@@ -10185,7 +11227,15 @@
      },
      {
       "label": "ProjectManifestCapability",
-      "qualifiedName": "ReqProjectManifest::ProjectManifestCapability"
+      "qualifiedName": "ReqProjectManifest::ProjectManifestCapability",
+      "to": [
+       "requirements/project-manifest/lock-file-runs-and-interchange",
+       "requirements/project-manifest/manifest-settings-and-dependencies"
+      ]
+     },
+     {
+      "label": "Project manifest: lock file, runs and interchange",
+      "title": true
      }
     ]
    },
@@ -10206,7 +11256,16 @@
      },
      {
       "label": "ProjectServersCapability",
-      "qualifiedName": "ReqProjectServers::ProjectServersCapability"
+      "qualifiedName": "ReqProjectServers::ProjectServersCapability",
+      "to": [
+       "requirements/project-servers/across-projects",
+       "requirements/project-servers/calls-and-files",
+       "requirements/project-servers/one-model-per-project"
+      ]
+     },
+     {
+      "label": "Project servers: one model per project",
+      "title": true
      }
     ]
    },
@@ -10227,7 +11286,16 @@
      },
      {
       "label": "ProjectServersCapability",
-      "qualifiedName": "ReqProjectServers::ProjectServersCapability"
+      "qualifiedName": "ReqProjectServers::ProjectServersCapability",
+      "to": [
+       "requirements/project-servers/across-projects",
+       "requirements/project-servers/calls-and-files",
+       "requirements/project-servers/one-model-per-project"
+      ]
+     },
+     {
+      "label": "Project servers: calls and files",
+      "title": true
      }
     ]
    },
@@ -10248,7 +11316,16 @@
      },
      {
       "label": "ProjectServersCapability",
-      "qualifiedName": "ReqProjectServers::ProjectServersCapability"
+      "qualifiedName": "ReqProjectServers::ProjectServersCapability",
+      "to": [
+       "requirements/project-servers/across-projects",
+       "requirements/project-servers/calls-and-files",
+       "requirements/project-servers/one-model-per-project"
+      ]
+     },
+     {
+      "label": "Project servers: across projects",
+      "title": true
      }
     ]
    },
@@ -10269,7 +11346,19 @@
      },
      {
       "label": "RequirementsEditorCapability",
-      "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability"
+      "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability",
+      "to": [
+       "requirements/requirements-editor/adding-requirements-in-the-document",
+       "requirements/requirements-editor/arranging-and-showing-the-hierarchy",
+       "requirements/requirements-editor/matrix-cells-and-coverage",
+       "requirements/requirements-editor/matrix-rows-export-and-configurations",
+       "requirements/requirements-editor/requirements-and-their-relationships",
+       "requirements/requirements-editor/the-document-view"
+      ]
+     },
+     {
+      "label": "Requirements editor: requirements and their relationships",
+      "title": true
      }
     ]
    },
@@ -10290,7 +11379,19 @@
      },
      {
       "label": "RequirementsEditorCapability",
-      "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability"
+      "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability",
+      "to": [
+       "requirements/requirements-editor/adding-requirements-in-the-document",
+       "requirements/requirements-editor/arranging-and-showing-the-hierarchy",
+       "requirements/requirements-editor/matrix-cells-and-coverage",
+       "requirements/requirements-editor/matrix-rows-export-and-configurations",
+       "requirements/requirements-editor/requirements-and-their-relationships",
+       "requirements/requirements-editor/the-document-view"
+      ]
+     },
+     {
+      "label": "Requirements editor: the Document view",
+      "title": true
      }
     ]
    },
@@ -10311,7 +11412,19 @@
      },
      {
       "label": "RequirementsEditorCapability",
-      "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability"
+      "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability",
+      "to": [
+       "requirements/requirements-editor/adding-requirements-in-the-document",
+       "requirements/requirements-editor/arranging-and-showing-the-hierarchy",
+       "requirements/requirements-editor/matrix-cells-and-coverage",
+       "requirements/requirements-editor/matrix-rows-export-and-configurations",
+       "requirements/requirements-editor/requirements-and-their-relationships",
+       "requirements/requirements-editor/the-document-view"
+      ]
+     },
+     {
+      "label": "Requirements editor: adding requirements in the document",
+      "title": true
      }
     ]
    },
@@ -10332,7 +11445,19 @@
      },
      {
       "label": "RequirementsEditorCapability",
-      "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability"
+      "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability",
+      "to": [
+       "requirements/requirements-editor/adding-requirements-in-the-document",
+       "requirements/requirements-editor/arranging-and-showing-the-hierarchy",
+       "requirements/requirements-editor/matrix-cells-and-coverage",
+       "requirements/requirements-editor/matrix-rows-export-and-configurations",
+       "requirements/requirements-editor/requirements-and-their-relationships",
+       "requirements/requirements-editor/the-document-view"
+      ]
+     },
+     {
+      "label": "Requirements editor: arranging and showing the hierarchy",
+      "title": true
      }
     ]
    },
@@ -10353,7 +11478,19 @@
      },
      {
       "label": "RequirementsEditorCapability",
-      "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability"
+      "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability",
+      "to": [
+       "requirements/requirements-editor/adding-requirements-in-the-document",
+       "requirements/requirements-editor/arranging-and-showing-the-hierarchy",
+       "requirements/requirements-editor/matrix-cells-and-coverage",
+       "requirements/requirements-editor/matrix-rows-export-and-configurations",
+       "requirements/requirements-editor/requirements-and-their-relationships",
+       "requirements/requirements-editor/the-document-view"
+      ]
+     },
+     {
+      "label": "Requirements editor: matrix cells and coverage",
+      "title": true
      }
     ]
    },
@@ -10374,7 +11511,19 @@
      },
      {
       "label": "RequirementsEditorCapability",
-      "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability"
+      "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability",
+      "to": [
+       "requirements/requirements-editor/adding-requirements-in-the-document",
+       "requirements/requirements-editor/arranging-and-showing-the-hierarchy",
+       "requirements/requirements-editor/matrix-cells-and-coverage",
+       "requirements/requirements-editor/matrix-rows-export-and-configurations",
+       "requirements/requirements-editor/requirements-and-their-relationships",
+       "requirements/requirements-editor/the-document-view"
+      ]
+     },
+     {
+      "label": "Requirements editor: matrix rows, export and configurations",
+      "title": true
      }
     ]
    },
@@ -10416,7 +11565,17 @@
      },
      {
       "label": "WebViewerCapability",
-      "qualifiedName": "ReqWebViewer::WebViewerCapability"
+      "qualifiedName": "ReqWebViewer::WebViewerCapability",
+      "to": [
+       "requirements/web-viewer/levels-and-going-back",
+       "requirements/web-viewer/links-and-choosing-a-diagram",
+       "requirements/web-viewer/looking-at-a-diagram",
+       "requirements/web-viewer/page-quality-and-release"
+      ]
+     },
+     {
+      "label": "Web viewer: looking at a diagram",
+      "title": true
      }
     ]
    },
@@ -10437,7 +11596,17 @@
      },
      {
       "label": "WebViewerCapability",
-      "qualifiedName": "ReqWebViewer::WebViewerCapability"
+      "qualifiedName": "ReqWebViewer::WebViewerCapability",
+      "to": [
+       "requirements/web-viewer/levels-and-going-back",
+       "requirements/web-viewer/links-and-choosing-a-diagram",
+       "requirements/web-viewer/looking-at-a-diagram",
+       "requirements/web-viewer/page-quality-and-release"
+      ]
+     },
+     {
+      "label": "Web viewer: links and choosing a diagram",
+      "title": true
      }
     ]
    },
@@ -10458,7 +11627,17 @@
      },
      {
       "label": "WebViewerCapability",
-      "qualifiedName": "ReqWebViewer::WebViewerCapability"
+      "qualifiedName": "ReqWebViewer::WebViewerCapability",
+      "to": [
+       "requirements/web-viewer/levels-and-going-back",
+       "requirements/web-viewer/links-and-choosing-a-diagram",
+       "requirements/web-viewer/looking-at-a-diagram",
+       "requirements/web-viewer/page-quality-and-release"
+      ]
+     },
+     {
+      "label": "Web viewer: levels and going back",
+      "title": true
      }
     ]
    },
@@ -10479,7 +11658,17 @@
      },
      {
       "label": "WebViewerCapability",
-      "qualifiedName": "ReqWebViewer::WebViewerCapability"
+      "qualifiedName": "ReqWebViewer::WebViewerCapability",
+      "to": [
+       "requirements/web-viewer/levels-and-going-back",
+       "requirements/web-viewer/links-and-choosing-a-diagram",
+       "requirements/web-viewer/looking-at-a-diagram",
+       "requirements/web-viewer/page-quality-and-release"
+      ]
+     },
+     {
+      "label": "Web viewer: page quality and release",
+      "title": true
      }
     ]
    },
@@ -10553,7 +11742,20 @@
      },
      {
       "label": "RustCore",
-      "qualifiedName": "RustCoreStructure::RustCore"
+      "qualifiedName": "RustCoreStructure::RustCore",
+      "to": [
+       "satisfaction/rust-core-agents-command-line-and-viewing",
+       "satisfaction/rust-core-diagram-editor",
+       "satisfaction/rust-core-requirements-dodaf-and-physical-model",
+       "satisfaction/rust-core-text-model-and-project",
+       "structure/rust-core-editing-and-tools",
+       "structure/rust-core-reading-and-answering",
+       "structure/rust-core-tools-and-api-reading"
+      ]
+     },
+     {
+      "label": "Rust core: the capabilities it serves (agents, command line and viewing)",
+      "title": true
      }
     ]
    },
@@ -10640,7 +11842,20 @@
      },
      {
       "label": "RustCore",
-      "qualifiedName": "RustCoreStructure::RustCore"
+      "qualifiedName": "RustCoreStructure::RustCore",
+      "to": [
+       "satisfaction/rust-core-agents-command-line-and-viewing",
+       "satisfaction/rust-core-diagram-editor",
+       "satisfaction/rust-core-requirements-dodaf-and-physical-model",
+       "satisfaction/rust-core-text-model-and-project",
+       "structure/rust-core-editing-and-tools",
+       "structure/rust-core-reading-and-answering",
+       "structure/rust-core-tools-and-api-reading"
+      ]
+     },
+     {
+      "label": "Rust core: the capabilities it serves (requirements, dodaf and physical model)",
+      "title": true
      }
     ]
    },
@@ -10725,7 +11940,20 @@
      },
      {
       "label": "RustCore",
-      "qualifiedName": "RustCoreStructure::RustCore"
+      "qualifiedName": "RustCoreStructure::RustCore",
+      "to": [
+       "satisfaction/rust-core-agents-command-line-and-viewing",
+       "satisfaction/rust-core-diagram-editor",
+       "satisfaction/rust-core-requirements-dodaf-and-physical-model",
+       "satisfaction/rust-core-text-model-and-project",
+       "structure/rust-core-editing-and-tools",
+       "structure/rust-core-reading-and-answering",
+       "structure/rust-core-tools-and-api-reading"
+      ]
+     },
+     {
+      "label": "Rust core: the capabilities it serves (diagram editor)",
+      "title": true
      }
     ]
    },
@@ -10860,7 +12088,20 @@
      },
      {
       "label": "RustCore",
-      "qualifiedName": "RustCoreStructure::RustCore"
+      "qualifiedName": "RustCoreStructure::RustCore",
+      "to": [
+       "satisfaction/rust-core-agents-command-line-and-viewing",
+       "satisfaction/rust-core-diagram-editor",
+       "satisfaction/rust-core-requirements-dodaf-and-physical-model",
+       "satisfaction/rust-core-text-model-and-project",
+       "structure/rust-core-editing-and-tools",
+       "structure/rust-core-reading-and-answering",
+       "structure/rust-core-tools-and-api-reading"
+      ]
+     },
+     {
+      "label": "Rust core: the capabilities it serves (text, model and project)",
+      "title": true
      }
     ]
    },
@@ -10945,7 +12186,16 @@
      },
      {
       "label": "LanguageServer",
-      "qualifiedName": "LanguageServerStructure::LanguageServer"
+      "qualifiedName": "LanguageServerStructure::LanguageServer",
+      "to": [
+       "allocation/language-server",
+       "satisfaction/language-server",
+       "structure/language-server"
+      ]
+     },
+     {
+      "label": "Language server: the capabilities it serves",
+      "title": true
      }
     ]
    },
@@ -11085,7 +12335,16 @@
      },
      {
       "label": "Cli",
-      "qualifiedName": "CliStructure::Cli"
+      "qualifiedName": "CliStructure::Cli",
+      "to": [
+       "allocation/cli-manifest-commands-diagram-list-commands",
+       "satisfaction/cli",
+       "structure/cli"
+      ]
+     },
+     {
+      "label": "CLI: the capabilities it serves",
+      "title": true
      }
     ]
    },
@@ -11130,7 +12389,16 @@
      },
      {
       "label": "SysmlPhysical",
-      "qualifiedName": "SysmlPhysicalStructure::SysmlPhysical"
+      "qualifiedName": "SysmlPhysicalStructure::SysmlPhysical",
+      "to": [
+       "allocation/sysml-physical",
+       "satisfaction/sysml-physical",
+       "structure/sysml-physical"
+      ]
+     },
+     {
+      "label": "SysML physical: the capabilities it serves",
+      "title": true
      }
     ]
    },
@@ -11233,7 +12501,21 @@
      },
      {
       "label": "ExtensionHost",
-      "qualifiedName": "ExtensionHostStructure::ExtensionHost"
+      "qualifiedName": "ExtensionHostStructure::ExtensionHost",
+      "to": [
+       "satisfaction/extension-host-agents-command-line-and-viewing",
+       "satisfaction/extension-host-diagram-editor",
+       "satisfaction/extension-host-requirements-dodaf-and-physical-model",
+       "satisfaction/extension-host-text-model-and-project",
+       "structure/extension-host-diagram-editor-links",
+       "structure/extension-host-model-editing-and-the-tree",
+       "structure/extension-host-runtime-and-shared-model",
+       "structure/extension-host-shared-model-use"
+      ]
+     },
+     {
+      "label": "Extension host: the capabilities it serves (diagram editor)",
+      "title": true
      }
     ]
    },
@@ -11297,7 +12579,21 @@
      },
      {
       "label": "ExtensionHost",
-      "qualifiedName": "ExtensionHostStructure::ExtensionHost"
+      "qualifiedName": "ExtensionHostStructure::ExtensionHost",
+      "to": [
+       "satisfaction/extension-host-agents-command-line-and-viewing",
+       "satisfaction/extension-host-diagram-editor",
+       "satisfaction/extension-host-requirements-dodaf-and-physical-model",
+       "satisfaction/extension-host-text-model-and-project",
+       "structure/extension-host-diagram-editor-links",
+       "structure/extension-host-model-editing-and-the-tree",
+       "structure/extension-host-runtime-and-shared-model",
+       "structure/extension-host-shared-model-use"
+      ]
+     },
+     {
+      "label": "Extension host: the capabilities it serves (agents, command line and viewing)",
+      "title": true
      }
     ]
    },
@@ -11385,7 +12681,21 @@
      },
      {
       "label": "ExtensionHost",
-      "qualifiedName": "ExtensionHostStructure::ExtensionHost"
+      "qualifiedName": "ExtensionHostStructure::ExtensionHost",
+      "to": [
+       "satisfaction/extension-host-agents-command-line-and-viewing",
+       "satisfaction/extension-host-diagram-editor",
+       "satisfaction/extension-host-requirements-dodaf-and-physical-model",
+       "satisfaction/extension-host-text-model-and-project",
+       "structure/extension-host-diagram-editor-links",
+       "structure/extension-host-model-editing-and-the-tree",
+       "structure/extension-host-runtime-and-shared-model",
+       "structure/extension-host-shared-model-use"
+      ]
+     },
+     {
+      "label": "Extension host: the capabilities it serves (requirements, dodaf and physical model)",
+      "title": true
      }
     ]
    },
@@ -11509,7 +12819,21 @@
      },
      {
       "label": "ExtensionHost",
-      "qualifiedName": "ExtensionHostStructure::ExtensionHost"
+      "qualifiedName": "ExtensionHostStructure::ExtensionHost",
+      "to": [
+       "satisfaction/extension-host-agents-command-line-and-viewing",
+       "satisfaction/extension-host-diagram-editor",
+       "satisfaction/extension-host-requirements-dodaf-and-physical-model",
+       "satisfaction/extension-host-text-model-and-project",
+       "structure/extension-host-diagram-editor-links",
+       "structure/extension-host-model-editing-and-the-tree",
+       "structure/extension-host-runtime-and-shared-model",
+       "structure/extension-host-shared-model-use"
+      ]
+     },
+     {
+      "label": "Extension host: the capabilities it serves (text, model and project)",
+      "title": true
      }
     ]
    },
@@ -11634,7 +12958,18 @@
      },
      {
       "label": "DiagramWebview",
-      "qualifiedName": "DiagramWebviewStructure::DiagramWebview"
+      "qualifiedName": "DiagramWebviewStructure::DiagramWebview",
+      "to": [
+       "allocation/diagram-webview-auto-layout-palette-and-properties",
+       "satisfaction/diagram-webview",
+       "structure/diagram-webview-drawing",
+       "structure/diagram-webview-gestures-and-keys",
+       "structure/diagram-webview-panels"
+      ]
+     },
+     {
+      "label": "Diagram webview: the capabilities it serves",
+      "title": true
      }
     ]
    },
@@ -11701,7 +13036,16 @@
      },
      {
       "label": "RequirementsWebview",
-      "qualifiedName": "RequirementsWebviewStructure::RequirementsWebview"
+      "qualifiedName": "RequirementsWebviewStructure::RequirementsWebview",
+      "to": [
+       "allocation/requirements-webview",
+       "satisfaction/requirements-webview",
+       "structure/requirements-webview"
+      ]
+     },
+     {
+      "label": "Requirements webview: the capabilities it serves",
+      "title": true
      }
     ]
    },
@@ -11746,7 +13090,16 @@
      },
      {
       "label": "MarkdownPreview",
-      "qualifiedName": "MarkdownPreviewStructure::MarkdownPreview"
+      "qualifiedName": "MarkdownPreviewStructure::MarkdownPreview",
+      "to": [
+       "allocation/markdown-preview",
+       "satisfaction/markdown-preview",
+       "structure/markdown-preview"
+      ]
+     },
+     {
+      "label": "Markdown preview: the capabilities it serves",
+      "title": true
      }
     ]
    },
@@ -11794,7 +13147,16 @@
      },
      {
       "label": "WebViewer",
-      "qualifiedName": "WebViewerStructure::WebViewer"
+      "qualifiedName": "WebViewerStructure::WebViewer",
+      "to": [
+       "allocation/web-viewer",
+       "satisfaction/web-viewer",
+       "structure/web-viewer"
+      ]
+     },
+     {
+      "label": "Web viewer: the capabilities it serves",
+      "title": true
      }
     ]
    },
@@ -11886,7 +13248,16 @@
      },
      {
       "label": "McpServer",
-      "qualifiedName": "McpServerStructure::McpServer"
+      "qualifiedName": "McpServerStructure::McpServer",
+      "to": [
+       "allocation/mcp-server-http-server-agent-guides",
+       "satisfaction/mcp-server",
+       "structure/mcp-server"
+      ]
+     },
+     {
+      "label": "MCP server: the capabilities it serves",
+      "title": true
      }
     ]
    },
@@ -11959,7 +13330,16 @@
      },
      {
       "label": "BuildRelease",
-      "qualifiedName": "BuildReleaseStructure::BuildRelease"
+      "qualifiedName": "BuildReleaseStructure::BuildRelease",
+      "to": [
+       "allocation/build-release",
+       "satisfaction/build-release",
+       "structure/build-release"
+      ]
+     },
+     {
+      "label": "Build release: the capabilities it serves",
+      "title": true
      }
     ]
    },
@@ -11992,7 +13372,17 @@
      },
      {
       "label": "ArchitectureConstraintsCapability",
-      "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability"
+      "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+      "to": [
+       "requirements/architecture-constraints/architecture-rules",
+       "requirements/architecture-constraints/model-and-agent-rules",
+       "requirements/architecture-constraints/toolchain-and-build",
+       "satisfaction/not-satisfied-by-code"
+      ]
+     },
+     {
+      "label": "Capabilities that no part of the editor satisfies",
+      "title": true
      }
     ]
    },
@@ -12090,7 +13480,15 @@
      },
      {
       "label": "Modeler",
-      "qualifiedName": "Context::Modeler"
+      "qualifiedName": "Context::Modeler",
+      "to": [
+       "context/map-behaviour",
+       "context/map-interfaces"
+      ]
+     },
+     {
+      "label": "Map: the interfaces",
+      "title": true
      }
     ]
    },
@@ -12264,7 +13662,15 @@
      },
      {
       "label": "Modeler",
-      "qualifiedName": "Context::Modeler"
+      "qualifiedName": "Context::Modeler",
+      "to": [
+       "context/map-behaviour",
+       "context/map-interfaces"
+      ]
+     },
+     {
+      "label": "Map: what the editor does",
+      "title": true
      }
     ]
    },
@@ -12357,7 +13763,20 @@
      },
      {
       "label": "EditorContext",
-      "qualifiedName": "Context::EditorContext"
+      "qualifiedName": "Context::EditorContext",
+      "to": [
+       "context/c1-people-and-vs-code",
+       "context/c2-agents-and-pipelines",
+       "context/c4-github",
+       "context/map-requirements-agents-cli-viewing",
+       "context/map-requirements-diagram-editor",
+       "context/map-requirements-requirements-dodaf-physical",
+       "context/map-requirements-text-model-project"
+      ]
+     },
+     {
+      "label": "Map: what is required, diagram editor",
+      "title": true
      }
     ]
    },
@@ -12483,7 +13902,20 @@
      },
      {
       "label": "EditorContext",
-      "qualifiedName": "Context::EditorContext"
+      "qualifiedName": "Context::EditorContext",
+      "to": [
+       "context/c1-people-and-vs-code",
+       "context/c2-agents-and-pipelines",
+       "context/c4-github",
+       "context/map-requirements-agents-cli-viewing",
+       "context/map-requirements-diagram-editor",
+       "context/map-requirements-requirements-dodaf-physical",
+       "context/map-requirements-text-model-project"
+      ]
+     },
+     {
+      "label": "Map: what is required, text, model and project",
+      "title": true
      }
     ]
    },
@@ -12572,7 +14004,20 @@
      },
      {
       "label": "EditorContext",
-      "qualifiedName": "Context::EditorContext"
+      "qualifiedName": "Context::EditorContext",
+      "to": [
+       "context/c1-people-and-vs-code",
+       "context/c2-agents-and-pipelines",
+       "context/c4-github",
+       "context/map-requirements-agents-cli-viewing",
+       "context/map-requirements-diagram-editor",
+       "context/map-requirements-requirements-dodaf-physical",
+       "context/map-requirements-text-model-project"
+      ]
+     },
+     {
+      "label": "Map: what is required, requirements, dodaf and physical model",
+      "title": true
      }
     ]
    },
@@ -12673,7 +14118,20 @@
      },
      {
       "label": "EditorContext",
-      "qualifiedName": "Context::EditorContext"
+      "qualifiedName": "Context::EditorContext",
+      "to": [
+       "context/c1-people-and-vs-code",
+       "context/c2-agents-and-pipelines",
+       "context/c4-github",
+       "context/map-requirements-agents-cli-viewing",
+       "context/map-requirements-diagram-editor",
+       "context/map-requirements-requirements-dodaf-physical",
+       "context/map-requirements-text-model-project"
+      ]
+     },
+     {
+      "label": "Map: what is required, agents, command line and viewing",
+      "title": true
      }
     ]
    },

@@ -38,6 +38,8 @@ export function insideChoices(m: Manifest, diagram: string, node: string): Manif
 }
 
 export interface Level extends PathLevelState {
+  /** The level is the title of the diagram (#1032). */
+  title?: true;
   /** The diagrams the level opens. */
   to: string[];
   /** What to select there: the node the reader opened, else the element of the next level. */
@@ -66,7 +68,7 @@ export function pathOf(m: Manifest, id: string, origin?: Origin): Level[] {
 }
 
 function levelsAbove(m: Manifest, id: string, origin?: Origin): Omit<Level, "button">[] {
-  const plain = (path: readonly PathData[]) => path.map((l) => ({ label: l.label, ...(l.qualifiedName !== undefined ? { qualifiedName: l.qualifiedName } : {}), to: (l.to ?? []).filter((d) => entryOf(m, d)) }));
+  const plain = (path: readonly PathData[]) => path.map((l) => ({ label: l.label, ...(l.title ? { title: true as const } : {}), ...(l.qualifiedName !== undefined ? { qualifiedName: l.qualifiedName } : {}), to: (l.to ?? []).filter((d) => entryOf(m, d)) }));
   const at = cameFrom(m, id, origin);
   if (!origin || !at) {
     const path = plain(entryOf(m, id)?.levels?.path ?? []);
@@ -75,7 +77,12 @@ function levelsAbove(m: Manifest, id: string, origin?: Origin): Omit<Level, "but
   const prefix = levelsAbove(m, origin.diagram, origin.parent);
   // An origin level opens the origin diagram, whatever other diagrams its element is the root of.
   prefix.push({ ...prefix.pop()!, to: [origin.diagram], node: origin.node });
-  return [...prefix, ...plain(at.path)];
+  // What is inside a node does not know which of its diagrams opens: when this one shares its element with others, the element lists them and the title of this one ends the path (#1032).
+  const own = plain(entryOf(m, id)?.levels?.path ?? []), title = own.at(-1);
+  const shared = title?.title && own.length >= 2 ? own.at(-2) : undefined;
+  const way = plain(at.path);
+  if (title?.title && shared && way.length) way.push({ ...way.pop()!, to: shared.to }, { label: title.label, title: true, to: [] });
+  return [...prefix, ...way];
 }
 
 /** Where Go Up leads: the origin's diagram with the node opened, else the nearest owner's diagrams; empty when there is none. */

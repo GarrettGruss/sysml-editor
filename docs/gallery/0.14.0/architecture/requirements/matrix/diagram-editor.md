@@ -1,4 +1,4 @@
-_Exported from package `ReqDiagramEditor` on 2026-12-22T23:40:20Z. A snapshot: regenerate it to refresh._
+_Exported from package `ReqDiagramEditor` on 2026-12-23T21:33:54Z. A snapshot: regenerate it to refresh._
 
 | Number | Id | Name | Satisfied by | Verification method | Verified by | Status |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -237,7 +237,8 @@ _Exported from package `ReqDiagramEditor` on 2026-12-22T23:40:20Z. A snapshot: r
 | 1.82.1 | DED-78.1 | CtrlClickOnAFreshDiagram | Gestures (via DED-78 MultiSelectWithModifiers) |  |  | no verification |
 | 1.82.2 | DED-78.2 | ShiftClickOnATransition | Gestures (via DED-78 MultiSelectWithModifiers) |  |  | no verification |
 | 1.83 | DED-79 | QuickConnectHandlesStayReachable | Renderer |  |  | no verification |
-| 1.83.1 | DED-79.1 | HoverThenDrag | Renderer (via DED-79 QuickConnectHandlesStayReachable) |  |  | no verification |
+| 1.83.1 | DED-79.1 | SelectThenDrag | Renderer (via DED-79 QuickConnectHandlesStayReachable) |  |  | no verification |
+| 1.83.2 | DED-79.2 | HoverShowsNothing | Renderer (via DED-79 QuickConnectHandlesStayReachable) |  |  | no verification |
 | 1.84 | DED-80 | OutsideClickConfirmsARoute | Renderer; EdgeRouting |  |  | no verification |
 | 1.84.1 | DED-80.1 | ClickOutsideThePartDef | Renderer (via DED-80 OutsideClickConfirmsARoute); EdgeRouting (via DED-80 OutsideClickConfirmsARoute) |  |  | no verification |
 | 1.85 | DED-81 | ContextMenuStaysVisible | Keyboard |  |  | no verification |
@@ -289,10 +290,12 @@ _Exported from package `ReqDiagramEditor` on 2026-12-22T23:40:20Z. A snapshot: r
 | 1.100 | DED-96 | NothingInside | DiagramState |  |  | no verification |
 | 1.100.1 | DED-96.1 | EmptyPart | DiagramState (via DED-96 NothingInside) |  |  | no verification |
 | 1.100.2 | DED-96.2 | UnresolvedNode | DiagramState (via DED-96 NothingInside) |  |  | no verification |
+| 1.100.3 | DED-96.3 | ParameterPin | DiagramState (via DED-96 NothingInside) |  |  | no verification |
 | 1.101 | DED-97 | WaysToOpenInside | Keyboard; PaletteAndProperties; Renderer |  |  | no verification |
 | 1.101.1 | DED-97.1 | SameResult | Keyboard (via DED-97 WaysToOpenInside); PaletteAndProperties (via DED-97 WaysToOpenInside); Renderer (via DED-97 WaysToOpenInside) |  |  | no verification |
 | 1.101.2 | DED-97.2 | ButtonWithoutANode | Keyboard (via DED-97 WaysToOpenInside); PaletteAndProperties (via DED-97 WaysToOpenInside); Renderer (via DED-97 WaysToOpenInside) |  |  | no verification |
-| 1.101.3 | DED-97.3 | DoubleClick | Keyboard (via DED-97 WaysToOpenInside); PaletteAndProperties (via DED-97 WaysToOpenInside); Renderer (via DED-97 WaysToOpenInside) |  |  | no verification |
+| 1.101.3 | DED-97.4 | NothingToOpen | Keyboard (via DED-97 WaysToOpenInside); PaletteAndProperties (via DED-97 WaysToOpenInside); Renderer (via DED-97 WaysToOpenInside) |  |  | no verification |
+| 1.101.4 | DED-97.3 | DoubleClick | Keyboard (via DED-97 WaysToOpenInside); PaletteAndProperties (via DED-97 WaysToOpenInside); Renderer (via DED-97 WaysToOpenInside) |  |  | no verification |
 | 1.102 | DED-98 | ShownInFromTheDiagram | Keyboard; DiagramState |  |  | no verification |
 | 1.102.1 | DED-98.1 | ShownIn | Keyboard (via DED-98 ShownInFromTheDiagram); DiagramState (via DED-98 ShownInFromTheDiagram) |  |  | no verification |
 | 1.103 | DED-99 | GoUp | DiagramState; DiagramNavigation |  |  | no verification |
@@ -321,7 +324,9 @@ _Exported from package `ReqDiagramEditor` on 2026-12-22T23:40:20Z. A snapshot: r
 | 1.110.2 | DED-106.2 | ScreenshotOfTheEditor | Renderer (via DED-106 NavigationAidsAreNotPartOfTheDiagram) |  |  | no verification |
 | 1.111 | DED-107 | Breadcrumb | PaletteAndProperties |  |  | no verification |
 | 1.111.1 | DED-107.1 | PathOfADiagramOpenedDirectly | PaletteAndProperties (via DED-107 Breadcrumb) |  |  | no verification |
-| 1.111.2 | DED-107.2 | GoUpByThePath | PaletteAndProperties (via DED-107 Breadcrumb) |  |  | no verification |
+| 1.111.2 | DED-107.3 | ElementWithTwoDiagrams | PaletteAndProperties (via DED-107 Breadcrumb) |  |  | no verification |
+| 1.111.3 | DED-107.4 | OpenInsideFromOneOfTwoDiagrams | PaletteAndProperties (via DED-107 Breadcrumb) |  |  | no verification |
+| 1.111.4 | DED-107.2 | GoUpByThePath | PaletteAndProperties (via DED-107 Breadcrumb) |  |  | no verification |
 | 1.112 | DED-108 | ThePathShowsWhereTheUserCameFrom | DiagramNavigation |  |  | no verification |
 | 1.112.1 | DED-108.1 | UsageRemembered | DiagramNavigation (via DED-108 ThePathShowsWhereTheUserCameFrom) |  |  | no verification |
 | 1.112.2 | DED-108.2 | ForgottenAfterClosing | DiagramNavigation (via DED-108 ThePathShowsWhereTheUserCameFrom) |  |  | no verification |
@@ -356,12 +361,24 @@ _Exported from package `ReqDiagramEditor` on 2026-12-22T23:40:20Z. A snapshot: r
 | 1.124.2 | DED-126.2 | OneTransitionNotDrawn | DiagramViewModel (via DED-126 ATransitionThatIsDrawnIsNotListed) |  |  | no verification |
 | 1.125 | DED-127 | TheOutlineOfAGroupIsSeenInsideABox | Renderer |  |  | no verification |
 | 1.125.1 | DED-127.1 | GroupInsideAPartDefinition | Renderer (via DED-127 TheOutlineOfAGroupIsSeenInsideABox) |  |  | no verification |
-| 1.126 | DED-128 | LinesOfAnAutomaticLayoutDoNotLieOnOneTrack | EdgeRouting; DiagramCheck; Renderer |  |  | no verification |
-| 1.126.1 | DED-128.1 | TwoLinesShareAHeightInTheHeadersOfTheirNodes | EdgeRouting (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack); DiagramCheck (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack); Renderer (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack) |  |  | no verification |
-| 1.126.2 | DED-128.2 | AnOverlapThatCannotBeRemoved | EdgeRouting (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack); DiagramCheck (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack); Renderer (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack) |  |  | no verification |
-| 1.126.3 | DED-128.4 | TwoLinesThatLookLikeOne | EdgeRouting (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack); DiagramCheck (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack); Renderer (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack) |  |  | no verification |
-| 1.126.4 | DED-128.3 | MoreLinesThanVertices | EdgeRouting (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack); DiagramCheck (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack); Renderer (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack) |  |  | no verification |
-| 1.127 | DED-116 | QuickHandleClickAndKeyboard | Renderer; DiagramViewModel |  |  | no verification |
-| 1.127.1 | DED-116.1 | KeyboardChain | Renderer (via DED-116 QuickHandleClickAndKeyboard); DiagramViewModel (via DED-116 QuickHandleClickAndKeyboard) |  |  | no verification |
-| 1.128 | DED-117 | SequenceViewQuickHandles | Renderer; AutoLayout; BehaviourEdits |  |  | no verification |
-| 1.128.1 | DED-117.1 | MessageToANewLifeline | Renderer (via DED-117 SequenceViewQuickHandles); AutoLayout (via DED-117 SequenceViewQuickHandles); BehaviourEdits (via DED-117 SequenceViewQuickHandles) |  |  | no verification |
+| 1.126 | DED-129 | TheFrameBorderAndTheOutlineOfAGroupTakeThePointer | Renderer; PaletteAndProperties |  |  | no verification |
+| 1.126.1 | DED-129.1 | SelectTheFrameByItsBorder | Renderer (via DED-129 TheFrameBorderAndTheOutlineOfAGroupTakeThePointer); PaletteAndProperties (via DED-129 TheFrameBorderAndTheOutlineOfAGroupTakeThePointer) |  |  | no verification |
+| 1.126.2 | DED-129.2 | SelectAGroupByItsOutline | Renderer (via DED-129 TheFrameBorderAndTheOutlineOfAGroupTakeThePointer); PaletteAndProperties (via DED-129 TheFrameBorderAndTheOutlineOfAGroupTakeThePointer) |  |  | no verification |
+| 1.126.3 | DED-129.3 | DragTheOutline | Renderer (via DED-129 TheFrameBorderAndTheOutlineOfAGroupTakeThePointer); PaletteAndProperties (via DED-129 TheFrameBorderAndTheOutlineOfAGroupTakeThePointer) |  |  | no verification |
+| 1.126.4 | DED-129.4 | NestedOutlines | Renderer (via DED-129 TheFrameBorderAndTheOutlineOfAGroupTakeThePointer); PaletteAndProperties (via DED-129 TheFrameBorderAndTheOutlineOfAGroupTakeThePointer) |  |  | no verification |
+| 1.126.5 | DED-129.5 | ALineWins | Renderer (via DED-129 TheFrameBorderAndTheOutlineOfAGroupTakeThePointer); PaletteAndProperties (via DED-129 TheFrameBorderAndTheOutlineOfAGroupTakeThePointer) |  |  | no verification |
+| 1.127 | DED-128 | LinesOfAnAutomaticLayoutDoNotLieOnOneTrack | EdgeRouting; DiagramCheck; Renderer |  |  | no verification |
+| 1.127.1 | DED-128.1 | TwoLinesShareAHeightInTheHeadersOfTheirNodes | EdgeRouting (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack); DiagramCheck (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack); Renderer (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack) |  |  | no verification |
+| 1.127.2 | DED-128.2 | AnOverlapThatCannotBeRemoved | EdgeRouting (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack); DiagramCheck (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack); Renderer (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack) |  |  | no verification |
+| 1.127.3 | DED-128.4 | TwoLinesThatLookLikeOne | EdgeRouting (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack); DiagramCheck (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack); Renderer (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack) |  |  | no verification |
+| 1.127.4 | DED-128.3 | MoreLinesThanVertices | EdgeRouting (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack); DiagramCheck (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack); Renderer (via DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack) |  |  | no verification |
+| 1.128 | DED-130 | TheFrameTextStandsAtTheTopOfTheFrame | Renderer |  |  | no verification |
+| 1.128.1 | DED-130.1 | FrameTextAboveTheDrawing | Renderer (via DED-130 TheFrameTextStandsAtTheTopOfTheFrame) |  |  | no verification |
+| 1.129 | DED-131 | EveryCompartmentRowAndTheDescriptionCanBeSelected | DiagramViewModel; Renderer; PaletteAndProperties |  |  | no verification |
+| 1.129.1 | DED-131.1 | AttributeRow | DiagramViewModel (via DED-131 EveryCompartmentRowAndTheDescriptionCanBeSelected); Renderer (via DED-131 EveryCompartmentRowAndTheDescriptionCanBeSelected); PaletteAndProperties (via DED-131 EveryCompartmentRowAndTheDescriptionCanBeSelected) |  |  | no verification |
+| 1.129.2 | DED-131.2 | Description | DiagramViewModel (via DED-131 EveryCompartmentRowAndTheDescriptionCanBeSelected); Renderer (via DED-131 EveryCompartmentRowAndTheDescriptionCanBeSelected); PaletteAndProperties (via DED-131 EveryCompartmentRowAndTheDescriptionCanBeSelected) |  |  | no verification |
+| 1.129.3 | DED-131.3 | DeleteWithARowSelected | DiagramViewModel (via DED-131 EveryCompartmentRowAndTheDescriptionCanBeSelected); Renderer (via DED-131 EveryCompartmentRowAndTheDescriptionCanBeSelected); PaletteAndProperties (via DED-131 EveryCompartmentRowAndTheDescriptionCanBeSelected) |  |  | no verification |
+| 1.130 | DED-116 | QuickHandleClickAndKeyboard | Renderer; DiagramViewModel |  |  | no verification |
+| 1.130.1 | DED-116.1 | KeyboardChain | Renderer (via DED-116 QuickHandleClickAndKeyboard); DiagramViewModel (via DED-116 QuickHandleClickAndKeyboard) |  |  | no verification |
+| 1.131 | DED-117 | SequenceViewQuickHandles | Renderer; AutoLayout; BehaviourEdits |  |  | no verification |
+| 1.131.1 | DED-117.1 | MessageToANewLifeline | Renderer (via DED-117 SequenceViewQuickHandles); AutoLayout (via DED-117 SequenceViewQuickHandles); BehaviourEdits (via DED-117 SequenceViewQuickHandles) |  |  | no verification |

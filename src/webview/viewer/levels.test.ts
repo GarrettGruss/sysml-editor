@@ -90,3 +90,32 @@ describe("levels", () => {
     expect(parentsOf(old, "x")).toEqual([]);
   });
 });
+
+describe("the title of the open diagram (#1032)", () => {
+  // As the editor's `pathOf` gives it for the same cases (src/diagram/inside.test.ts): an element with two diagrams lists both, the open one is the last level.
+  const two: Manifest = {
+    formatVersion: 1, case: "c",
+    diagrams: [
+      d("up", { inside: { n1: { to: ["m1"], path: [{ label: "Modeler", qualifiedName: "C::Modeler" }] } }, path: [{ label: "C", qualifiedName: "C" }], parent: [] }),
+      d("cli", { inside: {}, path: [{ label: "C", to: ["up"] }, { label: "SurfaceCli" }], parent: [] }),
+      d("m1", { inside: { c1: { to: ["cli"], path: [{ label: "SurfaceCli", qualifiedName: "C::Modeler::cli" }] } }, path: [{ label: "C", to: ["up"] }, { label: "Modeler", qualifiedName: "C::Modeler", to: ["m1", "m2"] }, { label: "Map: the interfaces", title: true }], parent: [{ diagram: "up" }] }),
+      d("m2", { inside: {}, path: [{ label: "C", to: ["up"] }, { label: "Modeler", qualifiedName: "C::Modeler", to: ["m1", "m2"] }, { label: "Map: the behaviour", title: true }], parent: [{ diagram: "up" }] }),
+    ],
+  };
+  it("ends with the title as the current page, and the element before it lists its diagrams, the open one included", () => {
+    const p = pathOf(two, "m1");
+    expect(p.map((l) => [l.label, l.button])).toEqual([["C", true], ["Modeler", true], ["Map: the interfaces", false]]);
+    expect(p[1]!.to).toEqual(["m1", "m2"]);
+    expect(pathOf(two, "m2").at(-1)!.label).toBe("Map: the behaviour");
+  });
+  it("Open Inside into one of them ends with that diagram's own title", () => {
+    const p = pathOf(two, "m2", { diagram: "up", node: "n1" });
+    expect(p.map((l) => [l.label, l.button])).toEqual([["C", true], ["Modeler", true], ["Map: the behaviour", false]]);
+    expect(p[1]!.to).toEqual(["m1", "m2"]);
+  });
+  it("Open Inside from such a diagram keeps the title, which opens exactly that diagram", () => {
+    const p = pathOf(two, "cli", { diagram: "m1", node: "c1", parent: { diagram: "up", node: "n1" } });
+    expect(p.map((l) => l.label)).toEqual(["C", "Modeler", "Map: the interfaces", "SurfaceCli"]);
+    expect(p[2]).toMatchObject({ button: true, to: ["m1"], node: "c1" });
+  });
+});

@@ -468,6 +468,14 @@ export class Interaction {
     return it && it.owner === undefined ? handleAt(it.abs, p, this.host.zoom()) : undefined;
   }
 
+  /** A press on something that stands for `ids` (the outline of a group): they are selected and a drag moves them all. */
+  pressOn(e: PointerInput, ids: readonly string[]): void {
+    this.flushNudge();
+    if (this.g) return;
+    this.setSelection(ids, false);
+    if (this.sel.size) this.g = { kind: "move", start: e, ids: [...this.sel], moved: false };
+  }
+
   pointerDown(e: PointerInput): void {
     this.flushNudge();
     if (this.g) return;

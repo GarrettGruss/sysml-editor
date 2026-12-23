@@ -240,7 +240,7 @@ package SurfaceWebview {
             doc /* The selection message of the diagram page (page to host). */
             :>> page = "diagram";
             :>> direction = "pageToHost";
-            :>> payload = "ids";
+            :>> payload = "ids, row?, doc?";
         }
         item 'diagram announced' : WebviewMessage {
             doc /* The announced message of the diagram page (page to host). */

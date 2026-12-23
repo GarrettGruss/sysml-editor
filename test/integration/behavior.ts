@@ -826,10 +826,12 @@ export function behaviorTests(c: Ctx): Test[] {
       assert.strictEqual(onDisk(model), original);
       assert.strictEqual((await metrics(diagram)).ghost, undefined);
     })],
-    ["Handle to another state: hovering shows four handles; dragging the right handle onto a state writes the transition and the route leaves from the right side", scenario("AuHandle", "states.sysml", "stateTransition", "lamp", async ({ model, diagram, id }) => {
+    ["Handle to another state: selecting shows four handles, hovering does not; dragging the right handle onto a state writes the transition and the route leaves from the right side", scenario("AuHandle", "states.sysml", "stateTransition", "lamp", async ({ model, diagram, id }) => {
       assert.strictEqual((await metrics(diagram)).connectHandles, 0);
       await gesture(diagram, { kind: "hoverNode", id: id("lamp::off") });
-      await c.eventually(async () => assert.strictEqual((await metrics(diagram)).connectHandles, 4), "four handles show on the hovered state");
+      assert.strictEqual((await metrics(diagram)).connectHandles, 0, "hovering shows no handles");
+      await gesture(diagram, { kind: "select", id: id("lamp::off") });
+      await c.eventually(async () => assert.strictEqual((await metrics(diagram)).connectHandles, 4), "four handles show on the selected state");
       await gesture(diagram, { kind: "connectDrag", source: id("lamp::off"), side: "R", target: id("lamp::operating") });
       await settled(model, { present: ["transition first off then operating;"] }, 15000, "the transition is on disk");
       await savedAndClean(model);
@@ -843,9 +845,13 @@ export function behaviorTests(c: Ctx): Test[] {
         assert.ok(Math.abs(e.points[0]!.x - (off.x + off.w)) < 1.5, `the route leaves from the right side of off: ${JSON.stringify(e.points[0])} vs ${off.x + off.w}`);
       }, "the route leaves from the right side");
     })],
-    ["An Action Flow action shows quick-connect handles when hovered", scenario("AuNoHandle", "actions.sysml", "actionFlow", "deliverOrder", async ({ diagram, id }) => {
+    ["An Action Flow action shows quick-connect handles when selected, not when hovered", scenario("AuNoHandle", "actions.sysml", "actionFlow", "deliverOrder", async ({ diagram, id }) => {
       await gesture(diagram, { kind: "hoverNode", id: id("deliverOrder::retry") });
+      assert.strictEqual((await metrics(diagram)).connectHandles, 0, "hovering shows no handles");
+      await gesture(diagram, { kind: "select", id: id("deliverOrder::retry") });
       await c.eventually(async () => assert.strictEqual((await metrics(diagram)).connectHandles, 4), "an action has handles");
+      await gesture(diagram, { kind: "hoverNode", id: id("deliverOrder::ship") });
+      assert.strictEqual((await metrics(diagram)).connectHandles, 4, "hovering another node leaves the handles of the selected one");
     })],
     ["Action Flow succession released over empty canvas: the quick bar offers the node kinds; Fork writes the fork and the succession together, one undo reverses both (screenshot)", scenario("AuQuick", "actions.sysml", "actionFlow", "deliverOrder", async ({ model, diagram, id, original }) => {
       const m0 = await metrics(diagram);

@@ -1,4 +1,4 @@
-_Exported from package `ReqProjectManifest` on 2026-12-22T23:41:05Z. A snapshot: regenerate it to refresh._
+_Exported from package `ReqProjectManifest` on 2026-12-23T21:38:27Z. A snapshot: regenerate it to refresh._
 
 # ReqProjectManifest <!-- qn: ReqProjectManifest -->
 

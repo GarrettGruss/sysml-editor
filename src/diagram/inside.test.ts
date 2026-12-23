@@ -107,6 +107,54 @@ describe("pathOf and parentOf (D185, D186)", () => {
     files.set("file:///w/pkg2.sysmld", serializeDiagram(docs()[PKG]!));
     expect(pathOf(ctx, el("Top::Sys::Centre"))[1]).toMatchObject({ choose: [{ uri: PKG }, { uri: "file:///w/pkg2.sysmld" }] });
   });
+  describe("the title of the open diagram (#1032)", () => {
+    const SECOND = "file:///w/second.sysmld", THIRD = "file:///w/third.sysmld";
+    const withTitle = (d: DiagramDocument, title?: string): DiagramDocument => (title === undefined ? d : { ...d, frame: { title } });
+    const two = (a?: string, b?: string) => { const d = docs(); d[DEF] = withTitle(d[DEF]!, a); d[SECOND] = withTitle(d[DEF]!, b); return d; };
+    it("one diagram: the path is as before, also with a frame title", async () => {
+      const d = docs(); d[DEF] = withTitle(d[DEF]!, "Only");
+      const one = await setup(d);
+      expect(labels(pathOf(one.ctx, one.el("Top::Sys::Centre"), undefined, DEF))).toEqual(["Top", "Sys", "Centre"]);
+    });
+    it("two diagrams: the element lists both, the last level is the title of the open one, as plain text", async () => {
+      const { ctx, el } = await setup(two("Map: interfaces", "Map: behaviour"));
+      const p = pathOf(ctx, el("Top::Sys::Centre"), undefined, DEF);
+      expect(labels(p)).toEqual(["Top", "Sys", "Centre", "Map: interfaces"]);
+      expect(p[2]!.choose!.map((c) => c.uri).sort()).toEqual([DEF, SECOND].sort());
+      expect(p[3]).toEqual({ label: "Map: interfaces", title: true });
+      expect(labels(pathOf(ctx, el("Top::Sys::Centre"), undefined, SECOND)).at(-1)).toBe("Map: behaviour");
+    });
+    it("no frame title: the file name without .sysmld; equal titles: the file name", async () => {
+      const a = await setup(two(undefined, "Map"));
+      expect(labels(pathOf(a.ctx, a.el("Top::Sys::Centre"), undefined, DEF)).at(-1)).toBe("def");
+      const b = await setup(two("Same", "Same"));
+      expect(labels(pathOf(b.ctx, b.el("Top::Sys::Centre"), undefined, SECOND)).at(-1)).toBe("second");
+      expect(labels(pathOf(b.ctx, b.el("Top::Sys::Centre"), undefined, DEF)).at(-1)).toBe("def");
+    });
+    it("a diagram is not named when it is not among those of its root, and without the uri nothing changes", async () => {
+      const { ctx, el } = await setup(two("A", "B"));
+      expect(labels(pathOf(ctx, el("Top::Sys::Centre"), undefined, THIRD))).toEqual(["Top", "Sys", "Centre"]);
+      expect(labels(pathOf(ctx, el("Top::Sys::Centre")))).toEqual(["Top", "Sys", "Centre"]);
+    });
+    it("Open Inside from such a diagram keeps the title: the origin's title level opens exactly that diagram", async () => {
+      const d = docs();
+      d[PKG] = withTitle(d[PKG]!, "Overview"); d["file:///w/pkg2.sysmld"] = withTitle(d[PKG]!, "Detail");
+      const { ctx, el } = await setup(d);
+      const origin = originOf(ctx, PKG, "n3");
+      const p = pathOf(ctx, el("Top::Sys::Centre"), origin, DEF);
+      expect(labels(p)).toEqual(["Top", "Sys", "Overview", "box", "centre : Centre"]);
+      expect(p[1]!.choose).toHaveLength(2);
+      expect(p[2]).toMatchObject({ label: "Overview", uri: PKG, nodeId: "n3" });
+    });
+    it("a usage shown by its definition's diagram: the definition's diagrams are listed", async () => {
+      const d = two("Map: interfaces", "Map: behaviour");
+      const { ctx, el } = await setup(d);
+      const origin = originOf(ctx, PKG, "n3");
+      const p = pathOf(ctx, el("Top::Sys::Centre"), origin, DEF);
+      expect(labels(p)).toEqual(["Top", "Sys", "box", "centre : Centre", "Map: interfaces"]);
+      expect(p[3]!.choose).toHaveLength(2);
+    });
+  });
   it("with an origin: its path, the nodes around the opened one, then name : Definition; the origin level selects the opened node", async () => {
     const { ctx, el } = await setup();
     const p = pathOf(ctx, el("Top::Sys::Centre"), originOf(ctx, PKG, "n3"));

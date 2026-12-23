@@ -82,12 +82,35 @@
      "lines": [
       "shapeIsValid : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "shapeIsValid",
+        "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::shapeIsValid",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::shapeIsValid"
+      }
+     },
      "title": "attributes"
     },
     {
      "lines": [
       "messageIsValid"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "messageIsValid",
+        "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::messageIsValid"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::messageIsValid"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -272,6 +295,28 @@
       "targetChosen : Boolean",
       "linkIsSatisfy : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "targetChosen",
+        "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::targetChosen",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::targetChosen"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "linkIsSatisfy",
+        "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::linkIsSatisfy",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::linkIsSatisfy"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -279,6 +324,26 @@
       "targetPicked",
       "linkKind"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "targetPicked",
+        "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::targetPicked"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::targetPicked"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "linkKind",
+        "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::linkKind"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::linkKind"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -451,12 +516,35 @@
      "lines": [
       "filePicked : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "filePicked",
+        "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::filePicked",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::filePicked"
+      }
+     },
      "title": "attributes"
     },
     {
      "lines": [
       "fileChosen"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "fileChosen",
+        "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::fileChosen"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::fileChosen"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -744,12 +832,35 @@
      "lines": [
       "nameTyped : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "nameTyped",
+        "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::nameTyped",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::nameTyped"
+      }
+     },
      "title": "attributes"
     },
     {
      "lines": [
       "nameGiven"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "nameGiven",
+        "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::nameGiven"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::nameGiven"
+      }
+     },
      "title": "decides"
     }
    ],

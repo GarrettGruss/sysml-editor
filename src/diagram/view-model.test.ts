@@ -48,9 +48,9 @@ describe("view model: general view", async () => {
   it("compartments list members that are not shown as nodes", () => {
     expect(node("n4").compartments).toEqual([
       { title: "parts", lines: ["motor : Motor"], rows: { 0: expect.objectContaining({ qualifiedName: expect.stringContaining("motor") }) } },
-      { title: "ports", lines: ["supply : Power"] },
+      { title: "ports", lines: ["supply : Power"], rows: { 0: expect.objectContaining({ qualifiedName: expect.stringContaining("supply") }) } },
     ]);
-    expect(node("n2").compartments).toEqual([{ title: "ports", lines: ["output : Power"] }]);
+    expect(node("n2").compartments).toEqual([{ title: "ports", lines: ["output : Power"], rows: { 0: expect.objectContaining({ qualifiedName: expect.stringContaining("output") }) } }]);
   });
   it("derives composition and typing edges that are not stored", () => {
     const keys = vm.edges.map((e) => `${e.style} ${e.source}->${e.target}`).sort();

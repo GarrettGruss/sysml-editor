@@ -71,12 +71,35 @@
      "lines": [
       "problemsDiffer : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "problemsDiffer",
+        "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingFlow::problemsDiffer",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingFlow::problemsDiffer"
+      }
+     },
      "title": "attributes"
     },
     {
      "lines": [
       "problemsChanged"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "problemsChanged",
+        "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingFlow::problemsChanged"
+       },
+       "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingFlow::problemsChanged"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -238,12 +261,35 @@
      "lines": [
       "isHover : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "isHover",
+        "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::isHover",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::isHover"
+      }
+     },
      "title": "attributes"
     },
     {
      "lines": [
       "requestKind"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "requestKind",
+        "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::requestKind"
+       },
+       "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::requestKind"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -335,6 +381,28 @@
       "referencesStayTheSame : Boolean",
       "editsWereApplied : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "referencesStayTheSame",
+        "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::referencesStayTheSame",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::referencesStayTheSame"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "editsWereApplied",
+        "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::editsWereApplied",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::editsWereApplied"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -342,6 +410,26 @@
       "renameAllowed",
       "renameWasDone"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "renameAllowed",
+        "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::renameAllowed"
+       },
+       "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::renameAllowed"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "renameWasDone",
+        "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::renameWasDone"
+       },
+       "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::renameWasDone"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -503,12 +591,35 @@
      "lines": [
       "fileHasNoSyntaxErrors : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "fileHasNoSyntaxErrors",
+        "qualifiedName": "FlowTextEditing::FormatFileFlow::fileHasNoSyntaxErrors",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowTextEditing::FormatFileFlow::fileHasNoSyntaxErrors"
+      }
+     },
      "title": "attributes"
     },
     {
      "lines": [
       "textParses"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "textParses",
+        "qualifiedName": "FlowTextEditing::FormatFileFlow::textParses"
+       },
+       "qualifiedName": "FlowTextEditing::FormatFileFlow::textParses"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -599,12 +710,35 @@
      "lines": [
       "fileHasNoSyntaxErrors : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "fileHasNoSyntaxErrors",
+        "qualifiedName": "FlowTextEditing::FormatProjectFlow::fileHasNoSyntaxErrors",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowTextEditing::FormatProjectFlow::fileHasNoSyntaxErrors"
+      }
+     },
      "title": "attributes"
     },
     {
      "lines": [
       "fileParses"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "fileParses",
+        "qualifiedName": "FlowTextEditing::FormatProjectFlow::fileParses"
+       },
+       "qualifiedName": "FlowTextEditing::FormatProjectFlow::fileParses"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -697,6 +831,38 @@
       "compareChosen : Boolean",
       "useDiskChosen : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "editsAreUnsaved",
+        "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::editsAreUnsaved",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::editsAreUnsaved"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "compareChosen",
+        "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::compareChosen",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::compareChosen"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "useDiskChosen",
+        "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::useDiskChosen",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::useDiskChosen"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -704,6 +870,26 @@
       "unsavedEditsAndNewFile",
       "userChoice"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "unsavedEditsAndNewFile",
+        "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::unsavedEditsAndNewFile"
+       },
+       "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::unsavedEditsAndNewFile"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "userChoice",
+        "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::userChoice"
+       },
+       "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::userChoice"
+      }
+     },
      "title": "decides"
     }
    ],

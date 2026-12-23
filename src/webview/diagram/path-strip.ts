@@ -23,7 +23,7 @@ export function visibleLevels(path: readonly PathLevelState[], max = MAX_LEVELS)
 export const fullPath = (path: readonly PathLevelState[]): string => path.map((l) => l.label).join(" / ");
 
 export interface StripHandlers { openLevel(index: number): void; goUp(): void; openInside(): void; save(): void }
-export interface StripView { state: InsideState; canOpenInside: boolean }
+export interface StripView { state: InsideState; canOpenInside: boolean; /** Why Open Inside is disabled, for its tooltip. */ insideWhy?: string }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string): HTMLElementTagNameMap[K] => {
   const e = document.createElement(tag);
@@ -128,6 +128,7 @@ export function renderStrip(host: HTMLElement, view: StripView, h: StripHandlers
   }
   s.up.disabled = !state.canGoUp;
   s.inside.disabled = !view.canOpenInside;
+  s.inside.title = !view.canOpenInside && view.insideWhy ? view.insideWhy : "";
   if (state.unsaved && !s.notice) {
     const n = el("div", "drill-notice");
     n.setAttribute("role", "status");

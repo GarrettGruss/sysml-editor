@@ -58,7 +58,7 @@ export async function groupCommand(h: GroupHost, command: NodeCommand, arg?: Gro
       return;
     }
     case "removeFromGroup": finish("Remove from Group", removeFromGroup(groups, h.selected), h.selected); return;
-    case "ungroup": finish("Ungroup", ungroup(groups, h.selected), h.selected); return;
+    case "ungroup": finish("Ungroup", ungroup(groups, h.selected, arg?.group), h.selected); return;
     case "renameGroup": {
       const g = arg?.group ? groups.find((x) => x.id === arg.group) : targetGroup(groups, h.selected);
       if (!g) { h.ui.notify("Select nodes of a group to rename it."); return; }

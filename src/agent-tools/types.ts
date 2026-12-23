@@ -160,7 +160,7 @@ export interface DiagramWriteResult {
 
 /** What the user is looking at, as the diagram editors report it. Ids are diagram node and edge ids. */
 export interface EditorState {
-  active?: { path: string; /** The diagram is in the active tab; false when it is only the last active, still visible, diagram (the user is elsewhere, e.g. in the chat). */ focused: boolean; hover?: string; selection: string[] };
+  active?: { path: string; /** The diagram is in the active tab; false when it is only the last active, still visible, diagram (the user is elsewhere, e.g. in the chat). */ focused: boolean; hover?: string; selection: string[]; /** The selection is a row of a compartment (its element) or the description of the node (#1034). */ row?: { row?: string; doc?: true } };
   /** Workspace-relative paths of the other open diagrams. */
   open: string[];
 }
