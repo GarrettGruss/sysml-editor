@@ -1049,16 +1049,24 @@ When the element has no diagram and nothing a diagram could show inside it, Open
 - **WHEN** the selected node is unresolved and the user runs Open Inside
 - **THEN** it stays selected and the message says it cannot be resolved
 
+#### Scenario: Parameter pin
+- **WHEN** a parameter pin drawn from the model is selected and the user runs Open Inside
+- **THEN** it is handled as the usage it stands for, and the message about a line is said only for a line
+
 ### Requirement: Ways to open inside
-Open Inside SHALL run from Enter on one selected node, the first item of the node menu, a button above the canvas, the node's marker and the model tree's element menu.
+Open Inside SHALL run from Enter on one selected node, the first item of the node menu, a button above the canvas, the node's marker and the model tree's element menu. The button and the menu item SHALL be disabled when Open Inside has nothing to open for the selected node, as the host answers, and the tooltip of the button SHALL say why. Enter SHALL keep its message.
 
 #### Scenario: Same result
 - **WHEN** the user selects a part and uses each of Enter, the menu item, the button and the marker in turn
 - **THEN** each opens the same diagram
 
 #### Scenario: Button without a node
-- **WHEN** no node or more than one node is selected
+- **WHEN** no node or more than one node is selected, or a line
 - **THEN** the Open Inside button is disabled
+
+#### Scenario: Nothing to open
+- **WHEN** the selected action has nothing inside
+- **THEN** the button and the menu item are disabled and the tooltip says "Nothing is inside" and its name
 
 #### Scenario: Double-click
 - **WHEN** the user double-clicks the name of a node that has a marker

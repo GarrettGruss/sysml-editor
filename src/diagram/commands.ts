@@ -312,7 +312,8 @@ export async function openInside(deps: DiagramCommandDeps, arg?: ModelNode, doc 
   else {
     const id = nodeId ?? (doc?.selection.length === 1 ? doc.selection[0] : undefined);
     if (!doc || id === undefined) return say("Select one node in a diagram first: Open Inside needs a single node.");
-    if (!doc.state.doc?.nodes.some((n) => n.id === id)) return say("Select a node, not a line: Open Inside needs a single node.");
+    // A pin or row drawn from the model is not saved in the file but is a node: only a line is refused.
+    if (doc.state.doc?.edges.some((e) => e.id === id) || doc.state.viewModel?.edges.some((e) => e.id === id)) return say("Select a node, not a line: Open Inside needs a single node.");
     element = deps.diagrams.targetOf(doc, id)?.element;
     if (!element) return say("This node cannot be resolved, so nothing can be opened inside it. It stays selected.");
     from = { uri: doc.uri.toString(), nodeId: id };

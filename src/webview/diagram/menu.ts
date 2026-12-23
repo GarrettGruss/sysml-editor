@@ -67,9 +67,9 @@ export function relatePair(selection: readonly string[], id: string, resolved: (
 }
 
 /** The drill-down items that start a node menu, with their keys (D184): Open Inside, Go Up (disabled without a parent diagram) and, for a resolved node, Shown In. */
-export function drillItems(canGoUp: boolean, resolved: boolean): MenuItem<"openInside" | "goUp" | "shownIn">[] {
+export function drillItems(canGoUp: boolean, resolved: boolean, canOpenInside = true): MenuItem<"openInside" | "goUp" | "shownIn">[] {
   return [
-    { label: "Open Inside", action: "openInside", key: "Enter" },
+    { label: "Open Inside", action: "openInside", key: "Enter", disabled: !canOpenInside },
     { label: "Go Up", action: "goUp", key: "Shift+Enter", disabled: !canGoUp },
     ...(resolved ? [{ label: "Shown In\u2026", action: "shownIn" as const }] : []),
   ];

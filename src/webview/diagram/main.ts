@@ -62,9 +62,20 @@ function measureStrip(): void {
   document.documentElement.style.setProperty("--strip-h", `${h}px`);
   renderer.canvasMoved(dy);
 }
+/**
+ * What the host said Open Inside does for a node (#1033). Until it answers for the node now selected, the button stays as it was, so that it
+ * neither flickers nor loses the focus in the moment between a new selection and the answer.
+ */
+let openable: { node: string; can: boolean; why?: string } | undefined;
+let lastCan = true;
 function refreshStrip(): void {
   const had = strip.contains(document.activeElement);
-  renderStrip(strip, { state: insideState, canOpenInside: renderer.singleNode() !== undefined }, {
+  const single = renderer.singleNode();
+  const known = single !== undefined && openable?.node === single ? openable : undefined;
+  const can = single !== undefined && (known ? known.can : lastCan);
+  if (single !== undefined) lastCan = can;
+  renderer.setOpenable(known ? { node: known.node, can: known.can } : undefined);
+  renderStrip(strip, { state: insideState, canOpenInside: can, ...(known && !known.can && known.why ? { insideWhy: known.why } : {}) }, {
     openLevel: (index) => post({ type: "openLevel", index }),
     goUp: () => post({ type: "goUp" }),
     openInside: () => post({ type: "openInside" }),
@@ -608,6 +619,7 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
       break;
     case "relations":
       renderer.tools.setRelations(m);
+      if (m.node !== undefined && m.canOpenInside !== undefined) { openable = { node: m.node, can: m.canOpenInside, ...(m.openInsideWhy !== undefined ? { why: m.openInsideWhy } : {}) }; refreshStrip(); }
       break;
     case "inside":
       insideState = m;

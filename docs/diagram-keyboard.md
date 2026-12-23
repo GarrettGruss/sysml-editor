@@ -96,7 +96,6 @@ Hide Palette, Hide Properties and Diagram Outline have no default key: they are 
 | Click the marker of a node, a level of the path | Enter opens the inside, Shift+Enter goes up; the path is reached with Tab |
 | Click a row in a compartment | Select the feature in the Model view |
 | Click or double-click the frame, legend or banner | The commands **Set Diagram Frame…**, **Set Diagram Legend…** and **Set Diagram Banner…** |
-| Click the border of the frame, the dashed outline of a layout group or its title | The frame commands above; for a group, select its members and use the Layout group section of Properties, Group for Layout and Ungroup |
 | Drag a node | Arrow keys |
 | Drag a node into another | **Nest Into…** |
 | Drag a resize handle | **Resize** |

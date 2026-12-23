@@ -149,6 +149,16 @@ export function relationshipGroups(index: ModelReader, el: Element, onDiagram: (
   return groups;
 }
 
+/**
+ * Whether Open Inside from the diagram `here` has anything to open, and when it has not, why (the words of the command): nothing is inside,
+ * or the open diagram already shows the inside (#1033).
+ */
+export function openInsideAnswer(inside: Inside, name: string, here?: string): { canOpenInside: boolean; openInsideWhy?: string } {
+  if (inside.nothing) return { canOpenInside: false, openInsideWhy: `Nothing is inside ${name}` };
+  if (inside.candidates.length && !inside.candidates.some((c) => c.uri !== here)) return { canOpenInside: false, openInsideWhy: `This diagram already shows the inside of ${name}` };
+  return { canOpenInside: true };
+}
+
 /** The "Inside" line of a selected node of the diagram `here`: the diagram Open Inside would open, a new unsaved one, or nothing (D183). `file` names a diagram. */
 export function insideLine(inside: Inside, file: (uri: string) => string, here?: string): string {
   if (inside.nothing) return "Nothing is inside";

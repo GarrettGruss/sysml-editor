@@ -46,7 +46,7 @@ import { followRenames, originAfterGoUp, Origins } from "./origins.js";
 import { drillContext, insideCandidates, insideOf, openedNode, parentOf, pathOf, type Origin, type PathLevel } from "./inside.js";
 import type { DiagramFileIndex } from "./diagram-index.js";
 import { draggedOf, type Dragged, type InsideState, type RelationsState } from "./protocol.js";
-import { connectionsOf, insideLine, relationshipGroups } from "./connections.js";
+import { connectionsOf, insideLine, openInsideAnswer, relationshipGroups } from "./connections.js";
 import { shownInOthers } from "./shown-in.js";
 import type { BarSummary, DiagramCommand, DiagramEdit, HostToWebview, ModelIntent, NodeCommand, PanelView, PngTheme, TestGesture, WebviewToHost } from "./protocol.js";
 import type { DragReport } from "../ui-gestures.js";
@@ -2181,10 +2181,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       const el = opened ?? d.root;
       state = { groups: el ? connectionsOf(here, inHere(el), onDiagram, true) : [] };
     } else {
-      if (!d.doc.nodes.some((n) => n.id === node)) return; // a line: its panel lists no relations
-      const el = d.elementOf(node);
+      const saved = d.doc.nodes.some((n) => n.id === node);
+      // A line: its panel lists no relations. A pin or row drawn from the model is a node that the file does not hold.
+      if (!saved && (d.doc.edges.some((e) => e.id === node) || doc.state.viewModel?.edges.some((e) => e.id === node) || !this.targetOf(doc, node))) return;
+      const el = saved ? d.elementOf(node) : this.targetOf(doc, node)?.element;
+      const answer = (e: Element) => openInsideAnswer(insideOf(ctx.index, e, ctx.rootedAt), e.name ?? e.qualifiedName ?? e.kind, doc.uri.toString());
       state = el
-        ? { node, inside: insideLine(insideOf(ctx.index, el, ctx.rootedAt), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)), doc.uri.toString()), groups: [...connectionsOf(here, inHere(el), onDiagram), ...relationshipGroups(here, inHere(el), onDiagram, shownInOthers(ctx.index, el, files.index.entries((uri) => workspaceSourceMapper(uri), this.openDocuments()), doc.uri.toString()), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)))] }
+        ? { node, ...answer(el), inside: insideLine(insideOf(ctx.index, el, ctx.rootedAt), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)), doc.uri.toString()), groups: !saved ? [] : [...connectionsOf(here, inHere(el), onDiagram), ...relationshipGroups(here, inHere(el), onDiagram, shownInOthers(ctx.index, el, files.index.entries((uri) => workspaceSourceMapper(uri), this.openDocuments()), doc.uri.toString()), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)))] }
         : { node, groups: [] };
     }
     const text = JSON.stringify(state);

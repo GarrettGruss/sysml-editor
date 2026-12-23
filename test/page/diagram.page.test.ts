@@ -278,4 +278,52 @@ describe("loading, empty and the shortcut list (D201)", () => {
     await w.page.getByRole("button", { name: /^Keys/ }).focus(); await w.press("Enter", "Escape"); expect(await focused(w)).toBe("Keys");
   });
 });
+
+describe("Open Inside is enabled only where it can open something (#1033)", () => {
+  const button = (w: Webview) => w.page.getByRole("button", { name: /^Open Inside/ });
+  const answer = (w: Webview, node: string, canOpenInside: boolean, openInsideWhy?: string) => w.send({ type: "relations", node, groups: [], canOpenInside, ...(openInsideWhy ? { openInsideWhy } : {}) } as Message);
+  it("follows the host's answer for the selected node, with the reason as tooltip; a line keeps it disabled; no flicker before the answer", async () => {
+    const w = await open();
+    await goTo(w, CENTRE!);
+    await answer(w, CENTRE!, false, "Nothing is inside centre");
+    await w.page.waitForTimeout(50);
+    expect(await button(w).isDisabled()).toBe(true);
+    expect(await button(w).getAttribute("title")).toBe("Nothing is inside centre");
+    await answer(w, CENTRE!, true);
+    await w.page.waitForTimeout(50);
+    expect(await button(w).isDisabled()).toBe(false);
+    expect(await button(w).getAttribute("title")).toBe("");
+    // A new selection, not yet answered: the button stays as it was.
+    await answer(w, CALLS!, false, "Nothing is inside calls");
+    await goTo(w, CALLS!);
+    expect(await button(w).isDisabled()).toBe(true);
+    await goTo(w, UNITS!);
+    expect(await button(w).isDisabled()).toBe(true);
+    await answer(w, UNITS!, true);
+    await w.page.waitForTimeout(50);
+    expect(await button(w).isDisabled()).toBe(false);
+    // A line is not a node.
+    await goTo(w, CALLS!); await w.press("Tab");
+    expect((await selected(w))[0]).toBe(firstLineOf(CALLS!));
+    expect(await button(w).isDisabled()).toBe(true);
+  });
+  it("the disabled button does not take the focus from where it is when the answer is awaited", async () => {
+    const w = await open();
+    await goTo(w, CENTRE!);
+    await answer(w, CENTRE!, true);
+    await w.page.waitForTimeout(50);
+    await button(w).focus();
+    await answer(w, CENTRE!, true);
+    await w.page.waitForTimeout(50);
+    expect(await w.page.evaluate(() => document.activeElement?.textContent)).toBe("Open Inside");
+  });
+  it("the menu item is disabled too", async () => {
+    const w = await open();
+    await goTo(w, CENTRE!);
+    await answer(w, CENTRE!, false, "Nothing is inside centre");
+    await w.page.waitForTimeout(50);
+    await menuItems(w);
+    expect(await w.page.locator(".ctx-menu button", { hasText: "Open Inside" }).first().isDisabled()).toBe(true);
+  });
+});
 void UNITS;

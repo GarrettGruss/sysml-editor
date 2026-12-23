@@ -351,6 +351,10 @@ export interface RelationsState {
   node?: string;
   /** What Open Inside would do, for a selected node. */
   inside?: string;
+  /** For a selected node: whether Open Inside has anything to open from here (#1033). Absent: not answered. */
+  canOpenInside?: boolean;
+  /** Why it has not, for the tooltip of the disabled button and the menu item. */
+  openInsideWhy?: string;
   groups: RelationGroup[];
 }
 

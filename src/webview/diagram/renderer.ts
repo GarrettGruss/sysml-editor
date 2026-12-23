@@ -1267,6 +1267,10 @@ export class SvgRenderer implements DiagramRenderer {
   }
 
   /** The single selected node (not a line, frame part or row), or undefined. */
+  /** What the host said Open Inside does for the selected node, for its menu item (#1033). */
+  private openable?: { node: string; can: boolean };
+  setOpenable(o: { node: string; can: boolean } | undefined): void { this.openable = o; }
+
   singleNode(): string | undefined {
     if (this.ia.selection.length !== 1 || this.selectedEdge !== undefined || this.lassoEdges.size || this.selectedFrame !== undefined || this.selectedRow !== undefined) return undefined;
     return this.ia.selection[0];
@@ -2402,7 +2406,7 @@ export class SvgRenderer implements DiagramRenderer {
     const sel = this.ia.selection;
     const several = sel.length > 1 && sel.includes(id);
     const items: MenuItem<MenuAction>[] = [
-      ...drillItems(this.canGoUp, n.resolved),
+      ...drillItems(this.canGoUp, n.resolved, !(this.openable?.node === id && !this.openable.can)),
       ...(editable ? [{ label: "Rename", action: "rename" as const }] : []),
       ...(editable && DOC_SHAPES.has(n.shape) ? [{ label: n.props?.documentation ? "Edit Description" : "Add Description", action: "description" as const }] : []),
       ...this.selectionItems(id),

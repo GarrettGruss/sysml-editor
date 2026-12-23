@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { modelOf } from "../../test/support/model.js";
-import { connectionsOf, insideLine, relationshipGroups } from "./connections.js";
+import { connectionsOf, insideLine, openInsideAnswer, relationshipGroups } from "./connections.js";
 
 const ix = await modelOf({
   "file:///ws/net.sysml": `package Net {
@@ -148,5 +148,15 @@ describe("relationshipGroups (D198)", () => {
   it("marks an end that is on the diagram with its node", () => {
     const g = relationshipGroups(sys, e("Sat::engine"), (x) => (x.qualifiedName === "Sat::Range" ? "n9" : undefined), [], file);
     expect(g.find((x) => x.kind === "satisfy")!.rows[0]).toMatchObject({ outside: false, id: "n9" });
+  });
+});
+
+describe("openInsideAnswer (#1033)", () => {
+  const own = { uri: "a/x.sysmld", kind: "general" as const, viaDefinition: false };
+  it("says whether Open Inside has something to open, and why not", () => {
+    expect(openInsideAnswer({ candidates: [], nothing: true }, "typeText", "a/x.sysmld")).toEqual({ canOpenInside: false, openInsideWhy: "Nothing is inside typeText" });
+    expect(openInsideAnswer({ candidates: [own], nothing: false }, "centre", "a/x.sysmld")).toEqual({ canOpenInside: false, openInsideWhy: "This diagram already shows the inside of centre" });
+    expect(openInsideAnswer({ candidates: [own], nothing: false }, "centre", "a/y.sysmld")).toEqual({ canOpenInside: true });
+    expect(openInsideAnswer({ candidates: [], newKind: "general", nothing: false }, "centre")).toEqual({ canOpenInside: true });
   });
 });
