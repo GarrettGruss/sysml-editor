@@ -7,7 +7,7 @@ How a project plans and records changes of its requirements in its SysML model: 
 ## ADDED Requirements
 
 ### Requirement: Planning library
-The words for planned work SHALL be defined in a library package `Planning`: the requirement type `ManagedRequirement` with the optional attributes `proposedText` and `proposedRemoval`, the requirement type `Decision` and the item type `Task`. Status, reason and open point SHALL be the standard `StatusInfo`, `Rationale` and `Issue`.
+The words for planned work SHALL be defined in a library package `Planning`: the requirement type `ManagedRequirement` with the optional attributes `proposedText` and `proposedRemoval`, the requirement type `Decision`, and the item types `Task` and `Artifact`. Status, reason and open point SHALL be the standard `StatusInfo`, `Rationale` and `Issue`.
 
 #### Scenario: Own requirement type
 - **WHEN** a requirement is typed by a type of the project and by `ManagedRequirement`
@@ -153,3 +153,37 @@ The repository SHALL have one skill that tells an agent how to change a requirem
 #### Scenario: Agent plans a change
 - **WHEN** an agent is asked to plan a change of a `cli` requirement
 - **THEN** it follows the skill, writes no code, and the planning check passes on the result
+
+### Requirement: Artifacts that are not SysML
+A file that is not SysML and that a requirement, decision, task or item definition relies on SHALL have one element of the type `Artifact` with its path, its role (`contract`, `design` or `note`) and, while it is planned or waits for approval, its status. The elements that rely on it SHALL be linked to it by a `dependency`. A contract that code reads SHALL exist once, with that code.
+
+#### Scenario: JSON schema of an answer
+- **WHEN** a planned command answers with JSON
+- **THEN** its schema is a file with an `Artifact` of the role `contract`, and the requirement of the command and the item definition of the answer are linked to it
+
+#### Scenario: Mockup for approval
+- **WHEN** a plan shows a page as an HTML mockup
+- **THEN** its `Artifact` has the role `design` and the status `tbc` until the maintainer approves it, and `done` afterwards
+
+#### Scenario: Mockup and requirement differ
+- **WHEN** an approved mockup shows something else than the text of a requirement
+- **THEN** the requirement holds
+
+#### Scenario: Schema in force changes
+- **WHEN** a plan changes a schema that code reads
+- **THEN** the file in force stays as it is, `proposedPath` names the complete new file, and the pull request that changes the code puts the new file in its place
+
+#### Scenario: End of a plan
+- **WHEN** a plan file is deleted
+- **THEN** the artifacts that only the plan or its tasks relied on are deleted with it, and the others stay
+
+### Requirement: Errors in artifacts
+The planning check SHALL report as errors: an `Artifact` whose file does not exist or lies outside the repository, two artifacts for one file, a file in the artifact folder of the project that no `Artifact` names, and a contract that is not valid in the format that it names (JSON and JSON Schema). With a base revision it SHALL also report a design with the status `done` whose file changed since then.
+
+#### Scenario: Renamed file
+- **WHEN** a mockup is renamed and its `Artifact` still has the old path
+- **THEN** the check reports both the missing file and the file without an `Artifact`
+
+#### Scenario: Approved design changed
+- **WHEN** a pull request changes the file of a design whose status is `done`
+- **THEN** the check against the base branch reports that it needs approval again

@@ -143,7 +143,7 @@ All in `architecture/planning/decisions.sysml`, from D260 on; the earlier ones s
 
 A reason that concerns one requirement and had no alternative is only a `Rationale` on it, with the issue number. A decision is written when something was rejected.
 
-**Long analysis and mockups** are files in `architecture/planning/notes/`. A note that a decision names stays; the others go with the plan.
+**Long analysis, mockups and schemas** are files with an element of their own (D273).
 
 ### D266: A task is an `item`, linked by a `dependency`
 ```sysml
@@ -151,7 +151,7 @@ package PlanPlanningList {
     private import Planning::*;
     private import ModelingMetadata::*;
     private import ReqCli::*;
-    doc /* Need: nobody can ask the tool what is planned and not built (#1042). Not in it: assignment and priority. Analysis: planning/notes/planning-list.md */
+    doc /* Need: nobody can ask the tool what is planned and not built (#1042). Not in it: assignment and priority. Analysis: PlanningListNote */
     item WriteListCommand : Task {
         doc /* `sysml planning list` in the crate sysml-planning, with JSON schema and help examples. Verify: cargo test -p sysml-cli planning_list */
         @StatusInfo { status = StatusKind::open; }
@@ -202,7 +202,7 @@ Kept from OpenSpec: planning writes no code; read the requirements that exist be
 `.claude/skills/sysml-planning/SKILL.md`, at most 900 words (TBR; the six OpenSpec skills have 14,200):
 1. **Choose:** one pull request, or a plan (D263)? In doubt, ask.
 2. **Read:** the capability file, `plan.py list`, the decisions that its requirements follow from.
-3. **Write as text:** one complete example of each: new, changed, removed, decision, task. Next free number by hand.
+3. **Write as text:** one complete example of each: new, changed, removed, decision, task, artifact. Next free number by hand.
 4. **Check and show:** `plan.py check --since`, then `plan.py list` as the pull request description. Stop. No code.
 5. **Build:** one task for each pull request; what to do when the plan turns out wrong (change the plan first, in its own pull request if a text or decision changes).
 6. **Finish:** text, status, `satisfy`, verification case, task; the last one deletes the plan file.
@@ -213,7 +213,7 @@ Next to `sysml-physical`, a crate `sysml-planning` on `sysml-core`; the CLI and 
 
 | General, belongs in the product | Convention of this repository |
 |---|---|
-| Library `Planning`; meaning of the status words; links from task to requirement and from decision to requirement | Folders `planning/plans`, `notes`; numbers `CLI-13`, `D264` |
+| Library `Planning` with `Artifact`; meaning of the status words; links from task to requirement and from decision to requirement | Folders `planning/plans`, `artifacts`; numbers `CLI-13`, `D264` |
 | Open work, comparison of two revisions, checks on links, proposals and evidence | SHALL, WHEN/THEN, 500 characters |
 | Status, reason, proposed text in the views; planned functions | Plan needs the maintainer's approval; two ways by size; CI step |
 | Skill, without the names of this repository | Tests named with `CodeRef`; the check that the file and the test exist |
@@ -227,6 +227,47 @@ Not expected: `new` (copying the example is as fast), `drop` (three deletions), 
 
 ### D272: Moving a capability
 The type `ManagedRequirement` is added to requirements and scenarios. `@SpecRef` and `@Status` go; the 16 "out of scope" and the one "implemented with deviation" keep their reason as an `@Issue`. The generated links from a capability to subsystems go, because they make every new requirement look satisfied. Names stay as they are, since renaming costs IDs or hours, and the title is readable in the name. A dropped or removed number is not used again: `comment retired /* CLI-14 PlanningNew: dropped, #1042 */` in the capability. The file `openspec/specs/<capability>/spec.md` is deleted, not turned into a pointer: `openspec validate` rejects a spec without requirements.
+
+### D273: Files that are not SysML are elements of the type `Artifact`
+A plan often needs files that SysML should not hold: the JSON Schema of an answer, an HTML mockup of a page, a table of measurements. Each such file has one element that says where it is, what it is for and how it stands; requirements, decisions, tasks and item definitions point to that element.
+
+```sysml
+package Artifacts {
+    item ListAnswerSchema : Artifact {
+        doc /* The answer of `sysml planning list --format json`. */
+        attribute :>> path = "schemas/planning-list.schema.json";
+        attribute :>> role = ArtifactRole::contract;
+        attribute :>> format = "json-schema";
+    }
+    item ListPageMockup : Artifact {
+        doc /* The list of open work in the editor, on a dark and a light theme. */
+        attribute :>> path = "architecture/planning/artifacts/design/list-page.html";
+        attribute :>> role = ArtifactRole::design;
+        @StatusInfo { status = StatusKind::tbc; }
+    }
+    dependency from CliCapability::PlanningList to ListAnswerSchema, ListPageMockup;
+    dependency from ListAnswer to ListAnswerSchema;   // the item def that an interface carries
+}
+```
+
+| Role | Examples | What it counts for | Where the file is |
+|---|---|---|---|
+| `contract` | JSON Schema, OpenAPI, protobuf, example messages | It is the exact form of the data. The model says what the data is and who exchanges it, and does not repeat the fields | with the code that reads it (`schemas/`), once. While planned: `planning/artifacts/contract/` |
+| `design` | HTML mockup, screenshot, sketch | It shows what is meant. Where it and a requirement differ, the requirement holds | `planning/artifacts/design/` |
+| `note` | analysis, comparison, measurements (Markdown, CSV) | Background only | `planning/artifacts/note/` |
+
+- **Status** as in D260: `open` = a contract that no code follows yet, `tbc` = a design that waits for approval, `done` = in use or approved, `closed` = replaced, with the name of what replaced it.
+- **A contract in force that will change** follows D262: the file stays as it is, and `proposedPath` names the complete new file in `planning/artifacts/contract/`. At the end the new file takes its place, in the pull request that changes the code. The diff of the two files is what the maintainer reviews.
+- **How long a file stays:** as long as a requirement, a decision or an item definition points to it. A file that only the plan or its tasks point to goes with the plan.
+- **An approved design that changes** in a pull request goes back to `tbc`. The check against the base branch finds it, so no hash is stored.
+- **Form:** text formats that git can compare; an HTML file holds its styles and pictures itself and loads nothing from the network; no real data of persons; at most 500 KB for each file (TBR).
+- **The check** reports: a path that does not exist or leaves the repository, two elements for one file, a file in `planning/artifacts/` that no element names, a contract that is not valid JSON or JSON Schema when `format` says so.
+
+Tried with 0.14.0: the text above passes `check --strict` (with invented names), a rename of an artifact follows into the links, and a wrong name in a link is reported. A wrong path is not: that is what the planning check is for. The document does not print the links yet; that comes with D267.
+
+*Rejected:* a metadata annotation with the path on every requirement (the path of one mockup in many places, no status, no link that is checked); the content inside the model with `rep language "json"` (no editor, schema tool or browser can use it, and a program would need it as a file again); a copy of a contract beside the model (two truths); generating item definitions from a schema or the reverse (a separate idea, not needed for planning).
+
+The 11 mockups in `docs/mockups/` stay where they are. One gets an element when a requirement or decision in the model points to it.
 
 ## Risks / Trade-offs
 
@@ -252,3 +293,4 @@ For the maintainer; the tasks use the default until they decide otherwise.
 - **OQ4: Should a changed requirement also carry `open`,** as in the first sketch of `proposedText`? *Default:* no (D262).
 - **OQ5: When is the pilot over?** *Default:* with the release of the version after it began, and after at least two plans, three small changes and one drop. v0.15.0 has little work on `cli` so far; if the cases do not come, one more small capability joins.
 - **OQ6: May an agent write decisions as `tbc` and build on them?** *Default:* yes in a change of one pull request, where they are listed in its description; in a plan the approval confirms them before the work.
+- **OQ7: Do mockups and notes stand in `architecture/planning/artifacts/`, and contracts only with the code?** *Default:* yes. The other way is one folder for all; then schemas that the code reads would have to be copied or moved.
