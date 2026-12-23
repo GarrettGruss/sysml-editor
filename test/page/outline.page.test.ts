@@ -149,3 +149,77 @@ describe("the inside stays as it is", () => {
     expect(await w.sent("edit")).toEqual([]);
   });
 });
+
+describe("a selected group or frame and what the keys and clicks do with it", () => {
+  const near = async (w: Webview, g: string): Promise<void> => { const r = await rect(w, `g[data-group="${g}"] > rect`); await click(w, g === "g2" ? r.right : r.left, mid(r).y); };
+  const marks = (w: Webview) => w.page.locator("[data-group-sel]").count();
+  it("a click on the only member of the selected group selects the node", async () => {
+    const w = await open(); await setZoom(w, 1);
+    await near(w, "g2"); expect(await marks(w)).toBe(1);
+    const n = mid(await rect(w, 'g[data-node="n4"]'));
+    await click(w, n.x, n.y);
+    expect(await marks(w)).toBe(0);
+    expect(await w.page.locator("#prop-name").count()).toBe(1);
+  });
+  it("Enter and F2 act on the group, not on its only member; Ctrl+Shift+G dissolves the outer group that is selected", async () => {
+    const w = await open(); await setZoom(w, 1);
+    await near(w, "g2"); await w.sent();
+    await w.press("Enter"); expect(await w.sent("openInside")).toEqual([]);
+    await w.press("F2"); expect(await w.page.locator(".inline-wrap input").getAttribute("aria-label")).toBe("Group title"); await w.press("Escape");
+    const o = await rect(w, 'g[data-group="o"] > rect'); await click(w, o.left + 1, o.bottom - 8);
+    await w.sent(); await w.press("Control+Shift+G");
+    expect((await w.sent("nodeCommand"))[0]).toMatchObject({ command: "ungroup", arg: { group: "o" } });
+  });
+  it("a double-click on the title of a group in a box edits the group and does not also rename the box", async () => {
+    const w = await open(); await setZoom(w, 1);
+    const t = mid(await rect(w, 'g[data-group="g1"] > text'));
+    await w.page.mouse.dblclick(t.x, t.y); await w.page.waitForTimeout(80);
+    expect(await w.page.locator(".inline-wrap").count()).toBe(1);
+    expect(await w.page.locator(".inline-wrap input").inputValue()).toBe("Core");
+  });
+  it("a click right after a drag of the title is not a double-click", async () => {
+    const w = await open(); await setZoom(w, 1);
+    const t = mid(await rect(w, 'g[data-group="g1"] > text'));
+    await w.page.mouse.move(t.x, t.y); await w.page.mouse.down(); await w.page.mouse.move(t.x, t.y - 24, { steps: 3 }); await w.page.mouse.up();
+    const n = mid(await rect(w, 'g[data-group="g1"] > text'));
+    await w.page.mouse.click(n.x, n.y);
+    await w.page.waitForTimeout(60);
+    expect(await w.page.locator(".inline-wrap").count()).toBe(0);
+    expect(await marks(w)).toBe(1);
+  });
+  it("the group follows a change of its members, and is no longer selected when it is gone", async () => {
+    const w = await open(); await setZoom(w, 1);
+    await near(w, "g1");
+    const vm = vmWith(false); vm.groups[0].members = ["n2", "n3", "n4"]; vm.groups.splice(1, 1); vm.groups[1].members = ["g1"];
+    await w.send({ type: "render", viewModel: vm, generation: 2 }); await w.page.waitForTimeout(150);
+    expect(await marks(w)).toBe(1);
+    expect(new Set(await selected(w))).toEqual(new Set(["n2", "n3", "n4"]));
+    const none = vmWith(false); delete none.groups;
+    await w.send({ type: "render", viewModel: none, generation: 3 }); await w.page.waitForTimeout(150);
+    expect(await marks(w)).toBe(0);
+    expect((await selected(w)).length).toBe(3);
+  });
+  it("a click on the empty inside and Escape end the selection of the frame", async () => {
+    const w = await open(true); await setZoom(w, 1);
+    const on = () => w.page.locator('[data-frame-part="frame"][data-selected]').count();
+    const f = await rect(w, "g[data-frame] > rect"), x = mid(f).x;
+    await click(w, x, f.bottom - 3); expect(await on()).toBe(1);
+    const g1 = await rect(w, 'g[data-group="g1"] > rect'), n2 = await rect(w, 'g[data-node="n2"]'), n3 = await rect(w, 'g[data-node="n3"]');
+    expect(g1.right).toBeGreaterThan(n2.right);
+    await click(w, (n2.right + n3.left) / 2, n2.top + 2); expect(await on()).toBe(0);
+    await w.page.waitForTimeout(600);
+    await click(w, x, f.bottom - 3); expect(await on()).toBe(1);
+    await w.press("Escape"); expect(await on()).toBe(0);
+  });
+  it("a lasso ends the selection of a group", async () => {
+    const w = await open(true); await setZoom(w, 1);
+    await near(w, "g1"); expect(await marks(w)).toBe(1);
+    const n = await rect(w, 'g[data-node="n4"]');
+    await w.page.keyboard.down("Alt");
+    await w.page.mouse.move(n.left - 14, n.top - 14); await w.page.mouse.down();
+    for (const [x, y] of [[n.right + 14, n.top - 14], [n.right + 14, n.bottom + 14], [n.left - 14, n.bottom + 14], [n.left - 14, n.top - 10]] as const) await w.page.mouse.move(x, y, { steps: 5 });
+    await w.page.mouse.up(); await w.page.keyboard.up("Alt"); await w.page.waitForTimeout(80);
+    expect(await marks(w)).toBe(0);
+    expect(await selected(w)).toContain("n4");
+  });
+});

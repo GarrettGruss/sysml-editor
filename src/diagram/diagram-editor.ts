@@ -413,6 +413,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     for (const p of this.panels.get(doc.key) ?? []) {
       if (!p.ready || p.lastHash === undefined) { p.pendingShow = { ids, reveal: true }; continue; }
       p.selection = ids;
+      p.row = undefined;
       this.scheduleRelations(doc, p);
       this.post(p, { type: "select", ids, reveal: true });
     }
@@ -1666,6 +1667,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     return doc.selection.filter((i) => i !== ctx);
   }
 
+  /** With a row of a compartment selected in the active tab the commands on the selected nodes say so: the row's node is not what the user chose (#1034). */
+  private rowRefused(doc: SysmlDiagramDocument): boolean {
+    if (![...(this.panels.get(doc.key) ?? [])].some((p) => p.panel.active && p.row?.row !== undefined)) return false;
+    void showInfo("A row is selected, not the box: click the name in the box first.");
+    return true;
+  }
+
   /** "Delete from Model…" on the selected nodes (the command and the context menu). */
   async deleteSelectionFromModel(doc: SysmlDiagramDocument, impact = false): Promise<void> {
     const ids = this.editableSelection(doc);
@@ -1673,6 +1681,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       void showInfo(doc.selection.length ? "The context box is the diagram's root; it cannot be deleted here." : "Select an element in the diagram first.");
       return;
     }
+    if (this.rowRefused(doc)) return;
     this.sayDone(doc, await this.onModelIntent(doc, { kind: "deleteFromModel", ids, ...(impact ? { impact: true } : {}) }));
   }
 
@@ -1683,6 +1692,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       void showInfo(doc.selection.length ? "The context box is the diagram's root; it cannot be duplicated here." : "Select an element in the diagram first.");
       return;
     }
+    if (this.rowRefused(doc)) return;
     this.sayDone(doc, await this.onModelIntent(doc, { kind: "duplicate", ids }));
   }
 
@@ -1707,6 +1717,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (!p.ready || p.lastHash === undefined) { p.pendingShow = view; return; }
     p.pendingShow = undefined;
     p.selection = view.ids;
+    p.row = undefined;
     this.scheduleRelations(doc, p);
     this.post(p, { type: "select", ids: view.ids, ...(view.reveal ? { reveal: true } : {}), ...(view.focus ? { focus: true } : {}) });
   }
@@ -2186,12 +2197,12 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     } else {
       const saved = d.doc.nodes.some((n) => n.id === node);
       // A line: its panel lists no relations. A pin or row drawn from the model is a node that the file does not hold.
-      if (!saved && (d.doc.edges.some((e) => e.id === node) || doc.state.viewModel?.edges.some((e) => e.id === node) || !this.targetOf(doc, node))) return;
+      if (!saved && (d.doc.edges.some((e) => e.id === node) || doc.state.viewModel?.edges.some((e) => e.id === node))) return;
       const el = saved ? d.elementOf(node) : this.targetOf(doc, node)?.element;
       const answer = (e: Element) => openInsideAnswer(insideOf(ctx.index, e, ctx.rootedAt), e.name ?? e.qualifiedName ?? e.kind, doc.uri.toString());
       state = el
         ? { node, ...answer(el), inside: insideLine(insideOf(ctx.index, el, ctx.rootedAt), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)), doc.uri.toString()), groups: !saved ? [] : [...connectionsOf(here, inHere(el), onDiagram), ...relationshipGroups(here, inHere(el), onDiagram, shownInOthers(ctx.index, el, files.index.entries((uri) => workspaceSourceMapper(uri), this.openDocuments()), doc.uri.toString()), (uri) => vscode.workspace.asRelativePath(vscode.Uri.parse(uri)))] }
-        : { node, groups: [] };
+        : { node, canOpenInside: false, openInsideWhy: "This node cannot be resolved", groups: [] };
     }
     const text = JSON.stringify(state);
     if (text === p.lastRelations) return;

@@ -32,7 +32,7 @@ export function showMenu<A extends string>(host: HTMLElement, x: number, y: numb
     b.textContent = it.label;
     if (it.key !== undefined) { b.dataset.key = it.key; b.setAttribute("aria-keyshortcuts", it.key.replace("Ctrl", "Control").replace("Cmd", "Meta")); }
     if (it.disabled) b.setAttribute("aria-disabled", "true");
-    b.addEventListener("click", () => { if (it.disabled) return; close(); onPick(it.action); });
+    b.addEventListener("click", () => { if (b.getAttribute("aria-disabled") === "true") return; close(); onPick(it.action); });
     menu.append(b);
     buttons.push(b);
   }
@@ -53,6 +53,11 @@ export function showMenu<A extends string>(host: HTMLElement, x: number, y: numb
   if (at.maxHeight !== undefined) { menu.style.maxHeight = `${at.maxHeight}px`; menu.style.overflowY = "auto"; }
   document.addEventListener("pointerdown", outside, true);
   buttons[0]?.focus();
+}
+
+/** An item of the open menu can, or can no longer, be used. Nothing happens when no menu with that item is open. */
+export function setMenuItemDisabled(label: string, disabled: boolean): void {
+  for (const b of document.querySelectorAll<HTMLButtonElement>(".ctx-menu button")) if (b.textContent === label) { if (disabled) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled"); }
 }
 
 /** The menu item for a compartment: "Hide X" while it is shown, "Show X" while it is hidden. */

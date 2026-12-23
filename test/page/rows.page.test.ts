@@ -92,4 +92,68 @@ describe("rows and the description are selectable (#1034)", () => {
     const after = await w.page.evaluate(() => document.querySelector('[data-node="n1"]')!.getBoundingClientRect().left);
     expect(after).toBeGreaterThan(before + 20);
   });
+  it("Delete, Alt+Delete, copy, duplicate and Enter on a row do nothing to its node and say why; F2 goes to the name of the row", async () => {
+    const w = await open();
+    await click(w, await textAt(w, "speed"));
+    await w.sent();
+    await w.press("Delete", "Alt+Delete", "Control+c", "Control+d", "Enter");
+    expect(await w.sent("edit", "model", "nodeCommand", "openInside")).toEqual([]);
+    expect(await w.page.locator(".props-notice").textContent()).toContain("A row is selected");
+    await w.press("F2");
+    expect(await w.page.evaluate(() => document.activeElement?.id)).toBe("prop-name");
+    expect(await w.page.locator(".inline-wrap").count()).toBe(0);
+  });
+  it("Delete on the description leaves the node; F2 edits the description; Enter opens the inside of the node", async () => {
+    const w = await open();
+    await click(w, await textAt(w, "What the architecture"));
+    await w.sent();
+    await w.press("Delete", "Alt+Delete");
+    expect(await w.sent("edit", "model")).toEqual([]);
+    await w.press("Enter");
+    expect((await w.sent("openInside"))[0]).toMatchObject({ id: "n1" });
+    await w.press("F2");
+    expect(await w.page.locator(".inline-wrap textarea").inputValue()).toBe("What the architecture is for.");
+  });
+  it("a right-click shows the node selected, which its menu acts on", async () => {
+    const w = await open(), p = await textAt(w, "speed");
+    await click(w, p);
+    await w.page.mouse.click(p.x, p.y, { button: "right" });
+    expect(await w.page.locator(".ctx-menu").count()).toBe(1);
+    expect(await w.page.locator("[data-row-sel]").count()).toBe(0);
+    expect((await selections(w)).at(-1)).toEqual({ type: "selection", ids: ["n1"] });
+  });
+  it("a row that was renamed stays selected; one that is gone leaves the node selected and the host is told", async () => {
+    const w = await open();
+    await click(w, await textAt(w, "speed"));
+    await w.sent();
+    const renamed = vm(), c = renamed.nodes[0].compartments[1];
+    c.lines[0] = "pace : Real"; c.rows[0] = { qualifiedName: "P::Arch::pace", props: props("attribute", "pace", { type: "Real" }) };
+    await w.send({ type: "render", viewModel: renamed, generation: 2 });
+    await w.page.waitForTimeout(150);
+    expect(await sel(w)).toBe("P::Arch::pace");
+    expect(await prop(w, "name")).toBe("pace");
+    expect((await selections(w)).at(-1)).toMatchObject({ ids: ["n1"], row: "P::Arch::pace" });
+    const gone = vm(); gone.nodes[0].compartments.splice(1, 1);
+    await w.send({ type: "render", viewModel: gone, generation: 3 });
+    await w.page.waitForTimeout(150);
+    expect(await w.page.locator("[data-row-sel]").count()).toBe(0);
+    expect(await prop(w, "name")).toBe("Arch");
+    expect((await selections(w)).at(-1)).toEqual({ type: "selection", ids: ["n1"] });
+  });
+  it("the select gesture of the tools selects the node, not the row in its middle", async () => {
+    const w = await open();
+    await w.send({ type: "testGesture", requestId: 9, gesture: { kind: "select", id: "n1" } });
+    await w.page.waitForTimeout(150);
+    expect((await selections(w)).at(-1)).toEqual({ type: "selection", ids: ["n1"] });
+    expect(await w.page.locator("[data-row-sel]").count()).toBe(0);
+  });
+  it("the menu of a node just selected by the right-click disables Open Inside when the host answers", async () => {
+    const w = await open(), p = await textAt(w, "Arch");
+    await w.page.mouse.click(p.x, p.y, { button: "right" });
+    const item = w.page.locator(".ctx-menu button", { hasText: "Open Inside" });
+    expect(await item.getAttribute("aria-disabled")).toBe(null);
+    await w.send({ type: "relations", node: "n1", canOpenInside: false, openInsideWhy: "Nothing is inside Arch", groups: [] });
+    await w.page.waitForTimeout(80);
+    expect(await item.getAttribute("aria-disabled")).toBe("true");
+  });
 });

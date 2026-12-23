@@ -356,6 +356,15 @@ export class Tools {
     this.build(node);
   }
 
+  /** Put the focus on the name of the shown element, to rename it. False when Properties is hidden or the name cannot be edited. */
+  focusName(): boolean {
+    const i = this.inputs.get("name");
+    if (!i || i.disabled || this.props.hasAttribute("hidden")) return false;
+    i.focus();
+    i.select();
+    return true;
+  }
+
   /** Bring a field of the shown element into view, without taking the focus (#1034). */
   revealField(field: Field): void { this.inputs.get(field)?.scrollIntoView?.({ block: "nearest" }); }
 

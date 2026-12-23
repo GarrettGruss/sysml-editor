@@ -108,4 +108,29 @@ for (const zoom of [1, "out"] as const) describe(`quick handles at zoom ${zoom} 
     await w.press("Enter");
     expect(await handles(w)).toBe(0);
   });
+  it("a press on the upper handle of a node right below the frame text starts a line, not the frame text", async () => {
+    const w = await open(zoom);
+    const framed = vm(); framed.frame = { kind: "stm", title: "Lamp", legend: Array.from({ length: 80 }, () => "wide text").join(" ") };
+    await w.send({ type: "render", viewModel: framed, generation: 2 });
+    await w.page.waitForTimeout(200);
+    const tops = await Promise.all(["a", "b", "c"].map(async (id) => ({ id, top: (await nodeBox(w, id)).top }))), top = tops.sort((x, y) => x.top - y.top)[0]!.id;
+    await click(w, mid(await nodeBox(w, top)));
+    const h = await rect(w, '[data-connect-handle="U"]');
+    await w.page.mouse.move(mid(h).x, h.top + 0.5);
+    await w.page.mouse.down();
+    await w.page.mouse.move(mid(h).x + 60, h.top - 20, { steps: 4 });
+    expect(await ghost(w)).toBeGreaterThan(0);
+    await w.page.mouse.up();
+    expect(await w.page.locator('[data-frame-part="legend"][data-selected]').count()).toBe(0);
+  });
+  it("show after a selection made by the host (tree, outline, a tool), and not when quick handles are off", async () => {
+    const w = await open(zoom);
+    await w.send({ type: "select", ids: ["b"] });
+    await w.page.waitForTimeout(80);
+    expect(await handles(w)).toBe(4);
+    await w.send({ type: "render", viewModel: { ...vm(), quickHandles: false }, generation: 2 });
+    await w.page.waitForTimeout(120);
+    expect(await selected(w)).toEqual(["b"]);
+    expect(await handles(w)).toBe(0);
+  });
 });
