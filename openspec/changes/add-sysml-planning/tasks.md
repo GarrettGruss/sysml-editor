@@ -13,8 +13,8 @@ Touches: `architecture/planning/` (new), `architecture/logical/CONVENTIONS.md`, 
 
 ## 2. Planning script and CI
 Touches: `architecture/tools/plan.py` (new) with tests, `.github/workflows/ci.yml`.
-- [ ] 2.1 `plan.py list`, text and Markdown, with marked words (D268). Verify: a test on a small model with one open, one changed, one removed and one finished requirement
-- [ ] 2.2 `plan.py check [--since REF]` with every rule of the spec. Verify: one test for each error of the requirements "Tasks deliver requirements", "Decision records", "Evidence for done", "Errors in proposed changes" and "Errors in artifacts", and one model without errors
+- [ ] 2.1 `plan.py list`, text and Markdown, with marked words (D268); by plan, with what is left of each (D264). Verify: a test on a small model with one open, one changed, one removed and one finished requirement
+- [ ] 2.2 `plan.py check [--since REF]` with every rule of the spec. Verify: one test for each error of the requirements "End of a plan", "Tasks deliver requirements", "Decision records", "Evidence for done", "Errors in proposed changes" and "Errors in artifacts", and one model without errors
 - [ ] 2.3 `plan.py since REF`. Verify: a test with two commits; run on the commit before b811ca71 and on b811ca71, and compare the answer with the diff of `openspec/specs` that this commit brought into the model
 - [ ] 2.4 The script works on a temporary copy with the `sysml` of `SYSML_VERSION` (D269). Verify: `git status` is empty after each command, in a test
 - [ ] 2.5 CI installs that release with `scripts/install.sh` and runs `plan.py check --since <base>` (`h_verify.py` already runs there since #1028). Verify: a pull request with a requirement without status fails, and is then closed

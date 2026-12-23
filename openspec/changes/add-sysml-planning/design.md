@@ -93,7 +93,7 @@ Cases:
 - **Requirement removed:** `proposedRemoval`. **Replaced:** the new ones `open`, the old one `proposedRemoval`; a `dependency` from the old one to the decision says who asked.
 - **Who asked for it:** a changed requirement follows from its decision by `#derivation`, and that link stays true afterwards.
 - **On a new requirement** a `proposedText` is an error: there is no text to keep, so edit the `doc`.
-- **At the end,** in one edit: text to `doc`, attribute gone, status `done`, task done. By hand it is a text edit and a check of 3 s; a command is a candidate (D271).
+- **At the end,** in one edit: text to `doc`, attribute gone, status `done`, task deleted. By hand it is a text edit and a check of 3 s; a command is a candidate (D271).
 - **Two plans for one requirement:** the second pull request conflicts in the file, with both texts one above the other. Its author writes one text for both, or waits. If a merge keeps both lines, the check reports it; 0.14.0 does not.
 - **A small change of the `doc` after the plan is merged** raises no conflict, and the older proposal would undo it later. OpenSpec has the same trap. The check against the base branch finds it.
 - **Reading it:** `"` becomes `\"` (99 of the 1,361 texts have one); backticks and `*/` need nothing, but `*/` must be reworded when the text moves to `doc`. Both forms are one long line, and the diff of a plan shows the new text without marking what is new. So the list (D268) marks the words, and it is what the maintainer reads:
@@ -112,7 +112,7 @@ planned  CLI-13 PlanningList  [WriteListCommand]
    - A branch with only the plan: requirements `open` at their final place, proposed texts, decisions, tasks, notes. The maintainer reads the pull request description (the list above), the decisions and the mockups.
    - **Merging the plan is accepting it.** Before, it is a proposal; so the model needs no word for "proposed". An agent merges it only after the maintainer's approval. This is an exception to the rule that agents merge into deploy branches.
    - Each work pull request finishes at least one task, and sets `done` or moves a text as soon as that requirement is true.
-   - The last one deletes the plan file.
+   - The one that makes the last requirement true deletes the plan file (D264).
    - **Dropped before the merge:** close the pull request. **Dropped after:** one pull request that only deletes: open requirements, proposed attributes, plan file. No text in force is touched. A decision with the status `closed` says why.
 
 A plan may cross versions: `main` then holds open requirements, marked as such.
@@ -124,6 +124,16 @@ A plan may cross versions: `main` then holds open requirements, marked as such.
 
 - **Why is this required?** The document: "Derived from: D264 AnswersAreComputed", and the `Rationale` of both once D267 is built.
 - **What changed in v0.15.0?** The script compares the model at two tags (tried with two commits, 6 s for each) and names new, changed, built and removed requirements with their decisions. It is complete without anybody keeping it, also for changes that had no plan.
+
+**A leftover task does not keep a plan open.** In OpenSpec finished changes piled up: when v0.13.0 was released, 8 changes were not archived. Four had no open task, only the archiving was never done; two were held by a single task, one by four, and one had 40 boxes that nobody had ticked although most of that work was released in v0.9.0. Twelve were archived in one go on 2026-12-22. So:
+
+1. **Requirements finish one by one.** Each becomes `done` in the pull request that makes it true, whatever the rest of the plan does. There is no sync and no archive.
+2. **A finished task is deleted,** not ticked, in the pull request that finishes it. The file holds only what is left.
+3. **A plan is over when none of its tasks leads to an open requirement or a proposed change.** The pull request that gets there deletes the file; tasks that are left become issues. If the file stays, the check fails, so it cannot be forgotten.
+4. **A requirement that lacks only its test stays `open`,** alone and visible, because `done` needs evidence (D261). It does not hold back the others.
+5. **At each release** the deploy pull request lists the plans that are left, with their open requirements. For each one the maintainer decides: go on, or take what is open out of the model into an issue. The release does not wait for it.
+
+*Rejected:* a check that fails when a plan is older than some days (it punishes long work and would be switched off).
 
 *Rejected:* a `Change` element that stays, with a version. It covers only planned work, is wrong after the first forgotten line, and grows: OpenSpec has 31 archived folders with about 590 tasks after six weeks.
 
@@ -205,7 +215,7 @@ Kept from OpenSpec: planning writes no code; read the requirements that exist be
 3. **Write as text:** one complete example of each: new, changed, removed, decision, task, artifact. Next free number by hand.
 4. **Check and show:** `plan.py check --since`, then `plan.py list` as the pull request description. Stop. No code.
 5. **Build:** one task for each pull request; what to do when the plan turns out wrong (change the plan first, in its own pull request if a text or decision changes).
-6. **Finish:** text, status, `satisfy`, verification case, task; the last one deletes the plan file.
+6. **Finish:** text, status, `satisfy`, verification case; delete the task. No open requirement left: delete the plan file, leftover tasks become issues.
 7. **Drop:** delete, decision `closed`.
 
 ### D271: What becomes product, and which commands

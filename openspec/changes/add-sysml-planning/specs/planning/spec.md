@@ -32,11 +32,11 @@ The status `open` SHALL say that the text of a requirement is not true yet, or t
 A planned change SHALL leave the `doc` of a requirement in force as it is and SHALL give the text to come in `proposedText`, or `proposedRemoval = true` when the requirement goes. The pull request that makes the change true SHALL move the text to `doc`, remove the attribute and set the status `done`, or delete the requirement.
 
 #### Scenario: While the work runs
-- **WHEN** a plan changes a requirement and the first of two tasks is done
+- **WHEN** a plan changes a requirement and the first of two tasks is finished
 - **THEN** `doc` still holds the text that is true, and the requirement keeps its number, its links and its status
 
 #### Scenario: End of the work
-- **WHEN** the last task of the change is done
+- **WHEN** the pull request that makes the changed text true is merged
 - **THEN** `doc` holds the new text, no `proposedText` is left and the status is `done`
 
 #### Scenario: Replaced by another requirement
@@ -51,7 +51,7 @@ A change that fits one pull request and needs no approval before the work SHALL 
 - **THEN** its diff holds the old and the new text of the requirement, the code and the test
 
 ### Requirement: Plan
-Work that needs approval first or more than one pull request SHALL have a plan: one file with one package that holds the need, the issue, what is left out and the tasks. A pull request that contains only the plan SHALL be approved by the maintainer; its merge accepts the plan. The pull request that finishes the last task SHALL delete the file.
+Work that needs approval first or more than one pull request SHALL have a plan: one file with one package that holds the need, the issue, what is left out and the tasks. A pull request that contains only the plan SHALL be approved by the maintainer; its merge accepts the plan.
 
 #### Scenario: Accepted plan
 - **WHEN** the maintainer has approved the pull request of a plan and it is merged
@@ -64,6 +64,25 @@ Work that needs approval first or more than one pull request SHALL have a plan: 
 #### Scenario: Plan dropped after acceptance
 - **WHEN** an accepted plan is dropped
 - **THEN** one pull request deletes its open requirements, its proposed texts and its file, no text in force changes, and the reason stands in a decision with the status `closed`
+
+### Requirement: End of a plan
+A pull request that finishes a task SHALL delete the task from the plan. A plan SHALL end when none of its tasks is linked to an open requirement or a proposed change: that pull request SHALL delete the file, and tasks that are left SHALL become issues. The planning check SHALL report a plan that has ended and still has a file. The deploy pull request of a version SHALL list the plans that are left with their open requirements.
+
+#### Scenario: One task is left
+- **WHEN** every requirement of a plan is `done` and a task to clean up code is left
+- **THEN** the plan file is deleted and the task becomes an issue
+
+#### Scenario: One requirement lacks its test
+- **WHEN** four of five requirements of a plan are built and tested and the fifth is built without its test
+- **THEN** the four have the status `done`, and only the fifth is `open`
+
+#### Scenario: Forgotten plan file
+- **WHEN** a pull request makes the last requirement of a plan true and leaves the file
+- **THEN** the planning check fails
+
+#### Scenario: Release with a plan that is not finished
+- **WHEN** a version is released while a plan has open requirements
+- **THEN** the deploy pull request names them, and the maintainer decides whether the plan goes on or its open requirements leave the model for an issue
 
 ### Requirement: Tasks deliver requirements
 Each task SHALL fit one pull request, say how it is verified, and be linked by a `dependency` to each requirement that it delivers. Every open requirement and every proposed change SHALL be linked from at least one task, directly or through its owner.
@@ -111,10 +130,10 @@ The planning check SHALL report an error for a requirement with the status `done
 - **THEN** the check against the base branch reports an error
 
 ### Requirement: Errors in proposed changes
-The planning check SHALL report as errors: a `proposedText` that is empty, equal to the current text, given twice, or on an open requirement; a proposal whose tasks are all done; an attribute or status word that the libraries do not define; and, with a base revision, a requirement whose `doc` changed while its older `proposedText` stayed the same.
+The planning check SHALL report as errors: a `proposedText` that is empty, equal to the current text, given twice, or on an open requirement; a proposal that no task delivers any more; an attribute or status word that the libraries do not define; and, with a base revision, a requirement whose `doc` changed while its older `proposedText` stayed the same.
 
 #### Scenario: Forgotten proposal
-- **WHEN** every task that delivers a change is done and the `proposedText` is still there
+- **WHEN** the last task that delivers a change is deleted and the `proposedText` is still there
 - **THEN** the check reports that the text has to move to `doc`
 
 #### Scenario: Proposal out of date
