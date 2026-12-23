@@ -453,6 +453,17 @@ export class Tools {
     this.focusGroupField(focused);
   }
 
+  /** A layout group selected by its outline (#1029): its Layout group section, also for a group with one member and for a group in a group. */
+  setGroupSelection(vm: ViewModel, gid: string): void {
+    const focused = this.focusedGroupField();
+    this.showNothing("A layout group is selected.");
+    this.groups = vm.kind === "sequence" || vm.swimlanes ? [] : vm.groups ?? [];
+    const group = this.groups.find((g) => g.id === gid);
+    if (!group) return;
+    this.body.append(...this.groupRows(group, nodesOf(this.groups, gid)));
+    this.focusGroupField(focused);
+  }
+
   /** The group field with the keyboard focus: a change draws the section again, and the focus stays on it. */
   private focusedGroupField(): string | undefined { return (this.body.querySelector(":focus") as HTMLElement | null)?.dataset?.groupField; }
   private focusGroupField(field: string | undefined): void { if (field !== undefined) this.body.querySelector<HTMLElement>(`[data-group-field="${field}"]`)?.focus({ preventScroll: true }); }

@@ -75,13 +75,20 @@ describe("add, remove, ungroup", () => {
     expect((ungroup(nested, ["n1"]) as { groups: DiagramGroup[] }).groups).toEqual([g("o", ["n5", "n1", "n2"])]);
     expect((ungroup(groups, ["n1", "n3"]) as { groups: DiagramGroup[] }).groups).toEqual([]);
     expect(ungroup(groups, ["n5"])).toMatchObject({ error: expect.any(String) });
+    // A group chosen by its outline: that group only, whatever the ids.
+    expect((ungroup(nested, ["n1"], "o") as { groups: DiagramGroup[] }).groups.map((x) => x.id)).toEqual(["a"]);
+    expect(ungroup(nested, ["n1"], "zz")).toMatchObject({ error: expect.any(String) });
   });
   test("units, chains and descriptions", () => {
     const nested = [g("o", ["n5", "a"]), g("a", ["n1", "n2"], { title: "Core", layout: { algorithm: "grid", direction: "right" }, hull: "dashed" })];
     expect(unitsOf(nested, ["n1", "n2", "n5"])).toEqual(["o"]);
     expect(unitsOf(nested, ["n1", "n5"])).toEqual(["n1", "n5"]);
     expect(chainOf(nested, "n1").map((x) => x.id)).toEqual(["a", "o"]);
-    expect(groupSentence(nested, "n1")).toBe("in group Core of o");
+    expect(groupSentence(nested, "n1")).toBe("in group Core");
+    // A group without a title and without a drawn outline is not said; one with a drawn outline is, by its name.
+    expect(groupSentence([g("o", ["n5", "a"]), g("a", ["n1"], { title: "Core" })], "n1")).toBe("in group Core");
+    expect(groupSentence([g("g1", ["n5", "a"], { hull: "dashed" }), g("a", ["n1"], { title: "Core" })], "n1")).toBe("in group Core of Group 1");
+    expect(groupSentence([g("g2", ["n1"]), g("g0", ["g2"])], "n1")).toBeUndefined();
     expect(groupSentence(nested, "zz")).toBeUndefined();
   });
 });

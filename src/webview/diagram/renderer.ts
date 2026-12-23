@@ -24,6 +24,8 @@ import { checkEdges, crossingPairs } from "./metrics.js";
 import { snapPointsOf } from "./snap.js";
 import type { EdgeSnaps } from "../../shared/diagram-format.js";
 import { compartmentLabel, drillItems, relatePair, showMenu, type MenuItem } from "./menu.js";
+import { outlineAt } from "./group-hulls.js";
+import { nodesOf } from "../../diagram/groups.js";
 import { markerAt, markerRect, markerSvg, pinShift, type MarkerSpec } from "./marker.js";
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
 import { addBend, adjustRoute, staleRoute, moveEndToSnap, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
@@ -43,7 +45,7 @@ import { acrossStep, arrowStep, movedSegment, pickStep, placeSpot, toggled } fro
 import { keyAction } from "./keymap.js";
 import { fitIn, freeArea, panToReveal, type Rect } from "./reveal.js";
 import { refusal, Tools, type FramePart, type Suggestion, type Tool } from "./tools.js";
-import { DARK_PALETTE, LIGHT_PALETTE, applyNodeStyles, buildSvg, edgeHandlesSvg, esc, contextHighlightSvg, highlightSvg, overlaySvg, wrapStandalone } from "./svg.js";
+import { DARK_PALETTE, LIGHT_PALETTE, applyNodeStyles, buildSvg, type SvgResult, edgeHandlesSvg, esc, contextHighlightSvg, highlightSvg, overlaySvg, wrapStandalone } from "./svg.js";
 
 export type Metrics = DiagramMetrics;
 
@@ -98,7 +100,7 @@ export class SvgRenderer implements DiagramRenderer {
   private scene: Scene;
   private preview?: Map<string, Box>;
   private band?: Box;
-  private drawn = { routes: new Map<string, Pt[]>(), labels: new Map<string, Box>(), labelLines: new Map<string, string[]>(), laidOut: new Set<string>(), hitRoutes: new Map<string, Pt[]>(), intentFailures: [] as { edge: string; failed: { intent: string; shortfall: number }[] }[], bounds: undefined as Box | undefined };
+  private drawn = { routes: new Map<string, Pt[]>(), labels: new Map<string, Box>(), labelLines: new Map<string, string[]>(), laidOut: new Set<string>(), hitRoutes: new Map<string, Pt[]>(), intentFailures: [] as { edge: string; failed: { intent: string; shortfall: number }[] }[], bounds: undefined as Box | undefined, hulls: [] as SvgResult["hulls"], frameBox: undefined as Box | undefined };
   /** A route or label gesture in progress, and what it draws instead of the stored layout. */
   private rg?: LineGesture;
   /** Alt is held: a dragged line end is not snapped to a snap point of a rectangle (D146). */
@@ -190,7 +192,7 @@ export class SvgRenderer implements DiagramRenderer {
     this.hint.hidden = true;
     host.append(this.hint);
     const ihost: InteractionHost = {
-      onSelection: (ids) => { this.selectedContext = false; this.selectedEdge = undefined; this.selectedFrame = undefined; this.selectedRow = undefined; this.lassoEdges.clear(); this.repaint(); this.tools.setSelection(this.vm, ids); this.announceSelection(ids); cb.onSelection(ids); },
+      onSelection: (ids) => { this.selectedContext = false; this.selectedEdge = undefined; this.selectedFrame = undefined; this.selectedGroup = undefined; this.selectedRow = undefined; this.lassoEdges.clear(); this.repaint(); this.tools.setSelection(this.vm, ids); this.announceSelection(ids); cb.onSelection(ids); },
       onPreview: (boxes, band) => { this.preview = boxes; this.band = band; this.repaint(); },
       onEdit: (edit) => cb.onEdit(this.withRoutes(edit)),
       onPan: (dx, dy) => {
@@ -254,10 +256,12 @@ export class SvgRenderer implements DiagramRenderer {
     if (!viewModel.context) this.selectedContext = false;
     for (const id of [...this.lassoEdges]) if (!viewModel.edges.some((e) => e.id === id)) this.lassoEdges.delete(id);
     if (this.selectedFrame !== undefined && !this.framePartExists(viewModel, this.selectedFrame)) { this.selectedFrame = undefined; this.closeFrameEditor(); }
+    if (this.selectedGroup !== undefined && !viewModel.groups?.some((g) => g.id === this.selectedGroup)) { this.selectedGroup = undefined; this.closeFrameEditor(); }
     this.repaint();
     const rowSel = this.selectedRow !== undefined ? viewModel.nodes.find((x) => x.id === this.selectedRow!.node)?.compartments?.flatMap((c) => Object.values(c.rows ?? {})).find((x) => x.qualifiedName === this.selectedRow!.ref) : undefined;
     if (!rowSel) this.selectedRow = undefined;
     if (this.selectedFrame !== undefined) this.tools.setFrameSelection(viewModel, this.selectedFrame);
+    else if (this.selectedGroup !== undefined) this.tools.setGroupSelection(viewModel, this.selectedGroup);
     else if (rowSel && this.selectedRow) this.tools.setRowSelection(this.selectedRow.node, rowSel);
     else if (edge) this.tools.setEdgeSelection(edge);
     else this.tools.setSelection(viewModel, this.selectedContext && viewModel.context ? [viewModel.context.id] : this.ia.selection);
@@ -354,13 +358,14 @@ export class SvgRenderer implements DiagramRenderer {
     if (plain && b && b.vm === this.vm && b.rel === this.rel && b.routes === this.layoutRoutes) {
       this.countStale(this.drawn.routes);
       this.markSelectedLines();
+      this.markFramePart();
       this.repaintOverlay();
       return;
     }
     this.built = plain ? { vm: this.vm, rel: this.rel, routes: this.layoutRoutes } : undefined;
     const rel = this.currentRel();
     const r = buildSvg(this.vm, rel, this.measure, { screen: true }, { routes: this.layoutRoutes, selected: this.selectedSet(), overrides: this.overrides, ...(this.preview ? { preview: true } : {}) });
-    this.drawn = { routes: r.routes, labels: r.labels, labelLines: r.labelLines, laidOut: r.laidOut, hitRoutes: r.hitRoutes, intentFailures: r.intentFailures, bounds: r.bounds };
+    this.drawn = { routes: r.routes, labels: r.labels, labelLines: r.labelLines, laidOut: r.laidOut, hitRoutes: r.hitRoutes, intentFailures: r.intentFailures, bounds: r.bounds, hulls: r.hulls, frameBox: r.frameBox };
     this.countStale(r.routes);
     this.world.innerHTML = r.content;
     this.markFramePart();
@@ -470,6 +475,7 @@ export class SvgRenderer implements DiagramRenderer {
     this.lassoEdges.clear();
     this.selectedEdge = undefined;
     this.selectedFrame = undefined;
+    this.selectedGroup = undefined;
     this.selectedRow = undefined;
     this.selectedContext = true;
     this.repaint();
@@ -521,6 +527,7 @@ export class SvgRenderer implements DiagramRenderer {
     const row = n?.compartments?.flatMap((c) => Object.values(c.rows ?? {})).find((x) => x.qualifiedName === ref);
     if (!n || !row) return;
     this.selectedFrame = undefined;
+    this.selectedGroup = undefined;
     this.selectedEdge = undefined;
     this.ia.setSelection([node], false);
     this.selectedRow = { node, ref };
@@ -544,6 +551,9 @@ export class SvgRenderer implements DiagramRenderer {
 
   /** Outline the selected part of the frame or banner. */
   private markFramePart(): void {
+    // Also on a repaint that keeps the drawing: the mark of an earlier part goes first.
+    for (const old of this.world.querySelectorAll("[data-frame-sel]")) old.remove();
+    for (const g of this.world.querySelectorAll("[data-frame-part][data-selected]")) g.removeAttribute("data-selected");
     const part = this.selectedFrame;
     if (part === undefined) return;
     for (const g of this.world.querySelectorAll(`[data-frame-part="${part}"]`)) {
@@ -568,6 +578,7 @@ export class SvgRenderer implements DiagramRenderer {
     this.lassoEdges.clear();
     this.selectedEdge = undefined;
     this.selectedRow = undefined;
+    this.selectedGroup = undefined;
     this.selectedFrame = part;
     this.repaint();
     this.tools.setFrameSelection(this.vm, part);
@@ -616,6 +627,99 @@ export class SvgRenderer implements DiagramRenderer {
     showMenu<"edit" | "remove">(document.body, cx, cy, [{ label: `Edit ${what}`, action: "edit" }, { label: `Remove ${what}`, action: "remove" }], (a) => { if (a === "edit") this.openFrameEditor(part); else this.removeFramePart(part === "frame" ? "frame" : part); }, () => this.svg.focus({ preventScroll: true }));
   }
 
+  // ---- the outline of a layout group and the border of the frame (#1029) ------------------------
+
+  /** The layout group selected by its outline: its members are selected as well, and Properties shows its Layout group section. */
+  private selectedGroup?: string;
+  private lastGroupPress?: { id: string; t: number };
+
+  private groupMembers(gid: string): string[] {
+    return nodesOf(this.vm?.groups ?? [], gid).filter((id) => this.scene.get(id) !== undefined);
+  }
+
+  selectGroup(gid: string): void {
+    const vm = this.vm;
+    if (!vm || !vm.groups?.some((g) => g.id === gid)) return;
+    this.closeEditor();
+    this.selectedContext = false;
+    this.selectedFrame = undefined;
+    this.selectedEdge = undefined;
+    this.selectedRow = undefined;
+    this.lassoEdges.clear();
+    const members = this.groupMembers(gid);
+    this.ia.setSelection(members, false);
+    this.selectedGroup = gid;
+    this.repaint();
+    this.tools.setGroupSelection(vm, gid);
+    this.cb.onSelection(members);
+  }
+
+  /**
+   * What a press or right-click at `p` takes: a drawn outline within reach (5 px on screen at any zoom, as a line) or its title, else the border of
+   * the frame. Anything on top wins: a node (a container only where no member lies), a port, a line, a label.
+   */
+  private outlinePick(p: Pt): { group: string; title: boolean } | { frame: true } | undefined {
+    const vm = this.vm;
+    if (!vm || (!this.drawn.hulls.length && !this.drawn.frameBox)) return undefined;
+    const top = hit(this.scene, p);
+    if (top !== undefined && !vm.nodes.some((n) => n.parent === top)) return undefined;
+    if (this.edgeAt(p) !== undefined || this.labelAtPoint(p) !== undefined || this.ia.handleAt(p) !== undefined) return undefined;
+    return outlineAt(p, this.drawn.hulls, this.drawn.frameBox, 5 / this.view.k + 1);
+  }
+
+  /** A left press on an outline or the frame border: select it, and a drag of a group's outline moves its members. */
+  private pressOutline(o: { group: string; title: boolean } | { frame: true }, e: PointerEvent): void {
+    const t = performance.now();
+    e.preventDefault();
+    if ("frame" in o) {
+      const again = this.lastFramePress && this.lastFramePress.part === "frame" && t - this.lastFramePress.t < 500;
+      this.lastFramePress = again ? undefined : { part: "frame", t };
+      this.selectFramePart("frame");
+      this.svg.focus({ preventScroll: true });
+      if (again) this.openFrameEditor("frame");
+      return;
+    }
+    const again = this.lastGroupPress && this.lastGroupPress.id === o.group && t - this.lastGroupPress.t < 500;
+    this.lastGroupPress = again ? undefined : { id: o.group, t };
+    this.selectGroup(o.group);
+    this.svg.focus({ preventScroll: true });
+    if (again && o.title) { this.openGroupEditor(o.group); return; }
+    try { this.svg.setPointerCapture(e.pointerId); } catch { /* synthetic pointers have no capture */ }
+    this.ia.pressOn(this.toInput(e), this.groupMembers(o.group));
+  }
+
+  /** Edit the title of the group in place (double-click on the title, the menu); empty removes the title. */
+  private openGroupEditor(gid: string): void {
+    const g = this.vm?.groups?.find((x) => x.id === gid), h = this.drawn.hulls.find((x) => x.id === gid);
+    if (!g || !h) return;
+    this.closeEditor();
+    this.closeFrameEditor();
+    const r = this.svg.getBoundingClientRect(), k = this.view.k, at = h.title ?? { x: h.box.x + 8, y: h.box.y + 4, w: 160, h: 16 };
+    const members = this.groupMembers(gid), original = g.title ?? "";
+    this.frameEditor = new InlineInput({
+      left: r.left + this.view.x + at.x * k, top: r.top + this.view.y + at.y * k, width: Math.max(160, at.w * k),
+      value: original, purpose: "frame", label: "Group title",
+      onCommit: (v) => { this.frameEditor = undefined; this.svg.focus({ preventScroll: true }); if (v !== original) this.cb.onNodeCommand("renameGroup", members[0], members, { group: gid, title: v }); },
+      onCancel: () => { this.frameEditor = undefined; this.svg.focus({ preventScroll: true }); },
+    });
+  }
+
+  private openGroupMenu(gid: string, cx: number, cy: number): void {
+    this.selectGroup(gid);
+    const members = this.groupMembers(gid);
+    showMenu<"rename" | "ungroup">(document.body, cx, cy, [{ label: "Rename Group\u2026", action: "rename" }, { label: "Ungroup", action: "ungroup" }], (a) => {
+      if (a === "rename") this.openGroupEditor(gid); else this.cb.onNodeCommand("ungroup", members[0], members, { group: gid });
+    }, () => this.svg.focus({ preventScroll: true }));
+  }
+
+  /** The highlight of the selected group's outline, in the overlay (so it follows every repaint). */
+  private groupHighlight(): string {
+    const h = this.selectedGroup !== undefined ? this.drawn.hulls.find((x) => x.id === this.selectedGroup) : undefined;
+    if (!h) return "";
+    const b = h.box;
+    return `<rect data-group-sel="${esc(h.id)}" class="sel-line" x="${b.x - 2}" y="${b.y - 2}" width="${b.w + 4}" height="${b.h + 4}" rx="7" fill="none" stroke-width="${2 / this.view.k}" pointer-events="none"/>`;
+  }
+
   private selectedSet(): Set<string> {
     return new Set([...this.ia.selection, ...this.lassoEdges, ...(this.selectedEdge !== undefined ? [this.selectedEdge] : []), ...(this.selectedContext && this.vm?.context ? [this.vm.context.id] : [])]);
   }
@@ -637,6 +741,7 @@ export class SvgRenderer implements DiagramRenderer {
   selectEdge(id: string): void {
     this.selectedContext = false;
     this.selectedFrame = undefined;
+    this.selectedGroup = undefined;
     this.selectedRow = undefined;
     this.ia.setSelection([], false);
     this.lassoEdges.clear();
@@ -1046,7 +1151,7 @@ export class SvgRenderer implements DiagramRenderer {
 
   private repaintOverlay(): void {
     const { boxes, handles } = this.selectionBoxes();
-    this.overlay.innerHTML = overlaySvg(boxes, handles, this.band, {}, this.view.k) + this.edgeHandles({}) + this.connectOverlay({}) + this.dropFeedbackSvg() + this.dropHighlight() + this.guidesSvg() + this.lassoOverlay() + this.snapPointsSvg() + this.rowOverlay() + this.ringSvg() + markerSvg(this.markerSpecs(), this.view.k);
+    this.overlay.innerHTML = overlaySvg(boxes, handles, this.band, {}, this.view.k) + this.edgeHandles({}) + this.connectOverlay({}) + this.dropFeedbackSvg() + this.dropHighlight() + this.guidesSvg() + this.lassoOverlay() + this.snapPointsSvg() + this.rowOverlay() + this.groupHighlight() + this.ringSvg() + markerSvg(this.markerSpecs(), this.view.k);
     // The drawing's `selected` flags follow the selection.
     for (const g of this.world.querySelectorAll<SVGGElement>("g[data-node]")) {
       this.markNode(g);
@@ -1394,6 +1499,7 @@ export class SvgRenderer implements DiagramRenderer {
     // As after a click, but without telling the host, which asked for it: a line, frame part or row is no longer selected, and Properties shows the node.
     this.selectedEdge = undefined;
     this.selectedFrame = undefined;
+    this.selectedGroup = undefined;
     this.selectedRow = undefined;
     // Several items may have lines among them (rows of the outline): they are shown selected as after a lasso.
     this.lassoEdges = new Set(ids.length > 1 ? ids.filter((i) => this.vm?.edges.some((e) => e.id === i)) : []);
@@ -1644,6 +1750,11 @@ export class SvgRenderer implements DiagramRenderer {
         if (this.rg || this.cg) { try { svg.setPointerCapture(e.pointerId); } catch { /* synthetic pointers have no capture */ } }
         return;
       }
+      // The outline of a group and the border of the frame (#1029), where nothing else is under the press.
+      if (e.button === 0 && !mod && !this.space && !this.lassoMode && !e.altKey) {
+        const outline = this.outlinePick(this.toInput(e));
+        if (outline) { this.pressOutline(outline, e); return; }
+      }
       // A press on empty canvas confirms the dragged line and ends its selection, inside or outside an enclosing frame (D142).
       if (e.button === 0 && !mod && (this.selectedEdge !== undefined || this.lassoEdges.size > 0) && hit(this.scene, this.toInput(e)) === undefined && this.edgeHit(this.toInput(e)) === undefined) {
         this.selectedEdge = undefined;
@@ -1705,6 +1816,8 @@ export class SvgRenderer implements DiagramRenderer {
         this.openEdgeMenu(edge, e.clientX, e.clientY);
         return;
       }
+      const outline = this.outlinePick(p);
+      if (outline) { if ("frame" in outline) this.openFrameMenu("frame", e.clientX, e.clientY); else this.openGroupMenu(outline.group, e.clientX, e.clientY); return; }
       const id = hit(this.scene, p);
       if (id === undefined) { if (this.onContextHeader(p)) this.openContextMenu(e.clientX, e.clientY); return; }
       if (!this.ia.selection.includes(id)) this.ia.setSelection([id]);

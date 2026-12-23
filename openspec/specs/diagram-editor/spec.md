@@ -1135,11 +1135,11 @@ A node SHALL show a marker when its element, or the definition of its usage, is 
 - **THEN** the marker appears or disappears within 2 s (TBR) without reopening the diagram
 
 ### Requirement: Marker is recognisable without sight or colour
-The marker SHALL be a shape, not a colour difference. The marker SHALL have the accessible name "Open the inside of <name>". The accessible name of a node with a marker SHALL say that it has a diagram.
+The marker SHALL be a shape, not a colour difference. The marker SHALL have the tooltip "Open Inside" and the accessible name "Open Inside <name>". The accessible name of a node with a marker SHALL say that it has a diagram.
 
 #### Scenario: Names
 - **WHEN** the node `part centre : DispatchCentre` has a marker
-- **THEN** its accessible name ends with "has a diagram" and the marker is named "Open the inside of centre"
+- **THEN** its accessible name ends with "has a diagram" and the marker has the tooltip "Open Inside" and is named "Open Inside centre"
 
 ### Requirement: Markers do not slow down opening
 Markers and the path SHALL NOT delay the first drawing of a diagram.
@@ -1290,11 +1290,34 @@ A state machine SHALL NOT list in the `transitions` compartment of a state the t
 - **THEN** the compartment lists that transition alone
 
 ### Requirement: The outline of a group is seen inside a box
-The outline of a layout group that lies inside a box SHALL be drawn above the fill of the boxes its members lie in and below the members of the group and the lines, in the editor, in exports, in the Markdown preview and in the web viewer, in every theme. Hit test and selection of the outline SHALL stay as they are.
+The outline of a layout group that lies inside a box SHALL be drawn above the fill of the boxes its members lie in and below the members of the group and the lines, in the editor, in exports, in the Markdown preview and in the web viewer, in every theme.
 
 #### Scenario: Group inside a part definition
 - **WHEN** an Interconnection view shows a part definition as a frame with two groups of parts inside it
 - **THEN** the dashed outline of each group is visible on the fill of the frame, and the parts stand above it
+
+### Requirement: The frame border and the outline of a group take the pointer
+In the editor, a press within the reach of a line (5 px on screen at any zoom) of the border of the diagram frame SHALL select the frame as a press on its title tab does: it is highlighted, Properties shows it, double-click edits its title and right-click offers Edit Frame and Remove Frame. A press within the same reach of a drawn outline of a layout group, or on its title, SHALL select the group: the outline is highlighted, the members are selected so that a drag of the outline or the title moves the whole group, and Properties shows the Layout group section of that group, also for a group with one member and for a group in a group. Double-click on the title SHALL edit it in place (Enter saves, Escape cancels), and right-click SHALL offer Rename Group and Ungroup. A node, port, line or label under the pointer SHALL win over an outline, an outline SHALL win over the frame border, and of nested outlines the nearest SHALL win. A click on the empty area inside a frame or a group SHALL clear the selection and a drag there SHALL pan or draw the lasso, as before. Exports SHALL NOT change.
+
+#### Scenario: Select the frame by its border
+- **WHEN** the user clicks 3 px from the border of the frame
+- **THEN** the frame is selected and Properties shows its title
+
+#### Scenario: Select a group by its outline
+- **WHEN** the user clicks on the dashed outline of a group with one member
+- **THEN** the group is highlighted, its member is selected and Properties shows the Layout group section
+
+#### Scenario: Drag the outline
+- **WHEN** the user drags the outline of a group
+- **THEN** every member of the group moves
+
+#### Scenario: Nested outlines
+- **WHEN** the user clicks on the outline of a group that lies inside another group
+- **THEN** the inner group is selected
+
+#### Scenario: A line wins
+- **WHEN** a line crosses an outline and the user clicks on the line at that place
+- **THEN** the line is selected
 
 ### Requirement: Lines of an automatic layout do not lie on one track
 

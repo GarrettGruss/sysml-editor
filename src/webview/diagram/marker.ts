@@ -46,7 +46,10 @@ export function markerAt(specs: readonly MarkerSpec[], p: Pt, zoom: number, top?
   return undefined;
 }
 
-export const markerLabel = (name: string): string => `Open the inside of ${name}`;
+/** The tooltip, as the menu item and the button above the canvas say it. */
+export const MARKER_TOOLTIP = "Open Inside";
+/** The accessible name: starts with the visible text and tells several markers apart. */
+export const markerLabel = (name: string): string => `${MARKER_TOOLTIP} ${name}`;
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const f = (n: number) => String(Math.round(n * 100) / 100);
@@ -58,7 +61,7 @@ export function markerSvg(specs: readonly MarkerSpec[], zoom: number, palette?: 
     const r = markerRect(m.box, zoom), sw = units(1.5, zoom), inner = r.w * 0.4;
     const paint = palette ? ` fill="${palette.bg}" stroke="${palette.text}"` : "";
     const ipaint = palette ? ` fill="${palette.text}" stroke="none"` : "";
-    out += `<g data-marker="${esc(m.id)}" class="marker" role="button" aria-label="${esc(markerLabel(m.name))}"><title>${esc(markerLabel(m.name))}</title>`
+    out += `<g data-marker="${esc(m.id)}" class="marker" role="button" aria-label="${esc(markerLabel(m.name))}"><title>${MARKER_TOOLTIP}</title>`
       + `<rect class="marker-box" x="${f(r.x)}" y="${f(r.y)}" width="${f(r.w)}" height="${f(r.h)}" stroke-width="${f(sw)}"${paint}/>`
       + `<rect class="marker-dot" x="${f(r.x + (r.w - inner) / 2)}" y="${f(r.y + (r.h - inner) / 2)}" width="${f(inner)}" height="${f(inner)}"${ipaint}/></g>`;
   }
