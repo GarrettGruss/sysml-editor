@@ -26,6 +26,17 @@ describe("frame legend, banner and selectable parts (issues 771 and 790)", () =>
     expect(r.content).toContain("entry59");
     expect(r.bounds.h).toBeGreaterThan(plain.bounds.h + 20);
   });
+  it("puts the legend below the title tab and above the drawing; the frame grows upwards and no element moves (#1035)", () => {
+    const plain = buildSvg(vm({ frame: { title: "T" } }), rel, measure);
+    const r = buildSvg(vm({ frame: { title: "T", legend: "first line\nsecond line" } }), rel, measure);
+    const box = /data-legend-box="([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)"/.exec(r.content)!.map(Number);
+    const f = r.frameBox!, p = plain.frameBox!;
+    expect(box[2]).toBeGreaterThanOrEqual(f.y + 22);
+    expect(box[2] + box[4]).toBeLessThanOrEqual(0);
+    expect(f.y + f.h).toBe(p.y + p.h);
+    expect(f.y).toBeLessThan(p.y);
+    expect(r.content.match(/<rect x="0" y="0" width="120" height="60"/g)).toEqual(plain.content.match(/<rect x="0" y="0" width="120" height="60"/g));
+  });
   it("marks the title tab, the legend and both banners as parts the user can pick", () => {
     const r = buildSvg(vm({ frame: { title: "T", legend: "L" }, banner: "B" }), rel, measure);
     expect(r.content.match(/data-frame-part="frame"/g)).toHaveLength(1);

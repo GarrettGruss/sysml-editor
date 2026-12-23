@@ -1354,3 +1354,10 @@ In an automatic layout no stretch of one line SHALL lie on the same track (the s
 #### Scenario: More lines than vertices
 - **WHEN** two lines leave the same vertex of a decision diamond that has more lines than vertices and part within 24 px
 - **THEN** no `line-overlap` is reported; when they would run together farther, one turns off or steps aside there
+
+### Requirement: The frame text stands at the top of the frame
+The text of a diagram frame (`frame.legend`) SHALL be drawn below the title tab, left aligned and before the elements, above every element, line, lane and group outline. The frame SHALL grow upwards for it: no element moves, and a diagram without frame text SHALL be drawn as before. Click, double-click, right-click and Properties on the text SHALL work as before, also with several lines. The banner SHALL stay outside the frame. The editor, exports, the Markdown preview and the web viewer SHALL show it in the same place, and fit SHALL show the whole frame.
+
+#### Scenario: Frame text above the drawing
+- **WHEN** a diagram has frame text
+- **THEN** the text stands between the title tab and the first element, the frame's lower edge and every element are where they are without the text, and the frame's upper edge is higher by the height of the text

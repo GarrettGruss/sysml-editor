@@ -1123,7 +1123,7 @@ export function wrapLegend(s: string, max: number, measure: Measure): string[] {
 }
 const LEGEND_LINE = 14;
 
-/** The frame (a rectangle with a `kind title` tab, and the legend once inside it) and the banner text above and below, round `inner`. The tab, the legend and the banner are parts the user can select (issue 790). */
+/** The frame (a rectangle with a `kind title` tab, and the legend below the tab) and the banner text above and below, round `inner`. The tab, the legend and the banner are parts the user can select (issue 790). */
 function drawFrameAndBanner(vm: ViewModel, inner: Box, o: SvgOptions, measure: Measure): { before: string; after: string; boxes: Box[]; frame?: Box } {
   const boxes: Box[] = [];
   let frame: Box | undefined;
@@ -1132,18 +1132,20 @@ function drawFrameAndBanner(vm: ViewModel, inner: Box, o: SvgOptions, measure: M
   let area = inner;
   if (vm.frame) {
     const label = [vm.frame.kind, vm.frame.title].filter(Boolean).join(" ");
-    const x = inner.x - FRAME_PAD, y = inner.y - FRAME_PAD - FRAME_HEAD;
+    const x = inner.x - FRAME_PAD;
     const w = Math.max(inner.w + 2 * FRAME_PAD, Math.ceil(measure(label, "bold")) + 2 * FRAME_PAD);
     const lines = vm.frame.legend ? wrapLegend(vm.frame.legend, Math.max(w - 2 * FRAME_PAD, 240), measure) : [];
     const lw = lines.length ? Math.max(...lines.map((l) => Math.ceil(measure(l, "normal")))) + 2 * FRAME_PAD : 0;
     const fw = Math.max(w, lw);
     const legendH = lines.length ? lines.length * LEGEND_LINE + 8 : 0;
+    // The text stands below the title tab and above the drawing: the frame grows upwards, so no element moves.
+    const y = inner.y - FRAME_PAD - FRAME_HEAD - legendH;
     const h = inner.h + 2 * FRAME_PAD + FRAME_HEAD + legendH;
     const tab = Math.min(fw, Math.ceil(measure(label, "bold")) + 2 * TAB_PAD + 8);
     before += `<g data-frame="true"><rect x="${f(x)}" y="${f(y)}" width="${f(fw)}" height="${f(h)}" pointer-events="none"${paint(o, "none", "line")}/>`
       + `<g data-frame-part="frame"${o.screen ? bandAttr({ x, y, w: tab - 8, h: FRAME_HEAD }, label) : ""}><path d="M${f(x)} ${f(y)}h${f(tab)}v${f(FRAME_HEAD - 8)}l-8 8H${f(x)}z"${paint(o, "node", "line")}/>${zd(o, "n", text(o, x + TAB_PAD, y + 15, label, "bold", "text"))}</g>`;
     if (lines.length) {
-      const ly = inner.y + inner.h + FRAME_PAD;
+      const ly = y + FRAME_HEAD + 4;
       before += `<g data-frame-part="legend" data-legend-box="${f(x + FRAME_PAD)},${f(ly - 4)},${f(fw - 2 * FRAME_PAD)},${f(legendH)}">`
         + `<rect x="${f(x + FRAME_PAD - 4)}" y="${f(ly - 4)}" width="${f(fw - 2 * FRAME_PAD + 8)}" height="${f(legendH)}" fill="transparent"/>`
         + lines.map((l, i) => text(o, x + FRAME_PAD, ly + 8 + i * LEGEND_LINE, l, "normal", "text")).join("") + "</g>";
