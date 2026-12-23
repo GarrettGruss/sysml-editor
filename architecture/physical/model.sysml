@@ -3359,7 +3359,7 @@ package PhysicalModel {
         @CodeRef { path = "src/agent-tools/tools.ts"; symbol = "src/agent-tools/tools"; 'language' = "typescript"; }
     }
     part src_agent_tools_types {
-        // hash: e487421d58ce2d74
+        // hash: 8f8b59725fa5c533
         @CodeRef { path = "src/agent-tools/types.ts"; symbol = "src/agent-tools/types"; 'language' = "typescript"; }
     }
     part src_agent_tools_ui_driver {
@@ -3443,7 +3443,7 @@ package PhysicalModel {
         }
     }
     part src_agent_tools_ui_tools {
-        // hash: 3f94cd20e1e855ba
+        // hash: 3f9ca04bcdcc5d14
         @CodeRef { path = "src/agent-tools/ui-tools.ts"; symbol = "src/agent-tools/ui-tools"; 'language' = "typescript"; }
         action gateReason {
             // hash: 9120242b41f46385
@@ -3800,11 +3800,11 @@ package PhysicalModel {
         }
     }
     part src_diagram_agent_service {
-        // hash: b845f1602789509a
+        // hash: 96be3b13211b7144
         @CodeRef { path = "src/diagram/agent-service.ts"; symbol = "src/diagram/agent-service"; 'language' = "typescript"; }
     }
     part src_diagram_agent_diagram_tools {
-        // hash: 8aeeb080c93e5159
+        // hash: f6b1e4c754853484
         @CodeRef { path = "src/diagram/agent/diagram-tools.ts"; symbol = "src/diagram/agent/diagram-tools"; 'language' = "typescript"; }
         action barLine {
             // hash: 276949d457d13212
@@ -4088,7 +4088,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_diagram_editor {
-        // hash: 6fdc8f7ab534ba4e
+        // hash: 1e26626593d40a0e
         @CodeRef { path = "src/diagram/diagram-editor.ts"; symbol = "src/diagram/diagram-editor"; 'language' = "typescript"; }
     }
     part src_diagram_diagram_index {
@@ -4474,7 +4474,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_protocol {
-        // hash: 39e8987f8278e589
+        // hash: 74a56556fff456a8
         @CodeRef { path = "src/diagram/protocol.ts"; symbol = "src/diagram/protocol"; 'language' = "typescript"; }
         action draggedOf {
             // hash: 5cc9692bc3103e43
@@ -4942,7 +4942,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_view_model {
-        // hash: 021be6c80f8da84e
+        // hash: 2463b274a2804460
         @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model"; 'language' = "typescript"; }
         action buildViewModel {
             // hash: 86013f202205f698
@@ -7307,7 +7307,7 @@ package PhysicalModel {
         }
     }
     part src_ui_gestures {
-        // hash: f9245c25c82639ee
+        // hash: 9efd8fd91cce6958
         @CodeRef { path = "src/ui-gestures.ts"; symbol = "src/ui-gestures"; 'language' = "typescript"; }
     }
     part src_ui_messages {
@@ -7462,7 +7462,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_connect {
-        // hash: ed6b5365367e19d1
+        // hash: 759ef2e1dd0c624f
         @CodeRef { path = "src/webview/diagram/connect.ts"; symbol = "src/webview/diagram/connect"; 'language' = "typescript"; }
         action afterIndexOf {
             // hash: 0f6bcdb76818c6a9
@@ -7493,8 +7493,12 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/connect.ts"; symbol = "src/webview/diagram/connect#ghostSvg"; 'language' = "typescript"; }
         }
         action handleBoxesOf {
-            // hash: 1262110e9d449a04
+            // hash: a1bb1f57b7f2b238
             @CodeRef { path = "src/webview/diagram/connect.ts"; symbol = "src/webview/diagram/connect#handleBoxesOf"; 'language' = "typescript"; }
+        }
+        action handleGap {
+            // hash: 7403d6fb00cc4fdd
+            @CodeRef { path = "src/webview/diagram/connect.ts"; symbol = "src/webview/diagram/connect#handleGap"; 'language' = "typescript"; }
         }
         action handleKey {
             // hash: 69c5b8fda406fa9b
@@ -7503,10 +7507,6 @@ package PhysicalModel {
         action handleKeyActs {
             // hash: 7dda228f733d6612
             @CodeRef { path = "src/webview/diagram/connect.ts"; symbol = "src/webview/diagram/connect#handleKeyActs"; 'language' = "typescript"; }
-        }
-        action handleOwner {
-            // hash: 2dd5d4aa2b1adb8d
-            @CodeRef { path = "src/webview/diagram/connect.ts"; symbol = "src/webview/diagram/connect#handleOwner"; 'language' = "typescript"; }
         }
         action handleRelation {
             // hash: d83e41633970484f
@@ -7520,16 +7520,12 @@ package PhysicalModel {
             // hash: 7a29fdd301fef236
             @CodeRef { path = "src/webview/diagram/connect.ts"; symbol = "src/webview/diagram/connect#hasHandles"; 'language' = "typescript"; }
         }
-        action inHandleZone {
-            // hash: bb554412ab48eea4
-            @CodeRef { path = "src/webview/diagram/connect.ts"; symbol = "src/webview/diagram/connect#inHandleZone"; 'language' = "typescript"; }
-        }
         action landingIndex {
             // hash: 82a69933bbb33b97
             @CodeRef { path = "src/webview/diagram/connect.ts"; symbol = "src/webview/diagram/connect#landingIndex"; 'language' = "typescript"; }
         }
         action lifelineHandle {
-            // hash: 1339a4aef1d46845
+            // hash: 5871c73435eeaeb6
             @CodeRef { path = "src/webview/diagram/connect.ts"; symbol = "src/webview/diagram/connect#lifelineHandle"; 'language' = "typescript"; }
         }
         action lineRelation {
@@ -7670,7 +7666,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_geometry {
-        // hash: 4b58f41943563924
+        // hash: 3c5843d14fbc0c92
         @CodeRef { path = "src/webview/diagram/geometry.ts"; symbol = "src/webview/diagram/geometry"; 'language' = "typescript"; }
         action absoluteBoxes {
             // hash: a328a95b5ae492bc
@@ -7707,6 +7703,10 @@ package PhysicalModel {
         action describeBox {
             // hash: c3f3479c2c5aae2a
             @CodeRef { path = "src/webview/diagram/geometry.ts"; symbol = "src/webview/diagram/geometry#describeBox"; 'language' = "typescript"; }
+        }
+        action descriptionBox {
+            // hash: cebf60113c6dbdcc
+            @CodeRef { path = "src/webview/diagram/geometry.ts"; symbol = "src/webview/diagram/geometry#descriptionBox"; 'language' = "typescript"; }
         }
         action diamondPoints {
             // hash: 8f619c1abffd6cf7
@@ -8162,7 +8162,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_main {
-        // hash: f1073f5b146411a4
+        // hash: 970ac3a6dd82d5d4
         @CodeRef { path = "src/webview/diagram/main.ts"; symbol = "src/webview/diagram/main"; 'language' = "typescript"; }
     }
     part src_webview_diagram_marker {
@@ -8322,7 +8322,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_renderer {
-        // hash: cdd993f81ae00f24
+        // hash: 442a7084e269a343
         @CodeRef { path = "src/webview/diagram/renderer.ts"; symbol = "src/webview/diagram/renderer"; 'language' = "typescript"; }
     }
     part src_webview_diagram_reveal {
@@ -8694,7 +8694,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_svg {
-        // hash: 34522f9e493306fd
+        // hash: 0b16084fed263ddd
         @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg"; 'language' = "typescript"; }
         action applyNodeStyles {
             // hash: dce45c925aa9fbef
@@ -8774,7 +8774,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_tools {
-        // hash: 0239b680d2411b14
+        // hash: 7599344fa6241d09
         @CodeRef { path = "src/webview/diagram/tools.ts"; symbol = "src/webview/diagram/tools"; 'language' = "typescript"; }
         action refusal {
             // hash: c0872464cc35e61f
@@ -17155,13 +17155,15 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_connect_ghostRoute_to_src_webview_diagram_routing_routeOrthogonal from src_webview_diagram_connect::ghostRoute to src_webview_diagram_routing::routeOrthogonal;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_connect_handleBoxesOf_to_src_webview_diagram_connect_handleGap from src_webview_diagram_connect::handleBoxesOf to src_webview_diagram_connect::handleGap;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_connect_handleBoxesOf_to_src_webview_diagram_connect_sidePoint from src_webview_diagram_connect::handleBoxesOf to src_webview_diagram_connect::sidePoint;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_connect_handleKeyActs_to_src_webview_diagram_connect_handleSides from src_webview_diagram_connect::handleKeyActs to src_webview_diagram_connect::handleSides;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_connect_handleKeyActs_to_src_webview_diagram_connect_hasHandles from src_webview_diagram_connect::handleKeyActs to src_webview_diagram_connect::hasHandles;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
-    dependency call_src_webview_diagram_connect_handleOwner_to_src_webview_diagram_connect_hasHandles from src_webview_diagram_connect::handleOwner to src_webview_diagram_connect::hasHandles;
+    dependency call_src_webview_diagram_connect_lifelineHandle_to_src_webview_diagram_connect_handleGap from src_webview_diagram_connect::lifelineHandle to src_webview_diagram_connect::handleGap;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_connect_sideAt_to_src_webview_diagram_connect_handleBoxesOf from src_webview_diagram_connect::sideAt to src_webview_diagram_connect::handleBoxesOf;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
@@ -17184,6 +17186,8 @@ package PhysicalModel {
     dependency call_src_webview_diagram_geometry_describeBox_to_src_webview_diagram_geometry_clipLines from src_webview_diagram_geometry::describeBox to src_webview_diagram_geometry::clipLines;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_geometry_describeBox_to_src_webview_diagram_geometry_wrapText from src_webview_diagram_geometry::describeBox to src_webview_diagram_geometry::wrapText;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_geometry_descriptionBox_to_src_webview_diagram_geometry_describeBox from src_webview_diagram_geometry::descriptionBox to src_webview_diagram_geometry::describeBox;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_geometry_diamondPoints_to_src_webview_diagram_geometry_headPoints from src_webview_diagram_geometry::diamondPoints to src_webview_diagram_geometry::headPoints;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

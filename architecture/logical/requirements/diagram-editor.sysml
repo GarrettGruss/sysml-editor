@@ -501,7 +501,7 @@ package ReqDiagramEditor {
             }
         }
         requirement <'DED-37'> QuickConnectHandles {
-            doc /* Hovering or keyboard-selecting a state, an Action Flow node (action, decision, merge, fork, join, start, final, subject to its allowed sides) or a Sequence View lifeline SHALL show a small box at each allowed side, kept for a 200 ms grace after the pointer leaves. Dragging from one SHALL start a connection leaving from that side with the ghost line and highlighted valid targets. Dropping on a node SHALL write the relation like the palette tool. Dropping on empty canvas SHALL open a picker of valid node kinds, most likely first; choosing one SHALL create the node and the line as one model edit and one undo step, saved at once. Escape SHALL cancel and write nothing. */
+            doc /* Selecting (by mouse or keyboard) one state, an Action Flow node (action, decision, merge, fork, join, start, final, subject to its allowed sides) or a Sequence View lifeline SHALL show a small box at each allowed side for as long as it is the one selected node, wherever the pointer is; a pointer over another node SHALL show nothing, and a press on a node that is not selected SHALL select it and never start a line. A handle and a resize handle of the same node SHALL stay apart at every zoom. Dragging from one SHALL start a connection leaving from that side with the ghost line and highlighted valid targets. Dropping on a node SHALL write the relation like the palette tool. Dropping on empty canvas SHALL open a picker of valid node kinds, most likely first; choosing one SHALL create the node and the line as one model edit and one undo step, saved at once. Escape SHALL cancel and write nothing. */
             @SpecRef { spec = "openspec/changes/refine-quick-handles/specs/diagram-editor/spec.md"; title = "Quick-connect handles"; }
             @Status { value = "implemented"; change = "refine-quick-handles"; }
             requirement <'DED-37.1'> HandleToAnotherState {
@@ -1021,12 +1021,16 @@ package ReqDiagramEditor {
             }
         }
         requirement <'DED-79'> QuickConnectHandlesStayReachable {
-            doc /* The quick-connect squares SHALL stay visible while the pointer moves from the node to a square, and dragging one SHALL start a transition or succession. */
+            doc /* The quick-connect squares of the selected node SHALL stay visible while the pointer moves from the node to a square or anywhere else, and dragging one SHALL start a transition or succession. */
             @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Quick-connect handles stay reachable"; }
             @Status { value = "implemented"; }
-            requirement <'DED-79.1'> HoverThenDrag {
-                doc /* WHEN the pointer moves from a state's centre to a square in small steps and drags THEN the squares stay visible during the move and a transition is started */
-                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Quick-connect handles stay reachable: Hover then drag"; }
+            requirement <'DED-79.1'> SelectThenDrag {
+                doc /* WHEN a state is selected, the pointer moves from its centre to a square in small steps and drags THEN the squares stay visible during the move and a transition is started */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Quick-connect handles stay reachable: Select, then drag"; }
+            }
+            requirement <'DED-79.2'> HoverShowsNothing {
+                doc /* WHEN the pointer rests over a state that is not selected THEN no square is shown, and a press there selects the state and starts no line */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Quick-connect handles stay reachable: Hover shows nothing"; }
             }
         }
         requirement <'DED-80'> OutsideClickConfirmsARoute {
@@ -1605,6 +1609,28 @@ package ReqDiagramEditor {
                 @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Lines of an automatic layout do not lie on one track: More lines than vertices"; }
             }
         }
+        requirement <'DED-130'> TheFrameTextStandsAtTheTopOfTheFrame {
+            doc /* The text of a diagram frame (`frame.legend`) SHALL be drawn below the title tab, left aligned and before the elements, above every element, line, lane and group outline. The frame SHALL grow upwards for it: no element moves, and a diagram without frame text SHALL be drawn as before. Click, double-click, right-click and Properties on the text SHALL work as before, also with several lines. The banner SHALL stay outside the frame. The editor, exports, the Markdown preview and the web viewer SHALL show it in the same place, and fit SHALL show the whole frame. */
+            @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "The frame text stands at the top of the frame"; }
+            @Status { value = "implemented"; }
+            requirement <'DED-130.1'> FrameTextAboveTheDrawing {
+                doc /* WHEN a diagram has frame text THEN the text stands between the title tab and the first element, the frame's lower edge and every element are where they are without the text, and the frame's upper edge is higher by the height of the text */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "The frame text stands at the top of the frame: Frame text above the drawing"; }
+            }
+        }
+        requirement <'DED-131'> EveryCompartmentRowAndTheDescriptionCanBeSelected {
+            doc /* A click on a row of any compartment that stands for a named element (parts, attributes, items, ports, actions, states, parameters, decides and the like) SHALL select that element as a click on a part row does: a dashed outline, and Properties shows that element with the same locks (inherited, library, read-only). Edits in Properties and Go to Definition SHALL reach that element. A click on the description SHALL outline the description, and Properties SHALL bring the Documentation field of the node into view without taking the focus. A row with no element of its own SHALL select the node. Dragging from a row SHALL still move the node. A selected row SHALL be said to a screen reader by kind and name, and `sysml_get_editor_context` SHALL report its element (`selectedPart`). Composition lines SHALL still start only at part rows, and the layout, exports, the Markdown preview and the web viewer SHALL NOT change. */
+            @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Every compartment row and the description can be selected"; }
+            @Status { value = "implemented"; }
+            requirement <'DED-131.1'> AttributeRow {
+                doc /* WHEN the user clicks the row `speed : Real` of the attributes compartment THEN the row has a dashed outline and Properties shows the attribute `speed` */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Every compartment row and the description can be selected: Attribute row"; }
+            }
+            requirement <'DED-131.2'> Description {
+                doc /* WHEN the user clicks the description of a node THEN the description is outlined, Properties shows the node and its Documentation field is in view, and the focus stays on the canvas */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Every compartment row and the description can be selected: Description"; }
+            }
+        }
         requirement <'DED-116'> QuickHandleClickAndKeyboard {
             doc /* Clicking a handle SHALL create the first picker item one grid step away in that direction, connected, with its name selected for rename. With one node selected, Alt+Arrow SHALL do the same for that side and Alt+Shift+Arrow SHALL open the picker; in the picker Up, Down and Tab SHALL move, Enter SHALL choose and Escape SHALL cancel. Focus SHALL move to the new node. */
             @SpecRef { spec = "openspec/changes/refine-quick-handles/specs/diagram-editor/spec.md"; title = "Quick handle click and keyboard"; }
@@ -1846,17 +1872,21 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack by DiagramWebviewStructure::EdgeRouting;
     satisfy DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack by RustCoreStructure::DiagramCheck;
     satisfy DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack by DiagramWebviewStructure::Renderer;
+    satisfy DiagramEditorCapability::TheFrameTextStandsAtTheTopOfTheFrame by DiagramWebviewStructure::Renderer;
+    satisfy DiagramEditorCapability::EveryCompartmentRowAndTheDescriptionCanBeSelected by ExtensionHostDiagramStructure::DiagramViewModel;
+    satisfy DiagramEditorCapability::EveryCompartmentRowAndTheDescriptionCanBeSelected by DiagramWebviewStructure::Renderer;
+    satisfy DiagramEditorCapability::EveryCompartmentRowAndTheDescriptionCanBeSelected by DiagramWebviewStructure::PaletteAndProperties;
     satisfy DiagramEditorCapability::QuickHandleClickAndKeyboard by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::QuickHandleClickAndKeyboard by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramEditorCapability::SequenceViewQuickHandles by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::SequenceViewQuickHandles by DiagramWebviewStructure::AutoLayout;
     satisfy DiagramEditorCapability::SequenceViewQuickHandles by RustCoreEditStructure::BehaviourEdits;
-    // derived from 88 of 129 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
+    // derived from 90 of 131 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
     satisfy DiagramEditorCapability by DiagramWebviewStructure::DiagramWebview;
-    // derived from 65 of 129 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    // derived from 66 of 131 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
     satisfy DiagramEditorCapability by ExtensionHostStructure::ExtensionHost;
-    // derived from 24 of 129 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    // derived from 24 of 131 requirements (leaves of RustCore satisfy them); not a judgement of its own
     satisfy DiagramEditorCapability by RustCoreStructure::RustCore;
-    // derived from 3 of 129 requirements (leaves of McpServer satisfy them); not a judgement of its own
+    // derived from 3 of 131 requirements (leaves of McpServer satisfy them); not a judgement of its own
     satisfy DiagramEditorCapability by McpServerStructure::McpServer;
 }

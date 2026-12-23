@@ -58,7 +58,7 @@ L DED-34 | Gestures | src/webview/diagram/view-input.ts | wheelFactor | wheelFac
 L DED-35 | Gestures | src/webview/diagram/view-input.ts | arrowPan | arrowPan @@ Arrow keys pan
 L DED-35 | Keyboard | src/webview/diagram/keymap.ts | keyAction | arrow keys pan or nudge, Escape clears @@ Arrow keys pan
 L DED-36 | Gestures | src/webview/diagram/connect.ts | ghostRoute | ghost line, valid target highlight and snapping @@ Ghost line for connection tools
-L DED-37 | Renderer | src/webview/diagram/renderer.ts | edgeHandles | quick-connect handles with grace period @@ Quick-connect handles
+L DED-37 | Renderer | src/webview/diagram/renderer.ts | edgeHandles | quick-connect handles of the selected node @@ Quick-connect handles
 L DED-37 | Gestures | src/webview/diagram/connect.ts | handleRelation | drag from a handle starts a connection @@ Quick-connect handles
 L DED-37 | DiagramViewModel | src/diagram/palette.ts | handlePickerItems | handlePickerItems for the picker of valid node kinds @@ Quick-connect handles
 L DED-38 | DiagramViewModel | src/diagram/palette.ts | quickBarItems | quickBarItems at the end of a line over empty canvas @@ Lines to empty space
@@ -131,7 +131,7 @@ L DED-75 | PaletteAndProperties | src/webview/diagram/tools.ts | items | use cas
 L DED-76 | Gestures | src/webview/diagram/lasso.ts | LassoNode | freehand lasso @@ Lasso select
 L DED-77 | Renderer | src/webview/diagram/renderer.ts | trackDoubleClick | real pointer handlers: double-click, modifier clicks, hover, drag @@ Real pointer gestures
 L DED-78 | Gestures | src/webview/diagram/interaction.ts | Interaction | add or remove with Ctrl, Cmd or Shift click @@ Multi-select with modifiers
-L DED-79 | Renderer | src/webview/diagram/renderer.ts | edgeHandles | handles stay visible while moving to a handle @@ Quick-connect handles stay reachable
+L DED-79 | Renderer | src/webview/diagram/renderer.ts | edgeHandles | handles of the selected node stay visible @@ Quick-connect handles stay reachable
 L DED-80 | Renderer | src/webview/diagram/renderer.ts | Routes released by the user | a click on empty canvas confirms the route @@ Outside click confirms a route
 L DED-80 | EdgeRouting | src/webview/diagram/route-edit.ts | RouteHandle | route confirmation @@ Outside click confirms a route
 L DED-81 | Keyboard | src/webview/diagram/menu.ts | placeMenu | context menu kept inside the view @@ Context menu stays visible
@@ -247,3 +247,9 @@ S DED-128 | implemented @@ Lines of an automatic layout do not lie on one track
 L DED-129 | Renderer | src/webview/diagram/group-hulls.ts | outlineAt | the pointer takes the border of the frame and the outline of a group, the nearest outline first @@ The frame border and the outline of a group take the pointer
 L DED-129 | PaletteAndProperties | src/webview/diagram/tools.ts | Tools | the Layout group section of the group selected by its outline @@ The frame border and the outline of a group take the pointer
 S DED-129 | implemented @@ The frame border and the outline of a group take the pointer
+L DED-130 | Renderer | src/webview/diagram/svg.ts | drawFrameAndBanner | the frame text below the title tab, the frame growing upwards @@ The frame text stands at the top of the frame
+S DED-130 | implemented @@ The frame text stands at the top of the frame
+L DED-131 | DiagramViewModel | src/diagram/view-model.ts | compartmentsOf | a row for every named element of a compartment @@ Every compartment row and the description can be selected
+L DED-131 | Renderer | src/webview/diagram/renderer.ts | rowAt | a click on a row or the description selects it @@ Every compartment row and the description can be selected
+L DED-131 | PaletteAndProperties | src/webview/diagram/tools.ts | Tools | Properties shows the row's element, or the node with the Documentation field in view @@ Every compartment row and the description can be selected
+S DED-131 | implemented @@ Every compartment row and the description can be selected
