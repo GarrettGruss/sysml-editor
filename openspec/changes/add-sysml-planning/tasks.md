@@ -26,6 +26,7 @@ Touches: `architecture/logical/requirements/cli.sysml`, `openspec/specs/cli/` (d
 - [ ] 3.3 Draw again the two `satisfaction/` diagrams that showed the generated links; `gen_diagram_list.py` leaves out open elements. Verify: `sysml diagrams check --project architecture` has no `FAIL`
 - [ ] 3.4 The skill (D270). Verify: an agent that has only the skill plans, finishes and drops one invented change in a scratch copy; `plan.py check` passes after each step
 - [ ] 3.5 `CLAUDE.md` (planning paragraph) and `CONTRIBUTING.md` ("Planning", checks before merging, who may merge a plan): `cli` is planned in the model, everything else in OpenSpec. Verify: the maintainer reviews the wording
+- [ ] 3.6 `schemas/cli.schema.json` moves to `architecture/logical/requirements/cli/` with an `Artifact` in `cli.sysml`, and every code, test, script and text that names the old path follows (D273, OQ7). Verify: `git grep "schemas/cli.schema.json"` finds only the archive, the galleries and the `$id`; cargo and unit tests, `h_verify.py` and `verify_surfaces.py` pass
 
 ## 4. Pilot on `cli`
 No pull request of its own. Every change of a `cli` requirement goes through the skill, at least two plans, three small changes and one drop (OQ5). One of the plans has a JSON schema that changes and one a mockup (D273).
