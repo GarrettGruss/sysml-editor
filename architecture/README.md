@@ -3,7 +3,8 @@
 This folder is a SysML v2 project that describes the SysML Editor as it is built: what it is made of, what every command and tool
 does and which part does it, how each user flow runs from the user's action to the saved file, and which code implements each part.
 It covers the shipped system and its build and release tooling; tests are out of scope. The model is checked against the code in
-CI (`.github/workflows/ci.yml`), so it cannot drift without a failing build. The code is the truth; the model follows it.
+CI (`.github/workflows/ci.yml`): CI checks the code mapping, the model, the saved diagrams and the requirement texts, so these cannot
+drift without a failing build. The other scripts under `tools/` are run by hand. The code is the truth; the model follows it.
 
 ## Where to start
 1. `logical/context.sysml`: the system, who uses it (modeler, AI agent, pipeline, installer, maintainer) and what it depends on
@@ -41,15 +42,15 @@ sysml physical extract --check --project architecture     # the physical model m
 sysml check --strict --project architecture               # 0 errors, 0 warnings; assigns IDs to new elements
 sysml physical check --project architecture               # 0 errors, 0 warnings: allocations, interfaces, untraced code
 sysml diagrams check --project architecture               # the saved diagrams match the model and meet the layout bar
+python3 architecture/tools/requirements/h_verify.py       # the requirement tree equals the OpenSpec text word for word (`sysml` on the path)
 ```
 CI also fails when `git status -- architecture` shows a change after `check`: commit `.sysml/ids.json` with the model.
-The scripts add the checks that `sysml` cannot do (they find the project themselves; `--project DIR` chooses another):
+These scripts, not run by CI, add the checks that `sysml` cannot do (they find the project themselves; `--project DIR` chooses another):
 ```
 python3 architecture/tools/coverage.py      # every shipped file is owned by exactly one leaf
 python3 architecture/tools/flowcheck.py     # every function has one performer; flows use real functions and interfaces
 python3 architecture/tools/needs.py         # every code dependency has an interface; --ports: and a port on each leaf
 python3 architecture/tools/verify_surfaces.py   # inventories equal the names in the code, both ways
-python3 architecture/tools/requirements/h_verify.py   # the requirement tree equals the OpenSpec text word for word
 python3 architecture/tools/alloc.py --require-place   # no allocation problem (a `place` or `symbol` that is gone), and every function in a file over 400 lines has one
 sysml fmt FILE --project architecture --check         # every hand-written file is in the standard layout
 ```
