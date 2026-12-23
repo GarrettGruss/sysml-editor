@@ -71,12 +71,35 @@
      "lines": [
       "copyIsMissing : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "copyIsMissing",
+        "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::copyIsMissing",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::copyIsMissing"
+      }
+     },
      "title": "attributes"
     },
     {
      "lines": [
       "libraryIsThere"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "libraryIsThere",
+        "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::libraryIsThere"
+       },
+       "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::libraryIsThere"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -343,6 +366,28 @@
       "hasDodafLibrary : Boolean",
       "addChosen : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "hasDodafLibrary",
+        "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::hasDodafLibrary",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::hasDodafLibrary"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "addChosen",
+        "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::addChosen",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::addChosen"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -350,6 +395,26 @@
       "libraryPresent",
       "offerAnswer"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "libraryPresent",
+        "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::libraryPresent"
+       },
+       "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::libraryPresent"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "offerAnswer",
+        "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::offerAnswer"
+       },
+       "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow::offerAnswer"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -440,12 +505,35 @@
      "lines": [
       "fileIsInWorkspace : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "fileIsInWorkspace",
+        "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::fileIsInWorkspace",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::fileIsInWorkspace"
+      }
+     },
      "title": "attributes"
     },
     {
      "lines": [
       "linkResolves"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "linkResolves",
+        "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::linkResolves"
+       },
+       "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::linkResolves"
+      }
+     },
      "title": "decides"
     }
    ],

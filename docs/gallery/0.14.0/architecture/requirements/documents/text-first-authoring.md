@@ -1,4 +1,4 @@
-_Exported from package `ReqTextFirstAuthoring` on 2026-12-22T23:41:15Z. A snapshot: regenerate it to refresh._
+_Exported from package `ReqTextFirstAuthoring` on 2026-12-23T21:39:27Z. A snapshot: regenerate it to refresh._
 
 # ReqTextFirstAuthoring <!-- qn: ReqTextFirstAuthoring -->
 

@@ -23,6 +23,74 @@
       "sysml.project.separateModels : VsCodeSetting",
       "sysml.libraries.folders : VsCodeSetting"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "Path to the sysml binary used by the extension.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.server.path",
+        "qualifiedName": "SurfaceVscode::VsCodeProjectSettings::'sysml.server.path'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeProjectSettings::'sysml.server.path'"
+      },
+      "1": {
+       "props": {
+        "documentation": "Glob patterns (relative to the workspace folder) of .sysml files that are not indexed.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.exclude",
+        "qualifiedName": "SurfaceVscode::VsCodeProjectSettings::'sysml.exclude'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeProjectSettings::'sysml.exclude'"
+      },
+      "2": {
+       "props": {
+        "documentation": "Folders that hold SysML library projects (each subfolder with a sysml.toml) that a project can list in [dependencies] by name and version.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.libraryPaths",
+        "qualifiedName": "SurfaceVscode::VsCodeProjectSettings::'sysml.libraryPaths'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeProjectSettings::'sysml.libraryPaths'"
+      },
+      "3": {
+       "props": {
+        "documentation": "Ignore sysml.toml project manifests: every .sysml file in the workspace folders is indexed, as in a folder without a manifest.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.project.ignoreManifest",
+        "qualifiedName": "SurfaceVscode::VsCodeProjectSettings::'sysml.project.ignoreManifest'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeProjectSettings::'sysml.project.ignoreManifest'"
+      },
+      "4": {
+       "props": {
+        "documentation": "When two or more projects (folders with a sysml.toml) are open, keep a separate model for each: equal names do not clash, and a project sees another one only as a dependency in its sysml.toml.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.project.separateModels",
+        "qualifiedName": "SurfaceVscode::VsCodeProjectSettings::'sysml.project.separateModels'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeProjectSettings::'sysml.project.separateModels'"
+      },
+      "5": {
+       "props": {
+        "documentation": "User library folders: a workspace folder name, or <workspace folder>/<sub folder>.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.libraries.folders",
+        "qualifiedName": "SurfaceVscode::VsCodeProjectSettings::'sysml.libraries.folders'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeProjectSettings::'sysml.libraries.folders'"
+      }
+     },
      "title": "items"
     }
    ],
@@ -59,6 +127,52 @@
       "sysml.inlayHints.defaultMultiplicities : VsCodeSetting",
       "sysml.inlayHints.resolvedReferences : VsCodeSetting"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "Show the type an untyped redefinition or subsetting inherits, for example `part :>> engine;` shows `: Engine`.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.inlayHints.inheritedTypes",
+        "qualifiedName": "SurfaceVscode::VsCodeLanguageSettings::'sysml.inlayHints.inheritedTypes'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeLanguageSettings::'sysml.inlayHints.inheritedTypes'"
+      },
+      "1": {
+       "props": {
+        "documentation": "Show the library definition a definition implicitly specializes, for example `part def X` shows `:> Parts::Part`.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.inlayHints.implicitSpecializations",
+        "qualifiedName": "SurfaceVscode::VsCodeLanguageSettings::'sysml.inlayHints.implicitSpecializations'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeLanguageSettings::'sysml.inlayHints.implicitSpecializations'"
+      },
+      "2": {
+       "props": {
+        "documentation": "Show the multiplicity a usage gets when none is written (`[1]`, or the one it inherits from the feature it redefines).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.inlayHints.defaultMultiplicities",
+        "qualifiedName": "SurfaceVscode::VsCodeLanguageSettings::'sysml.inlayHints.defaultMultiplicities'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeLanguageSettings::'sysml.inlayHints.defaultMultiplicities'"
+      },
+      "3": {
+       "props": {
+        "documentation": "Show the qualified target of a `perform`, `exhibit`, `satisfy`, `allocate` or connection end written with a short name.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.inlayHints.resolvedReferences",
+        "qualifiedName": "SurfaceVscode::VsCodeLanguageSettings::'sysml.inlayHints.resolvedReferences'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeLanguageSettings::'sysml.inlayHints.resolvedReferences'"
+      }
+     },
      "title": "items"
     }
    ],
@@ -98,6 +212,85 @@
       "sysml.diagram.lint.crossings : VsCodeSetting",
       "sysml.diagram.lint.crossingsMin : VsCodeSetting"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "Theme of images saved or copied from a diagram: a fixed light theme, or the editor's current theme.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.imageTheme",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramSettings::'sysml.diagram.imageTheme'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramSettings::'sysml.diagram.imageTheme'"
+      },
+      "1": {
+       "props": {
+        "documentation": "Whether a new diagram shows the quick handles that start a line from an element, on the selected element only.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.quickHandles",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramSettings::'sysml.diagram.quickHandles'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramSettings::'sysml.diagram.quickHandles'"
+      },
+      "2": {
+       "props": {
+        "documentation": "Whether a diagram zoomed out so far that names would be smaller than about 7 px hides compartments, descriptions and labels and draws the names larger inside the same boxes.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.zoomDetail",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramSettings::'sysml.diagram.zoomDetail'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramSettings::'sysml.diagram.zoomDetail'"
+      },
+      "3": {
+       "props": {
+        "documentation": "Whether a diagram opens with Focus on Selected Element on: the selected elements, their lines and the other ends stay as drawn and the rest is dimmed (not in the high contrast themes).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.focusSelected",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramSettings::'sysml.diagram.focusSelected'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramSettings::'sysml.diagram.focusSelected'"
+      },
+      "4": {
+       "props": {
+        "documentation": "A diagram that shows more elements than this gets a warning in the Problems panel and in sysml_validate.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.maxElements",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramSettings::'sysml.diagram.maxElements'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramSettings::'sysml.diagram.maxElements'"
+      },
+      "5": {
+       "props": {
+        "documentation": "Severity of the Problems entry for lines that cross in a diagram (one entry per diagram, measured while the diagram is open).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.lint.crossings",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramSettings::'sysml.diagram.lint.crossings'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramSettings::'sysml.diagram.lint.crossings'"
+      },
+      "6": {
+       "props": {
+        "documentation": "The least number of line crossings in a diagram that raises the crossings entry.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram.lint.crossingsMin",
+        "qualifiedName": "SurfaceVscode::VsCodeDiagramSettings::'sysml.diagram.lint.crossingsMin'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeDiagramSettings::'sysml.diagram.lint.crossingsMin'"
+      }
+     },
      "title": "items"
     }
    ],
@@ -141,6 +334,129 @@
       "sysml.tree.followCursor : VsCodeSetting",
       "sysml.tree.expressionInternals : VsCodeSetting"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "Order of the members in the model tree.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.sort",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.sort'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.sort'"
+      },
+      "1": {
+       "props": {
+        "documentation": "Show qualified names (A::B::c) as the labels in the model tree.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.qualifiedNames",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.qualifiedNames'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.qualifiedNames'"
+      },
+      "2": {
+       "props": {
+        "documentation": "Add a Relations branch to each element that declares relationships (types, specializations, subsettings, redefinitions, references, connection ends).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.relations",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.relations'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.relations'"
+      },
+      "3": {
+       "props": {
+        "documentation": "Add structure branches to each element in the model tree: specializations and usages of a definition, the type chain and inherited features of a usage, and the elements that reference it or that it references.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.structure",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.structure'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.structure'"
+      },
+      "4": {
+       "props": {
+        "documentation": "Selecting an element in the model tree also selects its node in every open diagram that shows it.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.selectInDiagrams",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.selectInDiagrams'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.selectInDiagrams'"
+      },
+      "5": {
+       "props": {
+        "documentation": "Show import and expose statements (memberships) as items in the model tree.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.showMemberships",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.showMemberships'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.showMemberships'"
+      },
+      "6": {
+       "props": {
+        "documentation": "List the standard library under a read-only Libraries category in the model tree.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.showStandardLibraries",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.showStandardLibraries'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.showStandardLibraries'"
+      },
+      "7": {
+       "props": {
+        "documentation": "List the folders of sysml.libraries.folders under the Libraries category.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.showUserLibraries",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.showUserLibraries'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.showUserLibraries'"
+      },
+      "8": {
+       "props": {
+        "documentation": "Show anonymous root namespaces of a file in the model tree.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.showRootNamespaces",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.showRootNamespaces'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.showRootNamespaces'"
+      },
+      "9": {
+       "props": {
+        "documentation": "Reveal and select the tree node for the declaration under the text cursor.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.followCursor",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.followCursor'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.followCursor'"
+      },
+      "10": {
+       "props": {
+        "documentation": "Add the names an expression mentions (attribute value, constraint, guard) to the Relations branch of its element.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.tree.expressionInternals",
+        "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.expressionInternals'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeTreeSettings::'sysml.tree.expressionInternals'"
+      }
+     },
      "title": "items"
     }
    ],
@@ -176,6 +492,41 @@
       "sysml.agent.tutor : VsCodeSetting",
       "sysml.agent.uiControl : VsCodeSetting"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "How AI agents reach the SysML tools.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.agent.channels",
+        "qualifiedName": "SurfaceVscode::VsCodeAgentSettings::'sysml.agent.channels'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeAgentSettings::'sysml.agent.channels'"
+      },
+      "1": {
+       "props": {
+        "documentation": ".",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.agent.tutor",
+        "qualifiedName": "SurfaceVscode::VsCodeAgentSettings::'sysml.agent.tutor'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeAgentSettings::'sysml.agent.tutor'"
+      },
+      "2": {
+       "props": {
+        "documentation": ".",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.agent.uiControl",
+        "qualifiedName": "SurfaceVscode::VsCodeAgentSettings::'sysml.agent.uiControl'",
+        "type": "VsCodeSetting"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeAgentSettings::'sysml.agent.uiControl'"
+      }
+     },
      "title": "items"
     }
    ],

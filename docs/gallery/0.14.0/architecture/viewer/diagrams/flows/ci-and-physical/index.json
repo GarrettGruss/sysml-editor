@@ -20,6 +20,18 @@
      "lines": [
       "modelIsClean : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "modelIsClean",
+        "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::modelIsClean",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::modelIsClean"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -66,6 +78,17 @@
      "lines": [
       "exitCode"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "exitCode",
+        "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::exitCode"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::exitCode"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -273,6 +296,58 @@
       "noDriftFound : Boolean",
       "diagramsAreFine : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "structureIsCurrent",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::structureIsCurrent",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::structureIsCurrent"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "modelIsClean",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::modelIsClean",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::modelIsClean"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "checkChangedNoFile",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::checkChangedNoFile",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::checkChangedNoFile"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "noDriftFound",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::noDriftFound",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::noDriftFound"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "diagramsAreFine",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::diagramsAreFine",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::diagramsAreFine"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -334,6 +409,53 @@
       "driftVerdict",
       "diagramVerdict"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "structureVerdict",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::structureVerdict"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::structureVerdict"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "modelVerdict",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::modelVerdict"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::modelVerdict"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "fileVerdict",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::fileVerdict"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::fileVerdict"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "driftVerdict",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::driftVerdict"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::driftVerdict"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "diagramVerdict",
+        "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::diagramVerdict"
+       },
+       "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::diagramVerdict"
+      }
+     },
      "title": "decides"
     }
    ],

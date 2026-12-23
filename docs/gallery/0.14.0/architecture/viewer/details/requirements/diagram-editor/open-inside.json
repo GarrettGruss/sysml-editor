@@ -334,7 +334,7 @@
   ]
  },
  "n15": {
-  "documentation": "Open Inside SHALL run from Enter on one selected node, the first item of the node menu, a button above the canvas, the node's marker and the model tree's element menu.",
+  "documentation": "Open Inside SHALL run from Enter on one selected node, the first item of the node menu, a button above the canvas, the node's marker and the model tree's element menu. The button and the menu item SHALL be disabled when Open Inside has nothing to open for the selected node, as the host answers, and the tooltip of the button SHALL say why. Enter SHALL keep its message.",
   "kind": "requirement",
   "name": "WaysToOpenInside",
   "owner": "ReqDiagramEditor::DiagramEditorCapability",

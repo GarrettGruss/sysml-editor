@@ -124,6 +124,58 @@
       "overwriteChosen : Boolean",
       "revertChosen : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "documentDoesNotParse",
+        "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::documentDoesNotParse",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::documentDoesNotParse"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "diagramIsNew",
+        "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::diagramIsNew",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::diagramIsNew"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "fileChangedOnDisk",
+        "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::fileChangedOnDisk",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::fileChangedOnDisk"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "overwriteChosen",
+        "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::overwriteChosen",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::overwriteChosen"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "revertChosen",
+        "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::revertChosen",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::revertChosen"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -131,6 +183,26 @@
       "whatToSave",
       "conflictAnswer"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "whatToSave",
+        "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::whatToSave"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::whatToSave"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "conflictAnswer",
+        "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::conflictAnswer"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::conflictAnswer"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -210,12 +282,35 @@
      "lines": [
       "generationMatches : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "generationMatches",
+        "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::generationMatches",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::generationMatches"
+      }
+     },
      "title": "attributes"
     },
     {
      "lines": [
       "drawingIsCurrent"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "drawingIsCurrent",
+        "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::drawingIsCurrent"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::drawingIsCurrent"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -317,12 +412,35 @@
      "lines": [
       "meetsReadabilityBar : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "meetsReadabilityBar",
+        "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::meetsReadabilityBar",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::meetsReadabilityBar"
+      }
+     },
      "title": "attributes"
     },
     {
      "lines": [
       "barIsMet"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "barIsMet",
+        "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::barIsMet"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::barIsMet"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -473,12 +591,35 @@
      "lines": [
       "editChangesTheModel : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "editChangesTheModel",
+        "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::editChangesTheModel",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::editChangesTheModel"
+      }
+     },
      "title": "attributes"
     },
     {
      "lines": [
       "changesModel"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "changesModel",
+        "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::changesModel"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::changesModel"
+      }
+     },
      "title": "decides"
     }
    ],
