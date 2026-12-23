@@ -188,6 +188,17 @@ describe("announcements and the selection in view (4.1.3, 2.4.11)", () => {
     expect(await w.page.locator(".canvas-notice").isVisible()).toBe(true);
     expect(await focused(w)).toBe("canvas");
   });
+  it("the notice box shows only with text, also with Properties hidden from the start (#1027)", async () => {
+    for (const w of [await open(), await open({ user: { propsHidden: true } })]) {
+      if (await w.page.locator(".props").isVisible()) await w.page.locator('[data-panel="props"]').click();
+      expect(await w.page.locator(".canvas-notice").isVisible()).toBe(false);
+      await w.send({ type: "notice", message: "queue is inherited." });
+      expect(await w.page.locator(".canvas-notice").isVisible()).toBe(true);
+      expect(await w.page.locator(".canvas-notice").textContent()).toContain("queue is inherited.");
+      await w.send({ type: "notice", message: "" });
+      expect(await w.page.locator(".canvas-notice").isVisible()).toBe(false);
+    }
+  });
   it("Tab to a node off screen brings it out clear of the panels without an edit; a visible one does not move the view", async () => {
     const w = await open(), view = () => w.page.locator(".world").getAttribute("transform");
     await w.press("1"); await goTo(w, CENTRE!); const at = await view(); await w.press("Shift+Tab", "Tab");

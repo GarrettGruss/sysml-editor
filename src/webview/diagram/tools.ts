@@ -94,6 +94,8 @@ export class Tools {
   private readonly list = el("datalist");
   private readonly body = el("div", "props-body");
   private readonly noticeLine = el("div", "props-notice");
+  // Hidden until it has text: a bordered box with nothing in it is a bug (#1027).
+  private readonly noticeInit = (this.noticeLine.hidden = true);
   private suggestSeq = 0;
   /** What the host last said about the selection (D188); drawn only while it is about what the panel shows. */
   private relations?: RelationsState;
