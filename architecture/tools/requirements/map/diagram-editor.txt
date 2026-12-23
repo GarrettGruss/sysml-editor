@@ -244,3 +244,6 @@ L DED-124 | DiagramViewModel | src/diagram/type-names.ts | markActionTypes | the
 S DED-126 | implemented @@ A transition that is drawn is not listed
 S DED-127 | implemented @@ The outline of a group is seen inside a box
 S DED-128 | implemented @@ Lines of an automatic layout do not lie on one track
+L DED-129 | Renderer | src/webview/diagram/group-hulls.ts | outlineAt | the pointer takes the border of the frame and the outline of a group, the nearest outline first @@ The frame border and the outline of a group take the pointer
+L DED-129 | PaletteAndProperties | src/webview/diagram/tools.ts | Tools | the Layout group section of the group selected by its outline @@ The frame border and the outline of a group take the pointer
+S DED-129 | implemented @@ The frame border and the outline of a group take the pointer

@@ -1249,9 +1249,13 @@ package ReqDiagramEditor {
                 doc /* WHEN the selected node is unresolved and the user runs Open Inside THEN it stays selected and the message says it cannot be resolved */
                 @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Nothing inside: Unresolved node"; }
             }
+            requirement <'DED-96.3'> ParameterPin {
+                doc /* WHEN a parameter pin drawn from the model is selected and the user runs Open Inside THEN it is handled as the usage it stands for, and the message about a line is said only for a line */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Nothing inside: Parameter pin"; }
+            }
         }
         requirement <'DED-97'> WaysToOpenInside {
-            doc /* Open Inside SHALL run from Enter on one selected node, the first item of the node menu, a button above the canvas, the node's marker and the model tree's element menu. */
+            doc /* Open Inside SHALL run from Enter on one selected node, the first item of the node menu, a button above the canvas, the node's marker and the model tree's element menu. The button and the menu item SHALL be disabled when Open Inside has nothing to open for the selected node, as the host answers, and the tooltip of the button SHALL say why. Enter SHALL keep its message. */
             @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Ways to open inside"; }
             @Status { value = "implemented"; }
             requirement <'DED-97.1'> SameResult {
@@ -1259,8 +1263,12 @@ package ReqDiagramEditor {
                 @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Ways to open inside: Same result"; }
             }
             requirement <'DED-97.2'> ButtonWithoutANode {
-                doc /* WHEN no node or more than one node is selected THEN the Open Inside button is disabled */
+                doc /* WHEN no node or more than one node is selected, or a line THEN the Open Inside button is disabled */
                 @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Ways to open inside: Button without a node"; }
+            }
+            requirement <'DED-97.4'> NothingToOpen {
+                doc /* WHEN the selected action has nothing inside THEN the button and the menu item are disabled and the tooltip says "Nothing is inside" and its name */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Ways to open inside: Nothing to open"; }
             }
             requirement <'DED-97.3'> DoubleClick {
                 doc /* WHEN the user double-clicks the name of a node that has a marker THEN the inline rename opens and no diagram opens */
@@ -1350,11 +1358,11 @@ package ReqDiagramEditor {
             }
         }
         requirement <'DED-104'> MarkerIsRecognisableWithoutSightOrColour {
-            doc /* The marker SHALL be a shape, not a colour difference. The marker SHALL have the accessible name "Open the inside of <name>". The accessible name of a node with a marker SHALL say that it has a diagram. */
+            doc /* The marker SHALL be a shape, not a colour difference. The marker SHALL have the tooltip "Open Inside" and the accessible name "Open Inside <name>". The accessible name of a node with a marker SHALL say that it has a diagram. */
             @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Marker is recognisable without sight or colour"; }
             @Status { value = "implemented"; }
             requirement <'DED-104.1'> Names {
-                doc /* WHEN the node `part centre : DispatchCentre` has a marker THEN its accessible name ends with "has a diagram" and the marker is named "Open the inside of centre" */
+                doc /* WHEN the node `part centre : DispatchCentre` has a marker THEN its accessible name ends with "has a diagram" and the marker has the tooltip "Open Inside" and is named "Open Inside centre" */
                 @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Marker is recognisable without sight or colour: Names"; }
             }
         }
@@ -1381,12 +1389,20 @@ package ReqDiagramEditor {
             }
         }
         requirement <'DED-107'> Breadcrumb {
-            doc /* The diagram editor SHALL show the path to the open diagram in a navigation landmark above the canvas. A level that has a diagram SHALL be a button that opens it, every other level SHALL be text, and the last level SHALL be marked as the current page. */
+            doc /* The diagram editor SHALL show the path to the open diagram in a navigation landmark above the canvas. A level that has a diagram SHALL be a button that opens it, every other level SHALL be text, and the last level SHALL be marked as the current page. When the element of the open diagram is the root of more than one diagram, the path SHALL end with a level that holds the title of the open diagram (the title of its frame, else its file name without `.sysmld`; the file name when another of those diagrams has the same title), the level of the element SHALL list those diagrams, the open one included, and this SHALL stay so when Open Inside is used from that diagram. An element with one diagram SHALL keep its path. The web viewer SHALL show the same path. When there is not enough room, the title SHALL be shortened before the element in front of it disappears, and the full path is the tooltip. */
             @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Breadcrumb"; }
             @Status { value = "implemented"; }
             requirement <'DED-107.1'> PathOfADiagramOpenedDirectly {
                 doc /* WHEN the diagram of `Fleet::Vehicle::engine` is opened from the Explorer and only `Vehicle` has a diagram THEN the path shows `Fleet` as text, `Vehicle` as a button and `engine` as the current page */
                 @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Breadcrumb: Path of a diagram opened directly"; }
+            }
+            requirement <'DED-107.3'> ElementWithTwoDiagrams {
+                doc /* WHEN `Modeler` is the root of the diagrams `Map: the interfaces` and `Map: the behaviour` and the first is open THEN the path ends with `Context / Modeler / Map: the interfaces`, the title is the current page, and activating `Modeler` lists both diagrams */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Breadcrumb: Element with two diagrams"; }
+            }
+            requirement <'DED-107.4'> OpenInsideFromOneOfTwoDiagrams {
+                doc /* WHEN the user opens the inside of `SurfaceCli` from `Map: the interfaces` THEN the path is `Context / Modeler / Map: the interfaces / SurfaceCli`, and activating the title opens exactly that diagram */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Breadcrumb: Open Inside from one of two diagrams"; }
             }
             requirement <'DED-107.2'> GoUpByThePath {
                 doc /* WHEN the user opened the inside of `centre` from the diagram of `dispatchSystem` and activates `dispatchSystem` in the path THEN that diagram opens with `centre` selected and in view */
@@ -1535,12 +1551,37 @@ package ReqDiagramEditor {
             }
         }
         requirement <'DED-127'> TheOutlineOfAGroupIsSeenInsideABox {
-            doc /* The outline of a layout group that lies inside a box SHALL be drawn above the fill of the boxes its members lie in and below the members of the group and the lines, in the editor, in exports, in the Markdown preview and in the web viewer, in every theme. Hit test and selection of the outline SHALL stay as they are. */
+            doc /* The outline of a layout group that lies inside a box SHALL be drawn above the fill of the boxes its members lie in and below the members of the group and the lines, in the editor, in exports, in the Markdown preview and in the web viewer, in every theme. */
             @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "The outline of a group is seen inside a box"; }
             @Status { value = "implemented"; }
             requirement <'DED-127.1'> GroupInsideAPartDefinition {
                 doc /* WHEN an Interconnection view shows a part definition as a frame with two groups of parts inside it THEN the dashed outline of each group is visible on the fill of the frame, and the parts stand above it */
                 @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "The outline of a group is seen inside a box: Group inside a part definition"; }
+            }
+        }
+        requirement <'DED-129'> TheFrameBorderAndTheOutlineOfAGroupTakeThePointer {
+            doc /* In the editor, a press within the reach of a line (5 px on screen at any zoom) of the border of the diagram frame SHALL select the frame as a press on its title tab does: it is highlighted, Properties shows it, double-click edits its title and right-click offers Edit Frame and Remove Frame. A press within the same reach of a drawn outline of a layout group, or on its title, SHALL select the group: the outline is highlighted, the members are selected so that a drag of the outline or the title moves the whole group, and Properties shows the Layout group section of that group, also for a group with one member and for a group in a group. Double-click on the title SHALL edit it in place (Enter saves, Escape cancels), and right-click SHALL offer Rename Group and Ungroup. A node, port, line or label under the pointer SHALL win over an outline, an outline SHALL win over the frame border, and of nested outlines the nearest SHALL win. A click on the empty area inside a frame or a group SHALL clear the selection and a drag there SHALL pan or draw the lasso, as before. Exports SHALL NOT change. */
+            @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "The frame border and the outline of a group take the pointer"; }
+            @Status { value = "implemented"; }
+            requirement <'DED-129.1'> SelectTheFrameByItsBorder {
+                doc /* WHEN the user clicks 3 px from the border of the frame THEN the frame is selected and Properties shows its title */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "The frame border and the outline of a group take the pointer: Select the frame by its border"; }
+            }
+            requirement <'DED-129.2'> SelectAGroupByItsOutline {
+                doc /* WHEN the user clicks on the dashed outline of a group with one member THEN the group is highlighted, its member is selected and Properties shows the Layout group section */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "The frame border and the outline of a group take the pointer: Select a group by its outline"; }
+            }
+            requirement <'DED-129.3'> DragTheOutline {
+                doc /* WHEN the user drags the outline of a group THEN every member of the group moves */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "The frame border and the outline of a group take the pointer: Drag the outline"; }
+            }
+            requirement <'DED-129.4'> NestedOutlines {
+                doc /* WHEN the user clicks on the outline of a group that lies inside another group THEN the inner group is selected */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "The frame border and the outline of a group take the pointer: Nested outlines"; }
+            }
+            requirement <'DED-129.5'> ALineWins {
+                doc /* WHEN a line crosses an outline and the user clicks on the line at that place THEN the line is selected */
+                @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "The frame border and the outline of a group take the pointer: A line wins"; }
             }
         }
         requirement <'DED-128'> LinesOfAnAutomaticLayoutDoNotLieOnOneTrack {
@@ -1800,6 +1841,8 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::ADescriptionUsesTheWidthOfItsBox by DiagramWebviewStructure::EdgeRouting;
     satisfy DiagramEditorCapability::ATransitionThatIsDrawnIsNotListed by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramEditorCapability::TheOutlineOfAGroupIsSeenInsideABox by DiagramWebviewStructure::Renderer;
+    satisfy DiagramEditorCapability::TheFrameBorderAndTheOutlineOfAGroupTakeThePointer by DiagramWebviewStructure::Renderer;
+    satisfy DiagramEditorCapability::TheFrameBorderAndTheOutlineOfAGroupTakeThePointer by DiagramWebviewStructure::PaletteAndProperties;
     satisfy DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack by DiagramWebviewStructure::EdgeRouting;
     satisfy DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack by RustCoreStructure::DiagramCheck;
     satisfy DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack by DiagramWebviewStructure::Renderer;
@@ -1808,12 +1851,12 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::SequenceViewQuickHandles by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::SequenceViewQuickHandles by DiagramWebviewStructure::AutoLayout;
     satisfy DiagramEditorCapability::SequenceViewQuickHandles by RustCoreEditStructure::BehaviourEdits;
-    // derived from 87 of 128 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
+    // derived from 88 of 129 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
     satisfy DiagramEditorCapability by DiagramWebviewStructure::DiagramWebview;
-    // derived from 65 of 128 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    // derived from 65 of 129 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
     satisfy DiagramEditorCapability by ExtensionHostStructure::ExtensionHost;
-    // derived from 24 of 128 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    // derived from 24 of 129 requirements (leaves of RustCore satisfy them); not a judgement of its own
     satisfy DiagramEditorCapability by RustCoreStructure::RustCore;
-    // derived from 3 of 128 requirements (leaves of McpServer satisfy them); not a judgement of its own
+    // derived from 3 of 129 requirements (leaves of McpServer satisfy them); not a judgement of its own
     satisfy DiagramEditorCapability by McpServerStructure::McpServer;
 }
