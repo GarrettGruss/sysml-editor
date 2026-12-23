@@ -94,8 +94,6 @@ export class Tools {
   private readonly list = el("datalist");
   private readonly body = el("div", "props-body");
   private readonly noticeLine = el("div", "props-notice");
-  // Hidden until it has text: a bordered box with nothing in it is a bug (#1027).
-  private readonly noticeInit = (this.noticeLine.hidden = true);
   private suggestSeq = 0;
   /** What the host last said about the selection (D188); drawn only while it is about what the panel shows. */
   private relations?: RelationsState;
@@ -159,6 +157,7 @@ export class Tools {
     this.searchClear.addEventListener("click", () => { this.search(""); this.searchInput.focus(); });
     this.searchRow.append(this.searchInput, this.searchClear);
     this.noMatch.hidden = true;
+    this.noticeLine.hidden = true; // Shown only while it has text (#1027).
     this.palette.setAttribute("role", "toolbar");
     this.palette.setAttribute("aria-label", "Palette");
     this.props.setAttribute("role", "region");
