@@ -1,0 +1,88 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "physicalExtractionCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "operations : Operations"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "extraction : Extraction"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "physicalMappingCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "operations : Operations"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "mapping : Mapping"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The logical-physical mapping tool: it extracts modules and public entry points from source code into a generated SysML model with stable IDs, keeps allocations from logical elements to code, and reports drift.",
+  "kind": "part def",
+  "name": "SysmlPhysical",
+  "owner": "SysmlPhysicalStructure",
+  "qualifiedName": "SysmlPhysicalStructure::SysmlPhysical"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "extraction",
+  "owner": "SysmlPhysicalStructure::SysmlPhysical",
+  "qualifiedName": "SysmlPhysicalStructure::SysmlPhysical::extraction",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "operations : Operations"
+   }
+  ],
+  "type": "Extraction"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "mapping",
+  "owner": "SysmlPhysicalStructure::SysmlPhysical",
+  "qualifiedName": "SysmlPhysicalStructure::SysmlPhysical::mapping",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "operations : Operations"
+   }
+  ],
+  "type": "Mapping"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "operations",
+  "owner": "SysmlPhysicalStructure::SysmlPhysical",
+  "qualifiedName": "SysmlPhysicalStructure::SysmlPhysical::operations",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "extraction : Extraction"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "mapping : Mapping"
+   }
+  ],
+  "type": "Operations"
+ }
+}

@@ -1,0 +1,542 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n12:n10",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 267,
+     "y": 129
+    },
+    {
+     "x": 465,
+     "y": 129
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "allocation",
+   "target": "n10"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n12:n2",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 267,
+     "y": 154
+    },
+    {
+     "x": 283,
+     "y": 154
+    },
+    {
+     "x": 283,
+     "y": 215
+    },
+    {
+     "x": 465,
+     "y": 215
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "allocation",
+   "target": "n2"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n12:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 267,
+     "y": 104
+    },
+    {
+     "x": 283,
+     "y": 104
+    },
+    {
+     "x": 283,
+     "y": 43
+    },
+    {
+     "x": 465,
+     "y": 43
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n11:n3",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 278,
+     "y": 342
+    },
+    {
+     "x": 294,
+     "y": 342
+    },
+    {
+     "x": 294,
+     "y": 281
+    },
+    {
+     "x": 476,
+     "y": 281
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "allocation",
+   "target": "n3"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n11:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 278,
+     "y": 367
+    },
+    {
+     "x": 476,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "allocation",
+   "target": "n4"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n11:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 278,
+     "y": 392
+    },
+    {
+     "x": 294,
+     "y": 392
+    },
+    {
+     "x": 294,
+     "y": 453
+    },
+    {
+     "x": 476,
+     "y": 453
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n13:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 580
+    },
+    {
+     "x": 296,
+     "y": 580
+    },
+    {
+     "x": 296,
+     "y": 519
+    },
+    {
+     "x": 478,
+     "y": 519
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n13:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 605
+    },
+    {
+     "x": 478,
+     "y": 605
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "allocation",
+   "target": "n8"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n13:n9",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 630
+    },
+    {
+     "x": 296,
+     "y": 630
+    },
+    {
+     "x": 296,
+     "y": 691
+    },
+    {
+     "x": 478,
+     "y": 691
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "allocation",
+   "target": "n9"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Syntax own?\nParser owns 8 modules; the 3 with most entry points are shown, 5 more are in crates/sysml-core/src/parser/grammar (5).",
+  "title": "Code ownership: Syntax"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 218,
+    "x": 465,
+    "y": 106
+   },
+   "id": "n10",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__syntax_kind",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__syntax_kind",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__syntax_kind"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Lays out whole SysML or KerML texts in one style (spacing, indent, one member per line) while keeping every token, comment and quoted name; it refuses a text with syntax errors.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 20,
+    "y": 317
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "Formatter",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Lays out whole SysML or KerML texts in one style (spacing, indent, one member per line) while keeping every token, comment and quoted name; it refuses a text with syntax errors.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Formatter",
+    "qualifiedName": "RustCoreStructure::Formatter"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Splits text into tokens without losing a byte and keeps them in the syntax tree that can rebuild the text exactly.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 20,
+    "y": 79
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "Lexer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Splits text into tokens without losing a byte and keeps them in the syntax tree that can rebuild the text exactly.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Lexer",
+    "qualifiedName": "RustCoreStructure::Lexer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Reads the full SysML v2 and KerML grammar by recursive descent and builds the syntax tree, reporting syntax errors.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 555
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "Parser",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reads the full SysML v2 and KerML grammar by recursive descent and builds the syntax tree, reporting syntax errors.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Parser",
+    "qualifiedName": "RustCoreStructure::Parser"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 166,
+    "x": 465,
+    "y": 192
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__cst",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__cst",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__cst"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 186,
+    "x": 476,
+    "y": 258
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__format",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__format",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__format"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 228,
+    "x": 476,
+    "y": 344
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__format__rules",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__format__rules",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__format__rules"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 228,
+    "x": 476,
+    "y": 430
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__format__trivia",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__format__trivia",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__format__trivia"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 177,
+    "x": 465,
+    "y": 20
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__lexer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__lexer",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__lexer"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 185,
+    "x": 478,
+    "y": 496
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__parser",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__parser",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__parser"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 250,
+    "x": 478,
+    "y": 582
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__parser__grammar",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__parser__grammar",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__parser__grammar"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 313,
+    "x": 478,
+    "y": 668
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__parser__grammar__behavior",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__parser__grammar__behavior",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__parser__grammar__behavior"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "RustCoreStructure::Syntax"
+}

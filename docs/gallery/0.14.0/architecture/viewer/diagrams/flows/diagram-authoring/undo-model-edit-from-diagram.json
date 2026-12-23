@@ -1,0 +1,906 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 246
+    },
+    {
+     "x": 145,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "diagramChange : DiagramChange",
+   "points": [
+    {
+     "x": 1614,
+     "y": 598
+    },
+    {
+     "x": 1781,
+     "y": 598
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "viewModel : DiagramToDraw",
+   "points": [
+    {
+     "x": 1990,
+     "y": 588
+    },
+    {
+     "x": 2128,
+     "y": 588
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e12",
+   "label": "undone : ScreenUpdate",
+   "points": [
+    {
+     "x": 2128,
+     "y": 620
+    },
+    {
+     "x": 2012,
+     "y": 620
+    },
+    {
+     "x": 2012,
+     "y": 844
+    },
+    {
+     "x": 412,
+     "y": 844
+    },
+    {
+     "x": 412,
+     "y": 796
+    },
+    {
+     "x": 392,
+     "y": 796
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e13",
+   "label": "warning : ScreenUpdate",
+   "points": [
+    {
+     "x": 1362,
+     "y": 767
+    },
+    {
+     "x": 392,
+     "y": 767
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e14",
+   "points": [
+    {
+     "x": 141,
+     "y": 767
+    },
+    {
+     "x": 66,
+     "y": 767
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "undo : UserAction",
+   "points": [
+    {
+     "x": 387,
+     "y": 246
+    },
+    {
+     "x": 512,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "undoRequest : ModelEditRequest",
+   "points": [
+    {
+     "x": 764,
+     "y": 246
+    },
+    {
+     "x": 928,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 1058,
+     "y": 320
+    },
+    {
+     "x": 1058,
+     "y": 406
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "label": "[textIsUnchanged]",
+   "points": [
+    {
+     "x": 1078,
+     "y": 426
+    },
+    {
+     "x": 1373,
+     "y": 426
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 1038,
+     "y": 426
+    },
+    {
+     "x": 1020,
+     "y": 426
+    },
+    {
+     "x": 1020,
+     "y": 724
+    },
+    {
+     "x": 1362,
+     "y": 724
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e9",
+   "points": [
+    {
+     "x": 1487,
+     "y": 492
+    },
+    {
+     "x": 1487,
+     "y": 535
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n8"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler presses Undo after an edit made from a diagram, and the text of the model and the diagram go back together.  If the text was changed by something else meanwhile, nothing is undone and the modeler is told.",
+  "title": "Flow: Undo model edit from diagram"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "VS Code calls the undo step that the diagram recorded; the model service computes the reverse text edits and checks them against the current text; if they still fit, they are written and saved and the diagram follows.",
+   "geometry": {
+    "h": 854,
+    "w": 2407,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "UndoModelEditFromDiagramFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "VS Code calls the undo step that the diagram recorded; the model service computes the reverse text edits and checks them against the current text; if they still fit, they are written and saved and the diagram follows.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "UndoModelEditFromDiagramFlow",
+    "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The view model is computed again.",
+   "geometry": {
+    "h": 116,
+    "w": 209,
+    "x": 1761,
+    "y": 520
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "buildView : BuildViewModel",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::views",
+    "path": "views",
+    "type": "DiagramViewModel"
+   },
+   "props": {
+    "documentation": "The view model is computed again.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "buildView",
+    "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::views::buildView",
+    "type": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page draws the diagram as it was before the edit.",
+   "geometry": {
+    "h": 132,
+    "w": 223,
+    "x": 2108,
+    "y": 512
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "drawBefore : DrawDiagram",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::renderer",
+    "path": "renderer",
+    "type": "Renderer"
+   },
+   "props": {
+    "documentation": "The page draws the diagram as it was before the edit.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "drawBefore",
+    "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::renderer::drawBefore",
+    "type": "FnDiagramWebview::Drawing::DrawDiagram"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 216
+   },
+   "id": "n12",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 734
+   },
+   "id": "n13",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1018,
+    "y": 386
+   },
+   "id": "n2",
+   "label": "textStillFits",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "textStillFits",
+    "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::textStillFits"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler presses Undo (Ctrl+Z) in the diagram.",
+   "geometry": {
+    "h": 84,
+    "w": 242,
+    "x": 125,
+    "y": 184
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "pressUndo",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler presses Undo (Ctrl+Z) in the diagram.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "pressUndo",
+    "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::modeler::pressUndo"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the diagram and the text as they were before the edit, or the warning that the text was changed.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 121,
+    "y": 697
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "seeResult",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the diagram and the text as they were before the edit, or the warning that the text was changed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeResult",
+    "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::modeler::seeResult"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "VS Code runs the undo of the entry that the model edit recorded in the undo stack, together with the diagram part of the edit.",
+   "geometry": {
+    "h": 126,
+    "w": 252,
+    "x": 492,
+    "y": 163
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "takeUndo : RecordDiagramUndoStep",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::panel",
+    "path": "panel",
+    "type": "DiagramEditorPanel"
+   },
+   "props": {
+    "documentation": "VS Code runs the undo of the entry that the model edit recorded in the undo stack, together with the diagram part of the edit.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takeUndo",
+    "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::panel::takeUndo",
+    "type": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The model service computes the reverse text edits and checks them against the current text of the files.",
+   "geometry": {
+    "h": 148,
+    "w": 260,
+    "x": 908,
+    "y": 152
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "undoEdit : UndoModelEdit",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::service",
+    "path": "service",
+    "type": "ModelService"
+   },
+   "props": {
+    "documentation": "The model service computes the reverse text edits and checks them against the current text of the files.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "undoEdit",
+    "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::service::undoEdit",
+    "type": "FnExtensionHost::Editing::UndoModelEdit"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The reverse edits are applied as one workspace edit and the files are saved.",
+   "geometry": {
+    "h": 132,
+    "w": 228,
+    "x": 1353,
+    "y": 340
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "writeFiles : ApplyPlanToWorkspace",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::editHost",
+    "path": "editHost",
+    "type": "ModelEditHost"
+   },
+   "props": {
+    "documentation": "The reverse edits are applied as one workspace edit and the files are saved.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "writeFiles",
+    "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::editHost::writeFiles",
+    "type": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram part is undone: the node the edit added goes, an entry it removed comes back.",
+   "geometry": {
+    "h": 126,
+    "w": 254,
+    "x": 1340,
+    "y": 515
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "followDiagram : UpdateDiagramsForEdit",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::editHost",
+    "path": "editHost",
+    "type": "ModelEditHost"
+   },
+   "props": {
+    "documentation": "The diagram part is undone: the node the edit added goes, an entry it removed comes back.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "followDiagram",
+    "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::editHost::followDiagram",
+    "type": "FnExtensionHost::Applying::UpdateDiagramsForEdit"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The text changed since the edit, so nothing is reverted; the user is told, and the entry is spent.",
+   "geometry": {
+    "h": 126,
+    "w": 250,
+    "x": 1342,
+    "y": 684
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "warnUser : ReportEditOutcome",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::editHost",
+    "path": "editHost",
+    "type": "ModelEditHost"
+   },
+   "props": {
+    "documentation": "The text changed since the edit, so nothing is reverted; the user is told, and the entry is spent.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "warnUser",
+    "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::editHost::warnUser",
+    "type": "FnExtensionHost::Applying::ReportEditOutcome"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:viewModelRequest",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+   },
+   "label": "viewModelRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::viewModelRequest",
+    "type": "ViewModelRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "viewModelRequest",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::viewModelRequest",
+    "type": "ViewModelRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in viewModelRequest : ViewModelRequest (inherited from BuildViewModel)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:diagramViewModel",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+   },
+   "label": "diagramViewModel",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::diagramViewModel",
+    "shownType": "DiagramToDraw",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramViewModel",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::diagramViewModel",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramViewModel : InterfacesL1::DiagramToDraw (inherited from BuildViewModel)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:renderRequest",
+   "inherited": {
+    "from": "FnDiagramWebview::Drawing::DrawDiagram"
+   },
+   "label": "renderRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::renderRequest",
+    "type": "RenderRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "renderRequest",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::renderRequest",
+    "type": "RenderRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in renderRequest : RenderRequest (inherited from DrawDiagram)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:drawnDiagram",
+   "inherited": {
+    "from": "FnDiagramWebview::Drawing::DrawDiagram"
+   },
+   "label": "drawnDiagram",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::drawnDiagram",
+    "shownType": "DrawnDiagram",
+    "type": "InterfacesL1::DrawnDiagram"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "drawnDiagram",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::drawnDiagram",
+    "type": "InterfacesL1::DrawnDiagram"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out drawnDiagram : InterfacesL1::DrawnDiagram (inherited from DrawDiagram)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:layoutEdit",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep"
+   },
+   "label": "layoutEdit",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep::layoutEdit",
+    "type": "LayoutEdit"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutEdit",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep::layoutEdit",
+    "type": "LayoutEdit"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in layoutEdit : LayoutEdit (inherited from RecordDiagramUndoStep)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:editOutcome",
+   "inherited": {
+    "from": "FnExtensionHost::Editing::UndoModelEdit"
+   },
+   "label": "editOutcome",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Editing::UndoModelEdit::editOutcome",
+    "type": "EditOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "editOutcome",
+    "qualifiedName": "FnExtensionHost::Editing::UndoModelEdit::editOutcome",
+    "type": "EditOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in editOutcome : EditOutcome (inherited from UndoModelEdit)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:planApplication",
+   "inherited": {
+    "from": "FnExtensionHost::Editing::UndoModelEdit"
+   },
+   "label": "planApplication",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Editing::UndoModelEdit::planApplication",
+    "type": "PlanApplication"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planApplication",
+    "qualifiedName": "FnExtensionHost::Editing::UndoModelEdit::planApplication",
+    "type": "PlanApplication"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out planApplication : PlanApplication (inherited from UndoModelEdit)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:planApplication",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+   },
+   "label": "planApplication",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planApplication",
+    "type": "PlanApplication"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planApplication",
+    "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planApplication",
+    "type": "PlanApplication"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in planApplication : PlanApplication (inherited from ApplyPlanToWorkspace)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:planOutcome",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+   },
+   "label": "planOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planOutcome",
+    "type": "PlanOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planOutcome",
+    "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planOutcome",
+    "type": "PlanOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out planOutcome : PlanOutcome (inherited from ApplyPlanToWorkspace)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:diagramChange",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::UpdateDiagramsForEdit"
+   },
+   "label": "diagramChange",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Applying::UpdateDiagramsForEdit::diagramChange",
+    "type": "DiagramChange"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramChange",
+    "qualifiedName": "FnExtensionHost::Applying::UpdateDiagramsForEdit::diagramChange",
+    "type": "DiagramChange"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramChange : DiagramChange (inherited from UpdateDiagramsForEdit)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:editOutcome",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::ReportEditOutcome"
+   },
+   "label": "editOutcome",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Applying::ReportEditOutcome::editOutcome",
+    "type": "EditOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "editOutcome",
+    "qualifiedName": "FnExtensionHost::Applying::ReportEditOutcome::editOutcome",
+    "type": "EditOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in editOutcome : EditOutcome (inherited from ReportEditOutcome)"
+  }
+ ],
+ "root": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow",
+ "swimlanes": true
+}

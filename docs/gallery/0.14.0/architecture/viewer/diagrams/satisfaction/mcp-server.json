@@ -1,0 +1,327 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 119
+    },
+    {
+     "x": 305,
+     "y": 119
+    },
+    {
+     "x": 305,
+     "y": 474
+    },
+    {
+     "x": 465,
+     "y": 474
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 135
+    },
+    {
+     "x": 297,
+     "y": 135
+    },
+    {
+     "x": 297,
+     "y": 580
+    },
+    {
+     "x": 465,
+     "y": 580
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 151
+    },
+    {
+     "x": 289,
+     "y": 151
+    },
+    {
+     "x": 289,
+     "y": 612
+    },
+    {
+     "x": 465,
+     "y": 612
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 70
+    },
+    {
+     "x": 465,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 89
+    },
+    {
+     "x": 325,
+     "y": 89
+    },
+    {
+     "x": 325,
+     "y": 181
+    },
+    {
+     "x": 465,
+     "y": 181
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 105
+    },
+    {
+     "x": 313,
+     "y": 105
+    },
+    {
+     "x": 313,
+     "y": 334
+    },
+    {
+     "x": 465,
+     "y": 334
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "Which capabilities does MCP server serve?\nMCP server also helps to satisfy Accessibility, CLI through its leaves (see their requirement views).",
+  "title": "MCP server: the capabilities it serves"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Gives AI agents and other clients the model tools: the MCP server hosted in the extension, the Node bridge and the sysml mcp command an agent starts, the TypeScript tool layer for the editor's UI, the guides agents read and the integration with VS Code's agent features.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 20,
+    "y": 53
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "McpServer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Gives AI agents and other clients the model tools: the MCP server hosted in the extension, the Node bridge and the sysml mcp command an agent starts, the TypeScript tool layer for the editor's UI, the guides agents read and the integration with VS Code's agent features.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "McpServer",
+    "qualifiedName": "McpServerStructure::McpServer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 465,
+    "y": 424
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<AGI> AgentIntegrationCapability",
+   "props": {
+    "documentation": "The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AgentIntegrationCapability",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability",
+    "shortName": "AGI"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 465,
+    "y": 564
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<ARC> ArchitectureConstraintsCapability",
+   "props": {
+    "documentation": "The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ArchitectureConstraintsCapability",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+    "shortName": "ARC"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 465,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<DED> DiagramEditorCapability",
+   "props": {
+    "documentation": "The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramEditorCapability",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability",
+    "shortName": "DED"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Generation of the DoDAF 2.02 architecture description document from the model.",
+   "geometry": {
+    "h": 84,
+    "w": 249,
+    "x": 465,
+    "y": 160
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<DDC> DodafDocumentCapability",
+   "props": {
+    "documentation": "Generation of the DoDAF 2.02 architecture description document from the model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DodafDocumentCapability",
+    "qualifiedName": "ReqDodafDocument::DodafDocumentCapability",
+    "shortName": "DDC"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "How agents write new model content as SysML text and verify it with `sysml check` and `sysml apply`, with the tools kept for refactors.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 465,
+    "y": 284
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<TFA> TextFirstAuthoringCapability",
+   "props": {
+    "documentation": "How agents write new model content as SysML text and verify it with `sysml check` and `sysml apply`, with the tools kept for refactors.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TextFirstAuthoringCapability",
+    "qualifiedName": "ReqTextFirstAuthoring::TextFirstAuthoringCapability",
+    "shortName": "TFA"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "McpServerStructure::McpServer"
+}

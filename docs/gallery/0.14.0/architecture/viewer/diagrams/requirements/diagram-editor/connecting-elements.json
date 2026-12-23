@@ -1,0 +1,983 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 392,
+     "y": 72
+    },
+    {
+     "x": 316,
+     "y": 72
+    },
+    {
+     "x": 316,
+     "y": 252
+    },
+    {
+     "x": 295,
+     "y": 252
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 628,
+     "y": 400
+    },
+    {
+     "x": 628,
+     "y": 428
+    },
+    {
+     "x": 396,
+     "y": 428
+    },
+    {
+     "x": 396,
+     "y": 564
+    },
+    {
+     "x": 716,
+     "y": 564
+    },
+    {
+     "x": 716,
+     "y": 596
+    },
+    {
+     "x": 733,
+     "y": 596
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 647,
+     "y": 630
+    },
+    {
+     "x": 733,
+     "y": 630
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 392,
+     "y": 104
+    },
+    {
+     "x": 20,
+     "y": 104
+    },
+    {
+     "x": 20,
+     "y": 356
+    },
+    {
+     "x": 12,
+     "y": 356
+    },
+    {
+     "x": 12,
+     "y": 484
+    },
+    {
+     "x": 20,
+     "y": 484
+    },
+    {
+     "x": 20,
+     "y": 668
+    },
+    {
+     "x": 47,
+     "y": 668
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 420,
+     "y": 860
+    },
+    {
+     "x": 420,
+     "y": 836
+    },
+    {
+     "x": 324,
+     "y": 836
+    },
+    {
+     "x": 324,
+     "y": 732
+    },
+    {
+     "x": 288,
+     "y": 732
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 644,
+     "y": 380
+    },
+    {
+     "x": 708,
+     "y": 380
+    },
+    {
+     "x": 708,
+     "y": 481
+    },
+    {
+     "x": 741,
+     "y": 481
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 633,
+     "y": 244
+    },
+    {
+     "x": 724,
+     "y": 244
+    },
+    {
+     "x": 724,
+     "y": 456
+    },
+    {
+     "x": 741,
+     "y": 456
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 631,
+     "y": 506
+    },
+    {
+     "x": 741,
+     "y": 506
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e17",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 647,
+     "y": 770
+    },
+    {
+     "x": 723,
+     "y": 770
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n17"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e18",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 635,
+     "y": 876
+    },
+    {
+     "x": 700,
+     "y": 876
+    },
+    {
+     "x": 700,
+     "y": 804
+    },
+    {
+     "x": 723,
+     "y": 804
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n17"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 390,
+     "y": 1020
+    },
+    {
+     "x": 292,
+     "y": 1020
+    },
+    {
+     "x": 292,
+     "y": 890
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 403,
+     "y": 876
+    },
+    {
+     "x": 324,
+     "y": 876
+    },
+    {
+     "x": 324,
+     "y": 868
+    },
+    {
+     "x": 308,
+     "y": 868
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 391,
+     "y": 596
+    },
+    {
+     "x": 316,
+     "y": 596
+    },
+    {
+     "x": 316,
+     "y": 588
+    },
+    {
+     "x": 297,
+     "y": 588
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 410,
+     "y": 400
+    },
+    {
+     "x": 410,
+     "y": 420
+    },
+    {
+     "x": 332,
+     "y": 420
+    },
+    {
+     "x": 332,
+     "y": 532
+    },
+    {
+     "x": 297,
+     "y": 532
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 644,
+     "y": 332
+    },
+    {
+     "x": 739,
+     "y": 332
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 646,
+     "y": 100
+    },
+    {
+     "x": 756,
+     "y": 100
+    },
+    {
+     "x": 756,
+     "y": 300
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 647,
+     "y": 596
+    },
+    {
+     "x": 700,
+     "y": 596
+    },
+    {
+     "x": 700,
+     "y": 548
+    },
+    {
+     "x": 732,
+     "y": 548
+    },
+    {
+     "x": 732,
+     "y": 556
+    },
+    {
+     "x": 1004,
+     "y": 556
+    },
+    {
+     "x": 1004,
+     "y": 420
+    },
+    {
+     "x": 972,
+     "y": 420
+    },
+    {
+     "x": 972,
+     "y": 400
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 394,
+     "y": 380
+    },
+    {
+     "x": 332,
+     "y": 380
+    },
+    {
+     "x": 332,
+     "y": 388
+    },
+    {
+     "x": 314,
+     "y": 388
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n13"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about connecting elements (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+  "title": "Diagram editor: connecting elements"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Every connection tool SHALL show a dashed orthogonal preview with an arrowhead from the source to the pointer, highlight a valid target and snap to its border, show the not-allowed cursor over an invalid target, and cancel on Escape or right-click. The preview is on screen only.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 39,
+    "y": 230
+   },
+   "id": "n1",
+   "keyword": "«requirement»",
+   "label": "<DED-36> GhostLineForConnectionTools",
+   "props": {
+    "documentation": "Every connection tool SHALL show a dashed orthogonal preview with an arrowhead from the source to the pointer, highlight a valid target and snap to its border, show the not-allowed cursor over an invalid target, and cancel on Escape or right-click. The preview is on screen only.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "GhostLineForConnectionTools",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::GhostLineForConnectionTools",
+    "shortName": "DED-36"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Selecting two diagram elements SHALL offer \"Create Relationship...\" listing only the valid kinds. The webview SHALL send the request to the host by message. The relationship SHALL be written to the text and saved at once; diagram layout SHALL stay in memory until the diagram is saved. Undo SHALL restore the text.",
+   "geometry": {
+    "h": 100,
+    "w": 282,
+    "x": 26,
+    "y": 790
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<DED-63> CreateRelationshipFromASelection",
+   "props": {
+    "documentation": "Selecting two diagram elements SHALL offer \"Create Relationship...\" listing only the valid kinds. The webview SHALL send the request to the host by message. The relationship SHALL be written to the text and saved at once; diagram layout SHALL stay in memory until the diagram is saved. Undo SHALL restore the text.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CreateRelationshipFromASelection",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::CreateRelationshipFromASelection",
+    "shortName": "DED-63"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Releasing a connection over empty canvas SHALL cancel it, except that a succession and a transition SHALL keep the ghost line and show a quick bar at its end with the node kinds valid for the diagram and line. Choosing one SHALL create the node and the line as one model edit and one undo step. Escape or a click elsewhere SHALL cancel. A line without a target SHALL never be written.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 37,
+    "y": 510
+   },
+   "id": "n11",
+   "keyword": "«requirement»",
+   "label": "<DED-38> LinesToEmptySpace",
+   "props": {
+    "documentation": "Releasing a connection over empty canvas SHALL cancel it, except that a succession and a transition SHALL keep the ghost line and show a quick bar at its end with the node kinds valid for the diagram and line. Choosing one SHALL create the node and the line as one model edit and one undo step. Escape or a click elsewhere SHALL cancel. A line without a target SHALL never be written.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LinesToEmptySpace",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::LinesToEmptySpace",
+    "shortName": "DED-38"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Hovering or keyboard-selecting a state, an Action Flow node (action, decision, merge, fork, join, start, final, subject to its allowed sides) or a Sequence View lifeline SHALL show a small box at each allowed side, kept for a 200 ms grace after the pointer leaves. Dragging from one SHALL start a connection leaving from that side with the ghost line and highlighted valid targets. Dropping on a node SHALL write the relation like the palette tool. Dropping on empty canvas SHALL open a picker of valid node kinds, most likely first; choosing one SHALL create the node and the line as one model edit and one undo step, saved at once. Escape SHALL cancel and write nothing.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 739,
+    "y": 300
+   },
+   "id": "n12",
+   "keyword": "«requirement»",
+   "label": "<DED-37> QuickConnectHandles",
+   "props": {
+    "documentation": "Hovering or keyboard-selecting a state, an Action Flow node (action, decision, merge, fork, join, start, final, subject to its allowed sides) or a Sequence View lifeline SHALL show a small box at each allowed side, kept for a 200 ms grace after the pointer leaves. Dragging from one SHALL start a connection leaving from that side with the ghost line and highlighted valid targets. Dropping on a node SHALL write the relation like the palette tool. Dropping on empty canvas SHALL open a picker of valid node kinds, most likely first; choosing one SHALL create the node and the line as one model edit and one undo step, saved at once. Escape SHALL cancel and write nothing.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "QuickConnectHandles",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::QuickConnectHandles",
+    "shortName": "DED-37"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The quick-connect squares SHALL stay visible while the pointer moves from the node to a square, and dragging one SHALL start a transition or succession.",
+   "geometry": {
+    "h": 100,
+    "w": 294,
+    "x": 20,
+    "y": 370
+   },
+   "id": "n13",
+   "keyword": "«requirement»",
+   "label": "<DED-79> QuickConnectHandlesStayReachable",
+   "props": {
+    "documentation": "The quick-connect squares SHALL stay visible while the pointer moves from the node to a square, and dragging one SHALL start a transition or succession.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "QuickConnectHandlesStayReachable",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::QuickConnectHandlesStayReachable",
+    "shortName": "DED-79"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Clicking a handle SHALL create the first picker item one grid step away in that direction, connected, with its name selected for rename. With one node selected, Alt+Arrow SHALL do the same for that side and Alt+Shift+Arrow SHALL open the picker; in the picker Up, Down and Tab SHALL move, Enter SHALL choose and Escape SHALL cancel. Focus SHALL move to the new node.",
+   "geometry": {
+    "h": 100,
+    "w": 267,
+    "x": 733,
+    "y": 580
+   },
+   "id": "n14",
+   "keyword": "«requirement»",
+   "label": "<DED-116> QuickHandleClickAndKeyboard",
+   "props": {
+    "documentation": "Clicking a handle SHALL create the first picker item one grid step away in that direction, connected, with its name selected for rename. With one node selected, Alt+Arrow SHALL do the same for that side and Alt+Shift+Arrow SHALL open the picker; in the picker Up, Down and Tab SHALL move, Enter SHALL choose and Escape SHALL cancel. Focus SHALL move to the new node.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "QuickHandleClickAndKeyboard",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::QuickHandleClickAndKeyboard",
+    "shortName": "DED-116"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A selected line SHALL show a handle at each end. Dragging one SHALL show the ghost line and highlight valid targets. Dropping on a valid node SHALL rewrite that end in the text and keep the rest of the statement. Dropping on empty canvas or an invalid node SHALL snap back. This is a model edit, saved at once.",
+   "geometry": {
+    "h": 100,
+    "w": 241,
+    "x": 47,
+    "y": 650
+   },
+   "id": "n15",
+   "keyword": "«requirement»",
+   "label": "<DED-39> ReconnectLineEnds",
+   "props": {
+    "documentation": "A selected line SHALL show a handle at each end. Dragging one SHALL show the ghost line and highlight valid targets. Dropping on a valid node SHALL rewrite that end in the text and keep the rest of the statement. Dropping on empty canvas or an invalid node SHALL snap back. This is a model edit, saved at once.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ReconnectLineEnds",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ReconnectLineEnds",
+    "shortName": "DED-39"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A lifeline SHALL show handles; dragging one down to empty canvas SHALL offer a lifeline to add and write a message to it ordered after the previous message; dropping on another lifeline SHALL write a message to it; a click SHALL write a message to the nearest lifeline on that side. The vertical order of messages SHALL always reflect the model's time order.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 741,
+    "y": 440
+   },
+   "id": "n16",
+   "keyword": "«requirement»",
+   "label": "<DED-117> SequenceViewQuickHandles",
+   "props": {
+    "documentation": "A lifeline SHALL show handles; dragging one down to empty canvas SHALL offer a lifeline to add and write a message to it ordered after the previous message; dropping on another lifeline SHALL write a message to it; a click SHALL write a message to the nearest lifeline on that side. The vertical order of messages SHALL always reflect the model's time order.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SequenceViewQuickHandles",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::SequenceViewQuickHandles",
+    "shortName": "DED-117"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The general diagram SHALL offer relationship tools for specialization and dependency, with the click-source-then-target flow and the ghost line. Each SHALL write the language text (`:>` on the source, or a `dependency` statement) as a model edit saved at once, and draw the line. Invalid pairs (kind mismatch, cycle, inherited source) SHALL be refused with a reason.",
+   "geometry": {
+    "h": 100,
+    "w": 286,
+    "x": 723,
+    "y": 720
+   },
+   "id": "n17",
+   "keyword": "«requirement»",
+   "label": "<DED-53> SpecializationAndDependencyTools",
+   "props": {
+    "documentation": "The general diagram SHALL offer relationship tools for specialization and dependency, with the click-source-then-target flow and the ghost line. Each SHALL write the language text (`:>` on the source, or a `dependency` statement) as a model edit saved at once, and draw the line. Invalid pairs (kind mismatch, cycle, inherited source) SHALL be refused with a reason.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SpecializationAndDependencyTools",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::SpecializationAndDependencyTools",
+    "shortName": "DED-53"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+   "geometry": {
+    "h": 100,
+    "w": 229,
+    "x": 404,
+    "y": 160
+   },
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "AutoLayout",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AutoLayout",
+    "qualifiedName": "DiagramWebviewStructure::AutoLayout"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 392,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "Gestures",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Gestures",
+    "qualifiedName": "DiagramWebviewStructure::Gestures"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The palette of element kinds, the Properties panel with the rows of what is inside, connected and shown elsewhere, the strip with the path, Go Up and Open Inside, and the sizes and hiding of the panels.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 390,
+    "y": 720
+   },
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "PaletteAndProperties",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The palette of element kinds, the Properties panel with the rows of what is inside, connected and shown elsewhere, the strip with the path, Go Up and Open Inside, and the sizes and hiding of the panels.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PaletteAndProperties",
+    "qualifiedName": "DiagramWebviewStructure::PaletteAndProperties"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 394,
+    "y": 300
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 390,
+    "y": 1000
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "DiagramCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramCommands",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 391,
+    "y": 580
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "DiagramViewModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramViewModel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans and reading for behaviour: successions, transitions, state actions, messages, use cases and variability.",
+   "geometry": {
+    "h": 100,
+    "w": 225,
+    "x": 406,
+    "y": 440
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "BehaviourEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans and reading for behaviour: successions, transitions, state actions, messages, use cases and variability.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "BehaviourEdits",
+    "qualifiedName": "RustCoreEditStructure::BehaviourEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+   "geometry": {
+    "h": 100,
+    "w": 232,
+    "x": 403,
+    "y": 860
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "RelationEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RelationEdits",
+    "qualifiedName": "RustCoreEditStructure::RelationEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqDiagramEditor::DiagramEditorCapability::GhostLineForConnectionTools"
+}

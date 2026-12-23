@@ -1,0 +1,273 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafGenerate"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLB-01> ShippedMetadataLibrary"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLB-01> ShippedMetadataLibrary"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafPlan"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLB-02> ModelsAreFoundByMetadataThenByStructure"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLB-02> ModelsAreFoundByMetadataThenByStructure"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafGenerate"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLB-03> UntaggedElementsInAV2AndDIV2"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLB-03> UntaggedElementsInAV2AndDIV2"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafPlan"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLB-04> MappingTable"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLB-04> MappingTable"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The extension SHALL ship `DoDAF.sysml`, a package of `metadata def`s: `ArchitectureDescription`, `Vision`, `Capability`, `OperationalPerformer`, `OperationalActivity`, `OperationalExchange`, `Organization`, `System`, `SystemFunction`, `Standard`, `OV1Graphic`. The command `SysML: Add DoDAF Library` and the generator SHALL copy it into the workspace on request without overwriting an existing file.",
+  "kind": "requirement",
+  "name": "ShippedMetadataLibrary",
+  "owner": "ReqDodafLibrary::DodafLibraryCapability",
+  "qualifiedName": "ReqDodafLibrary::DodafLibraryCapability::ShippedMetadataLibrary",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DodafGenerate"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DodafTools"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "For each DoDAF model the generator SHALL select elements by their DoDAF metadata annotation (`@OperationalPerformer`), and fall back to structure (an `action` owned by an annotated performer) where the mapping table says so. An element with no annotation that no such fallback selects SHALL NOT appear in a view, except in AV-2 and DIV-2.",
+  "kind": "requirement",
+  "name": "ModelsAreFoundByMetadataThenByStructure",
+  "owner": "ReqDodafLibrary::DodafLibraryCapability",
+  "qualifiedName": "ReqDodafLibrary::DodafLibraryCapability::ModelsAreFoundByMetadataThenByStructure",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DodafPlan"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DodafTools"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "AV-2 SHALL also list the untagged part, item and requirement definitions, requirements and system-level flows that a reader meets in the other views, and DIV-2 SHALL list item and attribute definitions with or without an annotation.",
+  "kind": "requirement",
+  "name": "UntaggedElementsInAV2AndDIV2",
+  "owner": "ReqDodafLibrary::DodafLibraryCapability",
+  "qualifiedName": "ReqDodafLibrary::DodafLibraryCapability::UntaggedElementsInAV2AndDIV2",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DodafGenerate"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DodafTools"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The mapping from each core model to SysML v2 constructs and to a diagram kind or table SHALL be documented in `docs/dodaf.md` and returned by `sysml_dodaf_generate` with `plan: true`.",
+  "kind": "requirement",
+  "name": "MappingTable",
+  "owner": "ReqDodafLibrary::DodafLibraryCapability",
+  "qualifiedName": "ReqDodafLibrary::DodafLibraryCapability::MappingTable",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DodafPlan"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DodafTools"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Generates the document: diagrams and their images, tables as Markdown and CSV, the document file and the library copies, and runs the commands and the agent tool that start it.",
+  "kind": "part def",
+  "name": "DodafGenerate",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::DodafGenerate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLB-01> ShippedMetadataLibrary"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLB-03> UntaggedElementsInAV2AndDIV2"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Plans which DoDAF views a model supports from its tags, lists the gaps, reads the tags and decides what each diagram view is drawn from.",
+  "kind": "part def",
+  "name": "DodafPlan",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::DodafPlan",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLB-02> ModelsAreFoundByMetadataThenByStructure"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLB-04> MappingTable"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The DoDAF tool: the library copy, the plan with its checks and the generation of views, tables and the document.",
+  "kind": "part def",
+  "name": "DodafTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::DodafTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLB-01> ShippedMetadataLibrary"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLB-02> ModelsAreFoundByMetadataThenByStructure"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLB-03> UntaggedElementsInAV2AndDIV2"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLB-04> MappingTable"
+   }
+  ]
+ }
+}

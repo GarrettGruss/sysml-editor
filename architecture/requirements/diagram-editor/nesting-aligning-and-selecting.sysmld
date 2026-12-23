@@ -1,0 +1,480 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDiagramEditor::DiagramEditorCapability::AutoLayoutOfTheSelection",
+  "sources": [
+    "logical/requirements/diagram-editor.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::AutoLayoutOfTheSelection",
+      "x": 441,
+      "y": 20,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::CanvasTools",
+      "x": 472,
+      "y": 277,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::ContextMenuStaysVisible",
+      "x": 471,
+      "y": 140,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::CtrlDragPinsANode",
+      "x": 472,
+      "y": 977,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::LassoSelect",
+      "x": 472,
+      "y": 557,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::MultiSelectWithModifiers",
+      "x": 472,
+      "y": 417,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::NestByDropping",
+      "x": 472,
+      "y": 837,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::RealPointerGestures",
+      "x": 1160,
+      "y": 20,
+      "w": 246,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "DiagramWebviewStructure::AutoLayout",
+      "x": 20,
+      "y": 20,
+      "w": 229,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "DiagramWebviewStructure::Gestures",
+      "x": 26,
+      "y": 690,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "DiagramWebviewStructure::Keyboard",
+      "x": 20,
+      "y": 140,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "DiagramWebviewStructure::PaletteAndProperties",
+      "x": 23,
+      "y": 260,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 718,
+      "y": 20,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ExtensionHostDiagramStructure::DiagramState",
+      "x": 20,
+      "y": 993,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "RustCoreEditStructure::RenameMove",
+      "x": 20,
+      "y": 853,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::AlignAndDistribute",
+      "x": 472,
+      "y": 697,
+      "w": 250,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::AutoLayoutOfTheSelection",
+          "DiagramWebviewStructure::AutoLayout"
+        ]
+      },
+      "source": "n2",
+      "target": "n1",
+      "points": [
+        {
+          "x": 249,
+          "y": 70
+        },
+        {
+          "x": 441,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::NestByDropping",
+          "DiagramWebviewStructure::Gestures"
+        ]
+      },
+      "source": "n3",
+      "target": "n15",
+      "points": [
+        {
+          "x": 280,
+          "y": 772
+        },
+        {
+          "x": 306,
+          "y": 772
+        },
+        {
+          "x": 306,
+          "y": 841
+        },
+        {
+          "x": 422,
+          "y": 841
+        },
+        {
+          "x": 422,
+          "y": 870
+        },
+        {
+          "x": 472,
+          "y": 870
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::NestByDropping",
+          "RustCoreEditStructure::RenameMove"
+        ]
+      },
+      "source": "n8",
+      "target": "n15",
+      "points": [
+        {
+          "x": 280,
+          "y": 903
+        },
+        {
+          "x": 472,
+          "y": 903
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::RealPointerGestures",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n6",
+      "target": "n16",
+      "points": [
+        {
+          "x": 968,
+          "y": 70
+        },
+        {
+          "x": 1160,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::AlignAndDistribute",
+          "DiagramWebviewStructure::Gestures"
+        ]
+      },
+      "source": "n3",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 747
+        },
+        {
+          "x": 472,
+          "y": 747
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::CanvasTools",
+          "DiagramWebviewStructure::PaletteAndProperties"
+        ]
+      },
+      "source": "n5",
+      "target": "n10",
+      "points": [
+        {
+          "x": 280,
+          "y": 310
+        },
+        {
+          "x": 472,
+          "y": 310
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::CanvasTools",
+          "DiagramWebviewStructure::Gestures"
+        ]
+      },
+      "source": "n3",
+      "target": "n10",
+      "points": [
+        {
+          "x": 280,
+          "y": 692
+        },
+        {
+          "x": 296,
+          "y": 692
+        },
+        {
+          "x": 296,
+          "y": 343
+        },
+        {
+          "x": 472,
+          "y": 343
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::ContextMenuStaysVisible",
+          "DiagramWebviewStructure::Keyboard"
+        ]
+      },
+      "source": "n4",
+      "target": "n11",
+      "points": [
+        {
+          "x": 279,
+          "y": 190
+        },
+        {
+          "x": 471,
+          "y": 190
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::CtrlDragPinsANode",
+          "DiagramWebviewStructure::Gestures"
+        ]
+      },
+      "source": "n3",
+      "target": "n12",
+      "points": [
+        {
+          "x": 280,
+          "y": 788
+        },
+        {
+          "x": 296,
+          "y": 788
+        },
+        {
+          "x": 296,
+          "y": 872
+        },
+        {
+          "x": 412,
+          "y": 872
+        },
+        {
+          "x": 412,
+          "y": 1010
+        },
+        {
+          "x": 472,
+          "y": 1010
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::CtrlDragPinsANode",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n7",
+      "target": "n12",
+      "points": [
+        {
+          "x": 280,
+          "y": 1043
+        },
+        {
+          "x": 472,
+          "y": 1043
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::LassoSelect",
+          "DiagramWebviewStructure::Gestures"
+        ]
+      },
+      "source": "n3",
+      "target": "n13",
+      "points": [
+        {
+          "x": 280,
+          "y": 724
+        },
+        {
+          "x": 316,
+          "y": 724
+        },
+        {
+          "x": 316,
+          "y": 607
+        },
+        {
+          "x": 472,
+          "y": 607
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::MultiSelectWithModifiers",
+          "DiagramWebviewStructure::Gestures"
+        ]
+      },
+      "source": "n3",
+      "target": "n14",
+      "points": [
+        {
+          "x": 280,
+          "y": 708
+        },
+        {
+          "x": 306,
+          "y": 708
+        },
+        {
+          "x": 306,
+          "y": 467
+        },
+        {
+          "x": 472,
+          "y": 467
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about nesting, aligning and selecting (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+    "title": "Diagram editor: nesting, aligning and selecting"
+  }
+}

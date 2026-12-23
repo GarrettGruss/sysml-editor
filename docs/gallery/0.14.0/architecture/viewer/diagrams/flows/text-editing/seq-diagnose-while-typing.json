@@ -1,0 +1,185 @@
+{
+ "context": {
+  "id": "n1",
+  "keyword": "«part def»",
+  "label": "DiagnoseWhileTypingSequence",
+  "props": {
+   "documentation": "The messages of one keystroke, in order: the text goes to the server and the core, the problems of the changed file come back at once, and the problems of the dependent files later.",
+   "isUsage": false,
+   "kind": "part def",
+   "name": "DiagnoseWhileTypingSequence",
+   "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingSequence"
+  },
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingSequence"
+ },
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e1",
+   "label": "typedText : LspMessage",
+   "order": 0,
+   "resolved": true,
+   "source": "n2",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e2",
+   "label": "newText : CoreRequest",
+   "order": 1,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n4",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e3",
+   "label": "problems : CoreResult",
+   "order": 2,
+   "reply": true,
+   "resolved": true,
+   "source": "n4",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e4",
+   "label": "publishedProblems : LspReply",
+   "order": 3,
+   "reply": true,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n2",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e5",
+   "label": "modelChanged : LspReply",
+   "order": 4,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n2",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e6",
+   "label": "dependentFiles : CoreRequest",
+   "order": 5,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n4",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e7",
+   "label": "laterProblems : CoreResult",
+   "order": 6,
+   "reply": true,
+   "resolved": true,
+   "source": "n4",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e8",
+   "label": "publishedLater : LspReply",
+   "order": 7,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n2",
+   "unordered": true
+  }
+ ],
+ "frame": {
+  "kind": "sd",
+  "legend": "The modeler types SysML text and sees problems in the editor and the Problems view at once, without saving.",
+  "title": "Sequence: Diagnose while typing"
+ },
+ "kind": "sequence",
+ "nodes": [
+  {
+   "id": "n2",
+   "label": "host : ExtensionHost",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "host",
+    "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingSequence::host",
+    "type": "ExtensionHostStructure::ExtensionHost"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n3",
+   "label": "server : LanguageServer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "server",
+    "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingSequence::server",
+    "type": "LanguageServerStructure::LanguageServer"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n4",
+   "label": "core : RustCore",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "core",
+    "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingSequence::core",
+    "type": "RustCoreStructure::RustCore"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  }
+ ],
+ "root": "FlowTextEditing::DiagnoseWhileTypingSequence"
+}

@@ -1,0 +1,46 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SysmlPhysical"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PHM> PhysicalModelCapability"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The logical-physical mapping tool: it extracts modules and public entry points from source code into a generated SysML model with stable IDs, keeps allocations from logical elements to code, and reports drift.",
+  "kind": "part def",
+  "name": "SysmlPhysical",
+  "owner": "SysmlPhysicalStructure",
+  "qualifiedName": "SysmlPhysicalStructure::SysmlPhysical",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PHM> PhysicalModelCapability"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model.",
+  "kind": "requirement",
+  "name": "PhysicalModelCapability",
+  "owner": "ReqPhysicalModel",
+  "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SysmlPhysical"
+   }
+  ]
+ }
+}

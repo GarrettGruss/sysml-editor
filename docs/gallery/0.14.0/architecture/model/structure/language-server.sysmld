@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "LanguageServerStructure::LanguageServer",
+  "sources": [
+    "logical/structure/language-server.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "LanguageServerStructure::LanguageServer",
+      "x": 20,
+      "y": 20,
+      "w": 516,
+      "h": 162
+    },
+    {
+      "id": "n2",
+      "ref": "LanguageServerStructure::LanguageServer::requestServer",
+      "x": 30,
+      "y": 106,
+      "w": 197,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "LanguageServerStructure::LanguageServer::clients",
+      "x": 377,
+      "y": 106,
+      "w": 109,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "LanguageServerStructure::LanguageServer::serverSocketHandling",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 247,
+          "y": 149
+        },
+        {
+          "x": 397,
+          "y": 149
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do the parts of Language server work together?",
+    "title": "Language server: structure"
+  }
+}

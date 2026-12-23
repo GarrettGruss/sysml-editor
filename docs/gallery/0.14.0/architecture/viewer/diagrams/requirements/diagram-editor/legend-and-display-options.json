@@ -1,0 +1,753 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 784,
+     "y": 524
+    },
+    {
+     "x": 784,
+     "y": 480
+    },
+    {
+     "x": 744,
+     "y": 480
+    },
+    {
+     "x": 744,
+     "y": 264
+    },
+    {
+     "x": 653,
+     "y": 264
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 287,
+     "y": 848
+    },
+    {
+     "x": 376,
+     "y": 848
+    },
+    {
+     "x": 376,
+     "y": 1032
+    },
+    {
+     "x": 399,
+     "y": 1032
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 784,
+     "y": 788
+    },
+    {
+     "x": 784,
+     "y": 1032
+    },
+    {
+     "x": 655,
+     "y": 1032
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 762,
+     "y": 608
+    },
+    {
+     "x": 680,
+     "y": 608
+    },
+    {
+     "x": 680,
+     "y": 704
+    },
+    {
+     "x": 654,
+     "y": 704
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 289,
+     "y": 688
+    },
+    {
+     "x": 376,
+     "y": 688
+    },
+    {
+     "x": 376,
+     "y": 704
+    },
+    {
+     "x": 399,
+     "y": 704
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 784,
+     "y": 360
+    },
+    {
+     "x": 784,
+     "y": 246
+    },
+    {
+     "x": 653,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 784,
+     "y": 624
+    },
+    {
+     "x": 784,
+     "y": 672
+    },
+    {
+     "x": 696,
+     "y": 672
+    },
+    {
+     "x": 696,
+     "y": 752
+    },
+    {
+     "x": 664,
+     "y": 752
+    },
+    {
+     "x": 664,
+     "y": 800
+    },
+    {
+     "x": 632,
+     "y": 800
+    },
+    {
+     "x": 632,
+     "y": 852
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 764,
+     "y": 768
+    },
+    {
+     "x": 680,
+     "y": 768
+    },
+    {
+     "x": 680,
+     "y": 872
+    },
+    {
+     "x": 655,
+     "y": 872
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 289,
+     "y": 624
+    },
+    {
+     "x": 368,
+     "y": 624
+    },
+    {
+     "x": 368,
+     "y": 608
+    },
+    {
+     "x": 391,
+     "y": 608
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 762,
+     "y": 574
+    },
+    {
+     "x": 662,
+     "y": 574
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 291,
+     "y": 296
+    },
+    {
+     "x": 376,
+     "y": 296
+    },
+    {
+     "x": 376,
+     "y": 112
+    },
+    {
+     "x": 398,
+     "y": 112
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 464
+    },
+    {
+     "x": 376,
+     "y": 464
+    },
+    {
+     "x": 376,
+     "y": 440
+    },
+    {
+     "x": 397,
+     "y": 440
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 762,
+     "y": 544
+    },
+    {
+     "x": 680,
+     "y": 544
+    },
+    {
+     "x": 680,
+     "y": 440
+    },
+    {
+     "x": 657,
+     "y": 440
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n12"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about legend and display options (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+  "title": "Diagram editor: legend and display options"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A node with attribute, port, part, or doc compartments SHALL offer a menu to show or hide each compartment. The choice is diagram style, held in memory until the diagram is saved; hidden compartments SHALL shrink the node. Inherited features follow the same rule.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 400,
+    "y": 196
+   },
+   "id": "n1",
+   "keyword": "«requirement»",
+   "label": "<DED-50> CompartmentVisibility",
+   "props": {
+    "documentation": "A node with attribute, port, part, or doc compartments SHALL offer a menu to show or hide each compartment. The choice is diagram style, held in memory until the diagram is saved; hidden compartments SHALL shrink the node. Inherited features follow the same rule.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CompartmentVisibility",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::CompartmentVisibility",
+    "shortName": "DED-50"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram editor SHALL display the relationship paths between selected nodes on demand, by adding the relationship lines not yet drawn as one undoable edit of the diagram that is saved when the user saves it, and select nodes by kind or by owner.",
+   "geometry": {
+    "h": 100,
+    "w": 271,
+    "x": 391,
+    "y": 524
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<DED-68> DisplayPathsAndSelectionModes",
+   "props": {
+    "documentation": "The diagram editor SHALL display the relationship paths between selected nodes on demand, by adding the relationship lines not yet drawn as one undoable edit of the diagram that is saved when the user saves it, and select nodes by kind or by owner.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DisplayPathsAndSelectionModes",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::DisplayPathsAndSelectionModes",
+    "shortName": "DED-68"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram editor SHALL provide a find box that matches node labels, highlights and centres a match, and moves between matches with next and previous, without changing text or layout.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 398,
+    "y": 32
+   },
+   "id": "n11",
+   "keyword": "«requirement»",
+   "label": "<DED-67> FindInDiagram",
+   "props": {
+    "documentation": "The diagram editor SHALL provide a find box that matches node labels, highlights and centres a match, and moves between matches with next and previous, without changing text or layout.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FindInDiagram",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::FindInDiagram",
+    "shortName": "DED-67"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A diagram SHALL accept `\"style\": { \"layoutDirection\": \"down\" | \"right\" | \"up\" | \"left\" }`. Auto-layout SHALL use it for every diagram kind that has a direction; when absent it SHALL use the default (down for action flow and state transition, right otherwise). The toolbar SHALL offer a Direction button that steps through the four directions in memory; it is saved with the diagram like other layout style.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 397,
+    "y": 360
+   },
+   "id": "n12",
+   "keyword": "«requirement»",
+   "label": "<DED-58> LayoutDirection",
+   "props": {
+    "documentation": "A diagram SHALL accept `\"style\": { \"layoutDirection\": \"down\" | \"right\" | \"up\" | \"left\" }`. Auto-layout SHALL use it for every diagram kind that has a direction; when absent it SHALL use the default (down for action flow and state transition, right otherwise). The toolbar SHALL offer a Direction button that steps through the four directions in memory; it is saved with the diagram like other layout style.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LayoutDirection",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::LayoutDirection",
+    "shortName": "DED-58"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A diagram SHALL offer a toggle for a legend listing each node kind and line kind currently drawn with its symbol. The legend SHALL update as content changes and SHALL appear in image exports. The toggle is diagram style.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 399,
+    "y": 1016
+   },
+   "id": "n13",
+   "keyword": "«requirement»",
+   "label": "<DED-51> Legend",
+   "props": {
+    "documentation": "A diagram SHALL offer a toggle for a legend listing each node kind and line kind currently drawn with its symbol. The legend SHALL update as content changes and SHALL appear in image exports. The toggle is diagram style.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "Legend",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::Legend",
+    "shortName": "DED-51"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram editor SHALL let the user hide, fade and pin nodes, filter by kind or state, toggle icons and inherited members, and expose a package with an optional recursive setting. The state SHALL be stored in the diagram file when saved and SHALL NOT edit the model.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 399,
+    "y": 688
+   },
+   "id": "n14",
+   "keyword": "«requirement»",
+   "label": "<DED-66> VisibilityControls",
+   "props": {
+    "documentation": "The diagram editor SHALL let the user hide, fade and pin nodes, filter by kind or state, toggle icons and inherited members, and expose a package with an optional recursive setting. The state SHALL be stored in the diagram file when saved and SHALL NOT edit the model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "VisibilityControls",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::VisibilityControls",
+    "shortName": "DED-66"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+   "geometry": {
+    "h": 100,
+    "w": 229,
+    "x": 47,
+    "y": 442
+   },
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "AutoLayout",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AutoLayout",
+    "qualifiedName": "DiagramWebviewStructure::AutoLayout"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 32,
+    "y": 278
+   },
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "Keyboard",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Keyboard",
+    "qualifiedName": "DiagramWebviewStructure::Keyboard"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 37,
+    "y": 770
+   },
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 764,
+    "y": 688
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "DiagramCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramCommands",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 762,
+    "y": 360
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "DiagramEditorPanel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramEditorPanel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditorPanel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The planners of the diagram commands for style, visibility, layout groups and the clipboard; some ask the user to pick or name something (style, visibility), others ask nothing (Group for Layout, copy and paste). Each result is a layout edit that the editor applies.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 34,
+    "y": 606
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "DiagramLayoutCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The planners of the diagram commands for style, visibility, layout groups and the clipboard; some ask the user to pick or name something (style, visibility), others ask nothing (Group for Layout, copy and paste). Each result is a layout edit that the editor applies.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramLayoutCommands",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramLayoutCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 762,
+    "y": 524
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "DiagramState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramState",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The user SHALL be able to save the currently drawn nodes as a named aspect of the diagram, apply an aspect, and delete one. Applying an aspect SHALL hide the nodes not in it; clearing SHALL show all again. Aspects are diagram style and never change the model.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 398,
+    "y": 852
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<DED-52> Aspects",
+   "props": {
+    "documentation": "The user SHALL be able to save the currently drawn nodes as a named aspect of the diagram, apply an aspect, and delete one. Applying an aspect SHALL hide the nodes not in it; clearing SHALL show all again. Aspects are diagram style and never change the model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "Aspects",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::Aspects",
+    "shortName": "DED-52"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqDiagramEditor::DiagramEditorCapability::CompartmentVisibility"
+}

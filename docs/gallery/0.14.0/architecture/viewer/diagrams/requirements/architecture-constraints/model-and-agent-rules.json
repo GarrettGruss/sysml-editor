@@ -1,0 +1,678 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 265,
+     "y": 850
+    },
+    {
+     "x": 397,
+     "y": 850
+    },
+    {
+     "x": 397,
+     "y": 738
+    },
+    {
+     "x": 457,
+     "y": 738
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 190
+    },
+    {
+     "x": 465,
+     "y": 190
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 590
+    },
+    {
+     "x": 411,
+     "y": 590
+    },
+    {
+     "x": 411,
+     "y": 483
+    },
+    {
+     "x": 471,
+     "y": 483
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 450
+    },
+    {
+     "x": 471,
+     "y": 450
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 996,
+     "y": 590
+    },
+    {
+     "x": 1128,
+     "y": 590
+    },
+    {
+     "x": 1128,
+     "y": 483
+    },
+    {
+     "x": 1188,
+     "y": 483
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 996,
+     "y": 450
+    },
+    {
+     "x": 1188,
+     "y": 450
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1032,
+     "y": 190
+    },
+    {
+     "x": 1224,
+     "y": 190
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1032,
+     "y": 330
+    },
+    {
+     "x": 1164,
+     "y": 330
+    },
+    {
+     "x": 1164,
+     "y": 223
+    },
+    {
+     "x": 1224,
+     "y": 223
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 265,
+     "y": 710
+    },
+    {
+     "x": 457,
+     "y": 710
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about model and agent rules (architecture constraints), and which parts do it?\nARC: The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.\nARC-15 Planning in openspec: not satisfied by a part (out of scope: Process rule: where planning documents live; no shipped code.).\nARC-22 Cheapest agents: not satisfied by a part (out of scope: Process rule: how agents and models are chosen; no shipped code.).\nARC-23 Order of changes: not satisfied by a part (out of scope: Process rule: the order in which planned changes are started; no shipped code.).",
+  "title": "Architecture constraints: model and agent rules"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The GitHub workflows: continuous integration on every pull request and push, the release that builds binaries, packages and publishes assets and the gallery, and the rule that only deploy branches go to main.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 20,
+    "y": 140
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "Workflows",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The GitHub workflows: continuous integration on every pull request and push, the release that builds binaries, packages and publishes assets and the gallery, and the rule that only deploy branches go to main.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Workflows",
+    "qualifiedName": "BuildReleaseStructure::Workflows"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "check, the problem list after writing text, and fmt, which formats the project's own files. Its error helpers are shared by the other command groups.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 741,
+    "y": 400
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "CheckAndFormat",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "check, the problem list after writing text, and fmt, which formats the project's own files. Its error helpers are shared by the other command groups.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "CheckAndFormat",
+    "qualifiedName": "CliStructure::CheckAndFormat"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Writes diagram files so that a reader never sees an empty or partial file, creates new ones only when none exists, and reads a file again when it looks half written.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 773,
+    "y": 280
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "DiagramFileIo",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Writes diagram files so that a reader never sees an empty or partial file, creates new ones only when none exists, and reads a file again when it looks half written.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramFileIo",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramFileIo"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 772,
+    "y": 140
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "DiagramState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramState",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 22,
+    "y": 400
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "ModelEditHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelEditHost",
+    "qualifiedName": "ExtensionHostStructure::ModelEditHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 20,
+    "y": 660
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "ModelService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelService",
+    "qualifiedName": "ExtensionHostStructure::ModelService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Answers model/plan, model/preview and model/diagram: edit intents become plans that the client applies, and diagram requests are answered from the model.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 540
+   },
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "PlanService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Answers model/plan, model/preview and model/diagram: edit intents become plans that the client applies, and diagram requests are answered from the model.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PlanService",
+    "qualifiedName": "LanguageServerStructure::PlanService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 737,
+    "y": 540
+   },
+   "id": "n17",
+   "keyword": "«part def»",
+   "label": "AgentGuides",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AgentGuides",
+    "qualifiedName": "McpServerStructure::AgentGuides"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+   "geometry": {
+    "h": 100,
+    "w": 232,
+    "x": 33,
+    "y": 800
+   },
+   "id": "n18",
+   "keyword": "«part def»",
+   "label": "RelationEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RelationEdits",
+    "qualifiedName": "RustCoreEditStructure::RelationEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Planning lives in `openspec/changes/`; completed changes are archived under `openspec/changes/archive/` and the current requirements live in `openspec/specs/`.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 565,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<ARC-15> PlanningInOpenspec",
+   "props": {
+    "documentation": "Planning lives in `openspec/changes/`; completed changes are archived under `openspec/changes/archive/` and the current requirements live in `openspec/specs/`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "PlanningInOpenspec",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::PlanningInOpenspec",
+    "shortName": "ARC-15"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Every edit that changes the model through the editor or a tool is saved at once (the server plans, the client applies), so the graphical editors and the SysML text never disagree.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 471,
+    "y": 417
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<ARC-17> EditsAreSavedAtOnce",
+   "props": {
+    "documentation": "Every edit that changes the model through the editor or a tool is saved at once (the server plans, the client applies), so the graphical editors and the SysML text never disagree.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EditsAreSavedAtOnce",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::EditsAreSavedAtOnce",
+    "shortName": "ARC-17"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Agents write new content as SysML text and run `sysml check` after writing, and use the tools for refactors (rename, delete, move, redefine).",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 1188,
+    "y": 417
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<ARC-18> TextFirstForAgents",
+   "props": {
+    "documentation": "Agents write new content as SysML text and run `sysml check` after writing, and use the tools for refactors (rename, delete, move, redefine).",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TextFirstForAgents",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::TextFirstForAgents",
+    "shortName": "ARC-18"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Diagram layout and style stay in memory until the user saves the diagram; a model edit must not save them.",
+   "geometry": {
+    "h": 100,
+    "w": 240,
+    "x": 1224,
+    "y": 157
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<ARC-19> LayoutStaysInMemory",
+   "props": {
+    "documentation": "Diagram layout and style stay in memory until the user saves the diagram; a model edit must not save them.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LayoutStaysInMemory",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::LayoutStaysInMemory",
+    "shortName": "ARC-19"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Features a usage inherits from its definition must not be changed from the usage.",
+   "geometry": {
+    "h": 84,
+    "w": 273,
+    "x": 457,
+    "y": 682
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<ARC-20> InheritedFeaturesAreNotChanged",
+   "props": {
+    "documentation": "Features a usage inherits from its definition must not be changed from the usage.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "InheritedFeaturesAreNotChanged",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::InheritedFeaturesAreNotChanged",
+    "shortName": "ARC-20"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Work is merged into the version's deploy branch through pull requests that agents may open, close, and merge. Only a human merges the deploy PR into `main`. Never push to `main` or merge into it.",
+   "geometry": {
+    "h": 100,
+    "w": 287,
+    "x": 465,
+    "y": 140
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<ARC-21> MergeOnlyThroughDeployBranches",
+   "props": {
+    "documentation": "Work is merged into the version's deploy branch through pull requests that agents may open, close, and merge. Only a human merges the deploy PR into `main`. Never push to `main` or merge into it.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "MergeOnlyThroughDeployBranches",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::MergeOnlyThroughDeployBranches",
+    "shortName": "ARC-21"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Minimize token cost. Use the cheapest model and effort level that can do the job, and delegate to subagents whenever the work can be handed off.",
+   "geometry": {
+    "h": 100,
+    "w": 249,
+    "x": 296,
+    "y": 20
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<ARC-22> CheapestAgents",
+   "props": {
+    "documentation": "Minimize token cost. Use the cheapest model and effort level that can do the job, and delegate to subagents whenever the work can be handed off.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CheapestAgents",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::CheapestAgents",
+    "shortName": "ARC-22"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Do not start a later change before the earlier one is done.",
+   "geometry": {
+    "h": 84,
+    "w": 256,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<ARC-23> OrderOfChanges",
+   "props": {
+    "documentation": "Do not start a later change before the earlier one is done.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "OrderOfChanges",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::OrderOfChanges",
+    "shortName": "ARC-23"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqArchitectureConstraints::ArchitectureConstraintsCapability"
+}

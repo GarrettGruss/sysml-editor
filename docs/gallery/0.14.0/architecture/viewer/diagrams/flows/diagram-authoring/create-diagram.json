@@ -1,0 +1,895 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 222
+    },
+    {
+     "x": 150,
+     "y": 222
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "newDiagram : ScreenUpdate",
+   "points": [
+    {
+     "x": 955,
+     "y": 882
+    },
+    {
+     "x": 408,
+     "y": 882
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e11",
+   "points": [
+    {
+     "x": 153,
+     "y": 908
+    },
+    {
+     "x": 53,
+     "y": 908
+    },
+    {
+     "x": 53,
+     "y": 1049
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e12",
+   "points": [
+    {
+     "x": 553,
+     "y": 1062
+    },
+    {
+     "x": 66,
+     "y": 1062
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "elementAndKind : UserAction",
+   "points": [
+    {
+     "x": 410,
+     "y": 222
+    },
+    {
+     "x": 555,
+     "y": 222
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 680,
+     "y": 272
+    },
+    {
+     "x": 680,
+     "y": 312
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 680,
+     "y": 438
+    },
+    {
+     "x": 680,
+     "y": 478
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "points": [
+    {
+     "x": 680,
+     "y": 588
+    },
+    {
+     "x": 680,
+     "y": 628
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e6",
+   "label": "viewModel : DiagramToDraw",
+   "points": [
+    {
+     "x": 801,
+     "y": 702
+    },
+    {
+     "x": 958,
+     "y": 702
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "points": [
+    {
+     "x": 1078.5,
+     "y": 768
+    },
+    {
+     "x": 1078.5,
+     "y": 816
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "points": [
+    {
+     "x": 1078.5,
+     "y": 948
+    },
+    {
+     "x": 1078.5,
+     "y": 1007
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "layoutResult : DiagramIntent",
+   "points": [
+    {
+     "x": 952,
+     "y": 1062
+    },
+    {
+     "x": 808,
+     "y": 1062
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n8"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler chooses an element and a kind (SysML: New Diagram) and gets a new diagram, laid out and drawn, in a tab that is marked as new and is not saved until the modeler saves it.",
+  "title": "Flow: Create diagram"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension makes an unsaved diagram document for the element, builds its view model, the page lays the nodes out and draws them, and the layout is held in memory.",
+   "geometry": {
+    "h": 1160,
+    "w": 1261,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "CreateDiagramFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension makes an unsaved diagram document for the element, builds its view model, the page lays the nodes out and draws them, and the layout is held in memory.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "CreateDiagramFlow",
+    "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page draws the nodes and lines in the SysML notation.",
+   "geometry": {
+    "h": 132,
+    "w": 247,
+    "x": 935,
+    "y": 796
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "draw : DrawDiagram",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::CreateDiagramFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page draws the nodes and lines in the SysML notation.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "draw",
+    "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::page::draw",
+    "type": "FnDiagramWebview::Drawing::DrawDiagram"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page sends the positions and routes it chose, which are not an edit of the diagram.",
+   "geometry": {
+    "h": 110,
+    "w": 253,
+    "x": 932,
+    "y": 987
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "sendLayout : PostIntentToHost",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::CreateDiagramFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page sends the positions and routes it chose, which are not an edit of the diagram.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendLayout",
+    "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::page::sendLayout",
+    "type": "FnDiagramWebview::Page::PostIntentToHost"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 192
+   },
+   "id": "n12",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 1029
+   },
+   "id": "n13",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler picks the element and the kind of diagram (general, interconnection, requirements, action flow, state transition or sequence) in the pickers.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 130,
+    "y": 152
+   },
+   "id": "n2",
+   "keyword": "«perform»",
+   "label": "pickKind",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::CreateDiagramFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler picks the element and the kind of diagram (general, interconnection, requirements, action flow, state transition or sequence) in the pickers.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "pickKind",
+    "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::modeler::pickKind"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the diagram in a new tab; the diagram has no file until the first save.",
+   "geometry": {
+    "h": 84,
+    "w": 255,
+    "x": 133,
+    "y": 820
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "seeDiagram",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::CreateDiagramFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the diagram in a new tab; the diagram has no file until the first save.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeDiagram",
+    "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::modeler::seeDiagram"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension asks for the element and the kind, and chooses a valid file name that is free.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 535,
+    "y": 152
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "chooseRoot : CreateNewDiagram",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::CreateDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension asks for the element and the kind, and chooses a valid file name that is free.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "chooseRoot",
+    "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::host::chooseRoot",
+    "type": "FnExtensionHostDiagram::DiagramEditing::CreateNewDiagram"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension builds the diagram document of the element with the elements and lines it shows.",
+   "geometry": {
+    "h": 126,
+    "w": 272,
+    "x": 524,
+    "y": 292
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "makeDocument : CreateDiagramFromModel",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::CreateDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension builds the diagram document of the element with the elements and lines it shows.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "makeDocument",
+    "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::host::makeDocument",
+    "type": "FnExtensionHostDiagram::State::CreateDiagramFromModel"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension opens the custom editor on the new document, with no file yet.",
+   "geometry": {
+    "h": 110,
+    "w": 244,
+    "x": 538,
+    "y": 458
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "openEditor : OpenDiagramEditor",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::CreateDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension opens the custom editor on the new document, with no file yet.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "openEditor",
+    "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::host::openEditor",
+    "type": "FnExtensionHostDiagram::DiagramEditing::OpenDiagramEditor"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension computes the nodes, lines, compartments and lanes of the document from the model.",
+   "geometry": {
+    "h": 148,
+    "w": 242,
+    "x": 539,
+    "y": 608
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "buildView : BuildViewModel",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::CreateDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension computes the nodes, lines, compartments and lanes of the document from the model.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "buildView",
+    "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::host::buildView",
+    "type": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension keeps the layout in memory; the diagram is saved only when the modeler saves it.",
+   "geometry": {
+    "h": 148,
+    "w": 255,
+    "x": 533,
+    "y": 968
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "keepLayout : EditDiagramLayout",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::CreateDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension keeps the layout in memory; the diagram is saved only when the modeler saves it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "keepLayout",
+    "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::host::keepLayout",
+    "type": "FnExtensionHostDiagram::State::EditDiagramLayout"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page lays out the nodes that have no stored position.",
+   "geometry": {
+    "h": 132,
+    "w": 241,
+    "x": 938,
+    "y": 616
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "layOut : LayOutOnRequest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::CreateDiagramFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page lays out the nodes that have no stored position.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "layOut",
+    "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::page::layOut",
+    "type": "FnDiagramWebview::Page::LayOutOnRequest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:renderRequest",
+   "inherited": {
+    "from": "FnDiagramWebview::Drawing::DrawDiagram"
+   },
+   "label": "renderRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::renderRequest",
+    "type": "RenderRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "renderRequest",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::renderRequest",
+    "type": "RenderRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in renderRequest : RenderRequest (inherited from DrawDiagram)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:drawnDiagram",
+   "inherited": {
+    "from": "FnDiagramWebview::Drawing::DrawDiagram"
+   },
+   "label": "drawnDiagram",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::drawnDiagram",
+    "shownType": "DrawnDiagram",
+    "type": "InterfacesL1::DrawnDiagram"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "drawnDiagram",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::drawnDiagram",
+    "type": "InterfacesL1::DrawnDiagram"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out drawnDiagram : InterfacesL1::DrawnDiagram (inherited from DrawDiagram)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:diagramIntent",
+   "inherited": {
+    "from": "FnDiagramWebview::Page::PostIntentToHost"
+   },
+   "label": "diagramIntent",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+    "shownType": "DiagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramIntent",
+    "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramIntent : InterfacesL1::DiagramIntent (inherited from PostIntentToHost)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:diagramDocumentContent",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::CreateDiagramFromModel"
+   },
+   "label": "diagramDocumentContent",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::State::CreateDiagramFromModel::diagramDocumentContent",
+    "type": "DiagramDocumentContent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramDocumentContent",
+    "qualifiedName": "FnExtensionHostDiagram::State::CreateDiagramFromModel::diagramDocumentContent",
+    "type": "DiagramDocumentContent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramDocumentContent : DiagramDocumentContent (inherited from CreateDiagramFromModel)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:diagramViewModel",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::OpenDiagramEditor"
+   },
+   "label": "diagramViewModel",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::OpenDiagramEditor::diagramViewModel",
+    "shownType": "DiagramToDraw",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramViewModel",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::OpenDiagramEditor::diagramViewModel",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramViewModel : InterfacesL1::DiagramToDraw (inherited from OpenDiagramEditor)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:viewModelRequest",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+   },
+   "label": "viewModelRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::viewModelRequest",
+    "type": "ViewModelRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "viewModelRequest",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::viewModelRequest",
+    "type": "ViewModelRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in viewModelRequest : ViewModelRequest (inherited from BuildViewModel)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:diagramViewModel",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+   },
+   "label": "diagramViewModel",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::diagramViewModel",
+    "shownType": "DiagramToDraw",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramViewModel",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::diagramViewModel",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramViewModel : InterfacesL1::DiagramToDraw (inherited from BuildViewModel)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:layoutEdit",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::EditDiagramLayout"
+   },
+   "label": "layoutEdit",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::layoutEdit",
+    "type": "LayoutEdit"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutEdit",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::layoutEdit",
+    "type": "LayoutEdit"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in layoutEdit : LayoutEdit (inherited from EditDiagramLayout)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:diagramSnapshot",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::EditDiagramLayout"
+   },
+   "label": "diagramSnapshot",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramSnapshot",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramSnapshot : DiagramSnapshot (inherited from EditDiagramLayout)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:layoutRequest",
+   "inherited": {
+    "from": "FnDiagramWebview::Page::LayOutOnRequest"
+   },
+   "label": "layoutRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::Page::LayOutOnRequest::layoutRequest",
+    "type": "LayoutRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutRequest",
+    "qualifiedName": "FnDiagramWebview::Page::LayOutOnRequest::layoutRequest",
+    "type": "LayoutRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in layoutRequest : LayoutRequest (inherited from LayOutOnRequest)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:layoutResult",
+   "inherited": {
+    "from": "FnDiagramWebview::Page::LayOutOnRequest"
+   },
+   "label": "layoutResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Page::LayOutOnRequest::layoutResult",
+    "type": "LayoutResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutResult",
+    "qualifiedName": "FnDiagramWebview::Page::LayOutOnRequest::layoutResult",
+    "type": "LayoutResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out layoutResult : LayoutResult (inherited from LayOutOnRequest)"
+  }
+ ],
+ "root": "FlowDiagramAuthoring::CreateDiagramFlow",
+ "swimlanes": true
+}

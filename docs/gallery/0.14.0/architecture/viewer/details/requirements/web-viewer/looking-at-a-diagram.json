@@ -1,0 +1,422 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-01> ReadOnlyViewer"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "GalleryBuild"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-04> SelectionAndDetails"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-05> Find"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-05> Find"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Bundling"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-01> ReadOnlyViewer"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-02> SameDrawingAsTheEditor"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PreviewScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-02> SameDrawingAsTheEditor"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-02> SameDrawingAsTheEditor"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-02> SameDrawingAsTheEditor"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-03> NavigationInADiagram"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-03> NavigationInADiagram"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-04> SelectionAndDetails"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-02> SameDrawingAsTheEditor"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-03> NavigationInADiagram"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "Draws each placeholder read-only, one pass at a time, with the diagram page's layout and drawing code, and adds a text summary under each drawing.",
+  "kind": "part def",
+  "name": "PreviewScript",
+  "owner": "MarkdownPreviewStructure",
+  "qualifiedName": "MarkdownPreviewStructure::PreviewScript",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-02> SameDrawingAsTheEditor"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The scripts that export a model's diagrams and details as viewer data and build and extend the gallery.",
+  "kind": "part def",
+  "name": "GalleryBuild",
+  "owner": "WebViewerStructure",
+  "qualifiedName": "WebViewerStructure::GalleryBuild",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-04> SelectionAndDetails"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The page: the drawing with pan and zoom, the details panel, the outline beside the drawing, the list of diagrams, search, and the choice of a level to open.",
+  "kind": "part def",
+  "name": "ViewerPage",
+  "owner": "WebViewerStructure",
+  "qualifiedName": "WebViewerStructure::ViewerPage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-01> ReadOnlyViewer"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-02> SameDrawingAsTheEditor"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-03> NavigationInADiagram"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-04> SelectionAndDetails"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-05> Find"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The gallery SHALL offer a page that draws a release's `.sysmld` diagrams in a browser, without VS Code and without a language server. The page SHALL offer no editing.",
+  "kind": "requirement",
+  "name": "ReadOnlyViewer",
+  "owner": "ReqWebViewer::WebViewerCapability",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability::ReadOnlyViewer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Bundling"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerPage"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The viewer SHALL place nodes, lines and labels as the Markdown preview does for the same diagram and model.",
+  "kind": "requirement",
+  "name": "SameDrawingAsTheEditor",
+  "owner": "ReqWebViewer::WebViewerCapability",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability::SameDrawingAsTheEditor",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PreviewScript"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerPage"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "A reader SHALL be able to pan, zoom and fit the diagram, by pointer, by touch and by keyboard.",
+  "kind": "requirement",
+  "name": "NavigationInADiagram",
+  "owner": "ReqWebViewer::WebViewerCapability",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability::NavigationInADiagram",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerPage"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "A reader SHALL be able to select a node or a line. The viewer SHALL then show its name, kind, qualified name, type, multiplicity, documentation, owner and relationships, as far as the element has them.",
+  "kind": "requirement",
+  "name": "SelectionAndDetails",
+  "owner": "ReqWebViewer::WebViewerCapability",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability::SelectionAndDetails",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "GalleryBuild"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerPage"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "A reader SHALL be able to find nodes of the open diagram by a part of their label.",
+  "kind": "requirement",
+  "name": "Find",
+  "owner": "ReqWebViewer::WebViewerCapability",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability::Find",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerPage"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The bundler for the extension host, the bridge script and the web pages, the generated skill and manifest files, the viewer page bundler of the gallery, the platform package script and the package check, the development launcher and the workspace-wide build settings.",
+  "kind": "part def",
+  "name": "Bundling",
+  "owner": "BuildReleaseStructure",
+  "qualifiedName": "BuildReleaseStructure::Bundling",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-01> ReadOnlyViewer"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+  "kind": "part def",
+  "name": "AutoLayout",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::AutoLayout",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-02> SameDrawingAsTheEditor"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+  "kind": "part def",
+  "name": "Keyboard",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Keyboard",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-05> Find"
+   }
+  ]
+ }
+}

@@ -1,0 +1,390 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "agentToolBridge",
+   "points": [
+    {
+     "x": 132,
+     "y": 318
+    },
+    {
+     "x": 132,
+     "y": 212
+    },
+    {
+     "x": 316,
+     "y": 212
+    },
+    {
+     "x": 316,
+     "y": 172
+    },
+    {
+     "x": 364,
+     "y": 172
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "agentToolHttp",
+   "points": [
+    {
+     "x": 148,
+     "y": 318
+    },
+    {
+     "x": 148,
+     "y": 228
+    },
+    {
+     "x": 332,
+     "y": 228
+    },
+    {
+     "x": 332,
+     "y": 188
+    },
+    {
+     "x": 364,
+     "y": 188
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "agentToolRegistration",
+   "points": [
+    {
+     "x": 477,
+     "y": 222
+    },
+    {
+     "x": 477,
+     "y": 318
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e4",
+   "label": "agentCommandLine",
+   "points": [
+    {
+     "x": 167,
+     "y": 318
+    },
+    {
+     "x": 167,
+     "y": 244
+    },
+    {
+     "x": 348,
+     "y": 244
+    },
+    {
+     "x": 348,
+     "y": 206
+    },
+    {
+     "x": 364,
+     "y": 206
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e5",
+   "label": "ciCommandLine",
+   "points": [
+    {
+     "x": 195,
+     "y": 166
+    },
+    {
+     "x": 276,
+     "y": 166
+    },
+    {
+     "x": 276,
+     "y": 140
+    },
+    {
+     "x": 348,
+     "y": 140
+    },
+    {
+     "x": 348,
+     "y": 148
+    },
+    {
+     "x": 364,
+     "y": 148
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e6",
+   "label": "ciReleaseInstallation",
+   "points": [
+    {
+     "x": 195,
+     "y": 182
+    },
+    {
+     "x": 292,
+     "y": 182
+    },
+    {
+     "x": 292,
+     "y": 156
+    },
+    {
+     "x": 332,
+     "y": 156
+    },
+    {
+     "x": 332,
+     "y": 158
+    },
+    {
+     "x": 364,
+     "y": 158
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e7",
+   "label": "vsCodeExtensionApi",
+   "points": [
+    {
+     "x": 454.98,
+     "y": 222
+    },
+    {
+     "x": 454.98,
+     "y": 318
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e8",
+   "label": "markdownPreviewApi",
+   "points": [
+    {
+     "x": 432.95,
+     "y": 222
+    },
+    {
+     "x": 432.95,
+     "y": 318
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e9",
+   "label": "extensionInstallation",
+   "points": [
+    {
+     "x": 403.2,
+     "y": 222
+    },
+    {
+     "x": 403.2,
+     "y": 318
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do AI agents and CI pipelines use the SysML Editor?",
+  "title": "Agents and pipelines"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The context of the SysML Editor: the system of interest, its actors, the external systems and the interfaces between them.",
+   "geometry": {
+    "h": 354,
+    "w": 561,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "EditorContext",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The context of the SysML Editor: the system of interest, its actors, the external systems and the interfaces between them.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EditorContext",
+    "qualifiedName": "Context::EditorContext"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 96,
+    "w": 138,
+    "x": 344,
+    "y": 106
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "editor : SysMLEditor",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "editor",
+    "qualifiedName": "Context::EditorContext::editor",
+    "type": "SysMLEditor"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 121,
+    "x": 42,
+    "y": 298
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "aiAgent : AiAgent",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "aiAgent",
+    "qualifiedName": "Context::EditorContext::aiAgent",
+    "type": "AiAgent"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 145,
+    "x": 30,
+    "y": 131
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "ciPipeline : CiPipeline",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "ciPipeline",
+    "qualifiedName": "Context::EditorContext::ciPipeline",
+    "type": "CiPipeline"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 119,
+    "x": 354,
+    "y": 298
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "vsCode : VsCode",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "vsCode",
+    "qualifiedName": "Context::EditorContext::vsCode",
+    "type": "VsCode"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "Context::EditorContext"
+}

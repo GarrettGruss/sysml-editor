@@ -1,0 +1,1046 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 679,
+     "y": 544
+    },
+    {
+     "x": 776,
+     "y": 544
+    },
+    {
+     "x": 776,
+     "y": 440
+    },
+    {
+     "x": 796,
+     "y": 440
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 472,
+     "y": 524
+    },
+    {
+     "x": 472,
+     "y": 480
+    },
+    {
+     "x": 416,
+     "y": 480
+    },
+    {
+     "x": 416,
+     "y": 280
+    },
+    {
+     "x": 332,
+     "y": 280
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 452,
+     "y": 112
+    },
+    {
+     "x": 352,
+     "y": 112
+    },
+    {
+     "x": 352,
+     "y": 216
+    },
+    {
+     "x": 332,
+     "y": 216
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 454,
+     "y": 560
+    },
+    {
+     "x": 336,
+     "y": 560
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 438,
+     "y": 704
+    },
+    {
+     "x": 352,
+     "y": 704
+    },
+    {
+     "x": 352,
+     "y": 608
+    },
+    {
+     "x": 336,
+     "y": 608
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 696,
+     "y": 376
+    },
+    {
+     "x": 776,
+     "y": 376
+    },
+    {
+     "x": 776,
+     "y": 280
+    },
+    {
+     "x": 812,
+     "y": 280
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 679,
+     "y": 574
+    },
+    {
+     "x": 824,
+     "y": 574
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 695,
+     "y": 724
+    },
+    {
+     "x": 712,
+     "y": 724
+    },
+    {
+     "x": 712,
+     "y": 592
+    },
+    {
+     "x": 824,
+     "y": 592
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e17",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 454,
+     "y": 588
+    },
+    {
+     "x": 416,
+     "y": 588
+    },
+    {
+     "x": 416,
+     "y": 688
+    },
+    {
+     "x": 336,
+     "y": 688
+    },
+    {
+     "x": 336,
+     "y": 704
+    },
+    {
+     "x": 313,
+     "y": 704
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e18",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 438,
+     "y": 738
+    },
+    {
+     "x": 313,
+     "y": 738
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e19",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 454,
+     "y": 540
+    },
+    {
+     "x": 352,
+     "y": 540
+    },
+    {
+     "x": 352,
+     "y": 440
+    },
+    {
+     "x": 319,
+     "y": 440
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n17"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 695,
+     "y": 704
+    },
+    {
+     "x": 776,
+     "y": 704
+    },
+    {
+     "x": 776,
+     "y": 808
+    },
+    {
+     "x": 1080,
+     "y": 808
+    },
+    {
+     "x": 1080,
+     "y": 480
+    },
+    {
+     "x": 1064,
+     "y": 480
+    },
+    {
+     "x": 1064,
+     "y": 460
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e20",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 679,
+     "y": 608
+    },
+    {
+     "x": 790,
+     "y": 608
+    },
+    {
+     "x": 790,
+     "y": 712
+    },
+    {
+     "x": 812,
+     "y": 712
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n18"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e21",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 695,
+     "y": 744
+    },
+    {
+     "x": 812,
+     "y": 744
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n18"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 438,
+     "y": 772
+    },
+    {
+     "x": 422,
+     "y": 772
+    },
+    {
+     "x": 422,
+     "y": 872
+    },
+    {
+     "x": 316,
+     "y": 872
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 454,
+     "y": 608
+    },
+    {
+     "x": 368,
+     "y": 608
+    },
+    {
+     "x": 368,
+     "y": 640
+    },
+    {
+     "x": 32,
+     "y": 640
+    },
+    {
+     "x": 32,
+     "y": 872
+    },
+    {
+     "x": 53,
+     "y": 872
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 694,
+     "y": 216
+    },
+    {
+     "x": 792,
+     "y": 216
+    },
+    {
+     "x": 792,
+     "y": 112
+    },
+    {
+     "x": 809,
+     "y": 112
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 681,
+     "y": 82
+    },
+    {
+     "x": 809,
+     "y": 82
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 682,
+     "y": 902
+    },
+    {
+     "x": 812,
+     "y": 902
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 695,
+     "y": 772
+    },
+    {
+     "x": 712,
+     "y": 772
+    },
+    {
+     "x": 712,
+     "y": 872
+    },
+    {
+     "x": 812,
+     "y": 872
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 452,
+     "y": 82
+    },
+    {
+     "x": 333,
+     "y": 82
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n11"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about behaviour diagrams: editing (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+  "title": "Diagram editor: behaviour diagrams: editing"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Action Flow View SHALL provide a palette to add actions and control nodes and to draw successions between them, and SHALL allow deleting them from the model. Each edit SHALL be written to the SysML text under the model-synchronization rules.",
+   "geometry": {
+    "h": 100,
+    "w": 290,
+    "x": 796,
+    "y": 360
+   },
+   "id": "n1",
+   "keyword": "«requirement»",
+   "label": "<DED-19> EditActionsFromTheActionFlowView",
+   "props": {
+    "documentation": "The Action Flow View SHALL provide a palette to add actions and control nodes and to draw successions between them, and SHALL allow deleting them from the model. Each edit SHALL be written to the SysML text under the model-synchronization rules.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EditActionsFromTheActionFlowView",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::EditActionsFromTheActionFlowView",
+    "shortName": "DED-19"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram editor SHALL create `in`, `out` or `inout` ports, interface usages and binding connectors between ports, `allocate` relationships and subsetting, each with its own edge style, and SHALL refuse invalid pairs with a message.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 812,
+    "y": 852
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<DED-73> ConnectorKinds",
+   "props": {
+    "documentation": "The diagram editor SHALL create `in`, `out` or `inout` ports, interface usages and binding connectors between ports, `allocate` relationships and subsetting, each with its own edge style, and SHALL refuse invalid pairs with a message.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ConnectorKinds",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ConnectorKinds",
+    "shortName": "DED-73"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "In an Action Flow View, Auto-layout SHALL place each `decide` node in a layer after its incoming succession source and before its targets, so no succession out of a decision points upward.",
+   "geometry": {
+    "h": 100,
+    "w": 298,
+    "x": 35,
+    "y": 32
+   },
+   "id": "n11",
+   "keyword": "«requirement»",
+   "label": "<DED-57> DecisionsSitBetweenTheirNeighbours",
+   "props": {
+    "documentation": "In an Action Flow View, Auto-layout SHALL place each `decide` node in a layer after its incoming succession source and before its targets, so no succession out of a decision points upward.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DecisionsSitBetweenTheirNeighbours",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::DecisionsSitBetweenTheirNeighbours",
+    "shortName": "DED-57"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Sequence View SHALL allow adding a message between two lifelines and deleting a message from the model. The vertical order of messages SHALL always reflect the model's time order.",
+   "geometry": {
+    "h": 100,
+    "w": 296,
+    "x": 36,
+    "y": 196
+   },
+   "id": "n12",
+   "keyword": "«requirement»",
+   "label": "<DED-21> EditMessagesFromTheSequenceView",
+   "props": {
+    "documentation": "The Sequence View SHALL allow adding a message between two lifelines and deleting a message from the model. The vertical order of messages SHALL always reflect the model's time order.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EditMessagesFromTheSequenceView",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::EditMessagesFromTheSequenceView",
+    "shortName": "DED-21"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The State Transition View SHALL provide a palette to add states and to draw transitions between them, SHALL allow editing a transition's trigger, guard, and effect as text in the properties panel, and SHALL allow deleting states and transitions from the model.",
+   "geometry": {
+    "h": 100,
+    "w": 304,
+    "x": 32,
+    "y": 524
+   },
+   "id": "n13",
+   "keyword": "«requirement»",
+   "label": "<DED-20> EditStatesFromTheStateTransitionView",
+   "props": {
+    "documentation": "The State Transition View SHALL provide a palette to add states and to draw transitions between them, SHALL allow editing a transition's trigger, guard, and effect as text in the properties panel, and SHALL allow deleting states and transitions from the model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EditStatesFromTheStateTransitionView",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::EditStatesFromTheStateTransitionView",
+    "shortName": "DED-20"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "In the Action Flow, State Transition, and Sequence views the user SHALL be able to arrange nodes, add existing elements, and remove elements from the diagram without changing the model, as in the other diagram kinds.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 812,
+    "y": 196
+   },
+   "id": "n14",
+   "keyword": "«requirement»",
+   "label": "<DED-22> LayoutOfBehaviourDiagrams",
+   "props": {
+    "documentation": "In the Action Flow, State Transition, and Sequence views the user SHALL be able to arrange nodes, add existing elements, and remove elements from the diagram without changing the model, as in the other diagram kinds.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LayoutOfBehaviourDiagrams",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::LayoutOfBehaviourDiagrams",
+    "shortName": "DED-22"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The State Transition View SHALL create start and done states, entry, do and exit actions, transitions in a transition compartment, and `exhibit state` usages, each saved at once.",
+   "geometry": {
+    "h": 100,
+    "w": 235,
+    "x": 824,
+    "y": 524
+   },
+   "id": "n15",
+   "keyword": "«requirement»",
+   "label": "<DED-72> StateAuthoring",
+   "props": {
+    "documentation": "The State Transition View SHALL create start and done states, entry, do and exit actions, transitions in a transition compartment, and `exhibit state` usages, each saved at once.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "StateAuthoring",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::StateAuthoring",
+    "shortName": "DED-72"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The General View palette SHALL offer Timeslice and Snapshot for occurrence, item and part nodes, written as `timeslice` and `snapshot` members and drawn distinctly.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 56,
+    "y": 688
+   },
+   "id": "n16",
+   "keyword": "«requirement»",
+   "label": "<DED-74> TimeslicesAndSnapshots",
+   "props": {
+    "documentation": "The General View palette SHALL offer Timeslice and Snapshot for occurrence, item and part nodes, written as `timeslice` and `snapshot` members and drawn distinctly.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TimeslicesAndSnapshots",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::TimeslicesAndSnapshots",
+    "shortName": "DED-74"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Drawing a transition or succession SHALL work when an end is a state or action nested below the owner. The text SHALL use a dotted path and the owner SHALL be the nearest common ancestor. When an end is unreachable the message SHALL say why. This is a model edit, saved at once.",
+   "geometry": {
+    "h": 100,
+    "w": 270,
+    "x": 49,
+    "y": 360
+   },
+   "id": "n17",
+   "keyword": "«requirement»",
+   "label": "<DED-29> TransitionsBetweenNestedStates",
+   "props": {
+    "documentation": "Drawing a transition or succession SHALL work when an end is a state or action nested below the owner. The text SHALL use a dotted path and the owner SHALL be the nearest common ancestor. When an end is unreachable the message SHALL say why. This is a model edit, saved at once.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TransitionsBetweenNestedStates",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::TransitionsBetweenNestedStates",
+    "shortName": "DED-29"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The General View palette SHALL create use cases, actors and include relationships, each saved at once.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 812,
+    "y": 688
+   },
+   "id": "n18",
+   "keyword": "«requirement»",
+   "label": "<DED-75> UseCasePaletteItems",
+   "props": {
+    "documentation": "The General View palette SHALL create use cases, actors and include relationships, each saved at once.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "UseCasePaletteItems",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::UseCasePaletteItems",
+    "shortName": "DED-75"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+   "geometry": {
+    "h": 100,
+    "w": 229,
+    "x": 452,
+    "y": 32
+   },
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "AutoLayout",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AutoLayout",
+    "qualifiedName": "DiagramWebviewStructure::AutoLayout"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The palette of element kinds, the Properties panel with the rows of what is inside, connected and shown elsewhere, the strip with the path, Go Up and Open Inside, and the sizes and hiding of the panels.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 438,
+    "y": 688
+   },
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "PaletteAndProperties",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The palette of element kinds, the Properties panel with the rows of what is inside, connected and shown elsewhere, the strip with the path, Go Up and Open Inside, and the sizes and hiding of the panels.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PaletteAndProperties",
+    "qualifiedName": "DiagramWebviewStructure::PaletteAndProperties"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 436,
+    "y": 360
+   },
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "DiagramState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramState",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 438,
+    "y": 196
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "DiagramViewModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramViewModel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans and reading for behaviour: successions, transitions, state actions, messages, use cases and variability.",
+   "geometry": {
+    "h": 100,
+    "w": 225,
+    "x": 454,
+    "y": 524
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "BehaviourEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans and reading for behaviour: successions, transitions, state actions, messages, use cases and variability.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "BehaviourEdits",
+    "qualifiedName": "RustCoreEditStructure::BehaviourEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+   "geometry": {
+    "h": 100,
+    "w": 232,
+    "x": 450,
+    "y": 852
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "RelationEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RelationEdits",
+    "qualifiedName": "RustCoreEditStructure::RelationEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Action Flow View SHALL create start and done nodes from the palette and an items compartment on an action node that lists and adds items.",
+   "geometry": {
+    "h": 100,
+    "w": 263,
+    "x": 53,
+    "y": 852
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<DED-71> ActionFlowStartAndDoneNodes",
+   "props": {
+    "documentation": "The Action Flow View SHALL create start and done nodes from the palette and an items compartment on an action node that lists and adds items.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ActionFlowStartAndDoneNodes",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ActionFlowStartAndDoneNodes",
+    "shortName": "DED-71"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Sequence View SHALL draw alternative messages as a frame labelled `alt` with a guard for each branch, separated by dashed lines. Two or more messages that each follow the same message by a succession, and that the model leaves unordered against each other, SHALL be the branches: the guard of the first is its name, that of the others `else`. Reply messages SHALL be drawn with a dashed line: a message is a reply when a request the other way is still open, and it closes the newest such request; any other message is a request and stays open until answered, and a reply opens nothing. A message to oneself SHALL NOT be a reply. An alternative to a reply answers the same request and closes no other. The drawing, the outline and the spoken text SHALL use this one rule.",
+   "geometry": {
+    "h": 100,
+    "w": 265,
+    "x": 809,
+    "y": 32
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<DED-62> AlternativesInTheSequenceView",
+   "props": {
+    "documentation": "The Sequence View SHALL draw alternative messages as a frame labelled `alt` with a guard for each branch, separated by dashed lines. Two or more messages that each follow the same message by a succession, and that the model leaves unordered against each other, SHALL be the branches: the guard of the first is its name, that of the others `else`. Reply messages SHALL be drawn with a dashed line: a message is a reply when a request the other way is still open, and it closes the newest such request; any other message is a request and stays open until answered, and a reply opens nothing. A message to oneself SHALL NOT be a reply. An alternative to a reply answers the same request and closes no other. The drawing, the outline and the spoken text SHALL use this one rule.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AlternativesInTheSequenceView",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::AlternativesInTheSequenceView",
+    "shortName": "DED-62"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqDiagramEditor::DiagramEditorCapability::EditActionsFromTheActionFlowView"
+}

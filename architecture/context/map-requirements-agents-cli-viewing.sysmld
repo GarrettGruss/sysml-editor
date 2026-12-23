@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "Context::EditorContext",
+  "sources": [
+    "logical/context.sysml",
+    "logical/requirements/agent-acceptance.sysml",
+    "logical/requirements/agent-integration.sysml",
+    "logical/requirements/architecture-constraints.sysml",
+    "logical/requirements/cli.sysml",
+    "logical/requirements/markdown-preview.sysml",
+    "logical/requirements/web-viewer.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqAgentAcceptance::AgentAcceptanceCapability",
+      "x": 20,
+      "y": 20,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability",
+      "x": 319,
+      "y": 20,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+      "x": 20,
+      "y": 160,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqCli::CliCapability",
+      "x": 319,
+      "y": 160,
+      "w": 249,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqMarkdownPreview::MarkdownPreviewCapability",
+      "x": 20,
+      "y": 300,
+      "w": 246,
+      "h": 84
+    },
+    {
+      "id": "n7",
+      "ref": "ReqWebViewer::WebViewerCapability",
+      "x": 306,
+      "y": 300,
+      "w": 238,
+      "h": 100
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which capabilities does the editor need to have in the area agents, command line and viewing?\nOpen a capability to see its requirements and the parts that satisfy them.",
+    "title": "Map: what is required, agents, command line and viewing"
+  }
+}

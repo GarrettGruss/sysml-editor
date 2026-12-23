@@ -1,0 +1,718 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n17:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 843
+    },
+    {
+     "x": 478,
+     "y": 843
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n17:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 818
+    },
+    {
+     "x": 296,
+     "y": 818
+    },
+    {
+     "x": 296,
+     "y": 757
+    },
+    {
+     "x": 478,
+     "y": 757
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n17:n9",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 868
+    },
+    {
+     "x": 296,
+     "y": 868
+    },
+    {
+     "x": 296,
+     "y": 929
+    },
+    {
+     "x": 478,
+     "y": 929
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "allocation",
+   "target": "n9"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n15:n10",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 605
+    },
+    {
+     "x": 475,
+     "y": 605
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "allocation",
+   "target": "n10"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n15:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 630
+    },
+    {
+     "x": 293,
+     "y": 630
+    },
+    {
+     "x": 293,
+     "y": 691
+    },
+    {
+     "x": 475,
+     "y": 691
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n15:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 580
+    },
+    {
+     "x": 293,
+     "y": 580
+    },
+    {
+     "x": 293,
+     "y": 519
+    },
+    {
+     "x": 475,
+     "y": 519
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "allocation",
+   "target": "n8"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n14:n13",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 272,
+     "y": 342
+    },
+    {
+     "x": 288,
+     "y": 342
+    },
+    {
+     "x": 288,
+     "y": 281
+    },
+    {
+     "x": 470,
+     "y": 281
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "allocation",
+   "target": "n13"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n14:n2",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 272,
+     "y": 367
+    },
+    {
+     "x": 470,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "allocation",
+   "target": "n2"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n14:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 272,
+     "y": 392
+    },
+    {
+     "x": 288,
+     "y": 392
+    },
+    {
+     "x": 288,
+     "y": 453
+    },
+    {
+     "x": 470,
+     "y": 453
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "allocation",
+   "target": "n4"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n16:n11",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 252,
+     "y": 104
+    },
+    {
+     "x": 268,
+     "y": 104
+    },
+    {
+     "x": 268,
+     "y": 43
+    },
+    {
+     "x": 450,
+     "y": 43
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "allocation",
+   "target": "n11"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n16:n12",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 252,
+     "y": 129
+    },
+    {
+     "x": 450,
+     "y": 129
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "allocation",
+   "target": "n12"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n16:n3",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 252,
+     "y": 154
+    },
+    {
+     "x": 268,
+     "y": 154
+    },
+    {
+     "x": 268,
+     "y": 215
+    },
+    {
+     "x": 450,
+     "y": 215
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "allocation",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Edit planner own?\nPlan core owns 9 modules; the 3 with most entry points are shown, 6 more are in crates/sysml-core/src/edit (6).\nRename move owns 9 modules; the 3 with most entry points are shown, 6 more are in crates/sysml-core/src/edit (6).\nRelation edits owns 8 modules; the 3 with most entry points are shown, 5 more are in crates/sysml-core/src/edit (5).",
+  "title": "Code ownership: Edit planner: Plan core, Property edits, Rename move and Relation edits"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 225,
+    "x": 475,
+    "y": 582
+   },
+   "id": "n10",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__edit__settype",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__edit__settype",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__edit__settype"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 242,
+    "x": 450,
+    "y": 20
+   },
+   "id": "n11",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__edit__shorthand",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__edit__shorthand",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__edit__shorthand"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 227,
+    "x": 450,
+    "y": 106
+   },
+   "id": "n12",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__edit__tagging",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__edit__tagging",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__edit__tagging"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 205,
+    "x": 470,
+    "y": 258
+   },
+   "id": "n13",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__edit__text",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__edit__text",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__edit__text"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 20,
+    "y": 317
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "PlanCore",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PlanCore",
+    "qualifiedName": "RustCoreEditStructure::PlanCore"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Plans that change one property of one element: its short name, multiplicity, visibility, type or direction.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 555
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "PropertyEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans that change one property of one element: its short name, multiplicity, visibility, type or direction.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PropertyEdits",
+    "qualifiedName": "RustCoreEditStructure::PropertyEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+   "geometry": {
+    "h": 100,
+    "w": 232,
+    "x": 20,
+    "y": 79
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "RelationEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RelationEdits",
+    "qualifiedName": "RustCoreEditStructure::RelationEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 793
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n17",
+   "keyword": "«part def»",
+   "label": "RenameMove",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RenameMove",
+    "qualifiedName": "RustCoreEditStructure::RenameMove"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 237,
+    "x": 470,
+    "y": 344
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__edit__comment",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__edit__comment",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__edit__comment"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 229,
+    "x": 450,
+    "y": 192
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__edit__connect",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__edit__connect",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__edit__connect"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 207,
+    "x": 470,
+    "y": 430
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__edit__decl",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__edit__decl",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__edit__decl"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 263,
+    "x": 478,
+    "y": 820
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__edit__delete_impact",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__edit__delete_impact",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__edit__delete_impact"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 234,
+    "x": 475,
+    "y": 668
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__edit__direction",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__edit__direction",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__edit__direction"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 208,
+    "x": 478,
+    "y": 734
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__edit__nest",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__edit__nest",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__edit__nest"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 217,
+    "x": 475,
+    "y": 496
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__edit__props",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__edit__props",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__edit__props"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 226,
+    "x": 478,
+    "y": 906
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__edit__rename",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__edit__rename",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__edit__rename"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "RustCoreEditStructure::EditPlanner"
+}

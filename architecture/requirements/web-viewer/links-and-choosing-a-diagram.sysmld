@@ -1,0 +1,252 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqWebViewer::WebViewerCapability",
+  "sources": [
+    "logical/requirements/web-viewer.sysml",
+    "logical/structure/web-viewer.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqWebViewer::WebViewerCapability::Links",
+      "x": 472,
+      "y": 191,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqWebViewer::WebViewerCapability::LinksThatDoNotMatch",
+      "x": 472,
+      "y": 331,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqWebViewer::WebViewerCapability::SeveralDiagramsOrNone",
+      "x": 472,
+      "y": 20,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "WebViewerStructure::ViewerData",
+      "x": 20,
+      "y": 168,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "WebViewerStructure::ViewerPage",
+      "x": 22,
+      "y": 28,
+      "w": 258,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::LinksThatDoNotMatch",
+          "WebViewerStructure::ViewerData"
+        ]
+      },
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 243
+        },
+        {
+          "x": 296,
+          "y": 243
+        },
+        {
+          "x": 296,
+          "y": 395
+        },
+        {
+          "x": 412,
+          "y": 395
+        },
+        {
+          "x": 412,
+          "y": 398
+        },
+        {
+          "x": 472,
+          "y": 398
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::LinksThatDoNotMatch",
+          "WebViewerStructure::ViewerPage"
+        ]
+      },
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 103
+        },
+        {
+          "x": 310,
+          "y": 103
+        },
+        {
+          "x": 310,
+          "y": 364
+        },
+        {
+          "x": 472,
+          "y": 364
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::SeveralDiagramsOrNone",
+          "WebViewerStructure::ViewerData"
+        ]
+      },
+      "source": "n5",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 193
+        },
+        {
+          "x": 418,
+          "y": 193
+        },
+        {
+          "x": 418,
+          "y": 87
+        },
+        {
+          "x": 472,
+          "y": 87
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::SeveralDiagramsOrNone",
+          "WebViewerStructure::ViewerPage"
+        ]
+      },
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 53
+        },
+        {
+          "x": 472,
+          "y": 53
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::Links",
+          "WebViewerStructure::ViewerData"
+        ]
+      },
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 218
+        },
+        {
+          "x": 302,
+          "y": 218
+        },
+        {
+          "x": 302,
+          "y": 255
+        },
+        {
+          "x": 412,
+          "y": 255
+        },
+        {
+          "x": 412,
+          "y": 258
+        },
+        {
+          "x": 472,
+          "y": 258
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::Links",
+          "WebViewerStructure::ViewerPage"
+        ]
+      },
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 78
+        },
+        {
+          "x": 320,
+          "y": 78
+        },
+        {
+          "x": 320,
+          "y": 224
+        },
+        {
+          "x": 472,
+          "y": 224
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about links and choosing a diagram (web viewer), and which parts do it?\nWVW: A read-only web page in the gallery that draws a release's diagrams in a browser, without VS Code or a language server.",
+    "title": "Web viewer: links and choosing a diagram"
+  }
+}

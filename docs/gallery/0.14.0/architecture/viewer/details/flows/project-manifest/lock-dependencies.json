@@ -1,0 +1,725 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "typeLockCommand"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "name": "[not onlyVerify]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "verifyOnly"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "writeLock : WriteLockFile"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "name": "[onlyVerify]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "verifyOnly"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "compareLock : CheckLockFresh"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "compareLock : CheckLockFresh"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "lockCheck"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession",
+  "name": "[lockIsCurrent]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "lockCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "printLockResult : WrapInEnvelope"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession",
+  "name": "[not lockIsCurrent]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "lockCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "reportStaleLock : WrapInEnvelope"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession flow",
+  "name": "lockWritten : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "writeLock : WriteLockFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "printLockResult : WrapInEnvelope"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "succession flow",
+  "name": "lockOutput : Envelope",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "printLockResult : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readOutcome"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "succession flow",
+  "name": "problemOutput : Envelope",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "reportProblems : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readOutcome"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "typedLock : CommandArguments",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "typeLockCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "lockDependencies : LockDependenciesCommand"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "succession flow",
+  "name": "staleOutput : Envelope",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "reportStaleLock : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readOutcome"
+   }
+  ]
+ },
+ "e21": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readOutcome"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "askManifest : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "lockDependencies : LockDependenciesCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readManifest : ParseManifest"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readManifest : ParseManifest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readLock : ReadLockFile"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readLock : ReadLockFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "resolveDependencies : ResolveDependencies"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "resolveDependencies : ResolveDependencies"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "canResolve"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[not dependenciesResolve]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "canResolve"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "reportProblems : WrapInEnvelope"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "name": "[dependenciesResolve]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "canResolve"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "verifyOnly"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The command reads the manifest and the existing lock and resolves the dependencies; dependencies that do not resolve end it with exit code 1 before any lock is written. sysml lock and sysml sync then write the lock file, while --locked and --frozen only compare and stop with exit code 1 when it is out of date (--frozen also refuses at once when the lock lacks a dependency).",
+  "kind": "action def",
+  "name": "LockDependenciesFlow",
+  "owner": "FlowProjectManifest",
+  "qualifiedName": "FlowProjectManifest::LockDependenciesFlow"
+ },
+ "n10": {
+  "documentation": "The command says that sysml.lock is out of date and exits with 1, without writing it.",
+  "kind": "perform",
+  "name": "reportStaleLock",
+  "owner": "FlowProjectManifest::LockDependenciesFlow::cli",
+  "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::cli::reportStaleLock",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "lockCheck"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readOutcome"
+   }
+  ],
+  "type": "FnCli::Commands::WrapInEnvelope"
+ },
+ "n11": {
+  "documentation": "The core reads and checks the manifest.",
+  "kind": "perform",
+  "name": "readManifest",
+  "owner": "FlowProjectManifest::LockDependenciesFlow::rustCore",
+  "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::rustCore::readManifest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "readLock : ReadLockFile"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "lockDependencies : LockDependenciesCommand"
+   }
+  ],
+  "type": "FnRustCore::Manifests::ParseManifest"
+ },
+ "n12": {
+  "documentation": "The core reads the existing lock file, or reports that it is missing or not valid.",
+  "kind": "perform",
+  "name": "readLock",
+  "owner": "FlowProjectManifest::LockDependenciesFlow::rustCore",
+  "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::rustCore::readLock",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readManifest : ParseManifest"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "resolveDependencies : ResolveDependencies"
+   }
+  ],
+  "type": "FnRustCore::Manifests::ReadLockFile"
+ },
+ "n13": {
+  "documentation": "The core resolves every dependency and places each failure on the manifest key that leads to it.",
+  "kind": "perform",
+  "name": "resolveDependencies",
+  "owner": "FlowProjectManifest::LockDependenciesFlow::rustCore",
+  "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::rustCore::resolveDependencies",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "canResolve"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readLock : ReadLockFile"
+   }
+  ],
+  "type": "FnRustCore::Scoping::ResolveDependencies"
+ },
+ "n14": {
+  "documentation": "The core writes the lock file for what was resolved.",
+  "kind": "perform",
+  "name": "writeLock",
+  "owner": "FlowProjectManifest::LockDependenciesFlow::rustCore",
+  "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::rustCore::writeLock",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "verifyOnly"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "printLockResult : WrapInEnvelope"
+   }
+  ],
+  "type": "FnRustCore::Manifests::WriteLockFile"
+ },
+ "n15": {
+  "documentation": "The core compares the lock file with the manifest, the content of each package and the standard library of this build.",
+  "kind": "perform",
+  "name": "compareLock",
+  "owner": "FlowProjectManifest::LockDependenciesFlow::rustCore",
+  "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::rustCore::compareLock",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "lockCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "verifyOnly"
+   }
+  ],
+  "type": "FnRustCore::Manifests::CheckLockFresh"
+ },
+ "n16": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "typeLockCommand"
+   }
+  ]
+ },
+ "n17": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readOutcome"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "canResolve",
+  "owner": "FlowProjectManifest::LockDependenciesFlow",
+  "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::canResolve",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "reportProblems : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "resolveDependencies : ResolveDependencies"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "verifyOnly"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "decide",
+  "name": "verifyOnly",
+  "owner": "FlowProjectManifest::LockDependenciesFlow",
+  "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::verifyOnly",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "canResolve"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "compareLock : CheckLockFresh"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "writeLock : WriteLockFile"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "decide",
+  "name": "lockCheck",
+  "owner": "FlowProjectManifest::LockDependenciesFlow",
+  "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::lockCheck",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "compareLock : CheckLockFresh"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "printLockResult : WrapInEnvelope"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "reportStaleLock : WrapInEnvelope"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The modeler, or a pipeline script, types sysml lock or sysml sync, with --locked or --frozen to only verify.",
+  "kind": "perform",
+  "name": "typeLockCommand",
+  "owner": "FlowProjectManifest::LockDependenciesFlow::modeler",
+  "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::modeler::typeLockCommand",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "lockDependencies : LockDependenciesCommand"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The reader of the output sees the result and the exit code.",
+  "kind": "perform",
+  "name": "readOutcome",
+  "owner": "FlowProjectManifest::LockDependenciesFlow::modeler",
+  "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::modeler::readOutcome",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "printLockResult : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "reportProblems : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "reportStaleLock : WrapInEnvelope"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The command starts sysml lock, sysml sync, or either of them with --locked or --frozen.",
+  "kind": "perform",
+  "name": "lockDependencies",
+  "owner": "FlowProjectManifest::LockDependenciesFlow::cli",
+  "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::cli::lockDependencies",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readManifest : ParseManifest"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "typeLockCommand"
+   }
+  ],
+  "type": "FnCli::Manifests::LockDependenciesCommand"
+ },
+ "n8": {
+  "documentation": "The command says that sysml.lock was written or is up to date, with exit code 0.",
+  "kind": "perform",
+  "name": "printLockResult",
+  "owner": "FlowProjectManifest::LockDependenciesFlow::cli",
+  "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::cli::printLockResult",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "lockCheck"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readOutcome"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "writeLock : WriteLockFile"
+   }
+  ],
+  "type": "FnCli::Commands::WrapInEnvelope"
+ },
+ "n9": {
+  "documentation": "The command prints the dependencies that do not resolve, each on its manifest key, and exits with 1; no lock file is written.",
+  "kind": "perform",
+  "name": "reportProblems",
+  "owner": "FlowProjectManifest::LockDependenciesFlow::cli",
+  "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::cli::reportProblems",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "canResolve"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readOutcome"
+   }
+  ],
+  "type": "FnCli::Commands::WrapInEnvelope"
+ },
+ "pin:n10:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n10:envelope": {
+  "kind": "item",
+  "name": "envelope",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+  "type": "Envelope"
+ },
+ "pin:n11:projectManifest": {
+  "kind": "item",
+  "name": "projectManifest",
+  "owner": "FnRustCore::Manifests::ParseManifest",
+  "qualifiedName": "FnRustCore::Manifests::ParseManifest::projectManifest",
+  "type": "ProjectManifest"
+ },
+ "pin:n12:lockFile": {
+  "kind": "item",
+  "name": "lockFile",
+  "owner": "FnRustCore::Manifests::ReadLockFile",
+  "qualifiedName": "FnRustCore::Manifests::ReadLockFile::lockFile",
+  "type": "LockFile"
+ },
+ "pin:n13:dependencyResolution": {
+  "kind": "item",
+  "name": "dependencyResolution",
+  "owner": "FnRustCore::Scoping::ResolveDependencies",
+  "qualifiedName": "FnRustCore::Scoping::ResolveDependencies::dependencyResolution",
+  "type": "DependencyResolution"
+ },
+ "pin:n13:projectManifest": {
+  "kind": "item",
+  "name": "projectManifest",
+  "owner": "FnRustCore::Scoping::ResolveDependencies",
+  "qualifiedName": "FnRustCore::Scoping::ResolveDependencies::projectManifest",
+  "type": "ProjectManifest"
+ },
+ "pin:n14:dependencyResolution": {
+  "kind": "item",
+  "name": "dependencyResolution",
+  "owner": "FnRustCore::Manifests::WriteLockFile",
+  "qualifiedName": "FnRustCore::Manifests::WriteLockFile::dependencyResolution",
+  "type": "DependencyResolution"
+ },
+ "pin:n14:lockFile": {
+  "kind": "item",
+  "name": "lockFile",
+  "owner": "FnRustCore::Manifests::WriteLockFile",
+  "qualifiedName": "FnRustCore::Manifests::WriteLockFile::lockFile",
+  "type": "LockFile"
+ },
+ "pin:n15:dependencyResolution": {
+  "kind": "item",
+  "name": "dependencyResolution",
+  "owner": "FnRustCore::Manifests::CheckLockFresh",
+  "qualifiedName": "FnRustCore::Manifests::CheckLockFresh::dependencyResolution",
+  "type": "DependencyResolution"
+ },
+ "pin:n15:lockFile": {
+  "kind": "item",
+  "name": "lockFile",
+  "owner": "FnRustCore::Manifests::CheckLockFresh",
+  "qualifiedName": "FnRustCore::Manifests::CheckLockFresh::lockFile",
+  "type": "LockFile"
+ },
+ "pin:n7:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Manifests::LockDependenciesCommand",
+  "qualifiedName": "FnCli::Manifests::LockDependenciesCommand::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n7:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnCli::Manifests::LockDependenciesCommand",
+  "qualifiedName": "FnCli::Manifests::LockDependenciesCommand::commandArguments",
+  "type": "CommandArguments"
+ },
+ "pin:n8:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n8:envelope": {
+  "kind": "item",
+  "name": "envelope",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+  "type": "Envelope"
+ },
+ "pin:n9:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n9:envelope": {
+  "kind": "item",
+  "name": "envelope",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+  "type": "Envelope"
+ }
+}

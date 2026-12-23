@@ -1,0 +1,112 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "viewerDataFiles",
+   "points": [
+    {
+     "x": 221,
+     "y": 149
+    },
+    {
+     "x": 345,
+     "y": 149
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n2"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the parts of Web viewer work together?\nThe code of the leaves is in: Code ownership: Web viewer.",
+  "title": "Web viewer: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The published gallery of acceptance results, which holds the report, the generated document and the diagrams of each acceptance run by version: a read-only diagram viewer page that runs in a browser without VS Code, and the scripts that write its data and build the gallery pages.",
+   "geometry": {
+    "h": 162,
+    "w": 486,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "WebViewer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The published gallery of acceptance results, which holds the report, the generated document and the diagrams of each acceptance run by version: a read-only diagram viewer page that runs in a browser without VS Code, and the scripts that write its data and build the gallery pages.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "WebViewer",
+    "qualifiedName": "WebViewerStructure::WebViewer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 131,
+    "x": 325,
+    "y": 106
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "viewerUi : ViewerUi",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "viewerUi",
+    "qualifiedName": "WebViewerStructure::WebViewer::viewerUi",
+    "type": "ViewerUi"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 171,
+    "x": 30,
+    "y": 106
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "galleryBuild : GalleryBuild",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "galleryBuild",
+    "qualifiedName": "WebViewerStructure::WebViewer::galleryBuild",
+    "type": "GalleryBuild"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "WebViewerStructure::WebViewer"
+}

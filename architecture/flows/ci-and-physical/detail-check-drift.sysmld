@@ -1,0 +1,166 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FnCompositeCiAndPhysical::CheckDriftDetail",
+  "sources": [
+    "logical/flows/ci-and-physical.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FnCompositeCiAndPhysical::CheckDriftDetail",
+      "x": 20,
+      "y": 20,
+      "w": 899,
+      "h": 532
+    },
+    {
+      "id": "n2",
+      "ref": "FnCompositeCiAndPhysical::CheckDriftDetail::physicalRun::readFilesOfProject",
+      "x": 135,
+      "y": 176,
+      "w": 263,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FnCompositeCiAndPhysical::CheckDriftDetail::driftCheck::findUnallocatedAndUntraced",
+      "x": 515,
+      "y": 168,
+      "w": 306,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FnCompositeCiAndPhysical::CheckDriftDetail::driftCheck::findInterfaceGaps",
+      "x": 519,
+      "y": 356,
+      "w": 297,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "locator": {
+        "owner": "FnCompositeCiAndPhysical::CheckDriftDetail",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 232,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "locator": {
+        "owner": "FnCompositeCiAndPhysical::CheckDriftDetail",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 409,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FnCompositeCiAndPhysical::CheckDriftDetail",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "physicalRun.readFilesOfProject"
+        ]
+      },
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 63,
+          "y": 262
+        },
+        {
+          "x": 155,
+          "y": 262
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FnCompositeCiAndPhysical::CheckDriftDetail::fileTexts",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 418,
+          "y": 262
+        },
+        {
+          "x": 535,
+          "y": 262
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FnCompositeCiAndPhysical::CheckDriftDetail",
+        "kind": "succession",
+        "ends": [
+          "driftCheck.findUnallocatedAndUntraced",
+          "driftCheck.findInterfaceGaps"
+        ]
+      },
+      "source": "n3",
+      "target": "n4",
+      "points": [
+        {
+          "x": 687.5,
+          "y": 336
+        },
+        {
+          "x": 687.5,
+          "y": 376
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FnCompositeCiAndPhysical::CheckDriftDetail",
+        "kind": "succession",
+        "ends": [
+          "driftCheck.findInterfaceGaps",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n6",
+      "points": [
+        {
+          "x": 539,
+          "y": 442
+        },
+        {
+          "x": 66,
+          "y": 442
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "",
+    "title": "Detail of a step: Check drift"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

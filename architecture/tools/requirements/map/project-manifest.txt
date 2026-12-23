@@ -1,0 +1,27 @@
+L PMF-01 | Scope | crates/sysml-core/src/project.rs | find_project_root | nearest project root, files selected by scope @@ Project manifest and discovery
+L PMF-01 | Manifest | crates/sysml-core/src/manifest.rs | CODE_MANIFEST_PARSE | parse_manifest: [project] name and version @@ Project manifest and discovery
+L PMF-02 | Scope | crates/sysml-core/src/project.rs | skipped_dir | scope globs, extra exclude, hidden folders skipped @@ Scope settings
+L PMF-02 | Manifest | crates/sysml-core/src/manifest.rs | Scope | [scope] include and exclude with defaults @@ Scope settings
+L PMF-03 | Scope | crates/sysml-core/src/resolver.rs | resolve_dependencies | dependency resolution: path, library folders, bundled projects @@ Dependencies
+L PMF-03 | Manifest | crates/sysml-core/src/manifest.rs | CODE_DEPENDENCY_NAME_MISMATCH | name = range and name = { path, version } @@ Dependencies
+L PMF-04 | Manifest | crates/sysml-core/src/manifest.rs | parse_range | manifest and dependency diagnostics with key ranges @@ Dependency diagnostics
+L PMF-04 | ManifestCommands | crates/sysml-cli/src/project_cmd.rs | project_root | project check exits non-zero on errors @@ Dependency diagnostics
+L PMF-05 | ManifestCommands | crates/sysml-cli/src/project_cmd.rs | model_files | init (starter model, --from-folder, --lib) @@ Project initialisation
+L PMF-06 | ManifestCommands | crates/sysml-cli/src/project_cmd.rs | add | add and remove edit the manifest in place with toml_edit @@ Editing dependencies from the CLI
+L PMF-07 | Manifest | crates/sysml-core/src/lock.rs | LOCK_FILE | lock file with SHA-256 hashes and bundled versions @@ Lock file and sync
+L PMF-07 | ManifestCommands | crates/sysml-cli/src/project_cmd.rs | lock | lock and sync @@ Lock file and sync
+L PMF-08 | ManifestCommands | crates/sysml-cli/src/project_cmd.rs | lock | lock with --locked and --frozen @@ Locked and frozen runs
+L PMF-08 | Manifest | crates/sysml-core/src/lock.rs | CODE_LOCK_STALE | lock-stale diagnostic @@ Locked and frozen runs
+L PMF-09 | ManifestCommands | crates/sysml-cli/src/project_cmd.rs | project_root | tree and project check @@ Dependency tree and project check
+L PMF-10 | Dispatch | crates/sysml-cli/src/args.rs | ProjectAction | --project, --workspace alias, --no-project @@ Project selection in the CLI
+L PMF-10 | ManifestCommands | crates/sysml-cli/src/project_cmd.rs | project_root | nearest manifest upward from the current directory @@ Project selection in the CLI
+L PMF-11 | ServerLink | src/client/project-commands.ts | registerProjectCommands | SysML: Initialise Project runs sysml init @@ Editor project support
+L PMF-11 | Activation | src/extension.ts | manifests | manifest watcher reloads the projects without reloading the window @@ Editor project support
+L PMF-12 | ElementIds | crates/sysml-core/src/ids/sidecar.rs | path_for | ID file at the project root with relative paths @@ Stable ids and diagrams in a project
+L PMF-12 | ProjectState | crates/sysml-ls/src/projects.rs | named_files | ID file of the project's own files only @@ Stable ids and diagrams in a project
+L PMF-13 | Kpar | crates/sysml-core/src/kpar.rs | PROJECT_JSON | export: .project.json, .meta.json, checksum, with_diagrams @@ KerML project interchange export
+L PMF-14 | Kpar | crates/sysml-core/src/kpar.rs | PROJECT_JSON | import: files and sysml.toml from .project.json, unsupported entries reported @@ KerML project interchange import
+L PMF-13 | ManifestCommands | crates/sysml-cli/src/project_cmd.rs | export | sysml export --kpar @@ KerML project interchange export
+L PMF-14 | ManifestCommands | crates/sysml-cli/src/project_cmd.rs | import | sysml import @@ KerML project interchange import
+L REQ:Files named on the command line | Dispatch | crates/sysml-cli/src/commands.rs | rebase | file names are read against the folder the command was started in
+L REQ:Files named on the command line | CheckAndFormat | crates/sysml-cli/src/check_cmd.rs | run | check reports on the named files and still reads all files

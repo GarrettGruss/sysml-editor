@@ -1,0 +1,442 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow",
+  "sources": [
+    "logical/flows/diagram-authoring.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1220,
+      "h": 1192
+    },
+    {
+      "id": "n10",
+      "ref": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host::recordUndo",
+      "x": 887,
+      "y": 726,
+      "w": 257,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host::dropStale",
+      "x": 890,
+      "y": 876,
+      "w": 251,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host::buildView",
+      "x": 898,
+      "y": 1016,
+      "w": 235,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 208,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1069,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::drawingIsCurrent",
+      "x": 996,
+      "y": 474,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::modeler::dragNode",
+      "x": 137,
+      "y": 176,
+      "w": 234,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::modeler::seeDiagram",
+      "x": 128,
+      "y": 1032,
+      "w": 252,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::page::moveNode",
+      "x": 512,
+      "y": 152,
+      "w": 239,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::page::sendEdit",
+      "x": 510,
+      "y": 324,
+      "w": 243,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::page::drawDiagram",
+      "x": 527,
+      "y": 1024,
+      "w": 209,
+      "h": 116,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host::checkEdit",
+      "x": 903,
+      "y": 324,
+      "w": 226,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host::applyLayout",
+      "x": 900,
+      "y": 554,
+      "w": 231,
+      "h": 132,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.dragNode"
+        ]
+      },
+      "source": "n13",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 238
+        },
+        {
+          "x": 157,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.dropStale",
+          "host.buildView"
+        ]
+      },
+      "source": "n11",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1035.5,
+          "y": 996
+        },
+        {
+          "x": 1035.5,
+          "y": 1036
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::viewModel",
+      "source": "n12",
+      "target": "n7",
+      "points": [
+        {
+          "x": 918,
+          "y": 1102
+        },
+        {
+          "x": 756,
+          "y": 1102
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::movedNode",
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 547,
+          "y": 1102
+        },
+        {
+          "x": 400,
+          "y": 1102
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeDiagram",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n14",
+      "points": [
+        {
+          "x": 148,
+          "y": 1102
+        },
+        {
+          "x": 66,
+          "y": 1102
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::drag",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 391,
+          "y": 238
+        },
+        {
+          "x": 532,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "page.moveNode",
+          "page.sendEdit"
+        ]
+      },
+      "source": "n5",
+      "target": "n6",
+      "points": [
+        {
+          "x": 651.5,
+          "y": 304
+        },
+        {
+          "x": 651.5,
+          "y": 344
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::layoutEdit",
+      "source": "n6",
+      "target": "n8",
+      "points": [
+        {
+          "x": 773,
+          "y": 399
+        },
+        {
+          "x": 923,
+          "y": 399
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.checkEdit",
+          "drawingIsCurrent"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1035.5,
+          "y": 454
+        },
+        {
+          "x": 1035.5,
+          "y": 494
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.applyLayout"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1016,
+          "y": 514
+        },
+        {
+          "x": 996,
+          "y": 514
+        },
+        {
+          "x": 996,
+          "y": 574
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.dropStale"
+        ]
+      },
+      "source": "n2",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1056,
+          "y": 514
+        },
+        {
+          "x": 1180,
+          "y": 514
+        },
+        {
+          "x": 1180,
+          "y": 916
+        },
+        {
+          "x": 1161,
+          "y": 916
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.applyLayout",
+          "host.recordUndo"
+        ]
+      },
+      "source": "n9",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1035.5,
+          "y": 706
+        },
+        {
+          "x": 1035.5,
+          "y": 746
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.recordUndo",
+          "host.buildView"
+        ]
+      },
+      "source": "n10",
+      "target": "n12",
+      "points": [
+        {
+          "x": 907,
+          "y": 820
+        },
+        {
+          "x": 884,
+          "y": 820
+        },
+        {
+          "x": 884,
+          "y": 1052
+        },
+        {
+          "x": 918,
+          "y": 1052
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler moves, resizes or reroutes nodes and lines on a diagram.  Only the diagram changes, never the model, and nothing is saved until the modeler saves.",
+    "title": "Flow: Move node on diagram"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

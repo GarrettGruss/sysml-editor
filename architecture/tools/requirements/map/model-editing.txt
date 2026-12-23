@@ -1,0 +1,21 @@
+L MED-01 | RelationEdits | crates/sysml-core/src/edit/kinds.rs | relationship_kinds | relationship_kinds with reasons @@ Valid relationship kinds only
+L MED-02 | RelationEdits | crates/sysml-core/src/edit/connect.rs | end_text | relationship plans written to the text @@ Relationship is saved at once and undoable
+L MED-02 | ModelEditHost | src/model-service/vscode-host.ts | savedText | save at once; undo as one step @@ Relationship is saved at once and undoable
+L MED-03 | RelationEdits | crates/sysml-core/src/edit/redefine.rs | plan_redefine | redefinition plan, inherited feature untouched @@ Redefine an inherited feature
+L MED-04 | RenameMove | crates/sysml-core/src/edit/find_replace.rs | FindReplacePreview | find and replace plan with preview @@ Find and replace with preview
+L MED-05 | RenameMove | crates/sysml-core/src/edit/duplicate.rs | plan_duplicate | duplicate plan @@ Duplicate an element
+L MED-06 | RelationEdits | crates/sysml-core/src/edit/shorthand.rs | parse_shorthand | label shorthand parse and apply @@ Label shorthand
+L MED-07 | PropertiesState | src/model-service/properties.ts | FieldChanges | FieldChanges visibility @@ Visibility and model browser
+L MED-07 | ModelService | src/model-service/browser.ts | BrowsePick | browserLevel picks referenced elements @@ Visibility and model browser
+L MED-08 | RelationEdits | crates/sysml-core/src/edit/redefine.rs | resolve_redefine_path | nested path such as engine.power @@ Nested redefinition
+L MED-09 | RelationEdits | crates/sysml-core/src/edit/expression.rs | plan_set_expression | expression plans, invalid text refused @@ Edit expressions
+L MED-09 | SidebarViews | src/webview/properties/render.ts | field | expression field with hint and Update @@ Edit expressions
+L MED-10 | RenameMove | crates/sysml-core/src/edit/export_package.rs | plan_export_package | export a package to its own file @@ Export a package
+L MED-10 | TreeActions | src/tree/templates.ts | FileTemplate | new file from a template @@ Export a package
+L MED-11 | BehaviourEdits | crates/sysml-core/src/edit/variability.rs | plan_add_variant | variation and variant plans @@ Variability and requirement parts
+L MED-11 | RequirementEdits | crates/sysml-core/src/edit/requirement_parts.rs | plan_add_framed_concern | require, assume, stakeholder, frame concern @@ Variability and requirement parts
+L MED-04 | ModelEditHost | src/model-service/interactive.ts | FindReplaceItem | the list shown before applying @@ Find and replace with preview
+L MED-05 | ModelService | src/model-service/service.ts | duplicate | the duplicate operation @@ Duplicate an element
+L MED-06 | SharedFormat | src/shared/shorthand-parse.ts | parseShorthand | the shorthand parser of the diagram label @@ Label shorthand
+L MED-08 | ModelService | src/model-service/service.ts | inheritedPath | nested path of an inherited feature @@ Nested redefinition
+L MED-07 | PropertyEdits | crates/sysml-core/src/edit/props.rs | plan_set_visibility | public, private or protected @@ Visibility and model browser

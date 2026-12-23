@@ -1,0 +1,199 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "DiagramWebviewStructure::Interaction",
+  "sources": [
+    "logical/structure/diagram-webview.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "DiagramWebviewStructure::Gestures",
+      "x": 20,
+      "y": 79,
+      "w": 254,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "DiagramWebviewStructure::Keyboard",
+      "x": 20,
+      "y": 317,
+      "w": 259,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "PhysicalModel::src_webview_diagram_connect",
+      "x": 472,
+      "y": 106,
+      "w": 201,
+      "h": 46
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::src_webview_diagram_find",
+      "x": 477,
+      "y": 258,
+      "w": 177,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::src_webview_diagram_interaction",
+      "x": 472,
+      "y": 192,
+      "w": 216,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::src_webview_diagram_key_modes",
+      "x": 477,
+      "y": 344,
+      "w": 220,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "PhysicalModel::src_webview_diagram_lasso",
+      "x": 472,
+      "y": 20,
+      "w": 185,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "PhysicalModel::src_webview_diagram_menu",
+      "x": 477,
+      "y": 430,
+      "w": 187,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n2:n4": {
+      "points": [
+        {
+          "x": 274,
+          "y": 129
+        },
+        {
+          "x": 472,
+          "y": 129
+        }
+      ]
+    },
+    "d:allocation:n2:n6": {
+      "points": [
+        {
+          "x": 274,
+          "y": 154
+        },
+        {
+          "x": 290,
+          "y": 154
+        },
+        {
+          "x": 290,
+          "y": 215
+        },
+        {
+          "x": 472,
+          "y": 215
+        }
+      ]
+    },
+    "d:allocation:n2:n8": {
+      "points": [
+        {
+          "x": 274,
+          "y": 104
+        },
+        {
+          "x": 290,
+          "y": 104
+        },
+        {
+          "x": 290,
+          "y": 43
+        },
+        {
+          "x": 472,
+          "y": 43
+        }
+      ]
+    },
+    "d:allocation:n3:n5": {
+      "points": [
+        {
+          "x": 279,
+          "y": 342
+        },
+        {
+          "x": 295,
+          "y": 342
+        },
+        {
+          "x": 295,
+          "y": 281
+        },
+        {
+          "x": 477,
+          "y": 281
+        }
+      ]
+    },
+    "d:allocation:n3:n7": {
+      "points": [
+        {
+          "x": 279,
+          "y": 367
+        },
+        {
+          "x": 477,
+          "y": 367
+        }
+      ]
+    },
+    "d:allocation:n3:n9": {
+      "points": [
+        {
+          "x": 279,
+          "y": 392
+        },
+        {
+          "x": 295,
+          "y": 392
+        },
+        {
+          "x": 295,
+          "y": 453
+        },
+        {
+          "x": 477,
+          "y": 453
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Interaction own?\nGestures owns 7 modules; the 3 with most entry points are shown, 4 more are in src/webview/diagram (4).\nKeyboard owns 7 modules; the 3 with most entry points are shown, 4 more are in src/webview/diagram (4).",
+    "title": "Code ownership: Interaction"
+  }
+}

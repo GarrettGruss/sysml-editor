@@ -1,0 +1,302 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 109.33
+    },
+    {
+     "x": 311,
+     "y": 109.33
+    },
+    {
+     "x": 311,
+     "y": 347
+    },
+    {
+     "x": 471,
+     "y": 347
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 117.33
+    },
+    {
+     "x": 303,
+     "y": 117.33
+    },
+    {
+     "x": 303,
+     "y": 372
+    },
+    {
+     "x": 471,
+     "y": 372
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 100.67
+    },
+    {
+     "x": 319,
+     "y": 100.67
+    },
+    {
+     "x": 319,
+     "y": 322
+    },
+    {
+     "x": 471,
+     "y": 322
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 134
+    },
+    {
+     "x": 295,
+     "y": 134
+    },
+    {
+     "x": 295,
+     "y": 490
+    },
+    {
+     "x": 471,
+     "y": 490
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 67.33
+    },
+    {
+     "x": 471,
+     "y": 67.33
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 84
+    },
+    {
+     "x": 327,
+     "y": 84
+    },
+    {
+     "x": 327,
+     "y": 210
+    },
+    {
+     "x": 471,
+     "y": 210
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "Which capabilities does Language server serve?\nLanguage server also helps to satisfy Agent integration, CLI, Model synchronization, Project manifest through its leaves (see their requirement views).",
+  "title": "Language server: the capabilities it serves"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The language server (sysml server --stdio): one process per workspace that answers the editor over the language server protocol, keeps the model of every open project in step with the editor's unsaved text, plans edits, and serves local clients such as the MCP bridge on a socket.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 50
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "LanguageServer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The language server (sysml server --stdio): one process per workspace that answers the editor over the language server protocol, keeps the model of every open project in step with the editor's unsaved text, plans edits, and serves local clients such as the MCP bridge on a socket.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "LanguageServer",
+    "qualifiedName": "LanguageServerStructure::LanguageServer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 471,
+    "y": 300
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<ARC> ArchitectureConstraintsCapability",
+   "props": {
+    "documentation": "The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ArchitectureConstraintsCapability",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+    "shortName": "ARC"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning.",
+   "geometry": {
+    "h": 100,
+    "w": 241,
+    "x": 471,
+    "y": 440
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<FMT> FormatterCapability",
+   "props": {
+    "documentation": "The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FormatterCapability",
+    "qualifiedName": "ReqFormatter::FormatterCapability",
+    "shortName": "FMT"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Rust language server and core (`sysml server`): parsing, the model index, stable IDs, edit planning and diagnostics for the extension, the CLI and agents.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 471,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<LSP> LanguageServerCapability",
+   "props": {
+    "documentation": "The Rust language server and core (`sysml server`): parsing, the model index, stable IDs, edit planning and diagnostics for the extension, the CLI and agents.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LanguageServerCapability",
+    "qualifiedName": "ReqLanguageServer::LanguageServerCapability",
+    "shortName": "LSP"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 471,
+    "y": 160
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<PSV> ProjectServersCapability",
+   "props": {
+    "documentation": "Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ProjectServersCapability",
+    "qualifiedName": "ReqProjectServers::ProjectServersCapability",
+    "shortName": "PSV"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "LanguageServerStructure::LanguageServer"
+}

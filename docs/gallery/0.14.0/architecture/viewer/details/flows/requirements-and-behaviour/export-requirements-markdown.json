@@ -1,0 +1,550 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "pressExport"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "toolCall : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askDocument : ExportRequirementsMarkdown"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeTool : RunToolRequest"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "packageToRead : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takeTool : RunToolRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readDocument : ReadRequirementsDocument"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "documentText : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readDocument : ReadRequirementsDocument"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendDocument : RunToolRequest"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "toolResult : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendDocument : RunToolRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "saveFile : ExportRequirementsMarkdown"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession flow",
+  "name": "savedFile : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "saveFile : ExportRequirementsMarkdown"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeFile"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "export : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "pressExport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendExport : SendRequirementIntent"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "exportIntent : RequirementsIntent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendExport : SendRequirementIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "guardMessage : GuardRequirementsMessage"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "guardMessage : GuardRequirementsMessage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askFile : ExportRequirementsMarkdown"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession flow",
+  "name": "saveDialog : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askFile : ExportRequirementsMarkdown"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "pickFile"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "pickFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "fileChosen"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[filePicked]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "fileChosen"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askDocument : ExportRequirementsMarkdown"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "fileChosen"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The extension first asks where to save the file; only when one is picked does it ask the server for the package as a specification document, which the core writes with numbers and a table of contents, and the extension saves it. It shows no message of its own when the file is written.",
+  "kind": "action def",
+  "name": "ExportRequirementsMarkdownFlow",
+  "owner": "FlowRequirementsAndBehaviour",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow"
+ },
+ "n10": {
+  "documentation": "The extension writes the text to the file.",
+  "kind": "perform",
+  "name": "saveFile",
+  "owner": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host::saveFile",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeFile"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendDocument : RunToolRequest"
+   }
+  ],
+  "type": "FnExtensionHost::Editor::ExportRequirementsMarkdown"
+ },
+ "n11": {
+  "documentation": "The server runs the requirements document tool on the live model.",
+  "kind": "perform",
+  "name": "takeTool",
+  "owner": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::server",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::server::takeTool",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askDocument : ExportRequirementsMarkdown"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readDocument : ReadRequirementsDocument"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::RunToolRequest"
+ },
+ "n12": {
+  "documentation": "The server answers with the text.",
+  "kind": "perform",
+  "name": "sendDocument",
+  "owner": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::server",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::server::sendDocument",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "readDocument : ReadRequirementsDocument"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "saveFile : ExportRequirementsMarkdown"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::RunToolRequest"
+ },
+ "n13": {
+  "documentation": "The core writes the package as a Markdown document with numbered sections, requirements and a table of contents.",
+  "kind": "perform",
+  "name": "readDocument",
+  "owner": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::core",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::core::readDocument",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendDocument : RunToolRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takeTool : RunToolRequest"
+   }
+  ],
+  "type": "FnRustCoreEdit::RequirementToolCalls::ReadRequirementsDocument"
+ },
+ "n14": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "pressExport"
+   }
+  ]
+ },
+ "n15": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "fileChosen"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeFile"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "fileChosen",
+  "owner": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::fileChosen",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "askDocument : ExportRequirementsMarkdown"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "pickFile"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler chooses Export Markdown in the Document view.",
+  "kind": "perform",
+  "name": "pressExport",
+  "owner": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::modeler::pressExport",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendExport : SendRequirementIntent"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler picks the file, or cancels the dialog.",
+  "kind": "perform",
+  "name": "pickFile",
+  "owner": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::modeler::pickFile",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "fileChosen"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askFile : ExportRequirementsMarkdown"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The modeler finds the Markdown file at the place he picked; the editor shows no message.",
+  "kind": "perform",
+  "name": "seeFile",
+  "owner": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::modeler::seeFile",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "saveFile : ExportRequirementsMarkdown"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The page asks the host to export the Document view.",
+  "kind": "perform",
+  "name": "sendExport",
+  "owner": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::page",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::page::sendExport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "guardMessage : GuardRequirementsMessage"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "pressExport"
+   }
+  ],
+  "type": "FnRequirementsWebview::Page::SendRequirementIntent"
+ },
+ "n7": {
+  "documentation": "The extension checks the message.",
+  "kind": "perform",
+  "name": "guardMessage",
+  "owner": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host::guardMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "askFile : ExportRequirementsMarkdown"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendExport : SendRequirementIntent"
+   }
+  ],
+  "type": "FnExtensionHost::Editor::GuardRequirementsMessage"
+ },
+ "n8": {
+  "documentation": "The extension asks where to save the Markdown file.",
+  "kind": "perform",
+  "name": "askFile",
+  "owner": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host::askFile",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "guardMessage : GuardRequirementsMessage"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "pickFile"
+   }
+  ],
+  "type": "FnExtensionHost::Editor::ExportRequirementsMarkdown"
+ },
+ "n9": {
+  "documentation": "With a file picked, the extension asks for the requirements document of the package; this export never includes the verification matrix.",
+  "kind": "perform",
+  "name": "askDocument",
+  "owner": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host::askDocument",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "fileChosen"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takeTool : RunToolRequest"
+   }
+  ],
+  "type": "FnExtensionHost::Editor::ExportRequirementsMarkdown"
+ },
+ "pin:n11:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnLanguageServer::Serving::RunToolRequest",
+  "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n11:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnLanguageServer::Serving::RunToolRequest",
+  "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n12:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnLanguageServer::Serving::RunToolRequest",
+  "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n12:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnLanguageServer::Serving::RunToolRequest",
+  "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n13:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnRustCoreEdit::RequirementToolCalls::ReadRequirementsDocument",
+  "qualifiedName": "FnRustCoreEdit::RequirementToolCalls::ReadRequirementsDocument::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n13:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnRustCoreEdit::RequirementToolCalls::ReadRequirementsDocument",
+  "qualifiedName": "FnRustCoreEdit::RequirementToolCalls::ReadRequirementsDocument::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n6:requirementsIntent": {
+  "kind": "item",
+  "name": "requirementsIntent",
+  "owner": "FnRequirementsWebview::Page::SendRequirementIntent",
+  "qualifiedName": "FnRequirementsWebview::Page::SendRequirementIntent::requirementsIntent",
+  "type": "RequirementsIntent"
+ },
+ "pin:n7:requirementsIntent": {
+  "kind": "item",
+  "name": "requirementsIntent",
+  "owner": "FnExtensionHost::Editor::GuardRequirementsMessage",
+  "qualifiedName": "FnExtensionHost::Editor::GuardRequirementsMessage::requirementsIntent",
+  "type": "RequirementsIntent"
+ }
+}

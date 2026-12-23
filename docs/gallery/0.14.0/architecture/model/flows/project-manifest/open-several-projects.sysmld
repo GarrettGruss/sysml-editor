@@ -1,0 +1,387 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowProjectManifest::OpenSeveralProjectsFlow",
+  "sources": [
+    "logical/flows/project-manifest.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1688,
+      "h": 994
+    },
+    {
+      "id": "n10",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsFlow::rustCore::findProjectRoot",
+      "x": 1358,
+      "y": 171,
+      "w": 239,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsFlow::rustCore::resolveDependencies",
+      "x": 1337,
+      "y": 340,
+      "w": 282,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsFlow::rustCore::indexProject",
+      "x": 1350,
+      "y": 539,
+      "w": 255,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "locator": {
+        "owner": "FlowProjectManifest::OpenSeveralProjectsFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 216,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "locator": {
+        "owner": "FlowProjectManifest::OpenSeveralProjectsFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 882,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsFlow::modeler::openWindow",
+      "x": 131,
+      "y": 184,
+      "w": 255,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsFlow::modeler::seeTree",
+      "x": 128,
+      "y": 853,
+      "w": 260,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsFlow::extensionHost::askForSeparateModels",
+      "x": 513,
+      "y": 176,
+      "w": 273,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsFlow::extensionHost::readProjects",
+      "x": 529,
+      "y": 544,
+      "w": 241,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsFlow::extensionHost::keepIndexPerProject",
+      "x": 511,
+      "y": 700,
+      "w": 277,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsFlow::extensionHost::drawTree",
+      "x": 531,
+      "y": 840,
+      "w": 236,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsFlow::languageServer::startOneModelPerProject",
+      "x": 926,
+      "y": 152,
+      "w": 293,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsFlow::languageServer::listProjects",
+      "x": 950,
+      "y": 528,
+      "w": 246,
+      "h": 132,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowProjectManifest::OpenSeveralProjectsFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.openWindow"
+        ]
+      },
+      "source": "n13",
+      "target": "n2",
+      "points": [
+        {
+          "x": 63,
+          "y": 246
+        },
+        {
+          "x": 151,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowProjectManifest::OpenSeveralProjectsFlow",
+        "kind": "succession",
+        "ends": [
+          "extensionHost.keepIndexPerProject",
+          "extensionHost.drawTree"
+        ]
+      },
+      "source": "n6",
+      "target": "n7",
+      "points": [
+        {
+          "x": 669,
+          "y": 820
+        },
+        {
+          "x": 669,
+          "y": 860
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsFlow::treeShown",
+      "source": "n7",
+      "target": "n3",
+      "points": [
+        {
+          "x": 551,
+          "y": 915
+        },
+        {
+          "x": 408,
+          "y": 915
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowProjectManifest::OpenSeveralProjectsFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeTree",
+          "done"
+        ]
+      },
+      "source": "n3",
+      "target": "n14",
+      "points": [
+        {
+          "x": 148,
+          "y": 915
+        },
+        {
+          "x": 66,
+          "y": 915
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsFlow::openedFolders",
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 406,
+          "y": 246
+        },
+        {
+          "x": 533,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsFlow::sendOptions",
+      "source": "n4",
+      "target": "n8",
+      "points": [
+        {
+          "x": 806,
+          "y": 246
+        },
+        {
+          "x": 946,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsFlow::askRoot",
+      "source": "n8",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1239,
+          "y": 246
+        },
+        {
+          "x": 1378,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowProjectManifest::OpenSeveralProjectsFlow",
+        "kind": "succession",
+        "ends": [
+          "rustCore.findProjectRoot",
+          "rustCore.resolveDependencies"
+        ]
+      },
+      "source": "n10",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1497.5,
+          "y": 301
+        },
+        {
+          "x": 1497.5,
+          "y": 360
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowProjectManifest::OpenSeveralProjectsFlow",
+        "kind": "succession",
+        "ends": [
+          "rustCore.resolveDependencies",
+          "rustCore.indexProject"
+        ]
+      },
+      "source": "n11",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1497.5,
+          "y": 508
+        },
+        {
+          "x": 1497.5,
+          "y": 559
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsFlow::projectModels",
+      "source": "n12",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1370,
+          "y": 614
+        },
+        {
+          "x": 1216,
+          "y": 614
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsFlow::projectList",
+      "source": "n9",
+      "target": "n5",
+      "points": [
+        {
+          "x": 970,
+          "y": 614
+        },
+        {
+          "x": 790,
+          "y": 614
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowProjectManifest::OpenSeveralProjectsFlow",
+        "kind": "succession",
+        "ends": [
+          "extensionHost.readProjects",
+          "extensionHost.keepIndexPerProject"
+        ]
+      },
+      "source": "n5",
+      "target": "n6",
+      "points": [
+        {
+          "x": 669,
+          "y": 664
+        },
+        {
+          "x": 669,
+          "y": 720
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler opens a window on two folders that each have a sysml.toml and sees one model for each project instead of one merged model.",
+    "title": "Flow: Open several projects"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

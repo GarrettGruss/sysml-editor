@@ -1,0 +1,427 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowCiAndPhysical::UpdatePhysicalModelFlow",
+  "sources": [
+    "logical/flows/ci-and-physical.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowCiAndPhysical::UpdatePhysicalModelFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1719,
+      "h": 1380
+    },
+    {
+      "id": "n10",
+      "ref": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical::matchIds",
+      "x": 1001,
+      "y": 850,
+      "w": 258,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical::provideLibrary",
+      "x": 1002,
+      "y": 1038,
+      "w": 257,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical::writeFiles",
+      "x": 1002,
+      "y": 1188,
+      "w": 257,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowCiAndPhysical::UpdatePhysicalModelFlow::rustCore::reconcileIds",
+      "x": 1393,
+      "y": 828,
+      "w": 257,
+      "h": 170,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "locator": {
+        "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 208,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1249,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowCiAndPhysical::UpdatePhysicalModelFlow::modeler::typeExtract",
+      "x": 146,
+      "y": 176,
+      "w": 255,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowCiAndPhysical::UpdatePhysicalModelFlow::modeler::readOutcome",
+      "x": 144,
+      "y": 1220,
+      "w": 259,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowCiAndPhysical::UpdatePhysicalModelFlow::cli::extractModel",
+      "x": 567,
+      "y": 152,
+      "w": 253,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowCiAndPhysical::UpdatePhysicalModelFlow::cli::printOutcome",
+      "x": 565,
+      "y": 1188,
+      "w": 257,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical::runExtraction",
+      "x": 994,
+      "y": 152,
+      "w": 272,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical::readSettings",
+      "x": 1013,
+      "y": 324,
+      "w": 235,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical::readSourceCode",
+      "x": 1001,
+      "y": 490,
+      "w": 258,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowCiAndPhysical::UpdatePhysicalModelFlow::sysmlPhysical::renderModelText",
+      "x": 1003,
+      "y": 640,
+      "w": 255,
+      "h": 148,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.typeExtract"
+        ]
+      },
+      "source": "n14",
+      "target": "n2",
+      "points": [
+        {
+          "x": 63,
+          "y": 238
+        },
+        {
+          "x": 166,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow",
+        "kind": "succession",
+        "ends": [
+          "sysmlPhysical.provideLibrary",
+          "sysmlPhysical.writeFiles"
+        ]
+      },
+      "source": "n11",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1150,
+          "y": 1168
+        },
+        {
+          "x": 1150,
+          "y": 1208
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowCiAndPhysical::UpdatePhysicalModelFlow::extractionReport",
+      "source": "n12",
+      "target": "n5",
+      "points": [
+        {
+          "x": 1022,
+          "y": 1282
+        },
+        {
+          "x": 842,
+          "y": 1282
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "FlowCiAndPhysical::UpdatePhysicalModelFlow::printedOutcome",
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 585,
+          "y": 1282
+        },
+        {
+          "x": 423,
+          "y": 1282
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.readOutcome",
+          "done"
+        ]
+      },
+      "source": "n3",
+      "target": "n15",
+      "points": [
+        {
+          "x": 164,
+          "y": 1282
+        },
+        {
+          "x": 66,
+          "y": 1282
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowCiAndPhysical::UpdatePhysicalModelFlow::typedExtract",
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 421,
+          "y": 238
+        },
+        {
+          "x": 587,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowCiAndPhysical::UpdatePhysicalModelFlow::askExtraction",
+      "source": "n4",
+      "target": "n6",
+      "points": [
+        {
+          "x": 840,
+          "y": 238
+        },
+        {
+          "x": 1014,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow",
+        "kind": "succession",
+        "ends": [
+          "sysmlPhysical.runExtraction",
+          "sysmlPhysical.readSettings"
+        ]
+      },
+      "source": "n6",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1150,
+          "y": 304
+        },
+        {
+          "x": 1150,
+          "y": 344
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow",
+        "kind": "succession",
+        "ends": [
+          "sysmlPhysical.readSettings",
+          "sysmlPhysical.readSourceCode"
+        ]
+      },
+      "source": "n7",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1150,
+          "y": 470
+        },
+        {
+          "x": 1150,
+          "y": 510
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow",
+        "kind": "succession",
+        "ends": [
+          "sysmlPhysical.readSourceCode",
+          "sysmlPhysical.renderModelText"
+        ]
+      },
+      "source": "n8",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1150,
+          "y": 620
+        },
+        {
+          "x": 1150,
+          "y": 660
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowCiAndPhysical::UpdatePhysicalModelFlow",
+        "kind": "succession",
+        "ends": [
+          "sysmlPhysical.renderModelText",
+          "sysmlPhysical.matchIds"
+        ]
+      },
+      "source": "n9",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1150,
+          "y": 808
+        },
+        {
+          "x": 1150,
+          "y": 870
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "FlowCiAndPhysical::UpdatePhysicalModelFlow::askIdMatch",
+      "source": "n10",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1279,
+          "y": 924
+        },
+        {
+          "x": 1413,
+          "y": 924
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowCiAndPhysical::UpdatePhysicalModelFlow::idsReconciled",
+      "source": "n13",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1413,
+          "y": 948
+        },
+        {
+          "x": 1300,
+          "y": 948
+        },
+        {
+          "x": 1300,
+          "y": 1076
+        },
+        {
+          "x": 1279,
+          "y": 1076
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler or an agent regenerates the physical model from the source code.",
+    "title": "Flow: Update physical model"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

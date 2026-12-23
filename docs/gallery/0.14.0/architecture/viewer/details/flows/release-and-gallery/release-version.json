@@ -1,0 +1,663 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "pushTag"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "bundleTheExtension : BundleExtension"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "packageEachPlatform : PackagePlatformBuilds"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "packageEachPlatform : PackagePlatformBuilds"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkEachPackage : CheckPackageContents"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "packagesChecked : BuildOutput",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkEachPackage : CheckPackageContents"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "stageAndTest : PackageReleaseAssets"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "installerRun : InstallerRun",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "stageAndTest : PackageReleaseAssets"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "testInstallScript : TestInstaller"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "testInstallScript : TestInstaller"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "installerCheck"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession",
+  "name": "[installerPassed]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "installerCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "createRelease : PublishRelease"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "succession",
+  "name": "[not installerPassed]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "installerCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "stopRelease : CheckReleaseVersion"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "createRelease : PublishRelease"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e19": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "stopRelease : CheckReleaseVersion"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "tagPushed : ReleaseRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "pushTag"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "startReleaseWorkflow"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "runWorkflow : WorkflowRun",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "startReleaseWorkflow"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "buildBinaries : BuildPlatformBinaries"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildBinaries : BuildPlatformBinaries"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "signBinaries : SignReleaseBinaries"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "signBinaries : SignReleaseBinaries"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkVersion : CheckReleaseVersion"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkVersion : CheckReleaseVersion"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "versionCheck"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[versionMatchesTag]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "versionCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "bundleTheExtension : BundleExtension"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "name": "[not versionMatchesTag]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "versionCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "stopRelease : CheckReleaseVersion"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "After the deploy pull request is merged, the maintainer pushes the tag v... The release workflow first builds and signs the binaries (the job binaries); only then does the job release check the tag against package.json, bundle and package the extension for each platform, test the installer and create the GitHub release. A manual run of the workflow does the same but keeps the files and creates no release. The gallery site is built by a third job of the same workflow (PublishGallerySite).",
+  "kind": "action def",
+  "name": "ReleaseVersionFlow",
+  "owner": "FlowReleaseAndGallery",
+  "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow"
+ },
+ "n10": {
+  "documentation": "The job stages the packages and binaries it has built and runs the installer test against them, before any release exists.",
+  "kind": "perform",
+  "name": "stageAndTest",
+  "owner": "FlowReleaseAndGallery::ReleaseVersionFlow::workflows",
+  "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::workflows::stageAndTest",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "checkEachPackage : CheckPackageContents"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "testInstallScript : TestInstaller"
+   }
+  ],
+  "type": "FnBuildRelease::Pipelines::PackageReleaseAssets"
+ },
+ "n11": {
+  "documentation": "The job collects the packages, binaries, install script and checksums, and creates the GitHub release for the tag.",
+  "kind": "perform",
+  "name": "createRelease",
+  "owner": "FlowReleaseAndGallery::ReleaseVersionFlow::workflows",
+  "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::workflows::createRelease",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "installerCheck"
+   }
+  ],
+  "type": "FnBuildRelease::Pipelines::PublishRelease"
+ },
+ "n12": {
+  "documentation": "The bundler turns the extension host and the bridge into scripts and each page into one script and one style sheet for a strict content security policy (the bundling of the web pages, BundleWebPages, is part of this step).",
+  "kind": "perform",
+  "name": "bundleTheExtension",
+  "owner": "FlowReleaseAndGallery::ReleaseVersionFlow::bundling",
+  "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::bundling::bundleTheExtension",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "packageEachPlatform : PackagePlatformBuilds"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "versionCheck"
+   }
+  ],
+  "type": "FnBuildRelease::Packaging::BundleExtension"
+ },
+ "n13": {
+  "documentation": "The packager builds one extension file for each platform, each with the program of that platform.",
+  "kind": "perform",
+  "name": "packageEachPlatform",
+  "owner": "FlowReleaseAndGallery::ReleaseVersionFlow::bundling",
+  "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::bundling::packageEachPlatform",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "bundleTheExtension : BundleExtension"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "checkEachPackage : CheckPackageContents"
+   }
+  ],
+  "type": "FnBuildRelease::Packaging::PackagePlatformBuilds"
+ },
+ "n14": {
+  "documentation": "Each package must hold the scripts, pages, libraries and licences, exactly one program, and no sources or tests.",
+  "kind": "perform",
+  "name": "checkEachPackage",
+  "owner": "FlowReleaseAndGallery::ReleaseVersionFlow::bundling",
+  "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::bundling::checkEachPackage",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "packageEachPlatform : PackagePlatformBuilds"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "stageAndTest : PackageReleaseAssets"
+   }
+  ],
+  "type": "FnBuildRelease::Packaging::CheckPackageContents"
+ },
+ "n15": {
+  "documentation": "The installer is run against the staged files in a clean home: it installs, refuses a tampered file and can run again.",
+  "kind": "perform",
+  "name": "testInstallScript",
+  "owner": "FlowReleaseAndGallery::ReleaseVersionFlow::installer",
+  "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::installer::testInstallScript",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "installerCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "stageAndTest : PackageReleaseAssets"
+   }
+  ],
+  "type": "FnBuildRelease::Installing::TestInstaller"
+ },
+ "n16": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "pushTag"
+   }
+  ]
+ },
+ "n17": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "createRelease : PublishRelease"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "stopRelease : CheckReleaseVersion"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "versionCheck",
+  "owner": "FlowReleaseAndGallery::ReleaseVersionFlow",
+  "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::versionCheck",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "bundleTheExtension : BundleExtension"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkVersion : CheckReleaseVersion"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "stopRelease : CheckReleaseVersion"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "decide",
+  "name": "installerCheck",
+  "owner": "FlowReleaseAndGallery::ReleaseVersionFlow",
+  "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::installerCheck",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "createRelease : PublishRelease"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "stopRelease : CheckReleaseVersion"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "testInstallScript : TestInstaller"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The maintainer pushes the version tag of the merged commit.",
+  "kind": "perform",
+  "name": "pushTag",
+  "owner": "FlowReleaseAndGallery::ReleaseVersionFlow::maintainer",
+  "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::maintainer::pushTag",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "startReleaseWorkflow"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "GitHub starts the release workflow for the tag.",
+  "kind": "perform",
+  "name": "startReleaseWorkflow",
+  "owner": "FlowReleaseAndGallery::ReleaseVersionFlow::gitHub",
+  "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::gitHub::startReleaseWorkflow",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "buildBinaries : BuildPlatformBinaries"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "pushTag"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The job binaries builds the sysml program natively on each of six platforms and checks that it reports the version of the tag.",
+  "kind": "perform",
+  "name": "buildBinaries",
+  "owner": "FlowReleaseAndGallery::ReleaseVersionFlow::workflows",
+  "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::workflows::buildBinaries",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "signBinaries : SignReleaseBinaries"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "startReleaseWorkflow"
+   }
+  ],
+  "type": "FnBuildRelease::Pipelines::BuildPlatformBinaries"
+ },
+ "n7": {
+  "documentation": "The macOS and Windows binaries are signed when the signing secrets are set; without them the workflow only warns that they are unsigned.",
+  "kind": "perform",
+  "name": "signBinaries",
+  "owner": "FlowReleaseAndGallery::ReleaseVersionFlow::workflows",
+  "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::workflows::signBinaries",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "buildBinaries : BuildPlatformBinaries"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "checkVersion : CheckReleaseVersion"
+   }
+  ],
+  "type": "FnBuildRelease::Pipelines::SignReleaseBinaries"
+ },
+ "n8": {
+  "documentation": "The job release checks that the tag matches the version in package.json, before anything is packaged.",
+  "kind": "perform",
+  "name": "checkVersion",
+  "owner": "FlowReleaseAndGallery::ReleaseVersionFlow::workflows",
+  "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::workflows::checkVersion",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "signBinaries : SignReleaseBinaries"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "versionCheck"
+   }
+  ],
+  "type": "FnBuildRelease::Pipelines::CheckReleaseVersion"
+ },
+ "n9": {
+  "documentation": "The tag and the package version differ, or the installer test failed: the job fails and nothing is published.",
+  "kind": "perform",
+  "name": "stopRelease",
+  "owner": "FlowReleaseAndGallery::ReleaseVersionFlow::workflows",
+  "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::workflows::stopRelease",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "installerCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "versionCheck"
+   }
+  ],
+  "type": "FnBuildRelease::Pipelines::CheckReleaseVersion"
+ },
+ "pin:n10:buildCommand": {
+  "kind": "item",
+  "name": "buildCommand",
+  "owner": "FnBuildRelease::Pipelines::PackageReleaseAssets",
+  "qualifiedName": "FnBuildRelease::Pipelines::PackageReleaseAssets::buildCommand",
+  "type": "BuildCommand"
+ },
+ "pin:n10:buildOutput": {
+  "kind": "item",
+  "name": "buildOutput",
+  "owner": "FnBuildRelease::Pipelines::PackageReleaseAssets",
+  "qualifiedName": "FnBuildRelease::Pipelines::PackageReleaseAssets::buildOutput",
+  "type": "BuildOutput"
+ },
+ "pin:n10:installScript": {
+  "kind": "item",
+  "name": "installScript",
+  "owner": "FnBuildRelease::Pipelines::PackageReleaseAssets",
+  "qualifiedName": "FnBuildRelease::Pipelines::PackageReleaseAssets::installScript",
+  "type": "InstallScript"
+ },
+ "pin:n10:installerRun": {
+  "kind": "item",
+  "name": "installerRun",
+  "owner": "FnBuildRelease::Pipelines::PackageReleaseAssets",
+  "qualifiedName": "FnBuildRelease::Pipelines::PackageReleaseAssets::installerRun",
+  "type": "InstallerRun"
+ },
+ "pin:n10:releaseBinary": {
+  "kind": "item",
+  "name": "releaseBinary",
+  "owner": "FnBuildRelease::Pipelines::PackageReleaseAssets",
+  "qualifiedName": "FnBuildRelease::Pipelines::PackageReleaseAssets::releaseBinary",
+  "type": "ReleaseBinary"
+ },
+ "pin:n12:extensionPackage": {
+  "kind": "item",
+  "name": "extensionPackage",
+  "owner": "FnBuildRelease::Packaging::BundleExtension",
+  "qualifiedName": "FnBuildRelease::Packaging::BundleExtension::extensionPackage",
+  "type": "ExtensionPackage"
+ },
+ "pin:n13:extensionPackage": {
+  "kind": "item",
+  "name": "extensionPackage",
+  "owner": "FnBuildRelease::Packaging::PackagePlatformBuilds",
+  "qualifiedName": "FnBuildRelease::Packaging::PackagePlatformBuilds::extensionPackage",
+  "type": "ExtensionPackage"
+ },
+ "pin:n13:releaseBinary": {
+  "kind": "item",
+  "name": "releaseBinary",
+  "owner": "FnBuildRelease::Packaging::PackagePlatformBuilds",
+  "qualifiedName": "FnBuildRelease::Packaging::PackagePlatformBuilds::releaseBinary",
+  "type": "ReleaseBinary"
+ },
+ "pin:n14:extensionPackage": {
+  "kind": "item",
+  "name": "extensionPackage",
+  "owner": "FnBuildRelease::Packaging::CheckPackageContents",
+  "qualifiedName": "FnBuildRelease::Packaging::CheckPackageContents::extensionPackage",
+  "type": "ExtensionPackage"
+ },
+ "pin:n15:installerVerdict": {
+  "kind": "item",
+  "name": "installerVerdict",
+  "owner": "FnBuildRelease::Installing::TestInstaller",
+  "qualifiedName": "FnBuildRelease::Installing::TestInstaller::installerVerdict",
+  "type": "InstallerVerdict"
+ },
+ "pin:n6:releaseBinary": {
+  "kind": "item",
+  "name": "releaseBinary",
+  "owner": "FnBuildRelease::Pipelines::BuildPlatformBinaries",
+  "qualifiedName": "FnBuildRelease::Pipelines::BuildPlatformBinaries::releaseBinary",
+  "type": "ReleaseBinary"
+ }
+}

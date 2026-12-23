@@ -1,0 +1,289 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "ExtensionHostStructure::SharedModel",
+  "sources": [
+    "logical/structure/extension-host.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::src_shared_model_behavior",
+      "x": 458,
+      "y": 106,
+      "w": 183,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::src_shared_model_inherited",
+      "x": 458,
+      "y": 192,
+      "w": 184,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "PhysicalModel::src_shared_model_reader",
+      "x": 458,
+      "y": 20,
+      "w": 170,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "PhysicalModel::src_shared_reference_key",
+      "x": 477,
+      "y": 496,
+      "w": 172,
+      "h": 46
+    },
+    {
+      "id": "n2",
+      "ref": "ExtensionHostStructure::EditSupport",
+      "x": 20,
+      "y": 317,
+      "w": 251,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "ExtensionHostStructure::ModelReader",
+      "x": 20,
+      "y": 79,
+      "w": 240,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "ExtensionHostStructure::SharedFormat",
+      "x": 20,
+      "y": 555,
+      "w": 259,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::src_shared_diagram_format",
+      "x": 477,
+      "y": 582,
+      "w": 182,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::src_shared_diagram_groups",
+      "x": 477,
+      "y": 668,
+      "w": 185,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::src_shared_edit_behavior",
+      "x": 469,
+      "y": 258,
+      "w": 169,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "PhysicalModel::src_shared_edit_hash",
+      "x": 469,
+      "y": 344,
+      "w": 147,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "PhysicalModel::src_shared_edit_variability",
+      "x": 469,
+      "y": 430,
+      "w": 175,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n2:n7": {
+      "points": [
+        {
+          "x": 271,
+          "y": 342
+        },
+        {
+          "x": 287,
+          "y": 342
+        },
+        {
+          "x": 287,
+          "y": 281
+        },
+        {
+          "x": 469,
+          "y": 281
+        }
+      ]
+    },
+    "d:allocation:n2:n8": {
+      "points": [
+        {
+          "x": 271,
+          "y": 367
+        },
+        {
+          "x": 469,
+          "y": 367
+        }
+      ]
+    },
+    "d:allocation:n2:n9": {
+      "points": [
+        {
+          "x": 271,
+          "y": 392
+        },
+        {
+          "x": 287,
+          "y": 392
+        },
+        {
+          "x": 287,
+          "y": 453
+        },
+        {
+          "x": 469,
+          "y": 453
+        }
+      ]
+    },
+    "d:allocation:n3:n10": {
+      "points": [
+        {
+          "x": 260,
+          "y": 129
+        },
+        {
+          "x": 458,
+          "y": 129
+        }
+      ]
+    },
+    "d:allocation:n3:n11": {
+      "points": [
+        {
+          "x": 260,
+          "y": 154
+        },
+        {
+          "x": 276,
+          "y": 154
+        },
+        {
+          "x": 276,
+          "y": 215
+        },
+        {
+          "x": 458,
+          "y": 215
+        }
+      ]
+    },
+    "d:allocation:n3:n12": {
+      "points": [
+        {
+          "x": 260,
+          "y": 104
+        },
+        {
+          "x": 276,
+          "y": 104
+        },
+        {
+          "x": 276,
+          "y": 43
+        },
+        {
+          "x": 458,
+          "y": 43
+        }
+      ]
+    },
+    "d:allocation:n4:n13": {
+      "points": [
+        {
+          "x": 279,
+          "y": 580
+        },
+        {
+          "x": 295,
+          "y": 580
+        },
+        {
+          "x": 295,
+          "y": 519
+        },
+        {
+          "x": 477,
+          "y": 519
+        }
+      ]
+    },
+    "d:allocation:n4:n5": {
+      "points": [
+        {
+          "x": 279,
+          "y": 605
+        },
+        {
+          "x": 477,
+          "y": 605
+        }
+      ]
+    },
+    "d:allocation:n4:n6": {
+      "points": [
+        {
+          "x": 279,
+          "y": 630
+        },
+        {
+          "x": 295,
+          "y": 630
+        },
+        {
+          "x": 295,
+          "y": 691
+        },
+        {
+          "x": 477,
+          "y": 691
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Shared model own?\nShared format owns 8 modules; the 3 with most entry points are shown, 5 more are in src/shared (5).\nModel reader owns 9 modules; the 3 with most entry points are shown, 6 more are in src/shared/model (6).\nEdit support owns 25 modules; the 3 with most entry points are shown, 22 more are in src/shared/edit (22).",
+    "title": "Code ownership: Shared model"
+  }
+}

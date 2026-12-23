@@ -1,0 +1,207 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDiagramEditor::DiagramEditorCapability::ATransitionThatIsDrawnIsNotListed",
+  "sources": [
+    "logical/requirements/diagram-editor.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::ATransitionThatIsDrawnIsNotListed",
+      "x": 468,
+      "y": 20,
+      "w": 290,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "DiagramWebviewStructure::EdgeRouting",
+      "x": 20,
+      "y": 437,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 26,
+      "y": 157,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ExtensionHostDiagramStructure::DiagramViewModel",
+      "x": 20,
+      "y": 20,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "RustCoreStructure::DiagramCheck",
+      "x": 45,
+      "y": 297,
+      "w": 231,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack",
+      "x": 468,
+      "y": 297,
+      "w": 371,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::TheOutlineOfAGroupIsSeenInsideABox",
+      "x": 468,
+      "y": 140,
+      "w": 313,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::ATransitionThatIsDrawnIsNotListed",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n4",
+      "target": "n1",
+      "points": [
+        {
+          "x": 276,
+          "y": 70
+        },
+        {
+          "x": 468,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack",
+          "DiagramWebviewStructure::EdgeRouting"
+        ]
+      },
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 276,
+          "y": 487
+        },
+        {
+          "x": 408,
+          "y": 487
+        },
+        {
+          "x": 408,
+          "y": 372
+        },
+        {
+          "x": 468,
+          "y": 372
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack",
+          "RustCoreStructure::DiagramCheck"
+        ]
+      },
+      "source": "n5",
+      "target": "n6",
+      "points": [
+        {
+          "x": 276,
+          "y": 347
+        },
+        {
+          "x": 468,
+          "y": 347
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::TheOutlineOfAGroupIsSeenInsideABox",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n3",
+      "target": "n7",
+      "points": [
+        {
+          "x": 276,
+          "y": 190
+        },
+        {
+          "x": 468,
+          "y": 190
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n3",
+      "target": "n6",
+      "points": [
+        {
+          "x": 276,
+          "y": 223
+        },
+        {
+          "x": 408,
+          "y": 223
+        },
+        {
+          "x": 408,
+          "y": 322
+        },
+        {
+          "x": 468,
+          "y": 322
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about drawing: transitions, outlines and lines (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+    "title": "Diagram editor: drawing: transitions, outlines and lines"
+  }
+}

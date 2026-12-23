@@ -1,0 +1,1223 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 246
+    },
+    {
+     "x": 145,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e10",
+   "label": "[not dependenciesResolve]",
+   "points": [
+    {
+     "x": 1586,
+     "y": 810
+    },
+    {
+     "x": 1271,
+     "y": 810
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "lockRequest : CoreRequest",
+   "points": [
+    {
+     "x": 1284,
+     "y": 988
+    },
+    {
+     "x": 1481,
+     "y": 988
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e12",
+   "label": "lockWritten : CoreResult",
+   "points": [
+    {
+     "x": 1481,
+     "y": 1020
+    },
+    {
+     "x": 1308,
+     "y": 1020
+    },
+    {
+     "x": 1308,
+     "y": 1132
+    },
+    {
+     "x": 1268,
+     "y": 1132
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession-flow",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e14",
+   "label": "printedResult : Envelope",
+   "points": [
+    {
+     "x": 1017,
+     "y": 1186
+    },
+    {
+     "x": 385,
+     "y": 1186
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e15",
+   "label": "printedProblems : Envelope",
+   "points": [
+    {
+     "x": 1015,
+     "y": 836
+    },
+    {
+     "x": 404,
+     "y": 836
+    },
+    {
+     "x": 404,
+     "y": 1164
+    },
+    {
+     "x": 385,
+     "y": 1164
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e16",
+   "points": [
+    {
+     "x": 159,
+     "y": 1186
+    },
+    {
+     "x": 66,
+     "y": 1186
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "pickCommand : UserAction",
+   "points": [
+    {
+     "x": 398,
+     "y": 246
+    },
+    {
+     "x": 534,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "runInit : CommandArguments",
+   "points": [
+    {
+     "x": 801,
+     "y": 236
+    },
+    {
+     "x": 1023,
+     "y": 236
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 1023,
+     "y": 268
+    },
+    {
+     "x": 828,
+     "y": 268
+    },
+    {
+     "x": 828,
+     "y": 404
+    },
+    {
+     "x": 412,
+     "y": 404
+    },
+    {
+     "x": 412,
+     "y": 412
+    },
+    {
+     "x": 395,
+     "y": 412
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e5",
+   "label": "typedAdd : CommandArguments",
+   "points": [
+    {
+     "x": 395,
+     "y": 434
+    },
+    {
+     "x": 994,
+     "y": 434
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e6",
+   "label": "askManifest : CoreRequest",
+   "points": [
+    {
+     "x": 1292,
+     "y": 434
+    },
+    {
+     "x": 1485,
+     "y": 434
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "points": [
+    {
+     "x": 1606,
+     "y": 497
+    },
+    {
+     "x": 1606,
+     "y": 548
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "points": [
+    {
+     "x": 1606,
+     "y": 696
+    },
+    {
+     "x": 1606,
+     "y": 790
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e9",
+   "label": "[dependenciesResolve]",
+   "points": [
+    {
+     "x": 1626,
+     "y": 810
+    },
+    {
+     "x": 1644,
+     "y": 810
+    },
+    {
+     "x": 1644,
+     "y": 908
+    },
+    {
+     "x": 1300,
+     "y": 908
+    },
+    {
+     "x": 1300,
+     "y": 948
+    },
+    {
+     "x": 1284,
+     "y": 948
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n9"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler creates a project with a manifest and a starter model, then adds a library that the model depends on.",
+  "title": "Flow: Set up project"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command SysML: Initialise Project runs sysml init. Later the modeler types sysml add in a terminal (VS Code has no command for it): the dependency is put into the manifest text in memory, resolved, and only when it resolves are sysml.toml and sysml.lock written; otherwise nothing is changed.",
+   "geometry": {
+    "h": 1284,
+    "w": 1814,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "SetUpProjectFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The command SysML: Initialise Project runs sysml init. Later the modeler types sysml add in a terminal (VS Code has no command for it): the dependency is put into the manifest text in memory, resolved, and only when it resolves are sysml.toml and sysml.lock written; otherwise nothing is changed.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "SetUpProjectFlow",
+    "qualifiedName": "FlowProjectManifest::SetUpProjectFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command prints what it added and that sysml.lock was updated, as text or JSON, with exit code 0.",
+   "geometry": {
+    "h": 148,
+    "w": 251,
+    "x": 997,
+    "y": 1092
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "printResult : WrapInEnvelope",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::SetUpProjectFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command prints what it added and that sysml.lock was updated, as text or JSON, with exit code 0.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "printResult",
+    "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::cli::printResult",
+    "type": "FnCli::Commands::WrapInEnvelope"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command prints the problems, each placed on its key, says that sysml.toml is not changed, and exits with 1.",
+   "geometry": {
+    "h": 148,
+    "w": 256,
+    "x": 995,
+    "y": 716
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "refuseDependency : WrapInEnvelope",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::SetUpProjectFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command prints the problems, each placed on its key, says that sysml.toml is not changed, and exits with 1.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "refuseDependency",
+    "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::cli::refuseDependency",
+    "type": "FnCli::Commands::WrapInEnvelope"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core reads the changed manifest text and places each problem on the key it belongs to.",
+   "geometry": {
+    "h": 126,
+    "w": 242,
+    "x": 1465,
+    "y": 351
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "readManifest : ParseManifest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::SetUpProjectFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core reads the changed manifest text and places each problem on the key it belongs to.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readManifest",
+    "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::rustCore::readManifest",
+    "type": "FnRustCore::Manifests::ParseManifest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core looks each dependency up by path, library folder or bundled project, one version per name.",
+   "geometry": {
+    "h": 148,
+    "w": 260,
+    "x": 1456,
+    "y": 528
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "findDependency : ResolveDependencies",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::SetUpProjectFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core looks each dependency up by path, library folder or bundled project, one version per name.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "findDependency",
+    "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::rustCore::findDependency",
+    "type": "FnRustCore::Scoping::ResolveDependencies"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core writes sysml.lock with the version, source and content hash of each package, and leaves the file as it is when nothing changed.",
+   "geometry": {
+    "h": 148,
+    "w": 251,
+    "x": 1461,
+    "y": 904
+   },
+   "id": "n14",
+   "keyword": "«perform»",
+   "label": "writeLock : WriteLockFile",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::SetUpProjectFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core writes sysml.lock with the version, source and content hash of each package, and leaves the file as it is when nothing changed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "writeLock",
+    "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::rustCore::writeLock",
+    "type": "FnRustCore::Manifests::WriteLockFile"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 216
+   },
+   "id": "n15",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 1153
+   },
+   "id": "n16",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1566,
+    "y": 770
+   },
+   "id": "n2",
+   "label": "canResolve",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "canResolve",
+    "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::canResolve"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler picks SysML: Initialise Project, chooses the folder and types the project name.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 125,
+    "y": 176
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "chooseInitialise",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::SetUpProjectFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler picks SysML: Initialise Project, chooses the folder and types the project name.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "chooseInitialise",
+    "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::modeler::chooseInitialise"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Later the modeler types sysml add and the name of a library in a terminal.",
+   "geometry": {
+    "h": 84,
+    "w": 247,
+    "x": 128,
+    "y": 372
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "typeAddCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::SetUpProjectFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "Later the modeler types sysml add and the name of a library in a terminal.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "typeAddCommand",
+    "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::modeler::typeAddCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler reads what the command printed.",
+   "geometry": {
+    "h": 84,
+    "w": 226,
+    "x": 139,
+    "y": 1124
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "readOutcome",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::SetUpProjectFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler reads what the command printed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readOutcome",
+    "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::modeler::readOutcome"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command asks for the folder and the project name and starts sysml init of the bundled program.",
+   "geometry": {
+    "h": 148,
+    "w": 267,
+    "x": 514,
+    "y": 152
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "initialiseProject : InitialiseProjectCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::SetUpProjectFlow::extensionHost",
+    "path": "extensionHost",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The command asks for the folder and the project name and starts sysml init of the bundled program.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "initialiseProject",
+    "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::extensionHost::initialiseProject",
+    "type": "FnExtensionHost::Server::InitialiseProjectCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "sysml init writes sysml.toml and a starter model into the folder, and refuses when a manifest is already there.",
+   "geometry": {
+    "h": 148,
+    "w": 240,
+    "x": 1003,
+    "y": 152
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "createManifest : InitProjectCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::SetUpProjectFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "sysml init writes sysml.toml and a starter model into the folder, and refuses when a manifest is already there.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "createManifest",
+    "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::cli::createManifest",
+    "type": "FnCli::Manifests::InitProjectCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "sysml add checks the name and the version range and puts the dependency into the text of sysml.toml in memory, keeping the comments around the key.",
+   "geometry": {
+    "h": 148,
+    "w": 298,
+    "x": 974,
+    "y": 340
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "addDependency : ChangeDependencyCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::SetUpProjectFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "sysml add checks the name and the version range and puts the dependency into the text of sysml.toml in memory, keeping the comments around the key.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "addDependency",
+    "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::cli::addDependency",
+    "type": "FnCli::Manifests::ChangeDependencyCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Only when the dependency resolves is the changed manifest written to disk.",
+   "geometry": {
+    "h": 132,
+    "w": 282,
+    "x": 982,
+    "y": 912
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "writeManifest : ChangeDependencyCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::SetUpProjectFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "Only when the dependency resolves is the changed manifest written to disk.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "writeManifest",
+    "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::cli::writeManifest",
+    "type": "FnCli::Manifests::ChangeDependencyCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in cliCommandOutcome : CliCommandOutcome (inherited from WrapInEnvelope)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:envelope",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "envelope",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "envelope",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out envelope : Envelope (inherited from WrapInEnvelope)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in cliCommandOutcome : CliCommandOutcome (inherited from WrapInEnvelope)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:envelope",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "envelope",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "envelope",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out envelope : Envelope (inherited from WrapInEnvelope)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:projectManifest",
+   "inherited": {
+    "from": "FnRustCore::Manifests::ParseManifest"
+   },
+   "label": "projectManifest",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Manifests::ParseManifest::projectManifest",
+    "type": "ProjectManifest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "projectManifest",
+    "qualifiedName": "FnRustCore::Manifests::ParseManifest::projectManifest",
+    "type": "ProjectManifest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out projectManifest : ProjectManifest (inherited from ParseManifest)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:projectManifest",
+   "inherited": {
+    "from": "FnRustCore::Scoping::ResolveDependencies"
+   },
+   "label": "projectManifest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Scoping::ResolveDependencies::projectManifest",
+    "type": "ProjectManifest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "projectManifest",
+    "qualifiedName": "FnRustCore::Scoping::ResolveDependencies::projectManifest",
+    "type": "ProjectManifest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in projectManifest : ProjectManifest (inherited from ResolveDependencies)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:dependencyResolution",
+   "inherited": {
+    "from": "FnRustCore::Scoping::ResolveDependencies"
+   },
+   "label": "dependencyResolution",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Scoping::ResolveDependencies::dependencyResolution",
+    "type": "DependencyResolution"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "dependencyResolution",
+    "qualifiedName": "FnRustCore::Scoping::ResolveDependencies::dependencyResolution",
+    "type": "DependencyResolution"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out dependencyResolution : DependencyResolution (inherited from ResolveDependencies)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:dependencyResolution",
+   "inherited": {
+    "from": "FnRustCore::Manifests::WriteLockFile"
+   },
+   "label": "dependencyResolution",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Manifests::WriteLockFile::dependencyResolution",
+    "type": "DependencyResolution"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "dependencyResolution",
+    "qualifiedName": "FnRustCore::Manifests::WriteLockFile::dependencyResolution",
+    "type": "DependencyResolution"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in dependencyResolution : DependencyResolution (inherited from WriteLockFile)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:lockFile",
+   "inherited": {
+    "from": "FnRustCore::Manifests::WriteLockFile"
+   },
+   "label": "lockFile",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Manifests::WriteLockFile::lockFile",
+    "type": "LockFile"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lockFile",
+    "qualifiedName": "FnRustCore::Manifests::WriteLockFile::lockFile",
+    "type": "LockFile"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lockFile : LockFile (inherited from WriteLockFile)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:commandArguments",
+   "inherited": {
+    "from": "FnExtensionHost::Server::InitialiseProjectCommand"
+   },
+   "label": "commandArguments",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Server::InitialiseProjectCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "commandArguments",
+    "qualifiedName": "FnExtensionHost::Server::InitialiseProjectCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out commandArguments : CommandArguments (inherited from InitialiseProjectCommand)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:envelope",
+   "inherited": {
+    "from": "FnExtensionHost::Server::InitialiseProjectCommand"
+   },
+   "label": "envelope",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Server::InitialiseProjectCommand::envelope",
+    "type": "Envelope"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "envelope",
+    "qualifiedName": "FnExtensionHost::Server::InitialiseProjectCommand::envelope",
+    "type": "Envelope"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in envelope : Envelope (inherited from InitialiseProjectCommand)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:commandArguments",
+   "inherited": {
+    "from": "FnCli::Manifests::InitProjectCommand"
+   },
+   "label": "commandArguments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Manifests::InitProjectCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "commandArguments",
+    "qualifiedName": "FnCli::Manifests::InitProjectCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in commandArguments : CommandArguments (inherited from InitProjectCommand)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Manifests::InitProjectCommand"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Manifests::InitProjectCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Manifests::InitProjectCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliCommandOutcome : CliCommandOutcome (inherited from InitProjectCommand)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:commandArguments",
+   "inherited": {
+    "from": "FnCli::Manifests::ChangeDependencyCommand"
+   },
+   "label": "commandArguments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Manifests::ChangeDependencyCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "commandArguments",
+    "qualifiedName": "FnCli::Manifests::ChangeDependencyCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in commandArguments : CommandArguments (inherited from ChangeDependencyCommand)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Manifests::ChangeDependencyCommand"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Manifests::ChangeDependencyCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Manifests::ChangeDependencyCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliCommandOutcome : CliCommandOutcome (inherited from ChangeDependencyCommand)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:commandArguments",
+   "inherited": {
+    "from": "FnCli::Manifests::ChangeDependencyCommand"
+   },
+   "label": "commandArguments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Manifests::ChangeDependencyCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "commandArguments",
+    "qualifiedName": "FnCli::Manifests::ChangeDependencyCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in commandArguments : CommandArguments (inherited from ChangeDependencyCommand)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Manifests::ChangeDependencyCommand"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Manifests::ChangeDependencyCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Manifests::ChangeDependencyCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliCommandOutcome : CliCommandOutcome (inherited from ChangeDependencyCommand)"
+  }
+ ],
+ "root": "FlowProjectManifest::SetUpProjectFlow",
+ "swimlanes": true
+}

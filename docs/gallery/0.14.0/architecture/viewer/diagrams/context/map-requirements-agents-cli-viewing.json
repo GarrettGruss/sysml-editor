@@ -1,0 +1,163 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which capabilities does the editor need to have in the area agents, command line and viewing?\nOpen a capability to see its requirements and the parts that satisfy them.",
+  "title": "Map: what is required, agents, command line and viewing"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "How agent acceptance cases are defined, run by builder subagents and graded, so that agent behaviour on a whole task can be measured and compared.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<AAC> AgentAcceptanceCapability",
+   "props": {
+    "documentation": "How agent acceptance cases are defined, run by builder subagents and graded, so that agent behaviour on a whole task can be measured and compared.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AgentAcceptanceCapability",
+    "qualifiedName": "ReqAgentAcceptance::AgentAcceptanceCapability",
+    "shortName": "AAC"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 319,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<AGI> AgentIntegrationCapability",
+   "props": {
+    "documentation": "The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AgentIntegrationCapability",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability",
+    "shortName": "AGI"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 160
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<ARC> ArchitectureConstraintsCapability",
+   "props": {
+    "documentation": "The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ArchitectureConstraintsCapability",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+    "shortName": "ARC"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The `sysml` command line: parse, validate, edit, query and tool commands that work with or without a running server.",
+   "geometry": {
+    "h": 100,
+    "w": 249,
+    "x": 319,
+    "y": 160
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<CLI> CliCapability",
+   "props": {
+    "documentation": "The `sysml` command line: parse, validate, edit, query and tool commands that work with or without a running server.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CliCapability",
+    "qualifiedName": "ReqCli::CliCapability",
+    "shortName": "CLI"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Diagrams in the Markdown preview: linked diagram blocks and inline error display.",
+   "geometry": {
+    "h": 84,
+    "w": 246,
+    "x": 20,
+    "y": 300
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<MDP> MarkdownPreviewCapability",
+   "props": {
+    "documentation": "Diagrams in the Markdown preview: linked diagram blocks and inline error display.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "MarkdownPreviewCapability",
+    "qualifiedName": "ReqMarkdownPreview::MarkdownPreviewCapability",
+    "shortName": "MDP"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A read-only web page in the gallery that draws a release's diagrams in a browser, without VS Code or a language server.",
+   "geometry": {
+    "h": 100,
+    "w": 238,
+    "x": 306,
+    "y": 300
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<WVW> WebViewerCapability",
+   "props": {
+    "documentation": "A read-only web page in the gallery that draws a release's diagrams in a browser, without VS Code or a language server.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "WebViewerCapability",
+    "qualifiedName": "ReqWebViewer::WebViewerCapability",
+    "shortName": "WVW"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "Context::EditorContext"
+}

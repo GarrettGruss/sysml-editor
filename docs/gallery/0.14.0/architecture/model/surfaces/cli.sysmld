@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "SurfaceCli",
+  "sources": [
+    "logical/surfaces/cli.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "SurfaceCli::CliReadCommands",
+      "x": 20,
+      "y": 20,
+      "w": 258,
+      "h": 250
+    },
+    {
+      "id": "n3",
+      "ref": "SurfaceCli::CliEditCommands",
+      "x": 318,
+      "y": 20,
+      "w": 249,
+      "h": 218
+    },
+    {
+      "id": "n4",
+      "ref": "SurfaceCli::CliProjectCommands",
+      "x": 607,
+      "y": 20,
+      "w": 237,
+      "h": 266
+    },
+    {
+      "id": "n5",
+      "ref": "SurfaceCli::CliDiagramCommands",
+      "x": 20,
+      "y": 326,
+      "w": 260,
+      "h": 218
+    },
+    {
+      "id": "n6",
+      "ref": "SurfaceCli::CliServiceCommands",
+      "x": 320,
+      "y": 326,
+      "w": 257,
+      "h": 282
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "What does the Command line interface offer?\nEach box is a group of entries; the entries are in the documents.",
+    "title": "Command line: groups of the interface"
+  }
+}

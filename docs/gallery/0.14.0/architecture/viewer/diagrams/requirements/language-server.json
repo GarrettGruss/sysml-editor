@@ -1,0 +1,799 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1002,
+     "y": 347
+    },
+    {
+     "x": 1194,
+     "y": 347
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 190
+    },
+    {
+     "x": 469,
+     "y": 190
+    }
+   ],
+   "resolved": true,
+   "source": "n19",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 330
+    },
+    {
+     "x": 409,
+     "y": 330
+    },
+    {
+     "x": 409,
+     "y": 223
+    },
+    {
+     "x": 469,
+     "y": 223
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1002,
+     "y": 380
+    },
+    {
+     "x": 1018,
+     "y": 380
+    },
+    {
+     "x": 1018,
+     "y": 470
+    },
+    {
+     "x": 1194,
+     "y": 470
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1002,
+     "y": 190
+    },
+    {
+     "x": 1194,
+     "y": 190
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1002,
+     "y": 223
+    },
+    {
+     "x": 1018,
+     "y": 223
+    },
+    {
+     "x": 1018,
+     "y": 313
+    },
+    {
+     "x": 1194,
+     "y": 313
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 713
+    },
+    {
+     "x": 411,
+     "y": 713
+    },
+    {
+     "x": 411,
+     "y": 623
+    },
+    {
+     "x": 471,
+     "y": 623
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 590
+    },
+    {
+     "x": 471,
+     "y": 590
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 747
+    },
+    {
+     "x": 471,
+     "y": 747
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 853
+    },
+    {
+     "x": 417,
+     "y": 853
+    },
+    {
+     "x": 417,
+     "y": 780
+    },
+    {
+     "x": 471,
+     "y": 780
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 887
+    },
+    {
+     "x": 295,
+     "y": 887
+    },
+    {
+     "x": 295,
+     "y": 903
+    },
+    {
+     "x": 471,
+     "y": 903
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 262,
+     "y": 70
+    },
+    {
+     "x": 454,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 988,
+     "y": 70
+    },
+    {
+     "x": 1180,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n7"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about language server, and which parts do it?\nLSP: The Rust language server and core (`sysml server`): parsing, the model index, stable IDs, edit planning and diagnostics for the extension, the CLI and agents.\nLeft out because they only share the work: Bundling, Parser gate, Headless access, Format service, Project state, Model api, Plan core, Assist",
+  "title": "Language server"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Each server SHALL write a discovery record (`.sysml/server.json`, or `.sysml/server.PID.json` while another live server holds that file) holding pid, socket, extension version, server version, start time and an Extension Development Host flag, with user-only permissions. Clients SHALL ignore records whose process is dead and delete them.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 1194,
+    "y": 140
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<LSP-09> DiscoveryRecord",
+   "props": {
+    "documentation": "Each server SHALL write a discovery record (`.sysml/server.json`, or `.sysml/server.PID.json` while another live server holds that file) holding pid, socket, extension version, server version, start time and an Extension Development Host flag, with user-only permissions. Clients SHALL ignore records whose process is dead and delete them.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiscoveryRecord",
+    "qualifiedName": "ReqLanguageServer::LanguageServerCapability::DiscoveryRecord",
+    "shortName": "LSP-09"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "server --stdio, which runs the language server in this process, and server status, which lists the running ones.",
+   "geometry": {
+    "h": 100,
+    "w": 236,
+    "x": 766,
+    "y": 157
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "ServerCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "server --stdio, which runs the language server in this process, and server status, which lists the running ones.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ServerCommands",
+    "qualifiedName": "CliStructure::ServerCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Finds and starts the sysml server binary, runs the language client over it, supervises it with a restart policy, passes the project settings, answers the server's requests for the editor and decides which project a tool call acts on.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 745,
+    "y": 313
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "ServerLink",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Finds and starts the sysml server binary, runs the language client over it, supervises it with a restart policy, passes the project settings, answers the server's requests for the editor and decides which project a tool call acts on.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ServerLink",
+    "qualifiedName": "ExtensionHostStructure::ServerLink"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Answers model/plan, model/preview and model/diagram: edit intents become plans that the client applies, and diagram requests are answered from the model.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 820
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "PlanService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Answers model/plan, model/preview and model/diagram: edit intents become plans that the client applies, and diagram requests are answered from the model.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PlanService",
+    "qualifiedName": "LanguageServerStructure::PlanService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The single-threaded protocol loop: start-up, indexing of the workspace folders, document sync, file watching, diagnostics, hover, completion, definition, references, rename, symbols, inlay hints, semantic tokens, and the custom sysml/* and model/* requests.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 21,
+    "y": 680
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "ServerLoop",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The single-threaded protocol loop: start-up, indexing of the workspace folders, document sync, file watching, diagnostics, hover, completion, definition, references, rename, symbols, inlay hints, semantic tokens, and the custom sysml/* and model/* requests.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ServerLoop",
+    "qualifiedName": "LanguageServerStructure::ServerLoop"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Gives every element an ID that survives renames and moves and keeps the IDs in the project's ids file.",
+   "geometry": {
+    "h": 100,
+    "w": 242,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "ElementIds",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Gives every element an ID that survives renames and moves and keeps the IDs in the project's ids file.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ElementIds",
+    "qualifiedName": "RustCoreStructure::ElementIds"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Holds the standard library parsed at build time and a per-file parse cache so that start-up is fast; also owns the crate manifest and build script.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 280
+   },
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "LibrarySnapshot",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Holds the standard library parsed at build time and a per-file parse cache so that start-up is fast; also owns the crate manifest and build script.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "LibrarySnapshot",
+    "qualifiedName": "RustCoreStructure::LibrarySnapshot"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Finds the element and the reference at a text position and answers definition, references, rename edits, symbol searches and semantic tokens.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 540
+   },
+   "id": "n17",
+   "keyword": "«part def»",
+   "label": "Navigation",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Finds the element and the reference at a text position and answers definition, references, rename edits, symbol searches and semantic tokens.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Navigation",
+    "qualifiedName": "RustCoreStructure::Navigation"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Reads the full SysML v2 and KerML grammar by recursive descent and builds the syntax tree, reporting syntax errors.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 728,
+    "y": 20
+   },
+   "id": "n18",
+   "keyword": "«part def»",
+   "label": "Parser",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reads the full SysML v2 and KerML grammar by recursive descent and builds the syntax tree, reporting syntax errors.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Parser",
+    "qualifiedName": "RustCoreStructure::Parser"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Keeps the element trees of all project files and the standard library, reads and parses files on all cores, and refreshes only what changed together with the files that depend on it.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 24,
+    "y": 140
+   },
+   "id": "n19",
+   "keyword": "«part def»",
+   "label": "WorkspaceIndex",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Keeps the element trees of all project files and the standard library, reads and parses files on all cores, and refreshes only what changed together with the files that depend on it.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "WorkspaceIndex",
+    "qualifiedName": "RustCoreStructure::WorkspaceIndex"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension SHALL start one language server per workspace over stdio, and SHALL restart it after a crash up to three times in 60 seconds before reporting an error and keeping plain text editing available.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 1194,
+    "y": 280
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<LSP-01> LanguageServerProcess",
+   "props": {
+    "documentation": "The extension SHALL start one language server per workspace over stdio, and SHALL restart it after a crash up to three times in 60 seconds before reporting an error and keeping plain text editing available.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LanguageServerProcess",
+    "qualifiedName": "ReqLanguageServer::LanguageServerCapability::LanguageServerProcess",
+    "shortName": "LSP-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server SHALL answer diagnostics, definition, references, rename, document symbols, workspace symbols, hover, completion, inlay hints, semantic tokens and formatting from the unsaved text of open documents.",
+   "geometry": {
+    "h": 100,
+    "w": 239,
+    "x": 471,
+    "y": 557
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<LSP-02> LanguageFeaturesOverLSP",
+   "props": {
+    "documentation": "The server SHALL answer diagnostics, definition, references, rename, document symbols, workspace symbols, hover, completion, inlay hints, semantic tokens and formatting from the unsaved text of open documents.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LanguageFeaturesOverLSP",
+    "qualifiedName": "ReqLanguageServer::LanguageServerCapability::LanguageFeaturesOverLSP",
+    "shortName": "LSP-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server SHALL provide the requests `model/tree`, `model/element`, `model/diagram`, `model/validate`, `model/documents`, `model/plan`, `model/preview`, `sysml/tool`, `sysml/applyOps`, `sysml/projects` and `sysml/format`, and SHALL notify `model/changed` with the model revision, the changed documents and the affected documents after each re-parse.",
+   "geometry": {
+    "h": 100,
+    "w": 231,
+    "x": 471,
+    "y": 713
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<LSP-03> CustomModelRequests",
+   "props": {
+    "documentation": "The server SHALL provide the requests `model/tree`, `model/element`, `model/diagram`, `model/validate`, `model/documents`, `model/plan`, `model/preview`, `sysml/tool`, `sysml/applyOps`, `sysml/projects` and `sysml/format`, and SHALL notify `model/changed` with the model revision, the changed documents and the affected documents after each re-parse.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CustomModelRequests",
+    "qualifiedName": "ReqLanguageServer::LanguageServerCapability::CustomModelRequests",
+    "shortName": "LSP-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`model/plan` SHALL return a WorkspaceEdit for an intent, validated by re-parsing the edited text, or a refusal with a reason, and SHALL NOT change any file itself.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 471,
+    "y": 853
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<LSP-04> EditPlannerReturnsTextEdits",
+   "props": {
+    "documentation": "`model/plan` SHALL return a WorkspaceEdit for an intent, validated by re-parsing the edited text, or a refusal with a reason, and SHALL NOT change any file itself.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EditPlannerReturnsTextEdits",
+    "qualifiedName": "ReqLanguageServer::LanguageServerCapability::EditPlannerReturnsTextEdits",
+    "shortName": "LSP-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server SHALL give every element a stable ID kept in `.sysml/ids.json`, and SHALL keep the ID across rename, move and edits made outside the editor when the match is unambiguous.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 454,
+    "y": 20
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<LSP-05> StableElementIDs",
+   "props": {
+    "documentation": "The server SHALL give every element a stable ID kept in `.sysml/ids.json`, and SHALL keep the ID across rename, move and edits made outside the editor when the match is unambiguous.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "StableElementIDs",
+    "qualifiedName": "ReqLanguageServer::LanguageServerCapability::StableElementIDs",
+    "shortName": "LSP-05"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Rust parser SHALL accept every file the reference ANTLR grammar accepts, reject every file in the negative corpus, and produce the same element tree, as measured by `npm run gate:parser:rust`.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 1180,
+    "y": 20
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<LSP-06> ParserConformance",
+   "props": {
+    "documentation": "The Rust parser SHALL accept every file the reference ANTLR grammar accepts, reject every file in the negative corpus, and produce the same element tree, as measured by `npm run gate:parser:rust`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ParserConformance",
+    "qualifiedName": "ReqLanguageServer::LanguageServerCapability::ParserConformance",
+    "shortName": "LSP-06"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server SHALL index a 10 MB, 150,000-element workspace in under 3 seconds cold and 500 ms warm, and SHALL update diagnostics for a single-file edit within 100 ms.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 469,
+    "y": 157
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<LSP-07> PerformanceBudget",
+   "props": {
+    "documentation": "The server SHALL index a 10 MB, 150,000-element workspace in under 3 seconds cold and 500 ms warm, and SHALL update diagnostics for a single-file edit within 100 ms.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "PerformanceBudget",
+    "qualifiedName": "ReqLanguageServer::LanguageServerCapability::PerformanceBudget",
+    "shortName": "LSP-07"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension SHALL ship the server binary for linux-x64, linux-arm64, darwin-x64, darwin-arm64, win32-x64 and win32-arm64 in the matching platform vsix, and SHALL refuse to start a server whose version differs from its own.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 1194,
+    "y": 420
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<LSP-08> Distribution",
+   "props": {
+    "documentation": "The extension SHALL ship the server binary for linux-x64, linux-arm64, darwin-x64, darwin-arm64, win32-x64 and win32-arm64 in the matching platform vsix, and SHALL refuse to start a server whose version differs from its own.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "Distribution",
+    "qualifiedName": "ReqLanguageServer::LanguageServerCapability::Distribution",
+    "shortName": "LSP-08"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqLanguageServer::LanguageServerCapability"
+}

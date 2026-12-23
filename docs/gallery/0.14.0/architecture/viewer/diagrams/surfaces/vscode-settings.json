@@ -1,0 +1,204 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "What does the VS Code interface offer (settings)?\nEach box is a group of entries; the entries are in the documents.",
+  "title": "VS Code: settings"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.server.path : VsCodeSetting",
+      "sysml.exclude : VsCodeSetting",
+      "sysml.libraryPaths : VsCodeSetting",
+      "sysml.project.ignoreManifest : VsCodeSetting",
+      "sysml.project.separateModels : VsCodeSetting",
+      "sysml.libraries.folders : VsCodeSetting"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Settings of the server, the files of the model, libraries and the project manifest.",
+   "geometry": {
+    "h": 202,
+    "w": 269,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«item def»",
+   "label": "VsCodeProjectSettings",
+   "props": {
+    "documentation": "Settings of the server, the files of the model, libraries and the project manifest.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeProjectSettings",
+    "qualifiedName": "SurfaceVscode::VsCodeProjectSettings"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.inlayHints.inheritedTypes : VsCodeSetting",
+      "sysml.inlayHints.implicitSpecializations : VsCodeSetting",
+      "sysml.inlayHints.defaultMultiplicities : VsCodeSetting",
+      "sysml.inlayHints.resolvedReferences : VsCodeSetting"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Settings of the editor features of the language server: inlay hints.",
+   "geometry": {
+    "h": 170,
+    "w": 317,
+    "x": 329,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«item def»",
+   "label": "VsCodeLanguageSettings",
+   "props": {
+    "documentation": "Settings of the editor features of the language server: inlay hints.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeLanguageSettings",
+    "qualifiedName": "SurfaceVscode::VsCodeLanguageSettings"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.diagram.imageTheme : VsCodeSetting",
+      "sysml.diagram.quickHandles : VsCodeSetting",
+      "sysml.diagram.zoomDetail : VsCodeSetting",
+      "sysml.diagram.focusSelected : VsCodeSetting",
+      "sysml.diagram.maxElements : VsCodeSetting",
+      "sysml.diagram.lint.crossings : VsCodeSetting",
+      "sysml.diagram.lint.crossingsMin : VsCodeSetting"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Settings of the diagram editor and its lint.",
+   "geometry": {
+    "h": 202,
+    "w": 280,
+    "x": 20,
+    "y": 262
+   },
+   "id": "n4",
+   "keyword": "«item def»",
+   "label": "VsCodeDiagramSettings",
+   "props": {
+    "documentation": "Settings of the diagram editor and its lint.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeDiagramSettings",
+    "qualifiedName": "SurfaceVscode::VsCodeDiagramSettings"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.tree.sort : VsCodeSetting",
+      "sysml.tree.qualifiedNames : VsCodeSetting",
+      "sysml.tree.relations : VsCodeSetting",
+      "sysml.tree.structure : VsCodeSetting",
+      "sysml.tree.selectInDiagrams : VsCodeSetting",
+      "sysml.tree.showMemberships : VsCodeSetting",
+      "sysml.tree.showStandardLibraries : VsCodeSetting",
+      "sysml.tree.showUserLibraries : VsCodeSetting",
+      "sysml.tree.showRootNamespaces : VsCodeSetting",
+      "sysml.tree.followCursor : VsCodeSetting",
+      "sysml.tree.expressionInternals : VsCodeSetting"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Settings of the Model tree.",
+   "geometry": {
+    "h": 266,
+    "w": 292,
+    "x": 340,
+    "y": 262
+   },
+   "id": "n5",
+   "keyword": "«item def»",
+   "label": "VsCodeTreeSettings",
+   "props": {
+    "documentation": "Settings of the Model tree.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeTreeSettings",
+    "qualifiedName": "SurfaceVscode::VsCodeTreeSettings"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.agent.channels : VsCodeSetting",
+      "sysml.agent.tutor : VsCodeSetting",
+      "sysml.agent.uiControl : VsCodeSetting"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Settings that let agents use and drive the editor.",
+   "geometry": {
+    "h": 154,
+    "w": 238,
+    "x": 672,
+    "y": 262
+   },
+   "id": "n6",
+   "keyword": "«item def»",
+   "label": "VsCodeAgentSettings",
+   "props": {
+    "documentation": "Settings that let agents use and drive the editor.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeAgentSettings",
+    "qualifiedName": "SurfaceVscode::VsCodeAgentSettings"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "SurfaceVscode"
+}

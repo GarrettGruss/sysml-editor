@@ -1,0 +1,591 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "bind",
+   "id": "e1",
+   "label": "=",
+   "points": [
+    {
+     "x": 27,
+     "y": 683
+    },
+    {
+     "x": 176.5,
+     "y": 683
+    },
+    {
+     "x": 176.5,
+     "y": 596
+    },
+    {
+     "x": 326,
+     "y": 596
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "binding",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "bind",
+   "id": "e2",
+   "label": "=",
+   "points": [
+    {
+     "x": 27,
+     "y": 229
+    },
+    {
+     "x": 176.5,
+     "y": 229
+    },
+    {
+     "x": 176.5,
+     "y": 316
+    },
+    {
+     "x": 326,
+     "y": 316
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "binding",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "bind",
+   "id": "e3",
+   "label": "=",
+   "points": [
+    {
+     "x": 1170,
+     "y": 343
+    },
+    {
+     "x": 1016,
+     "y": 343
+    },
+    {
+     "x": 1016,
+     "y": 316
+    },
+    {
+     "x": 862,
+     "y": 316
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "binding",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "bind",
+   "id": "e4",
+   "label": "=",
+   "points": [
+    {
+     "x": 27,
+     "y": 343
+    },
+    {
+     "x": 122,
+     "y": 343
+    },
+    {
+     "x": 122,
+     "y": 176
+    },
+    {
+     "x": 326,
+     "y": 176
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "binding",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "bind",
+   "id": "e5",
+   "label": "=",
+   "points": [
+    {
+     "x": 27,
+     "y": 456
+    },
+    {
+     "x": 326,
+     "y": 456
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "binding",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "bind",
+   "id": "e6",
+   "label": "=",
+   "points": [
+    {
+     "x": 27,
+     "y": 569
+    },
+    {
+     "x": 314,
+     "y": 569
+    },
+    {
+     "x": 314,
+     "y": 670
+    },
+    {
+     "x": 453.5,
+     "y": 670
+    },
+    {
+     "x": 453.5,
+     "y": 686
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "binding",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "bind",
+   "id": "e7",
+   "label": "=",
+   "points": [
+    {
+     "x": 1170,
+     "y": 569
+    },
+    {
+     "x": 1020.5,
+     "y": 569
+    },
+    {
+     "x": 1020.5,
+     "y": 596
+    },
+    {
+     "x": 871,
+     "y": 596
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "binding",
+   "target": "n7"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "Which parts of the SysML Editor read and write the user's files?\nThe extension host applies text edits to open documents; writes other model files, diagram files, exports and the DoDAF library; creates folders and deletes files (to the trash); and reads files for its views.\nThe language server reads and watches the files of every open project; for an agent without an editor it also writes model and diagram files, and it removes its own discovery record when it stops.\nThe command line reads files and rewrites them in place (edits, formatting, migration); it writes the diagram list, the files that init, add, lock, export and import create, the discovery record of a running server, and the agent skills it installs.\nThe core library reads source files; it writes the lock file, the ID file, migrated diagram files with their backups, and a parse cache outside the workspace.\nThe physical tool reads the source code and writes the physical model, the allocation records and the ID file.\nThe command sysml mcp, when no server is live, changes model and diagram files itself and writes the agent's MCP configuration (.mcp.json).\nThe Markdown preview reads diagram files and never writes.",
+  "title": "Who touches the user's files"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The SysML Editor lets people and AI agents write, check and draw SysML v2 models in VS Code or from a command line. SysML v2 is the modelling language of systems engineering; a model is shown as text, diagrams and requirements tables. One principle governs every change to a model: the server plans it as text edits, the editor applies them (without an editor, the server, the command line or the bridge write the files themselves) and the text is saved at once, so the text and the graphical editors never disagree; only the layout and style of a diagram stay in memory until the diagram is saved. It is made of eleven subsystems that run in a few programs. Five parts are one program, the binary sysml: the core library, the language server, the command line, the physical tool and the Rust bridge of the agent server. VS Code's extension starts it as the language server, once for each VS Code window; a person, script, pipeline or agent starts it for one command, or an agent starts it as the bridge (sysml mcp). The extension host and most of the agent server are one Node.js program in each VS Code window. The pages run in sandboxed windows: the host opens four (the diagram and requirements pages, which are subsystems, and the Properties and Search views, which belong to the host), VS Code itself opens the Markdown preview and loads the plugin and script that the extension adds, and the gallery viewer is a page in a browser. The Node bridge (dist/mcp-bridge.js) is a small separate program that an agent starts. Building and releasing run on GitHub and on a developer's computer.",
+   "geometry": {
+    "h": 776,
+    "w": 1157,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "SysMLEditor",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The SysML Editor lets people and AI agents write, check and draw SysML v2 models in VS Code or from a command line. SysML v2 is the modelling language of systems engineering; a model is shown as text, diagrams and requirements tables. One principle governs every change to a model: the server plans it as text edits, the editor applies them (without an editor, the server, the command line or the bridge write the files themselves) and the text is saved at once, so the text and the graphical editors never disagree; only the layout and style of a diagram stay in memory until the diagram is saved. It is made of eleven subsystems that run in a few programs. Five parts are one program, the binary sysml: the core library, the language server, the command line, the physical tool and the Rust bridge of the agent server. VS Code's extension starts it as the language server, once for each VS Code window; a person, script, pipeline or agent starts it for one command, or an agent starts it as the bridge (sysml mcp). The extension host and most of the agent server are one Node.js program in each VS Code window. The pages run in sandboxed windows: the host opens four (the diagram and requirements pages, which are subsystems, and the Properties and Search views, which belong to the host), VS Code itself opens the Markdown preview and loads the plugin and script that the extension adds, and the gallery viewer is a page in a browser. The Node bridge (dist/mcp-bridge.js) is a small separate program that an agent starts. Building and releasing run on GitHub and on a developer's computer.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SysMLEditor",
+    "qualifiedName": "SystemStructure::SysMLEditor"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "attachedTo": "n1",
+   "geometry": {
+    "h": 14,
+    "w": 14,
+    "x": -7,
+    "y": 202
+   },
+   "id": "n10",
+   "keyword": "«port»",
+   "label": "fileAccessLanguageServer : WorkspaceFileAccessPort",
+   "props": {
+    "isUsage": true,
+    "kind": "port",
+    "name": "fileAccessLanguageServer",
+    "qualifiedName": "SystemStructure::SysMLEditor::fileAccessLanguageServer",
+    "type": "WorkspaceFileAccessPort"
+   },
+   "resolved": true,
+   "shape": "port"
+  },
+  {
+   "attachedTo": "n1",
+   "geometry": {
+    "h": 14,
+    "w": 14,
+    "x": 1150,
+    "y": 316
+   },
+   "id": "n11",
+   "keyword": "«port»",
+   "label": "fileAccessCli : WorkspaceFileAccessPort",
+   "props": {
+    "isUsage": true,
+    "kind": "port",
+    "name": "fileAccessCli",
+    "qualifiedName": "SystemStructure::SysMLEditor::fileAccessCli",
+    "type": "WorkspaceFileAccessPort"
+   },
+   "resolved": true,
+   "shape": "port"
+  },
+  {
+   "attachedTo": "n1",
+   "geometry": {
+    "h": 14,
+    "w": 14,
+    "x": -7,
+    "y": 316
+   },
+   "id": "n12",
+   "keyword": "«port»",
+   "label": "fileAccessRustCore : WorkspaceFileAccessPort",
+   "props": {
+    "isUsage": true,
+    "kind": "port",
+    "name": "fileAccessRustCore",
+    "qualifiedName": "SystemStructure::SysMLEditor::fileAccessRustCore",
+    "type": "WorkspaceFileAccessPort"
+   },
+   "resolved": true,
+   "shape": "port"
+  },
+  {
+   "attachedTo": "n1",
+   "geometry": {
+    "h": 14,
+    "w": 14,
+    "x": -7,
+    "y": 429
+   },
+   "id": "n13",
+   "keyword": "«port»",
+   "label": "fileAccessSysmlPhysical : WorkspaceFileAccessPort",
+   "props": {
+    "isUsage": true,
+    "kind": "port",
+    "name": "fileAccessSysmlPhysical",
+    "qualifiedName": "SystemStructure::SysMLEditor::fileAccessSysmlPhysical",
+    "type": "WorkspaceFileAccessPort"
+   },
+   "resolved": true,
+   "shape": "port"
+  },
+  {
+   "attachedTo": "n1",
+   "geometry": {
+    "h": 14,
+    "w": 14,
+    "x": -7,
+    "y": 542
+   },
+   "id": "n14",
+   "keyword": "«port»",
+   "label": "fileAccessMcpServer : WorkspaceFileAccessPort",
+   "props": {
+    "isUsage": true,
+    "kind": "port",
+    "name": "fileAccessMcpServer",
+    "qualifiedName": "SystemStructure::SysMLEditor::fileAccessMcpServer",
+    "type": "WorkspaceFileAccessPort"
+   },
+   "resolved": true,
+   "shape": "port"
+  },
+  {
+   "attachedTo": "n1",
+   "geometry": {
+    "h": 14,
+    "w": 14,
+    "x": 1150,
+    "y": 542
+   },
+   "id": "n15",
+   "keyword": "«port»",
+   "label": "fileReadingMarkdownPreview : WorkspaceFileReadingPort",
+   "props": {
+    "isUsage": true,
+    "kind": "port",
+    "name": "fileReadingMarkdownPreview",
+    "qualifiedName": "SystemStructure::SysMLEditor::fileReadingMarkdownPreview",
+    "type": "WorkspaceFileReadingPort"
+   },
+   "resolved": true,
+   "shape": "port"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core: the Rust library that reads SysML text, holds the model, checks it, plans edits and runs the agent tools. It has no user interface.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 306,
+    "y": 106
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "rustCore : RustCore",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The core: the Rust library that reads SysML text, holds the model, checks it, plans edits and runs the agent tools. It has no user interface.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "rustCore",
+    "qualifiedName": "SystemStructure::SysMLEditor::rustCore",
+    "type": "RustCore"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The language server: one program for each VS Code window (several can serve one folder), which the extension host starts and which answers the editor about the files that are open, including text not yet saved. It is the binary sysml run as sysml server.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 306,
+    "y": 246
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "languageServer : LanguageServer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The language server: one program for each VS Code window (several can serve one folder), which the extension host starts and which answers the editor about the files that are open, including text not yet saved. It is the binary sysml run as sysml server.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "languageServer",
+    "qualifiedName": "SystemStructure::SysMLEditor::languageServer",
+    "type": "LanguageServer"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command line: the same model operations as the editor, as the program sysml, for people, scripts, pipelines and agents.",
+   "geometry": {
+    "h": 100,
+    "w": 242,
+    "x": 600,
+    "y": 246
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "cli : Cli",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The command line: the same model operations as the editor, as the program sysml, for people, scripts, pipelines and agents.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "cli",
+    "qualifiedName": "SystemStructure::SysMLEditor::cli",
+    "type": "Cli"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The physical tool: it reads the source code into a physical model, that is a model of the code as modules and dependencies, and links the logical model to it.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 306,
+    "y": 386
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "sysmlPhysical : SysmlPhysical",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The physical tool: it reads the source code into a physical model, that is a model of the code as modules and dependencies, and links the logical model to it.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "sysmlPhysical",
+    "qualifiedName": "SystemStructure::SysMLEditor::sysmlPhysical",
+    "type": "SysmlPhysical"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension host: the part of the VS Code extension that runs as a Node.js program inside VS Code. It owns the commands, the model tree and the editors, and it opens the pages. It also creates the agent server when it activates, and every command of the extension registers through src/command-events.ts, which the agent server's UI driver owns.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 306,
+    "y": 526
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "extensionHost : ExtensionHost",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The extension host: the part of the VS Code extension that runs as a Node.js program inside VS Code. It owns the commands, the model tree and the editors, and it opens the pages. It also creates the agent server when it activates, and every command of the extension registers through src/command-events.ts, which the agent server's UI driver owns.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "extensionHost",
+    "qualifiedName": "SystemStructure::SysMLEditor::extensionHost",
+    "type": "ExtensionHost"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Markdown preview support: it draws diagrams that a Markdown file links, inside the Markdown preview of VS Code.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 605,
+    "y": 526
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "markdownPreview : MarkdownPreview",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The Markdown preview support: it draws diagrams that a Markdown file links, inside the Markdown preview of VS Code.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "markdownPreview",
+    "qualifiedName": "SystemStructure::SysMLEditor::markdownPreview",
+    "type": "MarkdownPreview"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent server: it offers the model tools to AI agents over MCP, through a bridge or over HTTP (see AgentToolBridge and AgentToolHttp in Context), registers its tools with VS Code's own agent features, and also holds the tools that drive the editor's own pages for tests and the tutor. The extension host creates this server, and the commands of the whole extension register through its file src/command-events.ts.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 306,
+    "y": 666
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "mcpServer : McpServer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The agent server: it offers the model tools to AI agents over MCP, through a bridge or over HTTP (see AgentToolBridge and AgentToolHttp in Context), registers its tools with VS Code's own agent features, and also holds the tools that drive the editor's own pages for tests and the tutor. The extension host creates this server, and the commands of the whole extension register through its file src/command-events.ts.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "mcpServer",
+    "qualifiedName": "SystemStructure::SysMLEditor::mcpServer",
+    "type": "McpServer"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "attachedTo": "n1",
+   "geometry": {
+    "h": 14,
+    "w": 14,
+    "x": -7,
+    "y": 656
+   },
+   "id": "n9",
+   "keyword": "«port»",
+   "label": "fileAccessExtensionHost : WorkspaceFileAccessPort",
+   "props": {
+    "isUsage": true,
+    "kind": "port",
+    "name": "fileAccessExtensionHost",
+    "qualifiedName": "SystemStructure::SysMLEditor::fileAccessExtensionHost",
+    "type": "WorkspaceFileAccessPort"
+   },
+   "resolved": true,
+   "shape": "port"
+  }
+ ],
+ "root": "SystemStructure::SysMLEditor"
+}

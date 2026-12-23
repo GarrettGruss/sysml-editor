@@ -1,0 +1,412 @@
+{
+ "d:allocation:n13:n4": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__tools__diagram_model"
+   }
+  ]
+ },
+ "d:allocation:n13:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__tools__diagram_tools"
+   }
+  ]
+ },
+ "d:allocation:n13:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__tools__diagram_tools__list"
+   }
+  ]
+ },
+ "d:allocation:n14:n3": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__tools__behavior_tools"
+   }
+  ]
+ },
+ "d:allocation:n14:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__tools__edit_tools"
+   }
+  ]
+ },
+ "d:allocation:n14:n8": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__tools__package_tools"
+   }
+  ]
+ },
+ "d:allocation:n15:n10": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__tools__requirements_model"
+   }
+  ]
+ },
+ "d:allocation:n15:n11": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__tools__requirements_tools"
+   }
+  ]
+ },
+ "d:allocation:n16:n12": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__tools__service"
+   }
+  ]
+ },
+ "d:allocation:n16:n2": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__tools"
+   }
+  ]
+ },
+ "d:allocation:n16:n9": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__tools__read"
+   }
+  ]
+ },
+ "n10": {
+  "kind": "part",
+  "name": "crates__sysml_core__tools__requirements_model",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__tools__requirements_model",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "RequirementsTools"
+   }
+  ]
+ },
+ "n11": {
+  "kind": "part",
+  "name": "crates__sysml_core__tools__requirements_tools",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__tools__requirements_tools",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "RequirementsTools"
+   }
+  ]
+ },
+ "n12": {
+  "kind": "part",
+  "name": "crates__sysml_core__tools__service",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__tools__service",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ToolDispatch"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+  "kind": "part def",
+  "name": "DiagramTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::DiagramTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__tools__diagram_model"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__tools__diagram_tools"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__tools__diagram_tools__list"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "The write tools: create, set properties, relationships, repair, redefine, duplicate, transitions, state actions, case members, variations, requirement parts, expressions, package export and find and replace.",
+  "kind": "part def",
+  "name": "ModelEditTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::ModelEditTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__tools__behavior_tools"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__tools__edit_tools"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__tools__package_tools"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "The requirements tools and the requirements model they read: a package as a specification document, creating a requirement, the verification matrix and the Markdown export of a requirements package.",
+  "kind": "part def",
+  "name": "RequirementsTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RequirementsTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__tools__requirements_model"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__tools__requirements_tools"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+  "kind": "part def",
+  "name": "ToolDispatch",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::ToolDispatch",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__tools"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__tools__read"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__tools__service"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "part",
+  "name": "crates__sysml_core__tools",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__tools",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ToolDispatch"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "part",
+  "name": "crates__sysml_core__tools__behavior_tools",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__tools__behavior_tools",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ModelEditTools"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "part",
+  "name": "crates__sysml_core__tools__diagram_model",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__tools__diagram_model",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramTools"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "crates__sysml_core__tools__diagram_tools",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__tools__diagram_tools",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramTools"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "crates__sysml_core__tools__diagram_tools__list",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__tools__diagram_tools__list",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramTools"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "crates__sysml_core__tools__edit_tools",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__tools__edit_tools",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ModelEditTools"
+   }
+  ]
+ },
+ "n8": {
+  "kind": "part",
+  "name": "crates__sysml_core__tools__package_tools",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__tools__package_tools",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ModelEditTools"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "part",
+  "name": "crates__sysml_core__tools__read",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__tools__read",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ToolDispatch"
+   }
+  ]
+ }
+}

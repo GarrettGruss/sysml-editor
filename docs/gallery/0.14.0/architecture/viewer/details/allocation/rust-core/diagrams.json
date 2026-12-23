@@ -1,0 +1,199 @@
+{
+ "d:allocation:n7:n3": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__diagram__check"
+   }
+  ]
+ },
+ "d:allocation:n8:n2": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__alloc_record"
+   }
+  ]
+ },
+ "d:allocation:n8:n4": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__diagram__groups"
+   }
+  ]
+ },
+ "d:allocation:n8:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__diagram__migrate"
+   }
+  ]
+ },
+ "d:allocation:n9:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramList"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__diagram_list"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "part",
+  "name": "crates__sysml_core__alloc_record",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__alloc_record",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramFile"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "part",
+  "name": "crates__sysml_core__diagram__check",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__diagram__check",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramCheck"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "part",
+  "name": "crates__sysml_core__diagram__groups",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__diagram__groups",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramFile"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "crates__sysml_core__diagram__migrate",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__diagram__migrate",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramFile"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "crates__sysml_core__diagram_list",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__diagram_list",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramList"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Measures saved diagram files for stale references, stale routes, crossings and overlaps, and against the bar that the diagram list sets for each diagram.",
+  "kind": "part def",
+  "name": "DiagramCheck",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::DiagramCheck",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__diagram__check"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The .sysmld format in versions 1 and 2, layout groups, migration, recovery of stale references and the allocation record shape that diagrams draw.",
+  "kind": "part def",
+  "name": "DiagramFile",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::DiagramFile",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__alloc_record"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__diagram__groups"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__diagram__migrate"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Reads, validates and writes diagrams.toml, the committed list of a project's diagrams and the bar each must meet.",
+  "kind": "part def",
+  "name": "DiagramList",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::DiagramList",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__diagram_list"
+   }
+  ]
+ }
+}

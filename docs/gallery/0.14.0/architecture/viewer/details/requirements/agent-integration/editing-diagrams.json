@@ -1,0 +1,291 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-09> EditDiagramContents"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-09> EditDiagramContents"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-10> AgentDiagramEditsApplyDirectlyAndAreUndoable"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-10> AgentDiagramEditsApplyDirectlyAndAreUndoable"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelMirror"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-11> LiveViewsReflectAgentEdits"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-11> LiveViewsReflectAgentEdits"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-11> LiveViewsReflectAgentEdits"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-11> LiveViewsReflectAgentEdits"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Agent tools SHALL include tools to add existing elements to a diagram, remove elements from a diagram, and re-run automatic layout. These tools SHALL change only the diagram file.",
+  "kind": "requirement",
+  "name": "EditDiagramContents",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::EditDiagramContents",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramTools"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The diagram service for the agent tools in the open editor: the diagram tools that need the open editor (writes, images, the editor context), the render queue, the image size cap, the descriptions of diagrams and the build steps.",
+  "kind": "part def",
+  "name": "DiagramAgentService",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramAgentService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-09> EditDiagramContents"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-10> AgentDiagramEditsApplyDirectlyAndAreUndoable"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+  "kind": "part def",
+  "name": "DiagramState",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramState",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-11> LiveViewsReflectAgentEdits"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The client's copy of the server's element model, one index per project, read by the tree, the Properties panel and the diagram, requirements and DoDAF code. It also holds the request adapters for model/tree, model/element and model/validate, which only tests use.",
+  "kind": "part def",
+  "name": "ModelMirror",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelMirror",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-11> LiveViewsReflectAgentEdits"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The Model view: maps the model to tree nodes, filters and sorts them, shows inheritance, structure and related branches and project roots, searches, moves by drop, offers dragged elements to diagrams and keeps the selection across refreshes.",
+  "kind": "part def",
+  "name": "ModelTreeView",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelTreeView",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-11> LiveViewsReflectAgentEdits"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The editor panel: opens the Table, Document and Configurations views, checks and runs every request of the page through the model service, exports the document and the matrix and copies the document annotations library.",
+  "kind": "part def",
+  "name": "RequirementsHost",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::RequirementsHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-11> LiveViewsReflectAgentEdits"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+  "kind": "part def",
+  "name": "DiagramTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::DiagramTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-09> EditDiagramContents"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-10> AgentDiagramEditsApplyDirectlyAndAreUndoable"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Agent diagram edits SHALL be applied immediately, without an approval prompt beyond any confirmation the agent harness itself imposes, and each tool call SHALL be one undo step for the user. Creating a diagram SHALL write the new file to disk. Changes to a diagram that is open in an editor SHALL be left unsaved, like a person's layout changes, until the user saves the diagram; changes to a diagram that is not open SHALL be written to disk.",
+  "kind": "requirement",
+  "name": "AgentDiagramEditsApplyDirectlyAndAreUndoable",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::AgentDiagramEditsApplyDirectlyAndAreUndoable",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramTools"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Changes made through either channel SHALL be reflected in the tree, open diagrams, and requirements editors without reopening them.",
+  "kind": "requirement",
+  "name": "LiveViewsReflectAgentEdits",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::LiveViewsReflectAgentEdits",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelMirror"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsHost"
+   }
+  ]
+ }
+}

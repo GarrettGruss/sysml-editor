@@ -1,0 +1,554 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-12> InlineAndPropertyEditing"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-41> InlineRename"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-45> ParameterPins"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-45> ParameterPins"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SidebarViews"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-64> PropertiesPanelForAnyElement"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-42> ShowDocumentationOnNodes"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-42> ShowDocumentationOnNodes"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PropertyEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-12> InlineAndPropertyEditing"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ElementModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-30> DirectedFeatures"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-30> DirectedFeatures"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-43> EditDocumentationInline"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-43> EditDocumentationInline"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-69> FrameBannerAndStyle"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-13> InheritedFeaturesAreReadOnly"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-41> InlineRename"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The user SHALL be able to rename elements inline on the diagram and edit common properties (name, short name, type, multiplicity, documentation) in a properties panel; these edits SHALL modify the SysML text.",
+  "kind": "requirement",
+  "name": "InlineAndPropertyEditing",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::InlineAndPropertyEditing",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PropertyEdits"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The tree of named elements (kind, names, qualified names, owner, children, unresolved relationship targets) derived from the syntax tree.",
+  "kind": "part def",
+  "name": "ElementModel",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::ElementModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-30> DirectedFeatures"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The model SHALL record the direction of `in`, `out`, and `inout` features. Compartments SHALL show them as \"parameters\" with the direction.",
+  "kind": "requirement",
+  "name": "DirectedFeatures",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::DirectedFeatures",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ElementModel"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "Double-clicking the description SHALL open a multi-line inline input: Enter or a click outside saves, Shift+Enter adds a line, Escape cancels. Saving SHALL rewrite or add the `doc` comment (model edit, saved at once); an empty result removes it; `star-slash` is stored as `star-backslash-slash`. Elements without a doc SHALL have \"Add Description\" in the context menu. A per-diagram toggle SHALL show or hide descriptions, stored as diagram style (layout edit).",
+  "kind": "requirement",
+  "name": "EditDocumentationInline",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::EditDocumentationInline",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanCore"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "A diagram SHALL support a frame, a banner and node style properties (fill, line, font), stored in the diagram file only when the user saves.",
+  "kind": "requirement",
+  "name": "FrameBannerAndStyle",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::FrameBannerAndStyle",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramState"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "When a diagram shows a feature that a usage inherits from its definition, the feature SHALL be drawn as inherited and SHALL NOT be deleted, renamed, or retyped from that usage, by a person or by an agent. The refusal SHALL offer navigation to the definition. Adding a feature inside a usage SHALL add it to that usage only and SHALL NOT change the definition.",
+  "kind": "requirement",
+  "name": "InheritedFeaturesAreReadOnly",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::InheritedFeaturesAreReadOnly",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "Double-clicking an element's name SHALL open an inline input with the name selected. Enter or a click outside SHALL save a model rename with references updated; Escape SHALL cancel. Inherited elements SHALL NOT offer the input and SHALL have a tooltip saying why.",
+  "kind": "requirement",
+  "name": "InlineRename",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::InlineRename",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RenameMove"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "In Action Flow, an action's directed features (own and inherited) SHALL be drawn as pins on its border, inputs left or top and outputs right or bottom, labelled with the name and with the type in the tooltip. Item flows SHALL connect pin to pin with the item type as label. New and reconnected flows SHALL be able to target a pin and write the dotted feature path. Pins SHALL be placed by ELK as ports and be slidable along the border (layout edit). Inherited pins SHALL be read-only.",
+  "kind": "requirement",
+  "name": "ParameterPins",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ParameterPins",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "The properties panel SHALL be a view in the SysML sidebar and SHALL show, for any selected element (from the diagram, the tree or the text cursor), name, kind, documentation, type, multiplicity and relationships. Edits SHALL go through the edit planner and be saved at once. On a usage, inherited features SHALL be shown read-only. The panel SHALL update when the text changes. It SHALL talk to the host only by message.",
+  "kind": "requirement",
+  "name": "PropertiesPanelForAnyElement",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::PropertiesPanelForAnyElement",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SidebarViews"
+   }
+  ]
+ },
+ "n18": {
+  "documentation": "A node SHALL show the first `doc` of its element in a description area below the name, wrapped and clipped with an ellipsis, with the full text in the tooltip. Inherited elements are read-only.",
+  "kind": "requirement",
+  "name": "ShowDocumentationOnNodes",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ShowDocumentationOnNodes",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+  "kind": "part def",
+  "name": "Keyboard",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Keyboard",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-12> InlineAndPropertyEditing"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-41> InlineRename"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-43> EditDocumentationInline"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-42> ShowDocumentationOnNodes"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-45> ParameterPins"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+  "kind": "part def",
+  "name": "DiagramState",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramState",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-69> FrameBannerAndStyle"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+  "kind": "part def",
+  "name": "DiagramViewModel",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-13> InheritedFeaturesAreReadOnly"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-30> DirectedFeatures"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-42> ShowDocumentationOnNodes"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-45> ParameterPins"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The Diagram Outline view, the Properties view and the search box above the tree, with their small web pages.",
+  "kind": "part def",
+  "name": "SidebarViews",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::SidebarViews",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-64> PropertiesPanelForAnyElement"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+  "kind": "part def",
+  "name": "PlanCore",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::PlanCore",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-43> EditDocumentationInline"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Plans that change one property of one element: its short name, multiplicity, visibility, type or direction.",
+  "kind": "part def",
+  "name": "PropertyEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::PropertyEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-12> InlineAndPropertyEditing"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+  "kind": "part def",
+  "name": "RenameMove",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RenameMove",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-41> InlineRename"
+   }
+  ]
+ }
+}

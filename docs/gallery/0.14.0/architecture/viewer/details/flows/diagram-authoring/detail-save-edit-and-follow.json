@@ -1,0 +1,216 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "writeFiles : ApplyPlanToWorkspace"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "bringAlong : UpdateDiagramsForEdit"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "diagramChange : DiagramChange",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "bringAlong : UpdateDiagramsForEdit"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "followChange : FollowPlannedModelChange"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "followChange : FollowPlannedModelChange"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "recordUndo : RecordDiagramUndoStep"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "recordUndo : RecordDiagramUndoStep"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "buildView : BuildViewModel"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Write the planned text to the files, bring the open diagrams along and draw again: the text is saved first, then the diagram follows, and one undo step takes both back.",
+  "kind": "action def",
+  "name": "SaveEditAndFollowDetail",
+  "owner": "FnCompositeDiagramAuthoring",
+  "qualifiedName": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail"
+ },
+ "n2": {
+  "documentation": "Apply the text edits as one workspace edit and save the files, at once.",
+  "kind": "perform",
+  "name": "writeFiles",
+  "owner": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::modelEditing",
+  "qualifiedName": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::modelEditing::writeFiles",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "bringAlong : UpdateDiagramsForEdit"
+   }
+  ],
+  "type": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+ },
+ "n3": {
+  "documentation": "Add the node of a new element to open diagrams and drop the entries of deleted elements.",
+  "kind": "perform",
+  "name": "bringAlong",
+  "owner": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::modelEditing",
+  "qualifiedName": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::modelEditing::bringAlong",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "writeFiles : ApplyPlanToWorkspace"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "followChange : FollowPlannedModelChange"
+   }
+  ],
+  "type": "FnExtensionHost::Applying::UpdateDiagramsForEdit"
+ },
+ "n4": {
+  "documentation": "Take the nodes and lines the edit added or dropped into the open diagram, without its layout.",
+  "kind": "perform",
+  "name": "followChange",
+  "owner": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::diagramEditor",
+  "qualifiedName": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::diagramEditor::followChange",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "recordUndo : RecordDiagramUndoStep"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "bringAlong : UpdateDiagramsForEdit"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::State::FollowPlannedModelChange"
+ },
+ "n5": {
+  "documentation": "Make text and diagram one undo step.",
+  "kind": "perform",
+  "name": "recordUndo",
+  "owner": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::diagramEditor",
+  "qualifiedName": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::diagramEditor::recordUndo",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "buildView : BuildViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "followChange : FollowPlannedModelChange"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep"
+ },
+ "n6": {
+  "documentation": "Compute the view model of the diagram again.",
+  "kind": "perform",
+  "name": "buildView",
+  "owner": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::diagramEditor",
+  "qualifiedName": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::diagramEditor::buildView",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "recordUndo : RecordDiagramUndoStep"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+ },
+ "pin:n2:planApplication": {
+  "kind": "item",
+  "name": "planApplication",
+  "owner": "FnExtensionHost::Applying::ApplyPlanToWorkspace",
+  "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planApplication",
+  "type": "PlanApplication"
+ },
+ "pin:n2:planOutcome": {
+  "kind": "item",
+  "name": "planOutcome",
+  "owner": "FnExtensionHost::Applying::ApplyPlanToWorkspace",
+  "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planOutcome",
+  "type": "PlanOutcome"
+ },
+ "pin:n3:diagramChange": {
+  "kind": "item",
+  "name": "diagramChange",
+  "owner": "FnExtensionHost::Applying::UpdateDiagramsForEdit",
+  "qualifiedName": "FnExtensionHost::Applying::UpdateDiagramsForEdit::diagramChange",
+  "type": "DiagramChange"
+ },
+ "pin:n4:diagramDocumentContent": {
+  "kind": "item",
+  "name": "diagramDocumentContent",
+  "owner": "FnExtensionHostDiagram::State::FollowPlannedModelChange",
+  "qualifiedName": "FnExtensionHostDiagram::State::FollowPlannedModelChange::diagramDocumentContent",
+  "type": "DiagramDocumentContent"
+ },
+ "pin:n4:followedDocument": {
+  "kind": "item",
+  "name": "followedDocument",
+  "owner": "FnExtensionHostDiagram::State::FollowPlannedModelChange",
+  "qualifiedName": "FnExtensionHostDiagram::State::FollowPlannedModelChange::followedDocument",
+  "type": "DiagramDocumentContent"
+ },
+ "pin:n5:layoutEdit": {
+  "kind": "item",
+  "name": "layoutEdit",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep::layoutEdit",
+  "type": "LayoutEdit"
+ },
+ "pin:n6:diagramViewModel": {
+  "kind": "item",
+  "name": "diagramViewModel",
+  "owner": "FnExtensionHostDiagram::ViewModel::BuildViewModel",
+  "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::diagramViewModel",
+  "type": "InterfacesL1::DiagramToDraw"
+ },
+ "pin:n6:viewModelRequest": {
+  "kind": "item",
+  "name": "viewModelRequest",
+  "owner": "FnExtensionHostDiagram::ViewModel::BuildViewModel",
+  "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::viewModelRequest",
+  "type": "ViewModelRequest"
+ }
+}

@@ -1,0 +1,182 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "RustCoreEditStructure::ToolHandlers",
+  "sources": [
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "RustCoreEditStructure::ToolHandlers",
+      "x": 20,
+      "y": 20,
+      "w": 720,
+      "h": 374
+    },
+    {
+      "id": "n2",
+      "ref": "RustCoreEditStructure::ToolHandlers::toolDispatch",
+      "x": 34,
+      "y": 212,
+      "w": 179,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "RustCoreEditStructure::ToolHandlers::diagramTools",
+      "x": 30,
+      "y": 318,
+      "w": 188,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "RustCoreEditStructure::ToolHandlers::modelEditTools",
+      "x": 437,
+      "y": 212,
+      "w": 209,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "RustCoreEditStructure::ToolHandlers::requirementsTools",
+      "x": 417,
+      "y": 106,
+      "w": 249,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "RustCoreEditStructure::ToolHandlers::dodafTools",
+      "x": 43,
+      "y": 106,
+      "w": 160,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "RustCoreEditStructure::ToolHandlers::diagramToolRouting",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 143.5,
+          "y": 278
+        },
+        {
+          "x": 143.5,
+          "y": 338
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "RustCoreEditStructure::ToolHandlers::modelEditToolRouting",
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 233,
+          "y": 255
+        },
+        {
+          "x": 457,
+          "y": 255
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "RustCoreEditStructure::ToolHandlers::requirementsToolRouting",
+      "source": "n2",
+      "target": "n5",
+      "points": [
+        {
+          "x": 143.5,
+          "y": 232
+        },
+        {
+          "x": 143.5,
+          "y": 202
+        },
+        {
+          "x": 561.5,
+          "y": 202
+        },
+        {
+          "x": 561.5,
+          "y": 172
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "RustCoreEditStructure::ToolHandlers::dodafToolServiceUse",
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 103,
+          "y": 172
+        },
+        {
+          "x": 103,
+          "y": 232
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "RustCoreEditStructure::ToolHandlers::requirementsToolServiceUse",
+      "source": "n5",
+      "target": "n4",
+      "points": [
+        {
+          "x": 613.75,
+          "y": 172
+        },
+        {
+          "x": 613.75,
+          "y": 232
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "RustCoreEditStructure::ToolHandlers::dodafDiagramBuilding",
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 149
+        },
+        {
+          "x": 34,
+          "y": 149
+        },
+        {
+          "x": 34,
+          "y": 361
+        },
+        {
+          "x": 50,
+          "y": 361
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do the parts of Tool handlers work together?\nThe code of the leaves is in: Code ownership: Tool handlers: Tool dispatch, Diagram tools, Model edit tools and Requirements tools; Code ownership: Tool handlers: DoDAF tools.",
+    "title": "Tool handlers: structure"
+  }
+}

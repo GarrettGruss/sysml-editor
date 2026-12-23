@@ -1,0 +1,300 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Formatter"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-01> IndentationAndBraces"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Formatter"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-02> SpacingInDeclarations"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "FormatService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-20> IndentUnit"
+   }
+  ]
+ },
+ "e21": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "CheckAndFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-20> IndentUnit"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Formatter"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-03> ExpressionsKept"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Formatter"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-04> OneMemberPerLine"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Formatter"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-05> BlankLinesAndFileEnd"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Formatter"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-06> LineBreaksInsideADeclaration"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "Answers the formatting requests: whole file, range and project.",
+  "kind": "part def",
+  "name": "FormatService",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::FormatService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-20> IndentUnit"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "Lays out whole SysML or KerML texts in one style (spacing, indent, one member per line) while keeping every token, comment and quoted name; it refuses a text with syntax errors.",
+  "kind": "part def",
+  "name": "Formatter",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Formatter",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-01> IndentationAndBraces"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-02> SpacingInDeclarations"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-03> ExpressionsKept"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-04> OneMemberPerLine"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-05> BlankLinesAndFileEnd"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-06> LineBreaksInsideADeclaration"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The formatter SHALL indent each member one unit deeper than its owner, put the opening brace at the end of the declaration line after one space, put the closing brace of a body written over several lines on its own line at the owner's indent, and write an empty body as `{}`. An opening brace that follows a `//` comment SHALL stay on the line after the comment.",
+  "kind": "requirement",
+  "name": "IndentationAndBraces",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::IndentationAndBraces",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Formatter"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The formatter SHALL put one space on both sides of `:`, `:>`, `:>>`, `::>` and the `=` of a feature value, no space before `;` and `,`, no space between a name or type and its multiplicity, one space between a keyword and a multiplicity, and no padding inside `[ ]` of a multiplicity or `< >` of a short name.",
+  "kind": "requirement",
+  "name": "SpacingInDeclarations",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::SpacingInDeclarations",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Formatter"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Inside an expression the formatter SHALL only collapse runs of spaces and set the spacing of `,`. It SHALL NOT add or remove spaces around operators, comparison signs, units or index brackets.",
+  "kind": "requirement",
+  "name": "ExpressionsKept",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::ExpressionsKept",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Formatter"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The formatter SHALL start every member on its own line. A body that is on one line in the source SHALL stay on one line when it contains only a result expression, only redefinitions, or the values of a metadata annotation, or when it is inside an expression; `entry;` followed by `then` on the same line SHALL stay on that line. A body with a comment in it SHALL NOT be kept on one line, and a body on several lines SHALL NOT be joined.",
+  "kind": "requirement",
+  "name": "OneMemberPerLine",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::OneMemberPerLine",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Formatter"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The formatter SHALL keep at most one blank line in a row, remove blank lines directly after `{` and before `}`, remove trailing whitespace outside block comments, and end a file that is not empty with exactly one line break. Line breaks it writes SHALL use the file's own line ending. It SHALL NOT insert blank lines between members.",
+  "kind": "requirement",
+  "name": "BlankLinesAndFileEnd",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::BlankLinesAndFileEnd",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Formatter"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The formatter SHALL keep line breaks inside a declaration or expression, SHALL NOT wrap long lines, and SHALL NOT switch between symbol and keyword forms such as `:>` and `specializes`.",
+  "kind": "requirement",
+  "name": "LineBreaksInsideADeclaration",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::LineBreaksInsideADeclaration",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Formatter"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The indent unit SHALL be `[format] indent` of `sysml.toml` when set. Otherwise the editor SHALL use its own tab size and spaces setting, and the CLI SHALL use the unit the file already uses, or four spaces when it has none.",
+  "kind": "requirement",
+  "name": "IndentUnit",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::IndentUnit",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "CheckAndFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "FormatService"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "check, the problem list after writing text, and fmt, which formats the project's own files. Its error helpers are shared by the other command groups.",
+  "kind": "part def",
+  "name": "CheckAndFormat",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::CheckAndFormat",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-20> IndentUnit"
+   }
+  ]
+ }
+}

@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "FlowAgentSessions",
+  "sources": [
+    "logical/flows/agent-sessions.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "FlowAgentSessions::TutorGuidesUserFlow",
+      "x": 20,
+      "y": 20,
+      "w": 241,
+      "h": 278
+    },
+    {
+      "id": "n2",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolFlow",
+      "x": 301,
+      "y": 20,
+      "w": 260,
+      "h": 294
+    },
+    {
+      "id": "n3",
+      "ref": "FlowAgentSessions::EditorAppliesAgentPlanFlow",
+      "x": 601,
+      "y": 20,
+      "w": 259,
+      "h": 294
+    },
+    {
+      "id": "n4",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolSequence",
+      "x": 900,
+      "y": 20,
+      "w": 255,
+      "h": 186
+    },
+    {
+      "id": "n5",
+      "ref": "FlowAgentSessions::AgentReadsEditorContextFlow",
+      "x": 20,
+      "y": 354,
+      "w": 254,
+      "h": 186
+    },
+    {
+      "id": "n6",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow",
+      "x": 314,
+      "y": 354,
+      "w": 251,
+      "h": 294
+    },
+    {
+      "id": "n7",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence",
+      "x": 605,
+      "y": 354,
+      "w": 246,
+      "h": 170
+    },
+    {
+      "id": "n8",
+      "ref": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow",
+      "x": 891,
+      "y": 354,
+      "w": 245,
+      "h": 186
+    },
+    {
+      "id": "n9",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow",
+      "x": 20,
+      "y": 688,
+      "w": 260,
+      "h": 262
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which flows are there for agent sessions?\nThe flows of an AI agent that works on a model through the tools of the editor: a refactor and how the editor applies it, reading what the user looks at, reading unsaved text from the command line, the editor following the agent's text, driving the editor, and teaching the user.",
+    "title": "Agent sessions: flows"
+  }
+}

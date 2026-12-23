@@ -1,0 +1,487 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowProjectManifest::ShareProjectAsArchiveFlow",
+  "sources": [
+    "logical/flows/project-manifest.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1281,
+      "h": 1252
+    },
+    {
+      "id": "n10",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli::refuseArchive",
+      "x": 562,
+      "y": 1060,
+      "w": 247,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore::readManifest",
+      "x": 957,
+      "y": 163,
+      "w": 247,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore::selectFiles",
+      "x": 955,
+      "y": 324,
+      "w": 251,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore::writeArchive",
+      "x": 951,
+      "y": 496,
+      "w": 259,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore::readArchive",
+      "x": 951,
+      "y": 684,
+      "w": 259,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 208,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "locator": {
+        "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1121,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow::archiveCheck",
+      "x": 1061,
+      "y": 926,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow::modeler::typeExportCommand",
+      "x": 144,
+      "y": 176,
+      "w": 258,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow::modeler::typeImportCommand",
+      "x": 144,
+      "y": 528,
+      "w": 259,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow::modeler::readOutcome",
+      "x": 148,
+      "y": 1100,
+      "w": 250,
+      "h": 68,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli::packArchive",
+      "x": 561,
+      "y": 152,
+      "w": 248,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli::saveArchive",
+      "x": 559,
+      "y": 496,
+      "w": 252,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli::unpackArchive",
+      "x": 559,
+      "y": 692,
+      "w": 253,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli::printImported",
+      "x": 561,
+      "y": 872,
+      "w": 249,
+      "h": 148,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.typeExportCommand"
+        ]
+      },
+      "source": "n15",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 238
+        },
+        {
+          "x": 164,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow",
+        "kind": "succession",
+        "ends": [
+          "rustCore.readArchive",
+          "archiveCheck"
+        ]
+      },
+      "source": "n14",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1100.5,
+          "y": 852
+        },
+        {
+          "x": 1100.5,
+          "y": 946
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow",
+        "kind": "succession",
+        "ends": [
+          "archiveCheck",
+          "cli.printImported"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1081,
+          "y": 966
+        },
+        {
+          "x": 830,
+          "y": 966
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow",
+        "kind": "succession",
+        "ends": [
+          "archiveCheck",
+          "cli.refuseArchive"
+        ]
+      },
+      "source": "n2",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1121,
+          "y": 966
+        },
+        {
+          "x": 1140,
+          "y": 966
+        },
+        {
+          "x": 1140,
+          "y": 1100
+        },
+        {
+          "x": 829,
+          "y": 1100
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow::importOutput",
+      "source": "n9",
+      "target": "n5",
+      "points": [
+        {
+          "x": 581,
+          "y": 988
+        },
+        {
+          "x": 396,
+          "y": 988
+        },
+        {
+          "x": 396,
+          "y": 1120
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow::refusalOutput",
+      "source": "n10",
+      "target": "n5",
+      "points": [
+        {
+          "x": 582,
+          "y": 1154
+        },
+        {
+          "x": 418,
+          "y": 1154
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.readOutcome",
+          "done"
+        ]
+      },
+      "source": "n5",
+      "target": "n16",
+      "points": [
+        {
+          "x": 168,
+          "y": 1154
+        },
+        {
+          "x": 66,
+          "y": 1154
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow::typedExport",
+      "source": "n3",
+      "target": "n6",
+      "points": [
+        {
+          "x": 422,
+          "y": 238
+        },
+        {
+          "x": 581,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow::askManifest",
+      "source": "n6",
+      "target": "n11",
+      "points": [
+        {
+          "x": 829,
+          "y": 238
+        },
+        {
+          "x": 977,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow",
+        "kind": "succession",
+        "ends": [
+          "rustCore.readManifest",
+          "rustCore.selectFiles"
+        ]
+      },
+      "source": "n11",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1100.5,
+          "y": 293
+        },
+        {
+          "x": 1100.5,
+          "y": 344
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow",
+        "kind": "succession",
+        "ends": [
+          "rustCore.selectFiles",
+          "rustCore.writeArchive"
+        ]
+      },
+      "source": "n12",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1100.5,
+          "y": 476
+        },
+        {
+          "x": 1100.5,
+          "y": 516
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow::archiveBytes",
+      "source": "n13",
+      "target": "n7",
+      "points": [
+        {
+          "x": 971,
+          "y": 590
+        },
+        {
+          "x": 831,
+          "y": 590
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow",
+        "kind": "succession",
+        "ends": [
+          "cli.saveArchive",
+          "modeler.typeImportCommand"
+        ]
+      },
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 579,
+          "y": 580
+        },
+        {
+          "x": 423,
+          "y": 580
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow::typedImport",
+      "source": "n4",
+      "target": "n8",
+      "points": [
+        {
+          "x": 423,
+          "y": 612
+        },
+        {
+          "x": 556,
+          "y": 612
+        },
+        {
+          "x": 556,
+          "y": 732
+        },
+        {
+          "x": 579,
+          "y": 732
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowProjectManifest::ShareProjectAsArchiveFlow::askArchive",
+      "source": "n8",
+      "target": "n14",
+      "points": [
+        {
+          "x": 832,
+          "y": 778
+        },
+        {
+          "x": 971,
+          "y": 778
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler packs a project into one .kpar archive for someone else and that person unpacks it into a new folder.",
+    "title": "Flow: Share project as archive"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

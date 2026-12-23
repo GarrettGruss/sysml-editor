@@ -1,0 +1,101 @@
+package ReqPhysicalModel {
+    private import Arch::*;
+    requirement <'PHM'> PhysicalModelCapability {
+        doc /* The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model. */
+        @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Purpose"; }
+        @Status { value = "implemented"; }
+        requirement <'PHM-01'> GeneratedPhysicalModel {
+            doc /* The system SHALL generate a physical SysML model from a codebase, with a `part` or `action` per module and public entry point, each carrying `@CodeRef { path; symbol; language; }`. The generated file SHALL NOT be hand-edited. */
+            @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Generated physical model"; }
+            @Status { value = "implemented"; }
+            requirement <'PHM-01.1'> ExtractAModule {
+                doc /* WHEN `sysml physical extract src --lang rust` runs on a crate with a public function THEN the output holds an `action` whose `@CodeRef` names that path, symbol and language */
+                @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Generated physical model: Extract a module"; }
+            }
+            requirement <'PHM-01.2'> RegenerationIsStable {
+                doc /* WHEN extraction runs twice on unchanged code THEN the two outputs are identical */
+                @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Generated physical model: Regeneration is stable"; }
+            }
+        }
+        requirement <'PHM-02'> StableIDsAcrossMovesAndRenames {
+            doc /* The extractor SHALL reuse an element's `e_` ID when its symbol only moved or was renamed. */
+            @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Stable IDs across moves and renames"; }
+            @Status { value = "implemented"; }
+            requirement <'PHM-02.1'> RenamedFunction {
+                doc /* WHEN a function is renamed without other change and extraction reruns THEN the element keeps its ID and its allocations */
+                @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Stable IDs across moves and renames: Renamed function"; }
+            }
+            requirement <'PHM-02.2'> RenameOrMoveWithAStaleHash {
+                doc /* WHEN a function body changed without regeneration and the function is then renamed or moved THEN the element keeps its ID only if exactly one new element fits by structure, and the output says that it was matched by structure and lists its allocations; otherwise it gets no ID from the old element, and the output lists the removed element, its candidates and the affected allocations */
+                @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Stable IDs across moves and renames: Rename or move with a stale hash"; }
+            }
+        }
+        requirement <'PHM-03'> StructuralDriftCheck {
+            doc /* `sysml physical extract --check` SHALL regenerate the model in memory, write nothing, and exit 1 only on structural differences (elements added, removed, renamed or moved, `@CodeRef` changes, call edges, IDs of existing elements), listing them. Differences in symbol hashes alone SHALL pass, with one summary line giving their count. CI SHALL use this command instead of a diff of the regenerated files. */
+            @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Structural drift check"; }
+            @Status { value = "implemented"; }
+            requirement <'PHM-03.1'> BodyOnlyChange {
+                doc /* WHEN only a function body changed since the committed model THEN `--check` exits 0 and a full regeneration keeps every ID and allocation */
+                @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Structural drift check: Body-only change"; }
+            }
+            requirement <'PHM-03.2'> RenamedFunction {
+                doc /* WHEN a function was renamed THEN `--check` exits 1 and lists the rename */
+                @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Structural drift check: Renamed function"; }
+            }
+        }
+        requirement <'PHM-04'> AllocationLink {
+            doc /* Logical functions and components SHALL be linked to physical elements by SysML `allocate` in a separate reviewed file, referencing elements by ID. */
+            @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Allocation link"; }
+            @Status { value = "implemented"; }
+            requirement <'PHM-04.1'> AllocationSurvivesAMove {
+                doc /* WHEN an allocated symbol moves to another file THEN the allocation still resolves */
+                @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Allocation link: Allocation survives a move"; }
+            }
+        }
+        requirement <'PHM-05'> DriftChecks {
+            doc /* `sysml validate` and `sysml physical check` SHALL report logical functions with no allocation, significant physical elements that trace to no logical element and are not marked infrastructure, and allocations to removed symbols, naming the symbol. */
+            @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Drift checks"; }
+            @Status { value = "implemented"; }
+            requirement <'PHM-05.1'> UnallocatedFunction {
+                doc /* WHEN a logical function has no allocation THEN validation reports an error naming it */
+                @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Drift checks: Unallocated function"; }
+            }
+            requirement <'PHM-05.2'> RemovedSymbol {
+                doc /* WHEN an allocation targets a symbol no longer in the code THEN validation reports an error naming the symbol and path */
+                @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Drift checks: Removed symbol"; }
+            }
+            requirement <'PHM-05.3'> InfrastructureElement {
+                doc /* WHEN a physical element is marked infrastructure THEN it is not reported as untraced */
+                @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Drift checks: Infrastructure element"; }
+            }
+            requirement <'PHM-05.4'> HierarchicalArchitectureCheck {
+                doc /* WHEN `architecture-check = true` and an interface joins two subsystems THEN it covers the code dependencies between the components beneath them, an edge between two components inside one subsystem needs an interface below their common ancestor, an edge between a component and one of its own descendants is internal and not reported, and an interface is reported as unrealised only when no code dependency runs between the two subtrees, unless its definition carries `@Protocol` */
+                @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Drift checks: Hierarchical architecture check"; }
+            }
+        }
+        requirement <'PHM-06'> RustImplementationOnly {
+            doc /* The feature SHALL be implemented in a Rust crate extending the core library and exposed through the `sysml` CLI and agent tools. */
+            @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Rust implementation only"; }
+            @Status { value = "implemented"; }
+            requirement <'PHM-06.1'> AgentTool {
+                doc /* WHEN an agent calls the check tool THEN it returns the same findings as `sysml physical check` */
+                @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Rust implementation only: Agent tool"; }
+            }
+        }
+    }
+    satisfy PhysicalModelCapability::GeneratedPhysicalModel by SysmlPhysicalStructure::SourceExtraction;
+    satisfy PhysicalModelCapability::GeneratedPhysicalModel by SysmlPhysicalStructure::PhysicalRun;
+    satisfy PhysicalModelCapability::StableIDsAcrossMovesAndRenames by SysmlPhysicalStructure::PhysicalIds;
+    satisfy PhysicalModelCapability::StructuralDriftCheck by SysmlPhysicalStructure::PhysicalRun;
+    satisfy PhysicalModelCapability::StructuralDriftCheck by CliStructure::PhysicalCommands;
+    satisfy PhysicalModelCapability::AllocationLink by SysmlPhysicalStructure::AllocationRecords;
+    satisfy PhysicalModelCapability::DriftChecks by SysmlPhysicalStructure::DriftCheck;
+    satisfy PhysicalModelCapability::DriftChecks by CliStructure::Dispatch;
+    satisfy PhysicalModelCapability::DriftChecks by SysmlPhysicalStructure::PhysicalConfig;
+    satisfy PhysicalModelCapability::RustImplementationOnly by SysmlPhysicalStructure::PhysicalRun;
+    satisfy PhysicalModelCapability::RustImplementationOnly by CliStructure::PhysicalCommands;
+    // derived from 6 of 6 requirements (leaves of SysmlPhysical satisfy them); not a judgement of its own
+    satisfy PhysicalModelCapability by SysmlPhysicalStructure::SysmlPhysical;
+    // derived from 3 of 6 requirements (leaves of Cli satisfy them); not a judgement of its own
+    satisfy PhysicalModelCapability by CliStructure::Cli;
+}

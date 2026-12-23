@@ -1,0 +1,316 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 266,
+     "y": 53
+    },
+    {
+     "x": 464,
+     "y": 53
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 266,
+     "y": 87
+    },
+    {
+     "x": 282,
+     "y": 87
+    },
+    {
+     "x": 282,
+     "y": 139
+    },
+    {
+     "x": 464,
+     "y": 139
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 291
+    },
+    {
+     "x": 478,
+     "y": 291
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n4"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 316
+    },
+    {
+     "x": 296,
+     "y": 316
+    },
+    {
+     "x": 296,
+     "y": 377
+    },
+    {
+     "x": 478,
+     "y": 377
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 266
+    },
+    {
+     "x": 296,
+     "y": 266
+    },
+    {
+     "x": 296,
+     "y": 205
+    },
+    {
+     "x": 478,
+     "y": 205
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n8"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Frame own?\nDispatch owns 5 modules; the 3 with most entry points are shown, 2 more are in crates/sysml-cli/src (2).",
+  "title": "Code ownership: Frame"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 241
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "Dispatch",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Dispatch",
+    "qualifiedName": "CliStructure::Dispatch"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Loads the workspace from disk, plans with the core, applies a plan to the files atomically, keeps the ID file in step, and reads the discovery records of the language servers that are running for a workspace.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 20,
+    "y": 20
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "HeadlessAccess",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Loads the workspace from disk, plans with the core, applies a plan to the files atomically, keeps the ID file in step, and reads the discovery records of the language servers that are running for a workspace.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "HeadlessAccess",
+    "qualifiedName": "CliStructure::HeadlessAccess"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 200,
+    "x": 478,
+    "y": 268
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "crates__sysml_cli__commands",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_cli__commands",
+    "qualifiedName": "PhysicalModel::crates__sysml_cli__commands"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 193,
+    "x": 464,
+    "y": 30
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "crates__sysml_cli__discovery",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_cli__discovery",
+    "qualifiedName": "PhysicalModel::crates__sysml_cli__discovery"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 189,
+    "x": 478,
+    "y": 354
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "crates__sysml_cli__envelope",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_cli__envelope",
+    "qualifiedName": "PhysicalModel::crates__sysml_cli__envelope"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 188,
+    "x": 464,
+    "y": 116
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "crates__sysml_cli__headless",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_cli__headless",
+    "qualifiedName": "PhysicalModel::crates__sysml_cli__headless"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 161,
+    "x": 478,
+    "y": 182
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "crates__sysml_cli__help",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_cli__help",
+    "qualifiedName": "PhysicalModel::crates__sysml_cli__help"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "CliStructure::Frame"
+}

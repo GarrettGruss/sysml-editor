@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowActivation::StartAndSuperviseLanguageServerSequence",
+  "sources": [
+    "logical/flows/activation.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerSequence"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerSequence::extensionHost"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerSequence::cli"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerSequence::languageServer"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerSequence::spawnServer",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerSequence::runServer",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerSequence::serverReady",
+      "source": "n4",
+      "target": "n2"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerSequence::socketListens",
+      "source": "n4",
+      "target": "n3"
+    }
+  ],
+  "frame": {
+    "kind": "sd",
+    "legend": "The modeler opens a window on a workspace and the editor starts its language server, shows its state, and starts it again if it stops.",
+    "title": "Sequence: Start and supervise language server"
+  }
+}

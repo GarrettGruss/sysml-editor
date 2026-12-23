@@ -1,0 +1,284 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqAgentIntegration::AgentIntegrationCapability::ReadWhatTheUserIsLookingAt",
+  "sources": [
+    "logical/requirements/agent-integration.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/mcp-server.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::ReadWhatTheUserIsLookingAt",
+      "x": 472,
+      "y": 37,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ExtensionHostDiagramStructure::DiagramAgentService",
+      "x": 27,
+      "y": 20,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "McpServerStructure::AgentTools",
+      "x": 20,
+      "y": 160,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "McpServerStructure::EditorUiDriver",
+      "x": 24,
+      "y": 350,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::EditorContextReportsEverySelection",
+      "x": 472,
+      "y": 177,
+      "w": 287,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::UIStateObservation",
+      "x": 472,
+      "y": 317,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::WebviewScreenshots",
+      "x": 472,
+      "y": 457,
+      "w": 256,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::ReadWhatTheUserIsLookingAt",
+          "McpServerStructure::AgentTools"
+        ]
+      },
+      "source": "n3",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 186
+        },
+        {
+          "x": 412,
+          "y": 186
+        },
+        {
+          "x": 412,
+          "y": 103
+        },
+        {
+          "x": 472,
+          "y": 103
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::ReadWhatTheUserIsLookingAt",
+          "ExtensionHostDiagramStructure::DiagramAgentService"
+        ]
+      },
+      "source": "n2",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 70
+        },
+        {
+          "x": 472,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::EditorContextReportsEverySelection",
+          "McpServerStructure::AgentTools"
+        ]
+      },
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 280,
+          "y": 206
+        },
+        {
+          "x": 320,
+          "y": 206
+        },
+        {
+          "x": 320,
+          "y": 227
+        },
+        {
+          "x": 472,
+          "y": 227
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::UIStateObservation",
+          "McpServerStructure::AgentTools"
+        ]
+      },
+      "source": "n3",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 226
+        },
+        {
+          "x": 310,
+          "y": 226
+        },
+        {
+          "x": 310,
+          "y": 350
+        },
+        {
+          "x": 472,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::UIStateObservation",
+          "McpServerStructure::EditorUiDriver"
+        ]
+      },
+      "source": "n4",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 383
+        },
+        {
+          "x": 472,
+          "y": 383
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::WebviewScreenshots",
+          "McpServerStructure::AgentTools"
+        ]
+      },
+      "source": "n3",
+      "target": "n7",
+      "points": [
+        {
+          "x": 280,
+          "y": 246
+        },
+        {
+          "x": 300,
+          "y": 246
+        },
+        {
+          "x": 300,
+          "y": 490
+        },
+        {
+          "x": 472,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::WebviewScreenshots",
+          "McpServerStructure::EditorUiDriver"
+        ]
+      },
+      "source": "n4",
+      "target": "n7",
+      "points": [
+        {
+          "x": 280,
+          "y": 417
+        },
+        {
+          "x": 292,
+          "y": 417
+        },
+        {
+          "x": 292,
+          "y": 521
+        },
+        {
+          "x": 412,
+          "y": 521
+        },
+        {
+          "x": 412,
+          "y": 523
+        },
+        {
+          "x": 472,
+          "y": 523
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about what the user is looking at (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+    "title": "Agent integration: what the user is looking at"
+  }
+}

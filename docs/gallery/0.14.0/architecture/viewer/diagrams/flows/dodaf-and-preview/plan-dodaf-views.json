@@ -1,0 +1,697 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 238
+    },
+    {
+     "x": 134,
+     "y": 238
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "toolCall : ToolCall",
+   "points": [
+    {
+     "x": 385,
+     "y": 238
+    },
+    {
+     "x": 471,
+     "y": 238
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "routedCall : ToolCall",
+   "points": [
+    {
+     "x": 717,
+     "y": 238
+    },
+    {
+     "x": 833,
+     "y": 238
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e4",
+   "label": "tagQuery : DodafRequest",
+   "points": [
+    {
+     "x": 1063,
+     "y": 238
+    },
+    {
+     "x": 1198,
+     "y": 238
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "points": [
+    {
+     "x": 1313.5,
+     "y": 293
+    },
+    {
+     "x": 1313.5,
+     "y": 344
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "points": [
+    {
+     "x": 1313.5,
+     "y": 454
+    },
+    {
+     "x": 1313.5,
+     "y": 502
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e7",
+   "label": "viewPlan : DodafViewPlan",
+   "points": [
+    {
+     "x": 1194,
+     "y": 552
+    },
+    {
+     "x": 1066,
+     "y": 552
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e8",
+   "label": "toolResult : ToolResult",
+   "points": [
+    {
+     "x": 829,
+     "y": 552
+    },
+    {
+     "x": 378,
+     "y": 552
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e9",
+   "points": [
+    {
+     "x": 141,
+     "y": 552
+    },
+    {
+     "x": 66,
+     "y": 552
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n11"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "An agent (or the modeler through the Generate command) asks which of the 17 DoDAF views the tags of the model fill and what is missing for the others, without generating anything.",
+  "title": "Flow: Plan DoDAF views"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tool call is routed to the editor, where the plan reads the tags, says which views can be made and reports the gaps; nothing is written.",
+   "geometry": {
+    "h": 634,
+    "w": 1497,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "PlanDodafViewsFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The tool call is routed to the editor, where the plan reads the tags, says which views can be made and reports the gaps; nothing is written.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "PlanDodafViewsFlow",
+    "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 208
+   },
+   "id": "n10",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 519
+   },
+   "id": "n11",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent calls sysml_dodaf_generate with plan: true (or runs sysml check --dodaf for the gaps only).",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 114,
+    "y": 168
+   },
+   "id": "n2",
+   "keyword": "«perform»",
+   "label": "askPlan",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::PlanDodafViewsFlow::agent",
+    "path": "agent",
+    "type": "AiAgent"
+   },
+   "props": {
+    "documentation": "The agent calls sysml_dodaf_generate with plan: true (or runs sysml check --dodaf for the gaps only).",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askPlan",
+    "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::agent::askPlan"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent reads the views, the gaps and what to add, and tags more elements.",
+   "geometry": {
+    "h": 84,
+    "w": 237,
+    "x": 121,
+    "y": 490
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "readPlan",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::PlanDodafViewsFlow::agent",
+    "path": "agent",
+    "type": "AiAgent"
+   },
+   "props": {
+    "documentation": "The agent reads the views, the gaps and what to add, and tags more elements.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readPlan",
+    "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::agent::readPlan"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The call is a live-session tool, so it stays in the extension.",
+   "geometry": {
+    "h": 132,
+    "w": 246,
+    "x": 451,
+    "y": 152
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "routeCall : RouteToolCall",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::PlanDodafViewsFlow::router",
+    "path": "router",
+    "type": "ToolCallRouter"
+   },
+   "props": {
+    "documentation": "The call is a live-session tool, so it stays in the extension.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "routeCall",
+    "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::router::routeCall",
+    "type": "FnMcpServer::AgentHosting::RouteToolCall"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension runs the tool in plan-only mode.",
+   "geometry": {
+    "h": 132,
+    "w": 230,
+    "x": 813,
+    "y": 152
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "serveTool : ServeDodafGenerateTool",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::PlanDodafViewsFlow::generate",
+    "path": "generate",
+    "type": "DodafGenerate"
+   },
+   "props": {
+    "documentation": "The extension runs the tool in plan-only mode.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "serveTool",
+    "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::generate::serveTool",
+    "type": "FnExtensionHost::Generation::ServeDodafGenerateTool"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension returns the plan as JSON.",
+   "geometry": {
+    "h": 116,
+    "w": 237,
+    "x": 809,
+    "y": 474
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "report : ServeDodafGenerateTool",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::PlanDodafViewsFlow::generate",
+    "path": "generate",
+    "type": "DodafGenerate"
+   },
+   "props": {
+    "documentation": "The extension returns the plan as JSON.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "report",
+    "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::generate::report",
+    "type": "FnExtensionHost::Generation::ServeDodafGenerateTool"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The plan finds the elements that carry a DoDAF annotation.",
+   "geometry": {
+    "h": 110,
+    "w": 231,
+    "x": 1178,
+    "y": 163
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "resolveTags : ResolveDodafTags",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::PlanDodafViewsFlow::plan",
+    "path": "plan",
+    "type": "DodafPlan"
+   },
+   "props": {
+    "documentation": "The plan finds the elements that carry a DoDAF annotation.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "resolveTags",
+    "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::plan::resolveTags",
+    "type": "FnExtensionHost::Planning::ResolveDodafTags"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The plan says which of the 17 views the tags fill.",
+   "geometry": {
+    "h": 110,
+    "w": 259,
+    "x": 1164,
+    "y": 324
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "planViews : PlanDodafViews",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::PlanDodafViewsFlow::plan",
+    "path": "plan",
+    "type": "DodafPlan"
+   },
+   "props": {
+    "documentation": "The plan says which of the 17 views the tags fill.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "planViews",
+    "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::plan::planViews",
+    "type": "FnExtensionHost::Planning::PlanDodafViews"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The plan reports missing documentation, measurable requirements and standards, empty views and weak flows.",
+   "geometry": {
+    "h": 100,
+    "w": 239,
+    "x": 1174,
+    "y": 482
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "checkGaps : CheckDodafGaps",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::PlanDodafViewsFlow::plan",
+    "path": "plan",
+    "type": "DodafPlan"
+   },
+   "props": {
+    "documentation": "The plan reports missing documentation, measurable requirements and standards, empty views and weak flows.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkGaps",
+    "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::plan::checkGaps",
+    "type": "FnExtensionHost::Planning::CheckDodafGaps"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n4",
+   "id": "pin:n4:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::AgentHosting::RouteToolCall"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from RouteToolCall)"
+  },
+  {
+   "attachedTo": "n4",
+   "id": "pin:n4:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::AgentHosting::RouteToolCall"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from RouteToolCall)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:toolCall",
+   "inherited": {
+    "from": "FnExtensionHost::Generation::ServeDodafGenerateTool"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Generation::ServeDodafGenerateTool::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnExtensionHost::Generation::ServeDodafGenerateTool::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from ServeDodafGenerateTool)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:toolResult",
+   "inherited": {
+    "from": "FnExtensionHost::Generation::ServeDodafGenerateTool"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Generation::ServeDodafGenerateTool::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnExtensionHost::Generation::ServeDodafGenerateTool::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from ServeDodafGenerateTool)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:toolCall",
+   "inherited": {
+    "from": "FnExtensionHost::Generation::ServeDodafGenerateTool"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Generation::ServeDodafGenerateTool::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnExtensionHost::Generation::ServeDodafGenerateTool::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from ServeDodafGenerateTool)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:toolResult",
+   "inherited": {
+    "from": "FnExtensionHost::Generation::ServeDodafGenerateTool"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Generation::ServeDodafGenerateTool::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnExtensionHost::Generation::ServeDodafGenerateTool::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from ServeDodafGenerateTool)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:dodafTags",
+   "inherited": {
+    "from": "FnExtensionHost::Planning::ResolveDodafTags"
+   },
+   "label": "dodafTags",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Planning::ResolveDodafTags::dodafTags",
+    "type": "DodafTags"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "dodafTags",
+    "qualifiedName": "FnExtensionHost::Planning::ResolveDodafTags::dodafTags",
+    "type": "DodafTags"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out dodafTags : DodafTags (inherited from ResolveDodafTags)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:dodafViewPlan",
+   "inherited": {
+    "from": "FnExtensionHost::Planning::PlanDodafViews"
+   },
+   "label": "dodafViewPlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Planning::PlanDodafViews::dodafViewPlan",
+    "type": "DodafViewPlan"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "dodafViewPlan",
+    "qualifiedName": "FnExtensionHost::Planning::PlanDodafViews::dodafViewPlan",
+    "type": "DodafViewPlan"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out dodafViewPlan : DodafViewPlan (inherited from PlanDodafViews)"
+  }
+ ],
+ "root": "FlowDodafAndPreview::PlanDodafViewsFlow",
+ "swimlanes": true
+}

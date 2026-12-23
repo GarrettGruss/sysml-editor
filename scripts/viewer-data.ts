@@ -72,7 +72,11 @@ export async function viewerData(runDir: string, caseDir: string): Promise<Viewe
 
 async function build(root: string, caseDir: string, sidecar: string | undefined): Promise<ViewerDataResult> {
   root = await realpath(root);
-  const files = (await walkFiles(root)).filter((f) => f.endsWith(".sysmld")).sort();
+  // In the order of the project's diagram list, which starts with the diagram to read first; what it does not name follows by path.
+  const list = path.join(root, "diagrams.toml");
+  const listed = existsSync(list) ? [...readFileSync(list, "utf8").matchAll(/^path\s*=\s*"([^"]+)"/gm)].map((m) => path.join(root, m[1]!)) : [];
+  const place = (f: string): number => { const i = listed.indexOf(f); return i < 0 ? listed.length : i; };
+  const files = (await walkFiles(root)).filter((f) => f.endsWith(".sysmld")).sort().sort((a, b) => place(a) - place(b));
   const out = execFileSync(binary(), ["model", "documents", "--no-project", "--workspace", root, "--format", "json", "--library"], { encoding: "utf8", maxBuffer: 1024 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] });
   const index = await indexFromDocuments((JSON.parse(out) as { data: DocumentsResult }).data);
   const ctx: LinkContext = {

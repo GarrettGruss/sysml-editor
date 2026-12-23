@@ -1,0 +1,37 @@
+{
+ "n2": {
+  "documentation": "The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.",
+  "kind": "requirement",
+  "name": "AccessibilityCapability",
+  "owner": "ReqAccessibility",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability"
+ },
+ "n3": {
+  "documentation": "The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+  "kind": "requirement",
+  "name": "DiagramEditorCapability",
+  "owner": "ReqDiagramEditor",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability"
+ },
+ "n4": {
+  "documentation": "The .sysmld diagram file format and how diagram files are stored, loaded, and saved.",
+  "kind": "requirement",
+  "name": "DiagramFilesCapability",
+  "owner": "ReqDiagramFiles",
+  "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability"
+ },
+ "n5": {
+  "documentation": "The goal is 80% less agent effort on layout. The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.",
+  "kind": "requirement",
+  "name": "DiagramLayoutCapability",
+  "owner": "ReqDiagramLayout",
+  "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability"
+ },
+ "n6": {
+  "documentation": "Swimlanes in action diagrams: how actions are grouped into lanes by the part that performs them, and how lanes are drawn, edited and stored.",
+  "kind": "requirement",
+  "name": "DiagramSwimlanesCapability",
+  "owner": "ReqDiagramSwimlanes",
+  "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability"
+ }
+}

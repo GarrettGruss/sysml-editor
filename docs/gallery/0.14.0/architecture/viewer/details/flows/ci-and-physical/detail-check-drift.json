@@ -1,0 +1,192 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readFilesOfProject : CheckPhysicalProject"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "fileTexts : PhysicalFileTexts",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readFilesOfProject : CheckPhysicalProject"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "findUnallocatedAndUntraced : CheckPhysicalDrift"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "findUnallocatedAndUntraced : CheckPhysicalDrift"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "findInterfaceGaps : CheckArchitectureInterfaces"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "findInterfaceGaps : CheckArchitectureInterfaces"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The drift check of the physical tool, in its two parts: the run reads the files of the project folder, and the drift check compares the logical model, the allocations and the physical model, then the code dependencies and the interfaces.",
+  "kind": "action def",
+  "name": "CheckDriftDetail",
+  "owner": "FnCompositeCiAndPhysical",
+  "qualifiedName": "FnCompositeCiAndPhysical::CheckDriftDetail"
+ },
+ "n2": {
+  "documentation": "The tool reads the files of the project folder for the drift check.",
+  "kind": "perform",
+  "name": "readFilesOfProject",
+  "owner": "FnCompositeCiAndPhysical::CheckDriftDetail::physicalRun",
+  "qualifiedName": "FnCompositeCiAndPhysical::CheckDriftDetail::physicalRun::readFilesOfProject",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "findUnallocatedAndUntraced : CheckPhysicalDrift"
+   }
+  ],
+  "type": "FnSysmlPhysical::Running::CheckPhysicalProject"
+ },
+ "n3": {
+  "documentation": "The tool lists functions without allocation, code that traces to no function and allocations to symbols that are gone.",
+  "kind": "perform",
+  "name": "findUnallocatedAndUntraced",
+  "owner": "FnCompositeCiAndPhysical::CheckDriftDetail::driftCheck",
+  "qualifiedName": "FnCompositeCiAndPhysical::CheckDriftDetail::driftCheck::findUnallocatedAndUntraced",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "findInterfaceGaps : CheckArchitectureInterfaces"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "readFilesOfProject : CheckPhysicalProject"
+   }
+  ],
+  "type": "FnSysmlPhysical::Drift::CheckPhysicalDrift"
+ },
+ "n4": {
+  "documentation": "The tool lists code dependencies that no interface covers and interfaces that no dependency realises.",
+  "kind": "perform",
+  "name": "findInterfaceGaps",
+  "owner": "FnCompositeCiAndPhysical::CheckDriftDetail::driftCheck",
+  "qualifiedName": "FnCompositeCiAndPhysical::CheckDriftDetail::driftCheck::findInterfaceGaps",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "findUnallocatedAndUntraced : CheckPhysicalDrift"
+   }
+  ],
+  "type": "FnSysmlPhysical::Drift::CheckArchitectureInterfaces"
+ },
+ "n5": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "readFilesOfProject : CheckPhysicalProject"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "findInterfaceGaps : CheckArchitectureInterfaces"
+   }
+  ]
+ },
+ "pin:n2:physicalReport": {
+  "kind": "item",
+  "name": "physicalReport",
+  "owner": "FnSysmlPhysical::Running::CheckPhysicalProject",
+  "qualifiedName": "FnSysmlPhysical::Running::CheckPhysicalProject::physicalReport",
+  "type": "PhysicalReport"
+ },
+ "pin:n2:physicalRequest": {
+  "kind": "item",
+  "name": "physicalRequest",
+  "owner": "FnSysmlPhysical::Running::CheckPhysicalProject",
+  "qualifiedName": "FnSysmlPhysical::Running::CheckPhysicalProject::physicalRequest",
+  "type": "PhysicalRequest"
+ },
+ "pin:n3:physicalFileTexts": {
+  "kind": "item",
+  "name": "physicalFileTexts",
+  "owner": "FnSysmlPhysical::Drift::CheckPhysicalDrift",
+  "qualifiedName": "FnSysmlPhysical::Drift::CheckPhysicalDrift::physicalFileTexts",
+  "type": "PhysicalFileTexts"
+ },
+ "pin:n3:physicalFindingList": {
+  "kind": "item",
+  "name": "physicalFindingList",
+  "owner": "FnSysmlPhysical::Drift::CheckPhysicalDrift",
+  "qualifiedName": "FnSysmlPhysical::Drift::CheckPhysicalDrift::physicalFindingList",
+  "type": "PhysicalFindingList"
+ },
+ "pin:n4:physicalFileTexts": {
+  "kind": "item",
+  "name": "physicalFileTexts",
+  "owner": "FnSysmlPhysical::Drift::CheckArchitectureInterfaces",
+  "qualifiedName": "FnSysmlPhysical::Drift::CheckArchitectureInterfaces::physicalFileTexts",
+  "type": "PhysicalFileTexts"
+ },
+ "pin:n4:physicalFindingList": {
+  "kind": "item",
+  "name": "physicalFindingList",
+  "owner": "FnSysmlPhysical::Drift::CheckArchitectureInterfaces",
+  "qualifiedName": "FnSysmlPhysical::Drift::CheckArchitectureInterfaces::physicalFindingList",
+  "type": "PhysicalFindingList"
+ }
+}

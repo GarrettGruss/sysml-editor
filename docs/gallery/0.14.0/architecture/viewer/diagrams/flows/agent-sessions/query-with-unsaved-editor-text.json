@@ -1,0 +1,1134 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 238
+    },
+    {
+     "x": 172,
+     "y": 238
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "unsavedTexts : ToolResult",
+   "points": [
+    {
+     "x": 1844,
+     "y": 834
+    },
+    {
+     "x": 1436,
+     "y": 834
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession-flow",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "textsBackToCommand : ToolResult",
+   "points": [
+    {
+     "x": 1182,
+     "y": 852
+    },
+    {
+     "x": 988,
+     "y": 852
+    },
+    {
+     "x": 988,
+     "y": 956
+    },
+    {
+     "x": 966,
+     "y": 956
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e12",
+   "label": "askIndex : CoreRequest",
+   "points": [
+    {
+     "x": 966,
+     "y": 995
+    },
+    {
+     "x": 1533,
+     "y": 995
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e13",
+   "label": "elements : CoreResult",
+   "points": [
+    {
+     "x": 1533,
+     "y": 1028
+    },
+    {
+     "x": 988,
+     "y": 1028
+    },
+    {
+     "x": 988,
+     "y": 1108
+    },
+    {
+     "x": 923,
+     "y": 1108
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e14",
+   "label": "matchesOutput : Envelope",
+   "points": [
+    {
+     "x": 681,
+     "y": 1156
+    },
+    {
+     "x": 423,
+     "y": 1156
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e15",
+   "label": "exitFour : Envelope",
+   "points": [
+    {
+     "x": 674,
+     "y": 660
+    },
+    {
+     "x": 444,
+     "y": 660
+    },
+    {
+     "x": 444,
+     "y": 1124
+    },
+    {
+     "x": 423,
+     "y": 1124
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e16",
+   "points": [
+    {
+     "x": 164,
+     "y": 1156
+    },
+    {
+     "x": 66,
+     "y": 1156
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "typedQuery : CommandArguments",
+   "points": [
+    {
+     "x": 414,
+     "y": 238
+    },
+    {
+     "x": 685,
+     "y": 238
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 802,
+     "y": 304
+    },
+    {
+     "x": 802,
+     "y": 344
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 802,
+     "y": 444
+    },
+    {
+     "x": 802,
+     "y": 484
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "label": "[not serverChoiceIsClear]",
+   "points": [
+    {
+     "x": 822,
+     "y": 504
+    },
+    {
+     "x": 852,
+     "y": 504
+    },
+    {
+     "x": 852,
+     "y": 564
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "label": "[serverChoiceIsClear and serverIsLive]",
+   "points": [
+    {
+     "x": 802,
+     "y": 524
+    },
+    {
+     "x": 802,
+     "y": 540
+    },
+    {
+     "x": 796,
+     "y": 540
+    },
+    {
+     "x": 796,
+     "y": 532
+    },
+    {
+     "x": 836,
+     "y": 532
+    },
+    {
+     "x": 836,
+     "y": 556
+    },
+    {
+     "x": 964,
+     "y": 556
+    },
+    {
+     "x": 964,
+     "y": 788
+    },
+    {
+     "x": 943,
+     "y": 788
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "label": "[serverChoiceIsClear and not serverIsLive]",
+   "points": [
+    {
+     "x": 782,
+     "y": 504
+    },
+    {
+     "x": 620,
+     "y": 504
+    },
+    {
+     "x": 620,
+     "y": 956
+    },
+    {
+     "x": 638,
+     "y": 956
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e8",
+   "label": "askUnsaved : ToolCall",
+   "points": [
+    {
+     "x": 943,
+     "y": 826
+    },
+    {
+     "x": 1182,
+     "y": 826
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "unsavedQuestion : ToolCall",
+   "points": [
+    {
+     "x": 1436,
+     "y": 818
+    },
+    {
+     "x": 1844,
+     "y": 818
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n12"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "An AI agent or a script queries or validates the model from the command line and sees the text the editor holds, not only the saved files.",
+  "title": "Flow: Query with unsaved editor text"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "sysml query and sysml validate look for the live server of the folder. When one answers they ask it which open documents have unsaved edits and read those texts over the files; without a server they read the files alone. Several servers and no choice (--pid), or a server that does not answer within 10 seconds, end with exit code 4. (sysml check does not do this: it reads only the disk.)",
+   "geometry": {
+    "h": 1246,
+    "w": 2150,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "QueryWithUnsavedEditorTextFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "sysml query and sysml validate look for the live server of the folder. When one answers they ask it which open documents have unsaved edits and read those texts over the files; without a server they read the files alone. Several servers and no choice (--pid), or a server that does not answer within 10 seconds, end with exit code 4. (sysml check does not do this: it reads only the disk.)",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "QueryWithUnsavedEditorTextFlow",
+    "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command says which servers match, or that the server did not answer, and exits with 4.",
+   "geometry": {
+    "h": 148,
+    "w": 257,
+    "x": 654,
+    "y": 544
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "printServerProblem : WrapInEnvelope",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command says which servers match, or that the server did not answer, and exits with 4.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "printServerProblem",
+    "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli::printServerProblem",
+    "type": "FnCli::Commands::WrapInEnvelope"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The socket code sends the question sysml/unsaved to the server and waits up to 10 seconds.",
+   "geometry": {
+    "h": 148,
+    "w": 254,
+    "x": 1162,
+    "y": 732
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "askLiveServer : CallLiveServerOnce",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The socket code sends the question sysml/unsaved to the server and waits up to 10 seconds.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askLiveServer",
+    "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::mcpServer::askLiveServer",
+    "type": "FnMcpServer::Bridging::CallLiveServerOnce"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server answers the path and text of each open document with unsaved edits.",
+   "geometry": {
+    "h": 132,
+    "w": 276,
+    "x": 1824,
+    "y": 740
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "listUnsavedDocuments : ReportUnsavedText",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::languageServer",
+    "path": "languageServer",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server answers the path and text of each open document with unsaved edits.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "listUnsavedDocuments",
+    "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::languageServer::listUnsavedDocuments",
+    "type": "FnLanguageServer::Serving::ReportUnsavedText"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core indexes the files with the unsaved texts and answers the query.",
+   "geometry": {
+    "h": 110,
+    "w": 251,
+    "x": 1513,
+    "y": 920
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "indexModel : IndexWorkspace",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core indexes the files with the unsaved texts and answers the query.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "indexModel",
+    "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::rustCore::indexModel",
+    "type": "FnRustCore::Indexing::IndexWorkspace"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 208
+   },
+   "id": "n14",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 1123
+   },
+   "id": "n15",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 762,
+    "y": 464
+   },
+   "id": "n2",
+   "label": "liveServerFound",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "liveServerFound",
+    "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::liveServerFound"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent types sysml query with a name pattern or a kind.",
+   "geometry": {
+    "h": 84,
+    "w": 242,
+    "x": 152,
+    "y": 176
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "typeQuery",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::aiAgent",
+    "path": "aiAgent",
+    "type": "AiAgent"
+   },
+   "props": {
+    "documentation": "The agent types sysml query with a name pattern or a kind.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "typeQuery",
+    "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::aiAgent::typeQuery"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent reads the matching elements, and a note that says which files were read from the editor.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 144,
+    "y": 1086
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "readMatches",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::aiAgent",
+    "path": "aiAgent",
+    "type": "AiAgent"
+   },
+   "props": {
+    "documentation": "The agent reads the matching elements, and a note that says which files were read from the editor.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readMatches",
+    "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::aiAgent::readMatches"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command takes the options and the folder.",
+   "geometry": {
+    "h": 132,
+    "w": 235,
+    "x": 665,
+    "y": 152
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "runQuery : QueryElements",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command takes the options and the folder.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "runQuery",
+    "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli::runQuery",
+    "type": "FnCli::Verbs::QueryElements"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command reads the discovery records of the folder, drops the dead ones and chooses the server.",
+   "geometry": {
+    "h": 100,
+    "w": 248,
+    "x": 658,
+    "y": 324
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "findLiveServer : RouteToLiveServer",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command reads the discovery records of the folder, drops the dead ones and chooses the server.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "findLiveServer",
+    "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli::findLiveServer",
+    "type": "FnCli::Access::RouteToLiveServer"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command asks the server which open documents have unsaved edits.",
+   "geometry": {
+    "h": 110,
+    "w": 282,
+    "x": 641,
+    "y": 751
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "askForUnsavedText : ReadUnsavedEditorText",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command asks the server which open documents have unsaved edits.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askForUnsavedText",
+    "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli::askForUnsavedText",
+    "type": "FnCli::Verbs::ReadUnsavedEditorText"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command reads the files and lays the unsaved texts over them; nothing is written.",
+   "geometry": {
+    "h": 110,
+    "w": 328,
+    "x": 618,
+    "y": 920
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "loadFilesAndUnsavedText : LoadWorkspaceFromDisk",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command reads the files and lays the unsaved texts over them; nothing is written.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "loadFilesAndUnsavedText",
+    "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli::loadFilesAndUnsavedText",
+    "type": "FnCli::Access::LoadWorkspaceFromDisk"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command prints the matches and the note, as text or JSON.",
+   "geometry": {
+    "h": 132,
+    "w": 242,
+    "x": 661,
+    "y": 1070
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "printMatches : WrapInEnvelope",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command prints the matches and the note, as text or JSON.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "printMatches",
+    "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli::printMatches",
+    "type": "FnCli::Commands::WrapInEnvelope"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in cliCommandOutcome : CliCommandOutcome (inherited from WrapInEnvelope)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:envelope",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "envelope",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "envelope",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out envelope : Envelope (inherited from WrapInEnvelope)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::Bridging::CallLiveServerOnce"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::Bridging::CallLiveServerOnce::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::Bridging::CallLiveServerOnce::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from CallLiveServerOnce)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::Bridging::CallLiveServerOnce"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::Bridging::CallLiveServerOnce::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::Bridging::CallLiveServerOnce::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from CallLiveServerOnce)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:lspMessage",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::ReportUnsavedText"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::ReportUnsavedText::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnLanguageServer::Serving::ReportUnsavedText::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspMessage : LspMessage (inherited from ReportUnsavedText)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:lspReply",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::ReportUnsavedText"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::ReportUnsavedText::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnLanguageServer::Serving::ReportUnsavedText::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspReply : LspReply (inherited from ReportUnsavedText)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:projectFileList",
+   "inherited": {
+    "from": "FnRustCore::Indexing::IndexWorkspace"
+   },
+   "label": "projectFileList",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Indexing::IndexWorkspace::projectFileList",
+    "type": "ProjectFileList"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "projectFileList",
+    "qualifiedName": "FnRustCore::Indexing::IndexWorkspace::projectFileList",
+    "type": "ProjectFileList"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out projectFileList : ProjectFileList (inherited from IndexWorkspace)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:commandArguments",
+   "inherited": {
+    "from": "FnCli::Verbs::QueryElements"
+   },
+   "label": "commandArguments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Verbs::QueryElements::commandArguments",
+    "type": "CommandArguments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "commandArguments",
+    "qualifiedName": "FnCli::Verbs::QueryElements::commandArguments",
+    "type": "CommandArguments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in commandArguments : CommandArguments (inherited from QueryElements)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Verbs::QueryElements"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Verbs::QueryElements::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Verbs::QueryElements::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliCommandOutcome : CliCommandOutcome (inherited from QueryElements)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:cliLoadedWorkspace",
+   "inherited": {
+    "from": "FnCli::Verbs::ReadUnsavedEditorText"
+   },
+   "label": "cliLoadedWorkspace",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Verbs::ReadUnsavedEditorText::cliLoadedWorkspace",
+    "type": "CliLoadedWorkspace"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliLoadedWorkspace",
+    "qualifiedName": "FnCli::Verbs::ReadUnsavedEditorText::cliLoadedWorkspace",
+    "type": "CliLoadedWorkspace"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliLoadedWorkspace : CliLoadedWorkspace (inherited from ReadUnsavedEditorText)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:cliLoadedWorkspace",
+   "inherited": {
+    "from": "FnCli::Access::LoadWorkspaceFromDisk"
+   },
+   "label": "cliLoadedWorkspace",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Access::LoadWorkspaceFromDisk::cliLoadedWorkspace",
+    "type": "CliLoadedWorkspace"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliLoadedWorkspace",
+    "qualifiedName": "FnCli::Access::LoadWorkspaceFromDisk::cliLoadedWorkspace",
+    "type": "CliLoadedWorkspace"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliLoadedWorkspace : CliLoadedWorkspace (inherited from LoadWorkspaceFromDisk)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in cliCommandOutcome : CliCommandOutcome (inherited from WrapInEnvelope)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:envelope",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "envelope",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "envelope",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out envelope : Envelope (inherited from WrapInEnvelope)"
+  }
+ ],
+ "root": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow",
+ "swimlanes": true
+}

@@ -1,0 +1,528 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DocumentsSnapshot"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-01> CLICommands"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-08> ExplicitServerSelection"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SysmlMcpCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-09> ServerStatusListing"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-10> HelpWithExamples"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "CheckReport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-11> CheckCommand"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelVerbs"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-12> ApplyCommand"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-02> MachineReadableOutput"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-03> DiagnosticObject"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-04> ExitCodes"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SysmlMcpCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-05> MCPAndSkillsCommands"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelVerbs"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-06> CLIAsTheAgentInterfaceForModelWork"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "HeadlessAccess"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-06> CLIAsTheAgentInterfaceForModelWork"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelVerbs"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-07> CLIOutputEqualsMCPOutput"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "HeadlessAccess"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<CLI-08> ExplicitServerSelection"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "`sysml mcp status` and `sysml server status` SHALL list every live server with pid, extension, server version, start time and dev-host flag.",
+  "kind": "requirement",
+  "name": "ServerStatusListing",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::ServerStatusListing",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SysmlMcpCommand"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "Every command and subcommand's `-h`/`--help` output SHALL end with an `Examples` section of two or three runnable examples, in the style of the Azure CLI. Each example has a one-line description followed by the command. Examples SHALL use only the documented flags and SHALL include at least one `--format json` example where the command produces data. The examples SHALL also be published in `schemas/cli.schema.json`, so agents can read them without running the CLI.",
+  "kind": "requirement",
+  "name": "HelpWithExamples",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::HelpWithExamples",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Dispatch"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The `sysml` CLI SHALL provide `check [files...] [--dodaf] [--strict] [--format json|text]` that parses, resolves and runs the semantic rules, prints one problem list with file:line:col, code, message and fix hint, and exits 0 with no errors, 1 with errors (with `--strict` also with warnings), 2 on a usage error, 3 on an I/O error.",
+  "kind": "requirement",
+  "name": "CheckCommand",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::CheckCommand",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "CheckReport"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The `sysml` CLI SHALL provide `apply --ops <file.json|->` running tool operations in one transaction, through the live workspace server when there is one (`--pid`, `--prefer-dev`).",
+  "kind": "requirement",
+  "name": "ApplyCommand",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::ApplyCommand",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelVerbs"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+  "kind": "part def",
+  "name": "Dispatch",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::Dispatch",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-02> MachineReadableOutput"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-03> DiagnosticObject"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-04> ExitCodes"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-08> ExplicitServerSelection"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-10> HelpWithExamples"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "Loads the workspace from disk, plans with the core, applies a plan to the files atomically, keeps the ID file in step, and reads the discovery records of the language servers that are running for a workspace.",
+  "kind": "part def",
+  "name": "HeadlessAccess",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::HeadlessAccess",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-06> CLIAsTheAgentInterfaceForModelWork"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-08> ExplicitServerSelection"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "create, rename, delete, set, relate and tool, each composed from one agent tool, plus query, index and apply. They send the call to a running server when there is one, so the edit sees unsaved text, and otherwise plan and write on disk.",
+  "kind": "part def",
+  "name": "ModelVerbs",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::ModelVerbs",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-06> CLIAsTheAgentInterfaceForModelWork"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-07> CLIOutputEqualsMCPOutput"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-12> ApplyCommand"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "Produces the model/documents answer for a folder without a running server.",
+  "kind": "part def",
+  "name": "DocumentsSnapshot",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::DocumentsSnapshot",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-01> CLICommands"
+   }
+  ]
+ },
+ "n18": {
+  "documentation": "The sysml mcp command, written in Rust: it answers an agent on standard input as an MCP server, sends tool calls to the live language server over its socket or runs them on the files, writes the entry for itself into the agent configuration and shows whether a server is live. The command line verbs use its socket calls to reach a running server.",
+  "kind": "part def",
+  "name": "SysmlMcpCommand",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::SysmlMcpCommand",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-05> MCPAndSkillsCommands"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-09> ServerStatusListing"
+   }
+  ]
+ },
+ "n19": {
+  "documentation": "Builds the one problem list an author reads after writing text: validation, the rule that a usage must not change an inherited feature, duplicate and shadowed names across files, DoDAF plan gaps, rename hints and layout drift, each problem with a fix hint.",
+  "kind": "part def",
+  "name": "CheckReport",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::CheckReport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<CLI-11> CheckCommand"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The `sysml` CLI SHALL provide `parse`, `validate`, `check`, `apply`, `create`, `fmt` (alias `format`), `index`, `query`, `rename`, `delete`, `set`, `relate`, `tool`, `diagram check`, `diagram migrate`, `diagrams`, `physical`, `model`, `server`, `mcp`, `skills` and the project commands `init`, `add`, `remove`, `lock`, `sync`, `tree`, `export`, `import` and `project check`, built on the same core as the language server, and SHALL run without VS Code.",
+  "kind": "requirement",
+  "name": "CLICommands",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::CLICommands",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DocumentsSnapshot"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "With `--format json` each command SHALL print exactly one JSON object on stdout that validates against `schemas/cli.schema.json`, and SHALL print logs only to stderr.",
+  "kind": "requirement",
+  "name": "MachineReadableOutput",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::MachineReadableOutput",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Dispatch"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Every diagnostic SHALL carry file, range, severity, code and message, with 0-based line and character positions.",
+  "kind": "requirement",
+  "name": "DiagnosticObject",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::DiagnosticObject",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Dispatch"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The CLI SHALL exit 0 on success, 1 when diagnostics reach the `--fail-on` severity, 2 on a usage error, 3 on an IO or internal error and 4 when a required server is unavailable.",
+  "kind": "requirement",
+  "name": "ExitCodes",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::ExitCodes",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Dispatch"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "`sysml mcp` SHALL run the MCP server on stdio, `sysml mcp install` SHALL register it with the agent configuration and `sysml mcp status` SHALL list the live servers. `sysml skills` SHALL install the bundled skills into `~/.claude/skills`, into `./.claude/skills` with `-p` (`--local`) or into the folder of `-d`, and SHALL overwrite a skill that differs only with `-f`.",
+  "kind": "requirement",
+  "name": "MCPAndSkillsCommands",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::MCPAndSkillsCommands",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SysmlMcpCommand"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Every model tool in `schemas/mcp-tools.schema.json` SHALL be reachable from the CLI, through a named verb or `sysml tool NAME`, going to the running workspace server when one exists and otherwise running headless on disk. Tools that need the live session SHALL NOT be offered by the CLI.",
+  "kind": "requirement",
+  "name": "CLIAsTheAgentInterfaceForModelWork",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::CLIAsTheAgentInterfaceForModelWork",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "HeadlessAccess"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelVerbs"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "With `--format json`, `data` of `rename`, `delete`, `set`, `relate` and `tool` SHALL equal the matching MCP tool's output. `query`, `create` and `validate` SHALL return the CLI-defined result objects in `schemas/cli.schema.json`, reporting the same elements, edits and diagnostics as the tools they compose. The CLI SHALL apply the same validation and refusal rules as the tool.",
+  "kind": "requirement",
+  "name": "CLIOutputEqualsMCPOutput",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::CLIOutputEqualsMCPOutput",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelVerbs"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Commands that reach a server SHALL accept `--pid PID`, `--prefer-dev` and the environment variable `SYSML_SERVER_PID`, and SHALL fail with exit 4 and a listing when several live servers match and none was chosen.",
+  "kind": "requirement",
+  "name": "ExplicitServerSelection",
+  "owner": "ReqCli::CliCapability",
+  "qualifiedName": "ReqCli::CliCapability::ExplicitServerSelection",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "HeadlessAccess"
+   }
+  ]
+ }
+}

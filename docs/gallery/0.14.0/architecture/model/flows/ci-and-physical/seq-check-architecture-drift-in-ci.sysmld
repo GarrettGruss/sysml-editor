@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence",
+  "sources": [
+    "logical/flows/ci-and-physical.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::buildRelease"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::cli"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::sysmlPhysical"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::rustCore"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::runExtractCheck",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::askRegeneration",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::structureReport",
+      "source": "n4",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::askLogicalProblems",
+      "source": "n3",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::modelChecked",
+      "source": "n3",
+      "target": "n2"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::runDriftCheck",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e7",
+      "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::askDriftCheck",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e8",
+      "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::driftReport",
+      "source": "n4",
+      "target": "n3"
+    },
+    {
+      "id": "e9",
+      "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::exitCodeOne",
+      "source": "n3",
+      "target": "n2"
+    }
+  ],
+  "frame": {
+    "kind": "sd",
+    "legend": "The build pipeline of this repository fails a change when the architecture model no longer matches the code: a changed structure, a model with problems, a function or code without allocation, or a code dependency without an interface.",
+    "title": "Sequence: Check architecture drift in CI"
+  }
+}

@@ -1,0 +1,224 @@
+{
+ "d:allocation:n2:n4": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_diagram_connect"
+   }
+  ]
+ },
+ "d:allocation:n2:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_diagram_interaction"
+   }
+  ]
+ },
+ "d:allocation:n2:n8": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_diagram_lasso"
+   }
+  ]
+ },
+ "d:allocation:n3:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_diagram_find"
+   }
+  ]
+ },
+ "d:allocation:n3:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_diagram_key_modes"
+   }
+  ]
+ },
+ "d:allocation:n3:n9": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_diagram_menu"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+  "kind": "part def",
+  "name": "Gestures",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Gestures",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_diagram_connect"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_diagram_interaction"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_diagram_lasso"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+  "kind": "part def",
+  "name": "Keyboard",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Keyboard",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_diagram_find"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_diagram_key_modes"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_diagram_menu"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "part",
+  "name": "src_webview_diagram_connect",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_diagram_connect",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Gestures"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "src_webview_diagram_find",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_diagram_find",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Keyboard"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "src_webview_diagram_interaction",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_diagram_interaction",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Gestures"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "src_webview_diagram_key_modes",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_diagram_key_modes",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Keyboard"
+   }
+  ]
+ },
+ "n8": {
+  "kind": "part",
+  "name": "src_webview_diagram_lasso",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_diagram_lasso",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Gestures"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "part",
+  "name": "src_webview_diagram_menu",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_diagram_menu",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Keyboard"
+   }
+  ]
+ }
+}

@@ -1,0 +1,782 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which flows are there for requirements and behaviour?\nThe flows of the requirements editor (create, trace, matrix, Markdown export) and of the behaviour diagrams (state machine, action flow, sequence).",
+  "title": "Requirements and behaviour: flows"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "attributes",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "page : RequirementsWebview",
+      "host : ExtensionHost",
+      "server : LanguageServer",
+      "core : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "page",
+        "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::page",
+        "type": "RequirementsWebviewStructure::RequirementsWebview"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::page"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "server",
+        "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::server",
+        "type": "LanguageServerStructure::LanguageServer"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::server"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "core",
+        "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::core",
+        "type": "RustCoreStructure::RustCore"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::core"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "shapeIsValid : Boolean"
+     ],
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "messageIsValid"
+     ],
+     "title": "decides"
+    }
+   ],
+   "doc": "The page sends the drop, the extension checks it and has the model service add the requirement; the server and the core plan the text, which is saved at once, and the page draws the document again.",
+   "geometry": {
+    "h": 278,
+    "w": 254,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«action def»",
+   "label": "CreateRequirementInDocumentFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page sends the drop, the extension checks it and has the model service add the requirement; the server and the core plan the text, which is saved at once, and the page draws the document again.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "CreateRequirementInDocumentFlow",
+    "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "page : RequirementsWebview",
+      "host : ExtensionHost",
+      "server : LanguageServer",
+      "core : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "page",
+        "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::page",
+        "type": "RequirementsWebviewStructure::RequirementsWebview"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::page"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::host"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "server",
+        "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::server",
+        "type": "LanguageServerStructure::LanguageServer"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::server"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "core",
+        "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::core",
+        "type": "RustCoreStructure::RustCore"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::core"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The messages of creating a requirement in the Document view, in order: the intent, the plan request, the plan and the new view model.",
+   "geometry": {
+    "h": 186,
+    "w": 257,
+    "x": 314,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "CreateRequirementInDocumentSequence",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The messages of creating a requirement in the Document view, in order: the intent, the plan request, the plan and the new view model.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "CreateRequirementInDocumentSequence",
+    "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "attributes",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "page : RequirementsWebview",
+      "host : ExtensionHost",
+      "server : LanguageServer",
+      "core : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "page",
+        "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::page",
+        "type": "RequirementsWebviewStructure::RequirementsWebview"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::page"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "server",
+        "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::server",
+        "type": "LanguageServerStructure::LanguageServer"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::server"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "core",
+        "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::core",
+        "type": "RustCoreStructure::RustCore"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::core"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "targetChosen : Boolean",
+      "linkIsSatisfy : Boolean"
+     ],
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "targetPicked",
+      "linkKind"
+     ],
+     "title": "decides"
+    }
+   ],
+   "doc": "The page sends only the requirement; the extension asks the user for the other end, the server and the core write a satisfy statement or a verify or derivation link, and the document is built again with its trace status.",
+   "geometry": {
+    "h": 310,
+    "w": 243,
+    "x": 611,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«action def»",
+   "label": "TraceRequirementFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page sends only the requirement; the extension asks the user for the other end, the server and the core write a satisfy statement or a verify or derivation link, and the document is built again with its trace status.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "TraceRequirementFlow",
+    "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "page : RequirementsWebview",
+      "host : ExtensionHost"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "page",
+        "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::page",
+        "type": "RequirementsWebviewStructure::RequirementsWebview"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::page"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The extension derives one row for each requirement from the trace relations and sends it to the page, which draws it and filters it; the extension writes the export to the file the modeler chose.",
+   "geometry": {
+    "h": 170,
+    "w": 243,
+    "x": 894,
+    "y": 20
+   },
+   "id": "n5",
+   "keyword": "«action def»",
+   "label": "ReadVerificationMatrixFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension derives one row for each requirement from the trace relations and sends it to the page, which draws it and filters it; the extension writes the export to the file the modeler chose.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "ReadVerificationMatrixFlow",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "attributes",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "page : RequirementsWebview",
+      "host : ExtensionHost",
+      "server : LanguageServer",
+      "core : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "page",
+        "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::page",
+        "type": "RequirementsWebviewStructure::RequirementsWebview"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::page"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "server",
+        "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::server",
+        "type": "LanguageServerStructure::LanguageServer"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::server"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "core",
+        "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::core",
+        "type": "RustCoreStructure::RustCore"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::core"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "filePicked : Boolean"
+     ],
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "fileChosen"
+     ],
+     "title": "decides"
+    }
+   ],
+   "doc": "The extension first asks where to save the file; only when one is picked does it ask the server for the package as a specification document, which the core writes with numbers and a table of contents, and the extension saves it. It shows no message of its own when the file is written.",
+   "geometry": {
+    "h": 278,
+    "w": 251,
+    "x": 20,
+    "y": 370
+   },
+   "id": "n6",
+   "keyword": "«action def»",
+   "label": "ExportRequirementsMarkdownFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension first asks where to save the file; only when one is picked does it ask the server for the package as a specification document, which the core writes with numbers and a table of contents, and the extension saves it. It shows no message of its own when the file is written.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "ExportRequirementsMarkdownFlow",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "page : DiagramWebview",
+      "host : ExtensionHost",
+      "server : LanguageServer",
+      "core : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "page",
+        "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::page",
+        "type": "DiagramWebviewStructure::DiagramWebview"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::page"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::host"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "server",
+        "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::server",
+        "type": "LanguageServerStructure::LanguageServer"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::server"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "core",
+        "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::core",
+        "type": "RustCoreStructure::RustCore"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::core"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The page connects the states, the core writes the bare transition, the extension saves it as for any model edit (see Edit Model From Diagram), and the page draws it, a transition from a state to itself as a loop outside the node.",
+   "geometry": {
+    "h": 202,
+    "w": 239,
+    "x": 311,
+    "y": 370
+   },
+   "id": "n7",
+   "keyword": "«action def»",
+   "label": "EditStateMachineFromDiagramFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page connects the states, the core writes the bare transition, the extension saves it as for any model edit (see Edit Model From Diagram), and the page draws it, a transition from a state to itself as a loop outside the node.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "EditStateMachineFromDiagramFlow",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "page : DiagramWebview",
+      "host : ExtensionHost",
+      "server : LanguageServer",
+      "core : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "page",
+        "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::page",
+        "type": "DiagramWebviewStructure::DiagramWebview"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::page"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::host"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "server",
+        "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::server",
+        "type": "LanguageServerStructure::LanguageServer"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::server"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "core",
+        "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::core",
+        "type": "RustCoreStructure::RustCore"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow::core"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The page connects the actions, the core writes the succession, the extension saves it as for any model edit, and decides each action's lane from the performers before the page draws one lane for each.",
+   "geometry": {
+    "h": 202,
+    "w": 257,
+    "x": 590,
+    "y": 370
+   },
+   "id": "n8",
+   "keyword": "«action def»",
+   "label": "EditActionFlowWithSwimlanesFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page connects the actions, the core writes the succession, the extension saves it as for any model edit, and decides each action's lane from the performers before the page draws one lane for each.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "EditActionFlowWithSwimlanesFlow",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "attributes",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "page : DiagramWebview",
+      "host : ExtensionHost",
+      "server : LanguageServer",
+      "core : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "page",
+        "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::page",
+        "type": "DiagramWebviewStructure::DiagramWebview"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::page"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::host"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "server",
+        "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::server",
+        "type": "LanguageServerStructure::LanguageServer"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::server"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "core",
+        "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::core",
+        "type": "RustCoreStructure::RustCore"
+       },
+       "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::core"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "nameTyped : Boolean"
+     ],
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "nameGiven"
+     ],
+     "title": "decides"
+    }
+   ],
+   "doc": "The page connects the lifelines, the extension asks for the name of the message, the core writes the message in time order, and the page lays out only the lifeline columns and widths, never the order of the messages.",
+   "geometry": {
+    "h": 278,
+    "w": 259,
+    "x": 887,
+    "y": 370
+   },
+   "id": "n9",
+   "keyword": "«action def»",
+   "label": "EditSequenceDiagramFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page connects the lifelines, the extension asks for the name of the message, the core writes the message in time order, and the page lays out only the lifeline columns and widths, never the order of the messages.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "EditSequenceDiagramFlow",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "FlowRequirementsAndBehaviour"
+}

@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "RustCoreEditStructure::EditPlanner",
+  "sources": [
+    "logical/structure/rust-core-edit.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "RustCoreEditStructure::DiagramSync",
+      "x": 20,
+      "y": 20,
+      "w": 246,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n11",
+      "ref": "RustCoreEditStructure::RequirementEdits",
+      "x": 20,
+      "y": 182,
+      "w": 259,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n2",
+      "ref": "PhysicalModel::crates__sysml_core__edit__behavior",
+      "x": 443,
+      "y": 345,
+      "w": 233,
+      "h": 46
+    },
+    {
+      "id": "n3",
+      "ref": "PhysicalModel::crates__sysml_core__edit__behavior_model",
+      "x": 443,
+      "y": 431,
+      "w": 275,
+      "h": 46
+    },
+    {
+      "id": "n4",
+      "ref": "PhysicalModel::crates__sysml_core__edit__diagrams",
+      "x": 464,
+      "y": 30,
+      "w": 237,
+      "h": 46
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::crates__sysml_core__edit__list_names",
+      "x": 464,
+      "y": 116,
+      "w": 245,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::crates__sysml_core__edit__requirement_parts",
+      "x": 477,
+      "y": 193,
+      "w": 289,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::crates__sysml_core__edit__requirements",
+      "x": 477,
+      "y": 279,
+      "w": 259,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "PhysicalModel::crates__sysml_core__edit__variability",
+      "x": 443,
+      "y": 517,
+      "w": 239,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "RustCoreEditStructure::BehaviourEdits",
+      "x": 20,
+      "y": 404,
+      "w": 225,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n10:n4": {
+      "points": [
+        {
+          "x": 266,
+          "y": 53
+        },
+        {
+          "x": 464,
+          "y": 53
+        }
+      ]
+    },
+    "d:allocation:n10:n5": {
+      "points": [
+        {
+          "x": 266,
+          "y": 87
+        },
+        {
+          "x": 282,
+          "y": 87
+        },
+        {
+          "x": 282,
+          "y": 139
+        },
+        {
+          "x": 464,
+          "y": 139
+        }
+      ]
+    },
+    "d:allocation:n11:n6": {
+      "points": [
+        {
+          "x": 279,
+          "y": 216
+        },
+        {
+          "x": 477,
+          "y": 216
+        }
+      ]
+    },
+    "d:allocation:n11:n7": {
+      "points": [
+        {
+          "x": 279,
+          "y": 249
+        },
+        {
+          "x": 295,
+          "y": 249
+        },
+        {
+          "x": 295,
+          "y": 302
+        },
+        {
+          "x": 477,
+          "y": 302
+        }
+      ]
+    },
+    "d:allocation:n9:n2": {
+      "points": [
+        {
+          "x": 245,
+          "y": 429
+        },
+        {
+          "x": 261,
+          "y": 429
+        },
+        {
+          "x": 261,
+          "y": 368
+        },
+        {
+          "x": 443,
+          "y": 368
+        }
+      ]
+    },
+    "d:allocation:n9:n3": {
+      "points": [
+        {
+          "x": 245,
+          "y": 454
+        },
+        {
+          "x": 443,
+          "y": 454
+        }
+      ]
+    },
+    "d:allocation:n9:n8": {
+      "points": [
+        {
+          "x": 245,
+          "y": 479
+        },
+        {
+          "x": 261,
+          "y": 479
+        },
+        {
+          "x": 261,
+          "y": 540
+        },
+        {
+          "x": 443,
+          "y": 540
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Edit planner own?\nBehaviour edits owns 4 modules; the 3 with most entry points are shown, 1 more are in crates/sysml-core/src/edit (1).",
+    "title": "Code ownership: Edit planner: Behaviour edits, Requirement edits and Diagram sync"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowActivation::DiscoverMcpBridgeSequence",
+  "sources": [
+    "logical/flows/activation.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowActivation::DiscoverMcpBridgeSequence"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowActivation::DiscoverMcpBridgeSequence::integration"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowActivation::DiscoverMcpBridgeSequence::httpServer"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowActivation::DiscoverMcpBridgeSequence::nodeBridge"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowActivation::DiscoverMcpBridgeSequence::hostOptions",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowActivation::DiscoverMcpBridgeSequence::discoveryRecord",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowActivation::DiscoverMcpBridgeSequence::openConnection",
+      "source": "n4",
+      "target": "n3"
+    }
+  ],
+  "frame": {
+    "kind": "sd",
+    "legend": "An AI agent starts the Node bridge and it finds the MCP server that the open editor hosts for the workspace.",
+    "title": "Sequence: Discover MCP bridge"
+  }
+}

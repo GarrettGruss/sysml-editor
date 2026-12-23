@@ -1,0 +1,279 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SystemStructure::SysMLEditor",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SystemStructure::SysMLEditor",
+      "x": 20,
+      "y": 20,
+      "w": 820,
+      "h": 696
+    },
+    {
+      "id": "n2",
+      "ref": "SystemStructure::SysMLEditor::cli",
+      "x": 539,
+      "y": 106,
+      "w": 242,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SystemStructure::SysMLEditor::extensionHost",
+      "x": 45,
+      "y": 426,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SystemStructure::SysMLEditor::diagramWebview",
+      "x": 531,
+      "y": 266,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SystemStructure::SysMLEditor::requirementsWebview",
+      "x": 30,
+      "y": 586,
+      "w": 289,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SystemStructure::SysMLEditor::markdownPreview",
+      "x": 51,
+      "y": 266,
+      "w": 246,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SystemStructure::SysMLEditor::webViewer",
+      "x": 45,
+      "y": 106,
+      "w": 258,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "SystemStructure::SysMLEditor::commandLineInvocation",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 324,
+          "y": 471
+        },
+        {
+          "x": 441.5,
+          "y": 471
+        },
+        {
+          "x": 441.5,
+          "y": 184
+        },
+        {
+          "x": 559,
+          "y": 184
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "SystemStructure::SysMLEditor::webpageHelpers",
+      "source": "n5",
+      "target": "n4",
+      "points": [
+        {
+          "x": 339,
+          "y": 656
+        },
+        {
+          "x": 535,
+          "y": 656
+        },
+        {
+          "x": 535,
+          "y": 370
+        },
+        {
+          "x": 551,
+          "y": 370
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "SystemStructure::SysMLEditor::viewerCommandLineInvocation",
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 323,
+          "y": 151
+        },
+        {
+          "x": 559,
+          "y": 151
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "SystemStructure::SysMLEditor::diagramPageMessages",
+      "source": "n3",
+      "target": "n4",
+      "points": [
+        {
+          "x": 324,
+          "y": 496
+        },
+        {
+          "x": 523,
+          "y": 496
+        },
+        {
+          "x": 523,
+          "y": 350
+        },
+        {
+          "x": 551,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "SystemStructure::SysMLEditor::requirementsPageMessages",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 194.5,
+          "y": 546
+        },
+        {
+          "x": 194.5,
+          "y": 606
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "SystemStructure::SysMLEditor::previewDiagramResolution",
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 194,
+          "y": 386
+        },
+        {
+          "x": 194,
+          "y": 446
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "SystemStructure::SysMLEditor::viewerModelReading",
+      "source": "n7",
+      "target": "n3",
+      "points": [
+        {
+          "x": 65,
+          "y": 176
+        },
+        {
+          "x": 49,
+          "y": 176
+        },
+        {
+          "x": 49,
+          "y": 496
+        },
+        {
+          "x": 65,
+          "y": 496
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "SystemStructure::SysMLEditor::viewerPreviewResolution",
+      "source": "n7",
+      "target": "n6",
+      "points": [
+        {
+          "x": 194,
+          "y": 226
+        },
+        {
+          "x": 194,
+          "y": 286
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "SystemStructure::SysMLEditor::viewerDrawing",
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 323,
+          "y": 176
+        },
+        {
+          "x": 535,
+          "y": 176
+        },
+        {
+          "x": 535,
+          "y": 302
+        },
+        {
+          "x": 551,
+          "y": 302
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "SystemStructure::SysMLEditor::previewDrawing",
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 317,
+          "y": 322
+        },
+        {
+          "x": 551,
+          "y": 322
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "Which parts draw diagrams and requirements, and who sends them what?",
+    "title": "Pages that draw"
+  }
+}

@@ -1,0 +1,938 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 254
+    },
+    {
+     "x": 164,
+     "y": 254
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e10",
+   "label": "[modelIsClean]",
+   "points": [
+    {
+     "x": 695,
+     "y": 1108
+    },
+    {
+     "x": 376,
+     "y": 1108
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e11",
+   "label": "[not modelIsClean]",
+   "points": [
+    {
+     "x": 735,
+     "y": 1108
+    },
+    {
+     "x": 756,
+     "y": 1108
+    },
+    {
+     "x": 756,
+     "y": 1204
+    },
+    {
+     "x": 409,
+     "y": 1204
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e14",
+   "points": [
+    {
+     "x": 209,
+     "y": 1124
+    },
+    {
+     "x": 53,
+     "y": 1124
+    },
+    {
+     "x": 53,
+     "y": 1211
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e15",
+   "points": [
+    {
+     "x": 176,
+     "y": 1224
+    },
+    {
+     "x": 66,
+     "y": 1224
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "runCommand : CommandArguments",
+   "points": [
+    {
+     "x": 422,
+     "y": 254
+    },
+    {
+     "x": 585,
+     "y": 254
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 714.5,
+     "y": 320
+    },
+    {
+     "x": 714.5,
+     "y": 360
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 714.5,
+     "y": 508
+    },
+    {
+     "x": 714.5,
+     "y": 548
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e5",
+   "label": "askProblems : CoreRequest",
+   "points": [
+    {
+     "x": 851,
+     "y": 611
+    },
+    {
+     "x": 1002,
+     "y": 611
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "points": [
+    {
+     "x": 1118.5,
+     "y": 666
+    },
+    {
+     "x": 1118.5,
+     "y": 714
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "points": [
+    {
+     "x": 1118.5,
+     "y": 846
+    },
+    {
+     "x": 1118.5,
+     "y": 897
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e8",
+   "label": "problemList : CoreResult",
+   "points": [
+    {
+     "x": 990,
+     "y": 960
+    },
+    {
+     "x": 842,
+     "y": 960
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e9",
+   "points": [
+    {
+     "x": 714.5,
+     "y": 1034
+    },
+    {
+     "x": 714.5,
+     "y": 1088
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession",
+   "target": "n2"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "Any build pipeline checks a model project without an editor and fails the change when the model has problems.",
+  "title": "Flow: Check model in CI"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The pipeline runs sysml check --strict. The command reads only the files on disk, never an editor's text; the core lists the problems and the format drift; the ID file is brought in step, a file with syntax errors keeping its entries as they are; the exit code tells the pipeline whether to pass or fail.",
+   "geometry": {
+    "h": 1290,
+    "w": 1297,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "CheckModelInCiFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The pipeline runs sysml check --strict. The command reads only the files on disk, never an editor's text; the core lists the problems and the format drift; the ID file is brought in step, a file with syntax errors keeping its entries as they are; the exit code tells the pipeline whether to pass or fail.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "CheckModelInCiFlow",
+    "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core lists the syntax, name and rule problems, each with a fix hint.",
+   "geometry": {
+    "h": 110,
+    "w": 233,
+    "x": 982,
+    "y": 536
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "listProblems : CheckProject",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckModelInCiFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core lists the syntax, name and rule problems, each with a fix hint.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "listProblems",
+    "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::rustCore::listProblems",
+    "type": "FnRustCore::Problems::CheckProject"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core lists the files whose layout differs from what the formatter would write.",
+   "geometry": {
+    "h": 132,
+    "w": 246,
+    "x": 976,
+    "y": 694
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "listFormatDrift : CheckFormatDrift",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckModelInCiFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core lists the files whose layout differs from what the formatter would write.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "listFormatDrift",
+    "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::rustCore::listFormatDrift",
+    "type": "FnRustCore::Problems::CheckFormatDrift"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core writes .sysml/ids.json when it changed, so that new elements get their IDs; the entries of a file with syntax errors stay as they are, and the report names that file.",
+   "geometry": {
+    "h": 126,
+    "w": 258,
+    "x": 970,
+    "y": 877
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "keepIdFileInStep : WriteIdFile",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckModelInCiFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core writes .sysml/ids.json when it changed, so that new elements get their IDs; the entries of a file with syntax errors stay as they are, and the report names that file.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "keepIdFileInStep",
+    "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::rustCore::keepIdFileInStep",
+    "type": "FnRustCore::Identity::WriteIdFile"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 224
+   },
+   "id": "n13",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 1191
+   },
+   "id": "n14",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 675,
+    "y": 1068
+   },
+   "id": "n2",
+   "label": "exitCode",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "exitCode",
+    "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::exitCode"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A job of the pipeline runs sysml check --strict on the project folder.",
+   "geometry": {
+    "h": 84,
+    "w": 258,
+    "x": 144,
+    "y": 192
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "runCheckJob",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckModelInCiFlow::ciPipeline",
+    "path": "ciPipeline",
+    "type": "CiPipeline"
+   },
+   "props": {
+    "documentation": "A job of the pipeline runs sysml check --strict on the project folder.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "runCheckJob",
+    "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::ciPipeline::runCheckJob"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Exit code 0: the job passes.",
+   "geometry": {
+    "h": 68,
+    "w": 167,
+    "x": 189,
+    "y": 1054
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "passTheChange",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckModelInCiFlow::ciPipeline",
+    "path": "ciPipeline",
+    "type": "CiPipeline"
+   },
+   "props": {
+    "documentation": "Exit code 0: the job passes.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "passTheChange",
+    "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::ciPipeline::passTheChange"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Exit code 1: the job fails and the change cannot be merged.",
+   "geometry": {
+    "h": 84,
+    "w": 233,
+    "x": 156,
+    "y": 1162
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "failTheChange",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckModelInCiFlow::ciPipeline",
+    "path": "ciPipeline",
+    "type": "CiPipeline"
+   },
+   "props": {
+    "documentation": "Exit code 1: the job fails and the change cannot be merged.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "failTheChange",
+    "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::ciPipeline::failTheChange"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command starts with the project folder and the options --strict and, if asked, --dodaf.",
+   "geometry": {
+    "h": 132,
+    "w": 259,
+    "x": 565,
+    "y": 168
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "runCheck : RunCheckCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckModelInCiFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command starts with the project folder and the options --strict and, if asked, --dodaf.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "runCheck",
+    "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::cli::runCheck",
+    "type": "FnCli::Checking::RunCheckCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Run from a folder that is in no project, the command takes the project of each file named on the command line and runs once for each; run in a project folder, or with --project, it uses that project.",
+   "geometry": {
+    "h": 148,
+    "w": 277,
+    "x": 556,
+    "y": 340
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "chooseProject : RunFileCommandPerProject",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckModelInCiFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "Run from a folder that is in no project, the command takes the project of each file named on the command line and runs once for each; run in a project folder, or with --project, it uses that project.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "chooseProject",
+    "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::cli::chooseProject",
+    "type": "FnCli::Commands::RunFileCommandPerProject"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command reads the files of the project and of its dependencies from disk, together with the ID file.",
+   "geometry": {
+    "h": 126,
+    "w": 272,
+    "x": 559,
+    "y": 528
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "readProjectFiles : LoadWorkspaceFromDisk",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckModelInCiFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command reads the files of the project and of its dependencies from disk, together with the ID file.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readProjectFiles",
+    "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::cli::readProjectFiles",
+    "type": "FnCli::Access::LoadWorkspaceFromDisk"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command prints the one problem list as text or JSON and sets the exit code: 1 for errors, and with --strict also for warnings.",
+   "geometry": {
+    "h": 148,
+    "w": 254,
+    "x": 568,
+    "y": 866
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "printProblems : WrapInEnvelope",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckModelInCiFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command prints the one problem list as text or JSON and sets the exit code: 1 for errors, and with --strict also for warnings.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "printProblems",
+    "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::cli::printProblems",
+    "type": "FnCli::Commands::WrapInEnvelope"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:problemList",
+   "inherited": {
+    "from": "FnRustCore::Problems::CheckProject"
+   },
+   "label": "problemList",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Problems::CheckProject::problemList",
+    "type": "ProblemList"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "problemList",
+    "qualifiedName": "FnRustCore::Problems::CheckProject::problemList",
+    "type": "ProblemList"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out problemList : ProblemList (inherited from CheckProject)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:formatSettings",
+   "inherited": {
+    "from": "FnRustCore::Problems::CheckFormatDrift"
+   },
+   "label": "formatSettings",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Problems::CheckFormatDrift::formatSettings",
+    "type": "FormatSettings"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "formatSettings",
+    "qualifiedName": "FnRustCore::Problems::CheckFormatDrift::formatSettings",
+    "type": "FormatSettings"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in formatSettings : FormatSettings (inherited from CheckFormatDrift)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:problemList",
+   "inherited": {
+    "from": "FnRustCore::Problems::CheckFormatDrift"
+   },
+   "label": "problemList",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Problems::CheckFormatDrift::problemList",
+    "type": "ProblemList"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "problemList",
+    "qualifiedName": "FnRustCore::Problems::CheckFormatDrift::problemList",
+    "type": "ProblemList"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out problemList : ProblemList (inherited from CheckFormatDrift)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:idFile",
+   "inherited": {
+    "from": "FnRustCore::Identity::WriteIdFile"
+   },
+   "label": "idFile",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Identity::WriteIdFile::idFile",
+    "type": "IdFile"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "idFile",
+    "qualifiedName": "FnRustCore::Identity::WriteIdFile::idFile",
+    "type": "IdFile"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in idFile : IdFile (inherited from WriteIdFile)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:commandArguments",
+   "inherited": {
+    "from": "FnCli::Checking::RunCheckCommand"
+   },
+   "label": "commandArguments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Checking::RunCheckCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "commandArguments",
+    "qualifiedName": "FnCli::Checking::RunCheckCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in commandArguments : CommandArguments (inherited from RunCheckCommand)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:cliProblemList",
+   "inherited": {
+    "from": "FnCli::Checking::RunCheckCommand"
+   },
+   "label": "cliProblemList",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Checking::RunCheckCommand::cliProblemList",
+    "type": "CliProblemList"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliProblemList",
+    "qualifiedName": "FnCli::Checking::RunCheckCommand::cliProblemList",
+    "type": "CliProblemList"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliProblemList : CliProblemList (inherited from RunCheckCommand)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:commandArguments",
+   "inherited": {
+    "from": "FnCli::Commands::RunFileCommandPerProject"
+   },
+   "label": "commandArguments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Commands::RunFileCommandPerProject::commandArguments",
+    "type": "CommandArguments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "commandArguments",
+    "qualifiedName": "FnCli::Commands::RunFileCommandPerProject::commandArguments",
+    "type": "CommandArguments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in commandArguments : CommandArguments (inherited from RunFileCommandPerProject)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Commands::RunFileCommandPerProject"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Commands::RunFileCommandPerProject::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Commands::RunFileCommandPerProject::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliCommandOutcome : CliCommandOutcome (inherited from RunFileCommandPerProject)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:cliLoadedWorkspace",
+   "inherited": {
+    "from": "FnCli::Access::LoadWorkspaceFromDisk"
+   },
+   "label": "cliLoadedWorkspace",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Access::LoadWorkspaceFromDisk::cliLoadedWorkspace",
+    "type": "CliLoadedWorkspace"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliLoadedWorkspace",
+    "qualifiedName": "FnCli::Access::LoadWorkspaceFromDisk::cliLoadedWorkspace",
+    "type": "CliLoadedWorkspace"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliLoadedWorkspace : CliLoadedWorkspace (inherited from LoadWorkspaceFromDisk)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in cliCommandOutcome : CliCommandOutcome (inherited from WrapInEnvelope)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:envelope",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "envelope",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "envelope",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out envelope : Envelope (inherited from WrapInEnvelope)"
+  }
+ ],
+ "root": "FlowCiAndPhysical::CheckModelInCiFlow",
+ "swimlanes": true
+}

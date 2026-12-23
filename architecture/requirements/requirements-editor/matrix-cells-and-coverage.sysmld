@@ -1,0 +1,237 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "sources": [
+    "logical/requirements/requirements-editor.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/requirements-webview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::VerificationMatrix",
+      "x": 471,
+      "y": 199,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::MatrixCells",
+      "x": 471,
+      "y": 339,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::MatrixStatusAndCoverage",
+      "x": 471,
+      "y": 59,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ExtensionHostStructure::RequirementsModel",
+      "x": 22,
+      "y": 331,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "RequirementsWebviewStructure::MatrixTables",
+      "x": 20,
+      "y": 20,
+      "w": 259,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::VerificationMatrix",
+          "RequirementsWebviewStructure::MatrixTables"
+        ]
+      },
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 79
+        },
+        {
+          "x": 315,
+          "y": 79
+        },
+        {
+          "x": 315,
+          "y": 233
+        },
+        {
+          "x": 471,
+          "y": 233
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::MatrixCells",
+          "ExtensionHostStructure::RequirementsModel"
+        ]
+      },
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 406
+        },
+        {
+          "x": 471,
+          "y": 406
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::MatrixCells",
+          "RequirementsWebviewStructure::MatrixTables"
+        ]
+      },
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 104
+        },
+        {
+          "x": 295,
+          "y": 104
+        },
+        {
+          "x": 295,
+          "y": 373
+        },
+        {
+          "x": 471,
+          "y": 373
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::MatrixStatusAndCoverage",
+          "ExtensionHostStructure::RequirementsModel"
+        ]
+      },
+      "source": "n5",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 347
+        },
+        {
+          "x": 303,
+          "y": 347
+        },
+        {
+          "x": 303,
+          "y": 126
+        },
+        {
+          "x": 471,
+          "y": 126
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::MatrixStatusAndCoverage",
+          "RequirementsWebviewStructure::MatrixTables"
+        ]
+      },
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 54
+        },
+        {
+          "x": 323,
+          "y": 54
+        },
+        {
+          "x": 323,
+          "y": 93
+        },
+        {
+          "x": 471,
+          "y": 93
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::VerificationMatrix",
+          "ExtensionHostStructure::RequirementsModel"
+        ]
+      },
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 381
+        },
+        {
+          "x": 313,
+          "y": 381
+        },
+        {
+          "x": 313,
+          "y": 266
+        },
+        {
+          "x": 471,
+          "y": 266
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about matrix cells and coverage (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor.",
+    "title": "Requirements editor: matrix cells and coverage"
+  }
+}

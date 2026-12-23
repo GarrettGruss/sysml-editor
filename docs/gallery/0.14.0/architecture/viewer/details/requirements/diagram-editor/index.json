@@ -1,0 +1,121 @@
+{
+ "n10": {
+  "documentation": "A new Action Flow View SHALL hold, besides the actions that its root owns, the actions that part usages owned by the root perform, at any depth of part usages, and SHALL place them in the frame of the root with its control nodes, start and done. The same SHALL hold for each action shown in the view that has steps of its own. The performers may be parts, items, actors or occurrences, also as references. Actions performed by a part that the root does not own, and actions that are declared in the definition of a part, SHALL NOT be added by default, and SHALL stand outside the frame of the root when they are listed. An Action Flow View that the editor makes with inherited members SHALL also hold the actions that inherited part usages perform. Diagrams that are stored SHALL NOT get these actions by themselves.",
+  "kind": "requirement",
+  "name": "StepsPerformedByPartsOfTheAction",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::StepsPerformedByPartsOfTheAction"
+ },
+ "n11": {
+  "documentation": "The Action Flow View SHALL provide a palette to add actions and control nodes and to draw successions between them, and SHALL allow deleting them from the model. Each edit SHALL be written to the SysML text under the model-synchronization rules.",
+  "kind": "requirement",
+  "name": "EditActionsFromTheActionFlowView",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::EditActionsFromTheActionFlowView"
+ },
+ "n12": {
+  "documentation": "Every connection tool SHALL show a dashed orthogonal preview with an arrowhead from the source to the pointer, highlight a valid target and snap to its border, show the not-allowed cursor over an invalid target, and cancel on Escape or right-click. The preview is on screen only.",
+  "kind": "requirement",
+  "name": "GhostLineForConnectionTools",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::GhostLineForConnectionTools"
+ },
+ "n13": {
+  "documentation": "A node command SHALL list the direct parts and ports of the selected element, own and inherited, with a tick for each one drawn. Ticking adds the node and its lines; unticking removes only the node and its lines from the diagram. This is a layout edit; the model text SHALL NOT change.",
+  "kind": "requirement",
+  "name": "ShowAndHidePartsAndPorts",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ShowAndHidePartsAndPorts"
+ },
+ "n14": {
+  "documentation": "A node with attribute, port, part, or doc compartments SHALL offer a menu to show or hide each compartment. The choice is diagram style, held in memory until the diagram is saved; hidden compartments SHALL shrink the node. Inherited features follow the same rule.",
+  "kind": "requirement",
+  "name": "CompartmentVisibility",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::CompartmentVisibility"
+ },
+ "n15": {
+  "documentation": "Open Inside SHALL open the diagram whose root is the selected element. When the element is a usage and no diagram has it as root, Open Inside SHALL open the diagram whose root is its definition.",
+  "kind": "requirement",
+  "name": "OpenInside",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::OpenInside"
+ },
+ "n16": {
+  "documentation": "Go Up SHALL open the parent diagram with the element the user came from selected and in view. The parent SHALL be the diagram from which Open Inside opened this one, and otherwise the diagram of the nearest owner of the root that has one.",
+  "kind": "requirement",
+  "name": "GoUp",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::GoUp"
+ },
+ "n17": {
+  "documentation": "The diagram editor's Properties panel SHALL list the connections of the selected element under \"Connected to\" and its flows under \"Flows\". Each row SHALL name the other end and the connector or flow, and SHALL say \"outside this diagram\" when the other end is not on the diagram.",
+  "kind": "requirement",
+  "name": "ConnectedToAndFlowsInProperties",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ConnectedToAndFlowsInProperties"
+ },
+ "n18": {
+  "documentation": "A state machine SHALL NOT list in the `transitions` compartment of a state the transitions that the diagram draws as lines. A transition without a line in the diagram, also because its states are hidden, SHALL stay in the list.",
+  "kind": "requirement",
+  "name": "ATransitionThatIsDrawnIsNotListed",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ATransitionThatIsDrawnIsNotListed"
+ },
+ "n2": {
+  "documentation": "Opening a `.sysmld` file SHALL open it in a graphical custom editor inside VS Code, which renders its referenced elements using live data from the SysML model. The editor SHALL participate in VS Code's dirty state, save, revert, undo, and redo.",
+  "kind": "requirement",
+  "name": "DiagramEditorOpensDiagramFiles",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::DiagramEditorOpensDiagramFiles"
+ },
+ "n3": {
+  "documentation": "The user SHALL be able to select (single and multi), move, resize, and auto-lay-out nodes, route edges, and pan and zoom. Layout edits SHALL modify only the diagram file.",
+  "kind": "requirement",
+  "name": "LayoutEditing",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::LayoutEditing"
+ },
+ "n4": {
+  "documentation": "The editor SHALL use VS Code theme colors, support light, dark, and high-contrast themes, and support keyboard operation for selection and removal. Accessibility requirements beyond these, including the WCAG 2.2 AA target, are in the `accessibility` capability.",
+  "kind": "requirement",
+  "name": "ThemeAndAccessibility",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ThemeAndAccessibility"
+ },
+ "n5": {
+  "documentation": "When nodes are selected, Auto-layout SHALL arrange only the selected nodes and the lines between them; unselected nodes SHALL keep their positions, and lines joining a selected and an unselected node SHALL be re-routed. With nothing selected, Auto-layout SHALL arrange the whole diagram.",
+  "kind": "requirement",
+  "name": "AutoLayoutOfTheSelection",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::AutoLayoutOfTheSelection"
+ },
+ "n6": {
+  "documentation": "Every drawn line with a stored route (for example transitions, successions, flows, connections, satisfy and verify), but not derived lines (composition, typing) or sequence messages, SHALL be adjustable as an orthogonal route, following draw.io conventions. Route changes are layout: they SHALL change only the diagram file and are saved when the user saves the diagram.",
+  "kind": "requirement",
+  "name": "DraggingLines",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::DraggingLines"
+ },
+ "n7": {
+  "documentation": "Labels drawn on lines (names, guards, triggers, effects, keywords such as `«include»`) SHALL be movable and resizable by dragging a handle, and SHALL wrap their text within their width by default. Right-clicking a label handle SHALL offer \"Reset Position and Size\" and a \"Wrap Text\" check toggle.",
+  "kind": "requirement",
+  "name": "AdjustableLabels",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::AdjustableLabels"
+ },
+ "n8": {
+  "documentation": "The user SHALL be able to rename elements inline on the diagram and edit common properties (name, short name, type, multiplicity, documentation) in a properties panel; these edits SHALL modify the SysML text.",
+  "kind": "requirement",
+  "name": "InlineAndPropertyEditing",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::InlineAndPropertyEditing"
+ },
+ "n9": {
+  "documentation": "The Requirements View palette SHALL offer satisfy, verify, and derivation relationships, and drawing one SHALL produce the same text as the requirements editor.",
+  "kind": "requirement",
+  "name": "RequirementRelationshipsOnDiagrams",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::RequirementRelationshipsOnDiagrams"
+ }
+}

@@ -1,0 +1,46 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "MarkdownPreview"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MDP> MarkdownPreviewCapability"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The Markdown preview support: a markdown-it plugin turns links to .sysmld diagrams into read-only drawings in the VS Code Markdown preview, laid out and drawn with the same code as the diagram page.",
+  "kind": "part def",
+  "name": "MarkdownPreview",
+  "owner": "MarkdownPreviewStructure",
+  "qualifiedName": "MarkdownPreviewStructure::MarkdownPreview",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MDP> MarkdownPreviewCapability"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Diagrams in the Markdown preview: linked diagram blocks and inline error display.",
+  "kind": "requirement",
+  "name": "MarkdownPreviewCapability",
+  "owner": "ReqMarkdownPreview",
+  "qualifiedName": "ReqMarkdownPreview::MarkdownPreviewCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "MarkdownPreview"
+   }
+  ]
+ }
+}

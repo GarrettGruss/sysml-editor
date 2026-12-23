@@ -1,0 +1,236 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "modelCommandRuns",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "frame : Frame"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "modelCommands : ModelCommands"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "projectCommandRuns",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "frame : Frame"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "manifestCommands : ManifestCommands"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "diagramCommandRuns",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "frame : Frame"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramListCommands : DiagramListCommands"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "interface",
+  "name": "toolingCommandRuns",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "frame : Frame"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "toolingCommands : ToolingCommands"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "interface",
+  "name": "projectErrorOutcomes",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "manifestCommands : ManifestCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "modelCommands : ModelCommands"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "interface",
+  "name": "diagramErrorOutcomes",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramListCommands : DiagramListCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "modelCommands : ModelCommands"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "interface",
+  "name": "toolingErrorOutcomes",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "toolingCommands : ToolingCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "modelCommands : ModelCommands"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The sysml command line: the same model operations as the editor, for scripts, CI and agents, with a JSON envelope and fixed exit codes.",
+  "kind": "part def",
+  "name": "Cli",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::Cli"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "frame",
+  "owner": "CliStructure::Cli",
+  "qualifiedName": "CliStructure::Cli::'frame'",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramListCommands : DiagramListCommands"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "manifestCommands : ManifestCommands"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "modelCommands : ModelCommands"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "toolingCommands : ToolingCommands"
+   }
+  ],
+  "type": "Frame"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "modelCommands",
+  "owner": "CliStructure::Cli",
+  "qualifiedName": "CliStructure::Cli::modelCommands",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramListCommands : DiagramListCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "frame : Frame"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "manifestCommands : ManifestCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "toolingCommands : ToolingCommands"
+   }
+  ],
+  "type": "ModelCommands"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "manifestCommands",
+  "owner": "CliStructure::Cli",
+  "qualifiedName": "CliStructure::Cli::manifestCommands",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "frame : Frame"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "modelCommands : ModelCommands"
+   }
+  ],
+  "type": "ManifestCommands"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "diagramListCommands",
+  "owner": "CliStructure::Cli",
+  "qualifiedName": "CliStructure::Cli::diagramListCommands",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "frame : Frame"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "modelCommands : ModelCommands"
+   }
+  ],
+  "type": "DiagramListCommands"
+ },
+ "n6": {
+  "kind": "part",
+  "name": "toolingCommands",
+  "owner": "CliStructure::Cli",
+  "qualifiedName": "CliStructure::Cli::toolingCommands",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "frame : Frame"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "modelCommands : ModelCommands"
+   }
+  ],
+  "type": "ToolingCommands"
+ }
+}

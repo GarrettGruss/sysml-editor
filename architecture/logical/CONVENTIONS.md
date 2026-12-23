@@ -1,407 +1,183 @@
-# Conventions of the logical architecture model
+# Conventions of the architecture model
 
-The logical model is the SysML v2 description of the SysML Editor itself: who uses it, what it is made of, what it does, which interfaces it offers and the user flows that run through it. This file first says how to read the model, then gives the rules for editing it. The standard the model must meet is `test/acceptance/cases/architecture/case.md`.
+The rules of this model: where each kind of element goes, how it is named and how the parts are joined. They are checked by `sysml check` and `sysml physical check` and by the scripts in `architecture/tools/` (called `tools/` below). All paths are inside `architecture/`; run the scripts from the repository root with `--project architecture`.
+Facts that decide the rules (from `sysml physical check`, `architecture-check = true`, `untraced = "error"`):
+- Every `action def` and every `action` usage that is not nested in an action counts as a logical function and must be allocated (error). So: write `action def` only for functions (`Fn*` packages), composite functions and flows; use `perform action` (never `action x : F;`) inside parts.
+- Every code edge between two components needs an interface between their ancestors, and every interface needs a code edge or the `@Protocol` tag. `tools/needs.py` lists the pairs.
+- Allocations are made by `tools/alloc.py` from the model. Never write allocations, `physical/` or `.sysml/` by hand.
 
-## How to read this model
-
-1. Start at `context.sysml`: the actors (`Modeler`, `AiAgent`, `CiPipeline`, `Maintainer`) and the external systems (`VsCode`, `WorkspaceFiles`, `GitHub`) the editor talks to.
-2. Read `structure/system.sysml` for levels 0 to 2: `SysMLEditor`, its ten subsystems (level 1) and their components (level 2), with ports, pair interfaces and delegation (section 3a). The table in section 2 lists them.
-3. Read the subsystem files `structure/<subsystem>.sysml` for level 3: the small parts that own source files. The `doc` of each part ends with a `Code:` line naming its source files; every source file belongs to exactly one leaf part.
-4. Read `functions.sysml` for what the system does. It has two layers. The coarse functions at the top (`PlanEdit`, `ServeTools`, `RouteLspRequest`, ...) say what a whole component does. The finer functions from the section "Core subcomponents" on say what one level 3 part does. A coarse function is a decomposition: its nested action usages are typed by the finer functions it is made of. Every top-level function is performed by exactly one component (`perform action` in its part def).
-5. Read the interface files for the surfaces: `interfaces/cli.sysml` (commands), `interfaces/mcp.sysml` (agent tools), `interfaces/vscode.sysml` (commands, settings, views, language model tool contributions), `interfaces/webview.sysml` (postMessage protocols), `interfaces/lsp.sysml` (language server methods). Each command or tool is an `action def` with a nested `action implementedBy : <Function>;`.
-6. Read `flows/` for the user flows: one file per flow, each a use case and an ordered action flow whose steps are `perform action` usages inside the participating components.
-7. `data/` holds the shared items, ports and file formats, `requirements.sysml` the constraints and `requirements/` the OpenSpec requirements per capability, `states.sysml` the state machines and `capabilities.sysml` the capabilities.
-
-What `implementedBy` means: it traces a command, tool or VS Code command to the logical function that does the work, and through the function's performer to a component and its code. A trace names the finest function that fits. A flow step is `perform action stepX : T;` inside a component usage, where `T` is a function or a command or tool; a step that names a command or tool continues through that command's `implementedBy`.
-
-## 1. Layout and packages
-
-Every file holds exactly one top-level package. A package cannot be split over two files.
-
-| File | Package | Content |
-|---|---|---|
-| `metadata.sysml` | `SysMLEditorMetadata` | Tags: `CliCommand`, `AgentTool`, `VsCodeCommand`, `Setting`, `Contribution`, `LspMethod`, `WebviewMessageType`, `FileFormat`, `UserFlow`, and the enums `ToolCategory`, `LspDirection`, `LspKind`, `WebviewDirection`, `ContributionKind` |
-| `context.sysml` | `SysMLEditorSystemContext` | Actors (`Modeler`, `AiAgent`, `CiPipeline`, `Maintainer`), external systems (`VsCode`, `WorkspaceFiles`, `GitHub` with `actions`, `releases`, `pages`), part def `SysMLEditorContext` |
-| `data/items.sysml` | `SysMLEditorData` | Shared items, shared port defs and interface defs (`LspPort`, `WebviewPort`, `McpStdioPort`, `CliPort`, `FilePort`, `PhysicalPort`, `ModelPort`, `UiPort`, `VsCodeApiPort`, `GitHubPort` and their `...Link` interface defs) |
-| `data/formats.sysml` | `SysMLEditorFormats` | File formats and the CLI envelope |
-| `structure/system.sysml` | `SysMLEditorComponents` | Levels 0 to 2 of the decomposition, ports, pair interfaces, `bind` delegation |
-| `structure/links.sysml` | `SysMLEditorLinks` | One interface def per interacting pair of sibling components (also in the context); imports only `SysMLEditorData` |
-| `structure/<subsystem>.sysml` | `StructureCore`, `StructureLanguageServer`, `StructureCli`, `StructurePhysical`, `StructureExtensionHost`, `StructureDiagramWebview`, `StructureRequirementsWebview`, `StructureMarkdownPreview`, `StructureMcp`, `StructureToolchain` | Level 3 subcomponents of that subsystem and their ports |
-| `functions.sysml` | `SysMLEditorFunctions` | Logical functions (top-level `action def`), the two pipelines |
-| `interfaces/cli.sysml` | `SysMLEditorCli` | CLI commands, the CLI port and interface defs, the five command modules (`InspectCommands`, `EditCommands`, `ProjectCommands`, `PhysicalCommands`, `ServerCommands`) |
-| `requirements.sysml` | `SysMLEditorRequirements` | The requirement defs, the architecture constraints of `CLAUDE.md` (`ARCH-01` to `ARCH-16`) and their satisfy links |
-| `requirements/<capability>.sysml` | `SysMLEditorRequirements::<Capability>` | The requirements of one OpenSpec capability: capability requirement, spec requirements, acceptance criteria (see section 4, Requirements from OpenSpec) |
-| `interfaces/mcp.sysml` | `SysMLEditorMcp` | MCP agent tools, the MCP port and interface defs, the MCP session messages; no part defs |
-| `interfaces/vscode.sysml` | `SysMLEditorVsCode` | Commands, settings, views, custom editors, menus, keybindings, walkthroughs, language model tools; no part defs |
-| `interfaces/webview.sysml` | `SysMLEditorWebview` | postMessage protocols, one port def and interface def per webview |
-| `interfaces/lsp.sysml` | `SysMLEditorLsp` | Standard LSP methods and `sysml/*` methods |
-| `flows/<flow>.sysml` | `Flow<Name>` | One use case plus action flow per user flow; 15 files (section 6) |
-| `states.sysml` | `SysMLEditorStates` | State machines |
-| `capabilities.sysml` | `SysMLEditorCapabilities` | Capabilities |
-
-### Imports and cycles
-
-- `SysMLEditorComponents` imports the surface packages (`SysMLEditorCli`, `SysMLEditorMcp`, `SysMLEditorVsCode`) to type the five CLI command modules (`SysMLEditorCli::InspectCommands` and so on) and by qualified name where a leaf performs a command or tool (`SysMLEditorMcp::sysml_get_element`). So surface packages (`interfaces/*`, `data/*`, `functions.sysml`) must not import `SysMLEditorComponents` or `SysMLEditorSystemContext`. They import `SysMLEditorMetadata`, `SysMLEditorData`, `SysMLEditorFunctions`, `DoDAF` and `ScalarValues` only.
-- Flows, states, structure files and requirements may import everything. Use `private import Pkg::*;`.
-- Refer to another file's element by qualified name or import. A name that does not resolve is a warning, and `--strict` fails on it.
-
-### SysML text pitfalls
-
-- Reserved words cannot be names: `import`, `export` (avoid), `view`, `render`, `allocate`, `default`, `event`, `connection`, `requirement`, `in`, `out`, `then`, `first`. Use `defaultValue`, `importArchive`, `sidebarView`.
-- A `*/` inside a `/* ... */` comment ends the comment. Do not write globs such as `src/**/x.ts` or `crates/*/src` in comments or `doc`. Write `src/webview/diagram` or "every crate" instead.
-- Quote names with a space, dot, slash or dash: `'sysml check'`, `'sysml.tree.rename'`, `'sysml/plan'`, `'textDocument/hover'`.
-- Do not rename elements by editing the text: it reads as one removed and one added element and breaks the element ID. Use `target/release/sysml rename --qualified-name P::Old New`.
-
-## 2. The decomposition (levels 0 to 2)
-
-Level 0 is `SysMLEditorComponents::SysMLEditor`. Its part usages are the ten subsystems (level 1). Their parts are the level 2 components. Reference a component by its part def, for example `SysMLEditorComponents::ModelHost`, or by its usage path, for example `SysMLEditor::extensionHost::modelHost`.
-
-| Level 1 usage : part def | Level 2 components (part def : usage) |
+## 1 Files and packages
+| File | Package |
 |---|---|
-| `core : SysmlCore` (crates/sysml-core) | `Parser`, `ModelIndex`, `ElementIds`, `WorkspaceEngine`, `EditorAssist`, `EditPlanner`, `DiagramSerializer`, `ToolHandlers`, `ManifestLoader`, `ProjectArchive`, `ModelChecker` |
-| `languageServer : LanguageServer` (crates/sysml-ls) | `LspRouter`, `WorkspaceHub`, `PlanService`, `ServerTransport` |
-| `cli : Cli` (crates/sysml-cli) | `CliFrontEnd`, `CliEnvelope`, `CliBackend`, and the command modules `InspectCommands`, `EditCommands`, `ProjectCommands`, `PhysicalCommands`, `ServerCommands`, each owning its `*_cmd.rs` files (usages `inspectCommands`, `editCommands`, `projectCommands`, `physicalCommands`, `serverCommands`; part defs in `SysMLEditorCli`) |
-| `physicalModeler : PhysicalModeler` (crates/sysml-physical) | `PhysicalExtractor`, `AllocationManager`, `DriftChecker`, `PhysicalRunner` |
-| `extensionHost : VsCodeExtension` (src/) | `ExtensionHost` (usage `host`), `ModelHost`, `DiagramHost`, `UiDriver`, `ModelTree`, `PropertiesView`, `SearchView`, `WebviewHighlighter`, `DodafGenerator` |
-| `diagramWebview : DiagramEditor` (src/webview/diagram) | `DiagramLayoutEngine` (`layout`), `DiagramRenderer` (`renderer`), `DiagramInteraction` (`interaction`) |
-| `requirementsWebview : RequirementsEditor` | `RequirementsHost` (src/requirements), `RequirementsView` (src/webview/requirements) |
-| `markdownPreview : MarkdownPreview` | `MarkdownPlugin` (src/markdown), `MarkdownWebview` (src/webview/markdown) |
-| `mcp : McpIntegration` | `McpServer` (`server`), `McpBridge` (`bridge`), `AgentChannels` (`channels`), `AgentSkills` (`skills`) |
-| `toolchain : BuildToolchain` | `Bundler`, `ParserGate`, `CiWorkflow`, `ReleaseWorkflow`, `GalleryPublisher` |
+| `logical/library.sysml` | `Arch` (stereotypes) |
+| `logical/context.sysml` | `ContextInterfaces`, `Context` |
+| `logical/structure/system.sysml` | `SystemStructure` (`SysMLEditor`, its subsystems, level-1 connections) |
+| `logical/interfaces/level1.sysml` | `InterfacesL1` (interfaces between subsystems and their items) |
+| `logical/structure/<area>.sysml` | `<Sub>Structure`: the subsystem, its components, its leaves |
+| `logical/functions/<area>.sysml` | `Fn<Sub>`: functions by capability |
+| `logical/interfaces/inner-<area>.sysml` | `Inner<Sub>`: interfaces below the subsystem |
+| `logical/surfaces/{cli,mcp,vscode,lsp,webview,formats}.sysml` | `Surface<Name>` |
+| `logical/flows/<topic>.sysml` | `Flow<Topic>` and `FnComposite<Topic>` |
+| `logical/states/<topic>.sysml` | `State<Topic>` |
+| `logical/requirements/<cap>.sysml` | `Req<Cap>` |
+`<area>` is one of rust-core, rust-core-edit, language-server, cli, physical, mcp-server, extension-host, extension-host-diagram, diagram-webview, requirements-webview, markdown-preview, web-viewer, build-release. Add `private import` lines for the packages a file uses.
 
-The doc of each component names its source folders or modules ("Code: ..."). These lists decide the allocation to code: every Rust module and every top-level folder of `src/` is covered by exactly one leaf component.
+## 2 Names
+- Definitions UpperCamel; usages, ports, perform lines lowerCamel. Keep the real name where there is one (see 9).
+- Part definitions: subsystem and component by what they are (`RustCore`, `EditPlanner`); leaf by its job (`RenameMove`). Names are unique in the whole model.
+- Function: UpperCamel verb phrase (`PlanRename`); its perform line is the same in lowerCamel.
+- Interface definition: UpperCamel noun phrase for what passes (`PanelStateCalls`, no `Interface` suffix); port definition `<Interface>Port`; the port usage and the interface usage carry the interface name in lowerCamel. Items UpperCamel nouns (`LayoutEdit`).
+- Use case: UpperCamel verb phrase (`DiagnoseWhileTyping`); its flow `<Name>Flow`; a composite function `<What>Detail`. States lowerCamel; the machine `<Thing>Lifecycle`.
+- Reserved words cannot be names (`flow`, `interface`, `state`, `entry`, `render`, ...): `check` says so; choose another word or quote the name. Real names with dots or spaces are quoted (`'sysml.diagram.autoLayout'`).
+- Every definition has `doc /* ... */` in plain words: what it is for, in one or two sentences, no `*/` inside. Lines, names and texts in English. Estimates `(TBR)`, open values `(TBD)`.
 
-Level 3 (subcomponents): define a part def in `structure/<subsystem>.sysml` (package `Structure...`), then add `part x : StructureCore::X;` inside the level 2 part def in `structure/system.sysml`. Do not rename or remove a level 1 or level 2 part def or usage: flows and requirements refer to them by name.
+## 3 Stereotypes
+DoDAF (`private import DoDAF::*;`): `#OperationalPerformer` actors; `#System` the system, subsystems and external systems; `#SystemFunction` functions; `#OperationalActivity` the use case of a user flow. Own (`Arch`): `#Subsystem`, `#Component`, `#Leaf` (level of a part definition); `@Owns { glob = "..."; }` code of a leaf; `@Code { glob = "..."; }` narrows the code of a function; `@Protocol;` inside an interface definition; `#UserFlow` the action definition of a flow; `@Via { interfaceName = "..."; }` in a flow line; `@Inventory { surface = "cli"; }` a list of entries; `@SpecRef { spec; title; }` and `@Status { value; change; reason; }` on requirements.
+Every `@Owns` pattern is a glob of `sysml physical`: `*`, `**`, `{a,b}`; a pattern without `/` matches at any depth, so a non-code file at the root is written `./package.json`.
 
-Commands and tools have no components of their own. A CLI command, an MCP tool or a VS Code command is an `action def` in a surface file, and the leaf component that owns its handler code performs it (section 4, Command or tool to performer). The interface packages `SysMLEditorCli`, `SysMLEditorMcp` and `SysMLEditorVsCode` group them by surface; they hold no structural parts, with one exception: the five CLI command modules (`InspectCommands`, `EditCommands`, `ProjectCommands`, `PhysicalCommands`, `ServerCommands`) are real level 2 components of `Cli` because each owns `crates/sysml-cli/src/*_cmd.rs` files; they perform only the commands whose code is in those files. The commands in `commands.rs` (the root command, parse, validate, format, diagram, diagram migrate) are performed by `CommandDispatcher`, those in `verbs.rs` (create, rename, delete, set, relate, tool) by `VerbComposer`. MCP tools are performed by `ReadToolHandlers`, `EditToolHandlers`, `DiagramToolHandlers`, `RequirementsToolHandlers`, `DodafToolHandlers`, `ToolDispatcher` (`write.rs`, `guide_tool.rs`), `PhysicalToolHandlers` and `UiCommandRunner` (the editor tools in `src/agent-tools`), according to the Rust or TypeScript file that handles them. VS Code commands are performed by the leaf that owns the file where the command is registered or handled (`DiagramCommandBinding`, `ModelInteraction`, `TreeProvider`, `Activation`, `NewEntryFlow`, `RequirementsCommandSet`, `DodafCommandFlow`, `DodafLibrary`, `ProjectSupport`).
-
-## 3. Qualified-name patterns
-
-All examples below were checked with `sysml check --strict`.
-
-### CLI command
-
-One top-level `action def` per command or subcommand, in `SysMLEditorCli`, named by the full command in quotes, tagged `@CliCommand`. Arguments and flags are `in` parameters, the result is the `out` parameter, the exit code is a second `out`. Put the flags and the exit codes in `doc`. A nested `action implementedBy : <function>` traces the command to the function that implements it (section 4). Do not add `#SystemFunction`: it would put every command in the DoDAF views.
-
+## 4 Decomposition and code ownership
+System, subsystem (`part` of `SysMLEditor`), component (part of a subsystem), leaf (owns code). A part definition has at most about 12 direct parts. Component definitions list leaves as `part x : Leaf;`. A component exists only when it groups at least two leaves; a lone leaf stands directly in its subsystem or component and the interfaces join it there. Only leaves have `@Owns`; every file of the shipped code, build files and resources is owned by exactly one leaf (tests and `infrastructure` of `sysml.toml` are out). Check: `tools/coverage.py` (0 files unowned or owned twice). Move code by changing globs, not by editing allocations. Example (leaf):
 ```sysml
-action def 'sysml check' {
-    doc /* Check files after writing SysML text. Exit 0 no errors, 1 errors (or warnings with --strict), 2 usage, 3 I/O. --format json prints the envelope. */
-    @CliCommand { usage = "sysml check [FILE...] [--strict] [--dodaf]"; }
-    in files : String [0..*];
-    in strict : Boolean;
-    out report : ToolResult;
-    out exitCode : Integer;
-    action implementedBy : CheckModel;
+#Leaf part def Parser {
+    doc /* Reads the full SysML v2 and KerML grammar and builds the syntax tree. */
+    @Owns { glob = "crates/sysml-core/src/parser/**"; }
+    perform action parseSource : Reading::ParseSource;
 }
 ```
 
-Qualified name: `SysMLEditorCli::'sysml check'`. Subcommands: `'sysml physical extract'`, `'sysml diagram create'`. The leaf that owns the handler code performs it: in `InspectCommands`, `perform action check : 'sysml check';`. The global flags (`--format`, `--project`, `--no-project`, `--library-path`, `-q`) are described once, in `doc` of `'sysml'` (the root command action def); do not repeat them on each command.
+## 5 Functions
+A function is an `#SystemFunction action def` in `Fn<Sub>::<Capability>`. It is performed by exactly one component: the leaf names it in a `perform action` line. A function is allocated, by `tools/alloc.py`, to all code of its performer; add `@Code { glob = "crates/sysml-core/src/parser/**"; }` inside the function when its code is narrower (it must stay inside the performer's code). Detail a function by `in`/`out` item parameters; do not add `action` steps to it. `tools/flowcheck.py` checks the performers.
 
-The port def and interface def of the CLI surface go in the same file: `port def CliSurfacePort { in item args : ToolCall; out item output : ToolResult; }` and `interface def CliSurfaceLink { end caller : CliSurfacePort; end tool : ~CliSurfacePort; }`. Reuse `CliPort` and `CliLink` of `SysMLEditorData` where they fit; add a refined port def only to carry more detail.
+**Down to the entry point.** The file is not enough where a file is long (over about 400 lines): "Which code" must name the place in it. Each door of a function is one `@Code` line with a file (`glob`) and one of two optional attributes:
+- `symbol = "name";` the public function of the physical model (`sysml physical`, `depth = "public"`) where the described thing starts. `tools/alloc.py` then allocates the function to `path::symbol` (not to the whole glob) and reports a PROBLEM when the physical model has no such entry point in the glob. Example: `@Code { glob = "crates/sysml-ls/src/lib.rs"; symbol = "run_stdio"; }`.
+- `place = "words";` for a private function (also `pub(crate)`: the physical model lists only the public ones), a method of a class or a handler that the physical model does not list: words that occur in the file and that a reader can search (a method name such as `resolveCustomEditor`, a message type such as `moveNode`, a command id). The allocation stays the file; `tools/alloc.py` reports a PROBLEM when the words do not occur in the files of the glob.
+Rules: the entry point is where the thing starts, not a helper with a similar name; give two or three doors (several `@Code` lines) where a function has several; the same symbol for several functions only when they are really different uses of it. A function in a file of over 400 lines has a symbol or a place; `alloc.py --require-place` lists those without. A function with no `@Code` line inherits all code of its performer; a composite function takes the doors of its steps.
 
-### MCP tool
-
-One top-level `action def` per tool, in `SysMLEditorMcp`, named exactly by the tool name, tagged `@AgentTool`. Inputs are the properties of `inputSchema`, outputs those of `outputSchema`.
-
+## 6 Interfaces, ports, connections
+- One interface for each pair of interacting components at each level; detail goes down. Level 1 (between subsystems) is in `InterfacesL1` and connected in `SystemStructure::SysMLEditor`. Below, the interface is written next to the parts that own the pair: `tools/needs.py --under <Sub>Structure::<Part> --missing` lists the pairs the code needs (lowest common ancestor and the two children), `tools/needs.py` also lists ports no `bind` passes on. Definitions may be shared by pairs that carry the same items.
+- The interface is connected in the part definition that owns both ends. Ends are ports; the caller's end is the port type, the provider's the conjugate `~`. A port is declared on every part that takes part.
+- A port goes down to the leaves that take part: every leaf that imports code of the other side of the interface, or sends it a message, carries the port. `tools/needs.py` checks pairs only at the lowest common ancestor and cannot see a leaf without its port, so this is a rule for the writer and the reviewer.
+- Pass a port on to the part that carries it: `bind port = child.port;` in the owner (subsystem port to component, component port to leaf). Do this for every level-1 port of your subsystem.
+- An interface that carries `@Protocol` is realised at run time. It may also have code edges between its two sides; its doc then names the code that both sides share, so that the stereotype never hides a dependency. An interface without code edges must carry it (the language server protocol, messages to a page, a spawned program, files, HTTP, build steps and compiled-in files). An interface without `@Protocol` is realised by code dependencies alone.
 ```sysml
-action def sysml_get_element {
-    doc /* Read one element: kind, owner, relationships, file and lines. */
-    @AgentTool { toolName = "sysml_get_element"; category = ToolCategory::read; }
-    in qualifiedName : String;
-    out element : ToolResult;
-    action implementedBy : ServeReadTools;
+item def LayoutEdit { doc /* A change of position, size, route or style of nodes. */ }
+port def PanelStateCallsPort {
+    doc /* The editor panel's end of PanelStateCalls: it starts each exchange with a layout edit and receives the snapshot of the diagram. */
+    out item layoutEdit : LayoutEdit;
+    in item diagramSnapshot : DiagramSnapshot;
 }
-```
-
-Qualified name: `SysMLEditorMcp::sysml_get_element`. Performed by the leaf that owns the handler code: in `ReadToolHandlers`, `perform action getElement : SysMLEditorMcp::sysml_get_element;`. Category enum: `read`, `edit`, `diagram`, `requirements`, `dodaf`, `physical`, `editor` (editor covers `sysml_get_editor_context` and `sysml_ui_*`).
-
-### VS Code command
-
-One top-level `action def` per command in `package.json` `contributes.commands`, in `SysMLEditorVsCode`, named by the command id in quotes, tagged `@VsCodeCommand` (id and title). Mention the menus and keybindings that show it in `doc`.
-
-```sysml
-action def 'sysml.tree.rename' {
-    doc /* Rename the selected element and its references. Shown in the view item context menu. */
-    @VsCodeCommand { commandId = "sysml.tree.rename"; title = "Rename"; }
-    in element : String;
-    action implementedBy : PlanRename;
-    action alsoUsesApplyEdit : ApplyEdit;
+interface def PanelStateCalls {
+    doc /* The editor panel changes the state of an open diagram and reads it back. */
+    end caller : PanelStateCallsPort;
+    end provider : ~PanelStateCallsPort;
+    flow of LayoutEdit from caller.layoutEdit to provider.layoutEdit;
+    flow of DiagramSnapshot from provider.diagramSnapshot to caller.diagramSnapshot;
 }
+// in #Component part def DiagramEditor:  interface panelStateCalls : PanelStateCalls connect diagramEditorPanel.panelStateCalls to diagramState.panelStateCalls;
+// in leaf DiagramEditorPanel: port panelStateCalls : PanelStateCallsPort;   in DiagramState: port panelStateCalls : ~PanelStateCallsPort;
 ```
 
-Qualified name: `SysMLEditorVsCode::'sysml.tree.rename'`. Performed by the leaf that owns the file that registers or handles it: in `ModelInteraction`, `perform action treeRename : SysMLEditorVsCode::'sysml.tree.rename';`.
-
-### Setting
-
-An `attribute` in `part def SysMLSettings` (package `SysMLEditorVsCode`), named by the key in quotes, tagged `@Setting` in its body. All values are strings in the tag.
-
+## 7 User flows and state machines
+A flow has two or three parts: a `#OperationalActivity use case def` with `subject editor : SysMLEditor;`, its `actor`s and `perform action steps : <Name>Flow;`; the `#UserFlow action def <Name>Flow`; at most about 12 steps and 6 performers. The flow owns one `part` usage for each performer (the swimlane), typed by a subsystem, component or leaf; every step is a `perform action` typed by a function inside that part. One level of the decomposition in a flow: lanes are all subsystems, or all components or leaves of one part. A step's function must be performed by the lane or by a part below it. A longer flow gets a second level: the step is typed by a composite function (`action def <What>Detail` in `FnComposite<Topic>`, with its own lanes and steps, performed by the lane that owns the step). Between steps in different lanes write `flow <name> of <Item> from a.s to b.t { @Via { interfaceName = "..."; } }` where the name is an interface usage that joins the two lanes and the item is one of its items; in one lane write `first a.s then a.t;`. Start with `first start then ...;` and end with `then done;`. Flows are allocated by `tools/alloc.py` from their performers.
 ```sysml
-part def SysMLSettings {
-    attribute 'sysml.core' : String = "rust" {
-        @Setting { key = "sysml.core"; valueType = "enum"; defaultValue = "rust"; }
-    }
-}
-```
-
-Qualified name: `SysMLEditorVsCode::SysMLSettings::'sysml.core'`.
-
-### Views, custom editors, menus, keybindings, walkthroughs, language model tools, MCP provider
-
-One `item def` each, tagged `@Contribution` with a `ContributionKind` and the contributed id. Item defs do not count as functions.
-
-```sysml
-item def DiagramCustomEditor {
-    @Contribution { kind = ContributionKind::customEditor; id = "sysml.diagram"; }
-    attribute selector : String = "*.sysmld";
-}
-```
-
-A language model tool contribution (`LmTool...`) carries only the contribution metadata (`displayName`, `toolReferenceName`, `whenClause`, `tags`) and a `dependency from LmToolX to SysMLEditorMcp::sysml_x;` on the MCP tool it exposes; its description lives on the MCP tool and is not repeated.
-
-Qualified name: `SysMLEditorVsCode::DiagramCustomEditor`. Name views `ModelView`, `PropertiesView...`, menus by the menu id converted to a word (`TreeItemContextMenu` for `view/item/context`).
-
-### LSP method
-
-One `item def` per method in `SysMLEditorLsp`, named by the method string in quotes, tagged `@LspMethod` (method, direction, kind). Attributes are the payload (params and result as fields; use `attribute params`, `attribute result` for structured payloads described in `doc`). An LSP method is not an action def: it does not need an allocation.
-
-```sysml
-item def 'sysml/plan' {
-    doc /* Compute the edit plan for an intent; the client applies it. */
-    @LspMethod { method = "sysml/plan"; direction = LspDirection::clientToServer; kind = LspKind::request; }
-    attribute intent : String;
-    attribute plan : String;
-}
-```
-
-Qualified name: `SysMLEditorLsp::'sysml/plan'`. Port def `LspServerPort` and interface def `LspServerLink` for the surface go in the same file (or reuse `LspPort`, `LspLink`). The LSP method is handled by `LspRouter` (or `PlanService` for `sysml/plan*`): say so in `doc`.
-
-### Webview message
-
-One `item def` per message type, in `SysMLEditorWebview`, named `<Webview><MessageType>` in PascalCase, tagged `@WebviewMessageType` with the literal `messageType` string of the protocol file, the webview (`diagram`, `requirements`, `properties`, `search`, `markdown`) and the direction.
-
-```sysml
-item def DiagramAddNode {
-    @WebviewMessageType { messageType = "addNode"; webview = "diagram"; direction = WebviewDirection::viewToHost; }
-    attribute elementId : String;
-}
-```
-
-Qualified name: `SysMLEditorWebview::DiagramAddNode`. Per webview, one port def and one interface def: `DiagramWebviewPort`, `DiagramWebviewLink`, `RequirementsWebviewPort`, `RequirementsWebviewLink`, and so on, with `in item`/`out item` of the message items. The protocol files are `src/requirements/protocol.ts` and the diagram webview message types in `src/diagram` and `src/webview/diagram/main.ts`.
-
-### File format
-
-One `item def` per format in `SysMLEditorFormats`, tagged `@FileFormat`, with the structure as attributes. Names: `SysmlSourceFile` (.sysml and .kerml), `SysmldDiagramFile`, `SysmlTomlFile`, `SysmlLockFile`, `IdsJsonFile`, `KparArchive`, `AllocationRecord`, `CliEnvelope`.
-
-```sysml
-item def SysmldDiagramFile {
-    doc /* Diagram document, version 2 (schemas/sysmld-v2.schema.json). */
-    @FileFormat { extension = ".sysmld"; }
-    attribute version : Integer;
-}
-```
-
-Qualified name: `SysMLEditorFormats::SysmldDiagramFile`.
-
-### Function
-
-A top-level `#SystemFunction action def` in `SysMLEditorFunctions`, named by a verb phrase in PascalCase, with `in`/`out` items from `SysMLEditorData`. Every function is performed by exactly one component through `perform action x : F;` in that component's part def. Functions come in two layers (see "How to read this model"): a coarse function is made of finer ones through nested action usages (`action rename : PlanRename;`); nested usages are not top-level functions, so they need no allocation. Never rename a function by editing the text; use `sysml rename`, which keeps the element ID the allocations point to.
-
-Qualified name: `SysMLEditorFunctions::PlanEdit`.
-
-### Component
-
-A `#System part def` in `SysMLEditorComponents` (levels 1 and 2) or in a `Structure...` package (level 3), named by a noun phrase, with `doc` that names the code ("Code: crates/...") and `perform action` lines for its functions. Ports: `port lsp : LspPort;` (client side) or `port lsp : ~LspPort;` (provider side). Interfaces and `bind` go in the part def that owns both ends, as described in section 3a.
-
-An interface exists for every runtime interaction: LSP, postMessage, MCP, CLI invocation, file access, in-process model access, VS Code API, GitHub. `McpStdioPort` is only the leg between an agent and the stdio bridge process (`src/mcp/bridge-main.ts`) or `sysml mcp`; the MCP server hosted in the extension host is reached over HTTP (`McpHttpPort`, `McpHttpLink`) on 127.0.0.1 with a bearer token.
-
-Qualified names: `SysMLEditorComponents::ModelHost`; usage path `SysMLEditor::extensionHost::modelHost`.
-
-### 3a. Interfaces: one per pair, detail underneath
-
-Connections follow the hierarchy. An `interface ... connect`, or a `connect`, joins only two direct children of the part def that owns it, and each end is a short path `child.port`:
-
-- in `SysMLEditor` (level 0) the ends are subsystem usages (`cli`, `core`, `extensionHost`, ...);
-- in a subsystem part def (`Cli`, `SysmlCore`, `VsCodeExtension`, ...) they are level 2 components;
-- in a level 2 part def (`EditPlanner`, `ModelHost`, ...) they are its level 3 leaves;
-- in `SysMLEditorContext` they are the system, the actors and the external systems.
-
-For each pair of interacting siblings there is exactly one interface usage, typed by an interface def named for the pair (`ExtensionHostToLanguageServer`, `ModelHostToDiagramHost`, `SysMLEditorToVsCode`), client first. The defs are in `structure/links.sysml` (package `SysMLEditorLinks`). A def specialises the link def of its transport: a runtime protocol pair specialises `LspLink`, `PostMessageLink`, `McpHttpLink`, `PhysicalLink`, `CliLink`, `EmbedLink` or `WorkerLink` (context pairs also `McpLink`, `FileLink`, `VsCodeApiLink`, `GitHubLink`, `UiLink`); an in-process pair specialises `ModelLink` (access to the model of the core) or `CallLink`. The `doc` of the def says what the pair is and lists the code behind it ("Code: N import and call edges from A to B (child -> child; ...)", plus the edges back and examples). The nested `item` usages of a protocol def name what crosses it: the LSP methods (`SysMLEditorLsp`), the webview messages (`SysMLEditorWebview`), the tool calls and commands.
-
-```sysml
-interface def ExtensionHostToLanguageServer :> LspLink {
-    doc /* The extension host starts the Rust server over stdio. */
-    item 'sysml/plan' : SysMLEditorLsp::'sysml/plan';
-}
-// in SysMLEditor
-interface extensionHostToLanguageServer : ExtensionHostToLanguageServer
-    connect extensionHost.lsp to languageServer.lsp;
-```
-
-The ends are boundary ports of the two children. Each child delegates its boundary port to the component or components inside it that implement it, with `bind <boundaryPort> = <grandchild>.<port>;` in its own part def, and so on down to the leaf that holds the code. Ports of a pair use the names `toB` (client side, facing sibling B) and `fromA` (provider side); a runtime protocol port keeps its protocol name (`lsp`, `diagramView`, `socket`, `panel`, `host`, `embed`, `files`, `vscodeApi`). The same name is used on every part down the path, except that a leaf keeps an existing port name.
-
-```sysml
-// in Cli: the interface to the core is delegated to the children that use the core
-port toCore : ModelPort;
-bind toCore = frontEnd.toCore;
-bind toCore = backend.toCore;
-```
-
-Rules:
-
-1. **Derive pairs from the code.** A pair of siblings gets an interface when the physical model has at least one `dependency` (import or call edge) between a module of one subtree and a module of the other, after each module is rolled up to its leaf (`allocations.sysml`) and the leaves to their ancestors. The client side is the side with more edges. Edges the other way are listed in the def's `doc`. The cross-crate Rust edges (`cli` to `core`, `languageServer` to `core`, `physicalModeler` to `core`, and so on) are in `physical/model.sysml` since v0.12.0 (the extractor follows `use sysml_core::...`); a call by path without a `use` is not seen. A `mod x;` line or a crate-root re-export makes no edge.
-2. **Protocol pairs need no code edge** (nothing imports across a process boundary). They are the list below. Every other interface needs at least one code edge.
-3. **A pair has one interface.** The only exception is `AiAgentToSysMLEditor` (MCP on stdio) and `AiAgentToSysMLEditorCli` (shell), two protocols between the same two parts.
-4. **No leaf-to-leaf connection across levels.** To add an interaction between two leaves of different components, add the interface at the level of their closest common owner and bind the ports down to the two leaves.
-5. **The client side holds the boundary port** `toB`; delegating binds list every part of the child that takes part. Reverse-direction calls are described in the `doc` of the def, not by a second interface.
-
-#### Protocol interface defs
-
-These defs are the runtime protocol pairs. Each carries `@Physical::Protocol;` in its body (metadata def `Protocol` in `architecture/physical/Physical.sysml`), so the architecture check (`architecture-check = true` in `sysml.toml`, D178 rule 4) needs no code edge behind them; `LspLink` carries it too, for the interface usages in the flows. Two pairs are not protocols although they use the `PhysicalLink` transport: `CliToPhysicalModeler` and `LanguageServerToPhysicalModeler` are in-process library calls and need a code edge. Tag a new protocol pair def the same way; never tag an in-process (`ModelLink`, `CallLink`) pair:
-
-| Interface def | Owner | Link def | What |
-|---|---|---|---|
-| `ExtensionHostToLanguageServer` | `SysMLEditor` | `LspLink` | LSP over stdio between `ServerSupervisor` and `LspRouter` |
-| `CliToLanguageServer` | `SysMLEditor` | `LspLink` | the CLI as a socket client of a live server (`sysml/tool`, `sysml/applyOps`) |
-| `ExtensionHostToDiagramWebview` | `SysMLEditor` | `PostMessageLink` | diagram custom editor and the diagram webview (postMessage) |
-| `CliToPhysicalModeler` | `SysMLEditor` | `PhysicalLink` | the physical commands call the physical runner |
-| `LanguageServerToPhysicalModeler` | `SysMLEditor` | `PhysicalLink` | the workspace hub serves the physical tools of `sysml/tool` |
-| `ToolchainToCli` | `SysMLEditor` | `CliLink` | CI and the parser gates spawn the sysml binary |
-| `BridgeToServer` | `McpIntegration` | `McpHttpLink` | stdio bridge to the hosted MCP server over loopback HTTP |
-| `RequirementsHostToRequirementsView` | `RequirementsEditor` | `PostMessageLink` | requirements panel and its webview |
-| `PluginToWebview` | `MarkdownPreview` | `EmbedLink` | view model embedded in the rendered HTML |
-| `PropertiesPanelHostToPropertiesWebview` | `PropertiesView` | `PostMessageLink` | properties view and its webview |
-| `SearchBoxHostToSearchWebview` | `SearchView` | `PostMessageLink` | search box and its webview |
-| `CiToBundler`, `ReleaseToBundler`, `CiToParserGate` | `BuildToolchain` | `CliLink` | workflows run build and gate scripts |
-| `ModelerToVsCode` | `SysMLEditorContext` | `UiLink` | gestures in VS Code |
-| `SysMLEditorToVsCode` | `SysMLEditorContext` | `VsCodeApiLink` | the VS Code extension API |
-| `AiAgentToSysMLEditor` | `SysMLEditorContext` | `McpLink` | MCP on stdio: bridge process or `sysml mcp` |
-| `AiAgentToSysMLEditorCli` | `SysMLEditorContext` | `CliLink` | the agent runs the CLI from a shell |
-| `CiPipelineToSysMLEditor` | `SysMLEditorContext` | `CliLink` | CI runs the CLI |
-| `SysMLEditorToWorkspaceFiles` | `SysMLEditorContext` | `FileLink` | project files on disk |
-| `SysMLEditorToGitHub`, `CiPipelineToGitHub`, `MaintainerToGitHub` | `SysMLEditorContext` | `GitHubLink` | Actions, Releases, Pages, pull requests |
-
-#### The architecture check
-
-`sysml physical check` (with `architecture-check = true`) reports two warnings, and the model must keep both at zero:
-
-- `physical-architecture-violation`: a code edge (import or call) between modules of two components that no interface covers. An interface covers an edge when it joins an ancestor-or-self of an owner of the first module with one of the second; a subsystem-pair interface covers all edges between the leaves beneath it, and an edge between a component and its own descendant is internal. Fix: add the pair interface at the level of the closest common owner (rule 4), or fix the code if the edge is a layering smell (keep the interface that matches the code and say so in its `doc`).
-- `physical-interface-unrealized`: an interface with no code edge between the code of its two components, in either direction, and no `@Physical::Protocol`. Fix: remove the interface usage, its def in `links.sysml`, and the boundary ports and `bind` lines that delegated it, or tag it as a protocol if it is one.
-
-Do not write the literal text of the allocation metadata (an at sign followed by `Allocation`) in a `doc` under `logical/`: a file that contains it is read as an allocation file and left out of the logical model, so the check no longer sees its components.
-
-### Port def and interface def per surface
-
-CLI: `CliSurfacePort`, `CliSurfaceLink`. MCP: `McpToolPort`, `McpToolLink`. VS Code: `VsCodeCommandPort`, `VsCodeCommandLink` (the VS Code API surface `VsCodeApiPort`/`VsCodeApiLink` exists in data). Webviews: one pair per webview. LSP: `LspServerPort`, `LspServerLink`. Each carries `doc` naming the transport.
-
-### Use case and its flow
-
-In `flows/<flow>.sysml`, package `Flow<Name>`, three elements:
-
-1. `use case def <Name>` with `subject` and `actor`s typed by the context part defs (`Modeler`, `AiAgent`, `CiPipeline`, `Maintainer`) and an `objective`. Tag with `#Capability` when it realises a capability of `capabilities.sysml`.
-2. `part def <Name>Flow` tagged `@UserFlow { title = "..."; }`: the action flow. Each participating component is a part usage typed by a real component part def; each step is a `perform action step... : <Command|Tool|Function>;` inside it; order with `first a.stepX then b.stepY;`.
-3. The sequence view in the same part def, for every flow, and it must not skip steps. Every step of the action flow is the target of at least one `message m of <Item> from a.stepX to b.stepY;`, the messages are listed in step order and chained with `first m1 then m2;` (a step done inside one part is a message from the part's previous step to the step itself, drawn as a self message), and a message to or from an actor or an external part (`person`, `files`, `vscode`, `github`) is added where data crosses the boundary (a file read or written, a reply). The first message of a step may come from an actor or the caller instead of the previous step's part when that is who calls. Every payload is the most specific item def: a file is its format def of `data/formats.sysml` (`SysmlTomlFile`, `SysmlLockFile`, `KparArchive`, `SysmldDiagramFile`, `IdsJsonFile`, `ServerDiscoveryRecord`, `McpDiscoveryRecord`, `PhysicalModelFile`, `AllocationRecord`, `CliEnvelope`, `SysmlSourceFile`), a protocol message is its LSP, webview or MCP item def, and anything else is an item def of `data/items.sysml` (add one rather than use a generic `SysmlText`, `ProjectManifest`, `GitHubRequest` or `VsCodeApiCall`). Use `interface x : LspLink connect ...` for the interface a step crosses.
-
-```sysml
-use case def EditText {
+#OperationalActivity use case def DiagnoseWhileTyping {
+    doc /* The modeler types SysML text and sees problems at once. */
     subject editor : SysMLEditor;
     actor modeler : Modeler;
-    objective { doc /* Text saved with live diagnostics. */ }
+    perform action steps : DiagnoseWhileTypingFlow;
 }
-part def EditTextFlow {
-    @UserFlow { title = "Edit text"; }
-    part host : ExtensionHost { perform action stepForward : RouteIntentToServer; }
-    part ls : LspRouter { perform action stepRoute : RouteLspRequest; }
-    first host.stepForward then ls.stepRoute;
-    message ask of ToolCall from host.stepForward to ls.stepRoute;
-    message answer of ToolResult from ls.stepRoute to host.stepForward;
-    first ask then answer;
+#UserFlow action def DiagnoseWhileTypingFlow {
+    doc /* The server takes the new text, asks the core for the problems and publishes them. */
+    part server : ServerLoop { perform action take : Serving::ApplyEditorTextChanges; perform action publish : Serving::PublishDiagnostics; }
+    part validator : Validator { perform action validate : Problems::ValidateDocument; }
+    first start then server.take;
+    flow askCore of CoreRequest from server.take to validator.validate { @Via { interfaceName = "serverCoreCalls"; } }
+    flow answerCore of CoreResult from validator.validate to server.publish { @Via { interfaceName = "serverCoreCalls"; } }
+    first server.publish then done;
 }
 ```
+The person in a flow: the actor has an own lane, a `part` usage typed by its definition in `Context` (for example `part modeler : Context::Modeler { perform action pressF2 { doc /* ... */ } }`). Its steps are `perform action` lines without a type, because an act of a person is no function and needs no code; they are the drags, typed names, answers and choices that start or decide a step. The line between the person and the editor is a flow of `ContextInterfaces::UserAction` (to the editor) or `ScreenUpdate` (back) with `@Via { interfaceName = "modelerWorkbench"; }`; other actors use the interface usages of `Context::EditorContext`. A question to the user is a step of the editor that asks, a step of the person that answers and a decision after it with one branch for every answer, cancel included (guards are `attribute name : Boolean;` of the flow). A flow ends with what the user sees last. Two forms of the line between steps: `succession flow name of Item from a.s to b.t { @Via ... }` says that the item passes and that the target step follows the source, and is the form of a line between two steps; a plain `flow` only says that the item passes and is used where the order comes from elsewhere, above all when the line runs from the step before a decision to a step behind it (the decision orders the steps; `succession flow` there would make both answers happen). `flowcheck.py` reports a `succession flow` that runs past a decision and checks that the interface of each line really joins the two lanes. `flowcheck.py` accepts a step without type in a lane whose type is in package `Context`.
+State machines: `state def <Thing>Lifecycle { doc ...; entry action starting : Fn::Cap::Function; state a; state b { do action work : ...; } transition t first a accept event then b; }`. Entry, do and exit actions name functions; they are not allocated again.
 
-Qualified names: `FlowEditTextLive::EditText`, `FlowEditTextLive::EditTextFlow`. Step names must differ from the names of the component's own performs (a usage cannot change an inherited feature: `route` clashes with `LspRouter::route`; use `stepRoute`).
+## 8 Check commands
+`sysml check --strict --project architecture` (0 errors, 0 warnings); `sysml fmt FILE --project architecture`; `tools/coverage.py`; `tools/flowcheck.py`; `tools/needs.py` and `tools/needs.py --ports`; `tools/alloc.py --require-place` (lists a `place` or `symbol` that no longer occurs and each function in a long file without one). `tools/alloc.py --apply` regenerates the allocations, and `sysml physical check --project architecture` (0 errors, 0 warnings at the end). None of them tests whether a `doc` is still true: read the code diff (see the README).
 
-### State machine
-
-A `state def` in `SysMLEditorStates` with `entry; then <state>;`, `state` usages and `transition first A accept Signal then B;`. Signals are `item def`s in the same package. Machines: `LanguageServerLifecycle`, `DiagramDocumentLifecycle` (clean, dirty, saved, stale), `McpBridgeConnection`.
-
+## 9 Inventories (surfaces)
+An inventory entry is an `item` usage (never a part or an action) named by its real name, quoted when needed, inside a container `item def <Surface><Category>` (at most 20 entries; split by category) tagged `@Inventory { surface = "cli"; }`. The entry's type is a record definition of the same file with the attributes listed below; values are set with `:>> name = value;` (a usage cannot declare an inherited attribute). The entry traces to the function that implements it by an unnamed `dependency from 'entry' to Fn<Sub>::<Cap>::<Function>;` in the container; one function may serve many entries. Write them from the data (script), not by hand.
+| Surface | Entry name | Record | Attributes |
+|---|---|---|---|
+| CLI | command path, e.g. `'physical allocate'` | `CliCommand` | summary, arguments, flags, output, exitCodes |
+| MCP | tool name | `McpTool` | category, inputs, outputs, readOnly |
+| VS Code | command id; setting key; view id; editor view type; menu group | `VsCodeCommand` (title), `VsCodeSetting` (type, default), `VsCodeView`, `VsCodeEditor`, `VsCodeMenuGroup` | |
+| LSP | method name | `LspEntry` | direction (clientToServer, serverToClient), kind (request, notification), payload |
+| Webviews | message type, per page | `WebviewMessage` | direction, payload |
+| Formats | file name or pattern | `FileFormat` | syntax, written by, read by |
 ```sysml
-state def LanguageServerLifecycle {
-    entry; then stopped;
-    state stopped; state starting; state running;
-    transition first stopped accept StartSignal then starting;
-    transition first starting accept ReadySignal then running;
-    transition first running accept CrashSignal then stopped;
+item def CliCommands {
+    doc /* Every command of the sysml command line. */
+    @Inventory { surface = "cli"; }
+    item 'check' : CliCommand { doc /* Print the problems of the project after writing text. */ :>> summary = "Check files after writing SysML text"; }
+    dependency from 'check' to Checking::RunCheckCommand;
 }
 ```
 
-Qualified name: `SysMLEditorStates::LanguageServerLifecycle`. Say in `doc` which component owns the machine.
+## 10 Requirements
+Source: `openspec/specs/*/spec.md` and the delta specs of changes not archived. Requirement numbers come from the table `tools/requirements/ids.tsv`: a number is fixed once given, a new title gets the next free number, and a title that is gone stops `h_gen.py` until it is corrected by hand in the map file or marked as retired. Every line of `tools/requirements/map/*.txt` carries the title of its requirement after `@@`, and `h_verify.py` stops when a number and its title disagree. One file for each capability, package `Req<CapPascal>`. The tree is `requirement <'CAP'>` (text: the Purpose) → `requirement <'CAP-NN'>` for each `### Requirement:` (text: the statement, SHALL kept) → `requirement <'CAP-NN.k'>` for each `#### Scenario:` (text: WHEN/THEN), nested. Names are PascalCase titles, unique inside the owner. Prefix for CAP: ACC accessibility, AAC agent-acceptance, AGI agent-integration, CLI cli, DED diagram-editor, DFI diagram-files, DSW diagram-swimlanes, DDC dodaf-document, DLB dodaf-library, DTB dodaf-tables, FMT formatter, LSP language-server, MDP markdown-preview, MED model-editing, MSY model-synchronization, MTV model-tree-view, PHM physical-model, PMF project-manifest, PSV project-servers, RQE requirements-editor, TFA text-first-authoring, WVW web-viewer, DLY diagram-layout (delta).
+Each capability and requirement has `@SpecRef { spec = "openspec/specs/<cap>/spec.md"; title = "<requirement title>"; }` and `@Status { value = "..."; change = "..."; reason = "..."; }` (value: implemented, implemented with deviation, proposed or out of scope; change for proposed and for requirements of a change that is not archived; reason for out of scope and for implemented with deviation, which says in what the code differs from the sentence; tests and process are out of scope; a requirement that only demands a test is implemented with deviation when its code part exists). Satisfaction: `satisfy <Cap>::<Req> by <Pkg>::<Leaf>;` at the end of the file, by the leaves whose code implements it, or by the subsystem for a cross-cutting requirement (a `//` comment gives the reason). Scenarios are covered through their parent. Use a qualified name for the requirement.
+```sysml
+requirement <'LSP'> LanguageServerCapability {
+    doc /* The language server keeps the model of the open projects and answers the editor. */
+    @SpecRef { spec = "openspec/specs/language-server/spec.md"; title = "Purpose"; }
+    requirement <'LSP-01'> ServerStartsOnStdio {
+        doc /* The system SHALL start the language server on standard input and output. */
+        @SpecRef { spec = "openspec/specs/language-server/spec.md"; title = "Server start"; }
+        @Status { value = "implemented"; }
+        requirement <'LSP-01.1'> StartOnStdio { doc /* WHEN `sysml server --stdio` runs THEN it answers initialize. */ }
+    }
+}
+satisfy LanguageServerCapability::ServerStartsOnStdio by LanguageServerStructure::ServerLoop;
+```
 
-## 4. Tracing
+Code that no requirement names is listed in `logical/requirements/code-without-requirement.sysml` (package `CodeWithoutRequirement`): one comment about the leaf, beginning "requirement missing" (a feature a user sees) or "internal" (a part with no feature of its own).
 
-- **Flow step to function.** Every step is `perform action stepX : T;` inside a component usage, where `T` is a function (`SysMLEditorFunctions::...`) or a command or tool action def. A step that names a command or tool still traces to a function through the command's `implementedBy`.
-- **Component performs function.** In the component's part def: `perform action plan : PlanEdit;`. Exactly one component performs each function. A `perform action` inside a flow part usage is a step, not the owner.
-- **Command or tool to function.** Each command, tool and VS Code command has exactly one nested `action implementedBy : <Function>;`. If a command needs more than one function, add `action alsoUses<Function> : <Function>;`. If no function fits, add a function with a performer instead of tracing to a coarser one.
-- **Finest function.** `implementedBy` and flow steps name the finest function that fits. A coarse catch-all (`PlanEdit`, `ServeTools`, `RouteIntentToServer`, `AnalyzeImpact`, `CreateFromTemplate`, `RunCommand`) is used only when the command or step really spans its finer functions.
-- **Command or tool to performer.** The leaf component whose code handles the command (the one that owns the module its allocation points to) holds `perform action <shortName> : SysMLEditorMcp::<tool>;` (or `SysMLEditorCli::'sysml ...'`, `SysMLEditorVsCode::'sysml....'`) in its part def, next to its function performs. Each command, tool and VS Code command is performed by exactly one leaf, and that leaf is the only one that owns the module the command is allocated to. There are no command or tool group parts: do not add a part def that only performs commands. When a command moves to another module, move its `perform` with it. The check is `python3 arch-owners.py --traces` (a leaf that owns a module and a different leaf that performs a command allocated to it is reported); it must print nothing.
-- **Requirement to component.** `satisfy <Requirement> by SysMLEditor::<usage path>;` in `requirements.sysml` (ARCH) or in the capability file under `requirements/`. Current paths: `SysMLEditor::core`, `SysMLEditor::physicalModeler`, `SysMLEditor::diagramWebview`, `SysMLEditor::extensionHost::host`, `SysMLEditor::core::editPlanner`, `SysMLEditor::core::parser`, `SysMLEditor::cli`, `SysMLEditor::core::modelIndex`.
+## 11 Size limits for later diagrams
+At most 20 elements in a view, one level of the decomposition in it: a part definition has about 12 direct parts; a flow about 12 steps and 6 performers; an inventory container 20 entries; requirement trees are split by requirement group. Interfaces are shown through the parts that they join, not by package.
 
-### Requirements from OpenSpec
+## 12 Views of the top level
+The system has 11 subsystems and 35 connections between them, and the context has 9 elements and 26 interfaces: too many for one readable picture. The top level is shown in views by meaning; each view has at most 12 elements and about 10 lines, every connection is in at least one view, and a subsystem opens (drill-down) to its own structure diagram. Interfaces are drawn through the parts they join and carry their usage name as the label. Names below are the interface usages in `Context::EditorContext` and `SystemStructure::SysMLEditor`.
 
-`requirements/<capability>.sysml` holds one file per capability, in a nested package of `SysMLEditorRequirements` (the package of the capability in PascalCase). Every requirement of `openspec/specs/*/spec.md`, plus the delta specs of the changes not yet archived (`openspec/changes/*/specs/`, with ADDED, MODIFIED, REMOVED and RENAMED applied in the order rewrite-language-server, add-logical-physical-model, add-project-manifest, add-text-first-authoring, add-agent-acceptance, add-diagram-open-budget, refine-quick-handles, refine-requirements-document-view), appears exactly once at three levels:
-
-- **Capability requirement** (`CapabilityRequirement`), short name `<CAP>`, doc = the Purpose of the spec (for a capability with no Purpose, text written from the proposal of its change, said in the doc), attributes `area` and `spec`.
-- **Spec requirement** (`SpecRequirement`), nested in it, short name `<CAP>-NN` in source order, camelCase name from the title, doc = the requirement statement with SHALL kept, attribute `status` (`SpecStatus::implemented` or `SpecStatus::proposed`), and `@OpenSpecSource { spec; title; change; delta }` (metadata def in `metadata.sysml`): the spec file, the exact requirement title and, for a delta requirement, the change and ADDED or MODIFIED. A proposed requirement carries a comment that names the change and the evidence; an implemented one from a delta spec carries a comment with its evidence.
-- **Acceptance criterion** (`AcceptanceCriterion`), nested in the spec requirement, short name `<CAP>-NN.k`, name from the scenario title, doc = the WHEN, THEN and AND lines, the status of its requirement.
-
-A comment cannot hold `*/`; the text stores it as `*\/` (the convention of the requirements editor, shown as `*/` in the document view). A status `proposed` means open tasks or no code: it needs no satisfy link. Satisfy links go on the spec requirement (the criteria are covered through it) and go in the capability file after the requirements (`satisfy` of the requirement by the leaf component or subsystem). The old per-capability summary requirements (`SYNC-1` and so on) were removed; `requirements.sysml` keeps `ARCH-01` to `ARCH-16`.
-
-| Code | Capability | Package | Requirements | Scenarios | Source |
-|---|---|---|---|---|---|
-| `SYNC` | model-synchronization | `ModelSynchronization` | 16 | 26 | openspec/specs/model-synchronization/spec.md |
-| `EDIT` | model-editing | `ModelEditing` | 11 | 20 | openspec/specs/model-editing/spec.md |
-| `TREE` | model-tree-view | `ModelTreeView` | 28 | 52 | openspec/specs/model-tree-view/spec.md |
-| `DGF` | diagram-files | `DiagramFiles` | 14 | 25 | openspec/specs/diagram-files/spec.md |
-| `DGE` | diagram-editor | `DiagramEditor` | 91 | 153 | openspec/specs/diagram-editor/spec.md |
-| `REQ` | requirements-editor | `RequirementsEditor` | 34 | 49 | openspec/specs/requirements-editor/spec.md |
-| `AGT` | agent-integration | `AgentIntegration` | 48 | 96 | openspec/specs/agent-integration/spec.md |
-| `DODD` | dodaf-document | `DodafDocument` | 4 | 4 | openspec/specs/dodaf-document/spec.md |
-| `DODL` | dodaf-library | `DodafLibrary` | 3 | 3 | openspec/specs/dodaf-library/spec.md |
-| `DODT` | dodaf-tables | `DodafTables` | 3 | 3 | openspec/specs/dodaf-tables/spec.md |
-| `MDP` | markdown-preview | `MarkdownPreview` | 2 | 3 | openspec/specs/markdown-preview/spec.md |
-| `CLI` | cli | `Cli` | 12 | 25 | delta spec of rewrite-language-server |
-| `LS` | language-server | `LanguageServer` | 9 | 22 | delta spec of rewrite-language-server |
-| `TFA` | text-first-authoring | `TextFirstAuthoring` | 4 | 4 | delta spec of add-text-first-authoring |
-| `PHYS` | physical-model | `PhysicalModel` | 5 | 9 | delta spec of add-logical-physical-model |
-| `PROJ` | project-manifest | `ProjectManifest` | 13 | 25 | delta spec of add-project-manifest |
-| `ACC` | agent-acceptance | `AgentAcceptance` | 6 | 6 | delta spec of add-agent-acceptance |
-
-### The drift check rule
-
-`sysml physical check` treats every top-level `action` or `action def` in `architecture/logical` as a logical function that must be allocated to code. Actions nested in another action do not count; `use case def`, `state def`, `item def`, `part def`, `port def` and `requirement` do not count either. Commands, tools and VS Code commands are top-level action defs on purpose: each is allocated to its handler. Flow steps are `perform action` usages inside part usages, so they never count. Do not write a top-level `action` for anything that is not a function, command or tool. A top-level function, command or tool without an allocation in `architecture/allocations.sysml` is reported by `sysml physical check` as `physical-unallocated-function`.
-
-## 5. DoDAF tags
-
-The model uses the DoDAF library (`private import DoDAF::*;`, dependency `dodaf`).
-
-| Tag | On | When |
+Context (first diagram of the model; the title says which view):
+| View | Elements | Lines (interface usages) |
 |---|---|---|
-| `#System` | `part def` of a subsystem or component | always, on levels 1 to 3 |
-| `#SystemFunction` | top-level `action def` in `functions.sysml` | always; not on commands, tools or VS Code commands |
-| `#Capability` | capability `part def` or the `use case def` of a user flow | in `capabilities.sysml`, and on a use case that realises one |
-| none | actors, external systems, items, ports, interface defs, metadata, states | context part defs stay untagged |
+| C1 People and VS Code | SysMLEditor, Modeler, ReleaseInstaller, Maintainer, VsCode (5) | modelerWorkbench, workbenchUse, modelerCommandLine, galleryBrowsing, releaseInstallation, galleryAdding, vsCodeExtensionApi, markdownPreviewApi, extensionInstallation (9) |
+| C2 Agents and pipelines | SysMLEditor, AiAgent, CiPipeline, VsCode (4) | agentToolBridge, agentToolHttp, agentToolRegistration, agentCommandLine, ciCommandLine, ciReleaseInstallation (6) |
+| C3 Who touches the user's files | the subsystems ExtensionHost, LanguageServer, Cli, RustCore, SysmlPhysical, McpServer, MarkdownPreview and WorkspaceFiles (8) | fileAccessExtensionHost, fileAccessLanguageServer, fileAccessCli, fileAccessRustCore, fileAccessSysmlPhysical, fileAccessMcpServer, fileReadingMarkdownPreview (7) |
+| C4 GitHub | SysMLEditor, GitHub, Maintainer (3) | workflowHosting, releaseDownload, pagesHosting, releaseTrigger (4) |
+C3 is drawn with the seven subsystems as boxes, one line from each to WorkspaceFiles, and the sentence of each port (its doc) next to its line; it is not drawn as seven parallel lines between SysMLEditor and WorkspaceFiles, which would not tell the lines apart. The same sentences are the answer to "who can write my files".
 
-Do not invent other tags; run `sysml query --name 'Capability'` to look at the library if you need another.
+System (second diagram of the model, then one per view; the first shows the 11 subsystems as nodes without lines and is the entry to the views):
+| View | Elements | Lines (interface usages) |
+|---|---|---|
+| S1 Text, server and command line | ExtensionHost, LanguageServer, Cli, RustCore, SysmlPhysical (5) | languageServerProtocol, commandLineInvocation, cliCoreCalls, cliServerCalls, cliPhysicalCalls, serverCoreCalls, serverPhysicalCalls, physicalCoreCalls (8) |
+| S2 Pages that draw | ExtensionHost, DiagramWebview, RequirementsWebview, MarkdownPreview, WebViewer, Cli (6) | diagramPageMessages, requirementsPageMessages, previewDiagramResolution, previewDrawing, webpageHelpers, viewerModelReading, viewerPreviewResolution, viewerDrawing, viewerCommandLineInvocation (9) |
+| S3 Agents | McpServer, ExtensionHost, Cli, LanguageServer, RustCore, SysmlPhysical, DiagramWebview, RequirementsWebview (8) | bridgeCommandHosting, bridgeCoreCalls, bridgePhysicalCalls, localSocketProtocol, agentToolHosting, uiGestureContract, requirementsGestureContract, agentGuideEmbeddingCore, agentGuideEmbeddingCli (9) |
+| S4 Build, release and gallery | BuildRelease, ExtensionHost, DiagramWebview, RequirementsWebview, MarkdownPreview, WebViewer, Cli, McpServer (8) | extensionBundle, diagramPageBundle, requirementsPageBundle, previewPageBundle, viewerPageBundle, binaryBuild, buildCommandLineInvocation, toolContractReading, galleryPublishing (9) |
+The diagrams of the lower levels and of the flows, states, surfaces and requirements are not tabled here. `tools/gen_diagram_list.py` writes the diagram list `diagrams.toml` and the frame titles from the model and from `tools/views.toml`, which holds only the choices a person makes (the top-level views, the splits of large structures, the themes and groups); `tools/check_views.py` builds the list in a copy, checks the diagrams and reports every view over the bar before anybody draws; and, after `sysml diagrams build`, `tools/apply_diagram_titles.py` sets each frame's title and question. The view W "What runs where" shows the 11 subsystems (11 nodes in 5 groups) without lines, grouped in boxes by the program they run in: the binary `sysml` (RustCore, LanguageServer, Cli, SysmlPhysical), the extension host process of a VS Code window (ExtensionHost and McpServer, with a note that the Rust bridge of McpServer is part of the binary `sysml`), the sandboxed pages (DiagramWebview, RequirementsWebview, MarkdownPreview's script), a browser (WebViewer's page) and GitHub with the developer's computer (BuildRelease). C1 to C4 hold the 26 context interfaces and S1 to S4 the 35 connections of SysMLEditor; a subsystem that appears in several views is the same node and opens the same structure diagram. A view is not cut into numbered parts: an added interface goes into the view whose meaning it has, and a view that gets over 12 elements or 12 lines is split by meaning.
+Words (each is explained once, where the thing is defined): the gallery in `ContextInterfaces::GalleryBrowsing`, the bridge in `ContextInterfaces::AgentToolBridge`, the deploy pull request in `Context::Maintainer`, the envelope in `InterfacesL1::Envelope`, resolved in `InterfacesL1::ResolvedDiagram`; core, extension host, page and physical model in the part docs of `SysMLEditor`.
 
-## 6. User flows
-
-One file and one package each, in `flows/`:
-
-`open-workspace-browse-tree` (`FlowOpenWorkspaceBrowseTree`), `edit-text-live` (`FlowEditTextLive`), `create-edit-diagram` (`FlowCreateEditDiagram`), `edit-model-from-diagram` (`FlowEditModelFromDiagram`), `requirements-authoring` (`FlowRequirementsAuthoring`), `behavior-diagrams` (`FlowBehaviorDiagrams`), `dodaf` (`FlowDodaf`), `markdown-preview` (`FlowMarkdownPreview`), `project-manifest` (`FlowProjectManifest`), `headless-check-ci` (`FlowHeadlessCheckCi`), `agent-session-mcp` (`FlowAgentSessionMcp`), `agent-ui-tutor` (`FlowAgentUiTutor`), `logical-physical` (`FlowLogicalPhysical`), `activation-core-selection` (`FlowActivationCoreSelection`), `release` (`FlowRelease`).
-
-## 7. Rules for editing the model
-
-- Run checks as `flock /tmp/claude-1000/arch-ids.lock target/release/sysml check --strict --project architecture`. Every check writes `architecture/.sysml/ids.json`, so run one at a time and never edit `ids.json` by hand. A change is done when the check reports 0 errors and 0 warnings.
-- Do not edit `architecture/physical/` (generated) by hand. `architecture/allocations.sysml` points at logical elements by ID: never delete and recreate a top-level function or a component part def; rename with `sysml rename`, never by text. Adding elements is fine.
-- Use the real names from the code and the inventories (`sysml --help` recursively, `schemas/mcp-tools.schema.json`, `package.json`); never invent a command, tool or id.
-- Put a one-line `doc` on every element you add. Say what it does and which part performs it; do not restate the name. A function's `doc` names the code it covers.
-- A trace or flow step must match the code it names: open the file before you choose the function. Keep notes about the work (who wrote it, what is missing, which function is "nearest") out of the model text.
+## 13 How the pieces join: adding something
+Each recipe names the part that owns the code (find the leaf that owns a file with `tools/coverage.py --verbose` or its `@Owns` globs), the contract file, the tests that must know the change and the script that stops until the model knows it. Afterwards run `sysml check --strict`, `tools/alloc.py --apply`, `sysml physical check`, `tools/flowcheck.py` and `tools/needs.py`, which name what is still missing. The principle behind every recipe that changes the model: the code asks the server for a plan, the editor applies it and the text is saved at once; never write model text yourself.
+- **An agent tool.**
+  1. The contract, `schemas/mcp-tools.schema.json` (owned by the McpServer leaf `AgentTools`), is the one source. An entry under `tools` has the keys `description`, `readOnly`, `inputSchema` and `outputSchema`. `readOnly: false` marks a tool that changes the model and decides how it is routed; there is no category key. Then run `npm run generate:manifest`, which writes the `languageModelTools` of `package.json` (function `GenerateToolManifest`, leaf `Bundling`); `src/mcp/tool-contract.test.ts` fails while `package.json` is stale or a TypeScript definition differs from the contract.
+  2. Decide which side runs it; `src/client/tool-routing.ts` (function `RouteToolCall`) decides by the name and `readOnly`: names starting `sysml_ui_`, `sysml_get_editor_context`, `sysml_dodaf_generate`, every tool with `diagram` in its name that is not read-only, and `sysml_read_diagram` with an image stay in the extension; every other tool goes to the Rust server. Do not name a new tool so that it lands on the wrong side.
+  3. A model tool in Rust: write the handler in `crates/sysml-core/src/tools/` (read, write, edit, behaviour, requirements, package or diagram handlers), and add its name in two places in `tools/mod.rs`: the list `CORE_TOOLS` and the `match` of `tools::call`. With only the contract entry the tool is listed to agents and every call is refused ("is not available in the core server yet"); without the name in `CORE_TOOLS` the command line (`sysml tool`, `sysml apply`) refuses it.
+  4. A diagram write tool needs both handlers: the Rust one as in step 3, and a TypeScript one in `src/diagram/agent/diagram-tools.ts` that is added to `diagramToolDefinitions`, because through VS Code (hosted server, bridge, language model tools) the TypeScript one runs and through the command line the Rust one.
+  5. A UI tool (name `sysml_ui_*`) exists only in TypeScript: the handler in `src/agent-tools/ui-tools.ts`, added to `uiToolDefinitions`; it is never in `CORE_TOOLS`. DoDAF generation, `sysml_dodaf_generate`, is both: it is in `CORE_TOOLS` and in `src/dodaf/dodaf-tools.ts` (`dodafToolDefinitions`), and through VS Code the TypeScript handler runs for every call.
+  6. A physical tool is served by `crates/sysml-physical/src/tools.rs`: add a constant, name it in `is_physical_tool` and in `call`; the language server, the command line and the bridge route every `sysml_physical_*` name there, and it is not in `CORE_TOOLS`.
+  7. Tests that fail otherwise: `crates/sysml-cli/tests/parity.rs` (every core tool needs a case, and the tool sets of the core and the contract must match, except `sysml_ui_*`, `sysml_get_editor_context` and the physical tools), `src/client/tool-routing-coverage.test.ts` (every contract tool has a route and a handler on that side) and `src/agent-tools/validate-outputs.setup.ts` (a TypeScript handler's output is checked against `outputSchema`).
+  8. Model: write the function in the leaf of the handler first, with the tool name in its doc (the generator finds the function by the name in its doc). Then add the tool name to one category of `CATS` in `tools/gen_surface_mcp.py`, which stops with a message until you do, and run `bash architecture/tools/gen_surfaces.sh`.
+- **A VS Code command.** Declare it under `contributes.commands` of `package.json` (leaf `Activation` owns the file) with its title; add menu entries under `contributes.menus` (and a `commandPalette` entry with `when` to hide it where it makes no sense) and keybindings if needed. Register it with `registerCommand` from `src/command-events.ts`, never with `vscode.commands.registerCommand` directly: that file records the run, and `sysml_ui_wait_for_user` and the agent's UI driver depend on it. Register in the file of the feature (`src/diagram/commands.ts`, `src/model-service/commands.ts`, `src/requirements/commands.ts`, `src/dodaf/commands.ts`, `src/extension.ts`). A command that changes the model asks the model service for a plan and applies it. Tests: `src/agent-tools/package-commands.test.ts` (every command in a menu or keybinding is defined, and every command named in the agent guides exists) and `src/walkthroughs.test.ts`. Model: the function in the leaf of the registering file; `tools/gen_surface_vscode.py` reads `package.json` and stops with an assertion for any command or setting that it has not put in a family table with its function; add the id there and run `bash architecture/tools/gen_surfaces.sh`.
+- **A CLI command.** Add a variant to the `Command` enum in `crates/sysml-cli/src/args.rs` (arguments, flags, help text; the name match in the same file), and its examples to `HelpExamples` in `schemas/cli.schema.json`, which `help.rs` prints, a handler in the command file of its group in `crates/sysml-cli/src/`, and a match arm in the dispatcher `commands.rs`. Give its result a definition in `schemas/cli.schema.json`. A command that changes files writes them atomically and, with a live server, goes through the bridge file (`mcp.rs`) like `verbs.rs` does. Tests: `crates/sysml-cli/tests/cli.rs`. Model: the function in the leaf of the handler; `tools/gen_surface_cli.py` reads `sysml -h` recursively, stops when a result type is missing in the schema, and takes the result, exit codes, trace and category from tables at its top: add the command to `RESULT`, `EXITS`, `TRACE` (its functions; without it the script ends in a KeyError), `FILE` (the file of its handler), `CATS` (the container that lists it) and, where the command does something else in some conditions (live server or files, one project or several), `RUNS`, and run `bash architecture/tools/gen_surfaces.sh`.
+- **A diagram message.** Define the message type in `src/diagram/protocol.ts` (the host's contract file with the page) and handle it where it arrives: a message from the page in the host's diagram editor (`src/diagram/diagram-editor.ts`, the handler of the page's intents), a message to the page in the `switch` of `src/webview/diagram/main.ts`. The interface `DiagramPageMessages` already joins the two subsystems, so no new interface is needed. The page never reads the model: a message that changes the model carries an intent, and the host asks the server for a plan. A requirements page message is the same with `src/requirements/protocol.ts`, `src/requirements/editor.ts` and `src/webview/requirements/main.ts`. Model: the function that handles the message in the receiving leaf; `tools/gen_surface_webview.py` lists the messages from the protocol files and reports a message that has no `case` in the receiving code; map it to its function in the table `over` of that script and run `bash architecture/tools/gen_surfaces.sh`.
+- **A new duty in an existing part.** When the code gets a behaviour with its own entry point (a function that the user or another part starts), write an `action def` in the `Fn<Sub>` package of the leaf, with a plain `doc` and `@Code` doors at the entry point, add the `perform action` line to the leaf, and, if a user sees the result, use it as a step in the flow that shows it (the flow stays within 12 steps and 6 lanes). A change inside an existing duty is only a corrected `doc` and, where the entry point moved, a corrected `@Code`. Run the checks of section 8; `alloc.py` names a door that does not exist.
+- **A new code dependency between two parts.** `tools/needs.py` lists the pairs with a code edge and no interface; write the interface as in section 6, at the level of the lowest common ancestor, and put its port on the leaves that import the other side.

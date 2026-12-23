@@ -1,0 +1,775 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "startArchitectureJob : CheckArchitectureInCi"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "name": "[not modelIsClean]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "modelVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "failTheChange : CheckArchitectureInCi"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "name": "[modelIsClean]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "modelVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "testNoFileChanged : CheckArchitectureInCi"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "testNoFileChanged : CheckArchitectureInCi"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "fileVerdict"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession",
+  "name": "[not checkChangedNoFile]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "fileVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "failTheChange : CheckArchitectureInCi"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession",
+  "name": "[checkChangedNoFile]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "fileVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkDrift : CheckPhysicalCommand"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "succession flow",
+  "name": "askDriftCheck : PhysicalRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkDrift : CheckPhysicalCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "findDrift : CheckDriftDetail"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "findDrift : CheckDriftDetail"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "driftVerdict"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "succession",
+  "name": "[not noDriftFound]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "driftVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "failTheChange : CheckArchitectureInCi"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "runExtractCheck : CommandArguments",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "startArchitectureJob : CheckArchitectureInCi"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "compareStructure : ExtractPhysicalCommand"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "succession",
+  "name": "[noDriftFound]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "driftVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkDiagrams : CheckDiagramListCommand"
+   }
+  ]
+ },
+ "e22": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkDiagrams : CheckDiagramListCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramVerdict"
+   }
+  ]
+ },
+ "e23": {
+  "kind": "succession",
+  "name": "[not diagramsAreFine]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "failTheChange : CheckArchitectureInCi"
+   }
+  ]
+ },
+ "e24": {
+  "kind": "succession",
+  "name": "[diagramsAreFine]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e26": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "failTheChange : CheckArchitectureInCi"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "askRegeneration : PhysicalRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "compareStructure : ExtractPhysicalCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "regenerateInMemory : ExtractPhysicalModelToDisk"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "regenerateInMemory : ExtractPhysicalModelToDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "structureVerdict"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "name": "[not structureIsCurrent]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "structureVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "failTheChange : CheckArchitectureInCi"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "name": "[structureIsCurrent]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "structureVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkLogicalModel : RunCheckCommand"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "askLogicalProblems : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkLogicalModel : RunCheckCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "listLogicalProblems : CheckProject"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "listLogicalProblems : CheckProject"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "modelVerdict"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "One job runs five commands in a row and each of them can fail the change by itself: the structural comparison with the committed physical model, the strict check of the logical model, the test that this check changed no file, the physical drift check, and the check of the listed diagrams.",
+  "kind": "action def",
+  "name": "CheckArchitectureDriftInCiFlow",
+  "owner": "FlowCiAndPhysical",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow"
+ },
+ "n10": {
+  "documentation": "sysml physical extract --check regenerates the physical model in memory and compares it with the committed one.",
+  "kind": "perform",
+  "name": "compareStructure",
+  "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli::compareStructure",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "regenerateInMemory : ExtractPhysicalModelToDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "startArchitectureJob : CheckArchitectureInCi"
+   }
+  ],
+  "type": "FnCli::Physical::ExtractPhysicalCommand"
+ },
+ "n11": {
+  "documentation": "sysml check --strict reads the model files of the architecture project.",
+  "kind": "perform",
+  "name": "checkLogicalModel",
+  "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli::checkLogicalModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "structureVerdict"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "listLogicalProblems : CheckProject"
+   }
+  ],
+  "type": "FnCli::Checking::RunCheckCommand"
+ },
+ "n12": {
+  "documentation": "sysml physical check compares the logical model, the allocations and the physical model.",
+  "kind": "perform",
+  "name": "checkDrift",
+  "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli::checkDrift",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "fileVerdict"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "findDrift : CheckDriftDetail"
+   }
+  ],
+  "type": "FnCli::Physical::CheckPhysicalCommand"
+ },
+ "n13": {
+  "documentation": "sysml diagrams check tests the listed diagrams against the model and the layout bar, and its exit code is the last verdict of the job.",
+  "kind": "perform",
+  "name": "checkDiagrams",
+  "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli::checkDiagrams",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "diagramVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "driftVerdict"
+   }
+  ],
+  "type": "FnCli::Diagrams::CheckDiagramListCommand"
+ },
+ "n14": {
+  "documentation": "The tool extracts the code again and reports only structural differences; it writes nothing.",
+  "kind": "perform",
+  "name": "regenerateInMemory",
+  "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::sysmlPhysical",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::sysmlPhysical::regenerateInMemory",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "structureVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "compareStructure : ExtractPhysicalCommand"
+   }
+  ],
+  "type": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk"
+ },
+ "n15": {
+  "documentation": "The tool reads the files of the project folder, lists functions without allocation, code that traces to no function and allocations to symbols that are gone, and lists code dependencies that no interface covers and interfaces that no dependency realises.",
+  "kind": "perform",
+  "name": "findDrift",
+  "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::sysmlPhysical",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::sysmlPhysical::findDrift",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "driftVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "checkDrift : CheckPhysicalCommand"
+   }
+  ],
+  "type": "FnCompositeCiAndPhysical::CheckDriftDetail"
+ },
+ "n16": {
+  "documentation": "The core lists the problems of the logical model.",
+  "kind": "perform",
+  "name": "listLogicalProblems",
+  "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::rustCore",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::rustCore::listLogicalProblems",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "modelVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "checkLogicalModel : RunCheckCommand"
+   }
+  ],
+  "type": "FnRustCore::Problems::CheckProject"
+ },
+ "n17": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "startArchitectureJob : CheckArchitectureInCi"
+   }
+  ]
+ },
+ "n18": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "diagramVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "failTheChange : CheckArchitectureInCi"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "structureVerdict",
+  "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::structureVerdict",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "checkLogicalModel : RunCheckCommand"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "failTheChange : CheckArchitectureInCi"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "regenerateInMemory : ExtractPhysicalModelToDisk"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "decide",
+  "name": "modelVerdict",
+  "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::modelVerdict",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "failTheChange : CheckArchitectureInCi"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "listLogicalProblems : CheckProject"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "testNoFileChanged : CheckArchitectureInCi"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "decide",
+  "name": "fileVerdict",
+  "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::fileVerdict",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "checkDrift : CheckPhysicalCommand"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "failTheChange : CheckArchitectureInCi"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "testNoFileChanged : CheckArchitectureInCi"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "decide",
+  "name": "driftVerdict",
+  "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::driftVerdict",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "checkDiagrams : CheckDiagramListCommand"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "failTheChange : CheckArchitectureInCi"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "findDrift : CheckDriftDetail"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "decide",
+  "name": "diagramVerdict",
+  "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::diagramVerdict",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkDiagrams : CheckDiagramListCommand"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "failTheChange : CheckArchitectureInCi"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The job of the continuous integration workflow starts after the build of the command line program.",
+  "kind": "perform",
+  "name": "startArchitectureJob",
+  "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::buildRelease",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::buildRelease::startArchitectureJob",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "compareStructure : ExtractPhysicalCommand"
+   }
+  ],
+  "type": "FnBuildRelease::Pipelines::CheckArchitectureInCi"
+ },
+ "n8": {
+  "documentation": "The job asks git whether the check changed a file of the model, which happens when an element was added without running sysml check.",
+  "kind": "perform",
+  "name": "testNoFileChanged",
+  "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::buildRelease",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::buildRelease::testNoFileChanged",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "fileVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "modelVerdict"
+   }
+  ],
+  "type": "FnBuildRelease::Pipelines::CheckArchitectureInCi"
+ },
+ "n9": {
+  "documentation": "The job stops, prints what to run to bring the model in step, and fails the change.",
+  "kind": "perform",
+  "name": "failTheChange",
+  "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::buildRelease",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::buildRelease::failTheChange",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "diagramVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "driftVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "fileVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "modelVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "structureVerdict"
+   }
+  ],
+  "type": "FnBuildRelease::Pipelines::CheckArchitectureInCi"
+ },
+ "pin:n10:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Physical::ExtractPhysicalCommand",
+  "qualifiedName": "FnCli::Physical::ExtractPhysicalCommand::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n10:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnCli::Physical::ExtractPhysicalCommand",
+  "qualifiedName": "FnCli::Physical::ExtractPhysicalCommand::commandArguments",
+  "type": "CommandArguments"
+ },
+ "pin:n11:cliProblemList": {
+  "kind": "item",
+  "name": "cliProblemList",
+  "owner": "FnCli::Checking::RunCheckCommand",
+  "qualifiedName": "FnCli::Checking::RunCheckCommand::cliProblemList",
+  "type": "CliProblemList"
+ },
+ "pin:n11:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnCli::Checking::RunCheckCommand",
+  "qualifiedName": "FnCli::Checking::RunCheckCommand::commandArguments",
+  "type": "CommandArguments"
+ },
+ "pin:n12:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Physical::CheckPhysicalCommand",
+  "qualifiedName": "FnCli::Physical::CheckPhysicalCommand::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n12:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnCli::Physical::CheckPhysicalCommand",
+  "qualifiedName": "FnCli::Physical::CheckPhysicalCommand::commandArguments",
+  "type": "CommandArguments"
+ },
+ "pin:n13:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Diagrams::CheckDiagramListCommand",
+  "qualifiedName": "FnCli::Diagrams::CheckDiagramListCommand::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n13:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnCli::Diagrams::CheckDiagramListCommand",
+  "qualifiedName": "FnCli::Diagrams::CheckDiagramListCommand::commandArguments",
+  "type": "CommandArguments"
+ },
+ "pin:n14:physicalExtractOptions": {
+  "kind": "item",
+  "name": "physicalExtractOptions",
+  "owner": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk",
+  "qualifiedName": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk::physicalExtractOptions",
+  "type": "PhysicalExtractOptions"
+ },
+ "pin:n14:physicalReport": {
+  "kind": "item",
+  "name": "physicalReport",
+  "owner": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk",
+  "qualifiedName": "FnSysmlPhysical::Running::ExtractPhysicalModelToDisk::physicalReport",
+  "type": "PhysicalReport"
+ },
+ "pin:n16:problemList": {
+  "kind": "item",
+  "name": "problemList",
+  "owner": "FnRustCore::Problems::CheckProject",
+  "qualifiedName": "FnRustCore::Problems::CheckProject::problemList",
+  "type": "ProblemList"
+ }
+}

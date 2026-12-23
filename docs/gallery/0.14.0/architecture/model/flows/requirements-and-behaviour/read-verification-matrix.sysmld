@@ -1,0 +1,457 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow",
+  "sources": [
+    "logical/flows/behaviour-and-requirements.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1332,
+      "h": 1214
+    },
+    {
+      "id": "n10",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host::readLinks",
+      "x": 545,
+      "y": 302,
+      "w": 257,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host::buildMatrix",
+      "x": 552,
+      "y": 442,
+      "w": 242,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host::publishState",
+      "x": 545,
+      "y": 627,
+      "w": 256,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host::exportMatrix",
+      "x": 550,
+      "y": 946,
+      "w": 246,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 197,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1115,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler::openMatrix",
+      "x": 130,
+      "y": 165,
+      "w": 260,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler::chooseFilter",
+      "x": 142,
+      "y": 809,
+      "w": 237,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler::chooseExport",
+      "x": 131,
+      "y": 946,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::modeler::seeMatrix",
+      "x": 154,
+      "y": 1086,
+      "w": 213,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::page::drawMatrix",
+      "x": 979,
+      "y": 608,
+      "w": 257,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::page::filterGaps",
+      "x": 978,
+      "y": 796,
+      "w": 259,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::page::sendExport",
+      "x": 991,
+      "y": 949,
+      "w": 233,
+      "h": 94,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::host::openEditor",
+      "x": 544,
+      "y": 152,
+      "w": 259,
+      "h": 110,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.openMatrix"
+        ]
+      },
+      "source": "n14",
+      "target": "n2",
+      "points": [
+        {
+          "x": 63,
+          "y": 227
+        },
+        {
+          "x": 150,
+          "y": 227
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::exportChoice",
+      "source": "n4",
+      "target": "n8",
+      "points": [
+        {
+          "x": 410,
+          "y": 988
+        },
+        {
+          "x": 556,
+          "y": 988
+        },
+        {
+          "x": 556,
+          "y": 948
+        },
+        {
+          "x": 988,
+          "y": 948
+        },
+        {
+          "x": 988,
+          "y": 988
+        },
+        {
+          "x": 1011,
+          "y": 988
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::exportRequest",
+      "source": "n8",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1011,
+          "y": 1016
+        },
+        {
+          "x": 816,
+          "y": 1016
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::exportedFile",
+      "source": "n13",
+      "target": "n5",
+      "points": [
+        {
+          "x": 570,
+          "y": 1044
+        },
+        {
+          "x": 428,
+          "y": 1044
+        },
+        {
+          "x": 428,
+          "y": 1124
+        },
+        {
+          "x": 387,
+          "y": 1124
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeMatrix",
+          "done"
+        ]
+      },
+      "source": "n5",
+      "target": "n15",
+      "points": [
+        {
+          "x": 174,
+          "y": 1148
+        },
+        {
+          "x": 66,
+          "y": 1148
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::matrixCommand",
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 410,
+          "y": 227
+        },
+        {
+          "x": 564,
+          "y": 227
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow",
+        "kind": "succession",
+        "ends": [
+          "host.openEditor",
+          "host.readLinks"
+        ]
+      },
+      "source": "n9",
+      "target": "n10",
+      "points": [
+        {
+          "x": 693,
+          "y": 282
+        },
+        {
+          "x": 693,
+          "y": 322
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow",
+        "kind": "succession",
+        "ends": [
+          "host.readLinks",
+          "host.buildMatrix"
+        ]
+      },
+      "source": "n10",
+      "target": "n11",
+      "points": [
+        {
+          "x": 693,
+          "y": 422
+        },
+        {
+          "x": 693,
+          "y": 462
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow",
+        "kind": "succession",
+        "ends": [
+          "host.buildMatrix",
+          "host.publishState"
+        ]
+      },
+      "source": "n11",
+      "target": "n12",
+      "points": [
+        {
+          "x": 693,
+          "y": 588
+        },
+        {
+          "x": 693,
+          "y": 647
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::matrix",
+      "source": "n12",
+      "target": "n6",
+      "points": [
+        {
+          "x": 821,
+          "y": 702
+        },
+        {
+          "x": 999,
+          "y": 702
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::matrixView",
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 999,
+          "y": 724
+        },
+        {
+          "x": 844,
+          "y": 724
+        },
+        {
+          "x": 844,
+          "y": 844
+        },
+        {
+          "x": 420,
+          "y": 844
+        },
+        {
+          "x": 420,
+          "y": 852
+        },
+        {
+          "x": 399,
+          "y": 852
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::filterChoice",
+      "source": "n3",
+      "target": "n7",
+      "points": [
+        {
+          "x": 399,
+          "y": 871
+        },
+        {
+          "x": 998,
+          "y": 871
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow::filteredRows",
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 998,
+          "y": 892
+        },
+        {
+          "x": 420,
+          "y": 892
+        },
+        {
+          "x": 420,
+          "y": 948
+        },
+        {
+          "x": 388,
+          "y": 948
+        },
+        {
+          "x": 388,
+          "y": 966
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler opens the verification matrix of a package, sees which requirements are satisfied and verified, filters to the gaps and exports the table as CSV or Markdown.",
+    "title": "Flow: Read verification matrix"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

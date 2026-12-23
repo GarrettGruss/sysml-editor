@@ -1,0 +1,543 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeFileChange : WatchWorkspaceFiles"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "secondPass : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "announceChange : AnnounceModelChange"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkDependents : DiagnoseChangedDocuments"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "dependentProblems : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkDependents : DiagnoseChangedDocuments"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendDependentProblems : PublishDiagnostics"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeNewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendDependentProblems : PublishDiagnostics"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "askReparse : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeFileChange : WatchWorkspaceFiles"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "reparseFile : UpdateDocument"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "reparseFile : UpdateDocument"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "findAffectedFiles : FindDependentDocuments"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "findAffectedFiles : FindDependentDocuments"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkChangedFile : DiagnoseChangedDocuments"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession flow",
+  "name": "problems : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkChangedFile : DiagnoseChangedDocuments"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendProblems : PublishDiagnostics"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendProblems : PublishDiagnostics"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "announceChange : AnnounceModelChange"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession flow",
+  "name": "modelChanged : LspServerMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "announceChange : AnnounceModelChange"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "refreshMirror : MirrorServerModel"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "refreshMirror : MirrorServerModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "refreshTree : RefreshModelTree"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "treeShown : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "refreshTree : RefreshModelTree"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeNewModel"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The agent writes the file with its own tools, outside the editor. The server sees the change on disk, reparses that file and checks it at once, sends its problems and announces the change so that the editor refreshes its model; the files that depend on it are checked afterwards, when the server has nothing else to do, which keeps typing fast.",
+  "kind": "action def",
+  "name": "EditorFollowsAgentTextEditsFlow",
+  "owner": "FlowAgentSessions",
+  "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow"
+ },
+ "n10": {
+  "documentation": "The extension fetches the changed documents into its copy of the model.",
+  "kind": "perform",
+  "name": "refreshMirror",
+  "owner": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::extensionHost",
+  "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::extensionHost::refreshMirror",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "refreshTree : RefreshModelTree"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "announceChange : AnnounceModelChange"
+   }
+  ],
+  "type": "FnExtensionHost::Mirror::MirrorServerModel"
+ },
+ "n11": {
+  "documentation": "The Model view refreshes and keeps its selection.",
+  "kind": "perform",
+  "name": "refreshTree",
+  "owner": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::extensionHost",
+  "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::extensionHost::refreshTree",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "refreshMirror : MirrorServerModel"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeNewModel"
+   }
+  ],
+  "type": "FnExtensionHost::Tree::RefreshModelTree"
+ },
+ "n12": {
+  "documentation": "The modeler sees the problem markers and the new tree.",
+  "kind": "perform",
+  "name": "seeNewModel",
+  "owner": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::modeler",
+  "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::modeler::seeNewModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "refreshTree : RefreshModelTree"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "seeFileChange : WatchWorkspaceFiles"
+   }
+  ]
+ },
+ "n14": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeNewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "sendDependentProblems : PublishDiagnostics"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The server learns that a file changed on disk, from its own watcher and from the language client's.",
+  "kind": "perform",
+  "name": "seeFileChange",
+  "owner": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer",
+  "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer::seeFileChange",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "reparseFile : UpdateDocument"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::WatchWorkspaceFiles"
+ },
+ "n3": {
+  "documentation": "The server sends the problems of the changed file to the editor.",
+  "kind": "perform",
+  "name": "sendProblems",
+  "owner": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer",
+  "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer::sendProblems",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "announceChange : AnnounceModelChange"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "checkChangedFile : DiagnoseChangedDocuments"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::PublishDiagnostics"
+ },
+ "n4": {
+  "documentation": "The server tells the editor which documents changed, and which others are affected, with the new revision.",
+  "kind": "perform",
+  "name": "announceChange",
+  "owner": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer",
+  "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer::announceChange",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "sendProblems : PublishDiagnostics"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "checkDependents : DiagnoseChangedDocuments"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "refreshMirror : MirrorServerModel"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::AnnounceModelChange"
+ },
+ "n5": {
+  "documentation": "The server sends the problems of the dependent files, a few at a time, when it is idle.",
+  "kind": "perform",
+  "name": "sendDependentProblems",
+  "owner": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer",
+  "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer::sendDependentProblems",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "checkDependents : DiagnoseChangedDocuments"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::PublishDiagnostics"
+ },
+ "n6": {
+  "documentation": "The core reads the new text of that one file and refreshes the name indexes it touches.",
+  "kind": "perform",
+  "name": "reparseFile",
+  "owner": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore",
+  "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore::reparseFile",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "findAffectedFiles : FindDependentDocuments"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "seeFileChange : WatchWorkspaceFiles"
+   }
+  ],
+  "type": "FnRustCore::Indexing::UpdateDocument"
+ },
+ "n7": {
+  "documentation": "The core finds the files whose names or problems can change with it.",
+  "kind": "perform",
+  "name": "findAffectedFiles",
+  "owner": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore",
+  "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore::findAffectedFiles",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "checkChangedFile : DiagnoseChangedDocuments"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "reparseFile : UpdateDocument"
+   }
+  ],
+  "type": "FnRustCore::Indexing::FindDependentDocuments"
+ },
+ "n8": {
+  "documentation": "The core checks the changed file now.",
+  "kind": "perform",
+  "name": "checkChangedFile",
+  "owner": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore",
+  "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore::checkChangedFile",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "findAffectedFiles : FindDependentDocuments"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendProblems : PublishDiagnostics"
+   }
+  ],
+  "type": "FnRustCore::Indexing::DiagnoseChangedDocuments"
+ },
+ "n9": {
+  "documentation": "Later the core checks the dependent files, one chunk at a time, against the newest text.",
+  "kind": "perform",
+  "name": "checkDependents",
+  "owner": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore",
+  "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore::checkDependents",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "announceChange : AnnounceModelChange"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendDependentProblems : PublishDiagnostics"
+   }
+  ],
+  "type": "FnRustCore::Indexing::DiagnoseChangedDocuments"
+ },
+ "pin:n10:modelDocuments": {
+  "kind": "item",
+  "name": "modelDocuments",
+  "owner": "FnExtensionHost::Mirror::MirrorServerModel",
+  "qualifiedName": "FnExtensionHost::Mirror::MirrorServerModel::modelDocuments",
+  "type": "ModelDocuments"
+ },
+ "pin:n2:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::WatchWorkspaceFiles",
+  "qualifiedName": "FnLanguageServer::Serving::WatchWorkspaceFiles::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n3:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::PublishDiagnostics",
+  "qualifiedName": "FnLanguageServer::Serving::PublishDiagnostics::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n4:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::AnnounceModelChange",
+  "qualifiedName": "FnLanguageServer::Serving::AnnounceModelChange::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n5:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::PublishDiagnostics",
+  "qualifiedName": "FnLanguageServer::Serving::PublishDiagnostics::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n6:documentsToCheck": {
+  "kind": "item",
+  "name": "documentsToCheck",
+  "owner": "FnRustCore::Indexing::UpdateDocument",
+  "qualifiedName": "FnRustCore::Indexing::UpdateDocument::documentsToCheck",
+  "type": "DocumentsToCheck"
+ },
+ "pin:n6:sourceText": {
+  "kind": "item",
+  "name": "sourceText",
+  "owner": "FnRustCore::Indexing::UpdateDocument",
+  "qualifiedName": "FnRustCore::Indexing::UpdateDocument::sourceText",
+  "type": "SourceText"
+ },
+ "pin:n7:documentsToCheck": {
+  "kind": "item",
+  "name": "documentsToCheck",
+  "owner": "FnRustCore::Indexing::FindDependentDocuments",
+  "qualifiedName": "FnRustCore::Indexing::FindDependentDocuments::documentsToCheck",
+  "type": "DocumentsToCheck"
+ },
+ "pin:n8:diagnostics": {
+  "kind": "item",
+  "name": "diagnostics",
+  "owner": "FnRustCore::Indexing::DiagnoseChangedDocuments",
+  "qualifiedName": "FnRustCore::Indexing::DiagnoseChangedDocuments::diagnostics",
+  "type": "Diagnostics"
+ },
+ "pin:n8:documentsToCheck": {
+  "kind": "item",
+  "name": "documentsToCheck",
+  "owner": "FnRustCore::Indexing::DiagnoseChangedDocuments",
+  "qualifiedName": "FnRustCore::Indexing::DiagnoseChangedDocuments::documentsToCheck",
+  "type": "DocumentsToCheck"
+ },
+ "pin:n9:diagnostics": {
+  "kind": "item",
+  "name": "diagnostics",
+  "owner": "FnRustCore::Indexing::DiagnoseChangedDocuments",
+  "qualifiedName": "FnRustCore::Indexing::DiagnoseChangedDocuments::diagnostics",
+  "type": "Diagnostics"
+ },
+ "pin:n9:documentsToCheck": {
+  "kind": "item",
+  "name": "documentsToCheck",
+  "owner": "FnRustCore::Indexing::DiagnoseChangedDocuments",
+  "qualifiedName": "FnRustCore::Indexing::DiagnoseChangedDocuments::documentsToCheck",
+  "type": "DocumentsToCheck"
+ }
+}

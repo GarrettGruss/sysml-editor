@@ -1,0 +1,529 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "What does the Page messages (webviews) interface offer?\nEach box is a group of entries; the entries are in the documents.",
+  "title": "Page messages (webviews): groups of the interface"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "requirements intent.setHeading : WebviewMessage",
+      "requirements intent.setParagraph : WebviewMessage",
+      "requirements intent.addSection : WebviewMessage",
+      "requirements intent.addParagraph : WebviewMessage",
+      "requirements intent.moveSection : WebviewMessage",
+      "requirements intent.deleteSection : WebviewMessage",
+      "requirements intent.exportDocument : WebviewMessage"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "The kinds of intent a requirements page sends to edit the sections and paragraphs of the document view.",
+   "geometry": {
+    "h": 218,
+    "w": 322,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n10",
+   "keyword": "«item def»",
+   "label": "RequirementsDocumentIntentKinds",
+   "props": {
+    "documentation": "The kinds of intent a requirements page sends to edit the sections and paragraphs of the document view.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "RequirementsDocumentIntentKinds",
+    "qualifiedName": "SurfaceWebview::RequirementsDocumentIntentKinds"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "requirements intent.setCell : WebviewMessage",
+      "requirements intent.addRequirement : WebviewMessage",
+      "requirements intent.moveRequirement : WebviewMessage",
+      "requirements intent.deleteRequirement : WebviewMessage",
+      "requirements intent.addSatisfy : WebviewMessage",
+      "requirements intent.addVerify : WebviewMessage",
+      "requirements intent.addDerivedFrom : WebviewMessage",
+      "requirements intent.addDerives : WebviewMessage",
+      "requirements intent.removeSatisfy : WebviewMessage",
+      "requirements intent.removeVerify : WebviewMessage",
+      "requirements intent.removeDerivation : WebviewMessage",
+      "requirements intent.navigate : WebviewMessage",
+      "requirements intent.addRequirementPart : WebviewMessage",
+      "requirements intent.addRequirementMember : WebviewMessage",
+      "requirements intent.removeRequirementPart : WebviewMessage",
+      "requirements intent.setVariant : WebviewMessage",
+      "requirements intent.exportMatrix : WebviewMessage"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "The kinds of intent a requirements page sends to edit requirements, their relations and parts, and to export the matrix; the host checks each one and changes the model through the model service.",
+   "geometry": {
+    "h": 394,
+    "w": 366,
+    "x": 382,
+    "y": 20
+   },
+   "id": "n11",
+   "keyword": "«item def»",
+   "label": "RequirementsTableIntentKinds",
+   "props": {
+    "documentation": "The kinds of intent a requirements page sends to edit requirements, their relations and parts, and to export the matrix; the host checks each one and changes the model through the model service.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "RequirementsTableIntentKinds",
+    "qualifiedName": "SurfaceWebview::RequirementsTableIntentKinds"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "properties state : WebviewMessage",
+      "properties ready : WebviewMessage",
+      "properties setProperties : WebviewMessage",
+      "properties navigate : WebviewMessage",
+      "properties openShown : WebviewMessage",
+      "properties redefine : WebviewMessage",
+      "search set : WebviewMessage",
+      "search query : WebviewMessage",
+      "search ready : WebviewMessage"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Messages of the Properties panel and the search box of the sidebar, in both directions.",
+   "geometry": {
+    "h": 250,
+    "w": 255,
+    "x": 788,
+    "y": 20
+   },
+   "id": "n12",
+   "keyword": "«item def»",
+   "label": "PropertiesAndSearchMessages",
+   "props": {
+    "documentation": "Messages of the Properties panel and the search box of the sidebar, in both directions.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "PropertiesAndSearchMessages",
+    "qualifiedName": "SurfaceWebview::PropertiesAndSearchMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "markdown preview data-sysml-vm : WebviewMessage",
+      "viewer address : WebviewMessage"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "The Markdown preview page and the viewer page: how they get their input, as they post no messages.",
+   "geometry": {
+    "h": 138,
+    "w": 309,
+    "x": 1083,
+    "y": 20
+   },
+   "id": "n13",
+   "keyword": "«item def»",
+   "label": "PagesWithoutMessages",
+   "props": {
+    "documentation": "The Markdown preview page and the viewer page: how they get their input, as they post no messages.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "PagesWithoutMessages",
+    "qualifiedName": "SurfaceWebview::PagesWithoutMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "diagram viewSettings : WebviewMessage",
+      "diagram panels : WebviewMessage",
+      "diagram render : WebviewMessage",
+      "diagram command : WebviewMessage",
+      "diagram layoutGroups : WebviewMessage",
+      "diagram resetHover : WebviewMessage",
+      "diagram select : WebviewMessage",
+      "diagram inside : WebviewMessage",
+      "diagram relations : WebviewMessage"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Messages the extension sends to the diagram page to draw, select, lay out and run a command.",
+   "geometry": {
+    "h": 266,
+    "w": 260,
+    "x": 1432,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«item def»",
+   "label": "DiagramHostToPageDrawMessages",
+   "props": {
+    "documentation": "Messages the extension sends to the diagram page to draw, select, lay out and run a command.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "DiagramHostToPageDrawMessages",
+    "qualifiedName": "SurfaceWebview::DiagramHostToPageDrawMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "diagram copyImage : WebviewMessage",
+      "diagram exportPng : WebviewMessage",
+      "diagram getMetrics : WebviewMessage",
+      "diagram testGesture : WebviewMessage",
+      "diagram highlight : WebviewMessage",
+      "diagram clearHighlights : WebviewMessage",
+      "diagram typeSuggestionsResult : WebviewMessage",
+      "diagram nameCheckResult : WebviewMessage",
+      "diagram notice : WebviewMessage",
+      "diagram editDone : WebviewMessage",
+      "diagram editRejected : WebviewMessage",
+      "diagram editApplied : WebviewMessage"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Messages the extension sends to the diagram page to ask for images, metrics and test gestures, to answer its questions and to tell it the result of an edit.",
+   "geometry": {
+    "h": 314,
+    "w": 297,
+    "x": 20,
+    "y": 454
+   },
+   "id": "n3",
+   "keyword": "«item def»",
+   "label": "DiagramHostToPageReplyMessages",
+   "props": {
+    "documentation": "Messages the extension sends to the diagram page to ask for images, metrics and test gestures, to answer its questions and to tell it the result of an edit.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "DiagramHostToPageReplyMessages",
+    "qualifiedName": "SurfaceWebview::DiagramHostToPageReplyMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "diagram ready : WebviewMessage",
+      "diagram panels : WebviewMessage",
+      "diagram openInside : WebviewMessage",
+      "diagram goUp : WebviewMessage",
+      "diagram saveDiagram : WebviewMessage",
+      "diagram openLevel : WebviewMessage",
+      "diagram openRelation : WebviewMessage",
+      "diagram openShown : WebviewMessage",
+      "diagram rendered : WebviewMessage",
+      "diagram layoutChanged : WebviewMessage",
+      "diagram crossings : WebviewMessage",
+      "diagram selection : WebviewMessage",
+      "diagram announced : WebviewMessage",
+      "diagram hover : WebviewMessage",
+      "diagram openAsText : WebviewMessage",
+      "diagram error : WebviewMessage"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Messages the diagram page sends to the extension to open, navigate, save and report what it drew and what the user selected.",
+   "geometry": {
+    "h": 378,
+    "w": 257,
+    "x": 357,
+    "y": 454
+   },
+   "id": "n4",
+   "keyword": "«item def»",
+   "label": "DiagramPageToHostReportMessages",
+   "props": {
+    "documentation": "Messages the diagram page sends to the extension to open, navigate, save and report what it drew and what the user selected.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "DiagramPageToHostReportMessages",
+    "qualifiedName": "SurfaceWebview::DiagramPageToHostReportMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "diagram edit : WebviewMessage",
+      "diagram relink : WebviewMessage",
+      "diagram nodeCommand : WebviewMessage",
+      "diagram model : WebviewMessage",
+      "diagram nameCheck : WebviewMessage",
+      "diagram typeSuggestions : WebviewMessage",
+      "diagram dropElements : WebviewMessage",
+      "diagram dropTreeRows : WebviewMessage",
+      "diagram pngResult : WebviewMessage",
+      "diagram copyResult : WebviewMessage",
+      "diagram metricsResult : WebviewMessage",
+      "diagram gestureResult : WebviewMessage"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Messages the diagram page sends to the extension to ask for an edit, a name check, suggestions, a dropped element and the results of image and test requests.",
+   "geometry": {
+    "h": 314,
+    "w": 263,
+    "x": 654,
+    "y": 454
+   },
+   "id": "n5",
+   "keyword": "«item def»",
+   "label": "DiagramPageToHostRequestMessages",
+   "props": {
+    "documentation": "Messages the diagram page sends to the extension to ask for an edit, a name check, suggestions, a dropped element and the results of image and test requests.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "DiagramPageToHostRequestMessages",
+    "qualifiedName": "SurfaceWebview::DiagramPageToHostRequestMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "diagram edit.layout : WebviewMessage",
+      "diagram edit.autoLayout : WebviewMessage",
+      "diagram edit.style : WebviewMessage",
+      "diagram edit.compartments : WebviewMessage",
+      "diagram edit.edgeLayout : WebviewMessage",
+      "diagram edit.remove : WebviewMessage",
+      "diagram edit.frameText : WebviewMessage",
+      "diagram edit.groups : WebviewMessage"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "The kinds of layout edit a diagram page sends in an edit message; each one changes the diagram file only, never the model.",
+   "geometry": {
+    "h": 250,
+    "w": 273,
+    "x": 957,
+    "y": 454
+   },
+   "id": "n6",
+   "keyword": "«item def»",
+   "label": "DiagramEditKinds",
+   "props": {
+    "documentation": "The kinds of layout edit a diagram page sends in an edit message; each one changes the diagram file only, never the model.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "DiagramEditKinds",
+    "qualifiedName": "SurfaceWebview::DiagramEditKinds"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "diagram model.add : WebviewMessage",
+      "diagram model.connect : WebviewMessage",
+      "diagram model.relate : WebviewMessage",
+      "diagram model.connectNew : WebviewMessage",
+      "diagram model.connectNewLifeline : WebviewMessage",
+      "diagram model.reconnect : WebviewMessage",
+      "diagram model.setTransition : WebviewMessage",
+      "diagram model.deleteFromModel : WebviewMessage",
+      "diagram model.duplicate : WebviewMessage",
+      "diagram model.redefine : WebviewMessage",
+      "diagram model.addItem : WebviewMessage",
+      "diagram model.stateAction : WebviewMessage",
+      "diagram model.addTransition : WebviewMessage",
+      "diagram model.setDirection : WebviewMessage",
+      "diagram model.rename : WebviewMessage",
+      "diagram model.setProperties : WebviewMessage",
+      "diagram model.goToDefinition : WebviewMessage",
+      "diagram model.shownIn : WebviewMessage",
+      "diagram model.nest : WebviewMessage"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "The kinds of model edit a diagram page asks for in a model message; the host asks for missing values, runs the edit and saves the text at once.",
+   "geometry": {
+    "h": 426,
+    "w": 314,
+    "x": 1270,
+    "y": 454
+   },
+   "id": "n7",
+   "keyword": "«item def»",
+   "label": "DiagramModelIntentKinds",
+   "props": {
+    "documentation": "The kinds of model edit a diagram page asks for in a model message; the host asks for missing values, runs the edit and saves the text at once.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "DiagramModelIntentKinds",
+    "qualifiedName": "SurfaceWebview::DiagramModelIntentKinds"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "requirements render : WebviewMessage",
+      "requirements notice : WebviewMessage",
+      "requirements editDone : WebviewMessage",
+      "requirements reveal : WebviewMessage",
+      "requirements getMetrics : WebviewMessage",
+      "requirements exportPng : WebviewMessage",
+      "requirements testGesture : WebviewMessage",
+      "requirements highlight : WebviewMessage",
+      "requirements clearHighlights : WebviewMessage",
+      "requirements setView : WebviewMessage",
+      "requirements testWidth : WebviewMessage",
+      "requirements conflict : WebviewMessage"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Messages the extension sends to the requirements page.",
+   "geometry": {
+    "h": 298,
+    "w": 280,
+    "x": 1624,
+    "y": 454
+   },
+   "id": "n8",
+   "keyword": "«item def»",
+   "label": "RequirementsHostToPageMessages",
+   "props": {
+    "documentation": "Messages the extension sends to the requirements page.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "RequirementsHostToPageMessages",
+    "qualifiedName": "SurfaceWebview::RequirementsHostToPageMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "requirements ready : WebviewMessage",
+      "requirements announced : WebviewMessage",
+      "requirements selected : WebviewMessage",
+      "requirements intent : WebviewMessage",
+      "requirements viewChanged : WebviewMessage",
+      "requirements error : WebviewMessage",
+      "requirements metricsResult : WebviewMessage",
+      "requirements pngResult : WebviewMessage",
+      "requirements gestureResult : WebviewMessage"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Messages the requirements page sends to the extension.",
+   "geometry": {
+    "h": 250,
+    "w": 275,
+    "x": 20,
+    "y": 920
+   },
+   "id": "n9",
+   "keyword": "«item def»",
+   "label": "RequirementsPageToHostMessages",
+   "props": {
+    "documentation": "Messages the requirements page sends to the extension.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "RequirementsPageToHostMessages",
+    "qualifiedName": "SurfaceWebview::RequirementsPageToHostMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "SurfaceWebview"
+}

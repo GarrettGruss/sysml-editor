@@ -1,0 +1,477 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "dragTransition"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "newTransition : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "placeLoops : PlaceSelfLoops"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeStates"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeStates"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "drag : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dragTransition"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "connectStates : ConnectNodes"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "transitionIntent : DiagramIntent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "connectStates : ConnectNodes"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "makeTransition : EditBehaviour"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession flow",
+  "name": "editIntent : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "makeTransition : EditBehaviour"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeIntent : PlanEditIntent"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession flow",
+  "name": "operation : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takeIntent : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planTransition : PlanTransition"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession flow",
+  "name": "plan : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planTransition : PlanTransition"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendPlan : PlanEditIntent"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession flow",
+  "name": "planAnswer : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendPlan : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "saveText : SaveEditAndFollowDetail"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "saveText : SaveEditAndFollowDetail"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readBehaviour : AnalyseBehaviour"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "viewModel : DiagramToDraw",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readBehaviour : AnalyseBehaviour"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "placeLoops : PlaceSelfLoops"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The page connects the states, the core writes the bare transition, the extension saves it as for any model edit (see Edit Model From Diagram), and the page draws it, a transition from a state to itself as a loop outside the node.",
+  "kind": "action def",
+  "name": "EditStateMachineFromDiagramFlow",
+  "owner": "FlowRequirementsAndBehaviour",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow"
+ },
+ "n10": {
+  "documentation": "The server answers with the plan.",
+  "kind": "perform",
+  "name": "sendPlan",
+  "owner": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::server",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::server::sendPlan",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "planTransition : PlanTransition"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "saveText : SaveEditAndFollowDetail"
+   }
+  ],
+  "type": "FnLanguageServer::Planning::PlanEditIntent"
+ },
+ "n11": {
+  "documentation": "The core writes the transition with its parts, so that trigger, guard and effect can be added later.",
+  "kind": "perform",
+  "name": "planTransition",
+  "owner": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::core",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::core::planTransition",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendPlan : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takeIntent : PlanEditIntent"
+   }
+  ],
+  "type": "FnRustCoreEdit::Behaviour::PlanTransition"
+ },
+ "n12": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "dragTransition"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeStates"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The modeler drags a line from one state to another, or from a state to itself.",
+  "kind": "perform",
+  "name": "dragTransition",
+  "owner": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::modeler::dragTransition",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "connectStates : ConnectNodes"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler sees the transition between the states, or a loop on one state.",
+  "kind": "perform",
+  "name": "seeStates",
+  "owner": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::modeler::seeStates",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "placeLoops : PlaceSelfLoops"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The page draws the ghost line and says which states the tool may connect.",
+  "kind": "perform",
+  "name": "connectStates",
+  "owner": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::page",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::page::connectStates",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "dragTransition"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "makeTransition : EditBehaviour"
+   }
+  ],
+  "type": "FnDiagramWebview::PointerGestures::ConnectNodes"
+ },
+ "n5": {
+  "documentation": "The page gives each self-transition its own loop outside the node and stacks the labels.",
+  "kind": "perform",
+  "name": "placeLoops",
+  "owner": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::page",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::page::placeLoops",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "readBehaviour : AnalyseBehaviour"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeStates"
+   }
+  ],
+  "type": "FnDiagramWebview::LineRouting::PlaceSelfLoops"
+ },
+ "n6": {
+  "documentation": "The extension turns the gesture into the edit of a transition without trigger, guard or effect, and asks the server for the plan.",
+  "kind": "perform",
+  "name": "makeTransition",
+  "owner": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::host::makeTransition",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "connectStates : ConnectNodes"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takeIntent : PlanEditIntent"
+   }
+  ],
+  "type": "FnExtensionHost::Editing::EditBehaviour"
+ },
+ "n7": {
+  "documentation": "The extension saves the text, brings the diagram along and records one undo step.",
+  "kind": "perform",
+  "name": "saveText",
+  "owner": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::host::saveText",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "readBehaviour : AnalyseBehaviour"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendPlan : PlanEditIntent"
+   }
+  ],
+  "type": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail"
+ },
+ "n8": {
+  "documentation": "The extension reads the states, transitions and actions from the text of the machine.",
+  "kind": "perform",
+  "name": "readBehaviour",
+  "owner": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::host::readBehaviour",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "saveText : SaveEditAndFollowDetail"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "placeLoops : PlaceSelfLoops"
+   }
+  ],
+  "type": "FnExtensionHost::Reader::AnalyseBehaviour"
+ },
+ "n9": {
+  "documentation": "The server takes the edit intent.",
+  "kind": "perform",
+  "name": "takeIntent",
+  "owner": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::server",
+  "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::server::takeIntent",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "makeTransition : EditBehaviour"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "planTransition : PlanTransition"
+   }
+  ],
+  "type": "FnLanguageServer::Planning::PlanEditIntent"
+ },
+ "pin:n10:serverPlan": {
+  "kind": "item",
+  "name": "serverPlan",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+  "type": "ServerPlanAnswer"
+ },
+ "pin:n10:serverPlanRequest": {
+  "kind": "item",
+  "name": "serverPlanRequest",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+  "type": "ServerPlanRequest"
+ },
+ "pin:n11:operation": {
+  "kind": "item",
+  "name": "operation",
+  "owner": "FnRustCoreEdit::Behaviour::PlanTransition",
+  "qualifiedName": "FnRustCoreEdit::Behaviour::PlanTransition::operation",
+  "type": "EditOperation"
+ },
+ "pin:n11:plan": {
+  "kind": "item",
+  "name": "plan",
+  "owner": "FnRustCoreEdit::Behaviour::PlanTransition",
+  "qualifiedName": "FnRustCoreEdit::Behaviour::PlanTransition::plan",
+  "type": "EditPlan"
+ },
+ "pin:n4:gesturePlan": {
+  "kind": "item",
+  "name": "gesturePlan",
+  "owner": "FnDiagramWebview::PointerGestures::ConnectNodes",
+  "qualifiedName": "FnDiagramWebview::PointerGestures::ConnectNodes::gesturePlan",
+  "type": "GesturePlan"
+ },
+ "pin:n4:pointerInput": {
+  "kind": "item",
+  "name": "pointerInput",
+  "owner": "FnDiagramWebview::PointerGestures::ConnectNodes",
+  "qualifiedName": "FnDiagramWebview::PointerGestures::ConnectNodes::pointerInput",
+  "type": "PointerInput"
+ },
+ "pin:n6:editOutcome": {
+  "kind": "item",
+  "name": "editOutcome",
+  "owner": "FnExtensionHost::Editing::EditBehaviour",
+  "qualifiedName": "FnExtensionHost::Editing::EditBehaviour::editOutcome",
+  "type": "EditOutcome"
+ },
+ "pin:n6:modelEditRequest": {
+  "kind": "item",
+  "name": "modelEditRequest",
+  "owner": "FnExtensionHost::Editing::EditBehaviour",
+  "qualifiedName": "FnExtensionHost::Editing::EditBehaviour::modelEditRequest",
+  "type": "ModelEditRequest"
+ },
+ "pin:n8:elementFacts": {
+  "kind": "item",
+  "name": "elementFacts",
+  "owner": "FnExtensionHost::Reader::AnalyseBehaviour",
+  "qualifiedName": "FnExtensionHost::Reader::AnalyseBehaviour::elementFacts",
+  "type": "ElementFacts"
+ },
+ "pin:n9:serverPlan": {
+  "kind": "item",
+  "name": "serverPlan",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+  "type": "ServerPlanAnswer"
+ },
+ "pin:n9:serverPlanRequest": {
+  "kind": "item",
+  "name": "serverPlanRequest",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+  "type": "ServerPlanRequest"
+ }
+}

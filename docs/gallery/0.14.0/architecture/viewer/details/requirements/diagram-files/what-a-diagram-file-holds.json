@@ -1,0 +1,343 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SharedFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-01> SeparateDiagramFile"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SharedFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-06> AgentAuthorableDiagramFiles"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-06> AgentAuthorableDiagramFiles"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-01> SeparateDiagramFile"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SharedFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-02> HumanReadableDiffFriendlyFormat"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-02> HumanReadableDiffFriendlyFormat"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SharedFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-03> LinkingToModelElements"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-03> LinkingToModelElements"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SharedFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-04> FormatVersion"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DFI-04> FormatVersion"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The .sysmld format in versions 1 and 2, layout groups, migration, recovery of stale references and the allocation record shape that diagrams draw.",
+  "kind": "part def",
+  "name": "DiagramFile",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::DiagramFile",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-01> SeparateDiagramFile"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-02> HumanReadableDiffFriendlyFormat"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-04> FormatVersion"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Diagram state SHALL be stored in dedicated diagram files with the `.sysmld` extension, separate from `.sysml` files. A diagram file SHALL contain only presentation state: diagram kind, the set of shown elements and relationships, positions, sizes, edge routing, collapsed/expanded state, and style overrides. It SHALL NOT contain SysML semantic content (names, types, multiplicities, documentation, relationships) except as references.",
+  "kind": "requirement",
+  "name": "SeparateDiagramFile",
+  "owner": "ReqDiagramFiles::DiagramFilesCapability",
+  "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::SeparateDiagramFile",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramFile"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SharedFormat"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Diagram files SHALL be UTF-8 JSON with a declared format `version`, deterministic key ordering, and stable element ordering, so that unchanged diagrams produce no diff on save.",
+  "kind": "requirement",
+  "name": "HumanReadableDiffFriendlyFormat",
+  "owner": "ReqDiagramFiles::DiagramFilesCapability",
+  "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::HumanReadableDiffFriendlyFormat",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramFile"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SharedFormat"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Each diagram file SHALL declare its linked context (`root` and `sources`), and each node and edge SHALL reference its SysML element by qualified name, or by a structural locator (owner, kind, ends and, among identical statements, a position) when the element has no name.",
+  "kind": "requirement",
+  "name": "LinkingToModelElements",
+  "owner": "ReqDiagramFiles::DiagramFilesCapability",
+  "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::LinkingToModelElements",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SharedFormat"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The editor, the Markdown preview and the web viewer SHALL read format version 1 only, and the editor SHALL write version 1. A version 2 file (stable IDs, written by `sysml diagram migrate --allow-version-2`) SHALL be refused with a message that names `sysml diagram migrate --to 1`.",
+  "kind": "requirement",
+  "name": "FormatVersion",
+  "owner": "ReqDiagramFiles::DiagramFilesCapability",
+  "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::FormatVersion",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramFile"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SharedFormat"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The diagram file format SHALL be published as a JSON Schema. Node position and size fields SHALL be optional; when a diagram is opened or read and any node lacks a position, those nodes SHALL be placed by automatic layout without moving positioned nodes.",
+  "kind": "requirement",
+  "name": "AgentAuthorableDiagramFiles",
+  "owner": "ReqDiagramFiles::DiagramFilesCapability",
+  "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::AgentAuthorableDiagramFiles",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SharedFormat"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+  "kind": "part def",
+  "name": "AutoLayout",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::AutoLayout",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-06> AgentAuthorableDiagramFiles"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+  "kind": "part def",
+  "name": "DiagramState",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramState",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-03> LinkingToModelElements"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The diagram file format in TypeScript: types, a validating parser, a canonical writer, layout groups, stable keys of element references, the shorthand label grammar and small helpers that the host and the pages share.",
+  "kind": "part def",
+  "name": "SharedFormat",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::SharedFormat",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-01> SeparateDiagramFile"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-02> HumanReadableDiffFriendlyFormat"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-03> LinkingToModelElements"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-04> FormatVersion"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DFI-06> AgentAuthorableDiagramFiles"
+   }
+  ]
+ }
+}

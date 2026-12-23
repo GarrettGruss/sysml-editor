@@ -1,0 +1,176 @@
+{
+ "context": {
+  "id": "n1",
+  "keyword": "«part def»",
+  "label": "CreateRequirementInDocumentSequence",
+  "props": {
+   "documentation": "The messages of creating a requirement in the Document view, in order: the intent, the plan request, the plan and the new view model.",
+   "isUsage": false,
+   "kind": "part def",
+   "name": "CreateRequirementInDocumentSequence",
+   "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence"
+  },
+  "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence"
+ },
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e1",
+   "label": "addIntent : RequirementsIntent",
+   "order": 0,
+   "resolved": true,
+   "source": "n2",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e2",
+   "label": "editIntent : LspMessage",
+   "order": 1,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n4",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e3",
+   "label": "operation : CoreRequest",
+   "order": 2,
+   "resolved": true,
+   "source": "n4",
+   "style": "message",
+   "target": "n5",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e4",
+   "label": "plan : CoreResult",
+   "order": 3,
+   "reply": true,
+   "resolved": true,
+   "source": "n5",
+   "style": "message",
+   "target": "n4",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e5",
+   "label": "planAnswer : LspReply",
+   "order": 4,
+   "reply": true,
+   "resolved": true,
+   "source": "n4",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e6",
+   "label": "viewModels : RequirementsViewModel",
+   "order": 5,
+   "reply": true,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n2",
+   "unordered": true
+  }
+ ],
+ "frame": {
+  "kind": "sd",
+  "legend": "The modeler drags a new requirement from the Document view palette to a place between sections, and the requirement is written to the model text and saved.",
+  "title": "Sequence: Create requirement in document"
+ },
+ "kind": "sequence",
+ "nodes": [
+  {
+   "id": "n2",
+   "label": "page : RequirementsWebview",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "page",
+    "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::page",
+    "type": "RequirementsWebviewStructure::RequirementsWebview"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n3",
+   "label": "host : ExtensionHost",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "host",
+    "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::host",
+    "type": "ExtensionHostStructure::ExtensionHost"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n4",
+   "label": "server : LanguageServer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "server",
+    "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::server",
+    "type": "LanguageServerStructure::LanguageServer"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n5",
+   "label": "core : RustCore",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "core",
+    "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::core",
+    "type": "RustCoreStructure::RustCore"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  }
+ ],
+ "root": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence"
+}

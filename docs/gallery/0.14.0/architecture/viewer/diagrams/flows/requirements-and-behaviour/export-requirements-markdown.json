@@ -1,0 +1,921 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 227
+    },
+    {
+     "x": 142,
+     "y": 227
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "toolCall : LspMessage",
+   "points": [
+    {
+     "x": 1190,
+     "y": 520
+    },
+    {
+     "x": 1344,
+     "y": 520
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "packageToRead : CoreRequest",
+   "points": [
+    {
+     "x": 1598,
+     "y": 516
+    },
+    {
+     "x": 1724,
+     "y": 516
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e12",
+   "label": "documentText : CoreResult",
+   "points": [
+    {
+     "x": 1724,
+     "y": 540
+    },
+    {
+     "x": 1620,
+     "y": 540
+    },
+    {
+     "x": 1620,
+     "y": 652
+    },
+    {
+     "x": 1578,
+     "y": 652
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession-flow",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e13",
+   "label": "toolResult : LspReply",
+   "points": [
+    {
+     "x": 1365,
+     "y": 692
+    },
+    {
+     "x": 1175,
+     "y": 692
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession-flow",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e14",
+   "label": "savedFile : ScreenUpdate",
+   "points": [
+    {
+     "x": 919,
+     "y": 692
+    },
+    {
+     "x": 388,
+     "y": 692
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e15",
+   "points": [
+    {
+     "x": 141,
+     "y": 660
+    },
+    {
+     "x": 53,
+     "y": 660
+    },
+    {
+     "x": 53,
+     "y": 533
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "export : UserAction",
+   "points": [
+    {
+     "x": 387,
+     "y": 227
+    },
+    {
+     "x": 510,
+     "y": 227
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "exportIntent : RequirementsIntent",
+   "points": [
+    {
+     "x": 743,
+     "y": 227
+    },
+    {
+     "x": 906,
+     "y": 227
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 1046.5,
+     "y": 274
+    },
+    {
+     "x": 1046.5,
+     "y": 322
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e5",
+   "label": "saveDialog : ScreenUpdate",
+   "points": [
+    {
+     "x": 922,
+     "y": 364
+    },
+    {
+     "x": 384,
+     "y": 364
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "points": [
+    {
+     "x": 264,
+     "y": 406
+    },
+    {
+     "x": 264,
+     "y": 500
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "label": "[filePicked]",
+   "points": [
+    {
+     "x": 284,
+     "y": 520
+    },
+    {
+     "x": 903,
+     "y": 520
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 244,
+     "y": 520
+    },
+    {
+     "x": 66,
+     "y": 520
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n15"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler exports the requirements of a package as one Markdown document with numbers and a table of contents, for people who do not use the editor, and picks the file.  Cancelling the file dialog asks for nothing and writes nothing.",
+  "title": "Flow: Export requirements markdown"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension first asks where to save the file; only when one is picked does it ask the server for the package as a specification document, which the core writes with numbers and a table of contents, and the extension saves it. It shows no message of its own when the file is written.",
+   "geometry": {
+    "h": 774,
+    "w": 2060,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "ExportRequirementsMarkdownFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension first asks where to save the file; only when one is picked does it ask the server for the package as a specification document, which the core writes with numbers and a table of contents, and the extension saves it. It shows no message of its own when the file is written.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "ExportRequirementsMarkdownFlow",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension writes the text to the file.",
+   "geometry": {
+    "h": 68,
+    "w": 256,
+    "x": 899,
+    "y": 638
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "saveFile : ExportRequirementsMarkdown",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension writes the text to the file.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "saveFile",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host::saveFile",
+    "type": "FnExtensionHost::Editor::ExportRequirementsMarkdown"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server runs the requirements document tool on the live model.",
+   "geometry": {
+    "h": 132,
+    "w": 254,
+    "x": 1324,
+    "y": 434
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "takeTool : RunToolRequest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server runs the requirements document tool on the live model.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takeTool",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::server::takeTool",
+    "type": "FnLanguageServer::Serving::RunToolRequest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server answers with the text.",
+   "geometry": {
+    "h": 116,
+    "w": 213,
+    "x": 1345,
+    "y": 614
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "sendDocument : RunToolRequest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server answers with the text.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendDocument",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::server::sendDocument",
+    "type": "FnLanguageServer::Serving::RunToolRequest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core writes the package as a Markdown document with numbered sections, requirements and a table of contents.",
+   "geometry": {
+    "h": 148,
+    "w": 283,
+    "x": 1704,
+    "y": 426
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "readDocument : ReadRequirementsDocument",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core writes the package as a Markdown document with numbered sections, requirements and a table of contents.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readDocument",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::core::readDocument",
+    "type": "FnRustCoreEdit::RequirementToolCalls::ReadRequirementsDocument"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 197
+   },
+   "id": "n14",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 487
+   },
+   "id": "n15",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 224,
+    "y": 480
+   },
+   "id": "n2",
+   "label": "fileChosen",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "fileChosen",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::fileChosen"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler chooses Export Markdown in the Document view.",
+   "geometry": {
+    "h": 84,
+    "w": 245,
+    "x": 122,
+    "y": 165
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "pressExport",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler chooses Export Markdown in the Document view.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "pressExport",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::modeler::pressExport"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler picks the file, or cancels the dialog.",
+   "geometry": {
+    "h": 84,
+    "w": 239,
+    "x": 125,
+    "y": 302
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "pickFile",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler picks the file, or cancels the dialog.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "pickFile",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::modeler::pickFile"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler finds the Markdown file at the place he picked; the editor shows no message.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 121,
+    "y": 622
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "seeFile",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler finds the Markdown file at the place he picked; the editor shows no message.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeFile",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::modeler::seeFile"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page asks the host to export the Document view.",
+   "geometry": {
+    "h": 110,
+    "w": 233,
+    "x": 490,
+    "y": 152
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "sendExport : SendRequirementIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::page",
+    "path": "page",
+    "type": "RequirementsWebview"
+   },
+   "props": {
+    "documentation": "The page asks the host to export the Document view.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendExport",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::page::sendExport",
+    "type": "FnRequirementsWebview::Page::SendRequirementIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension checks the message.",
+   "geometry": {
+    "h": 94,
+    "w": 281,
+    "x": 886,
+    "y": 160
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "guardMessage : GuardRequirementsMessage",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension checks the message.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "guardMessage",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host::guardMessage",
+    "type": "FnExtensionHost::Editor::GuardRequirementsMessage"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension asks where to save the Markdown file.",
+   "geometry": {
+    "h": 84,
+    "w": 249,
+    "x": 902,
+    "y": 302
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "askFile : ExportRequirementsMarkdown",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension asks where to save the Markdown file.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askFile",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host::askFile",
+    "type": "FnExtensionHost::Editor::ExportRequirementsMarkdown"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "With a file picked, the extension asks for the requirements document of the package; this export never includes the verification matrix.",
+   "geometry": {
+    "h": 100,
+    "w": 287,
+    "x": 883,
+    "y": 450
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "askDocument : ExportRequirementsMarkdown",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "With a file picked, the extension asks for the requirements document of the package; this export never includes the verification matrix.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askDocument",
+    "qualifiedName": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host::askDocument",
+    "type": "FnExtensionHost::Editor::ExportRequirementsMarkdown"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:toolCall",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RunToolRequest"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from RunToolRequest)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:toolResult",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RunToolRequest"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from RunToolRequest)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:toolCall",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RunToolRequest"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from RunToolRequest)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:toolResult",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RunToolRequest"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from RunToolRequest)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:toolCall",
+   "inherited": {
+    "from": "FnRustCoreEdit::RequirementToolCalls::ReadRequirementsDocument"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCoreEdit::RequirementToolCalls::ReadRequirementsDocument::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnRustCoreEdit::RequirementToolCalls::ReadRequirementsDocument::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from ReadRequirementsDocument)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:toolResult",
+   "inherited": {
+    "from": "FnRustCoreEdit::RequirementToolCalls::ReadRequirementsDocument"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCoreEdit::RequirementToolCalls::ReadRequirementsDocument::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnRustCoreEdit::RequirementToolCalls::ReadRequirementsDocument::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from ReadRequirementsDocument)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:requirementsIntent",
+   "inherited": {
+    "from": "FnRequirementsWebview::Page::SendRequirementIntent"
+   },
+   "label": "requirementsIntent",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRequirementsWebview::Page::SendRequirementIntent::requirementsIntent",
+    "type": "RequirementsIntent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "requirementsIntent",
+    "qualifiedName": "FnRequirementsWebview::Page::SendRequirementIntent::requirementsIntent",
+    "type": "RequirementsIntent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out requirementsIntent : RequirementsIntent (inherited from SendRequirementIntent)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:requirementsIntent",
+   "inherited": {
+    "from": "FnExtensionHost::Editor::GuardRequirementsMessage"
+   },
+   "label": "requirementsIntent",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Editor::GuardRequirementsMessage::requirementsIntent",
+    "type": "RequirementsIntent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "requirementsIntent",
+    "qualifiedName": "FnExtensionHost::Editor::GuardRequirementsMessage::requirementsIntent",
+    "type": "RequirementsIntent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in requirementsIntent : RequirementsIntent (inherited from GuardRequirementsMessage)"
+  }
+ ],
+ "root": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow",
+ "swimlanes": true
+}

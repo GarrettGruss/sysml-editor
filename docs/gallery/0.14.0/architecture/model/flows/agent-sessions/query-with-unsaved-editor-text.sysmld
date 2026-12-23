@@ -1,0 +1,531 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow",
+  "sources": [
+    "logical/flows/agent-sessions.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow",
+      "x": 20,
+      "y": 20,
+      "w": 2150,
+      "h": 1246
+    },
+    {
+      "id": "n10",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli::printServerProblem",
+      "x": 654,
+      "y": 544,
+      "w": 257,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::mcpServer::askLiveServer",
+      "x": 1162,
+      "y": 732,
+      "w": 254,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::languageServer::listUnsavedDocuments",
+      "x": 1824,
+      "y": 740,
+      "w": 276,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::rustCore::indexModel",
+      "x": 1513,
+      "y": 920,
+      "w": 251,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "locator": {
+        "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 208,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1123,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::liveServerFound",
+      "x": 762,
+      "y": 464,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::aiAgent::typeQuery",
+      "x": 152,
+      "y": 176,
+      "w": 242,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::aiAgent::readMatches",
+      "x": 144,
+      "y": 1086,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli::runQuery",
+      "x": 665,
+      "y": 152,
+      "w": 235,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli::findLiveServer",
+      "x": 658,
+      "y": 324,
+      "w": 248,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli::askForUnsavedText",
+      "x": 641,
+      "y": 751,
+      "w": 282,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli::loadFilesAndUnsavedText",
+      "x": 618,
+      "y": 920,
+      "w": 328,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli::printMatches",
+      "x": 661,
+      "y": 1070,
+      "w": 242,
+      "h": 132,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "aiAgent.typeQuery"
+        ]
+      },
+      "source": "n14",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 238
+        },
+        {
+          "x": 172,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::unsavedTexts",
+      "source": "n12",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1844,
+          "y": 834
+        },
+        {
+          "x": 1436,
+          "y": 834
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::textsBackToCommand",
+      "source": "n11",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1182,
+          "y": 852
+        },
+        {
+          "x": 988,
+          "y": 852
+        },
+        {
+          "x": 988,
+          "y": 956
+        },
+        {
+          "x": 966,
+          "y": 956
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::askIndex",
+      "source": "n8",
+      "target": "n13",
+      "points": [
+        {
+          "x": 966,
+          "y": 995
+        },
+        {
+          "x": 1533,
+          "y": 995
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::elements",
+      "source": "n13",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1533,
+          "y": 1028
+        },
+        {
+          "x": 988,
+          "y": 1028
+        },
+        {
+          "x": 988,
+          "y": 1108
+        },
+        {
+          "x": 923,
+          "y": 1108
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::matchesOutput",
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 681,
+          "y": 1156
+        },
+        {
+          "x": 423,
+          "y": 1156
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::exitFour",
+      "source": "n10",
+      "target": "n4",
+      "points": [
+        {
+          "x": 674,
+          "y": 660
+        },
+        {
+          "x": 444,
+          "y": 660
+        },
+        {
+          "x": 444,
+          "y": 1124
+        },
+        {
+          "x": 423,
+          "y": 1124
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow",
+        "kind": "succession",
+        "ends": [
+          "aiAgent.readMatches",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n15",
+      "points": [
+        {
+          "x": 164,
+          "y": 1156
+        },
+        {
+          "x": 66,
+          "y": 1156
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::typedQuery",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 414,
+          "y": 238
+        },
+        {
+          "x": 685,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow",
+        "kind": "succession",
+        "ends": [
+          "cli.runQuery",
+          "cli.findLiveServer"
+        ]
+      },
+      "source": "n5",
+      "target": "n6",
+      "points": [
+        {
+          "x": 802,
+          "y": 304
+        },
+        {
+          "x": 802,
+          "y": 344
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow",
+        "kind": "succession",
+        "ends": [
+          "cli.findLiveServer",
+          "liveServerFound"
+        ]
+      },
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 802,
+          "y": 444
+        },
+        {
+          "x": 802,
+          "y": 484
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow",
+        "kind": "succession",
+        "ends": [
+          "liveServerFound",
+          "cli.printServerProblem"
+        ]
+      },
+      "source": "n2",
+      "target": "n10",
+      "points": [
+        {
+          "x": 822,
+          "y": 504
+        },
+        {
+          "x": 852,
+          "y": 504
+        },
+        {
+          "x": 852,
+          "y": 564
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow",
+        "kind": "succession",
+        "ends": [
+          "liveServerFound",
+          "cli.askForUnsavedText"
+        ]
+      },
+      "source": "n2",
+      "target": "n7",
+      "points": [
+        {
+          "x": 802,
+          "y": 524
+        },
+        {
+          "x": 802,
+          "y": 540
+        },
+        {
+          "x": 796,
+          "y": 540
+        },
+        {
+          "x": 796,
+          "y": 532
+        },
+        {
+          "x": 836,
+          "y": 532
+        },
+        {
+          "x": 836,
+          "y": 556
+        },
+        {
+          "x": 964,
+          "y": 556
+        },
+        {
+          "x": 964,
+          "y": 788
+        },
+        {
+          "x": 943,
+          "y": 788
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow",
+        "kind": "succession",
+        "ends": [
+          "liveServerFound",
+          "cli.loadFilesAndUnsavedText"
+        ]
+      },
+      "source": "n2",
+      "target": "n8",
+      "points": [
+        {
+          "x": 782,
+          "y": 504
+        },
+        {
+          "x": 620,
+          "y": 504
+        },
+        {
+          "x": 620,
+          "y": 956
+        },
+        {
+          "x": 638,
+          "y": 956
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::askUnsaved",
+      "source": "n7",
+      "target": "n11",
+      "points": [
+        {
+          "x": 943,
+          "y": 826
+        },
+        {
+          "x": 1182,
+          "y": 826
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::unsavedQuestion",
+      "source": "n11",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1436,
+          "y": 818
+        },
+        {
+          "x": 1844,
+          "y": 818
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "An AI agent or a script queries or validates the model from the command line and sees the text the editor holds, not only the saved files.",
+    "title": "Flow: Query with unsaved editor text"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

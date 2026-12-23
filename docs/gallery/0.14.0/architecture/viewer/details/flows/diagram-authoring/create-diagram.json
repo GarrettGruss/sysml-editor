@@ -1,0 +1,498 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "pickKind"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "newDiagram : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "draw : DrawDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeDiagram"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "keepLayout : EditDiagramLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "elementAndKind : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "pickKind"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "chooseRoot : CreateNewDiagram"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "chooseRoot : CreateNewDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "makeDocument : CreateDiagramFromModel"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "makeDocument : CreateDiagramFromModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "openEditor : OpenDiagramEditor"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "openEditor : OpenDiagramEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "buildView : BuildViewModel"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession flow",
+  "name": "viewModel : DiagramToDraw",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildView : BuildViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "layOut : LayOutOnRequest"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "layOut : LayOutOnRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "draw : DrawDiagram"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "draw : DrawDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendLayout : PostIntentToHost"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "layoutResult : DiagramIntent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendLayout : PostIntentToHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "keepLayout : EditDiagramLayout"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The extension makes an unsaved diagram document for the element, builds its view model, the page lays the nodes out and draws them, and the layout is held in memory.",
+  "kind": "action def",
+  "name": "CreateDiagramFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow"
+ },
+ "n10": {
+  "documentation": "The page draws the nodes and lines in the SysML notation.",
+  "kind": "perform",
+  "name": "draw",
+  "owner": "FlowDiagramAuthoring::CreateDiagramFlow::page",
+  "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::page::draw",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "layOut : LayOutOnRequest"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "sendLayout : PostIntentToHost"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeDiagram"
+   }
+  ],
+  "type": "FnDiagramWebview::Drawing::DrawDiagram"
+ },
+ "n11": {
+  "documentation": "The page sends the positions and routes it chose, which are not an edit of the diagram.",
+  "kind": "perform",
+  "name": "sendLayout",
+  "owner": "FlowDiagramAuthoring::CreateDiagramFlow::page",
+  "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::page::sendLayout",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "draw : DrawDiagram"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "keepLayout : EditDiagramLayout"
+   }
+  ],
+  "type": "FnDiagramWebview::Page::PostIntentToHost"
+ },
+ "n12": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "pickKind"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "keepLayout : EditDiagramLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeDiagram"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The modeler picks the element and the kind of diagram (general, interconnection, requirements, action flow, state transition or sequence) in the pickers.",
+  "kind": "perform",
+  "name": "pickKind",
+  "owner": "FlowDiagramAuthoring::CreateDiagramFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::modeler::pickKind",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "chooseRoot : CreateNewDiagram"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler sees the diagram in a new tab; the diagram has no file until the first save.",
+  "kind": "perform",
+  "name": "seeDiagram",
+  "owner": "FlowDiagramAuthoring::CreateDiagramFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::modeler::seeDiagram",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "draw : DrawDiagram"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The extension asks for the element and the kind, and chooses a valid file name that is free.",
+  "kind": "perform",
+  "name": "chooseRoot",
+  "owner": "FlowDiagramAuthoring::CreateDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::host::chooseRoot",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "makeDocument : CreateDiagramFromModel"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "pickKind"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::CreateNewDiagram"
+ },
+ "n5": {
+  "documentation": "The extension builds the diagram document of the element with the elements and lines it shows.",
+  "kind": "perform",
+  "name": "makeDocument",
+  "owner": "FlowDiagramAuthoring::CreateDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::host::makeDocument",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "chooseRoot : CreateNewDiagram"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "openEditor : OpenDiagramEditor"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::State::CreateDiagramFromModel"
+ },
+ "n6": {
+  "documentation": "The extension opens the custom editor on the new document, with no file yet.",
+  "kind": "perform",
+  "name": "openEditor",
+  "owner": "FlowDiagramAuthoring::CreateDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::host::openEditor",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "buildView : BuildViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "makeDocument : CreateDiagramFromModel"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::OpenDiagramEditor"
+ },
+ "n7": {
+  "documentation": "The extension computes the nodes, lines, compartments and lanes of the document from the model.",
+  "kind": "perform",
+  "name": "buildView",
+  "owner": "FlowDiagramAuthoring::CreateDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::host::buildView",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "openEditor : OpenDiagramEditor"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "layOut : LayOutOnRequest"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+ },
+ "n8": {
+  "documentation": "The extension keeps the layout in memory; the diagram is saved only when the modeler saves it.",
+  "kind": "perform",
+  "name": "keepLayout",
+  "owner": "FlowDiagramAuthoring::CreateDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::host::keepLayout",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendLayout : PostIntentToHost"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::State::EditDiagramLayout"
+ },
+ "n9": {
+  "documentation": "The page lays out the nodes that have no stored position.",
+  "kind": "perform",
+  "name": "layOut",
+  "owner": "FlowDiagramAuthoring::CreateDiagramFlow::page",
+  "qualifiedName": "FlowDiagramAuthoring::CreateDiagramFlow::page::layOut",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "draw : DrawDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "buildView : BuildViewModel"
+   }
+  ],
+  "type": "FnDiagramWebview::Page::LayOutOnRequest"
+ },
+ "pin:n10:drawnDiagram": {
+  "kind": "item",
+  "name": "drawnDiagram",
+  "owner": "FnDiagramWebview::Drawing::DrawDiagram",
+  "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::drawnDiagram",
+  "type": "InterfacesL1::DrawnDiagram"
+ },
+ "pin:n10:renderRequest": {
+  "kind": "item",
+  "name": "renderRequest",
+  "owner": "FnDiagramWebview::Drawing::DrawDiagram",
+  "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::renderRequest",
+  "type": "RenderRequest"
+ },
+ "pin:n11:diagramIntent": {
+  "kind": "item",
+  "name": "diagramIntent",
+  "owner": "FnDiagramWebview::Page::PostIntentToHost",
+  "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+  "type": "InterfacesL1::DiagramIntent"
+ },
+ "pin:n5:diagramDocumentContent": {
+  "kind": "item",
+  "name": "diagramDocumentContent",
+  "owner": "FnExtensionHostDiagram::State::CreateDiagramFromModel",
+  "qualifiedName": "FnExtensionHostDiagram::State::CreateDiagramFromModel::diagramDocumentContent",
+  "type": "DiagramDocumentContent"
+ },
+ "pin:n6:diagramViewModel": {
+  "kind": "item",
+  "name": "diagramViewModel",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::OpenDiagramEditor",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::OpenDiagramEditor::diagramViewModel",
+  "type": "InterfacesL1::DiagramToDraw"
+ },
+ "pin:n7:diagramViewModel": {
+  "kind": "item",
+  "name": "diagramViewModel",
+  "owner": "FnExtensionHostDiagram::ViewModel::BuildViewModel",
+  "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::diagramViewModel",
+  "type": "InterfacesL1::DiagramToDraw"
+ },
+ "pin:n7:viewModelRequest": {
+  "kind": "item",
+  "name": "viewModelRequest",
+  "owner": "FnExtensionHostDiagram::ViewModel::BuildViewModel",
+  "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::viewModelRequest",
+  "type": "ViewModelRequest"
+ },
+ "pin:n8:diagramSnapshot": {
+  "kind": "item",
+  "name": "diagramSnapshot",
+  "owner": "FnExtensionHostDiagram::State::EditDiagramLayout",
+  "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::diagramSnapshot",
+  "type": "DiagramSnapshot"
+ },
+ "pin:n8:layoutEdit": {
+  "kind": "item",
+  "name": "layoutEdit",
+  "owner": "FnExtensionHostDiagram::State::EditDiagramLayout",
+  "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::layoutEdit",
+  "type": "LayoutEdit"
+ },
+ "pin:n9:layoutRequest": {
+  "kind": "item",
+  "name": "layoutRequest",
+  "owner": "FnDiagramWebview::Page::LayOutOnRequest",
+  "qualifiedName": "FnDiagramWebview::Page::LayOutOnRequest::layoutRequest",
+  "type": "LayoutRequest"
+ },
+ "pin:n9:layoutResult": {
+  "kind": "item",
+  "name": "layoutResult",
+  "owner": "FnDiagramWebview::Page::LayOutOnRequest",
+  "qualifiedName": "FnDiagramWebview::Page::LayOutOnRequest::layoutResult",
+  "type": "LayoutResult"
+ }
+}

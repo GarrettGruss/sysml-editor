@@ -1,0 +1,442 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "What does the VS Code interface offer (commands)?\nEach box is a group of entries; the entries are in the documents.",
+  "title": "VS Code: commands"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.initProject : VsCodeCommand",
+      "sysml.formatProject : VsCodeCommand",
+      "sysml.listUnformattedFiles : VsCodeCommand"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Commands that set up a project and format it.",
+   "geometry": {
+    "h": 138,
+    "w": 269,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n10",
+   "keyword": "«item def»",
+   "label": "VsCodeProjectCommands",
+   "props": {
+    "documentation": "Commands that set up a project and format it.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeProjectCommands",
+    "qualifiedName": "SurfaceVscode::VsCodeProjectCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.openRequirementsEditor : VsCodeCommand",
+      "sysml.openConfigurationsTable : VsCodeCommand",
+      "sysml.copyDocumentAnnotations : VsCodeCommand",
+      "sysml.dodaf.generate : VsCodeCommand",
+      "sysml.dodaf.addLibrary : VsCodeCommand",
+      "sysml.nasaSe.addLibrary : VsCodeCommand"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Commands that open the requirements editor and its tables and that add libraries and generate the DoDAF document.",
+   "geometry": {
+    "h": 218,
+    "w": 306,
+    "x": 329,
+    "y": 20
+   },
+   "id": "n11",
+   "keyword": "«item def»",
+   "label": "VsCodeRequirementsAndDodafCommands",
+   "props": {
+    "documentation": "Commands that open the requirements editor and its tables and that add libraries and generate the DoDAF document.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeRequirementsAndDodafCommands",
+    "qualifiedName": "SurfaceVscode::VsCodeRequirementsAndDodafCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.tree.addChild : VsCodeCommand",
+      "sysml.tree.rename : VsCodeCommand",
+      "sysml.findReplace : VsCodeCommand",
+      "sysml.tree.convert : VsCodeCommand",
+      "sysml.tree.redefine : VsCodeCommand",
+      "sysml.tree.replaceReference : VsCodeCommand",
+      "sysml.tree.setType : VsCodeCommand",
+      "sysml.tree.reverse : VsCodeCommand",
+      "sysml.tree.createRelationship : VsCodeCommand",
+      "sysml.tree.editExpression : VsCodeCommand",
+      "sysml.tree.duplicate : VsCodeCommand",
+      "sysml.tree.delete : VsCodeCommand",
+      "sysml.tree.exportPackage : VsCodeCommand",
+      "sysml.tree.importPackage : VsCodeCommand"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Commands that change the model from the Model tree or the command palette.",
+   "geometry": {
+    "h": 330,
+    "w": 286,
+    "x": 675,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«item def»",
+   "label": "VsCodeModelEditCommands",
+   "props": {
+    "documentation": "Commands that change the model from the Model tree or the command palette.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeModelEditCommands",
+    "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.tree.newFile : VsCodeCommand",
+      "sysml.tree.newFolder : VsCodeCommand",
+      "sysml.tree.newFromTemplate : VsCodeCommand",
+      "sysml.tree.deleteFile : VsCodeCommand",
+      "sysml.libraries.addFolder : VsCodeCommand",
+      "sysml.tree.refresh : VsCodeCommand",
+      "sysml.tree.changeView : VsCodeCommand",
+      "sysml.goToDefinition : VsCodeCommand",
+      "sysml.tree.openRelated : VsCodeCommand",
+      "sysml.searchUnder : VsCodeCommand",
+      "sysml.search.next : VsCodeCommand",
+      "sysml.search.previous : VsCodeCommand",
+      "sysml.tree.clearSearch : VsCodeCommand"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Commands of the Model tree and its search: files, folders, libraries, navigation and search.",
+   "geometry": {
+    "h": 314,
+    "w": 285,
+    "x": 1001,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«item def»",
+   "label": "VsCodeTreeCommands",
+   "props": {
+    "documentation": "Commands of the Model tree and its search: files, folders, libraries, navigation and search.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeTreeCommands",
+    "qualifiedName": "SurfaceVscode::VsCodeTreeCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.newDiagram : VsCodeCommand",
+      "sysml.showInDiagram : VsCodeCommand",
+      "sysml.shownIn : VsCodeCommand",
+      "sysml.addToActiveDiagram : VsCodeCommand",
+      "sysml.diagrams.build : VsCodeCommand",
+      "sysml.diagram.openInside : VsCodeCommand",
+      "sysml.diagram.goUp : VsCodeCommand",
+      "sysml.diagram.back : VsCodeCommand",
+      "sysml.diagram.forward : VsCodeCommand",
+      "sysml.diagram.autoLayout : VsCodeCommand",
+      "sysml.diagram.saveImage : VsCodeCommand",
+      "sysml.diagram.copyImage : VsCodeCommand",
+      "sysml.diagram.duplicate : VsCodeCommand",
+      "sysml.diagram.deleteImpact : VsCodeCommand",
+      "sysml.diagram.deleteFromModel : VsCodeCommand"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Commands that create, open, navigate, save and build diagrams, and that act on the model from the open diagram.",
+   "geometry": {
+    "h": 362,
+    "w": 303,
+    "x": 1326,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«item def»",
+   "label": "VsCodeDiagramFileCommands",
+   "props": {
+    "documentation": "Commands that create, open, navigate, save and build diagrams, and that act on the model from the open diagram.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeDiagramFileCommands",
+    "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.diagram.toggleSnap : VsCodeCommand",
+      "sysml.diagram.toggleHelperLines : VsCodeCommand",
+      "sysml.diagram.toggleFocus : VsCodeCommand",
+      "sysml.diagram.toggleZoomDetail : VsCodeCommand",
+      "sysml.diagram.togglePalette : VsCodeCommand",
+      "sysml.diagram.toggleProperties : VsCodeCommand",
+      "sysml.diagram.showShortcuts : VsCodeCommand",
+      "sysml.diagram.toggleLegend : VsCodeCommand",
+      "sysml.diagram.toggleSwimlanes : VsCodeCommand"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Commands that switch parts of the diagram view on and off.",
+   "geometry": {
+    "h": 250,
+    "w": 306,
+    "x": 20,
+    "y": 422
+   },
+   "id": "n5",
+   "keyword": "«item def»",
+   "label": "VsCodeDiagramViewCommands",
+   "props": {
+    "documentation": "Commands that switch parts of the diagram view on and off.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeDiagramViewCommands",
+    "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.diagram.showHideParts : VsCodeCommand",
+      "sysml.diagram.displayRelated : VsCodeCommand",
+      "sysml.diagram.styleNodes : VsCodeCommand",
+      "sysml.diagram.setFrame : VsCodeCommand",
+      "sysml.diagram.setLegend : VsCodeCommand",
+      "sysml.diagram.setBanner : VsCodeCommand",
+      "sysml.diagram.hideNodes : VsCodeCommand",
+      "sysml.diagram.fadeNodes : VsCodeCommand",
+      "sysml.diagram.unfadeNodes : VsCodeCommand",
+      "sysml.diagram.pinNodes : VsCodeCommand",
+      "sysml.diagram.unpinNodes : VsCodeCommand",
+      "sysml.diagram.showHiddenNodes : VsCodeCommand",
+      "sysml.diagram.hideContent : VsCodeCommand",
+      "sysml.diagram.showValuedContent : VsCodeCommand",
+      "sysml.diagram.resetContent : VsCodeCommand",
+      "sysml.diagram.filterNodes : VsCodeCommand",
+      "sysml.diagram.exposePackage : VsCodeCommand",
+      "sysml.diagram.displayPaths : VsCodeCommand",
+      "sysml.diagram.toggleIcons : VsCodeCommand",
+      "sysml.diagram.toggleInherited : VsCodeCommand"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Commands that style nodes and decide which nodes and members the diagram shows.",
+   "geometry": {
+    "h": 426,
+    "w": 316,
+    "x": 366,
+    "y": 422
+   },
+   "id": "n6",
+   "keyword": "«item def»",
+   "label": "VsCodeDiagramVisibilityCommands",
+   "props": {
+    "documentation": "Commands that style nodes and decide which nodes and members the diagram shows.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeDiagramVisibilityCommands",
+    "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.diagram.groupForLayout : VsCodeCommand",
+      "sysml.diagram.addToGroup : VsCodeCommand",
+      "sysml.diagram.removeFromGroup : VsCodeCommand",
+      "sysml.diagram.ungroup : VsCodeCommand",
+      "sysml.diagram.renameGroup : VsCodeCommand",
+      "sysml.diagram.setGroupLayout : VsCodeCommand",
+      "sysml.diagram.setLayoutStrategy : VsCodeCommand",
+      "sysml.diagram.selectSameKind : VsCodeCommand",
+      "sysml.diagram.selectSameOwner : VsCodeCommand",
+      "sysml.diagram.copyNodes : VsCodeCommand",
+      "sysml.diagram.pasteNodes : VsCodeCommand"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Commands that group nodes for layout, select alike nodes and copy and paste nodes.",
+   "geometry": {
+    "h": 282,
+    "w": 311,
+    "x": 722,
+    "y": 422
+   },
+   "id": "n7",
+   "keyword": "«item def»",
+   "label": "VsCodeDiagramGroupCommands",
+   "props": {
+    "documentation": "Commands that group nodes for layout, select alike nodes and copy and paste nodes.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeDiagramGroupCommands",
+    "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.diagram.alignLeft : VsCodeCommand",
+      "sysml.diagram.alignRight : VsCodeCommand",
+      "sysml.diagram.alignTop : VsCodeCommand",
+      "sysml.diagram.alignBottom : VsCodeCommand",
+      "sysml.diagram.alignCenter : VsCodeCommand",
+      "sysml.diagram.alignMiddle : VsCodeCommand",
+      "sysml.diagram.distributeHorizontally : VsCodeCommand",
+      "sysml.diagram.distributeVertically : VsCodeCommand",
+      "sysml.diagram.arrangeRow : VsCodeCommand",
+      "sysml.diagram.arrangeColumn : VsCodeCommand",
+      "sysml.diagram.arrangeGrid : VsCodeCommand",
+      "sysml.diagram.sameWidth : VsCodeCommand",
+      "sysml.diagram.sameHeight : VsCodeCommand",
+      "sysml.diagram.sameSize : VsCodeCommand"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Commands that align, distribute, arrange and resize the selected nodes.",
+   "geometry": {
+    "h": 330,
+    "w": 321,
+    "x": 1073,
+    "y": 422
+   },
+   "id": "n8",
+   "keyword": "«item def»",
+   "label": "VsCodeDiagramAlignCommands",
+   "props": {
+    "documentation": "Commands that align, distribute, arrange and resize the selected nodes.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeDiagramAlignCommands",
+    "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.diagram.saveAspect : VsCodeCommand",
+      "sysml.diagram.applyAspect : VsCodeCommand",
+      "sysml.diagram.clearAspect : VsCodeCommand",
+      "sysml.diagram.deleteAspect : VsCodeCommand"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "Commands that save, apply, clear and delete a named view of a diagram.",
+   "geometry": {
+    "h": 170,
+    "w": 279,
+    "x": 1434,
+    "y": 422
+   },
+   "id": "n9",
+   "keyword": "«item def»",
+   "label": "VsCodeDiagramAspectCommands",
+   "props": {
+    "documentation": "Commands that save, apply, clear and delete a named view of a diagram.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeDiagramAspectCommands",
+    "qualifiedName": "SurfaceVscode::VsCodeDiagramAspectCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "SurfaceVscode"
+}

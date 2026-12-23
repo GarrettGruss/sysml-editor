@@ -1,0 +1,299 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "elementIdsElementModelCalls",
+   "points": [
+    {
+     "x": 607,
+     "y": 172
+    },
+    {
+     "x": 607,
+     "y": 232
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "librarySnapshotElementModelCalls",
+   "points": [
+    {
+     "x": 269,
+     "y": 361
+    },
+    {
+     "x": 607.5,
+     "y": 361
+    },
+    {
+     "x": 607.5,
+     "y": 278
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "nameResolutionElementModelCalls",
+   "points": [
+    {
+     "x": 269,
+     "y": 149
+    },
+    {
+     "x": 390,
+     "y": 149
+    },
+    {
+     "x": 390,
+     "y": 234
+    },
+    {
+     "x": 511,
+     "y": 234
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e4",
+   "label": "workspaceIndexElementModelCalls",
+   "points": [
+    {
+     "x": 270,
+     "y": 250
+    },
+    {
+     "x": 511,
+     "y": 250
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e5",
+   "label": "nameResolutionWorkspaceIndexCalls",
+   "points": [
+    {
+     "x": 159.5,
+     "y": 172
+    },
+    {
+     "x": 159.5,
+     "y": 232
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e6",
+   "label": "workspaceIndexLibrarySnapshotCalls",
+   "points": [
+    {
+     "x": 160,
+     "y": 278
+    },
+    {
+     "x": 160,
+     "y": 338
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the parts of Model work together?\nThe code of the leaves is in: Code ownership: Model.",
+  "title": "Model: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Builds the element model from the syntax tree, resolves names, indexes every file and keeps element IDs stable.",
+   "geometry": {
+    "h": 374,
+    "w": 774,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "Model",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Builds the element model from the syntax tree, resolves names, indexes every file and keeps element IDs stable.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Model",
+    "qualifiedName": "RustCoreStructure::Model"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 193,
+    "x": 491,
+    "y": 212
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "elementModel : ElementModel",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "elementModel",
+    "qualifiedName": "RustCoreStructure::Model::elementModel",
+    "type": "ElementModel"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 219,
+    "x": 30,
+    "y": 106
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "nameResolution : NameResolution",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "nameResolution",
+    "qualifiedName": "RustCoreStructure::Model::nameResolution",
+    "type": "NameResolution"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 220,
+    "x": 30,
+    "y": 212
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "workspaceIndex : WorkspaceIndex",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "workspaceIndex",
+    "qualifiedName": "RustCoreStructure::Model::workspaceIndex",
+    "type": "WorkspaceIndex"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 218,
+    "x": 31,
+    "y": 318
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "librarySnapshot : LibrarySnapshot",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "librarySnapshot",
+    "qualifiedName": "RustCoreStructure::Model::librarySnapshot",
+    "type": "LibrarySnapshot"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 158,
+    "x": 508,
+    "y": 106
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "elementIds : ElementIds",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "elementIds",
+    "qualifiedName": "RustCoreStructure::Model::elementIds",
+    "type": "ElementIds"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "RustCoreStructure::Model"
+}

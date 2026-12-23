@@ -1,0 +1,258 @@
+{
+ "e20": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-39> TextAlternativeOfAnExportedSVG"
+   }
+  ]
+ },
+ "e21": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-40> TextSummaryInTheMarkdownPreview"
+   }
+  ]
+ },
+ "e22": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PreviewScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-40> TextSummaryInTheMarkdownPreview"
+   }
+  ]
+ },
+ "e23": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "MatrixTables"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-41> RowsOfTheMatrixView"
+   }
+  ]
+ },
+ "e24": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "MatrixTables"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-42> AnnounceTheMatrixFilter"
+   }
+  ]
+ },
+ "e25": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-42> AnnounceTheMatrixFilter"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-39> TextAlternativeOfAnExportedSVG"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-40> TextSummaryInTheMarkdownPreview"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "Draws each placeholder read-only, one pass at a time, with the diagram page's layout and drawing code, and adds a text summary under each drawing.",
+  "kind": "part def",
+  "name": "PreviewScript",
+  "owner": "MarkdownPreviewStructure",
+  "qualifiedName": "MarkdownPreviewStructure::PreviewScript",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-40> TextSummaryInTheMarkdownPreview"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The verification matrix and the configurations table: the code that draws their rows and cells in the page.",
+  "kind": "part def",
+  "name": "MatrixTables",
+  "owner": "RequirementsWebviewStructure",
+  "qualifiedName": "RequirementsWebviewStructure::MatrixTables",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-41> RowsOfTheMatrixView"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-42> AnnounceTheMatrixFilter"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+  "kind": "part def",
+  "name": "RequirementsPage",
+  "owner": "RequirementsWebviewStructure",
+  "qualifiedName": "RequirementsWebviewStructure::RequirementsPage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-42> AnnounceTheMatrixFilter"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "An exported SVG SHALL have an image role, a title that names the diagram and a description that gives its kind and its number of nodes and lines (1.1.1).",
+  "kind": "requirement",
+  "name": "TextAlternativeOfAnExportedSVG",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::TextAlternativeOfAnExportedSVG",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "A diagram in the Markdown preview SHALL have an accessible name with the diagram's name and kind, and a text summary with the content of the diagram outline.",
+  "kind": "requirement",
+  "name": "TextSummaryInTheMarkdownPreview",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::TextSummaryInTheMarkdownPreview",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PreviewScript"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The current row of the Matrix view SHALL be marked with a state that is valid for a table row, not with `aria-selected`.",
+  "kind": "requirement",
+  "name": "RowsOfTheMatrixView",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::RowsOfTheMatrixView",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "MatrixTables"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "When the filter of the Matrix view changes, the number of requirements shown SHALL be announced.",
+  "kind": "requirement",
+  "name": "AnnounceTheMatrixFilter",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::AnnounceTheMatrixFilter",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "MatrixTables"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsPage"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The integration suite SHALL check the diagram editor, the requirements editor (Document and Matrix), the Properties view and the Markdown preview with an accessibility checker in the four theme kinds, and SHALL fail on a serious or critical violation that `docs/accessibility.md` does not list.",
+  "kind": "requirement",
+  "name": "AutomatedAccessibilityChecks",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::AutomatedAccessibilityChecks"
+ },
+ "n7": {
+  "documentation": "Names of nodes and lines, and the announcements, SHALL have their own tests, because a checker cannot judge a drawn canvas.",
+  "kind": "requirement",
+  "name": "NamesAndAnnouncementsAreTestedDirectly",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::NamesAndAnnouncementsAreTestedDirectly"
+ },
+ "n8": {
+  "documentation": "The integration suite SHALL include a scenario that opens a diagram, selects a node and a line, places an element, connects two nodes, opens an inside and goes up, without a pointer event.",
+  "kind": "requirement",
+  "name": "KeyboardOnlyScenario",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::KeyboardOnlyScenario"
+ },
+ "n9": {
+  "documentation": "`docs/accessibility.md` SHALL record how the editors behave with NVDA on Windows and Orca on Linux, with the versions and the date. A statement about a screen reader that nobody has tested SHALL be marked TBR.",
+  "kind": "requirement",
+  "name": "ScreenReaderRecord",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::ScreenReaderRecord"
+ }
+}

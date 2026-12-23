@@ -1,0 +1,391 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "modelerWorkbench",
+   "points": [
+    {
+     "x": 517,
+     "y": 172
+    },
+    {
+     "x": 517,
+     "y": 250
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e10",
+   "label": "extensionInstallation",
+   "points": [
+    {
+     "x": 572,
+     "y": 285.2
+    },
+    {
+     "x": 785.8,
+     "y": 285.2
+    },
+    {
+     "x": 785.8,
+     "y": 172
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "workbenchUse",
+   "points": [
+    {
+     "x": 565,
+     "y": 149
+    },
+    {
+     "x": 746,
+     "y": 149
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "galleryBrowsing",
+   "points": [
+    {
+     "x": 549,
+     "y": 172
+    },
+    {
+     "x": 549,
+     "y": 250
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e4",
+   "label": "modelerCommandLine",
+   "points": [
+    {
+     "x": 485,
+     "y": 172
+    },
+    {
+     "x": 485,
+     "y": 250
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e5",
+   "label": "agentToolRegistration",
+   "points": [
+    {
+     "x": 572,
+     "y": 304.4
+    },
+    {
+     "x": 809.6,
+     "y": 304.4
+    },
+    {
+     "x": 809.6,
+     "y": 172
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e6",
+   "label": "releaseInstallation",
+   "points": [
+    {
+     "x": 260,
+     "y": 149
+    },
+    {
+     "x": 347,
+     "y": 149
+    },
+    {
+     "x": 347,
+     "y": 266
+    },
+    {
+     "x": 434,
+     "y": 266
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e7",
+   "label": "galleryAdding",
+   "points": [
+    {
+     "x": 231,
+     "y": 309.5
+    },
+    {
+     "x": 434,
+     "y": 309.5
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e8",
+   "label": "vsCodeExtensionApi",
+   "points": [
+    {
+     "x": 572,
+     "y": 266
+    },
+    {
+     "x": 762,
+     "y": 266
+    },
+    {
+     "x": 762,
+     "y": 172
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e9",
+   "label": "markdownPreviewApi",
+   "points": [
+    {
+     "x": 572,
+     "y": 323.6
+    },
+    {
+     "x": 833.4,
+     "y": 323.6
+    },
+    {
+     "x": 833.4,
+     "y": 172
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "Who uses the SysML Editor, and what does it need from VS Code?",
+  "title": "People and VS Code"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The context of the SysML Editor: the system of interest, its actors, the external systems and the interfaces between them.",
+   "geometry": {
+    "h": 336,
+    "w": 875,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "EditorContext",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The context of the SysML Editor: the system of interest, its actors, the external systems and the interfaces between them.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EditorContext",
+    "qualifiedName": "Context::EditorContext"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 96,
+    "w": 138,
+    "x": 414,
+    "y": 230
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "editor : SysMLEditor",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "editor",
+    "qualifiedName": "Context::EditorContext::editor",
+    "type": "SysMLEditor"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 124,
+    "x": 421,
+    "y": 106
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "modeler : Modeler",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "modeler",
+    "qualifiedName": "Context::EditorContext::modeler",
+    "type": "Modeler"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 210,
+    "x": 30,
+    "y": 106
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "releaseInstaller : ReleaseInstaller",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "releaseInstaller",
+    "qualifiedName": "Context::EditorContext::releaseInstaller",
+    "type": "ReleaseInstaller"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 152,
+    "x": 59,
+    "y": 255
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "maintainer : Maintainer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "maintainer",
+    "qualifiedName": "Context::EditorContext::maintainer",
+    "type": "Maintainer"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 119,
+    "x": 726,
+    "y": 106
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "vsCode : VsCode",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "vsCode",
+    "qualifiedName": "Context::EditorContext::vsCode",
+    "type": "VsCode"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "Context::EditorContext"
+}

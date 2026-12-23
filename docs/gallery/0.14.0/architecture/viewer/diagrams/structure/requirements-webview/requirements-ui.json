@@ -1,0 +1,193 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "tableViewCalls",
+   "points": [
+    {
+     "x": 145,
+     "y": 172
+    },
+    {
+     "x": 145,
+     "y": 220
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "pageMessageShapes",
+   "points": [
+    {
+     "x": 227,
+     "y": 172
+    },
+    {
+     "x": 227,
+     "y": 188
+    },
+    {
+     "x": 244,
+     "y": 188
+    },
+    {
+     "x": 244,
+     "y": 276
+    },
+    {
+     "x": 240,
+     "y": 276
+    },
+    {
+     "x": 240,
+     "y": 314
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "tableMessageShapes",
+   "points": [
+    {
+     "x": 145,
+     "y": 266
+    },
+    {
+     "x": 145,
+     "y": 314
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the parts of Requirements UI work together?\nThe code of the leaves is in: Code ownership: Requirements webview.",
+  "title": "Requirements UI: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page, its two table views and the definitions of the messages it exchanges with the host.",
+   "geometry": {
+    "h": 350,
+    "w": 345,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "RequirementsUi",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page, its two table views and the definitions of the messages it exchanges with the host.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsUi",
+    "qualifiedName": "RequirementsWebviewStructure::RequirementsUi"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 245,
+    "x": 43,
+    "y": 106
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "requirementsPage : RequirementsPage",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "requirementsPage",
+    "qualifiedName": "RequirementsWebviewStructure::RequirementsUi::requirementsPage",
+    "type": "RequirementsPage"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 177,
+    "x": 37,
+    "y": 200
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "matrixTables : MatrixTables",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "matrixTables",
+    "qualifiedName": "RequirementsWebviewStructure::RequirementsUi::matrixTables",
+    "type": "MatrixTables"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 285,
+    "x": 30,
+    "y": 294
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "requirementsProtocol : RequirementsProtocol",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "requirementsProtocol",
+    "qualifiedName": "RequirementsWebviewStructure::RequirementsUi::requirementsProtocol",
+    "type": "RequirementsProtocol"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "RequirementsWebviewStructure::RequirementsUi"
+}

@@ -1,0 +1,642 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "dragGhost"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "plan : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planAddMember : PlanAddMember"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendPlan : PlanEditIntent"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "planAnswer : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendPlan : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "saveText : ApplyPlanToWorkspace"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "saveText : ApplyPlanToWorkspace"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "publishState : PublishRequirementsState"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "viewModels : RequirementsViewModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "publishState : PublishRequirementsState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "drawDocument : DrawRequirementsDocument"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession flow",
+  "name": "newRequirement : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "drawDocument : DrawRequirementsDocument"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeDocument"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeDocument"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "drop : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dragGhost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "dropGhost : PlaceRequirementAtDropPlace"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "addIntent : RequirementsIntent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dropGhost : PlaceRequirementAtDropPlace"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "guardMessage : GuardRequirementsMessage"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "guardMessage : GuardRequirementsMessage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "messageIsValid"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "name": "[shapeIsValid]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "messageIsValid"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runIntent : ApplyRequirementIntent"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "messageIsValid"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runIntent : ApplyRequirementIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "makeRequirement : EditRequirementContent"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "editIntent : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "makeRequirement : EditRequirementContent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeIntent : PlanEditIntent"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "operation : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takeIntent : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planAddMember : PlanAddMember"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The page sends the drop, the extension checks it and has the model service add the requirement; the server and the core plan the text, which is saved at once, and the page draws the document again.",
+  "kind": "action def",
+  "name": "CreateRequirementInDocumentFlow",
+  "owner": "FlowRequirementsAndBehaviour",
+  "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow"
+ },
+ "n10": {
+  "documentation": "The extension applies the edits as one workspace edit and saves the file.",
+  "kind": "perform",
+  "name": "saveText",
+  "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host::saveText",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "publishState : PublishRequirementsState"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendPlan : PlanEditIntent"
+   }
+  ],
+  "type": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+ },
+ "n11": {
+  "documentation": "The extension sends the new view models of the Table, Document and Matrix to the page.",
+  "kind": "perform",
+  "name": "publishState",
+  "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host::publishState",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "saveText : ApplyPlanToWorkspace"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "drawDocument : DrawRequirementsDocument"
+   }
+  ],
+  "type": "FnExtensionHost::Editor::PublishRequirementsState"
+ },
+ "n12": {
+  "documentation": "The server takes the edit intent with the versions of the text.",
+  "kind": "perform",
+  "name": "takeIntent",
+  "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::server",
+  "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::server::takeIntent",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "makeRequirement : EditRequirementContent"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "planAddMember : PlanAddMember"
+   }
+  ],
+  "type": "FnLanguageServer::Planning::PlanEditIntent"
+ },
+ "n13": {
+  "documentation": "The server answers with the plan.",
+  "kind": "perform",
+  "name": "sendPlan",
+  "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::server",
+  "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::server::sendPlan",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "planAddMember : PlanAddMember"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "saveText : ApplyPlanToWorkspace"
+   }
+  ],
+  "type": "FnLanguageServer::Planning::PlanEditIntent"
+ },
+ "n14": {
+  "documentation": "The core writes the new requirement into its owner in the style of the file, with the import it needs.",
+  "kind": "perform",
+  "name": "planAddMember",
+  "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::core",
+  "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::core::planAddMember",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendPlan : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takeIntent : PlanEditIntent"
+   }
+  ],
+  "type": "FnRustCoreEdit::Planning::PlanAddMember"
+ },
+ "n15": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "dragGhost"
+   }
+  ]
+ },
+ "n16": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "messageIsValid"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeDocument"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "messageIsValid",
+  "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow",
+  "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::messageIsValid",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "guardMessage : GuardRequirementsMessage"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "runIntent : ApplyRequirementIntent"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler drags a new requirement, or a child requirement or a section, from the palette to a drop place, or places it by keys.",
+  "kind": "perform",
+  "name": "dragGhost",
+  "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::modeler::dragGhost",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "dropGhost : PlaceRequirementAtDropPlace"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler sees the new requirement in the document, ready to type its text.",
+  "kind": "perform",
+  "name": "seeDocument",
+  "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::modeler::seeDocument",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "drawDocument : DrawRequirementsDocument"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The page knows the places a new or moved requirement can land, puts it there and posts the request to the host.",
+  "kind": "perform",
+  "name": "dropGhost",
+  "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::page",
+  "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::page::dropGhost",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "dragGhost"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "guardMessage : GuardRequirementsMessage"
+   }
+  ],
+  "type": "FnRequirementsWebview::Page::PlaceRequirementAtDropPlace"
+ },
+ "n6": {
+  "documentation": "The page draws the numbered document with the new requirement selected.",
+  "kind": "perform",
+  "name": "drawDocument",
+  "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::page",
+  "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::page::drawDocument",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "publishState : PublishRequirementsState"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeDocument"
+   }
+  ],
+  "type": "FnRequirementsWebview::Page::DrawRequirementsDocument"
+ },
+ "n7": {
+  "documentation": "The extension checks the shape and size of the message, which is untrusted input.",
+  "kind": "perform",
+  "name": "guardMessage",
+  "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host::guardMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "messageIsValid"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "dropGhost : PlaceRequirementAtDropPlace"
+   }
+  ],
+  "type": "FnExtensionHost::Editor::GuardRequirementsMessage"
+ },
+ "n8": {
+  "documentation": "The extension runs the request through the model service.",
+  "kind": "perform",
+  "name": "runIntent",
+  "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host::runIntent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "makeRequirement : EditRequirementContent"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "messageIsValid"
+   }
+  ],
+  "type": "FnExtensionHost::Editor::ApplyRequirementIntent"
+ },
+ "n9": {
+  "documentation": "The model service creates the requirement with its ID as short name, a name and documentation, before the requirement it was dropped on, and asks the server for the plan.",
+  "kind": "perform",
+  "name": "makeRequirement",
+  "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host::makeRequirement",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "runIntent : ApplyRequirementIntent"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takeIntent : PlanEditIntent"
+   }
+  ],
+  "type": "FnExtensionHost::Editing::EditRequirementContent"
+ },
+ "pin:n10:planApplication": {
+  "kind": "item",
+  "name": "planApplication",
+  "owner": "FnExtensionHost::Applying::ApplyPlanToWorkspace",
+  "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planApplication",
+  "type": "PlanApplication"
+ },
+ "pin:n10:planOutcome": {
+  "kind": "item",
+  "name": "planOutcome",
+  "owner": "FnExtensionHost::Applying::ApplyPlanToWorkspace",
+  "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planOutcome",
+  "type": "PlanOutcome"
+ },
+ "pin:n11:requirementsViewModel": {
+  "kind": "item",
+  "name": "requirementsViewModel",
+  "owner": "FnExtensionHost::Editor::PublishRequirementsState",
+  "qualifiedName": "FnExtensionHost::Editor::PublishRequirementsState::requirementsViewModel",
+  "type": "RequirementsViewModel"
+ },
+ "pin:n12:serverPlan": {
+  "kind": "item",
+  "name": "serverPlan",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+  "type": "ServerPlanAnswer"
+ },
+ "pin:n12:serverPlanRequest": {
+  "kind": "item",
+  "name": "serverPlanRequest",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+  "type": "ServerPlanRequest"
+ },
+ "pin:n13:serverPlan": {
+  "kind": "item",
+  "name": "serverPlan",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+  "type": "ServerPlanAnswer"
+ },
+ "pin:n13:serverPlanRequest": {
+  "kind": "item",
+  "name": "serverPlanRequest",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+  "type": "ServerPlanRequest"
+ },
+ "pin:n14:operation": {
+  "kind": "item",
+  "name": "operation",
+  "owner": "FnRustCoreEdit::Planning::PlanAddMember",
+  "qualifiedName": "FnRustCoreEdit::Planning::PlanAddMember::operation",
+  "type": "EditOperation"
+ },
+ "pin:n14:plan": {
+  "kind": "item",
+  "name": "plan",
+  "owner": "FnRustCoreEdit::Planning::PlanAddMember",
+  "qualifiedName": "FnRustCoreEdit::Planning::PlanAddMember::plan",
+  "type": "EditPlan"
+ },
+ "pin:n5:requirementsIntent": {
+  "kind": "item",
+  "name": "requirementsIntent",
+  "owner": "FnRequirementsWebview::Page::PlaceRequirementAtDropPlace",
+  "qualifiedName": "FnRequirementsWebview::Page::PlaceRequirementAtDropPlace::requirementsIntent",
+  "type": "RequirementsIntent"
+ },
+ "pin:n6:requirementsViewModel": {
+  "kind": "item",
+  "name": "requirementsViewModel",
+  "owner": "FnRequirementsWebview::Page::DrawRequirementsDocument",
+  "qualifiedName": "FnRequirementsWebview::Page::DrawRequirementsDocument::requirementsViewModel",
+  "type": "RequirementsViewModel"
+ },
+ "pin:n7:requirementsIntent": {
+  "kind": "item",
+  "name": "requirementsIntent",
+  "owner": "FnExtensionHost::Editor::GuardRequirementsMessage",
+  "qualifiedName": "FnExtensionHost::Editor::GuardRequirementsMessage::requirementsIntent",
+  "type": "RequirementsIntent"
+ },
+ "pin:n8:modelEditRequest": {
+  "kind": "item",
+  "name": "modelEditRequest",
+  "owner": "FnExtensionHost::Editor::ApplyRequirementIntent",
+  "qualifiedName": "FnExtensionHost::Editor::ApplyRequirementIntent::modelEditRequest",
+  "type": "ModelEditRequest"
+ },
+ "pin:n8:requirementsIntent": {
+  "kind": "item",
+  "name": "requirementsIntent",
+  "owner": "FnExtensionHost::Editor::ApplyRequirementIntent",
+  "qualifiedName": "FnExtensionHost::Editor::ApplyRequirementIntent::requirementsIntent",
+  "type": "RequirementsIntent"
+ },
+ "pin:n9:editOutcome": {
+  "kind": "item",
+  "name": "editOutcome",
+  "owner": "FnExtensionHost::Editing::EditRequirementContent",
+  "qualifiedName": "FnExtensionHost::Editing::EditRequirementContent::editOutcome",
+  "type": "EditOutcome"
+ },
+ "pin:n9:modelEditRequest": {
+  "kind": "item",
+  "name": "modelEditRequest",
+  "owner": "FnExtensionHost::Editing::EditRequirementContent",
+  "qualifiedName": "FnExtensionHost::Editing::EditRequirementContent::modelEditRequest",
+  "type": "ModelEditRequest"
+ }
+}

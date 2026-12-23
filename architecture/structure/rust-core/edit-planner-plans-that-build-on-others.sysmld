@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "RustCoreEditStructure::EditPlanner",
+  "sources": [
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "RustCoreEditStructure::EditPlanner",
+      "x": 20,
+      "y": 20,
+      "w": 700,
+      "h": 349
+    },
+    {
+      "id": "n2",
+      "ref": "RustCoreEditStructure::EditPlanner::planCore",
+      "x": 488,
+      "y": 176,
+      "w": 136,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "RustCoreEditStructure::EditPlanner::renameMove",
+      "x": 488,
+      "y": 90,
+      "w": 182,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "RustCoreEditStructure::EditPlanner::relationEdits",
+      "x": 488,
+      "y": 293,
+      "w": 181,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "RustCoreEditStructure::EditPlanner::behaviourEdits",
+      "x": 57,
+      "y": 290,
+      "w": 206,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "RustCoreEditStructure::EditPlanner::requirementEdits",
+      "x": 30,
+      "y": 204,
+      "w": 233,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e3",
+      "ref": "RustCoreEditStructure::EditPlanner::behaviourEditsPlanningToolkit",
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 283,
+          "y": 328
+        },
+        {
+          "x": 317,
+          "y": 328
+        },
+        {
+          "x": 317,
+          "y": 240
+        },
+        {
+          "x": 508,
+          "y": 240
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "RustCoreEditStructure::EditPlanner::requirementEditsPlanningToolkit",
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 283,
+          "y": 242
+        },
+        {
+          "x": 313,
+          "y": 242
+        },
+        {
+          "x": 313,
+          "y": 196
+        },
+        {
+          "x": 492,
+          "y": 196
+        },
+        {
+          "x": 492,
+          "y": 224
+        },
+        {
+          "x": 508,
+          "y": 224
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "RustCoreEditStructure::EditPlanner::behaviourStatementWriting",
+      "source": "n5",
+      "target": "n4",
+      "points": [
+        {
+          "x": 283,
+          "y": 344
+        },
+        {
+          "x": 508,
+          "y": 344
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "RustCoreEditStructure::EditPlanner::requirementStatementWriting",
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 283,
+          "y": 268
+        },
+        {
+          "x": 492,
+          "y": 268
+        },
+        {
+          "x": 492,
+          "y": 315
+        },
+        {
+          "x": 508,
+          "y": 315
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "RustCoreEditStructure::EditPlanner::behaviourRefactoringCalls",
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 283,
+          "y": 312
+        },
+        {
+          "x": 303,
+          "y": 312
+        },
+        {
+          "x": 303,
+          "y": 154
+        },
+        {
+          "x": 508,
+          "y": 154
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "RustCoreEditStructure::EditPlanner::requirementRefactoringCalls",
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 283,
+          "y": 226
+        },
+        {
+          "x": 293,
+          "y": 226
+        },
+        {
+          "x": 293,
+          "y": 110
+        },
+        {
+          "x": 498,
+          "y": 110
+        },
+        {
+          "x": 498,
+          "y": 138
+        },
+        {
+          "x": 508,
+          "y": 138
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "Which plans are built from the relation and refactoring plans?\n3 more interfaces between these parts are drawn in: Edit planner: The base and the simple plans.\nThe code of the leaves is in: Code ownership: Edit planner: Plan core, Property edits, Rename move and Relation edits; Code ownership: Edit planner: Behaviour edits, Requirement edits and Diagram sync.",
+    "title": "Edit planner: Plans that build on other plans"
+  }
+}

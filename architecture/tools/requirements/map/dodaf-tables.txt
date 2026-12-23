@@ -1,0 +1,8 @@
+L DTB-01 | DodafGenerate | src/dodaf/tables/index.ts | buildAv1 | table builders from the model index, no vscode import @@ Table builders
+L DTB-01 | DodafTools | crates/sysml-core/src/tools/dodaf_tables.rs | render_markdown | AV-1, AV-2, CV-1, OV-4, OV-5a, SV-5a, StdV-1, DIV-2 rows and Markdown @@ Table builders
+L DTB-02 | DodafGenerate | src/dodaf/tables/dictionary.ts | buildAv2 | AV-2 dictionary @@ Dictionary and standards
+L DTB-02 | DodafGenerate | src/dodaf/tables/catalog.ts | buildStdV1 | buildStdV1 @@ Dictionary and standards
+L DTB-03 | DodafGenerate | src/dodaf/tables/trees.ts | buildOv5a | OV-5a tree @@ Decomposition and allocation
+L DTB-03 | DodafGenerate | src/dodaf/tables/matrix.ts | reported | SV-5a matrix with empty rows and columns reported @@ Decomposition and allocation
+L DTB-03 | DodafTools | crates/sysml-core/src/tools/dodaf_tables.rs | build_sv5a | the SV-5a matrix in the Rust tool @@ Decomposition and allocation
+L DTB-02 | DodafTools | crates/sysml-core/src/tools/dodaf_tables.rs | build_av2 | AV-2 in the Rust tool @@ Dictionary and standards

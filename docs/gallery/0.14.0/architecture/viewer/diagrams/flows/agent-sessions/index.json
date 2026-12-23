@@ -1,0 +1,848 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which flows are there for agent sessions?\nThe flows of an AI agent that works on a model through the tools of the editor: a refactor and how the editor applies it, reading what the user looks at, reading unsaved text from the command line, the editor following the agent's text, driving the editor, and teaching the user.",
+  "title": "Agent sessions: flows"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "attributes",
+    "parts",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "tutorAllowed : Boolean"
+     ],
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "aiAgent : AiAgent",
+      "mcpServer : McpServer",
+      "extensionHost : ExtensionHost",
+      "diagramWebview : DiagramWebview",
+      "modeler : Modeler"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "aiAgent",
+        "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::aiAgent",
+        "type": "Context::AiAgent"
+       },
+       "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::aiAgent"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "mcpServer",
+        "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::mcpServer",
+        "type": "McpServer"
+       },
+       "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::mcpServer"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "extensionHost",
+        "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::extensionHost",
+        "type": "ExtensionHost"
+       },
+       "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::extensionHost"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "diagramWebview",
+        "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::diagramWebview",
+        "type": "DiagramWebview"
+       },
+       "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::diagramWebview"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow::modeler"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "gate"
+     ],
+     "title": "decides"
+    }
+   ],
+   "doc": "Highlight and wait are two tool calls of the agent. The highlight passes the gate (the tutor setting or UI control, in a trusted workspace) and is drawn on the diagram page; the user's click goes back to the extension and is noted as a user event, which ends the agent's wait. The wait can also time out.",
+   "geometry": {
+    "h": 278,
+    "w": 241,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n10",
+   "keyword": "«action def»",
+   "label": "TutorGuidesUserFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Highlight and wait are two tool calls of the agent. The highlight passes the gate (the tutor setting or UI control, in a trusted workspace) and is drawn on the diagram page; the user's click goes back to the extension and is noted as a user event, which ends the agent's wait. The wait can also time out.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "TutorGuidesUserFlow",
+    "qualifiedName": "FlowAgentSessions::TutorGuidesUserFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "attributes",
+    "parts",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "editorIsAttached : Boolean",
+      "serverIsLive : Boolean"
+     ],
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "aiAgent : AiAgent",
+      "mcpServer : McpServer",
+      "languageServer : LanguageServer",
+      "rustCore : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "aiAgent",
+        "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::aiAgent",
+        "type": "Context::AiAgent"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::aiAgent"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "mcpServer",
+        "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer",
+        "type": "McpServer"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::mcpServer"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "languageServer",
+        "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer",
+        "type": "LanguageServer"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::languageServer"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "rustCore",
+        "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::rustCore",
+        "type": "RustCore"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow::rustCore"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "liveCheck",
+      "editorCheck"
+     ],
+     "title": "decides"
+    }
+   ],
+   "doc": "The agent starts sysml mcp, which sends the tool call to the live language server over its local socket. The core plans the rename. With an editor attached the server hands the plan to it and waits for its answer (EditorAppliesAgentPlan); without one the server writes the files itself. The answer goes back to the agent.",
+   "geometry": {
+    "h": 294,
+    "w": 260,
+    "x": 301,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«action def»",
+   "label": "AgentRefactorsWithToolFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The agent starts sysml mcp, which sends the tool call to the live language server over its local socket. The core plans the rename. With an editor attached the server hands the plan to it and waits for its answer (EditorAppliesAgentPlan); without one the server writes the files itself. The answer goes back to the agent.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "AgentRefactorsWithToolFlow",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "attributes",
+    "parts",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "noConflictWithDisk : Boolean",
+      "planIsCurrent : Boolean"
+     ],
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "languageServer : LanguageServer",
+      "extensionHost : ExtensionHost",
+      "mcpServer : McpServer",
+      "modeler : Modeler"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "languageServer",
+        "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::languageServer",
+        "type": "LanguageServer"
+       },
+       "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::languageServer"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "extensionHost",
+        "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::extensionHost",
+        "type": "ExtensionHost"
+       },
+       "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::extensionHost"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "mcpServer",
+        "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::mcpServer",
+        "type": "McpServer"
+       },
+       "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::mcpServer"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::modeler"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "diskCheck",
+      "staleCheck"
+     ],
+     "title": "decides"
+    }
+   ],
+   "doc": "The extension brings its open documents up to date with the disk; a plan that edits a file with unsaved text that also changed on disk is refused, and so is a plan made for text that has changed since. The user sees the edit appear, saved; a refusal is only a reason that goes back to the agent.",
+   "geometry": {
+    "h": 294,
+    "w": 259,
+    "x": 601,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«action def»",
+   "label": "EditorAppliesAgentPlanFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension brings its open documents up to date with the disk; a plan that edits a file with unsaved text that also changed on disk is refused, and so is a plan made for text that has changed since. The user sees the edit appear, saved; a refusal is only a reason that goes back to the agent.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "EditorAppliesAgentPlanFlow",
+    "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "mcpServer : McpServer",
+      "languageServer : LanguageServer",
+      "rustCore : RustCore",
+      "extensionHost : ExtensionHost"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "mcpServer",
+        "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence::mcpServer",
+        "type": "McpServer"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence::mcpServer"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "languageServer",
+        "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence::languageServer",
+        "type": "LanguageServer"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence::languageServer"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "rustCore",
+        "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence::rustCore",
+        "type": "RustCore"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence::rustCore"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "extensionHost",
+        "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence::extensionHost",
+        "type": "ExtensionHost"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence::extensionHost"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The order of the messages between the command sysml mcp, the server, the core and the editor when an agent renames an element.",
+   "geometry": {
+    "h": 186,
+    "w": 255,
+    "x": 900,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "AgentRefactorsWithToolSequence",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The order of the messages between the command sysml mcp, the server, the core and the editor when an agent renames an element.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AgentRefactorsWithToolSequence",
+    "qualifiedName": "FlowAgentSessions::AgentRefactorsWithToolSequence"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "aiAgent : AiAgent",
+      "extensionHost : ExtensionHost",
+      "mcpServer : McpServer"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "aiAgent",
+        "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::aiAgent",
+        "type": "Context::AiAgent"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::aiAgent"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "extensionHost",
+        "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::extensionHost",
+        "type": "ExtensionHost"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::extensionHost"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "mcpServer",
+        "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer",
+        "type": "McpServer"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The editor notes each selection of the user; when the agent calls sysml_get_editor_context the hosted server checks who calls, the router sends the tool to the extension, the input is checked against the schema, and the extension joins the noted selection with the open diagram.",
+   "geometry": {
+    "h": 186,
+    "w": 254,
+    "x": 20,
+    "y": 354
+   },
+   "id": "n5",
+   "keyword": "«action def»",
+   "label": "AgentReadsEditorContextFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The editor notes each selection of the user; when the agent calls sysml_get_editor_context the hosted server checks who calls, the router sends the tool to the extension, the input is checked against the schema, and the extension joins the noted selection with the open diagram.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "AgentReadsEditorContextFlow",
+    "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "attributes",
+    "parts",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "serverChoiceIsClear : Boolean",
+      "serverIsLive : Boolean"
+     ],
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "aiAgent : AiAgent",
+      "cli : Cli",
+      "mcpServer : McpServer",
+      "languageServer : LanguageServer",
+      "rustCore : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "aiAgent",
+        "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::aiAgent",
+        "type": "Context::AiAgent"
+       },
+       "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::aiAgent"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "cli",
+        "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli",
+        "type": "Cli"
+       },
+       "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "mcpServer",
+        "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::mcpServer",
+        "type": "McpServer"
+       },
+       "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::mcpServer"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "languageServer",
+        "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::languageServer",
+        "type": "LanguageServer"
+       },
+       "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::languageServer"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "rustCore",
+        "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::rustCore",
+        "type": "RustCore"
+       },
+       "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::rustCore"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "liveServerFound"
+     ],
+     "title": "decides"
+    }
+   ],
+   "doc": "sysml query and sysml validate look for the live server of the folder. When one answers they ask it which open documents have unsaved edits and read those texts over the files; without a server they read the files alone. Several servers and no choice (--pid), or a server that does not answer within 10 seconds, end with exit code 4. (sysml check does not do this: it reads only the disk.)",
+   "geometry": {
+    "h": 294,
+    "w": 251,
+    "x": 314,
+    "y": 354
+   },
+   "id": "n6",
+   "keyword": "«action def»",
+   "label": "QueryWithUnsavedEditorTextFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "sysml query and sysml validate look for the live server of the folder. When one answers they ask it which open documents have unsaved edits and read those texts over the files; without a server they read the files alone. Several servers and no choice (--pid), or a server that does not answer within 10 seconds, end with exit code 4. (sysml check does not do this: it reads only the disk.)",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "QueryWithUnsavedEditorTextFlow",
+    "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "cli : Cli",
+      "mcpServer : McpServer",
+      "languageServer : LanguageServer",
+      "rustCore : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "cli",
+        "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::cli",
+        "type": "Cli"
+       },
+       "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::cli"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "mcpServer",
+        "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::mcpServer",
+        "type": "McpServer"
+       },
+       "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::mcpServer"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "languageServer",
+        "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::languageServer",
+        "type": "LanguageServer"
+       },
+       "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::languageServer"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "rustCore",
+        "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::rustCore",
+        "type": "RustCore"
+       },
+       "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::rustCore"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The order of the calls when sysml query asks a running editor for its unsaved text.",
+   "geometry": {
+    "h": 170,
+    "w": 246,
+    "x": 605,
+    "y": 354
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "QueryWithUnsavedEditorTextSequence",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The order of the calls when sysml query asks a running editor for its unsaved text.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "QueryWithUnsavedEditorTextSequence",
+    "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "languageServer : LanguageServer",
+      "rustCore : RustCore",
+      "extensionHost : ExtensionHost",
+      "modeler : Modeler"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "languageServer",
+        "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer",
+        "type": "LanguageServer"
+       },
+       "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "rustCore",
+        "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore",
+        "type": "RustCore"
+       },
+       "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "extensionHost",
+        "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::extensionHost",
+        "type": "ExtensionHost"
+       },
+       "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::extensionHost"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::modeler"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The agent writes the file with its own tools, outside the editor. The server sees the change on disk, reparses that file and checks it at once, sends its problems and announces the change so that the editor refreshes its model; the files that depend on it are checked afterwards, when the server has nothing else to do, which keeps typing fast.",
+   "geometry": {
+    "h": 186,
+    "w": 245,
+    "x": 891,
+    "y": 354
+   },
+   "id": "n8",
+   "keyword": "«action def»",
+   "label": "EditorFollowsAgentTextEditsFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The agent writes the file with its own tools, outside the editor. The server sees the change on disk, reparses that file and checks it at once, sends its problems and announces the change so that the editor refreshes its model; the files that depend on it are checked afterwards, when the server has nothing else to do, which keeps typing fast.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "EditorFollowsAgentTextEditsFlow",
+    "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "attributes",
+    "parts",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "uiControlAllowed : Boolean"
+     ],
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "aiAgent : AiAgent",
+      "mcpServer : McpServer",
+      "extensionHost : ExtensionHost",
+      "diagramWebview : DiagramWebview"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "aiAgent",
+        "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::aiAgent",
+        "type": "Context::AiAgent"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::aiAgent"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "mcpServer",
+        "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer",
+        "type": "McpServer"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "extensionHost",
+        "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::extensionHost",
+        "type": "ExtensionHost"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::extensionHost"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "diagramWebview",
+        "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::diagramWebview",
+        "type": "DiagramWebview"
+       },
+       "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::diagramWebview"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "gate"
+     ],
+     "title": "decides"
+    }
+   ],
+   "doc": "One tool call: the hosted server accepts it, the router keeps it in the extension, the input is checked against the schema, and the gate (a user setting and a trusted workspace) lets it pass or answers with the setting to change. Then the driver sends the gesture to the diagram editor, which posts it to the page; the result goes back the same way.",
+   "geometry": {
+    "h": 262,
+    "w": 260,
+    "x": 20,
+    "y": 688
+   },
+   "id": "n9",
+   "keyword": "«action def»",
+   "label": "AgentDrivesEditorUiFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "One tool call: the hosted server accepts it, the router keeps it in the extension, the input is checked against the schema, and the gate (a user setting and a trusted workspace) lets it pass or answers with the setting to change. Then the driver sends the gesture to the diagram editor, which posts it to the page; the result goes back the same way.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "AgentDrivesEditorUiFlow",
+    "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "FlowAgentSessions"
+}

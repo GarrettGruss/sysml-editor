@@ -1,0 +1,512 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "chooseGroup"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "groupedNodes : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "arrangeGroup : PlaceLayoutGroups"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeGroup"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeGroup"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "keepLayout : EditDiagramLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "groupCommand : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "chooseGroup"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "manageGroups : ManageLayoutGroups"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "manageGroups : ManageLayoutGroups"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editGroups : EditLayoutGroups"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editGroups : EditLayoutGroups"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "buildView : BuildViewModel"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession flow",
+  "name": "viewModel : DiagramToDraw",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildView : BuildViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "redraw : HandleHostMessages"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "redraw : HandleHostMessages"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "replaceGroups : ReplaceChangedGroups"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "replaceGroups : ReplaceChangedGroups"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "arrangeGroup : PlaceLayoutGroups"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "arrangeGroup : PlaceLayoutGroups"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendLayout : PostIntentToHost"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "layoutResult : DiagramIntent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendLayout : PostIntentToHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "keepLayout : EditDiagramLayout"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The extension changes the groups in the diagram document, which never touches the model, and the page lays out only the groups that changed.",
+  "kind": "action def",
+  "name": "ArrangeLayoutGroupsFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow"
+ },
+ "n10": {
+  "documentation": "The members of each changed group are arranged by the algorithm of the group.",
+  "kind": "perform",
+  "name": "arrangeGroup",
+  "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page::arrangeGroup",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "replaceGroups : ReplaceChangedGroups"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "sendLayout : PostIntentToHost"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeGroup"
+   }
+  ],
+  "type": "FnDiagramWebview::Placement::PlaceLayoutGroups"
+ },
+ "n11": {
+  "documentation": "The page sends the new positions as one edit.",
+  "kind": "perform",
+  "name": "sendLayout",
+  "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page::sendLayout",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "arrangeGroup : PlaceLayoutGroups"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "keepLayout : EditDiagramLayout"
+   }
+  ],
+  "type": "FnDiagramWebview::Page::PostIntentToHost"
+ },
+ "n12": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "chooseGroup"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "keepLayout : EditDiagramLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeGroup"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The modeler selects nodes and runs Group for Layout, which asks nothing and arranges the group as a row; the arrangement is changed by a second command, Set Group Layout, which takes the same route.",
+  "kind": "perform",
+  "name": "chooseGroup",
+  "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::modeler::chooseGroup",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "manageGroups : ManageLayoutGroups"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler sees the group outlined and arranged; the tab is marked as changed.",
+  "kind": "perform",
+  "name": "seeGroup",
+  "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::modeler::seeGroup",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "arrangeGroup : PlaceLayoutGroups"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The extension plans the new groups from the selection and the chosen arrangement and hands one change to the editor.",
+  "kind": "perform",
+  "name": "manageGroups",
+  "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host::manageGroups",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "editGroups : EditLayoutGroups"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "chooseGroup"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::ManageLayoutGroups"
+ },
+ "n5": {
+  "documentation": "The extension makes the group, adds or removes members, nests or dissolves it, and sets its arrangement in the open document.",
+  "kind": "perform",
+  "name": "editGroups",
+  "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host::editGroups",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "buildView : BuildViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "manageGroups : ManageLayoutGroups"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::State::EditLayoutGroups"
+ },
+ "n6": {
+  "documentation": "The extension computes the view model with the groups.",
+  "kind": "perform",
+  "name": "buildView",
+  "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host::buildView",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "editGroups : EditLayoutGroups"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "redraw : HandleHostMessages"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+ },
+ "n7": {
+  "documentation": "The extension keeps the layout in memory until the diagram is saved.",
+  "kind": "perform",
+  "name": "keepLayout",
+  "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host::keepLayout",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendLayout : PostIntentToHost"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::State::EditDiagramLayout"
+ },
+ "n8": {
+  "documentation": "The page takes the new view model and sees which groups changed.",
+  "kind": "perform",
+  "name": "redraw",
+  "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page::redraw",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "replaceGroups : ReplaceChangedGroups"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "buildView : BuildViewModel"
+   }
+  ],
+  "type": "FnDiagramWebview::Page::HandleHostMessages"
+ },
+ "n9": {
+  "documentation": "The page lays out only the groups that changed where they stand and moves another node only as far as a group needs its place.",
+  "kind": "perform",
+  "name": "replaceGroups",
+  "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page::replaceGroups",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "arrangeGroup : PlaceLayoutGroups"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "redraw : HandleHostMessages"
+   }
+  ],
+  "type": "FnDiagramWebview::Placement::ReplaceChangedGroups"
+ },
+ "pin:n10:layoutRequest": {
+  "kind": "item",
+  "name": "layoutRequest",
+  "owner": "FnDiagramWebview::Placement::PlaceLayoutGroups",
+  "qualifiedName": "FnDiagramWebview::Placement::PlaceLayoutGroups::layoutRequest",
+  "type": "LayoutRequest"
+ },
+ "pin:n10:layoutResult": {
+  "kind": "item",
+  "name": "layoutResult",
+  "owner": "FnDiagramWebview::Placement::PlaceLayoutGroups",
+  "qualifiedName": "FnDiagramWebview::Placement::PlaceLayoutGroups::layoutResult",
+  "type": "LayoutResult"
+ },
+ "pin:n11:diagramIntent": {
+  "kind": "item",
+  "name": "diagramIntent",
+  "owner": "FnDiagramWebview::Page::PostIntentToHost",
+  "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+  "type": "InterfacesL1::DiagramIntent"
+ },
+ "pin:n4:layoutEdit": {
+  "kind": "item",
+  "name": "layoutEdit",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::ManageLayoutGroups",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::ManageLayoutGroups::layoutEdit",
+  "type": "LayoutEdit"
+ },
+ "pin:n5:diagramSnapshot": {
+  "kind": "item",
+  "name": "diagramSnapshot",
+  "owner": "FnExtensionHostDiagram::State::EditLayoutGroups",
+  "qualifiedName": "FnExtensionHostDiagram::State::EditLayoutGroups::diagramSnapshot",
+  "type": "DiagramSnapshot"
+ },
+ "pin:n5:layoutEdit": {
+  "kind": "item",
+  "name": "layoutEdit",
+  "owner": "FnExtensionHostDiagram::State::EditLayoutGroups",
+  "qualifiedName": "FnExtensionHostDiagram::State::EditLayoutGroups::layoutEdit",
+  "type": "LayoutEdit"
+ },
+ "pin:n6:diagramViewModel": {
+  "kind": "item",
+  "name": "diagramViewModel",
+  "owner": "FnExtensionHostDiagram::ViewModel::BuildViewModel",
+  "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::diagramViewModel",
+  "type": "InterfacesL1::DiagramToDraw"
+ },
+ "pin:n6:viewModelRequest": {
+  "kind": "item",
+  "name": "viewModelRequest",
+  "owner": "FnExtensionHostDiagram::ViewModel::BuildViewModel",
+  "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::viewModelRequest",
+  "type": "ViewModelRequest"
+ },
+ "pin:n7:diagramSnapshot": {
+  "kind": "item",
+  "name": "diagramSnapshot",
+  "owner": "FnExtensionHostDiagram::State::EditDiagramLayout",
+  "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::diagramSnapshot",
+  "type": "DiagramSnapshot"
+ },
+ "pin:n7:layoutEdit": {
+  "kind": "item",
+  "name": "layoutEdit",
+  "owner": "FnExtensionHostDiagram::State::EditDiagramLayout",
+  "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::layoutEdit",
+  "type": "LayoutEdit"
+ },
+ "pin:n8:diagramViewModel": {
+  "kind": "item",
+  "name": "diagramViewModel",
+  "owner": "FnDiagramWebview::Page::HandleHostMessages",
+  "qualifiedName": "FnDiagramWebview::Page::HandleHostMessages::diagramViewModel",
+  "type": "InterfacesL1::DiagramToDraw"
+ },
+ "pin:n9:layoutRequest": {
+  "kind": "item",
+  "name": "layoutRequest",
+  "owner": "FnDiagramWebview::Placement::ReplaceChangedGroups",
+  "qualifiedName": "FnDiagramWebview::Placement::ReplaceChangedGroups::layoutRequest",
+  "type": "LayoutRequest"
+ },
+ "pin:n9:layoutResult": {
+  "kind": "item",
+  "name": "layoutResult",
+  "owner": "FnDiagramWebview::Placement::ReplaceChangedGroups",
+  "qualifiedName": "FnDiagramWebview::Placement::ReplaceChangedGroups::layoutResult",
+  "type": "LayoutResult"
+ }
+}

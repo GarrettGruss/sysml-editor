@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "RequirementsWebviewStructure::RequirementsUi",
+  "sources": [
+    "logical/structure/requirements-webview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "RequirementsWebviewStructure::RequirementsUi",
+      "x": 20,
+      "y": 20,
+      "w": 345,
+      "h": 350
+    },
+    {
+      "id": "n2",
+      "ref": "RequirementsWebviewStructure::RequirementsUi::requirementsPage",
+      "x": 43,
+      "y": 106,
+      "w": 245,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "RequirementsWebviewStructure::RequirementsUi::matrixTables",
+      "x": 37,
+      "y": 200,
+      "w": 177,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "RequirementsWebviewStructure::RequirementsUi::requirementsProtocol",
+      "x": 30,
+      "y": 294,
+      "w": 285,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "RequirementsWebviewStructure::RequirementsUi::tableViewCalls",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 145,
+          "y": 172
+        },
+        {
+          "x": 145,
+          "y": 220
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "RequirementsWebviewStructure::RequirementsUi::pageMessageShapes",
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 227,
+          "y": 172
+        },
+        {
+          "x": 227,
+          "y": 188
+        },
+        {
+          "x": 244,
+          "y": 188
+        },
+        {
+          "x": 244,
+          "y": 276
+        },
+        {
+          "x": 240,
+          "y": 276
+        },
+        {
+          "x": 240,
+          "y": 314
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "RequirementsWebviewStructure::RequirementsUi::tableMessageShapes",
+      "source": "n3",
+      "target": "n4",
+      "points": [
+        {
+          "x": 145,
+          "y": 266
+        },
+        {
+          "x": 145,
+          "y": 314
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do the parts of Requirements UI work together?\nThe code of the leaves is in: Code ownership: Requirements webview.",
+    "title": "Requirements UI: structure"
+  }
+}

@@ -1,0 +1,299 @@
+{
+  "version": 1,
+  "kind": "stateTransition",
+  "root": "StateServerAndBridge::McpBridgeConnection",
+  "sources": [
+    "logical/states/server-and-bridge.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "StateServerAndBridge::McpBridgeConnection",
+      "x": 20,
+      "y": 20,
+      "w": 630,
+      "h": 1447,
+      "style": {
+        "hiddenCompartments": [
+          "transitions"
+        ]
+      }
+    },
+    {
+      "id": "n2",
+      "ref": "StateServerAndBridge::McpBridgeConnection::searching",
+      "x": 191,
+      "y": 214,
+      "w": 245,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "StateServerAndBridge::McpBridgeConnection::connected",
+      "x": 143,
+      "y": 471,
+      "w": 259,
+      "h": 122,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "StateServerAndBridge::McpBridgeConnection::disconnected",
+      "x": 79,
+      "y": 750,
+      "w": 259,
+      "h": 122,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "StateServerAndBridge::McpBridgeConnection::reconnecting",
+      "x": 237,
+      "y": 1046,
+      "w": 256,
+      "h": 122,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "StateServerAndBridge::McpBridgeConnection::closed",
+      "x": 266,
+      "y": 1337,
+      "w": 247,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "locator": {
+        "owner": "StateServerAndBridge::McpBridgeConnection",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 304,
+      "y": 124,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "StateServerAndBridge::McpBridgeConnection",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "searching"
+        ]
+      },
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 333.5,
+          "y": 164
+        },
+        {
+          "x": 333.5,
+          "y": 234
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "StateServerAndBridge::McpBridgeConnection::agentLeavesDisconnected",
+      "source": "n4",
+      "target": "n6",
+      "points": [
+        {
+          "x": 116,
+          "y": 892
+        },
+        {
+          "x": 116,
+          "y": 1407
+        },
+        {
+          "x": 286,
+          "y": 1407
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "StateServerAndBridge::McpBridgeConnection::agentLeavesReconnecting",
+      "source": "n5",
+      "target": "n6",
+      "points": [
+        {
+          "x": 385,
+          "y": 1188
+        },
+        {
+          "x": 385,
+          "y": 1357
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "StateServerAndBridge::McpBridgeConnection::firstConnect",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 292.5,
+          "y": 334
+        },
+        {
+          "x": 292.5,
+          "y": 491
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "StateServerAndBridge::McpBridgeConnection::noServerAtStart",
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 456,
+          "y": 316
+        },
+        {
+          "x": 596,
+          "y": 316
+        },
+        {
+          "x": 596,
+          "y": 1407
+        },
+        {
+          "x": 533,
+          "y": 1407
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "StateServerAndBridge::McpBridgeConnection::upstreamLost",
+      "source": "n3",
+      "target": "n4",
+      "points": [
+        {
+          "x": 228.5,
+          "y": 613
+        },
+        {
+          "x": 228.5,
+          "y": 770
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "StateServerAndBridge::McpBridgeConnection::sendFails",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 422,
+          "y": 564
+        },
+        {
+          "x": 468,
+          "y": 564
+        },
+        {
+          "x": 468,
+          "y": 1066
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "StateServerAndBridge::McpBridgeConnection::nextMessage",
+      "source": "n4",
+      "target": "n5",
+      "points": [
+        {
+          "x": 308,
+          "y": 892
+        },
+        {
+          "x": 308,
+          "y": 1066
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "StateServerAndBridge::McpBridgeConnection::reconnected",
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 452,
+          "y": 1066
+        },
+        {
+          "x": 452,
+          "y": 580
+        },
+        {
+          "x": 422,
+          "y": 580
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "StateServerAndBridge::McpBridgeConnection::stillNoServer",
+      "source": "n5",
+      "target": "n4",
+      "points": [
+        {
+          "x": 276,
+          "y": 1066
+        },
+        {
+          "x": 276,
+          "y": 892
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "StateServerAndBridge::McpBridgeConnection::agentLeavesConnected",
+      "source": "n3",
+      "target": "n6",
+      "points": [
+        {
+          "x": 163,
+          "y": 539
+        },
+        {
+          "x": 84,
+          "y": 539
+        },
+        {
+          "x": 84,
+          "y": 1380
+        },
+        {
+          "x": 286,
+          "y": 1380
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "stm",
+    "legend": "Which states does MCP bridge connection go through, and what moves it from one to the next?",
+    "title": "States: MCP bridge connection"
+  }
+}

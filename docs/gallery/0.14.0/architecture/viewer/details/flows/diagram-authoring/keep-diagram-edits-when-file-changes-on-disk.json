@@ -1,0 +1,409 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "watchFile : ReloadDiagramOnDiskChange"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "warning : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "warnUser : ReloadDiagramOnDiskChange"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "reloaded : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildView : BuildViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeResult"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "diagramQuery : DiagramSnapshot",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "watchFile : ReloadDiagramOnDiskChange"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkDirty : TrackDiagramDirtyState"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkDirty : TrackDiagramDirtyState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "hasUnsavedChanges"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "name": "[diagramIsClean]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "hasUnsavedChanges"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "reloadFile : ReloadDiagramOnDiskChange"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "hasUnsavedChanges"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "warnUser : ReloadDiagramOnDiskChange"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "reloadedText : LayoutEdit",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "reloadFile : ReloadDiagramOnDiskChange"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "reconcile : ReconcileDiagramWithModel"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "reconciled : ViewModelRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "reconcile : ReconcileDiagramWithModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "buildView : BuildViewModel"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The file watcher tells the editor, the state decides by the unsaved count whether the diagram may be reloaded, and a reload is checked against the model and drawn again.",
+  "kind": "action def",
+  "name": "KeepDiagramEditsWhenFileChangesOnDiskFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow"
+ },
+ "n10": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "watchFile : ReloadDiagramOnDiskChange"
+   }
+  ]
+ },
+ "n11": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "hasUnsavedChanges",
+  "owner": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow",
+  "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::hasUnsavedChanges",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkDirty : TrackDiagramDirtyState"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "reloadFile : ReloadDiagramOnDiskChange"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "warnUser : ReloadDiagramOnDiskChange"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler sees the diagram as the file has it, or his own unsaved diagram with a warning that the file changed.",
+  "kind": "perform",
+  "name": "seeResult",
+  "owner": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::modeler::seeResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "buildView : BuildViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "warnUser : ReloadDiagramOnDiskChange"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The open editor watches the file of its own diagram and takes the change; the watcher of the diagram list only serves the index.",
+  "kind": "perform",
+  "name": "watchFile",
+  "owner": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::panel",
+  "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::panel::watchFile",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "checkDirty : TrackDiagramDirtyState"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange"
+ },
+ "n5": {
+  "documentation": "A clean diagram is read again from the file.",
+  "kind": "perform",
+  "name": "reloadFile",
+  "owner": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::panel",
+  "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::panel::reloadFile",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "hasUnsavedChanges"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "reconcile : ReconcileDiagramWithModel"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange"
+ },
+ "n6": {
+  "documentation": "A diagram with unsaved changes is kept as it is and the user is warned once; the next save asks to overwrite or revert.",
+  "kind": "perform",
+  "name": "warnUser",
+  "owner": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::panel",
+  "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::panel::warnUser",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "hasUnsavedChanges"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeResult"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange"
+ },
+ "n7": {
+  "documentation": "The state says whether the diagram is clean or has unsaved changes.",
+  "kind": "perform",
+  "name": "checkDirty",
+  "owner": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::diagramState",
+  "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::diagramState::checkDirty",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "hasUnsavedChanges"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "watchFile : ReloadDiagramOnDiskChange"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::State::TrackDiagramDirtyState"
+ },
+ "n8": {
+  "documentation": "Entries are linked to the model again, renames are found and entries whose element is gone are marked unresolved.",
+  "kind": "perform",
+  "name": "reconcile",
+  "owner": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::diagramState",
+  "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::diagramState::reconcile",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "buildView : BuildViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "reloadFile : ReloadDiagramOnDiskChange"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::State::ReconcileDiagramWithModel"
+ },
+ "n9": {
+  "documentation": "The view model of the reloaded diagram is computed.",
+  "kind": "perform",
+  "name": "buildView",
+  "owner": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::views",
+  "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::views::buildView",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "reconcile : ReconcileDiagramWithModel"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeResult"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+ },
+ "pin:n4:diagramSnapshot": {
+  "kind": "item",
+  "name": "diagramSnapshot",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange::diagramSnapshot",
+  "type": "DiagramSnapshot"
+ },
+ "pin:n5:diagramSnapshot": {
+  "kind": "item",
+  "name": "diagramSnapshot",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange::diagramSnapshot",
+  "type": "DiagramSnapshot"
+ },
+ "pin:n6:diagramSnapshot": {
+  "kind": "item",
+  "name": "diagramSnapshot",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange::diagramSnapshot",
+  "type": "DiagramSnapshot"
+ },
+ "pin:n7:diagramSnapshot": {
+  "kind": "item",
+  "name": "diagramSnapshot",
+  "owner": "FnExtensionHostDiagram::State::TrackDiagramDirtyState",
+  "qualifiedName": "FnExtensionHostDiagram::State::TrackDiagramDirtyState::diagramSnapshot",
+  "type": "DiagramSnapshot"
+ },
+ "pin:n8:diagramDocumentContent": {
+  "kind": "item",
+  "name": "diagramDocumentContent",
+  "owner": "FnExtensionHostDiagram::State::ReconcileDiagramWithModel",
+  "qualifiedName": "FnExtensionHostDiagram::State::ReconcileDiagramWithModel::diagramDocumentContent",
+  "type": "DiagramDocumentContent"
+ },
+ "pin:n8:diagramSnapshot": {
+  "kind": "item",
+  "name": "diagramSnapshot",
+  "owner": "FnExtensionHostDiagram::State::ReconcileDiagramWithModel",
+  "qualifiedName": "FnExtensionHostDiagram::State::ReconcileDiagramWithModel::diagramSnapshot",
+  "type": "DiagramSnapshot"
+ },
+ "pin:n9:diagramViewModel": {
+  "kind": "item",
+  "name": "diagramViewModel",
+  "owner": "FnExtensionHostDiagram::ViewModel::BuildViewModel",
+  "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::diagramViewModel",
+  "type": "InterfacesL1::DiagramToDraw"
+ },
+ "pin:n9:viewModelRequest": {
+  "kind": "item",
+  "name": "viewModelRequest",
+  "owner": "FnExtensionHostDiagram::ViewModel::BuildViewModel",
+  "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::viewModelRequest",
+  "type": "ViewModelRequest"
+ }
+}

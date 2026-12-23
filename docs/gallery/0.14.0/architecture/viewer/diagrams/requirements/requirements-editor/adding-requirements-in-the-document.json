@@ -1,0 +1,451 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e17",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 350
+    },
+    {
+     "x": 472,
+     "y": 350
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e18",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 498
+    },
+    {
+     "x": 316,
+     "y": 498
+    },
+    {
+     "x": 316,
+     "y": 383
+    },
+    {
+     "x": 472,
+     "y": 383
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e20",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 332.67
+    },
+    {
+     "x": 306,
+     "y": 332.67
+    },
+    {
+     "x": 306,
+     "y": 227
+    },
+    {
+     "x": 472,
+     "y": 227
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e21",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 384
+    },
+    {
+     "x": 306,
+     "y": 384
+    },
+    {
+     "x": 306,
+     "y": 630
+    },
+    {
+     "x": 472,
+     "y": 630
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e22",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 548
+    },
+    {
+     "x": 296,
+     "y": 548
+    },
+    {
+     "x": 296,
+     "y": 663
+    },
+    {
+     "x": 472,
+     "y": 663
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e30",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 367.33
+    },
+    {
+     "x": 326,
+     "y": 367.33
+    },
+    {
+     "x": 326,
+     "y": 490
+    },
+    {
+     "x": 472,
+     "y": 490
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e31",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 523
+    },
+    {
+     "x": 472,
+     "y": 523
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e32",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 316
+    },
+    {
+     "x": 296,
+     "y": 316
+    },
+    {
+     "x": 296,
+     "y": 103
+    },
+    {
+     "x": 472,
+     "y": 103
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e33",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 70
+    },
+    {
+     "x": 472,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about adding requirements in the document (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor.",
+  "title": "Requirements editor: adding requirements in the document"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Each section SHALL end with an inline \"+ requirement\" control. The Add Requirement bar SHALL be removed. Requirements SHALL have no inline add handles; adding to a requirement uses its action palette.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 472,
+    "y": 317
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<RQE-17> InlineAdd",
+   "props": {
+    "documentation": "Each section SHALL end with an inline \"+ requirement\" control. The Add Requirement bar SHALL be removed. Requirements SHALL have no inline add handles; adding to a requirement uses its action palette.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "InlineAdd",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::InlineAdd",
+    "shortName": "RQE-17"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Right-clicking the background or the space between two items SHALL open a palette at the pointer with Requirement, Child Requirement, and Package. Choosing one SHALL show a ghost following the pointer and open a gap with live shifting at each allowed position, including the nesting level. Disallowed positions SHALL show no gap.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 472,
+    "y": 177
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<RQE-19> RightClickPaletteWithGhost",
+   "props": {
+    "documentation": "Right-clicking the background or the space between two items SHALL open a palette at the pointer with Requirement, Child Requirement, and Package. Choosing one SHALL show a ghost following the pointer and open a gap with live shifting at each allowed position, including the nesting level. Disallowed positions SHALL show no gap.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RightClickPaletteWithGhost",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::RightClickPaletteWithGhost",
+    "shortName": "RQE-19"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A click SHALL confirm the position and open inline inputs for id and name; the SysML SHALL be written once they are confirmed (model edit, saved at once). Escape SHALL cancel at any point and write nothing.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 472,
+    "y": 597
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<RQE-20> ConfirmAPlacedRequirement",
+   "props": {
+    "documentation": "A click SHALL confirm the position and open inline inputs for id and name; the SysML SHALL be written once they are confirmed (model edit, saved at once). Escape SHALL cancel at any point and write nothing.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ConfirmAPlacedRequirement",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::ConfirmAPlacedRequirement",
+    "shortName": "RQE-20"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Right-clicking a requirement in the document or matrix view, or pressing the context-menu key or Shift+F10 on it, SHALL open a palette with every action on it: Add, Trace, Show in Diagram, Hide and Show children, Move up and down, Nest and Un-nest, Rename, Reveal in Model view and Delete. Items that do not apply SHALL be disabled.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 472,
+    "y": 457
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<RQE-30> RequirementActionPalette",
+   "props": {
+    "documentation": "Right-clicking a requirement in the document or matrix view, or pressing the context-menu key or Shift+F10 on it, SHALL open a palette with every action on it: Add, Trace, Show in Diagram, Hide and Show children, Move up and down, Nest and Un-nest, Rename, Reveal in Model view and Delete. Items that do not apply SHALL be disabled.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RequirementActionPalette",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::RequirementActionPalette",
+    "shortName": "RQE-30"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The palette's Add menu SHALL offer child, sibling, assume, require, subject, attribute, stakeholder and framed concern. Its Trace menu SHALL offer satisfied by, verified by and derive from, and one Remove derivation item for each derivation of the requirement.",
+   "geometry": {
+    "h": 100,
+    "w": 271,
+    "x": 472,
+    "y": 37
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<RQE-31> AddAndTraceMenusOfThePalette",
+   "props": {
+    "documentation": "The palette's Add menu SHALL offer child, sibling, assume, require, subject, attribute, stakeholder and framed concern. Its Trace menu SHALL offer satisfied by, verified by and derive from, and one Remove derivation item for each derivation of the requirement.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AddAndTraceMenusOfThePalette",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::AddAndTraceMenusOfThePalette",
+    "shortName": "RQE-31"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor panel: opens the Table, Document and Configurations views, checks and runs every request of the page through the model service, exports the document and the matrix and copies the document annotations library.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 473
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "RequirementsHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The editor panel: opens the Table, Document and Configurations views, checks and runs every request of the page through the model service, exports the document and the matrix and copies the document annotations library.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsHost",
+    "qualifiedName": "ExtensionHostStructure::RequirementsHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 28,
+    "y": 300
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "RequirementsPage",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsPage",
+    "qualifiedName": "RequirementsWebviewStructure::RequirementsPage"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans for the requirements editor: verify and derivation links, sections and paragraphs of a requirements document, and the parts of a requirement.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 21,
+    "y": 20
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "RequirementEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans for the requirements editor: verify and derivation links, sections and paragraphs of a requirements document, and the parts of a requirement.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementEdits",
+    "qualifiedName": "RustCoreEditStructure::RequirementEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqRequirementsEditor::RequirementsEditorCapability"
+}

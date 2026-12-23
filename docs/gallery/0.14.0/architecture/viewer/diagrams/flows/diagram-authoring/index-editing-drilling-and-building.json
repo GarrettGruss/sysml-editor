@@ -1,0 +1,864 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which flows are there for diagram authoring?\nThe flows of creating and editing diagrams: create, save, move, edit the model from a diagram, undo, arrange, groups, drill-down, build the list, keyboard and a file that changes on disk.",
+  "title": "Diagram authoring: editing, drilling and building"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modelEditing : ModelEditing",
+      "diagramEditor : DiagramEditor"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modelEditing",
+        "qualifiedName": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::modelEditing",
+        "type": "ExtensionHostStructure::ModelEditing"
+       },
+       "qualifiedName": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::modelEditing"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "diagramEditor",
+        "qualifiedName": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::diagramEditor",
+        "type": "ExtensionHostDiagramStructure::DiagramEditor"
+       },
+       "qualifiedName": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail::diagramEditor"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "Write the planned text to the files, bring the open diagrams along and draw again: the text is saved first, then the diagram follows, and one undo step takes both back.",
+   "geometry": {
+    "h": 154,
+    "w": 259,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n10",
+   "keyword": "«action def»",
+   "label": "SaveEditAndFollowDetail",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Write the planned text to the files, bring the open diagrams along and draw again: the text is saved first, then the diagram follows, and one undo step takes both back.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "SaveEditAndFollowDetail",
+    "qualifiedName": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "attributes",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "page : DiagramWebview",
+      "host : ExtensionHost",
+      "server : LanguageServer",
+      "core : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "page",
+        "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::page",
+        "type": "DiagramWebviewStructure::DiagramWebview"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::page"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "server",
+        "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::server",
+        "type": "LanguageServerStructure::LanguageServer"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::server"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "core",
+        "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::core",
+        "type": "RustCoreStructure::RustCore"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::core"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "editIsAllowed : Boolean"
+     ],
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "editAllowed"
+     ],
+     "title": "decides"
+    }
+   ],
+   "doc": "The page sends the gesture, the extension checks it, refuses what is not allowed, and otherwise asks the server for a plan; the core plans the text edits, and the extension saves them and draws again.",
+   "geometry": {
+    "h": 278,
+    "w": 255,
+    "x": 319,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«action def»",
+   "label": "EditModelFromDiagramFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page sends the gesture, the extension checks it, refuses what is not allowed, and otherwise asks the server for a plan; the core plans the text edits, and the extension saves them and draws again.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "EditModelFromDiagramFlow",
+    "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "page : DiagramWebview",
+      "host : ExtensionHost",
+      "server : LanguageServer",
+      "core : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "page",
+        "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramSequence::page",
+        "type": "DiagramWebviewStructure::DiagramWebview"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramSequence::page"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramSequence::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramSequence::host"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "server",
+        "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramSequence::server",
+        "type": "LanguageServerStructure::LanguageServer"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramSequence::server"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "core",
+        "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramSequence::core",
+        "type": "RustCoreStructure::RustCore"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramSequence::core"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The messages of a model edit from a diagram, in order: gesture, plan request, plan, and the new view model.",
+   "geometry": {
+    "h": 186,
+    "w": 234,
+    "x": 614,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "EditModelFromDiagramSequence",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The messages of a model edit from a diagram, in order: gesture, plan request, plan, and the new view model.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EditModelFromDiagramSequence",
+    "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramSequence"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "attributes",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "panel : DiagramEditorPanel",
+      "service : ModelService",
+      "editHost : ModelEditHost",
+      "views : DiagramViewModel",
+      "renderer : Renderer"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "panel",
+        "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::panel",
+        "type": "ExtensionHostDiagramStructure::DiagramEditorPanel"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::panel"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "service",
+        "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::service",
+        "type": "ExtensionHostStructure::ModelService"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::service"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "editHost",
+        "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::editHost",
+        "type": "ExtensionHostStructure::ModelEditHost"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::editHost"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "views",
+        "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::views",
+        "type": "ExtensionHostDiagramStructure::DiagramViewModel"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::views"
+      },
+      "5": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "renderer",
+        "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::renderer",
+        "type": "DiagramWebviewStructure::Renderer"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::renderer"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "textIsUnchanged : Boolean"
+     ],
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "textStillFits"
+     ],
+     "title": "decides"
+    }
+   ],
+   "doc": "VS Code calls the undo step that the diagram recorded; the model service computes the reverse text edits and checks them against the current text; if they still fit, they are written and saved and the diagram follows.",
+   "geometry": {
+    "h": 294,
+    "w": 257,
+    "x": 888,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«action def»",
+   "label": "UndoModelEditFromDiagramFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "VS Code calls the undo step that the diagram recorded; the model service computes the reverse text edits and checks them against the current text; if they still fit, they are written and saved and the diagram follows.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "UndoModelEditFromDiagramFlow",
+    "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "attributes",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "page : DiagramWebview",
+      "host : ExtensionHost"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "page",
+        "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::page",
+        "type": "DiagramWebviewStructure::DiagramWebview"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::page"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::host"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "nothingInside : Boolean",
+      "severalDiagrams : Boolean",
+      "oneDiagram : Boolean",
+      "existingPicked : Boolean",
+      "newPicked : Boolean"
+     ],
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "whatIsInside",
+      "pickedDiagram"
+     ],
+     "title": "decides"
+    }
+   ],
+   "doc": "The page sends Open Inside, the extension finds the diagrams rooted at the element (or its definition) and opens one, asks which when there are several, makes one when something is inside but nothing is drawn, or says that nothing is inside; the page shows the path.",
+   "geometry": {
+    "h": 326,
+    "w": 253,
+    "x": 1185,
+    "y": 20
+   },
+   "id": "n5",
+   "keyword": "«action def»",
+   "label": "DrillDownFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page sends Open Inside, the extension finds the diagrams rooted at the element (or its definition) and opens one, asks which when there are several, makes one when something is inside but nothing is drawn, or says that nothing is inside; the page shows the path.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "DrillDownFlow",
+    "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "attributes",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "page : DiagramWebview",
+      "host : ExtensionHost"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "page",
+        "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::page",
+        "type": "DiagramWebviewStructure::DiagramWebview"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::page"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::host"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "parentKnown : Boolean"
+     ],
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "hasParent"
+     ],
+     "title": "decides"
+    }
+   ],
+   "doc": "The page sends Go Up, the extension finds where the tab came from (or the diagram that holds the root element) and opens it with the node selected; the page shows the path again.",
+   "geometry": {
+    "h": 246,
+    "w": 259,
+    "x": 20,
+    "y": 386
+   },
+   "id": "n6",
+   "keyword": "«action def»",
+   "label": "GoUpFromInsideFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page sends Go Up, the extension finds where the tab came from (or the diagram that holds the root element) and opens it with the node selected; the page shows the path again.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "GoUpFromInsideFlow",
+    "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "attributes",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "host : ExtensionHost",
+      "mcp : McpServer",
+      "server : LanguageServer",
+      "core : RustCore",
+      "page : DiagramWebview"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::host"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "mcp",
+        "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::mcp",
+        "type": "McpServerStructure::McpServer"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::mcp"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "server",
+        "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::server",
+        "type": "LanguageServerStructure::LanguageServer"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::server"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "core",
+        "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::core",
+        "type": "RustCoreStructure::RustCore"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::core"
+      },
+      "5": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "page",
+        "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::page",
+        "type": "DiagramWebviewStructure::DiagramWebview"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::page"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "editorHasUnsavedChanges : Boolean",
+      "moreDiagramsInList : Boolean"
+     ],
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "diagramHasUnsavedEdits",
+      "moreDiagrams"
+     ],
+     "title": "decides"
+    }
+   ],
+   "doc": "The extension runs the build tool; the server and the core plan which files to write; for each diagram the extension writes the file and has the page lay it out in a hidden panel when the diagram is closed; a diagram open with unsaved changes (also one whose file was deleted) is skipped and reported, a listed file deleted under an open editor without changes is written again, and the build goes on with the next.",
+   "geometry": {
+    "h": 326,
+    "w": 254,
+    "x": 319,
+    "y": 386
+   },
+   "id": "n7",
+   "keyword": "«action def»",
+   "label": "BuildDiagramListFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension runs the build tool; the server and the core plan which files to write; for each diagram the extension writes the file and has the page lay it out in a hidden panel when the diagram is closed; a diagram open with unsaved changes (also one whose file was deleted) is skipped and reported, a listed file deleted under an open editor without changes is written again, and the build goes on with the next.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "BuildDiagramListFlow",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "host : ExtensionHost",
+      "mcp : McpServer",
+      "server : LanguageServer",
+      "core : RustCore",
+      "page : DiagramWebview"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence::host"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "mcp",
+        "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence::mcp",
+        "type": "McpServerStructure::McpServer"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence::mcp"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "server",
+        "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence::server",
+        "type": "LanguageServerStructure::LanguageServer"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence::server"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "core",
+        "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence::core",
+        "type": "RustCoreStructure::RustCore"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence::core"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "page",
+        "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence::page",
+        "type": "DiagramWebviewStructure::DiagramWebview"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence::page"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The messages of Build Diagrams, in order: the call is routed to the server, the core plans the files, and for each diagram the extension writes the file and the page lays it out.",
+   "geometry": {
+    "h": 202,
+    "w": 259,
+    "x": 613,
+    "y": 386
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "BuildDiagramListSequence",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The messages of Build Diagrams, in order: the call is routed to the server, the core plans the files, and for each diagram the extension writes the file and the page lays it out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "BuildDiagramListSequence",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "attributes",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "panel : DiagramEditorPanel",
+      "diagramState : DiagramState",
+      "views : DiagramViewModel"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "panel",
+        "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::panel",
+        "type": "ExtensionHostDiagramStructure::DiagramEditorPanel"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::panel"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "diagramState",
+        "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::diagramState",
+        "type": "ExtensionHostDiagramStructure::DiagramState"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::diagramState"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "views",
+        "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::views",
+        "type": "ExtensionHostDiagramStructure::DiagramViewModel"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::views"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "diagramIsClean : Boolean"
+     ],
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "hasUnsavedChanges"
+     ],
+     "title": "decides"
+    }
+   ],
+   "doc": "The file watcher tells the editor, the state decides by the unsaved count whether the diagram may be reloaded, and a reload is checked against the model and drawn again.",
+   "geometry": {
+    "h": 262,
+    "w": 301,
+    "x": 912,
+    "y": 386
+   },
+   "id": "n9",
+   "keyword": "«action def»",
+   "label": "KeepDiagramEditsWhenFileChangesOnDiskFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The file watcher tells the editor, the state decides by the unsaved count whether the diagram may be reloaded, and a reload is checked against the model and drawn again.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "KeepDiagramEditsWhenFileChangesOnDiskFlow",
+    "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "FlowDiagramAuthoring"
+}

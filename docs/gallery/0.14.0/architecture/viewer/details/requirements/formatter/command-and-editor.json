@@ -1,0 +1,536 @@
+{
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-18> FormatAWholeProjectInTheEditor"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "FormatService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-18> FormatAWholeProjectInTheEditor"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-19> ListFilesToFormatInTheEditor"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "FormatService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-19> ListFilesToFormatInTheEditor"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "CheckReport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-21> FormattingDriftReport"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "CheckAndFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-21> FormattingDriftReport"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Manifest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-22> DriftLevel"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "CheckReport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-22> DriftLevel"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "CheckAndFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-22> DriftLevel"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "CheckAndFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-13> FormatCommand"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "CheckAndFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-14> CheckMode"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "CheckAndFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-15> StandardInput"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Dispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-16> ExistingCommandName"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "FormatService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-17> EditorFormatting"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Activation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-17> EditorFormatting"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "A project SHALL be able to set `[format] check` in `sysml.toml` to `\"off\"`, `\"hint\"`, `\"warn\"` or `\"error\"`, and drift SHALL then be left out or counted at that level.",
+  "kind": "requirement",
+  "name": "DriftLevel",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::DriftLevel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "CheckAndFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "CheckReport"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Manifest"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "check, the problem list after writing text, and fmt, which formats the project's own files. Its error helpers are shared by the other command groups.",
+  "kind": "part def",
+  "name": "CheckAndFormat",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::CheckAndFormat",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-13> FormatCommand"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-14> CheckMode"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-15> StandardInput"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-21> FormattingDriftReport"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-22> DriftLevel"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+  "kind": "part def",
+  "name": "Dispatch",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::Dispatch",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-16> ExistingCommandName"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+  "kind": "part def",
+  "name": "Activation",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::Activation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-17> EditorFormatting"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "Sends edit intents to the server as plan requests, saves renamed files, formats the project, brings open documents up to date with disk, tells the user about changes on disk and says which workspace files belong to the model.",
+  "kind": "part def",
+  "name": "EditRequests",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::EditRequests",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-18> FormatAWholeProjectInTheEditor"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-19> ListFilesToFormatInTheEditor"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "Answers the formatting requests: whole file, range and project.",
+  "kind": "part def",
+  "name": "FormatService",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::FormatService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-17> EditorFormatting"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-18> FormatAWholeProjectInTheEditor"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-19> ListFilesToFormatInTheEditor"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "Builds the one problem list an author reads after writing text: validation, the rule that a usage must not change an inherited feature, duplicate and shadowed names across files, DoDAF plan gaps, rename hints and layout drift, each problem with a fix hint.",
+  "kind": "part def",
+  "name": "CheckReport",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::CheckReport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-21> FormattingDriftReport"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-22> DriftLevel"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "Parses and checks sysml.toml and reads and writes sysml.lock with content hashes.",
+  "kind": "part def",
+  "name": "Manifest",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Manifest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-22> DriftLevel"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The CLI SHALL provide `sysml fmt [PATHS]`, which rewrites the project's own files that differ and reports the counts of checked, changed and skipped files. It SHALL exit with 1 when a file was skipped. Dependencies, the standard library and files outside the project's scope SHALL NOT be written.",
+  "kind": "requirement",
+  "name": "FormatCommand",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::FormatCommand",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "CheckAndFormat"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "`sysml fmt --check` SHALL write nothing, list the files that would change, and exit with 1 when any would change or was skipped.",
+  "kind": "requirement",
+  "name": "CheckMode",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::CheckMode",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "CheckAndFormat"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "`sysml fmt --stdin` SHALL read one text from standard input and write the formatted text to standard output, writing no file.",
+  "kind": "requirement",
+  "name": "StandardInput",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::StandardInput",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "CheckAndFormat"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "`sysml format`, with or without `--check` or `--write`, SHALL keep working as another name of `sysml fmt`.",
+  "kind": "requirement",
+  "name": "ExistingCommandName",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::ExistingCommandName",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Dispatch"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Format Document, Format Selection and `editor.formatOnSave` SHALL work for the project's own `.sysml` and `.kerml` files. Files of dependencies and libraries SHALL NOT be changed. The extension SHALL NOT turn format on save on by default.",
+  "kind": "requirement",
+  "name": "EditorFormatting",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::EditorFormatting",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Activation"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "FormatService"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The extension SHALL offer a command that formats every file of the current project that differs, as one edit that can be undone, saves them, and reports how many files changed and how many were skipped for syntax errors.",
+  "kind": "requirement",
+  "name": "FormatAWholeProjectInTheEditor",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::FormatAWholeProjectInTheEditor",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EditRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "FormatService"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The extension SHALL offer a command that lists the files of the current project that formatting would change, and the files skipped for syntax errors, and changes nothing.",
+  "kind": "requirement",
+  "name": "ListFilesToFormatInTheEditor",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::ListFilesToFormatInTheEditor",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EditRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "FormatService"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "`sysml check` SHALL report each file that `sysml fmt` would change as a hint `format-drift` that names the command to run. A hint SHALL NOT change the exit code of `sysml check`, with or without `--strict`.",
+  "kind": "requirement",
+  "name": "FormattingDriftReport",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::FormattingDriftReport",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "CheckAndFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "CheckReport"
+   }
+  ]
+ }
+}

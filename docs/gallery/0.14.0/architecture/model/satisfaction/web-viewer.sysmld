@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "WebViewerStructure::WebViewer",
+  "sources": [
+    "logical/requirements/web-viewer.sysml",
+    "logical/structure/web-viewer.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "WebViewerStructure::WebViewer",
+      "x": 20,
+      "y": 20,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqWebViewer::WebViewerCapability",
+      "x": 467,
+      "y": 20,
+      "w": 238,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability",
+          "WebViewerStructure::WebViewer"
+        ]
+      },
+      "source": "n1",
+      "target": "n2",
+      "points": [
+        {
+          "x": 275,
+          "y": 70
+        },
+        {
+          "x": 467,
+          "y": 70
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "Which capabilities does Web viewer serve?",
+    "title": "Web viewer: the capabilities it serves"
+  }
+}

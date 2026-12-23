@@ -1,0 +1,242 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n6:n2",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 269,
+     "y": 174
+    },
+    {
+     "x": 467,
+     "y": 174
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "allocation",
+   "target": "n2"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n7:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 269,
+     "y": 294
+    },
+    {
+     "x": 467,
+     "y": 294
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "allocation",
+   "target": "n4"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n3",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 278,
+     "y": 41
+    },
+    {
+     "x": 476,
+     "y": 41
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Api own?",
+  "title": "Code ownership: Api"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 135,
+    "x": 467,
+    "y": 151
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "crates__sysml_core",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core",
+    "qualifiedName": "PhysicalModel::crates__sysml_core"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 180,
+    "x": 476,
+    "y": 39
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__apply",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__apply",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__apply"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 208,
+    "x": 467,
+    "y": 271
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__model_api",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__model_api",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__model_api"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Runs many tool operations as one all-or-nothing transaction over one snapshot.",
+   "geometry": {
+    "h": 84,
+    "w": 258,
+    "x": 20,
+    "y": 20
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "BatchApply",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Runs many tool operations as one all-or-nothing transaction over one snapshot.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "BatchApply",
+    "qualifiedName": "RustCoreEditStructure::BatchApply"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The crate root: the list of its public modules and the small shared types for a position, a severity and a diagnostic.",
+   "geometry": {
+    "h": 100,
+    "w": 249,
+    "x": 20,
+    "y": 124
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "Facade",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The crate root: the list of its public modules and the small shared types for a position, a severity and a diagnostic.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Facade",
+    "qualifiedName": "RustCoreEditStructure::Facade"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The model requests of the language server in plain JSON: tree by ID, element details, validation and the whole model of documents.",
+   "geometry": {
+    "h": 100,
+    "w": 249,
+    "x": 20,
+    "y": 244
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "ModelApi",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The model requests of the language server in plain JSON: tree by ID, element details, validation and the whole model of documents.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelApi",
+    "qualifiedName": "RustCoreEditStructure::ModelApi"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "RustCoreEditStructure::Api"
+}

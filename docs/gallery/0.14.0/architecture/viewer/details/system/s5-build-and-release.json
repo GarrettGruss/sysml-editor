@@ -1,0 +1,323 @@
+{
+ "e17": {
+  "kind": "interface",
+  "name": "toolContractReading",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildRelease : BuildRelease"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "mcpServer : McpServer"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "interface",
+  "name": "extensionBundle",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildRelease : BuildRelease"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "extensionHost : ExtensionHost"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "interface",
+  "name": "diagramPageBundle",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildRelease : BuildRelease"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramWebview : DiagramWebview"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "buildCommandLineInvocation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildRelease : BuildRelease"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "cli : Cli"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "interface",
+  "name": "requirementsPageBundle",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildRelease : BuildRelease"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "requirementsWebview : RequirementsWebview"
+   }
+  ]
+ },
+ "e21": {
+  "kind": "interface",
+  "name": "previewPageBundle",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildRelease : BuildRelease"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "markdownPreview : MarkdownPreview"
+   }
+  ]
+ },
+ "e22": {
+  "kind": "interface",
+  "name": "viewerPageBundle",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildRelease : BuildRelease"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "webViewer : WebViewer"
+   }
+  ]
+ },
+ "e23": {
+  "kind": "interface",
+  "name": "binaryBuild",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildRelease : BuildRelease"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "cli : Cli"
+   }
+  ]
+ },
+ "e24": {
+  "kind": "interface",
+  "name": "galleryPublishing",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildRelease : BuildRelease"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "webViewer : WebViewer"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The SysML Editor lets people and AI agents write, check and draw SysML v2 models in VS Code or from a command line. SysML v2 is the modelling language of systems engineering; a model is shown as text, diagrams and requirements tables. One principle governs every change to a model: the server plans it as text edits, the editor applies them (without an editor, the server, the command line or the bridge write the files themselves) and the text is saved at once, so the text and the graphical editors never disagree; only the layout and style of a diagram stay in memory until the diagram is saved. It is made of eleven subsystems that run in a few programs. Five parts are one program, the binary sysml: the core library, the language server, the command line, the physical tool and the Rust bridge of the agent server. VS Code's extension starts it as the language server, once for each VS Code window; a person, script, pipeline or agent starts it for one command, or an agent starts it as the bridge (sysml mcp). The extension host and most of the agent server are one Node.js program in each VS Code window. The pages run in sandboxed windows: the host opens four (the diagram and requirements pages, which are subsystems, and the Properties and Search views, which belong to the host), VS Code itself opens the Markdown preview and loads the plugin and script that the extension adds, and the gallery viewer is a page in a browser. The Node bridge (dist/mcp-bridge.js) is a small separate program that an agent starts. Building and releasing run on GitHub and on a developer's computer.",
+  "kind": "part def",
+  "name": "SysMLEditor",
+  "owner": "SystemStructure",
+  "qualifiedName": "SystemStructure::SysMLEditor"
+ },
+ "n2": {
+  "documentation": "The command line: the same model operations as the editor, as the program sysml, for people, scripts, pipelines and agents.",
+  "kind": "part",
+  "name": "cli",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::cli",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "buildRelease : BuildRelease"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "buildRelease : BuildRelease"
+   }
+  ],
+  "type": "Cli"
+ },
+ "n3": {
+  "documentation": "The extension host: the part of the VS Code extension that runs as a Node.js program inside VS Code. It owns the commands, the model tree and the editors, and it opens the pages. It also creates the agent server when it activates, and every command of the extension registers through src/command-events.ts, which the agent server's UI driver owns.",
+  "kind": "part",
+  "name": "extensionHost",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::extensionHost",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "buildRelease : BuildRelease"
+   }
+  ],
+  "type": "ExtensionHost"
+ },
+ "n4": {
+  "documentation": "The diagram page: a page, that is a web program in a sandboxed window with no access to the model, which draws a diagram and sends what the user does to the extension host.",
+  "kind": "part",
+  "name": "diagramWebview",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::diagramWebview",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "buildRelease : BuildRelease"
+   }
+  ],
+  "type": "DiagramWebview"
+ },
+ "n5": {
+  "documentation": "The requirements page: a page that draws the requirements document and tables and sends what the user does to the extension host.",
+  "kind": "part",
+  "name": "requirementsWebview",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::requirementsWebview",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "buildRelease : BuildRelease"
+   }
+  ],
+  "type": "RequirementsWebview"
+ },
+ "n6": {
+  "documentation": "The Markdown preview support: it draws diagrams that a Markdown file links, inside the Markdown preview of VS Code.",
+  "kind": "part",
+  "name": "markdownPreview",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::markdownPreview",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "buildRelease : BuildRelease"
+   }
+  ],
+  "type": "MarkdownPreview"
+ },
+ "n7": {
+  "documentation": "The gallery viewer: a read-only page for a browser that shows the diagrams of an acceptance run, and the scripts that build the gallery of all runs.",
+  "kind": "part",
+  "name": "webViewer",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::webViewer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "buildRelease : BuildRelease"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "buildRelease : BuildRelease"
+   }
+  ],
+  "type": "WebViewer"
+ },
+ "n8": {
+  "documentation": "The agent server: it offers the model tools to AI agents over MCP, through a bridge or over HTTP (see AgentToolBridge and AgentToolHttp in Context), registers its tools with VS Code's own agent features, and also holds the tools that drive the editor's own pages for tests and the tutor. The extension host creates this server, and the commands of the whole extension register through its file src/command-events.ts.",
+  "kind": "part",
+  "name": "mcpServer",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::mcpServer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "buildRelease : BuildRelease"
+   }
+  ],
+  "type": "McpServer"
+ },
+ "n9": {
+  "documentation": "The build and release tooling: the bundler, the packaging, the install script, the parser parity gate and the workflows that run on GitHub.",
+  "kind": "part",
+  "name": "buildRelease",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::buildRelease",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramWebview : DiagramWebview"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "extensionHost : ExtensionHost"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "markdownPreview : MarkdownPreview"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "mcpServer : McpServer"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "requirementsWebview : RequirementsWebview"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "webViewer : WebViewer"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "webViewer : WebViewer"
+   }
+  ],
+  "type": "BuildRelease"
+ }
+}

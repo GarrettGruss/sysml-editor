@@ -1,0 +1,177 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "RustCoreStructure::RustCore",
+  "sources": [
+    "logical/requirements/dodaf-document.sysml",
+    "logical/requirements/dodaf-library.sysml",
+    "logical/requirements/dodaf-tables.sysml",
+    "logical/requirements/requirements-editor.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "RustCoreStructure::RustCore",
+      "x": 20,
+      "y": 42,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqDodafDocument::DodafDocumentCapability",
+      "x": 469,
+      "y": 268,
+      "w": 249,
+      "h": 84
+    },
+    {
+      "id": "n3",
+      "ref": "ReqDodafLibrary::DodafLibraryCapability",
+      "x": 469,
+      "y": 392,
+      "w": 247,
+      "h": 84
+    },
+    {
+      "id": "n4",
+      "ref": "ReqDodafTables::DodafTablesCapability",
+      "x": 469,
+      "y": 20,
+      "w": 247,
+      "h": 84
+    },
+    {
+      "id": "n5",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability",
+      "x": 469,
+      "y": 144,
+      "w": 255,
+      "h": 84
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqDodafDocument",
+        "kind": "satisfy",
+        "ends": [
+          "DodafDocumentCapability",
+          "RustCoreStructure::RustCore"
+        ]
+      },
+      "source": "n1",
+      "target": "n2",
+      "points": [
+        {
+          "x": 277,
+          "y": 106
+        },
+        {
+          "x": 303,
+          "y": 106
+        },
+        {
+          "x": 303,
+          "y": 289
+        },
+        {
+          "x": 469,
+          "y": 289
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqDodafLibrary",
+        "kind": "satisfy",
+        "ends": [
+          "DodafLibraryCapability",
+          "RustCoreStructure::RustCore"
+        ]
+      },
+      "source": "n1",
+      "target": "n3",
+      "points": [
+        {
+          "x": 277,
+          "y": 126
+        },
+        {
+          "x": 293,
+          "y": 126
+        },
+        {
+          "x": 293,
+          "y": 413
+        },
+        {
+          "x": 469,
+          "y": 413
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqDodafTables",
+        "kind": "satisfy",
+        "ends": [
+          "DodafTablesCapability",
+          "RustCoreStructure::RustCore"
+        ]
+      },
+      "source": "n1",
+      "target": "n4",
+      "points": [
+        {
+          "x": 277,
+          "y": 66
+        },
+        {
+          "x": 469,
+          "y": 66
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability",
+          "RustCoreStructure::RustCore"
+        ]
+      },
+      "source": "n1",
+      "target": "n5",
+      "points": [
+        {
+          "x": 277,
+          "y": 86
+        },
+        {
+          "x": 313,
+          "y": 86
+        },
+        {
+          "x": 313,
+          "y": 165
+        },
+        {
+          "x": 469,
+          "y": 165
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "Which capabilities does Rust core serve in the area requirements, dodaf and physical model?\nRust core also helps to satisfy Accessibility through its leaves (see their requirement views).",
+    "title": "Rust core: the capabilities it serves (requirements, dodaf and physical model)"
+  }
+}

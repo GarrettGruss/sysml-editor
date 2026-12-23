@@ -1,0 +1,574 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqFormatter::FormatterCapability",
+  "sources": [
+    "logical/requirements/formatter.sysml",
+    "logical/structure/cli.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/language-server.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "ReqFormatter::FormatterCapability::DriftLevel",
+      "x": 469,
+      "y": 997,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "CliStructure::CheckAndFormat",
+      "x": 22,
+      "y": 717,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "CliStructure::Dispatch",
+      "x": 20,
+      "y": 20,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ExtensionHostStructure::Activation",
+      "x": 740,
+      "y": 20,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "ExtensionHostStructure::EditRequests",
+      "x": 737,
+      "y": 317,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "LanguageServerStructure::FormatService",
+      "x": 741,
+      "y": 168,
+      "w": 253,
+      "h": 84
+    },
+    {
+      "id": "n16",
+      "ref": "RustCoreStructure::CheckReport",
+      "x": 20,
+      "y": 890,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "RustCoreStructure::Manifest",
+      "x": 30,
+      "y": 1030,
+      "w": 247,
+      "h": 84
+    },
+    {
+      "id": "n2",
+      "ref": "ReqFormatter::FormatterCapability::FormatCommand",
+      "x": 469,
+      "y": 577,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqFormatter::FormatterCapability::CheckMode",
+      "x": 469,
+      "y": 717,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqFormatter::FormatterCapability::StandardInput",
+      "x": 469,
+      "y": 437,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqFormatter::FormatterCapability::ExistingCommandName",
+      "x": 472,
+      "y": 20,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqFormatter::FormatterCapability::EditorFormatting",
+      "x": 1186,
+      "y": 37,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqFormatter::FormatterCapability::FormatAWholeProjectInTheEditor",
+      "x": 1186,
+      "y": 177,
+      "w": 271,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqFormatter::FormatterCapability::ListFilesToFormatInTheEditor",
+      "x": 1186,
+      "y": 317,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqFormatter::FormatterCapability::FormattingDriftReport",
+      "x": 469,
+      "y": 857,
+      "w": 251,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::FormatAWholeProjectInTheEditor",
+          "ExtensionHostStructure::EditRequests"
+        ]
+      },
+      "source": "n14",
+      "target": "n7",
+      "points": [
+        {
+          "x": 994,
+          "y": 333
+        },
+        {
+          "x": 1010,
+          "y": 333
+        },
+        {
+          "x": 1010,
+          "y": 243
+        },
+        {
+          "x": 1186,
+          "y": 243
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::FormatAWholeProjectInTheEditor",
+          "LanguageServerStructure::FormatService"
+        ]
+      },
+      "source": "n15",
+      "target": "n7",
+      "points": [
+        {
+          "x": 994,
+          "y": 210
+        },
+        {
+          "x": 1186,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::ListFilesToFormatInTheEditor",
+          "ExtensionHostStructure::EditRequests"
+        ]
+      },
+      "source": "n14",
+      "target": "n8",
+      "points": [
+        {
+          "x": 994,
+          "y": 383
+        },
+        {
+          "x": 1186,
+          "y": 383
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::ListFilesToFormatInTheEditor",
+          "LanguageServerStructure::FormatService"
+        ]
+      },
+      "source": "n15",
+      "target": "n8",
+      "points": [
+        {
+          "x": 994,
+          "y": 231
+        },
+        {
+          "x": 1024,
+          "y": 231
+        },
+        {
+          "x": 1024,
+          "y": 350
+        },
+        {
+          "x": 1186,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::FormattingDriftReport",
+          "RustCoreStructure::CheckReport"
+        ]
+      },
+      "source": "n16",
+      "target": "n9",
+      "points": [
+        {
+          "x": 277,
+          "y": 923
+        },
+        {
+          "x": 469,
+          "y": 923
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::FormattingDriftReport",
+          "CliStructure::CheckAndFormat"
+        ]
+      },
+      "source": "n11",
+      "target": "n9",
+      "points": [
+        {
+          "x": 277,
+          "y": 784.33
+        },
+        {
+          "x": 303,
+          "y": 784.33
+        },
+        {
+          "x": 303,
+          "y": 861
+        },
+        {
+          "x": 429,
+          "y": 861
+        },
+        {
+          "x": 429,
+          "y": 890
+        },
+        {
+          "x": 469,
+          "y": 890
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::DriftLevel",
+          "RustCoreStructure::Manifest"
+        ]
+      },
+      "source": "n17",
+      "target": "n10",
+      "points": [
+        {
+          "x": 277,
+          "y": 1063
+        },
+        {
+          "x": 469,
+          "y": 1063
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::DriftLevel",
+          "RustCoreStructure::CheckReport"
+        ]
+      },
+      "source": "n16",
+      "target": "n10",
+      "points": [
+        {
+          "x": 277,
+          "y": 957
+        },
+        {
+          "x": 409,
+          "y": 957
+        },
+        {
+          "x": 409,
+          "y": 1038
+        },
+        {
+          "x": 469,
+          "y": 1038
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::DriftLevel",
+          "CliStructure::CheckAndFormat"
+        ]
+      },
+      "source": "n11",
+      "target": "n10",
+      "points": [
+        {
+          "x": 277,
+          "y": 801
+        },
+        {
+          "x": 293,
+          "y": 801
+        },
+        {
+          "x": 293,
+          "y": 892
+        },
+        {
+          "x": 419,
+          "y": 892
+        },
+        {
+          "x": 419,
+          "y": 1013
+        },
+        {
+          "x": 469,
+          "y": 1013
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::FormatCommand",
+          "CliStructure::CheckAndFormat"
+        ]
+      },
+      "source": "n11",
+      "target": "n2",
+      "points": [
+        {
+          "x": 277,
+          "y": 749.67
+        },
+        {
+          "x": 303,
+          "y": 749.67
+        },
+        {
+          "x": 303,
+          "y": 627
+        },
+        {
+          "x": 469,
+          "y": 627
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::CheckMode",
+          "CliStructure::CheckAndFormat"
+        ]
+      },
+      "source": "n11",
+      "target": "n3",
+      "points": [
+        {
+          "x": 277,
+          "y": 767
+        },
+        {
+          "x": 469,
+          "y": 767
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::StandardInput",
+          "CliStructure::CheckAndFormat"
+        ]
+      },
+      "source": "n11",
+      "target": "n4",
+      "points": [
+        {
+          "x": 277,
+          "y": 733
+        },
+        {
+          "x": 293,
+          "y": 733
+        },
+        {
+          "x": 293,
+          "y": 487
+        },
+        {
+          "x": 469,
+          "y": 487
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::ExistingCommandName",
+          "CliStructure::Dispatch"
+        ]
+      },
+      "source": "n12",
+      "target": "n5",
+      "points": [
+        {
+          "x": 280,
+          "y": 70
+        },
+        {
+          "x": 472,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::EditorFormatting",
+          "LanguageServerStructure::FormatService"
+        ]
+      },
+      "source": "n15",
+      "target": "n6",
+      "points": [
+        {
+          "x": 994,
+          "y": 184
+        },
+        {
+          "x": 1010,
+          "y": 184
+        },
+        {
+          "x": 1010,
+          "y": 103
+        },
+        {
+          "x": 1186,
+          "y": 103
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::EditorFormatting",
+          "ExtensionHostStructure::Activation"
+        ]
+      },
+      "source": "n13",
+      "target": "n6",
+      "points": [
+        {
+          "x": 994,
+          "y": 70
+        },
+        {
+          "x": 1186,
+          "y": 70
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about command and editor (formatter), and which parts do it?\nFMT: The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning.",
+    "title": "Formatter: command and editor"
+  }
+}

@@ -1,0 +1,331 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "modelSyntaxCalls",
+   "points": [
+    {
+     "x": 416.5,
+     "y": 172
+    },
+    {
+     "x": 416.5,
+     "y": 232
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "analysisSyntaxCalls",
+   "points": [
+    {
+     "x": 184,
+     "y": 255
+    },
+    {
+     "x": 362,
+     "y": 255
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "diagramsSyntaxCalls",
+   "points": [
+    {
+     "x": 189,
+     "y": 162
+    },
+    {
+     "x": 259.5,
+     "y": 162
+    },
+    {
+     "x": 259.5,
+     "y": 242
+    },
+    {
+     "x": 362,
+     "y": 242
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e4",
+   "label": "analysisModelCalls",
+   "points": [
+    {
+     "x": 184,
+     "y": 234
+    },
+    {
+     "x": 275.5,
+     "y": 234
+    },
+    {
+     "x": 275.5,
+     "y": 170
+    },
+    {
+     "x": 366,
+     "y": 170
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e5",
+   "label": "diagramsModelCalls",
+   "points": [
+    {
+     "x": 189,
+     "y": 137.5
+    },
+    {
+     "x": 366,
+     "y": 137.5
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e6",
+   "label": "projectModelCalls",
+   "points": [
+    {
+     "x": 176,
+     "y": 361
+    },
+    {
+     "x": 483,
+     "y": 361
+    },
+    {
+     "x": 483,
+     "y": 149
+    },
+    {
+     "x": 467,
+     "y": 149
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e7",
+   "label": "diagramsAnalysisCalls",
+   "points": [
+    {
+     "x": 120,
+     "y": 172
+    },
+    {
+     "x": 120,
+     "y": 232
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "interface",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How does the core turn text into a model and answer questions about it?",
+  "title": "Rust core: From text to answers"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Rust library that holds everything about SysML text: it reads text into a syntax tree, keeps the model of all files, checks it, plans edits as text changes, formats, reads project manifests, handles diagram files and runs the agent tools. It reads the model, manifest and diagram files of a workspace itself and writes sysml.lock, the ID file and migrated diagram files. It has no user interface and knows nothing of VS Code or the language server protocol.",
+   "geometry": {
+    "h": 374,
+    "w": 528,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "RustCore",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Rust library that holds everything about SysML text: it reads text into a syntax tree, keeps the model of all files, checks it, plans edits as text changes, formats, reads project manifests, handles diagram files and runs the agent tools. It reads the model, manifest and diagram files of a workspace itself and writes sysml.lock, the ID file and migrated diagram files. It has no user interface and knows nothing of VS Code or the language server protocol.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RustCore",
+    "qualifiedName": "RustCoreStructure::RustCore"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 109,
+    "x": 342,
+    "y": 212
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "syntax : Syntax",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "syntax",
+    "qualifiedName": "RustCoreStructure::RustCore::syntax",
+    "type": "Syntax"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 101,
+    "x": 346,
+    "y": 106
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "model : Model",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "model",
+    "qualifiedName": "RustCoreStructure::RustCore::model",
+    "type": "Model"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 128,
+    "x": 36,
+    "y": 212
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "analysis : Analysis",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "analysis",
+    "qualifiedName": "RustCoreStructure::RustCore::'analysis'",
+    "type": "Analysis"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 112,
+    "x": 44,
+    "y": 318
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "project : Project",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "project",
+    "qualifiedName": "RustCoreStructure::RustCore::project",
+    "type": "Project"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 139,
+    "x": 30,
+    "y": 106
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "diagrams : Diagrams",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagrams",
+    "qualifiedName": "RustCoreStructure::RustCore::diagrams",
+    "type": "Diagrams"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "RustCoreStructure::RustCore"
+}

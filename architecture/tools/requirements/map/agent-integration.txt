@@ -1,0 +1,101 @@
+L AGI-01 | StdioBridge | crates/sysml-cli/src/mcp.rs | mcp_config | sysml mcp forwards MCP messages to the workspace server @@ Extension-hosted MCP server
+L AGI-01 | SocketHub | crates/sysml-ls/src/hub.rs | Hub | the server's local socket that the bridge talks to @@ Extension-hosted MCP server
+L AGI-02 | AgentIntegration | src/agent-integration.ts | CHANNELS_SETTING | registers the tool set as Language Model Tools by channel setting @@ VS Code Language Model Tools channel
+L AGI-03 | ToolDispatch | crates/sysml-core/src/tools/read.rs | element_tree | list files, element tree and element details as JSON @@ Read model structure
+L AGI-04 | ToolDispatch | crates/sysml-core/src/tools/read.rs | validate | sysml_validate @@ Validate model
+L AGI-04 | SocketHub | crates/sysml-ls/src/hub.rs | tool_error | tools run on the server's unsaved text @@ Validate model
+L AGI-05 | AgentTools | schemas/mcp-tools.schema.json | outputSchema | the published tool contract with outputSchema @@ Published tool contract
+L AGI-05 | ToolDispatch | crates/sysml-core/src/tools/schema.rs | validate_schema | validate_schema checks input against the contract @@ Published tool contract
+L AGI-06 | DiagramTools | crates/sysml-core/src/tools/diagram_tools.rs | list | sysml_list_diagrams @@ List diagrams
+L AGI-07 | DiagramTools | crates/sysml-core/src/tools/diagram_tools.rs | read | sysml_read_diagram structure @@ Read diagram as structure and image
+L AGI-07 | DiagramAgentService | src/diagram/agent-service.ts | renderImage | PNG image drawn by the webview through the render queue @@ Read diagram as structure and image
+L AGI-08 | DiagramTools | crates/sysml-core/src/tools/diagram_tools.rs | create | sysml_create_diagram @@ Generate diagrams
+L AGI-09 | DiagramTools | crates/sysml-core/src/tools/diagram_tools.rs | remove | sysml_add_to_diagram and sysml_remove_from_diagram @@ Edit diagram contents
+L AGI-09 | DiagramAgentService | src/diagram/agent/diagram-tools.ts | layoutDiagram | sysml_layout_diagram @@ Edit diagram contents
+L AGI-10 | DiagramAgentService | src/diagram/agent-service.ts | edit | edits applied at once as one undo step @@ Agent diagram edits apply directly and are undoable
+L AGI-10 | DiagramTools | crates/sysml-core/src/tools/diagram_tools.rs | create | creation writes the file at once @@ Agent diagram edits apply directly and are undoable
+L AGI-11 | ModelMirror | src/client/server-index.ts | changedOnDisk | views refresh from model/changed on either channel @@ Live views reflect agent edits
+L AGI-12 | AgentTools | src/agent-tools/editor-surfaces.ts | SurfaceTracker | SurfaceTracker: the surface selections for sysml_get_editor_context @@ Read what the user is looking at
+L AGI-12 | DiagramAgentService | src/diagram/agent/diagram-tools.ts | getEditorContext | active diagram, pointer element and selection @@ Read what the user is looking at
+L AGI-13 | ToolDispatch | crates/sysml-core/src/tools/write.rs | call | write tools return plans of the shared planner @@ Behavior parity with the GUI
+L AGI-13 | AgentIntegration | src/client/tool-routing.ts | refusePlan | applies the plan through the same host as GUI edits @@ Behavior parity with the GUI
+L AGI-14 | ModelEditTools | crates/sysml-core/src/tools/edit_tools.rs | set_properties | create, delete, rename, set properties and relationship tools @@ Edit the model
+L AGI-15 | RequirementsTools | crates/sysml-core/src/tools/requirements_model.rs | document_markdown | the package as a requirements document in Markdown @@ Read requirements document
+L AGI-16 | RequirementsTools | crates/sysml-core/src/tools/requirements_tools.rs | create_requirement | sysml_create_requirement and the relationships @@ Edit requirements
+L AGI-16 | RequirementEdits | crates/sysml-core/src/edit/requirements.rs | plan_verify | satisfy, verify and derivation text like the editor @@ Edit requirements
+L AGI-17 | DiagramTools | crates/sysml-core/src/tools/diagram_model.rs | on_diagram | behaviour diagram kinds in the diagram model @@ Agent tools cover behaviour diagrams
+L AGI-18 | ModelEditTools | crates/sysml-core/src/tools/behavior_tools.rs | state_action | actions, states, successions, transitions and messages @@ Agent tools edit behaviour
+L AGI-18 | BehaviourEdits | crates/sysml-core/src/edit/behavior.rs | same | the same text as the behaviour diagrams @@ Agent tools edit behaviour
+L AGI-19 | ToolDispatch | crates/sysml-core/src/tools/read.rs | element_tree | direction of features in element reads @@ Feature direction in read tools
+L AGI-20 | RequirementsTools | crates/sysml-core/src/tools/requirements_model.rs | build_matrix | the verification matrix @@ Read verification matrix tool
+L AGI-21 | DiagramAgentService | src/diagram/agent/diagram-tools.ts | showHideMembers | format png or svg, show and hide parts, aspects, refusal when untrusted @@ Image format and aspect tools
+L AGI-22 | AgentTools | src/agent-tools/ui-tools.ts | uiToolDefinitions | UI-control tools behind the setting and trust @@ UI-control gate
+L AGI-22 | AgentIntegration | src/agent-ui-driver.ts | UI_CONTROL_SETTING | UI_CONTROL_SETTING and the SysML Agent UI log @@ UI-control gate
+L AGI-23 | AgentTools | src/agent-tools/ui-support.ts | isAllowedCommand | command allowlist and path rules @@ Allowlisted editor commands
+L AGI-24 | AgentTools | src/agent-tools/ui-tools.ts | DIAGRAM_GESTURES | sysml_ui_diagram gestures @@ Diagram webview actions
+L AGI-24 | AgentIntegration | src/agent-ui-driver.ts | UiDriverDeps | the driver that performs them in the open editor @@ Diagram webview actions
+L AGI-25 | AgentTools | src/agent-tools/ui-tools.ts | sysmlUiRequirements | sysml_ui_requirements @@ Requirements editor actions
+L AGI-25 | AgentIntegration | src/agent-ui-driver.ts | toEditorArgs | requirements editor actions @@ Requirements editor actions
+L AGI-26 | AgentTools | src/agent-tools/ui-tools.ts | sysmlUiTree | sysml_ui_tree @@ Tree actions
+L AGI-27 | AgentTools | src/agent-tools/ui-tools.ts | sysmlUiAnswer | sysml_ui_answer @@ Answering prompts
+L AGI-27 | AgentIntegration | src/agent-ui-driver.ts | input | the quick pick and input driver @@ Answering prompts
+L AGI-28 | AgentTools | src/agent-tools/ui-tools.ts | sysmlUiState | sysml_ui_state @@ UI state observation
+L AGI-28 | AgentIntegration | src/agent-ui-driver.ts | toEditorArgs | state gathered from the editors @@ UI state observation
+L AGI-29 | AgentTools | src/agent-tools/ui-tools.ts | sysmlUiScreenshot | sysml_ui_screenshot @@ Webview screenshots
+L AGI-29 | AgentIntegration | src/agent-ui-driver.ts | screenshot | screenshot of the webview @@ Webview screenshots
+L AGI-30 | AgentTools | src/agent-tools/ui-support.ts | ToolClass | gate of tutor and control tools @@ Tutor gate
+L AGI-31 | AgentTools | src/agent-tools/ui-tools.ts | sysmlUiHighlight | sysml_ui_highlight @@ Highlight a target
+L AGI-31 | WebviewSupport | src/webview/shared/highlight.ts | CALLOUT_MAX | spotlight and callout in a webview @@ Highlight a target
+L AGI-32 | AgentTools | src/agent-tools/ui-tools.ts | ANSWER_FIELDS | chrome targets reveal and answer with a location @@ VS Code chrome targets
+L AGI-33 | WebviewSupport | src/webview/shared/highlight.ts | truncateText | callout text as plain text, 280 characters @@ Callout text is untrusted
+L AGI-34 | AgentTools | src/agent-tools/ui-tools.ts | sysmlUiWaitForUser | sysml_ui_wait_for_user @@ Wait for the user
+L AGI-34 | AgentIntegration | src/command-events.ts | setCommandSink | executed sysml commands as user actions @@ Wait for the user
+L AGI-35 | RelationEdits | crates/sysml-core/src/edit/kinds.rs | relationship_kinds | relationship_kinds with reasons @@ Relationship kinds query
+L AGI-36 | ModelEditTools | crates/sysml-core/src/tools/package_tools.rs | find_replace | sysml_find_replace preview and apply @@ Find and replace tool
+L AGI-37 | ModelEditTools | crates/sysml-core/src/tools/edit_tools.rs | redefine_feature | sysml_redefine_feature @@ Redefine tool
+L AGI-38 | ToolDispatch | crates/sysml-core/src/tools/read.rs | element_tree | relationships and inherited features of an element @@ Element read reports relationships and inherited features
+L AGI-39 | ModelEditTools | crates/sysml-core/src/tools/package_tools.rs | export_package | duplicate, export package, visibility, variations @@ Tools for parity features
+L AGI-39 | DiagramTools | crates/sysml-core/src/tools/diagram_tools.rs | shown_in | diagram view state and shown-in @@ Tools for parity features
+L AGI-39 | RenameMove | crates/sysml-core/src/edit/delete_impact.rs | DeleteImpactReport | delete impact @@ Tools for parity features
+L AGI-40 | Validator | crates/sysml-core/src/validate.rs | spec_rules | specification rule diagnostics with element and rule @@ Validation reports rules
+L AGI-40 | ToolDispatch | crates/sysml-core/src/tools/read.rs | validate | sysml_validate answer @@ Validation reports rules
+L AGI-41 | BehaviourEdits | crates/sysml-core/src/edit/use_case.rs | is_use_case | use case def, use case, actor, subject, include @@ Use case tools
+L AGI-41 | RelationEdits | crates/sysml-core/src/edit/kinds.rs | relationship_kinds | include reported for use case targets @@ Use case tools
+L AGI-42 | AgentTools | src/agent-tools/editor-surfaces.ts | Surface | tree, requirements, text and last surface @@ Editor context reports every selection
+L AGI-43 | DiagramLint | src/diagnostics/diagram-publisher.ts | registerDiagramDiagnostics | one edge-crossings warning per diagram in Problems @@ Crossings in validation
+L AGI-43 | DiagramAgentService | src/diagram/agent/diagram-tools.ts | readDiagram | crossings in sysml_read_diagram @@ Crossings in validation
+L AGI-44 | Renderer | src/webview/diagram/renderer.ts | trackDoubleClick | dblclick gesture of the driver @@ Driver gestures send the real sequence
+L AGI-44 | WebviewSupport | src/ui-gestures.ts | DiagramGesture | the dblclick gesture type @@ Driver gestures send the real sequence
+L AGI-45 | SkillsInstall | crates/sysml-cli/src/skills_cmd.rs | SKILLS | installs the skills that teach the CLI-first way (text is infrastructure) @@ CLI first for model work
+L AGI-45 | ToolDispatch | crates/sysml-core/src/tools/guide_tool.rs | SKILLS | sysml_guide topics @@ CLI first for model work
+L AGI-46 | StdioBridge | crates/sysml-cli/src/mcp.rs | call_server | reports the clash of several live servers @@ Discovery never guesses
+L AGI-46 | HeadlessAccess | crates/sysml-cli/src/discovery.rs | select | select by pid, prefer-dev or SYSML_SERVER_PID @@ Discovery never guesses
+L AGI-47 | HttpServer | src/mcp/server.ts | SERVER_INSTRUCTIONS | SERVER_INSTRUCTIONS in the server's answer @@ Text-first server instructions
+L AGI-21 | DiagramTools | crates/sysml-core/src/tools/diagram_tools.rs | view | show and hide parts and ports @@ Image format and aspect tools
+L AGI-21 | DiagramTools | crates/sysml-core/src/tools/diagram_tools.rs | aspect | apply or clear an aspect @@ Image format and aspect tools
+L AGI-23 | AgentIntegration | src/agent-ui-driver.ts | VsCodeUiDriver | runs the allowed command in the window @@ Allowlisted editor commands
+L AGI-26 | AgentIntegration | src/agent-ui-driver.ts | VsCodeUiDriver | the tree driver @@ Tree actions
+L AGI-32 | AgentIntegration | src/agent-ui-driver.ts | highlight | reveals and focuses the view for chrome targets @@ VS Code chrome targets
+L AGI-35 | ToolDispatch | crates/sysml-core/src/tools/read.rs | kinds | the tool sysml_relationship_kinds @@ Relationship kinds query
+L AGI-37 | RelationEdits | crates/sysml-core/src/edit/redefine.rs | plan_redefine | inserts the redefinition into the usage @@ Redefine tool
+L AGI-39 | ToolDispatch | crates/sysml-core/src/tools/read.rs | related | sysml_related_elements @@ Tools for parity features
+L AGI-02 | AgentTools | schemas/mcp-tools.schema.json | tools | the contract that both channels share @@ VS Code Language Model Tools channel
+L AGI-11 | ModelTreeView | src/tree/tree-provider.ts | ModelTreeProvider | the tree refreshes @@ Live views reflect agent edits
+L AGI-11 | RequirementsHost | src/requirements/editor.ts | RequirementsEditor | the requirements editor follows the model @@ Live views reflect agent edits
+L AGI-11 | DiagramState | src/diagram/session.ts | DiagramState | open diagrams reconcile with the model @@ Live views reflect agent edits
+L AGI-14 | RenameMove | crates/sysml-core/src/edit/rename.rs | plan_rename | the rename tool plans through the rename planner @@ Edit the model
+L AGI-14 | RelationEdits | crates/sysml-core/src/edit/connect.rs | plan_connect | connections and satisfy @@ Edit the model
+L AGI-30 | AgentIntegration | src/agent-ui-driver.ts | UI_CONTROL_SETTING | the control setting read from the user's settings @@ Tutor gate
+L AGI-36 | RenameMove | crates/sysml-core/src/edit/find_replace.rs | plan_find_replace | preview, one edit, name clash refused @@ Find and replace tool
+L AGI-47 | StdioBridge | crates/sysml-cli/src/mcp.rs | handle | the initialize answer of sysml mcp @@ Text-first server instructions
+C AGI-47 | sysml mcp does not send the server instructions today (mcp.rs, initialize answer); only the server in the extension does (src/mcp/server.ts). A fix is planned for v0.14.0; the status stays implemented until it lands. @@ Text-first server instructions
+L AGI-45 | AgentGuides | src/skills/sysml-modeling/SKILL.md | sysml check | the CLI-first way @@ CLI first for model work
+L AGI-47 | AgentGuides | src/skills/instructions.ts | SERVER_INSTRUCTIONS | the text of the server instructions @@ Text-first server instructions
+L AGI-01 | NodeBridge | src/mcp/bridge-main.ts | runBridge | the Node bridge that forwards MCP messages to the live server @@ Extension-hosted MCP server
+L AGI-16 | RelationEdits | crates/sysml-core/src/edit/connect.rs | plan_satisfy | satisfy text like the requirements editor @@ Edit requirements
+L AGI-17 | DiagramAgentService | src/diagram/agent-service.ts | renderImage | PNG for behaviour diagrams @@ Agent tools cover behaviour diagrams
+L AGI-17 | DiagramAgentService | src/diagram/agent/diagram-tools.ts | diagramToolDefinitions | list, add, remove and layout for the behaviour kinds @@ Agent tools cover behaviour diagrams
+L AGI-48 | DiagramAgentService | src/diagram/agent-service.ts | noFile | a diagram whose file is gone is answered as not existing; unsaved changes are named and kept @@ A deleted diagram file is not reported as existing
+L AGI-48 | AgentIntegration | src/client/tool-routing.ts | openFiles | the open diagrams handed to a call, the deleted ones left out of a read @@ A deleted diagram file is not reported as existing
+L AGI-48 | AgentIntegration | src/agent-paths.ts | entryGone | gone only when nothing is at the path @@ A deleted diagram file is not reported as existing
+S AGI-48 | implemented @@ A deleted diagram file is not reported as existing

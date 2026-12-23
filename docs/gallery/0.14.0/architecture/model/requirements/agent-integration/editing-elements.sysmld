@@ -1,0 +1,439 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqAgentIntegration::AgentIntegrationCapability::EditTheModel",
+  "sources": [
+    "logical/requirements/agent-integration.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::EditTheModel",
+      "x": 472,
+      "y": 472,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "RustCoreEditStructure::DiagramTools",
+      "x": 21,
+      "y": 20,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "RustCoreEditStructure::ModelEditTools",
+      "x": 30,
+      "y": 440,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "RustCoreEditStructure::RelationEdits",
+      "x": 48,
+      "y": 643,
+      "w": 232,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "RustCoreEditStructure::RenameMove",
+      "x": 20,
+      "y": 300,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "RustCoreEditStructure::ToolDispatch",
+      "x": 23,
+      "y": 160,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::FindAndReplaceTool",
+      "x": 472,
+      "y": 323,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::RedefineTool",
+      "x": 472,
+      "y": 612,
+      "w": 237,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::ToolsForParityFeatures",
+      "x": 472,
+      "y": 170,
+      "w": 251,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::EditTheModel",
+          "RustCoreEditStructure::ModelEditTools"
+        ]
+      },
+      "source": "n3",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 506
+        },
+        {
+          "x": 306,
+          "y": 506
+        },
+        {
+          "x": 306,
+          "y": 522
+        },
+        {
+          "x": 472,
+          "y": 522
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::ToolsForParityFeatures",
+          "RustCoreEditStructure::RenameMove"
+        ]
+      },
+      "source": "n5",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 325
+        },
+        {
+          "x": 418,
+          "y": 325
+        },
+        {
+          "x": 418,
+          "y": 230
+        },
+        {
+          "x": 472,
+          "y": 230
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::ToolsForParityFeatures",
+          "RustCoreEditStructure::ToolDispatch"
+        ]
+      },
+      "source": "n6",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 210
+        },
+        {
+          "x": 472,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::EditTheModel",
+          "RustCoreEditStructure::RenameMove"
+        ]
+      },
+      "source": "n5",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 375
+        },
+        {
+          "x": 296,
+          "y": 375
+        },
+        {
+          "x": 296,
+          "y": 387
+        },
+        {
+          "x": 412,
+          "y": 387
+        },
+        {
+          "x": 412,
+          "y": 499
+        },
+        {
+          "x": 472,
+          "y": 499
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::EditTheModel",
+          "RustCoreEditStructure::RelationEdits"
+        ]
+      },
+      "source": "n4",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 676
+        },
+        {
+          "x": 412,
+          "y": 676
+        },
+        {
+          "x": 412,
+          "y": 547
+        },
+        {
+          "x": 472,
+          "y": 547
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::FindAndReplaceTool",
+          "RustCoreEditStructure::ModelEditTools"
+        ]
+      },
+      "source": "n3",
+      "target": "n7",
+      "points": [
+        {
+          "x": 280,
+          "y": 486
+        },
+        {
+          "x": 296,
+          "y": 486
+        },
+        {
+          "x": 296,
+          "y": 491
+        },
+        {
+          "x": 436,
+          "y": 491
+        },
+        {
+          "x": 436,
+          "y": 389
+        },
+        {
+          "x": 472,
+          "y": 389
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::FindAndReplaceTool",
+          "RustCoreEditStructure::RenameMove"
+        ]
+      },
+      "source": "n5",
+      "target": "n7",
+      "points": [
+        {
+          "x": 280,
+          "y": 350
+        },
+        {
+          "x": 296,
+          "y": 350
+        },
+        {
+          "x": 296,
+          "y": 356
+        },
+        {
+          "x": 472,
+          "y": 356
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::RedefineTool",
+          "RustCoreEditStructure::ModelEditTools"
+        ]
+      },
+      "source": "n3",
+      "target": "n8",
+      "points": [
+        {
+          "x": 280,
+          "y": 526
+        },
+        {
+          "x": 296,
+          "y": 526
+        },
+        {
+          "x": 296,
+          "y": 645
+        },
+        {
+          "x": 472,
+          "y": 645
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::RedefineTool",
+          "RustCoreEditStructure::RelationEdits"
+        ]
+      },
+      "source": "n4",
+      "target": "n8",
+      "points": [
+        {
+          "x": 280,
+          "y": 710
+        },
+        {
+          "x": 422,
+          "y": 710
+        },
+        {
+          "x": 422,
+          "y": 679
+        },
+        {
+          "x": 472,
+          "y": 679
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::ToolsForParityFeatures",
+          "RustCoreEditStructure::ModelEditTools"
+        ]
+      },
+      "source": "n3",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 466
+        },
+        {
+          "x": 428,
+          "y": 466
+        },
+        {
+          "x": 428,
+          "y": 250
+        },
+        {
+          "x": 472,
+          "y": 250
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::ToolsForParityFeatures",
+          "RustCoreEditStructure::DiagramTools"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 70
+        },
+        {
+          "x": 412,
+          "y": 70
+        },
+        {
+          "x": 412,
+          "y": 190
+        },
+        {
+          "x": 472,
+          "y": 190
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about editing elements (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+    "title": "Agent integration: editing elements"
+  }
+}

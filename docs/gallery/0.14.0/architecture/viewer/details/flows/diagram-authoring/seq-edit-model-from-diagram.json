@@ -1,0 +1,201 @@
+{
+ "e1": {
+  "kind": "message",
+  "name": "modelIntent : DiagramIntent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "page : DiagramWebview"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "host : ExtensionHost"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "message",
+  "name": "editIntent : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "host : ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "server : LanguageServer"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "message",
+  "name": "operation : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "core : RustCore"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "message",
+  "name": "plan : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "server : LanguageServer"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "message",
+  "name": "planAnswer : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "host : ExtensionHost"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "message",
+  "name": "viewModel : DiagramToDraw",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "host : ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "page : DiagramWebview"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The messages of a model edit from a diagram, in order: gesture, plan request, plan, and the new view model.",
+  "kind": "part def",
+  "name": "EditModelFromDiagramSequence",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramSequence"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "page",
+  "owner": "FlowDiagramAuthoring::EditModelFromDiagramSequence",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramSequence::page",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "host : ExtensionHost"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "host : ExtensionHost"
+   }
+  ],
+  "type": "DiagramWebviewStructure::DiagramWebview"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "host",
+  "owner": "FlowDiagramAuthoring::EditModelFromDiagramSequence",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramSequence::host",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "page : DiagramWebview"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "page : DiagramWebview"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   }
+  ],
+  "type": "ExtensionHostStructure::ExtensionHost"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "server",
+  "owner": "FlowDiagramAuthoring::EditModelFromDiagramSequence",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramSequence::server",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "host : ExtensionHost"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "host : ExtensionHost"
+   }
+  ],
+  "type": "LanguageServerStructure::LanguageServer"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "core",
+  "owner": "FlowDiagramAuthoring::EditModelFromDiagramSequence",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramSequence::core",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   }
+  ],
+  "type": "RustCoreStructure::RustCore"
+ }
+}

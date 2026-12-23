@@ -1,0 +1,121 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "CliStructure::ToolingCommands",
+  "sources": [
+    "logical/structure/cli.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "CliStructure::PhysicalCommands",
+      "x": 20,
+      "y": 124,
+      "w": 246,
+      "h": 84,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "CliStructure::ServerCommands",
+      "x": 20,
+      "y": 228,
+      "w": 236,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "CliStructure::SkillsInstall",
+      "x": 20,
+      "y": 20,
+      "w": 233,
+      "h": 84,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::crates__sysml_cli__physical_cmd",
+      "x": 464,
+      "y": 143,
+      "w": 216,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::crates__sysml_cli__server_cmd",
+      "x": 454,
+      "y": 255,
+      "w": 204,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::crates__sysml_cli__skills_cmd",
+      "x": 451,
+      "y": 39,
+      "w": 198,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n2:n5": {
+      "points": [
+        {
+          "x": 266,
+          "y": 145
+        },
+        {
+          "x": 464,
+          "y": 145
+        }
+      ]
+    },
+    "d:allocation:n3:n6": {
+      "points": [
+        {
+          "x": 256,
+          "y": 278
+        },
+        {
+          "x": 454,
+          "y": 278
+        }
+      ]
+    },
+    "d:allocation:n4:n7": {
+      "points": [
+        {
+          "x": 253,
+          "y": 41
+        },
+        {
+          "x": 451,
+          "y": 41
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Tooling commands own?",
+    "title": "Code ownership: Tooling commands"
+  }
+}

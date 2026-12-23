@@ -1,0 +1,87 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 70
+    },
+    {
+     "x": 468,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "Which capabilities does SysML physical serve?",
+  "title": "SysML physical: the capabilities it serves"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The logical-physical mapping tool: it extracts modules and public entry points from source code into a generated SysML model with stable IDs, keeps allocations from logical elements to code, and reports drift.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "SysmlPhysical",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The logical-physical mapping tool: it extracts modules and public entry points from source code into a generated SysML model with stable IDs, keeps allocations from logical elements to code, and reports drift.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SysmlPhysical",
+    "qualifiedName": "SysmlPhysicalStructure::SysmlPhysical"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 468,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<PHM> PhysicalModelCapability",
+   "props": {
+    "documentation": "The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "PhysicalModelCapability",
+    "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability",
+    "shortName": "PHM"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "SysmlPhysicalStructure::SysmlPhysical"
+}

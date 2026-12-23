@@ -1,0 +1,137 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "modelHostCalls",
+   "points": [
+    {
+     "x": 150,
+     "y": 238
+    },
+    {
+     "x": 150,
+     "y": 286
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n2"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the parts of Model editing work together?\nproperties state has no interface with the other parts shown here.\nThe code of the leaves is in: Code ownership: Model editing.",
+  "title": "Model editing: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The one set of model-changing operations and the commands that run them. The model tree, the diagram editor, the requirements editor and the agent tools all change the model through it, so that every edit is saved at once and can be undone.",
+   "geometry": {
+    "h": 322,
+    "w": 268,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "ModelEditing",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The one set of model-changing operations and the commands that run them. The model tree, the diagram editor, the requirements editor and the agent tools all change the model through it, so that every edit is saved at once and can be undone.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelEditing",
+    "qualifiedName": "ExtensionHostStructure::ModelEditing"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 187,
+    "x": 37,
+    "y": 266
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "modelService : ModelService",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "modelService",
+    "qualifiedName": "ExtensionHostStructure::ModelEditing::modelService",
+    "type": "ModelService"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 200,
+    "x": 30,
+    "y": 172
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "modelEditHost : ModelEditHost",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "modelEditHost",
+    "qualifiedName": "ExtensionHostStructure::ModelEditing::modelEditHost",
+    "type": "ModelEditHost"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 208,
+    "x": 30,
+    "y": 106
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "propertiesState : PropertiesState",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "propertiesState",
+    "qualifiedName": "ExtensionHostStructure::ModelEditing::propertiesState",
+    "type": "PropertiesState"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "ExtensionHostStructure::ModelEditing"
+}

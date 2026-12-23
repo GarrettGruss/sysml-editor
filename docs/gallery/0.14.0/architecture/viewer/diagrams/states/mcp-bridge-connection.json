@@ -1,0 +1,551 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "implied": true,
+   "points": [
+    {
+     "x": 333.5,
+     "y": 164
+    },
+    {
+     "x": 333.5,
+     "y": 234
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e10",
+   "label": "agentLeavesDisconnected: agentClosedInput",
+   "points": [
+    {
+     "x": 116,
+     "y": 892
+    },
+    {
+     "x": 116,
+     "y": 1407
+    },
+    {
+     "x": 286,
+     "y": 1407
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "transition",
+   "target": "n6",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "agentClosedInput"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e11",
+   "label": "agentLeavesReconnecting: agentClosedInput",
+   "points": [
+    {
+     "x": 385,
+     "y": 1188
+    },
+    {
+     "x": 385,
+     "y": 1357
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "transition",
+   "target": "n6",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "agentClosedInput"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e2",
+   "label": "firstConnect: serverFound",
+   "points": [
+    {
+     "x": 292.5,
+     "y": 334
+    },
+    {
+     "x": 292.5,
+     "y": 491
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "transition",
+   "target": "n3",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "serverFound"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e3",
+   "label": "noServerAtStart: noServerFound",
+   "points": [
+    {
+     "x": 456,
+     "y": 316
+    },
+    {
+     "x": 596,
+     "y": 316
+    },
+    {
+     "x": 596,
+     "y": 1407
+    },
+    {
+     "x": 533,
+     "y": 1407
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "transition",
+   "target": "n6",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "noServerFound"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e4",
+   "label": "upstreamLost: upstreamClosed",
+   "points": [
+    {
+     "x": 228.5,
+     "y": 613
+    },
+    {
+     "x": 228.5,
+     "y": 770
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "transition",
+   "target": "n4",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "upstreamClosed"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e5",
+   "label": "sendFails: sendFailed",
+   "points": [
+    {
+     "x": 422,
+     "y": 564
+    },
+    {
+     "x": 468,
+     "y": 564
+    },
+    {
+     "x": 468,
+     "y": 1066
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "transition",
+   "target": "n5",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "sendFailed"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e6",
+   "label": "nextMessage: agentMessage",
+   "points": [
+    {
+     "x": 308,
+     "y": 892
+    },
+    {
+     "x": 308,
+     "y": 1066
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "transition",
+   "target": "n5",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "agentMessage"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e7",
+   "label": "reconnected: initializeReplayed",
+   "points": [
+    {
+     "x": 452,
+     "y": 1066
+    },
+    {
+     "x": 452,
+     "y": 580
+    },
+    {
+     "x": 422,
+     "y": 580
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "transition",
+   "target": "n3",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "initializeReplayed"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e8",
+   "label": "stillNoServer: noServerFound",
+   "points": [
+    {
+     "x": 276,
+     "y": 1066
+    },
+    {
+     "x": 276,
+     "y": 892
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "transition",
+   "target": "n4",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "noServerFound"
+   }
+  },
+  {
+   "derived": false,
+   "elementKind": "transition",
+   "id": "e9",
+   "label": "agentLeavesConnected: agentClosedInput",
+   "points": [
+    {
+     "x": 163,
+     "y": 539
+    },
+    {
+     "x": 84,
+     "y": 539
+    },
+    {
+     "x": 84,
+     "y": 1380
+    },
+    {
+     "x": 286,
+     "y": 1380
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "transition",
+   "target": "n6",
+   "transition": {
+    "effect": "",
+    "guard": "",
+    "trigger": "agentClosedInput"
+   }
+  }
+ ],
+ "frame": {
+  "kind": "stm",
+  "legend": "Which states does MCP bridge connection go through, and what moves it from one to the next?",
+  "title": "States: MCP bridge connection"
+ },
+ "kind": "stateTransition",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "entry / searchForServer : FindLiveServer"
+     ],
+     "title": ""
+    }
+   ],
+   "doc": "The connection of the Node bridge to the MCP server that the editor hosts: it must find the server at its start, stays up when the server goes away, and finds the live server again, at once when a send fails and otherwise on the next message of the agent, replaying the agent's start-up messages to it.",
+   "geometry": {
+    "h": 1447,
+    "w": 630,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«state def»",
+   "label": "McpBridgeConnection",
+   "nest": {
+    "family": "state",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The connection of the Node bridge to the MCP server that the editor hosts: it must find the server at its start, stays up when the server goes away, and finds the live server again, at once when a send fails and otherwise on the next message of the agent, replaying the agent's start-up messages to it.",
+    "isUsage": false,
+    "kind": "state def",
+    "name": "McpBridgeConnection",
+    "qualifiedName": "StateServerAndBridge::McpBridgeConnection"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": [
+    "entry"
+   ]
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The bridge has started and reads the discovery records of the workspace to find the server.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 191,
+    "y": 214
+   },
+   "id": "n2",
+   "keyword": "«state»",
+   "label": "searching",
+   "nest": {
+    "family": "state",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The bridge has started and reads the discovery records of the workspace to find the server.",
+    "isUsage": true,
+    "kind": "state",
+    "name": "searching",
+    "qualifiedName": "StateServerAndBridge::McpBridgeConnection::searching"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": []
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "do / forwardMessages : BridgeMcpOverStdio"
+     ],
+     "title": ""
+    }
+   ],
+   "doc": "An upstream connection is open; each message of the agent is forwarded and each answer comes back.",
+   "geometry": {
+    "h": 122,
+    "w": 259,
+    "x": 143,
+    "y": 471
+   },
+   "id": "n3",
+   "keyword": "«state»",
+   "label": "connected",
+   "nest": {
+    "family": "state",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "An upstream connection is open; each message of the agent is forwarded and each answer comes back.",
+    "isUsage": true,
+    "kind": "state",
+    "name": "connected",
+    "qualifiedName": "StateServerAndBridge::McpBridgeConnection::connected"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": [
+    "do"
+   ]
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "do / keepRunning : BridgeMcpOverStdio"
+     ],
+     "title": ""
+    }
+   ],
+   "doc": "The server closed the connection or reported an error; the bridge keeps running and waits for the next message of the agent.",
+   "geometry": {
+    "h": 122,
+    "w": 259,
+    "x": 79,
+    "y": 750
+   },
+   "id": "n4",
+   "keyword": "«state»",
+   "label": "disconnected",
+   "nest": {
+    "family": "state",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The server closed the connection or reported an error; the bridge keeps running and waits for the next message of the agent.",
+    "isUsage": true,
+    "kind": "state",
+    "name": "disconnected",
+    "qualifiedName": "StateServerAndBridge::McpBridgeConnection::disconnected"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": [
+    "do"
+   ]
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "do / findServerAgain : FindLiveServer"
+     ],
+     "title": ""
+    }
+   ],
+   "doc": "The bridge looks for the live server of the workspace again, opens a new connection and replays the agent's initialize to it before it sends the message that is waiting. It tries this once for each message; when it fails the agent gets an error answer that says that VS Code must be open or that the server entry is stale.",
+   "geometry": {
+    "h": 122,
+    "w": 256,
+    "x": 237,
+    "y": 1046
+   },
+   "id": "n5",
+   "keyword": "«state»",
+   "label": "reconnecting",
+   "nest": {
+    "family": "state",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The bridge looks for the live server of the workspace again, opens a new connection and replays the agent's initialize to it before it sends the message that is waiting. It tries this once for each message; when it fails the agent gets an error answer that says that VS Code must be open or that the server entry is stale.",
+    "isUsage": true,
+    "kind": "state",
+    "name": "reconnecting",
+    "qualifiedName": "StateServerAndBridge::McpBridgeConnection::reconnecting"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": [
+    "do"
+   ]
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The bridge has ended: the agent closed its input, or no server could be found at the start.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 266,
+    "y": 1337
+   },
+   "id": "n6",
+   "keyword": "«state»",
+   "label": "closed",
+   "nest": {
+    "family": "state",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The bridge has ended: the agent closed its input, or no server could be found at the start.",
+    "isUsage": true,
+    "kind": "state",
+    "name": "closed",
+    "qualifiedName": "StateServerAndBridge::McpBridgeConnection::closed"
+   },
+   "resolved": true,
+   "shape": "state",
+   "stateActions": []
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 304,
+    "y": 124
+   },
+   "id": "n7",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  }
+ ],
+ "root": "StateServerAndBridge::McpBridgeConnection"
+}

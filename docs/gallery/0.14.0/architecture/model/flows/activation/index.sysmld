@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "FlowActivation",
+  "sources": [
+    "logical/flows/activation.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+      "x": 20,
+      "y": 20,
+      "w": 255,
+      "h": 294
+    },
+    {
+      "id": "n3",
+      "ref": "FlowActivation::StartAndSuperviseLanguageServerSequence",
+      "x": 315,
+      "y": 20,
+      "w": 279,
+      "h": 170
+    },
+    {
+      "id": "n4",
+      "ref": "FlowActivation::DiscoverMcpBridgeFlow",
+      "x": 20,
+      "y": 354,
+      "w": 256,
+      "h": 262
+    },
+    {
+      "id": "n5",
+      "ref": "FlowActivation::DiscoverMcpBridgeSequence",
+      "x": 316,
+      "y": 354,
+      "w": 259,
+      "h": 170
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which flows are there for activation?\nThe flows that start the parts of the editor: the language server under the supervision of the extension, and the hosted MCP server that an agent's bridge finds.",
+    "title": "Activation: flows"
+  }
+}

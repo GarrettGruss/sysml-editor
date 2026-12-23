@@ -1,0 +1,665 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqAccessibility::AccessibilityCapability",
+  "sources": [
+    "logical/requirements/accessibility.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/markdown-preview.sysml",
+    "logical/structure/requirements-webview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "ReqAccessibility::AccessibilityCapability::UsableAt200Zoom",
+      "x": 404,
+      "y": 20,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ReqAccessibility::AccessibilityCapability::ReducedMotion",
+      "x": 405,
+      "y": 440,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "DiagramWebviewStructure::PageEntry",
+      "x": 22,
+      "y": 852,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "DiagramWebviewStructure::PaletteAndProperties",
+      "x": 22,
+      "y": 432,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditorPanel",
+      "x": 20,
+      "y": 572,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "ExtensionHostDiagramStructure::DiagramViewModel",
+      "x": 22,
+      "y": 712,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "ExtensionHostStructure::SidebarViews",
+      "x": 402,
+      "y": 1264,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "MarkdownPreviewStructure::MarkdownPreview",
+      "x": 405,
+      "y": 1404,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n18",
+      "ref": "RequirementsWebviewStructure::RequirementsPage",
+      "x": 24,
+      "y": 992,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n19",
+      "ref": "RequirementsWebviewStructure::RequirementsWebview",
+      "x": 403,
+      "y": 1544,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqAccessibility::AccessibilityCapability::ConformanceTarget",
+      "x": 21,
+      "y": 1132,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqAccessibility::AccessibilityCapability::DrawnCanvasAndReflow",
+      "x": 408,
+      "y": 720,
+      "w": 247,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqAccessibility::AccessibilityCapability::NoMeaningByColourAlone",
+      "x": 403,
+      "y": 1140,
+      "w": 257,
+      "h": 84
+    },
+    {
+      "id": "n5",
+      "ref": "ReqAccessibility::AccessibilityCapability::Contrast",
+      "x": 402,
+      "y": 1000,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqAccessibility::AccessibilityCapability::TargetSize",
+      "x": 402,
+      "y": 860,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqAccessibility::AccessibilityCapability::HideThePanels",
+      "x": 407,
+      "y": 160,
+      "w": 248,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqAccessibility::AccessibilityCapability::ResizeThePanels",
+      "x": 403,
+      "y": 300,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqAccessibility::AccessibilityCapability::PanelStateIsViewState",
+      "x": 404,
+      "y": 580,
+      "w": 254,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::ConformanceTarget",
+          "RequirementsWebviewStructure::RequirementsWebview"
+        ]
+      },
+      "source": "n19",
+      "target": "n2",
+      "points": [
+        {
+          "x": 403,
+          "y": 1564
+        },
+        {
+          "x": 231,
+          "y": 1564
+        },
+        {
+          "x": 231,
+          "y": 1232
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::NoMeaningByColourAlone",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n18",
+      "target": "n4",
+      "points": [
+        {
+          "x": 276,
+          "y": 1076
+        },
+        {
+          "x": 380,
+          "y": 1076
+        },
+        {
+          "x": 380,
+          "y": 1156
+        },
+        {
+          "x": 403,
+          "y": 1156
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::Contrast",
+          "DiagramWebviewStructure::PageEntry"
+        ]
+      },
+      "source": "n12",
+      "target": "n5",
+      "points": [
+        {
+          "x": 279,
+          "y": 932
+        },
+        {
+          "x": 364,
+          "y": 932
+        },
+        {
+          "x": 364,
+          "y": 1028
+        },
+        {
+          "x": 402,
+          "y": 1028
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::Contrast",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n18",
+      "target": "n5",
+      "points": [
+        {
+          "x": 276,
+          "y": 1050
+        },
+        {
+          "x": 402,
+          "y": 1050
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::TargetSize",
+          "DiagramWebviewStructure::PageEntry"
+        ]
+      },
+      "source": "n12",
+      "target": "n6",
+      "points": [
+        {
+          "x": 279,
+          "y": 910
+        },
+        {
+          "x": 402,
+          "y": 910
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::TargetSize",
+          "DiagramWebviewStructure::PaletteAndProperties"
+        ]
+      },
+      "source": "n13",
+      "target": "n6",
+      "points": [
+        {
+          "x": 231,
+          "y": 532
+        },
+        {
+          "x": 231,
+          "y": 564
+        },
+        {
+          "x": 292,
+          "y": 564
+        },
+        {
+          "x": 292,
+          "y": 884
+        },
+        {
+          "x": 402,
+          "y": 884
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::ConformanceTarget",
+          "MarkdownPreviewStructure::MarkdownPreview"
+        ]
+      },
+      "source": "n17",
+      "target": "n2",
+      "points": [
+        {
+          "x": 405,
+          "y": 1420
+        },
+        {
+          "x": 263,
+          "y": 1420
+        },
+        {
+          "x": 263,
+          "y": 1232
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::TargetSize",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n18",
+      "target": "n6",
+      "points": [
+        {
+          "x": 276,
+          "y": 1012
+        },
+        {
+          "x": 380,
+          "y": 1012
+        },
+        {
+          "x": 380,
+          "y": 940
+        },
+        {
+          "x": 402,
+          "y": 940
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::HideThePanels",
+          "DiagramWebviewStructure::PaletteAndProperties"
+        ]
+      },
+      "source": "n13",
+      "target": "n7",
+      "points": [
+        {
+          "x": 263,
+          "y": 432
+        },
+        {
+          "x": 263,
+          "y": 244
+        },
+        {
+          "x": 407,
+          "y": 244
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::ResizeThePanels",
+          "DiagramWebviewStructure::PaletteAndProperties"
+        ]
+      },
+      "source": "n13",
+      "target": "n8",
+      "points": [
+        {
+          "x": 279,
+          "y": 452
+        },
+        {
+          "x": 380,
+          "y": 452
+        },
+        {
+          "x": 380,
+          "y": 380
+        },
+        {
+          "x": 403,
+          "y": 380
+        }
+      ]
+    },
+    {
+      "id": "e25",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::PanelStateIsViewState",
+          "DiagramWebviewStructure::PaletteAndProperties"
+        ]
+      },
+      "source": "n13",
+      "target": "n9",
+      "points": [
+        {
+          "x": 279,
+          "y": 516
+        },
+        {
+          "x": 388,
+          "y": 516
+        },
+        {
+          "x": 388,
+          "y": 596
+        },
+        {
+          "x": 404,
+          "y": 596
+        }
+      ]
+    },
+    {
+      "id": "e26",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::PanelStateIsViewState",
+          "ExtensionHostDiagramStructure::DiagramEditorPanel"
+        ]
+      },
+      "source": "n14",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 630
+        },
+        {
+          "x": 404,
+          "y": 630
+        }
+      ]
+    },
+    {
+      "id": "e27",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::UsableAt200Zoom",
+          "DiagramWebviewStructure::PaletteAndProperties"
+        ]
+      },
+      "source": "n13",
+      "target": "n10",
+      "points": [
+        {
+          "x": 231,
+          "y": 432
+        },
+        {
+          "x": 231,
+          "y": 100
+        },
+        {
+          "x": 404,
+          "y": 100
+        }
+      ]
+    },
+    {
+      "id": "e28",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::ReducedMotion",
+          "DiagramWebviewStructure::PageEntry"
+        ]
+      },
+      "source": "n12",
+      "target": "n11",
+      "points": [
+        {
+          "x": 279,
+          "y": 868
+        },
+        {
+          "x": 388,
+          "y": 868
+        },
+        {
+          "x": 388,
+          "y": 836
+        },
+        {
+          "x": 676,
+          "y": 836
+        },
+        {
+          "x": 676,
+          "y": 572
+        },
+        {
+          "x": 636,
+          "y": 572
+        },
+        {
+          "x": 636,
+          "y": 540
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::ConformanceTarget",
+          "ExtensionHostStructure::SidebarViews"
+        ]
+      },
+      "source": "n16",
+      "target": "n2",
+      "points": [
+        {
+          "x": 402,
+          "y": 1284
+        },
+        {
+          "x": 300,
+          "y": 1284
+        },
+        {
+          "x": 300,
+          "y": 1212
+        },
+        {
+          "x": 279,
+          "y": 1212
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::DrawnCanvasAndReflow",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n15",
+      "target": "n3",
+      "points": [
+        {
+          "x": 278,
+          "y": 770
+        },
+        {
+          "x": 408,
+          "y": 770
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::DrawnCanvasAndReflow",
+          "DiagramWebviewStructure::PaletteAndProperties"
+        ]
+      },
+      "source": "n13",
+      "target": "n3",
+      "points": [
+        {
+          "x": 263,
+          "y": 532
+        },
+        {
+          "x": 263,
+          "y": 548
+        },
+        {
+          "x": 308,
+          "y": 548
+        },
+        {
+          "x": 308,
+          "y": 740
+        },
+        {
+          "x": 408,
+          "y": 740
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about colour, size, motion and panels (accessibility), and which parts do it?\nACC: The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.\nLeft out because they only share the work: Diagram webview, Renderer, Diagram commands",
+    "title": "Accessibility: colour, size, motion and panels"
+  }
+}

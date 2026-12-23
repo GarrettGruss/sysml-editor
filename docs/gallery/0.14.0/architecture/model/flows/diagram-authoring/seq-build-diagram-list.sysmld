@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowDiagramAuthoring::BuildDiagramListSequence",
+  "sources": [
+    "logical/flows/diagram-authoring.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListSequence"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListSequence::host"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListSequence::mcp"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListSequence::server"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListSequence::core"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListSequence::page"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListSequence::toolCall",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListSequence::routedCall",
+      "source": "n3",
+      "target": "n2"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListSequence::sysmlTool",
+      "source": "n2",
+      "target": "n4"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListSequence::listRequest",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListSequence::filePlan",
+      "source": "n5",
+      "target": "n4"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListSequence::buildPlan",
+      "source": "n4",
+      "target": "n2"
+    },
+    {
+      "id": "e7",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListSequence::viewModel",
+      "source": "n2",
+      "target": "n6"
+    },
+    {
+      "id": "e8",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListSequence::layoutResult",
+      "source": "n6",
+      "target": "n2"
+    }
+  ],
+  "frame": {
+    "kind": "sd",
+    "legend": "One command builds every diagram of the list diagrams.toml: each file is created or brought up to date, laid out and written, and a summary names the diagrams that miss the bar.  The build goes through the list one diagram after the other.",
+    "title": "Sequence: Build diagram list"
+  }
+}

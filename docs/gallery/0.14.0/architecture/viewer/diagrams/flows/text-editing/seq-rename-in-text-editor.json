@@ -1,0 +1,132 @@
+{
+ "context": {
+  "id": "n1",
+  "keyword": "«part def»",
+  "label": "RenameInTextEditorSequence",
+  "props": {
+   "documentation": "The messages of a text rename, in order: the rename request with the new name, the check and the edits (or the refusal), and the saving of the files.",
+   "isUsage": false,
+   "kind": "part def",
+   "name": "RenameInTextEditorSequence",
+   "qualifiedName": "FlowTextEditing::RenameInTextEditorSequence"
+  },
+  "qualifiedName": "FlowTextEditing::RenameInTextEditorSequence"
+ },
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e1",
+   "label": "renameRequest : LspMessage",
+   "order": 0,
+   "resolved": true,
+   "source": "n2",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e2",
+   "label": "namePosition : CoreRequest",
+   "order": 1,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n4",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e3",
+   "label": "renameEdits : CoreResult",
+   "order": 2,
+   "reply": true,
+   "resolved": true,
+   "source": "n4",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e4",
+   "label": "workspaceEdit : LspReply",
+   "order": 3,
+   "reply": true,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n2",
+   "unordered": true
+  }
+ ],
+ "frame": {
+  "kind": "sd",
+  "legend": "The modeler presses F2 on a name in the text, types the new name, and the element and every reference to it are renamed in all files, which are saved.  A rename that would change what a reference means is refused with a message.",
+  "title": "Sequence: Rename in text editor"
+ },
+ "kind": "sequence",
+ "nodes": [
+  {
+   "id": "n2",
+   "label": "host : ExtensionHost",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "host",
+    "qualifiedName": "FlowTextEditing::RenameInTextEditorSequence::host",
+    "type": "ExtensionHostStructure::ExtensionHost"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n3",
+   "label": "server : LanguageServer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "server",
+    "qualifiedName": "FlowTextEditing::RenameInTextEditorSequence::server",
+    "type": "LanguageServerStructure::LanguageServer"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n4",
+   "label": "core : RustCore",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "core",
+    "qualifiedName": "FlowTextEditing::RenameInTextEditorSequence::core",
+    "type": "RustCoreStructure::RustCore"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  }
+ ],
+ "root": "FlowTextEditing::RenameInTextEditorSequence"
+}

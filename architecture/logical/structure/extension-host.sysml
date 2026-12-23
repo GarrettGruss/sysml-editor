@@ -1,515 +1,712 @@
-/* Structure of the VsCodeExtension: level 3 subcomponents, ports and their code. */
-package StructureExtensionHost {
-    private import SysMLEditorMetadata::*;
-    private import SysMLEditorData::*;
-    private import SysMLEditorFunctions::*;
+package ExtensionHostStructure {
+    private import Arch::*;
     private import DoDAF::*;
+    private import InterfacesL1::*;
+    private import ContextInterfaces::*;
+    private import InnerExtensionHost::*;
+    private import FnExtensionHost::*;
+    private import ExtensionHostDiagramStructure::*;
+    doc /* The parts of ExtensionHost: its components and, below them, the leaf components that own the code. */
 
-    doc /* Level 3 part defs of VsCodeExtension and their ports. Each is nested as a part usage in its level 2 part def in structure/system.sysml. The Code line of each names the source files it covers: every source file is covered by exactly one leaf component. */
-
-    /* ---- ExtensionHost ---- */
-    #System part def Activation {
-        doc /* The extension entry point: wires the model host, tree, diagram and requirements editors, views, commands, diagnostics, the Markdown plugin and the agent integration, and returns the test API.
-            Code: src/extension.ts. */
-        perform action activate : ActivateExtension;
-        perform action treeChangeView : SysMLEditorVsCode::'sysml.tree.changeView';
-        perform action searchUnder : SysMLEditorVsCode::'sysml.searchUnder';
-        perform action searchNext : SysMLEditorVsCode::'sysml.search.next';
-        perform action searchPrevious : SysMLEditorVsCode::'sysml.search.previous';
-        perform action treeClearSearch : SysMLEditorVsCode::'sysml.tree.clearSearch';
-        perform action treeRefresh : SysMLEditorVsCode::'sysml.tree.refresh';
-        port toDiagramHost : CallPort;
-        port toMcp : CallPort;
-        port toModelHost : ModelPort;
-        port toModelTree : ModelPort;
-        port toPlanClient : CallPort;
-        port toProjectSupport : CallPort;
-        port toPropertiesView : CallPort;
-        port toReverseRequestHandler : CallPort;
-        port toSearchView : CallPort;
-        port toServerModelClient : ModelPort;
-        port toServerSupervisor : CallPort;
-        port toToolRouter : CallPort;
-        port toUiDriver : CallPort;
-        port vscodeApi : VsCodeApiPort;
-    }
-    #System part def CoreSelector {
-        doc /* Reads the sysml.core setting (deprecated and ignored: the Rust core is the only core), logs a warning for a value other than rust, and finds the server binary candidates.
-            Code: src/client/core-setting.ts. */
-        perform action select : SelectCore;
-        port fromServerSupervisor : ~CallPort;
-    }
-    #System part def ServerSupervisor {
-        doc /* Starts the Rust language server over stdio with its initialization options, restarts it after a crash (3 restarts in 60 s with backoff), registers the reverse requests and stops it on deactivate.
-            Code: src/client/{index,supervisor,restart-policy}.ts. */
-        perform action supervise : SuperviseServer;
-        port lsp : LspPort;
-        port fromActivation : ~CallPort;
-        port fromProjectSupport : ~CallPort;
-        port toCoreSelector : CallPort;
-        port toReverseRequestHandler : CallPort;
-        port toServerModelClient : ModelPort;
-    }
-    #System part def ProjectSupport {
-        doc /* Project support of the extension: the sysml.toml initialization options, dependency folders as read-only library content, and the init, add and format commands.
-            Code: src/client/{project-options,project-commands,format-commands,format-host}.ts. */
-        perform action project : SupportProjectManifest;
-        perform action initProject : SysMLEditorVsCode::'sysml.initProject';
-        perform action formatProject : SysMLEditorVsCode::'sysml.formatProject';
-        perform action listUnformattedFiles : SysMLEditorVsCode::'sysml.listUnformattedFiles';
-        port fromActivation : ~CallPort;
-        port toServerSupervisor : CallPort;
-        port toUiDriver : CallPort;
-    }
-    #System part def ServerModelClient {
-        doc /* The client mirror of the server model: the server index with lazy fetch on model/changed, the model/tree, model/element and model/validate requests and the Rust-backed tree provider.
-            Code: src/client/{server-index,model-requests,model-tree}.ts and the model reader interface and types it implements, src/shared/model/**. */
-        perform action mirror : MirrorServerModel;
-        port fromActivation : ~ModelPort;
-        port fromDodafGenerator : ~CallPort;
-        port fromServerSupervisor : ~ModelPort;
-    }
-    #System part def PlanClient {
-        doc /* Sends edit intents to the server as model/plan, model/preview and model/diagram requests and hands back the plan with the document versions it was planned against.
-            Code: src/client/plan-requests.ts. */
-        perform action forward : RouteIntentToServer;
-        port fromActivation : ~CallPort;
-    }
-    #System part def ToolRouter {
-        doc /* Routes every agent tool call to the server's sysml/tool request, serves the editor-only tools locally and applies the returned plan.
-            Code: src/client/tool-routing.ts. */
-        perform action route : RouteToolCall;
-        port fromActivation : ~CallPort;
-        port toReverseRequestHandler : CallPort;
-    }
-    #System part def ReverseRequestHandler {
-        doc /* Answers the server's reverse requests sysml/applyPlan and sysml/uiTool: applies a plan from a socket client through the editor's apply path, or runs a UI tool.
-            Code: src/client/reverse-requests.ts. */
-        perform action reverse : HandleReverseRequest;
-        port fromActivation : ~CallPort;
-        port fromServerSupervisor : ~CallPort;
-        port fromToolRouter : ~CallPort;
+    #System #Subsystem part def ExtensionHost {
+        doc /* The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface. */
+        part runtime : Runtime;
+        part modelEditing : ModelEditing;
+        part modelTree : ModelTree;
+        part requirementsEditor : RequirementsEditor;
+        part dodafGenerator : DodafGenerator;
+        part sharedModel : SharedModel;
+        part diagramEditor : DiagramEditor;
+        port commandLineInvocation : CommandLineInvocationPort;
+        port languageServerProtocol : LanguageServerProtocolPort;
+        port diagramPageMessages : DiagramPageMessagesPort;
+        port requirementsPageMessages : RequirementsPageMessagesPort;
+        port previewDiagramResolution : ~PreviewDiagramResolutionPort;
+        port viewerModelReading : ~ViewerModelReadingPort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        port extensionBundle : ~ExtensionBundlePort;
+        port modelerWorkbench : ~ModelerWorkbenchPort;
+        port vsCodeExtensionApi : VsCodeExtensionApiPort;
+        port fileAccessExtensionHost : WorkspaceFileAccessPort;
+        bind commandLineInvocation = runtime.commandLineInvocation;
+        bind languageServerProtocol = runtime.languageServerProtocol;
+        bind diagramPageMessages = diagramEditor.diagramPageMessages;
+        bind requirementsPageMessages = requirementsEditor.requirementsPageMessages;
+        bind previewDiagramResolution = diagramEditor.previewDiagramResolution;
+        bind viewerModelReading = runtime.viewerModelReading;
+        bind viewerModelReading = diagramEditor.viewerModelReading;
+        bind agentToolHosting = runtime.agentToolHosting;
+        bind agentToolHosting = modelEditing.agentToolHosting;
+        bind agentToolHosting = modelTree.agentToolHosting;
+        bind agentToolHosting = requirementsEditor.agentToolHosting;
+        bind agentToolHosting = dodafGenerator.agentToolHosting;
+        bind agentToolHosting = diagramEditor.agentToolHosting;
+        bind extensionBundle = runtime.extensionBundle;
+        bind modelerWorkbench = runtime.modelerWorkbench;
+        bind modelerWorkbench = modelEditing.modelerWorkbench;
+        bind modelerWorkbench = modelTree.modelerWorkbench;
+        bind modelerWorkbench = requirementsEditor.modelerWorkbench;
+        bind modelerWorkbench = dodafGenerator.modelerWorkbench;
+        bind modelerWorkbench = diagramEditor.modelerWorkbench;
+        bind vsCodeExtensionApi = runtime.vsCodeExtensionApi;
+        bind fileAccessExtensionHost = runtime.fileAccessExtensionHost;
+        bind fileAccessExtensionHost = modelEditing.fileAccessExtensionHost;
+        bind fileAccessExtensionHost = diagramEditor.fileAccessExtensionHost;
+        bind diagramPageMessages = sharedModel.diagramPageMessages;
+        bind diagramPageMessages = modelTree.diagramPageMessages;
+        bind previewDiagramResolution = runtime.previewDiagramResolution;
+        bind previewDiagramResolution = sharedModel.previewDiagramResolution;
+        bind agentToolHosting = sharedModel.agentToolHosting;
+        interface componentSetupModelEditing : ComponentSetup connect runtime.componentSetupModelEditing to modelEditing.componentSetup;
+        interface componentSetupModelTree : ComponentSetup connect runtime.componentSetupModelTree to modelTree.componentSetup;
+        interface componentSetupRequirementsEditor : ComponentSetup connect runtime.componentSetupRequirementsEditor to requirementsEditor.componentSetup;
+        interface componentSetupDodafGenerator : ComponentSetup connect runtime.componentSetupDodafGenerator to dodafGenerator.componentSetup;
+        interface componentSetupDiagramEditor : ComponentSetup connect runtime.componentSetupDiagramEditor to diagramEditor.componentSetup;
+        interface editPlanRequests : EditPlanRequests connect modelEditing.editPlanRequests to runtime.editPlanRequests;
+        interface modelMirrorReadingModelTree : ModelMirrorReading connect modelTree.modelMirrorReading to runtime.modelMirrorReadingModelTree;
+        interface modelMirrorReadingDodafGenerator : ModelMirrorReading connect dodafGenerator.modelMirrorReading to runtime.modelMirrorReadingDodafGenerator;
+        interface sharedModelUseRuntime : SharedModelUse connect runtime.sharedModelUse to sharedModel.sharedModelUseRuntime;
+        interface sharedModelUseModelEditing : SharedModelUse connect modelEditing.sharedModelUse to sharedModel.sharedModelUseModelEditing;
+        interface sharedModelUseModelTree : SharedModelUse connect modelTree.sharedModelUse to sharedModel.sharedModelUseModelTree;
+        interface sharedModelUseRequirementsEditor : SharedModelUse connect requirementsEditor.sharedModelUse to sharedModel.sharedModelUseRequirementsEditor;
+        interface sharedModelUseDodafGenerator : SharedModelUse connect dodafGenerator.sharedModelUse to sharedModel.sharedModelUseDodafGenerator;
+        interface sharedModelUseDiagramEditor : SharedModelUse connect diagramEditor.sharedModelUse to sharedModel.sharedModelUseDiagramEditor;
+        interface modelEditCallsModelTree : ModelEditCalls connect modelTree.modelEditCalls to modelEditing.modelEditCallsModelTree;
+        interface modelEditCallsRequirementsEditor : ModelEditCalls connect requirementsEditor.modelEditCalls to modelEditing.modelEditCallsRequirementsEditor;
+        interface modelEditCallsDiagramEditor : ModelEditCalls connect diagramEditor.modelEditCalls to modelEditing.modelEditCallsDiagramEditor;
+        interface treeNodeResolutionModelEditing : TreeNodeResolution connect modelEditing.treeNodeResolution to modelTree.treeNodeResolutionModelEditing;
+        interface treeNodeResolutionRequirementsEditor : TreeNodeResolution connect requirementsEditor.treeNodeResolution to modelTree.treeNodeResolutionRequirementsEditor;
+        interface treeNodeResolutionDiagramEditor : TreeNodeResolution connect diagramEditor.treeNodeResolution to modelTree.treeNodeResolutionDiagramEditor;
+        interface diagramChangeForcing : DiagramChangeForcing connect modelEditing.diagramChangeForcing to diagramEditor.diagramChangeForcing;
+        interface treeDiagramExchange : TreeDiagramExchange connect modelTree.treeDiagramExchange to diagramEditor.treeDiagramExchange;
+        interface userQuestionsRequirementsEditor : UserQuestions connect requirementsEditor.userQuestions to diagramEditor.userQuestionsRequirementsEditor;
+        interface userQuestionsModelEditing : UserQuestions connect modelEditing.userQuestions to diagramEditor.userQuestionsModelEditing;
+        interface dodafDiagramBuilding : DodafDiagramBuilding connect dodafGenerator.dodafDiagramBuilding to diagramEditor.dodafDiagramBuilding;
     }
 
-    /* ---- ModelHost ---- */
-    #System part def ModelService {
-        doc /* The one set of model-changing operations used by the tree, the diagram editor, the requirements editor and the agent tools: builds intents, asks the planner, applies the plan, builds the changes the edit forces on diagram documents (diagram-changes.ts); plus the add-kinds table, the model browser and delete-file helpers.
-            Code: src/model-service/{service,kinds,index,server-ops,support,browser,delete-file,diagram-changes}.ts. */
-        perform action operate : RunModelOperation;
-        perform action buildDiagramChanges : BuildDiagramChanges;
-        port fromHost : ~ModelPort;
-        port fromModelInteraction : ~ModelPort;
-        port fromRequirementsWebview : ~ModelPort;
-        port fromToolchain : ~CallPort;
-        port toDiagramHost : ModelPort;
-        port toEditApplier : ModelPort;
-        port toModelTree : ModelPort;
-    }
-    #System part def EditApplier {
-        doc /* Applies an edit plan as one workspace edit, saves at once, forces onto the diagram files the changes that ModelService built (forceDiagramChange) and computes undo and redo as new text edits.
-            Code: src/model-service/{vscode-host,undo}.ts. */
-        perform action apply : ApplyEdit;
-        perform action undo : UndoEdit;
-        port fromHost : ~ModelPort;
-        port fromModelService : ~ModelPort;
-        port fromToolchain : ~CallPort;
-        port toDiagramHost : ModelPort;
-        port toModelTree : ModelPort;
-        port toWorkspaceModel : CallPort;
-        port vscodeApi : VsCodeApiPort;
-    }
-    #System part def ModelInteraction {
-        doc /* The questions, confirmations and messages around model edits and the tree edit commands, shared by the tree and the diagram editor; the state of the Properties panel.
-            Code: src/model-service/{interactive,commands,properties}.ts. */
-        perform action ask : RunModelEditCommand;
-        perform action treeAddChild : SysMLEditorVsCode::'sysml.tree.addChild';
-        perform action treeRename : SysMLEditorVsCode::'sysml.tree.rename';
-        perform action treeConvert : SysMLEditorVsCode::'sysml.tree.convert';
-        perform action treeRedefine : SysMLEditorVsCode::'sysml.tree.redefine';
-        perform action treeReplaceReference : SysMLEditorVsCode::'sysml.tree.replaceReference';
-        perform action treeSetType : SysMLEditorVsCode::'sysml.tree.setType';
-        perform action treeReverse : SysMLEditorVsCode::'sysml.tree.reverse';
-        perform action treeCreateRelationship : SysMLEditorVsCode::'sysml.tree.createRelationship';
-        perform action treeEditExpression : SysMLEditorVsCode::'sysml.tree.editExpression';
-        perform action treeDuplicate : SysMLEditorVsCode::'sysml.tree.duplicate';
-        perform action treeExportPackage : SysMLEditorVsCode::'sysml.tree.exportPackage';
-        perform action treeImportPackage : SysMLEditorVsCode::'sysml.tree.importPackage';
-        perform action treeNewFromTemplate : SysMLEditorVsCode::'sysml.tree.newFromTemplate';
-        perform action treeDelete : SysMLEditorVsCode::'sysml.tree.delete';
-        perform action treeDeleteFile : SysMLEditorVsCode::'sysml.tree.deleteFile';
-        perform action findReplace : SysMLEditorVsCode::'sysml.findReplace';
-        perform action diagramDuplicate : SysMLEditorVsCode::'sysml.diagram.duplicate';
-        perform action diagramDeleteImpact : SysMLEditorVsCode::'sysml.diagram.deleteImpact';
-        perform action diagramDeleteFromModel : SysMLEditorVsCode::'sysml.diagram.deleteFromModel';
-        port fromHost : ~ModelPort;
-        port fromPropertiesView : ~ModelPort;
-        port fromRequirementsWebview : ~ModelPort;
-        port toDiagramHost : ModelPort;
-        port toModelService : ModelPort;
-        port toModelTree : ModelPort;
-        port toUiDriver : CallPort;
-        port toWorkspaceModel : CallPort;
-    }
-    #System part def WorkspaceModel {
-        doc /* Says which `.sysml` files belong to the model (`sysml.exclude`, `search.exclude`) and reports folders created or deleted; the model itself is the language server's.
-            Code: src/client/workspace-files.ts. */
-        perform action scan : ScanWorkspace;
-        port fromHost : ~ModelPort;
-        port fromMarkdownPreview : ~CallPort;
-        port fromRequirementsWebview : ~ModelPort;
-        port fromToolchain : ~CallPort;
-        port toModelTree : ModelPort;
-    }
-    #System part def DiagramLintPublisher {
-        doc /* Runs the diagram linter (diagrams that are too big, idle lifelines) for saved .sysmld files and publishes its warnings to the Problems panel.
-            Code: src/diagnostics/{diagram-publisher,lint-plan}.ts; src/diagram/lint.ts. */
-        perform action lint : PublishDiagramLint;
-        port fromDodafGenerator : ~ModelPort;
-        port fromHost : ~ModelPort;
-        port toDiagramHost : ModelPort;
+    #Component part def Runtime {
+        doc /* Start-up, the link to the language server and the client's copy of its model. It owns the connection to the server; the other components reach the server through it, for plans and for reads of the model. */
+        part activation : Activation;
+        part serverLink : ServerLink;
+        part modelMirror : ModelMirror;
+        part editRequests : EditRequests;
+        port componentSetupModelEditing : ComponentSetupPort;
+        port componentSetupModelTree : ComponentSetupPort;
+        port componentSetupRequirementsEditor : ComponentSetupPort;
+        port componentSetupDodafGenerator : ComponentSetupPort;
+        port componentSetupDiagramEditor : ComponentSetupPort;
+        port editPlanRequests : ~EditPlanRequestsPort;
+        port modelMirrorReadingModelTree : ~ModelMirrorReadingPort;
+        port modelMirrorReadingDodafGenerator : ~ModelMirrorReadingPort;
+        port sharedModelUse : SharedModelUsePort;
+        port commandLineInvocation : CommandLineInvocationPort;
+        port languageServerProtocol : LanguageServerProtocolPort;
+        port viewerModelReading : ~ViewerModelReadingPort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        port extensionBundle : ~ExtensionBundlePort;
+        port modelerWorkbench : ~ModelerWorkbenchPort;
+        port vsCodeExtensionApi : VsCodeExtensionApiPort;
+        port fileAccessExtensionHost : WorkspaceFileAccessPort;
+        port previewDiagramResolution : ~PreviewDiagramResolutionPort;
+        bind commandLineInvocation = serverLink.commandLineInvocation;
+        bind languageServerProtocol = serverLink.languageServerProtocol;
+        bind viewerModelReading = modelMirror.viewerModelReading;
+        bind agentToolHosting = serverLink.agentToolHosting;
+        bind agentToolHosting = modelMirror.agentToolHosting;
+        bind extensionBundle = activation.extensionBundle;
+        bind modelerWorkbench = activation.modelerWorkbench;
+        bind modelerWorkbench = editRequests.modelerWorkbench;
+        bind modelerWorkbench = serverLink.modelerWorkbench;
+        bind vsCodeExtensionApi = activation.vsCodeExtensionApi;
+        bind fileAccessExtensionHost = editRequests.fileAccessExtensionHost;
+        bind componentSetupModelEditing = activation.componentSetupModelEditing;
+        bind componentSetupModelTree = activation.componentSetupModelTree;
+        bind componentSetupRequirementsEditor = activation.componentSetupRequirementsEditor;
+        bind componentSetupDodafGenerator = activation.componentSetupDodafGenerator;
+        bind componentSetupDiagramEditor = activation.componentSetupDiagramEditor;
+        bind editPlanRequests = editRequests.editPlanRequests;
+        bind editPlanRequests = serverLink.editPlanRequests;
+        bind modelMirrorReadingModelTree = modelMirror.modelMirrorReadingModelTree;
+        bind modelMirrorReadingDodafGenerator = modelMirror.modelMirrorReadingDodafGenerator;
+        bind sharedModelUse = activation.sharedModelUse;
+        bind sharedModelUse = modelMirror.sharedModelUse;
+        bind sharedModelUse = editRequests.sharedModelUse;
+        bind sharedModelUse = serverLink.sharedModelUse;
+        bind previewDiagramResolution = activation.previewDiagramResolution;
+        bind agentToolHosting = activation.agentToolHosting;
+        bind agentToolHosting = editRequests.agentToolHosting;
+        interface componentSetupServerLink : ComponentSetup connect activation.componentSetupServerLink to serverLink.componentSetup;
+        interface componentSetupModelMirror : ComponentSetup connect activation.componentSetupModelMirror to modelMirror.componentSetup;
+        interface componentSetupEditRequests : ComponentSetup connect activation.componentSetupEditRequests to editRequests.componentSetup;
+        interface serverRequestChannelEditRequests : ServerRequestChannel connect editRequests.serverRequestChannel to serverLink.serverRequestChannelEditRequests;
+        interface serverRequestChannelModelMirror : ServerRequestChannel connect modelMirror.serverRequestChannel to serverLink.serverRequestChannelModelMirror;
     }
 
-    /* ---- DiagramHost ---- */
-    #System part def DiagramFileStore {
-        doc /* Reads and writes .sysmld files atomically (a reader never sees a partial file), parses and canonicalises the format and detects a complete file.
-            Code: src/diagram/{format,write-file,write-uri,read-settled}.ts. */
-        perform action store : StoreDiagramFile;
-        port files : FilePort;
-        port fromDiagramAgentService : ~CallPort;
-        port fromDiagramAuthoring : ~CallPort;
-        port fromDiagramCommandBinding : ~CallPort;
-        port fromDiagramCustomEditor : ~CallPort;
-        port fromDiagramIndex : ~CallPort;
-        port fromDiagramStyleEditor : ~CallPort;
-        port fromDiagramViewModelBuilder : ~CallPort;
-        port fromDodafGenerator : ~CallPort;
-        port fromModelHost : ~ModelPort;
-        port fromRequirementsWebview : ~ModelPort;
-        port fromToolchain : ~CallPort;
-    }
-    #System part def DiagramIndex {
-        doc /* An index of the diagram files in the workspace: which diagram shows which element, and where an element is shown.
-            Code: src/diagram/{diagram-index,shown-in}.ts. */
-        perform action index : IndexDiagrams;
-        port fromDiagramCommandBinding : ~ModelPort;
-        port toDiagramFileStore : CallPort;
-        port toDiagramViewModelBuilder : ModelPort;
-    }
-    #System part def DiagramCustomEditor {
-        doc /* The .sysmld custom editor: the VS Code adapter around the document session, with the message protocol to the webview, intent checks, selection following and back and forward history.
-            Code: src/diagram/{diagram-editor,session,open-phases,protocol,intent-check,crossing-store,selection-follow,gesture-drop,nav-history}.ts. */
-        perform action host : HostDiagram;
-        port panel : WebviewPort;
-        port fromDiagramAgentService : ~CallPort;
-        port fromDiagramCommandBinding : ~CallPort;
-        port fromHost : ~CallPort;
-        port fromMarkdownPreview : ~CallPort;
-        port fromModelHost : ~ModelPort;
-        port fromRequirementsWebview : ~ModelPort;
-        port toDiagramAuthoring : CallPort;
-        port toDiagramFileStore : CallPort;
-        port toDiagramStyleEditor : CallPort;
-        port toDiagramViewModelBuilder : ModelPort;
-        port toModelTree : ModelPort;
-        port toUiDriver : CallPort;
-        port vscodeApi : VsCodeApiPort;
-    }
-    #System part def DiagramViewModelBuilder {
-        doc /* Computes the plain-JSON view model the webview draws from a diagram and the model, resolves diagram references to elements and back, and reconciles a diagram with the model after edits; it also derives the allocate lines of the allocation records (allocation-lines.ts).
-            Code: src/diagram/{view-model,relations,resolve,reconcile,route-fit,related,allocation-lines}.ts. */
-        perform action viewModel : BuildDiagramViewModel;
-        perform action reconcile : ReconcileDiagram;
-        port fromDiagramAgentService : ~ModelPort;
-        port fromDiagramAuthoring : ~ModelPort;
-        port fromDiagramCommandBinding : ~ModelPort;
-        port fromDiagramCustomEditor : ~ModelPort;
-        port fromDiagramIndex : ~ModelPort;
-        port fromDiagramStyleEditor : ~ModelPort;
-        port fromDodafGenerator : ~CallPort;
-        port fromHost : ~CallPort;
-        port fromMarkdownPreview : ~CallPort;
-        port fromModelHost : ~ModelPort;
-        port fromToolchain : ~CallPort;
-        port toDiagramFileStore : CallPort;
-    }
-    #System part def DiagramAuthoring {
-        doc /* Authoring helpers shared with the webview: creating a diagram from the model, the palette of valid kinds per diagram kind, default names, New Diagram naming, layout edits and copy and paste of nodes.
-            Code: src/diagram/{authoring,create,palette,naming,new-diagram,edits,clipboard}.ts. */
-        perform action author : AuthorDiagram;
-        port fromDiagramAgentService : ~CallPort;
-        port fromDiagramCommandBinding : ~CallPort;
-        port fromDiagramCustomEditor : ~CallPort;
-        port fromDiagramStyleEditor : ~CallPort;
-        port fromDodafGenerator : ~CallPort;
-        port fromModelHost : ~ModelPort;
-        port fromToolchain : ~CallPort;
-        port toDiagramFileStore : CallPort;
-        port toDiagramViewModelBuilder : ModelPort;
-        port toModelTree : ModelPort;
-    }
-    #System part def DiagramStyleEditor {
-        doc /* View state kept in the .sysmld file: style, frame, banner, hide, fade, pin, expose, legend and aspects, and the commands that ask for their values.
-            Code: src/diagram/{style,style-commands,visibility,visibility-commands}.ts. */
-        perform action style : StyleDiagram;
-        port fromDiagramCustomEditor : ~CallPort;
-        port fromToolchain : ~CallPort;
-        port toDiagramAuthoring : CallPort;
-        port toDiagramFileStore : CallPort;
-        port toDiagramViewModelBuilder : ModelPort;
-        port toUiDriver : CallPort;
-    }
-    #System part def DiagramCommandBinding {
-        doc /* Registers the diagram commands: tree actions, New Diagram, pickers and the diagram file watcher.
-            Code: src/diagram/commands.ts. */
-        perform action register : RegisterDiagramCommands;
-        perform action newDiagram : SysMLEditorVsCode::'sysml.newDiagram';
-        perform action showInDiagram : SysMLEditorVsCode::'sysml.showInDiagram';
-        perform action shownIn : SysMLEditorVsCode::'sysml.shownIn';
-        perform action addToActiveDiagram : SysMLEditorVsCode::'sysml.addToActiveDiagram';
-        perform action diagramAutoLayout : SysMLEditorVsCode::'sysml.diagram.autoLayout';
-        perform action diagramSaveImage : SysMLEditorVsCode::'sysml.diagram.saveImage';
-        perform action diagramCopyImage : SysMLEditorVsCode::'sysml.diagram.copyImage';
-        perform action diagramBack : SysMLEditorVsCode::'sysml.diagram.back';
-        perform action diagramForward : SysMLEditorVsCode::'sysml.diagram.forward';
-        perform action diagramToggleSnap : SysMLEditorVsCode::'sysml.diagram.toggleSnap';
-        perform action diagramToggleHelperLines : SysMLEditorVsCode::'sysml.diagram.toggleHelperLines';
-        perform action diagramToggleLegend : SysMLEditorVsCode::'sysml.diagram.toggleLegend';
-        perform action diagramShowHideParts : SysMLEditorVsCode::'sysml.diagram.showHideParts';
-        perform action diagramDisplayRelated : SysMLEditorVsCode::'sysml.diagram.displayRelated';
-        perform action diagramStyleNodes : SysMLEditorVsCode::'sysml.diagram.styleNodes';
-        perform action diagramSetFrame : SysMLEditorVsCode::'sysml.diagram.setFrame';
-        perform action diagramSetLegend : SysMLEditorVsCode::'sysml.diagram.setLegend';
-        perform action diagramSetBanner : SysMLEditorVsCode::'sysml.diagram.setBanner';
-        perform action diagramHideNodes : SysMLEditorVsCode::'sysml.diagram.hideNodes';
-        perform action diagramFadeNodes : SysMLEditorVsCode::'sysml.diagram.fadeNodes';
-        perform action diagramUnfadeNodes : SysMLEditorVsCode::'sysml.diagram.unfadeNodes';
-        perform action diagramPinNodes : SysMLEditorVsCode::'sysml.diagram.pinNodes';
-        perform action diagramUnpinNodes : SysMLEditorVsCode::'sysml.diagram.unpinNodes';
-        perform action diagramShowHiddenNodes : SysMLEditorVsCode::'sysml.diagram.showHiddenNodes';
-        perform action diagramHideContent : SysMLEditorVsCode::'sysml.diagram.hideContent';
-        perform action diagramShowValuedContent : SysMLEditorVsCode::'sysml.diagram.showValuedContent';
-        perform action diagramResetContent : SysMLEditorVsCode::'sysml.diagram.resetContent';
-        perform action diagramFilterNodes : SysMLEditorVsCode::'sysml.diagram.filterNodes';
-        perform action diagramExposePackage : SysMLEditorVsCode::'sysml.diagram.exposePackage';
-        perform action diagramDisplayPaths : SysMLEditorVsCode::'sysml.diagram.displayPaths';
-        perform action diagramToggleIcons : SysMLEditorVsCode::'sysml.diagram.toggleIcons';
-        perform action diagramToggleInherited : SysMLEditorVsCode::'sysml.diagram.toggleInherited';
-        perform action diagramSelectSameKind : SysMLEditorVsCode::'sysml.diagram.selectSameKind';
-        perform action diagramSelectSameOwner : SysMLEditorVsCode::'sysml.diagram.selectSameOwner';
-        perform action diagramCopyNodes : SysMLEditorVsCode::'sysml.diagram.copyNodes';
-        perform action diagramPasteNodes : SysMLEditorVsCode::'sysml.diagram.pasteNodes';
-        perform action diagramAlignLeft : SysMLEditorVsCode::'sysml.diagram.alignLeft';
-        perform action diagramAlignRight : SysMLEditorVsCode::'sysml.diagram.alignRight';
-        perform action diagramAlignTop : SysMLEditorVsCode::'sysml.diagram.alignTop';
-        perform action diagramAlignBottom : SysMLEditorVsCode::'sysml.diagram.alignBottom';
-        perform action diagramAlignCenter : SysMLEditorVsCode::'sysml.diagram.alignCenter';
-        perform action diagramAlignMiddle : SysMLEditorVsCode::'sysml.diagram.alignMiddle';
-        perform action diagramDistributeHorizontally : SysMLEditorVsCode::'sysml.diagram.distributeHorizontally';
-        perform action diagramDistributeVertically : SysMLEditorVsCode::'sysml.diagram.distributeVertically';
-        perform action diagramArrangeRow : SysMLEditorVsCode::'sysml.diagram.arrangeRow';
-        perform action diagramArrangeColumn : SysMLEditorVsCode::'sysml.diagram.arrangeColumn';
-        perform action diagramArrangeGrid : SysMLEditorVsCode::'sysml.diagram.arrangeGrid';
-        perform action diagramSameWidth : SysMLEditorVsCode::'sysml.diagram.sameWidth';
-        perform action diagramSameHeight : SysMLEditorVsCode::'sysml.diagram.sameHeight';
-        perform action diagramSameSize : SysMLEditorVsCode::'sysml.diagram.sameSize';
-        perform action diagramSaveAspect : SysMLEditorVsCode::'sysml.diagram.saveAspect';
-        perform action diagramApplyAspect : SysMLEditorVsCode::'sysml.diagram.applyAspect';
-        perform action diagramClearAspect : SysMLEditorVsCode::'sysml.diagram.clearAspect';
-        perform action diagramDeleteAspect : SysMLEditorVsCode::'sysml.diagram.deleteAspect';
-        port fromDiagramAgentService : ~CallPort;
-        port fromHost : ~CallPort;
-        port fromModelHost : ~ModelPort;
-        port toDiagramAuthoring : CallPort;
-        port toDiagramCustomEditor : CallPort;
-        port toDiagramFileStore : CallPort;
-        port toDiagramIndex : ModelPort;
-        port toDiagramViewModelBuilder : ModelPort;
-        port toModelTree : ModelPort;
-        port toUiDriver : CallPort;
-    }
-    #System part def DiagramAgentService {
-        doc /* The VS Code implementation of the diagram service the agent tools use: renders a diagram to an image, describes it as bounded JSON and guards the render queue and changed-on-disk writes.
-            Code: src/diagram/{agent-service,agent-guards,describe}.ts. */
-        perform action serveAgent : ServeDiagramToolsInEditor;
-        port fromHost : ~CallPort;
-        port toDiagramAuthoring : CallPort;
-        port toDiagramCommandBinding : CallPort;
-        port toDiagramCustomEditor : CallPort;
-        port toDiagramFileStore : CallPort;
-        port toDiagramViewModelBuilder : ModelPort;
-        port toMcp : CallPort;
+    #Leaf part def Activation {
+        doc /* The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml. */
+        @Owns { glob = "src/extension.ts"; }
+        @Owns { glob = "./package.json"; }
+        @Owns { glob = "media/**"; }
+        @Owns { glob = "syntaxes/**"; }
+        @Owns { glob = "./language-configuration.json"; }
+        port componentSetupModelEditing : ComponentSetupPort;
+        port componentSetupModelTree : ComponentSetupPort;
+        port componentSetupRequirementsEditor : ComponentSetupPort;
+        port componentSetupDodafGenerator : ComponentSetupPort;
+        port componentSetupDiagramEditor : ComponentSetupPort;
+        port sharedModelUse : SharedModelUsePort;
+        port componentSetupServerLink : ComponentSetupPort;
+        port componentSetupModelMirror : ComponentSetupPort;
+        port componentSetupEditRequests : ComponentSetupPort;
+        port extensionBundle : ~ExtensionBundlePort;
+        port modelerWorkbench : ~ModelerWorkbenchPort;
+        port vsCodeExtensionApi : VsCodeExtensionApiPort;
+        port previewDiagramResolution : ~PreviewDiagramResolutionPort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        perform action activateExtension : Lifecycle::ActivateExtension;
+        perform action disposeExtension : Lifecycle::DisposeExtension;
+        perform action declareContributions : Lifecycle::DeclareContributions;
+        perform action highlightSyntax : Lifecycle::HighlightSyntax;
+        perform action offerWalkthroughs : Lifecycle::OfferWalkthroughs;
+        perform action followSelectionAcrossViews : Lifecycle::FollowSelectionAcrossViews;
+        perform action trackEditorSelection : Lifecycle::TrackEditorSelection;
+        perform action openElementSource : ViewCommands::OpenElementSource;
+        perform action changeModelViewFilter : ViewCommands::ChangeModelViewFilter;
+        perform action searchWithinElement : ViewCommands::SearchWithinElement;
+        perform action stepSearchResults : ViewCommands::StepSearchResults;
+        perform action clearSearch : ViewCommands::ClearSearch;
+        perform action startNewFileOrFolder : ViewCommands::StartNewFileOrFolder;
+        perform action refreshModel : ViewCommands::RefreshModel;
     }
 
-    /* ---- UiDriver ---- */
-    #System part def UiCommandRunner {
-        doc /* The editor side of the sysml_ui_* tools: the gate, the audit channel, the allowlisted command runner, prompt answers and the editor-context report.
-            Code: src/agent-ui-driver.ts. */
-        perform action drive : DriveEditorUi;
-        perform action context : ReportEditorContext;
-        port fromHost : ~CallPort;
-        port toModelTree : CallPort;
-        port toGestureReplayer : CallPort;
-        port toUserActionRecorder : CallPort;
-        port vscodeApi : VsCodeApiPort;
-    }
-    #System part def UserActionRecorder {
-        doc /* Records the sysml.* commands that run and what the user did, so sysml_ui_wait_for_user can wait for the user's action and the tutor can guide.
-            Code: src/command-events.ts. */
-        perform action record : RecordUserAction;
-        perform action guide : GuideUser;
-        port fromDiagramHost : ~CallPort;
-        port fromDodafGenerator : ~CallPort;
-        port fromHost : ~CallPort;
-        port fromModelHost : ~CallPort;
-        port fromRequirementsWebview : ~ModelPort;
-        port fromUiCommandRunner : ~CallPort;
-    }
-    #System part def GestureReplayer {
-        doc /* Replays the test gestures of the diagram and requirements webviews for the integration tests and the agent UI driver.
-            Code: src/ui-gestures.ts. */
-        perform action replay : ReplayUiGesture;
-        port fromDiagramHost : ~CallPort;
-        port fromRequirementsWebview : ~ModelPort;
-        port fromUiCommandRunner : ~CallPort;
+    #Leaf part def ServerLink {
+        doc /* Finds and starts the sysml server binary, runs the language client over it, supervises it with a restart policy, passes the project settings, answers the server's requests for the editor and decides which project a tool call acts on. */
+        @Owns { glob = "src/client/{index,supervisor,restart-policy,core-setting,reverse-requests,project-options,project-gate,project-commands}.ts"; }
+        port editPlanRequests : ~EditPlanRequestsPort;
+        port sharedModelUse : SharedModelUsePort;
+        port componentSetup : ~ComponentSetupPort;
+        port serverRequestChannelEditRequests : ~ServerRequestChannelPort;
+        port serverRequestChannelModelMirror : ~ServerRequestChannelPort;
+        port commandLineInvocation : CommandLineInvocationPort;
+        port languageServerProtocol : LanguageServerProtocolPort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        port modelerWorkbench : ~ModelerWorkbenchPort;
+        perform action locateServerBinary : Server::LocateServerBinary;
+        perform action startLanguageClient : Server::StartLanguageClient;
+        perform action superviseServer : Server::SuperviseServer;
+        perform action checkServerVersion : Server::CheckServerVersion;
+        perform action passServerOptions : Server::PassServerOptions;
+        perform action askToReloadWindow : Server::AskToReloadWindow;
+        perform action readServerProjects : Server::ReadServerProjects;
+        perform action initialiseProjectCommand : Server::InitialiseProjectCommand;
+        perform action answerServerRequest : Server::AnswerServerRequest;
+        perform action sendToolCallToServer : Server::SendToolCallToServer;
+        perform action relayEditorText : Server::RelayEditorText;
+        perform action forwardEditorRequests : Server::ForwardEditorRequests;
+        perform action chooseProjectForCall : Server::ChooseProjectForCall;
     }
 
-    /* ---- ModelTree ---- */
-    #System part def TreeModel {
-        doc /* Pure mapping from the model to tree nodes: the search query and the filters that keep the matches, the Libraries category, sort and name options, inheritance and related branches and workspace symbols.
-            Code: src/tree/{tree-model,filters,options,related,symbols}.ts. */
-        perform action browse : BrowseModel;
-        perform action search : SearchModel;
-        port fromDiagramHost : ~ModelPort;
-        port fromHost : ~ModelPort;
-        port fromModelHost : ~ModelPort;
-        port fromNewEntryFlow : ~ModelPort;
-        port fromPropertiesView : ~ModelPort;
-        port fromRequirementsWebview : ~ModelPort;
-        port fromTreeProvider : ~ModelPort;
-        port fromUiDriver : ~CallPort;
-    }
-    #System part def TreeProvider {
-        doc /* The VS Code adapter that renders the tree, handles drag and drop moves and keeps selection across refresh, with the delayed rescan of new folders.
-            Code: src/tree/{tree-provider,drop,rescan-scheduler}.ts. */
-        perform action renderTree : RenderModelTree;
-        perform action goToDefinition : SysMLEditorVsCode::'sysml.goToDefinition';
-        perform action treeOpenRelated : SysMLEditorVsCode::'sysml.tree.openRelated';
-        port fromHost : ~ModelPort;
-        port fromNewEntryFlow : ~CallPort;
-        port fromUiDriver : ~CallPort;
-        port toTreeModel : ModelPort;
-        port vscodeApi : VsCodeApiPort;
-    }
-    #System part def NewEntryFlow {
-        doc /* New File, New Folder and New from Template commands of the tree: where the entry goes and how typed text becomes a name; and the Add Library Folder command.
-            Code: src/tree/{new-entry,new-entry-flow,templates,library-commands}.ts. */
-        perform action create : CreateFromTemplate;
-        perform action addLibraryFolder : AddLibraryFolder;
-        perform action treeNewFile : SysMLEditorVsCode::'sysml.tree.newFile';
-        perform action treeNewFolder : SysMLEditorVsCode::'sysml.tree.newFolder';
-        perform action librariesAddFolder : SysMLEditorVsCode::'sysml.libraries.addFolder';
-        port fromHost : ~ModelPort;
-        port fromModelHost : ~ModelPort;
-        port fromUiDriver : ~CallPort;
-        port toTreeModel : ModelPort;
-        port toTreeProvider : CallPort;
-    }
-    #System part def RelationshipCreator {
-        doc /* Create Relationship from a tree element: pick the other end among elements with a valid kind, then the kind.
-            Code: src/tree/create-relationship.ts. */
-        perform action relate : CreateRelationshipFromTree;
-        port fromDiagramHost : ~ModelPort;
-        port fromModelHost : ~ModelPort;
+    #Leaf part def ModelMirror {
+        doc /* The client's copy of the server's element model, one index per project, read by the tree, the Properties panel and the diagram, requirements and DoDAF code. It also holds the request adapters for model/tree, model/element and model/validate, which only tests use. */
+        @Owns { glob = "src/client/{server-index,model-readers,documents-index,model-requests,model-tree}.ts"; }
+        port modelMirrorReadingModelTree : ~ModelMirrorReadingPort;
+        port modelMirrorReadingDodafGenerator : ~ModelMirrorReadingPort;
+        port sharedModelUse : SharedModelUsePort;
+        port componentSetup : ~ComponentSetupPort;
+        port serverRequestChannel : ServerRequestChannelPort;
+        port viewerModelReading : ~ViewerModelReadingPort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        perform action mirrorServerModel : Mirror::MirrorServerModel;
+        perform action divideModelByProject : Mirror::DivideModelByProject;
+        perform action settleModel : Mirror::SettleModel;
+        perform action readElementDetails : Mirror::ReadElementDetails;
     }
 
-    /* ---- PropertiesView ---- */
-    #System part def PropertiesPanelHost {
-        doc /* Host side of the Properties view: sends the selected element's state to the webview and turns its edits into model operations.
-            Code: src/tree/properties-view.ts. */
-        perform action host : HostPropertiesPanel;
-        port panel : WebviewPort;
-        port fromHost : ~CallPort;
-        port toModelHost : ModelPort;
-        port toModelTree : ModelPort;
-        port vscodeApi : VsCodeApiPort;
-    }
-    #System part def PropertiesWebview {
-        doc /* The Properties webview: renders the host's state as HTML and posts edits and clicks; it never reads the model itself.
-            Code: src/webview/properties/**. */
-        perform action edit : EditProperties;
-        port host : ~WebviewPort;
-        port toModelHost : ModelPort;
-    }
-
-    /* ---- SearchView ---- */
-    #System part def SearchBoxHost {
-        doc /* Host side of the search box above the tree: receives the typed text and passes it to the tree provider, which filters the tree with the query of TreeModel.
-            Code: src/tree/search-view.ts. */
-        perform action host : HostSearchBox;
-        port panel : WebviewPort;
-        port fromHost : ~CallPort;
-        port vscodeApi : VsCodeApiPort;
-    }
-    #System part def SearchWebview {
-        doc /* The search webview: one input with a clear button that posts its text to the host; the search itself runs in TreeModel.
-            Code: src/webview/search/**. */
-        perform action readQuery : ReadSearchQuery;
-        port host : ~WebviewPort;
+    #Leaf part def EditRequests {
+        doc /* Sends edit intents to the server as plan requests, saves renamed files, formats the project, brings open documents up to date with disk, tells the user about changes on disk and says which workspace files belong to the model. */
+        @Owns { glob = "src/client/{plan-requests,rename-save,format-commands,format-host,sync-open-documents,disk-change-notice,workspace-files}.ts"; }
+        port editPlanRequests : ~EditPlanRequestsPort;
+        port sharedModelUse : SharedModelUsePort;
+        port componentSetup : ~ComponentSetupPort;
+        port serverRequestChannel : ServerRequestChannelPort;
+        port modelerWorkbench : ~ModelerWorkbenchPort;
+        port fileAccessExtensionHost : WorkspaceFileAccessPort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        perform action requestEditPlan : Requests::RequestEditPlan;
+        perform action saveRenamedFiles : Requests::SaveRenamedFiles;
+        perform action formatProjectCommand : Requests::FormatProjectCommand;
+        perform action applyFormatEdits : Requests::ApplyFormatEdits;
+        perform action listUnformattedFiles : Requests::ListUnformattedFiles;
+        perform action syncOpenDocuments : Requests::SyncOpenDocuments;
+        perform action notifyDiskChange : Requests::NotifyDiskChange;
+        perform action selectModelFiles : Requests::SelectModelFiles;
     }
 
-    /* ---- DodafGenerator ---- */
-    #System part def DodafPlanner {
-        doc /* Plans which DoDAF views to produce from a model, the view mapping as data, the plan checks (empty views, missing measurable requirement, missing standard), allocation of functions to systems and the SV-1 structure.
-            Code: src/dodaf/{plan,mapping,checks,diagram-builds,allocation,structure}.ts. */
-        perform action plan : CheckDoDAFPlan;
-        port fromDodafDocumentWriter : ~ModelPort;
-        port toDiagramHost : CallPort;
-        port toDodafLibrary : CallPort;
-        port toDodafTableBuilder : ModelPort;
-        port toModelHost : ModelPort;
-    }
-    #System part def DodafTableBuilder {
-        doc /* Builds the DoDAF tables (AV, CV, OV-4, OV-5a, SV-5a, StdV-1, DIV-2 and the dictionaries) and renders them as Markdown and CSV.
-            Code: src/dodaf/tables/**; src/dodaf/render.ts. */
-        perform action tables : BuildDodafTables;
-        port fromDodafDocumentWriter : ~ModelPort;
-        port fromDodafPlanner : ~ModelPort;
-        port toDodafLibrary : CallPort;
-    }
-    #System part def DodafDocumentWriter {
-        doc /* Generates the DoDAF document: creates or reuses diagrams, requests images, writes tables and the document from rendered sections.
-            Code: src/dodaf/{generate,document,workspace-files,dodaf-tools}.ts. */
-        perform action generate : GenerateDoDAF;
-        port files : FilePort;
-        port fromDodafCommandFlow : ~CallPort;
-        port toDiagramHost : CallPort;
-        port toDodafLibrary : CallPort;
-        port toDodafPlanner : ModelPort;
-        port toDodafTableBuilder : ModelPort;
-        port toMcp : CallPort;
-    }
-    #System part def DodafLibrary {
-        doc /* The DoDAF annotation library: selects elements by metadata and copies the bundled library files (DoDAF.sysml, NasaSE.sysml) into the workspace.
-            Code: src/dodaf/library.ts. */
-        perform action addLibrary : CopyBundledLibrary;
-        perform action dodafAddLibrary : SysMLEditorVsCode::'sysml.dodaf.addLibrary';
-        perform action nasaSeAddLibrary : SysMLEditorVsCode::'sysml.nasaSe.addLibrary';
-        port fromDodafCommandFlow : ~CallPort;
-        port fromDodafDocumentWriter : ~CallPort;
-        port fromDodafPlanner : ~CallPort;
-        port fromDodafTableBuilder : ~CallPort;
-        port toHost : CallPort;
-    }
-    #System part def DodafCommandFlow {
-        doc /* The picker flow and registration of the DoDAF commands.
-            Code: src/dodaf/{command-flow,commands}.ts. */
-        perform action commands : RunDodafCommand;
-        perform action dodafGenerate : SysMLEditorVsCode::'sysml.dodaf.generate';
-        port toDodafDocumentWriter : CallPort;
-        port toDodafLibrary : CallPort;
-        port toMcp : CallPort;
-        port toUiDriver : CallPort;
-        port vscodeApi : VsCodeApiPort;
+    #Component part def ModelEditing {
+        doc /* The one set of model-changing operations and the commands that run them. The model tree, the diagram editor, the requirements editor and the agent tools all change the model through it, so that every edit is saved at once and can be undone. */
+        part modelService : ModelService;
+        part modelEditHost : ModelEditHost;
+        part propertiesState : PropertiesState;
+        port componentSetup : ~ComponentSetupPort;
+        port editPlanRequests : EditPlanRequestsPort;
+        port sharedModelUse : SharedModelUsePort;
+        port modelEditCallsModelTree : ~ModelEditCallsPort;
+        port modelEditCallsRequirementsEditor : ~ModelEditCallsPort;
+        port modelEditCallsDiagramEditor : ~ModelEditCallsPort;
+        port treeNodeResolution : TreeNodeResolutionPort;
+        port diagramChangeForcing : DiagramChangeForcingPort;
+        port userQuestions : UserQuestionsPort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        port modelerWorkbench : ~ModelerWorkbenchPort;
+        port fileAccessExtensionHost : WorkspaceFileAccessPort;
+        bind agentToolHosting = modelService.agentToolHosting;
+        bind modelerWorkbench = modelEditHost.modelerWorkbench;
+        bind modelerWorkbench = propertiesState.modelerWorkbench;
+        bind fileAccessExtensionHost = modelEditHost.fileAccessExtensionHost;
+        bind componentSetup = modelService.componentSetup;
+        bind componentSetup = modelEditHost.componentSetup;
+        bind editPlanRequests = modelEditHost.editPlanRequests;
+        bind editPlanRequests = modelService.editPlanRequests;
+        bind sharedModelUse = modelService.sharedModelUse;
+        bind sharedModelUse = modelEditHost.sharedModelUse;
+        bind sharedModelUse = propertiesState.sharedModelUse;
+        bind modelEditCallsModelTree = modelService.modelEditCallsModelTree;
+        bind modelEditCallsModelTree = propertiesState.modelEditCallsModelTree;
+        bind modelEditCallsRequirementsEditor = modelService.modelEditCallsRequirementsEditor;
+        bind modelEditCallsRequirementsEditor = modelEditHost.modelEditCallsRequirementsEditor;
+        bind modelEditCallsDiagramEditor = modelService.modelEditCallsDiagramEditor;
+        bind modelEditCallsDiagramEditor = modelEditHost.modelEditCallsDiagramEditor;
+        bind treeNodeResolution = modelEditHost.treeNodeResolution;
+        bind treeNodeResolution = propertiesState.treeNodeResolution;
+        bind treeNodeResolution = modelService.treeNodeResolution;
+        bind diagramChangeForcing = modelEditHost.diagramChangeForcing;
+        bind diagramChangeForcing = modelService.diagramChangeForcing;
+        bind diagramChangeForcing = propertiesState.diagramChangeForcing;
+        bind userQuestions = modelEditHost.userQuestions;
+        bind componentSetup = propertiesState.componentSetup;
+        bind agentToolHosting = modelEditHost.agentToolHosting;
+        interface modelHostCalls : ModelHostCalls connect modelEditHost.modelHostCalls to modelService.modelHostCalls;
     }
 
+    #Leaf part def ModelService {
+        doc /* The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time. */
+        @Owns { glob = "src/model-service/{service,server-ops,kinds,support,undo,delete-file,browser}.ts"; }
+        port componentSetup : ~ComponentSetupPort;
+        port editPlanRequests : EditPlanRequestsPort;
+        port sharedModelUse : SharedModelUsePort;
+        port modelEditCallsModelTree : ~ModelEditCallsPort;
+        port modelEditCallsRequirementsEditor : ~ModelEditCallsPort;
+        port modelEditCallsDiagramEditor : ~ModelEditCallsPort;
+        port treeNodeResolution : TreeNodeResolutionPort;
+        port diagramChangeForcing : DiagramChangeForcingPort;
+        port modelHostCalls : ~ModelHostCallsPort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        perform action applyModelEdit : Editing::ApplyModelEdit;
+        perform action checkEditAllowed : Editing::CheckEditAllowed;
+        perform action addModelElement : Editing::AddModelElement;
+        perform action deleteModelElement : Editing::DeleteModelElement;
+        perform action renameModelElement : Editing::RenameModelElement;
+        perform action changeElementProperties : Editing::ChangeElementProperties;
+        perform action connectModelElements : Editing::ConnectModelElements;
+        perform action moveModelElement : Editing::MoveModelElement;
+        perform action duplicateModelElements : Editing::DuplicateModelElements;
+        perform action exportAndImportPackage : Editing::ExportAndImportPackage;
+        perform action redefineFeature : Editing::RedefineFeature;
+        perform action changeElementKind : Editing::ChangeElementKind;
+        perform action editRequirementContent : Editing::EditRequirementContent;
+        perform action editVariability : Editing::EditVariability;
+        perform action editBehaviour : Editing::EditBehaviour;
+        perform action findAndReplaceInModel : Editing::FindAndReplaceInModel;
+        perform action applyExternalPlan : Editing::ApplyExternalPlan;
+        perform action undoModelEdit : Editing::UndoModelEdit;
+        perform action listAddableKinds : Editing::ListAddableKinds;
+        perform action browseModel : Editing::BrowseModel;
+    }
+
+    #Leaf part def ModelEditHost {
+        doc /* Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram. */
+        @Owns { glob = "src/model-service/{vscode-host,diagram-changes,interactive,commands,index}.ts"; }
+        port componentSetup : ~ComponentSetupPort;
+        port editPlanRequests : EditPlanRequestsPort;
+        port sharedModelUse : SharedModelUsePort;
+        port modelEditCallsRequirementsEditor : ~ModelEditCallsPort;
+        port modelEditCallsDiagramEditor : ~ModelEditCallsPort;
+        port treeNodeResolution : TreeNodeResolutionPort;
+        port diagramChangeForcing : DiagramChangeForcingPort;
+        port userQuestions : UserQuestionsPort;
+        port modelHostCalls : ModelHostCallsPort;
+        port modelerWorkbench : ~ModelerWorkbenchPort;
+        port fileAccessExtensionHost : WorkspaceFileAccessPort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        perform action applyPlanToWorkspace : Applying::ApplyPlanToWorkspace;
+        perform action updateDiagramsForEdit : Applying::UpdateDiagramsForEdit;
+        perform action askEditQuestion : Applying::AskEditQuestion;
+        perform action reportEditOutcome : Applying::ReportEditOutcome;
+        perform action addChildCommand : Applying::AddChildCommand;
+        perform action renameElementCommand : Applying::RenameElementCommand;
+        perform action findReplaceCommand : Applying::FindReplaceCommand;
+        perform action convertKindCommand : Applying::ConvertKindCommand;
+        perform action redefineFeatureCommand : Applying::RedefineFeatureCommand;
+        perform action replaceReferenceCommand : Applying::ReplaceReferenceCommand;
+        perform action setTypeCommand : Applying::SetTypeCommand;
+        perform action reverseRelationshipCommand : Applying::ReverseRelationshipCommand;
+        perform action createRelationshipCommand : Applying::CreateRelationshipCommand;
+        perform action editExpressionCommand : Applying::EditExpressionCommand;
+        perform action duplicateElementsCommand : Applying::DuplicateElementsCommand;
+        perform action exportPackageCommand : Applying::ExportPackageCommand;
+        perform action importPackageCommand : Applying::ImportPackageCommand;
+        perform action newFromTemplateCommand : Applying::NewFromTemplateCommand;
+        perform action deleteElementCommand : Applying::DeleteElementCommand;
+        perform action deleteFileCommand : Applying::DeleteFileCommand;
+        perform action duplicateDiagramSelectionCommand : Applying::DuplicateDiagramSelectionCommand;
+        perform action showDeleteImpactCommand : Applying::ShowDeleteImpactCommand;
+        perform action deleteFromModelCommand : Applying::DeleteFromModelCommand;
+    }
+
+    #Leaf part def PropertiesState {
+        doc /* The state of the Properties panel: what the selected element shows, which edits it offers and what to do with an edit that the panel posts. */
+        @Owns { glob = "src/model-service/properties.ts"; }
+        port sharedModelUse : SharedModelUsePort;
+        port modelEditCallsModelTree : ~ModelEditCallsPort;
+        port treeNodeResolution : TreeNodeResolutionPort;
+        port diagramChangeForcing : DiagramChangeForcingPort;
+        port modelerWorkbench : ~ModelerWorkbenchPort;
+        port componentSetup : ~ComponentSetupPort;
+        perform action buildPropertiesState : Properties::BuildPropertiesState;
+        perform action applyPropertiesEdit : Properties::ApplyPropertiesEdit;
+    }
+
+    #Component part def ModelTree {
+        doc /* The Model view in the sidebar with the actions on its items, the search box and the Diagram Outline and Properties views. */
+        part modelTreeView : ModelTreeView;
+        part treeActions : TreeActions;
+        part sidebarViews : SidebarViews;
+        port componentSetup : ~ComponentSetupPort;
+        port modelMirrorReading : ModelMirrorReadingPort;
+        port sharedModelUse : SharedModelUsePort;
+        port modelEditCalls : ModelEditCallsPort;
+        port treeNodeResolutionModelEditing : ~TreeNodeResolutionPort;
+        port treeNodeResolutionRequirementsEditor : ~TreeNodeResolutionPort;
+        port treeNodeResolutionDiagramEditor : ~TreeNodeResolutionPort;
+        port treeDiagramExchange : TreeDiagramExchangePort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        port modelerWorkbench : ~ModelerWorkbenchPort;
+        port diagramPageMessages : DiagramPageMessagesPort;
+        bind agentToolHosting = modelTreeView.agentToolHosting;
+        bind modelerWorkbench = modelTreeView.modelerWorkbench;
+        bind modelerWorkbench = treeActions.modelerWorkbench;
+        bind modelerWorkbench = sidebarViews.modelerWorkbench;
+        bind componentSetup = modelTreeView.componentSetup;
+        bind componentSetup = treeActions.componentSetup;
+        bind componentSetup = sidebarViews.componentSetup;
+        bind modelMirrorReading = modelTreeView.modelMirrorReading;
+        bind sharedModelUse = modelTreeView.sharedModelUse;
+        bind sharedModelUse = treeActions.sharedModelUse;
+        bind sharedModelUse = sidebarViews.sharedModelUse;
+        bind modelEditCalls = modelTreeView.modelEditCalls;
+        bind modelEditCalls = sidebarViews.modelEditCalls;
+        bind modelEditCalls = treeActions.modelEditCalls;
+        bind treeNodeResolutionModelEditing = modelTreeView.treeNodeResolutionModelEditing;
+        bind treeNodeResolutionModelEditing = treeActions.treeNodeResolutionModelEditing;
+        bind treeNodeResolutionRequirementsEditor = modelTreeView.treeNodeResolutionRequirementsEditor;
+        bind treeNodeResolutionDiagramEditor = modelTreeView.treeNodeResolutionDiagramEditor;
+        bind treeNodeResolutionDiagramEditor = sidebarViews.treeNodeResolutionDiagramEditor;
+        bind treeNodeResolutionDiagramEditor = treeActions.treeNodeResolutionDiagramEditor;
+        bind treeDiagramExchange = modelTreeView.treeDiagramExchange;
+        bind treeDiagramExchange = sidebarViews.treeDiagramExchange;
+        bind diagramPageMessages = sidebarViews.diagramPageMessages;
+        bind agentToolHosting = treeActions.agentToolHosting;
+        interface treeNodeResolutionSidebarViews : TreeNodeResolution connect sidebarViews.treeNodeResolution to modelTreeView.treeNodeResolutionSidebarViews;
+        interface treeNodeResolutionTreeActions : TreeNodeResolution connect treeActions.treeNodeResolution to modelTreeView.treeNodeResolutionTreeActions;
+    }
+
+    #Leaf part def ModelTreeView {
+        doc /* The Model view: maps the model to tree nodes, filters and sorts them, shows inheritance, structure and related branches and project roots, searches, moves by drop, offers dragged elements to diagrams and keeps the selection across refreshes. */
+        @Owns { glob = "src/tree/{tree-model,tree-provider,filters,options,related,project-roots,hold-selection,rescan-scheduler,drop}.ts"; }
+        port componentSetup : ~ComponentSetupPort;
+        port modelMirrorReading : ModelMirrorReadingPort;
+        port sharedModelUse : SharedModelUsePort;
+        port modelEditCalls : ModelEditCallsPort;
+        port treeNodeResolutionModelEditing : ~TreeNodeResolutionPort;
+        port treeNodeResolutionRequirementsEditor : ~TreeNodeResolutionPort;
+        port treeNodeResolutionDiagramEditor : ~TreeNodeResolutionPort;
+        port treeDiagramExchange : TreeDiagramExchangePort;
+        port treeNodeResolutionSidebarViews : ~TreeNodeResolutionPort;
+        port treeNodeResolutionTreeActions : ~TreeNodeResolutionPort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        port modelerWorkbench : ~ModelerWorkbenchPort;
+        perform action buildModelTree : Tree::BuildModelTree;
+        perform action hideLibraryContent : Tree::HideLibraryContent;
+        perform action filterModelTree : Tree::FilterModelTree;
+        perform action followCursorInTree : Tree::FollowCursorInTree;
+        perform action moveByDrop : Tree::MoveByDrop;
+        perform action dragElementsFromTree : Tree::DragElementsFromTree;
+        perform action refreshModelTree : Tree::RefreshModelTree;
+    }
+
+    #Leaf part def TreeActions {
+        doc /* New file and folder typed in place in the tree, bundled file templates, create relationship from a tree item, add library folder and the helper of workspace symbol search. */
+        @Owns { glob = "src/tree/{new-entry-flow,new-entry,templates,create-relationship,library-commands,symbols}.ts"; }
+        port componentSetup : ~ComponentSetupPort;
+        port sharedModelUse : SharedModelUsePort;
+        port modelEditCalls : ModelEditCallsPort;
+        port treeNodeResolutionModelEditing : ~TreeNodeResolutionPort;
+        port treeNodeResolutionDiagramEditor : ~TreeNodeResolutionPort;
+        port treeNodeResolution : TreeNodeResolutionPort;
+        port modelerWorkbench : ~ModelerWorkbenchPort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        perform action createFileOrFolder : Actions::CreateFileOrFolder;
+        perform action offerFileTemplates : Actions::OfferFileTemplates;
+        perform action createRelationshipFromTree : Actions::CreateRelationshipFromTree;
+        perform action addLibraryFolder : Actions::AddLibraryFolder;
+        perform action searchWorkspaceSymbols : Actions::SearchWorkspaceSymbols;
+    }
+
+    #Leaf part def SidebarViews {
+        doc /* The Diagram Outline view, the Properties view and the search box above the tree, with their small web pages. */
+        @Owns { glob = "src/tree/{outline-view,properties-view,search-view}.ts"; }
+        @Owns { glob = "src/webview/properties/**"; }
+        @Owns { glob = "src/webview/search/**"; }
+        port componentSetup : ~ComponentSetupPort;
+        port sharedModelUse : SharedModelUsePort;
+        port modelEditCalls : ModelEditCallsPort;
+        port treeNodeResolutionDiagramEditor : ~TreeNodeResolutionPort;
+        port treeDiagramExchange : TreeDiagramExchangePort;
+        port treeNodeResolution : TreeNodeResolutionPort;
+        port modelerWorkbench : ~ModelerWorkbenchPort;
+        port diagramPageMessages : DiagramPageMessagesPort;
+        perform action showDiagramOutline : Sidebar::ShowDiagramOutline;
+        perform action showPropertiesPanel : Sidebar::ShowPropertiesPanel;
+        perform action searchTree : Sidebar::SearchTree;
+    }
+
+    #Component part def RequirementsEditor {
+        doc /* The host side of the requirements editor: it opens the panel, works out what the Table, Document and Matrix views show and applies the changes that the page asks for. */
+        part requirementsHost : RequirementsHost;
+        part requirementsModel : RequirementsModel;
+        port componentSetup : ~ComponentSetupPort;
+        port sharedModelUse : SharedModelUsePort;
+        port modelEditCalls : ModelEditCallsPort;
+        port treeNodeResolution : TreeNodeResolutionPort;
+        port userQuestions : UserQuestionsPort;
+        port requirementsPageMessages : RequirementsPageMessagesPort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        port modelerWorkbench : ~ModelerWorkbenchPort;
+        bind requirementsPageMessages = requirementsHost.requirementsPageMessages;
+        bind agentToolHosting = requirementsHost.agentToolHosting;
+        bind modelerWorkbench = requirementsHost.modelerWorkbench;
+        bind componentSetup = requirementsHost.componentSetup;
+        bind sharedModelUse = requirementsHost.sharedModelUse;
+        bind sharedModelUse = requirementsModel.sharedModelUse;
+        bind modelEditCalls = requirementsHost.modelEditCalls;
+        bind modelEditCalls = requirementsModel.modelEditCalls;
+        bind treeNodeResolution = requirementsHost.treeNodeResolution;
+        bind userQuestions = requirementsHost.userQuestions;
+        bind requirementsPageMessages = requirementsModel.requirementsPageMessages;
+        interface requirementsDerivation : RequirementsDerivation connect requirementsHost.requirementsDerivation to requirementsModel.requirementsDerivation;
+    }
+
+    #Leaf part def RequirementsHost {
+        doc /* The editor panel: opens the Table, Document and Configurations views, checks and runs every request of the page through the model service, exports the document and the matrix and copies the document annotations library. */
+        @Owns { glob = "src/requirements/{commands,controller,editor,document-markdown,intent-guard}.ts"; }
+        @Owns { glob = "src/requirements/DocumentAnnotations.sysml"; }
+        port componentSetup : ~ComponentSetupPort;
+        port sharedModelUse : SharedModelUsePort;
+        port modelEditCalls : ModelEditCallsPort;
+        port treeNodeResolution : TreeNodeResolutionPort;
+        port userQuestions : UserQuestionsPort;
+        port requirementsDerivation : RequirementsDerivationPort;
+        port requirementsPageMessages : RequirementsPageMessagesPort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        port modelerWorkbench : ~ModelerWorkbenchPort;
+        perform action openRequirementsEditor : Editor::OpenRequirementsEditor;
+        perform action openConfigurationsTable : Editor::OpenConfigurationsTable;
+        perform action publishRequirementsState : Editor::PublishRequirementsState;
+        perform action keepRequirementsPanelState : Editor::KeepRequirementsPanelState;
+        perform action guardRequirementsMessage : Editor::GuardRequirementsMessage;
+        perform action applyRequirementIntent : Editor::ApplyRequirementIntent;
+        perform action askForTraceTarget : Editor::AskForTraceTarget;
+        perform action exportRequirementsMarkdown : Editor::ExportRequirementsMarkdown;
+        perform action exportVerificationMatrix : Editor::ExportVerificationMatrix;
+        perform action copyDocumentAnnotations : Editor::CopyDocumentAnnotations;
+    }
+
+    #Leaf part def RequirementsModel {
+        doc /* Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored. */
+        @Owns { glob = "src/requirements/{document-model,queries,relations,view-model,matrix,matrix-attributes,configurations}.ts"; }
+        port sharedModelUse : SharedModelUsePort;
+        port modelEditCalls : ModelEditCallsPort;
+        port requirementsDerivation : ~RequirementsDerivationPort;
+        port requirementsPageMessages : RequirementsPageMessagesPort;
+        perform action buildRequirementsDocument : Derivation::BuildRequirementsDocument;
+        perform action buildVerificationMatrix : Derivation::BuildVerificationMatrix;
+        perform action buildConfigurationsTable : Derivation::BuildConfigurationsTable;
+        perform action readRequirementLinks : Derivation::ReadRequirementLinks;
+        perform action listRequirements : Derivation::ListRequirements;
+        perform action buildRequirementsState : Derivation::BuildRequirementsState;
+    }
+
+    #Component part def DodafGenerator {
+        doc /* Produces the DoDAF views and the architecture document from a model that is tagged with the DoDAF annotation library. */
+        part dodafPlan : DodafPlan;
+        part dodafGenerate : DodafGenerate;
+        port componentSetup : ~ComponentSetupPort;
+        port modelMirrorReading : ModelMirrorReadingPort;
+        port sharedModelUse : SharedModelUsePort;
+        port dodafDiagramBuilding : DodafDiagramBuildingPort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        port modelerWorkbench : ~ModelerWorkbenchPort;
+        bind agentToolHosting = dodafGenerate.agentToolHosting;
+        bind modelerWorkbench = dodafGenerate.modelerWorkbench;
+        bind componentSetup = dodafGenerate.componentSetup;
+        bind modelMirrorReading = dodafPlan.modelMirrorReading;
+        bind sharedModelUse = dodafPlan.sharedModelUse;
+        bind sharedModelUse = dodafGenerate.sharedModelUse;
+        bind dodafDiagramBuilding = dodafPlan.dodafDiagramBuilding;
+        bind dodafDiagramBuilding = dodafGenerate.dodafDiagramBuilding;
+        interface dodafViewPlanning : DodafViewPlanning connect dodafGenerate.dodafViewPlanning to dodafPlan.dodafViewPlanning;
+    }
+
+    #Leaf part def DodafPlan {
+        doc /* Plans which DoDAF views a model supports from its tags, lists the gaps, reads the tags and decides what each diagram view is drawn from. */
+        @Owns { glob = "src/dodaf/{plan,checks,mapping,library,allocation,structure,diagram-builds}.ts"; }
+        port modelMirrorReading : ModelMirrorReadingPort;
+        port sharedModelUse : SharedModelUsePort;
+        port dodafDiagramBuilding : DodafDiagramBuildingPort;
+        port dodafViewPlanning : ~DodafViewPlanningPort;
+        perform action planDodafViews : Planning::PlanDodafViews;
+        perform action checkDodafGaps : Planning::CheckDodafGaps;
+        perform action mapDodafViews : Planning::MapDodafViews;
+        perform action resolveDodafTags : Planning::ResolveDodafTags;
+        perform action chooseDiagramBuilds : Planning::ChooseDiagramBuilds;
+        perform action planStructureDiagrams : Planning::PlanStructureDiagrams;
+        perform action findFunctionHomes : Planning::FindFunctionHomes;
+    }
+
+    #Leaf part def DodafGenerate {
+        doc /* Generates the document: diagrams and their images, tables as Markdown and CSV, the document file and the library copies, and runs the commands and the agent tool that start it. */
+        @Owns { glob = "src/dodaf/{generate,document,render,dodaf-tools,command-flow,commands,workspace-files}.ts"; }
+        @Owns { glob = "src/dodaf/tables/**"; }
+        @Owns { glob = "resources/dodaf/**"; }
+        @Owns { glob = "resources/nasa-se/**"; }
+        port componentSetup : ~ComponentSetupPort;
+        port sharedModelUse : SharedModelUsePort;
+        port dodafDiagramBuilding : DodafDiagramBuildingPort;
+        port dodafViewPlanning : DodafViewPlanningPort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        port modelerWorkbench : ~ModelerWorkbenchPort;
+        perform action runGenerateCommand : Generation::RunGenerateCommand;
+        perform action serveDodafGenerateTool : Generation::ServeDodafGenerateTool;
+        perform action generateDodafDocument : Generation::GenerateDodafDocument;
+        perform action buildDodafTableViews : Generation::BuildDodafTableViews;
+        perform action writeDodafDocument : Generation::WriteDodafDocument;
+        perform action writeDodafFiles : Generation::WriteDodafFiles;
+        perform action addDodafLibrary : Generation::AddDodafLibrary;
+        perform action addNasaSeLibrary : Generation::AddNasaSeLibrary;
+    }
+
+    #Component part def SharedModel {
+        doc /* TypeScript code that the host and the web pages share: the diagram file format, the reading side of the element model and the plan data with small checks for the edit commands. It is not a copy of the Rust planners, which run in the Rust core; the extension needs this code today to read the server's model and to use its plans. */
+        part sharedFormat : SharedFormat;
+        part modelReader : ModelReader;
+        part editSupport : EditSupport;
+        port sharedModelUseRuntime : ~SharedModelUsePort;
+        port sharedModelUseModelEditing : ~SharedModelUsePort;
+        port sharedModelUseModelTree : ~SharedModelUsePort;
+        port sharedModelUseRequirementsEditor : ~SharedModelUsePort;
+        port sharedModelUseDodafGenerator : ~SharedModelUsePort;
+        port sharedModelUseDiagramEditor : ~SharedModelUsePort;
+        port diagramPageMessages : DiagramPageMessagesPort;
+        port previewDiagramResolution : ~PreviewDiagramResolutionPort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        bind sharedModelUseRuntime = modelReader.sharedModelUseRuntime;
+        bind sharedModelUseRuntime = editSupport.sharedModelUseRuntime;
+        bind sharedModelUseRuntime = sharedFormat.sharedModelUseRuntime;
+        bind sharedModelUseModelEditing = modelReader.sharedModelUseModelEditing;
+        bind sharedModelUseModelEditing = editSupport.sharedModelUseModelEditing;
+        bind sharedModelUseModelEditing = sharedFormat.sharedModelUseModelEditing;
+        bind sharedModelUseModelTree = modelReader.sharedModelUseModelTree;
+        bind sharedModelUseModelTree = editSupport.sharedModelUseModelTree;
+        bind sharedModelUseModelTree = sharedFormat.sharedModelUseModelTree;
+        bind sharedModelUseRequirementsEditor = modelReader.sharedModelUseRequirementsEditor;
+        bind sharedModelUseRequirementsEditor = editSupport.sharedModelUseRequirementsEditor;
+        bind sharedModelUseRequirementsEditor = sharedFormat.sharedModelUseRequirementsEditor;
+        bind sharedModelUseDodafGenerator = modelReader.sharedModelUseDodafGenerator;
+        bind sharedModelUseDodafGenerator = sharedFormat.sharedModelUseDodafGenerator;
+        bind sharedModelUseDiagramEditor = modelReader.sharedModelUseDiagramEditor;
+        bind sharedModelUseDiagramEditor = editSupport.sharedModelUseDiagramEditor;
+        bind sharedModelUseDiagramEditor = sharedFormat.sharedModelUseDiagramEditor;
+        bind diagramPageMessages = sharedFormat.diagramPageMessages;
+        bind diagramPageMessages = modelReader.diagramPageMessages;
+        bind previewDiagramResolution = sharedFormat.previewDiagramResolution;
+        bind agentToolHosting = sharedFormat.agentToolHosting;
+        bind agentToolHosting = modelReader.agentToolHosting;
+        bind previewDiagramResolution = modelReader.previewDiagramResolution;
+        interface sharedModelUseModelReader : SharedModelUse connect editSupport.sharedModelUseModelReader to modelReader.sharedModelUse;
+        interface sharedModelUseSharedFormat : SharedModelUse connect editSupport.sharedModelUseSharedFormat to sharedFormat.sharedModelUse;
+    }
+
+    #Leaf part def SharedFormat {
+        doc /* The diagram file format in TypeScript: types, a validating parser, a canonical writer, layout groups, stable keys of element references, the shorthand label grammar and small helpers that the host and the pages share. */
+        @Owns { glob = "src/shared/{diagram-format,diagram-groups,folder-change,nest-family,reference-key,requirement-kind,shorthand-parse,terminator}.ts"; }
+        @Owns { glob = "schemas/sysmld.schema.json"; }
+        @Owns { glob = "schemas/sysmld-v2.schema.json"; }
+        port sharedModelUseRuntime : ~SharedModelUsePort;
+        port sharedModelUseModelEditing : ~SharedModelUsePort;
+        port sharedModelUseModelTree : ~SharedModelUsePort;
+        port sharedModelUseRequirementsEditor : ~SharedModelUsePort;
+        port sharedModelUseDodafGenerator : ~SharedModelUsePort;
+        port sharedModelUseDiagramEditor : ~SharedModelUsePort;
+        port sharedModelUse : ~SharedModelUsePort;
+        port diagramPageMessages : DiagramPageMessagesPort;
+        port previewDiagramResolution : ~PreviewDiagramResolutionPort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        perform action parseDiagramDocument : Format::ParseDiagramDocument;
+        perform action serialiseDiagramDocument : Format::SerialiseDiagramDocument;
+        perform action resolveLayoutGroups : Format::ResolveLayoutGroups;
+        perform action keyElementReferences : Format::KeyElementReferences;
+        perform action parseShorthandLabel : Format::ParseShorthandLabel;
+        perform action escapeDocTerminator : Format::EscapeDocTerminator;
+    }
+
+    #Leaf part def ModelReader {
+        doc /* The read side of the element model in TypeScript: the element types, the reader that the client's copy of the model implements, and facts derived from it: inherited features, behaviour (successions, transitions, messages), variability, names and tokens. */
+        @Owns { glob = "src/shared/model/**"; }
+        port sharedModelUseRuntime : ~SharedModelUsePort;
+        port sharedModelUseModelEditing : ~SharedModelUsePort;
+        port sharedModelUseModelTree : ~SharedModelUsePort;
+        port sharedModelUseRequirementsEditor : ~SharedModelUsePort;
+        port sharedModelUseDodafGenerator : ~SharedModelUsePort;
+        port sharedModelUseDiagramEditor : ~SharedModelUsePort;
+        port sharedModelUse : ~SharedModelUsePort;
+        port agentToolHosting : ~AgentToolHostingPort;
+        port diagramPageMessages : DiagramPageMessagesPort;
+        port previewDiagramResolution : ~PreviewDiagramResolutionPort;
+        perform action readElementModel : Reader::ReadElementModel;
+        perform action listInheritedFeatures : Reader::ListInheritedFeatures;
+        perform action analyseBehaviour : Reader::AnalyseBehaviour;
+        perform action readVariability : Reader::ReadVariability;
+        perform action splitNames : Reader::SplitNames;
+    }
+
+    #Leaf part def EditSupport {
+        doc /* Plan data and small checks that the edit commands, the Properties panel and the tree share: the shape of a plan, detection of a plan that is out of date, application of text edits and the checks that refuse a redefinition, specialisation, name clash or kind change before the server is asked. The planners themselves run in the Rust core; this is not a copy of them. */
+        @Owns { glob = "src/shared/edit/**"; }
+        port sharedModelUseRuntime : ~SharedModelUsePort;
+        port sharedModelUseModelEditing : ~SharedModelUsePort;
+        port sharedModelUseModelTree : ~SharedModelUsePort;
+        port sharedModelUseRequirementsEditor : ~SharedModelUsePort;
+        port sharedModelUseDiagramEditor : ~SharedModelUsePort;
+        port sharedModelUseModelReader : SharedModelUsePort;
+        port sharedModelUseSharedFormat : SharedModelUsePort;
+        perform action detectStalePlan : Support::DetectStalePlan;
+        perform action applyClientTextEdits : Support::ApplyClientTextEdits;
+        perform action checkRedefinition : Support::CheckRedefinition;
+        perform action checkSpecialization : Support::CheckSpecialization;
+        perform action checkNameClash : Support::CheckNameClash;
+        perform action locateExpression : Support::LocateExpression;
+        perform action listLegalRelationshipKinds : Support::ListLegalRelationshipKinds;
+        perform action listConversionTargets : Support::ListConversionTargets;
+        perform action describeDeleteImpact : Support::DescribeDeleteImpact;
+    }
 }

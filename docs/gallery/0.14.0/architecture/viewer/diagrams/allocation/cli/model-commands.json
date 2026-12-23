@@ -1,0 +1,316 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 275,
+     "y": 53
+    },
+    {
+     "x": 473,
+     "y": 53
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 275,
+     "y": 87
+    },
+    {
+     "x": 291,
+     "y": 87
+    },
+    {
+     "x": 291,
+     "y": 139
+    },
+    {
+     "x": 473,
+     "y": 139
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 276,
+     "y": 266
+    },
+    {
+     "x": 292,
+     "y": 266
+    },
+    {
+     "x": 292,
+     "y": 205
+    },
+    {
+     "x": 474,
+     "y": 205
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n4"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 276,
+     "y": 291
+    },
+    {
+     "x": 474,
+     "y": 291
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 276,
+     "y": 316
+    },
+    {
+     "x": 292,
+     "y": 316
+    },
+    {
+     "x": 292,
+     "y": 377
+    },
+    {
+     "x": 474,
+     "y": 377
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n8"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Model commands own?\nModel verbs owns 4 modules; the 3 with most entry points are shown, 1 more are in crates/sysml-cli/src (1).",
+  "title": "Code ownership: Model commands"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "check, the problem list after writing text, and fmt, which formats the project's own files. Its error helpers are shared by the other command groups.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 20,
+    "y": 20
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "CheckAndFormat",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "check, the problem list after writing text, and fmt, which formats the project's own files. Its error helpers are shared by the other command groups.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "CheckAndFormat",
+    "qualifiedName": "CliStructure::CheckAndFormat"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "create, rename, delete, set, relate and tool, each composed from one agent tool, plus query, index and apply. They send the call to a running server when there is one, so the edit sees unsaved text, and otherwise plan and write on disk.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 20,
+    "y": 241
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "ModelVerbs",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "create, rename, delete, set, relate and tool, each composed from one agent tool, plus query, index and apply. They send the call to a running server when there is one, so the edit sees unsaved text, and otherwise plan and write on disk.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelVerbs",
+    "qualifiedName": "CliStructure::ModelVerbs"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 199,
+    "x": 474,
+    "y": 182
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "crates__sysml_cli__apply_cmd",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_cli__apply_cmd",
+    "qualifiedName": "PhysicalModel::crates__sysml_cli__apply_cmd"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 202,
+    "x": 473,
+    "y": 30
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "crates__sysml_cli__check_cmd",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_cli__check_cmd",
+    "qualifiedName": "PhysicalModel::crates__sysml_cli__check_cmd"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 187,
+    "x": 473,
+    "y": 116
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "crates__sysml_cli__fmt_cmd",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_cli__fmt_cmd",
+    "qualifiedName": "PhysicalModel::crates__sysml_cli__fmt_cmd"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 199,
+    "x": 474,
+    "y": 268
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "crates__sysml_cli__index_cmd",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_cli__index_cmd",
+    "qualifiedName": "PhysicalModel::crates__sysml_cli__index_cmd"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 169,
+    "x": 474,
+    "y": 354
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "crates__sysml_cli__verbs",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_cli__verbs",
+    "qualifiedName": "PhysicalModel::crates__sysml_cli__verbs"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "CliStructure::ModelCommands"
+}

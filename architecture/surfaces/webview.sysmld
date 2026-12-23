@@ -1,0 +1,112 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "SurfaceWebview",
+  "sources": [
+    "logical/surfaces/webview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "SurfaceWebview::RequirementsDocumentIntentKinds",
+      "x": 20,
+      "y": 20,
+      "w": 322,
+      "h": 218
+    },
+    {
+      "id": "n11",
+      "ref": "SurfaceWebview::RequirementsTableIntentKinds",
+      "x": 382,
+      "y": 20,
+      "w": 366,
+      "h": 394
+    },
+    {
+      "id": "n12",
+      "ref": "SurfaceWebview::PropertiesAndSearchMessages",
+      "x": 788,
+      "y": 20,
+      "w": 255,
+      "h": 250
+    },
+    {
+      "id": "n13",
+      "ref": "SurfaceWebview::PagesWithoutMessages",
+      "x": 1083,
+      "y": 20,
+      "w": 309,
+      "h": 138
+    },
+    {
+      "id": "n2",
+      "ref": "SurfaceWebview::DiagramHostToPageDrawMessages",
+      "x": 1432,
+      "y": 20,
+      "w": 260,
+      "h": 266
+    },
+    {
+      "id": "n3",
+      "ref": "SurfaceWebview::DiagramHostToPageReplyMessages",
+      "x": 20,
+      "y": 454,
+      "w": 297,
+      "h": 314
+    },
+    {
+      "id": "n4",
+      "ref": "SurfaceWebview::DiagramPageToHostReportMessages",
+      "x": 357,
+      "y": 454,
+      "w": 257,
+      "h": 378
+    },
+    {
+      "id": "n5",
+      "ref": "SurfaceWebview::DiagramPageToHostRequestMessages",
+      "x": 654,
+      "y": 454,
+      "w": 263,
+      "h": 314
+    },
+    {
+      "id": "n6",
+      "ref": "SurfaceWebview::DiagramEditKinds",
+      "x": 957,
+      "y": 454,
+      "w": 273,
+      "h": 250
+    },
+    {
+      "id": "n7",
+      "ref": "SurfaceWebview::DiagramModelIntentKinds",
+      "x": 1270,
+      "y": 454,
+      "w": 314,
+      "h": 426
+    },
+    {
+      "id": "n8",
+      "ref": "SurfaceWebview::RequirementsHostToPageMessages",
+      "x": 1624,
+      "y": 454,
+      "w": 280,
+      "h": 298
+    },
+    {
+      "id": "n9",
+      "ref": "SurfaceWebview::RequirementsPageToHostMessages",
+      "x": 20,
+      "y": 920,
+      "w": 275,
+      "h": 250
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "What does the Page messages (webviews) interface offer?\nEach box is a group of entries; the entries are in the documents.",
+    "title": "Page messages (webviews): groups of the interface"
+  }
+}

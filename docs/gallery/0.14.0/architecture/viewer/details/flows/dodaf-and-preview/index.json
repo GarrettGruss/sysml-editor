@@ -1,0 +1,37 @@
+{
+ "n2": {
+  "documentation": "The extension copies the library files into the workspace, or the chosen project, without replacing a copy; the server reads the new files so that completion and checks know the DoDAF names.",
+  "kind": "action def",
+  "name": "AddDodafLibraryFlow",
+  "owner": "FlowDodafAndPreview",
+  "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow"
+ },
+ "n3": {
+  "documentation": "The completion list is built by the core from the library files; the tag is then text like any other, checked while typing; the plan of the views is a separate step (Plan Dodaf Views).",
+  "kind": "action def",
+  "name": "TagElementForDodafFlow",
+  "owner": "FlowDodafAndPreview",
+  "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow"
+ },
+ "n4": {
+  "documentation": "The tool call is routed to the editor, where the plan reads the tags, says which views can be made and reports the gaps; nothing is written.",
+  "kind": "action def",
+  "name": "PlanDodafViewsFlow",
+  "owner": "FlowDodafAndPreview",
+  "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow"
+ },
+ "n5": {
+  "documentation": "The command asks for the root and the folder and routes the generate tool to its handler in the editor; the plan decides the views from the tags; the diagram service draws each diagram and its image through the page; then the tables and the document are written.",
+  "kind": "action def",
+  "name": "GenerateDodafDocumentFlow",
+  "owner": "FlowDodafAndPreview",
+  "qualifiedName": "FlowDodafAndPreview::GenerateDodafDocumentFlow"
+ },
+ "n6": {
+  "documentation": "The preview plugin keeps the link and adds a placeholder; the extension side resolves the diagram against the model like the diagram editor; the preview script lays the diagram out and draws it with the code of the diagram page.",
+  "kind": "action def",
+  "name": "PreviewDiagramInMarkdownFlow",
+  "owner": "FlowDodafAndPreview",
+  "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow"
+ }
+}

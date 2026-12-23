@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "sources": [
+    "logical/requirements/agent-acceptance.sysml",
+    "logical/requirements/architecture-constraints.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqAgentAcceptance::AgentAcceptanceCapability",
+      "x": 20,
+      "y": 20,
+      "w": 259,
+      "h": 100
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "req",
+    "legend": "Which capabilities are required of the project but satisfied by no part of the editor (tests and process)?\nAAC: How agent acceptance cases are defined, run by builder subagents and graded, so that agent behaviour on a whole task can be measured and compared.",
+    "title": "Capabilities that no part of the editor satisfies"
+  }
+}

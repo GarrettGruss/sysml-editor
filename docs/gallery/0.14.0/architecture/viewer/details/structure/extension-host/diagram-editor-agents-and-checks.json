@@ -1,0 +1,306 @@
+{
+ "e11": {
+  "kind": "interface",
+  "name": "lintStateCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramLint : DiagramLint"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramState : DiagramState"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "interface",
+  "name": "agentViewModelCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramAgentService : DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramViewModel : DiagramViewModel"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "interface",
+  "name": "lintViewModelCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramLint : DiagramLint"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramViewModel : DiagramViewModel"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "interface",
+  "name": "agentFileIoCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramAgentService : DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramFileIo : DiagramFileIo"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "interface",
+  "name": "commandsFileIoCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramCommands : DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramFileIo : DiagramFileIo"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "agentPanelCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramAgentService : DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramEditorPanel : DiagramEditorPanel"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "interface",
+  "name": "crossingMeasureReads",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramLint : DiagramLint"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramEditorPanel : DiagramEditorPanel"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "interface",
+  "name": "commandsAgentCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramCommands : DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramAgentService : DiagramAgentService"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "interface",
+  "name": "agentStateCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramAgentService : DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramState : DiagramState"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The host side of the diagram editor: the custom editor for diagram files and its commands, the state of each open diagram, the view model sent to the page, the tools for agents and the diagram lint.",
+  "kind": "part def",
+  "name": "DiagramEditor",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "diagramEditorPanel",
+  "owner": "ExtensionHostDiagramStructure::DiagramEditor",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramEditorPanel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramAgentService : DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramLint : DiagramLint"
+   }
+  ],
+  "type": "DiagramEditorPanel"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "diagramFileIo",
+  "owner": "ExtensionHostDiagramStructure::DiagramEditor",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramFileIo",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramAgentService : DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramCommands : DiagramCommands"
+   }
+  ],
+  "type": "DiagramFileIo"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "diagramCommands",
+  "owner": "ExtensionHostDiagramStructure::DiagramEditor",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramAgentService : DiagramAgentService"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramFileIo : DiagramFileIo"
+   }
+  ],
+  "type": "DiagramCommands"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "diagramState",
+  "owner": "ExtensionHostDiagramStructure::DiagramEditor",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramState",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramAgentService : DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramLint : DiagramLint"
+   }
+  ],
+  "type": "DiagramState"
+ },
+ "n6": {
+  "kind": "part",
+  "name": "diagramViewModel",
+  "owner": "ExtensionHostDiagramStructure::DiagramEditor",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramViewModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramAgentService : DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramLint : DiagramLint"
+   }
+  ],
+  "type": "DiagramViewModel"
+ },
+ "n7": {
+  "kind": "part",
+  "name": "diagramAgentService",
+  "owner": "ExtensionHostDiagramStructure::DiagramEditor",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramAgentService",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramCommands : DiagramCommands"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramEditorPanel : DiagramEditorPanel"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramFileIo : DiagramFileIo"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramState : DiagramState"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramViewModel : DiagramViewModel"
+   }
+  ],
+  "type": "DiagramAgentService"
+ },
+ "n8": {
+  "kind": "part",
+  "name": "diagramLint",
+  "owner": "ExtensionHostDiagramStructure::DiagramEditor",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramLint",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramEditorPanel : DiagramEditorPanel"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramState : DiagramState"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramViewModel : DiagramViewModel"
+   }
+  ],
+  "type": "DiagramLint"
+ }
+}

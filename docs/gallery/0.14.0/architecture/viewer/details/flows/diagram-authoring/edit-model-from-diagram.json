@@ -1,0 +1,629 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "dragFromPalette"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "operation : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takeIntent : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planEdit : PlanEdit"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "plan : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planEdit : PlanEdit"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendPlan : PlanEditIntent"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "planAnswer : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendPlan : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "saveText : SaveEditAndFollowDetail"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "viewModel : DiagramToDraw",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "saveText : SaveEditAndFollowDetail"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "drawDiagram : DrawDiagram"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession flow",
+  "name": "newElement : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "drawDiagram : DrawDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeResult"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "gesture : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dragFromPalette"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendGesture : PostIntentToHost"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "modelIntent : DiagramIntent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendGesture : PostIntentToHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "makeEdit : EditModelFromDiagram"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "makeEdit : EditModelFromDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkAllowed : CheckEditAllowed"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkAllowed : CheckEditAllowed"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editAllowed"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "name": "[editIsAllowed]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editAllowed"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askPlan : ApplyModelEdit"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editAllowed"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "tellRefusal : ReportEditOutcome"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "refusal : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "tellRefusal : ReportEditOutcome"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "editIntent : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askPlan : ApplyModelEdit"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeIntent : PlanEditIntent"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The page sends the gesture, the extension checks it, refuses what is not allowed, and otherwise asks the server for a plan; the core plans the text edits, and the extension saves them and draws again.",
+  "kind": "action def",
+  "name": "EditModelFromDiagramFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow"
+ },
+ "n10": {
+  "documentation": "The extension asks the server for the plan and checks it against the current text.",
+  "kind": "perform",
+  "name": "askPlan",
+  "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host::askPlan",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "editAllowed"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takeIntent : PlanEditIntent"
+   }
+  ],
+  "type": "FnExtensionHost::Editing::ApplyModelEdit"
+ },
+ "n11": {
+  "documentation": "The extension writes and saves the text, brings the diagram along and records one undo step.",
+  "kind": "perform",
+  "name": "saveText",
+  "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host::saveText",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "drawDiagram : DrawDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendPlan : PlanEditIntent"
+   }
+  ],
+  "type": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail"
+ },
+ "n12": {
+  "documentation": "The server takes the edit intent with the versions of the text it must plan against.",
+  "kind": "perform",
+  "name": "takeIntent",
+  "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow::server",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::server::takeIntent",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askPlan : ApplyModelEdit"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "planEdit : PlanEdit"
+   }
+  ],
+  "type": "FnLanguageServer::Planning::PlanEditIntent"
+ },
+ "n13": {
+  "documentation": "The server answers with the plan, which the client applies.",
+  "kind": "perform",
+  "name": "sendPlan",
+  "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow::server",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::server::sendPlan",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "planEdit : PlanEdit"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "saveText : SaveEditAndFollowDetail"
+   }
+  ],
+  "type": "FnLanguageServer::Planning::PlanEditIntent"
+ },
+ "n14": {
+  "documentation": "The core turns the operation, addressed by element ID, into text edits per file and the diagram files that follow.",
+  "kind": "perform",
+  "name": "planEdit",
+  "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow::core",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::core::planEdit",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendPlan : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takeIntent : PlanEditIntent"
+   }
+  ],
+  "type": "FnRustCoreEdit::Planning::PlanEdit"
+ },
+ "n15": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "dragFromPalette"
+   }
+  ]
+ },
+ "n16": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "editAllowed",
+  "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::editAllowed",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "askPlan : ApplyModelEdit"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkAllowed : CheckEditAllowed"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "tellRefusal : ReportEditOutcome"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler drags a kind from the palette onto the diagram, or draws a line between two nodes.",
+  "kind": "perform",
+  "name": "dragFromPalette",
+  "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::modeler::dragFromPalette",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendGesture : PostIntentToHost"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler sees the element or line in the diagram, and the text of the file already saved, or the reason why nothing was changed.",
+  "kind": "perform",
+  "name": "seeResult",
+  "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::modeler::seeResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "drawDiagram : DrawDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "tellRefusal : ReportEditOutcome"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The page sends the model intent, for example add, connect, rename or nest.",
+  "kind": "perform",
+  "name": "sendGesture",
+  "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow::page",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::page::sendGesture",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "dragFromPalette"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "makeEdit : EditModelFromDiagram"
+   }
+  ],
+  "type": "FnDiagramWebview::Page::PostIntentToHost"
+ },
+ "n6": {
+  "documentation": "The page draws the diagram with the new element or line.",
+  "kind": "perform",
+  "name": "drawDiagram",
+  "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow::page",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::page::drawDiagram",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "saveText : SaveEditAndFollowDetail"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeResult"
+   }
+  ],
+  "type": "FnDiagramWebview::Drawing::DrawDiagram"
+ },
+ "n7": {
+  "documentation": "The extension checks the shape of the intent, which is untrusted input, finds the element it is for and turns the gesture into a model edit.",
+  "kind": "perform",
+  "name": "makeEdit",
+  "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host::makeEdit",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "checkAllowed : CheckEditAllowed"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendGesture : PostIntentToHost"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram"
+ },
+ "n8": {
+  "documentation": "The extension refuses library content, a file that is not on disk, an untrusted workspace and a feature a usage only inherits.",
+  "kind": "perform",
+  "name": "checkAllowed",
+  "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host::checkAllowed",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "editAllowed"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "makeEdit : EditModelFromDiagram"
+   }
+  ],
+  "type": "FnExtensionHost::Editing::CheckEditAllowed"
+ },
+ "n9": {
+  "documentation": "The extension shows why nothing was changed, with the actions it offers.",
+  "kind": "perform",
+  "name": "tellRefusal",
+  "owner": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host::tellRefusal",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "editAllowed"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeResult"
+   }
+  ],
+  "type": "FnExtensionHost::Applying::ReportEditOutcome"
+ },
+ "pin:n10:editOutcome": {
+  "kind": "item",
+  "name": "editOutcome",
+  "owner": "FnExtensionHost::Editing::ApplyModelEdit",
+  "qualifiedName": "FnExtensionHost::Editing::ApplyModelEdit::editOutcome",
+  "type": "EditOutcome"
+ },
+ "pin:n10:modelEditRequest": {
+  "kind": "item",
+  "name": "modelEditRequest",
+  "owner": "FnExtensionHost::Editing::ApplyModelEdit",
+  "qualifiedName": "FnExtensionHost::Editing::ApplyModelEdit::modelEditRequest",
+  "type": "ModelEditRequest"
+ },
+ "pin:n12:serverPlan": {
+  "kind": "item",
+  "name": "serverPlan",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+  "type": "ServerPlanAnswer"
+ },
+ "pin:n12:serverPlanRequest": {
+  "kind": "item",
+  "name": "serverPlanRequest",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+  "type": "ServerPlanRequest"
+ },
+ "pin:n13:serverPlan": {
+  "kind": "item",
+  "name": "serverPlan",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+  "type": "ServerPlanAnswer"
+ },
+ "pin:n13:serverPlanRequest": {
+  "kind": "item",
+  "name": "serverPlanRequest",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+  "type": "ServerPlanRequest"
+ },
+ "pin:n14:operation": {
+  "kind": "item",
+  "name": "operation",
+  "owner": "FnRustCoreEdit::Planning::PlanEdit",
+  "qualifiedName": "FnRustCoreEdit::Planning::PlanEdit::operation",
+  "type": "EditOperation"
+ },
+ "pin:n14:plan": {
+  "kind": "item",
+  "name": "plan",
+  "owner": "FnRustCoreEdit::Planning::PlanEdit",
+  "qualifiedName": "FnRustCoreEdit::Planning::PlanEdit::plan",
+  "type": "EditPlan"
+ },
+ "pin:n5:diagramIntent": {
+  "kind": "item",
+  "name": "diagramIntent",
+  "owner": "FnDiagramWebview::Page::PostIntentToHost",
+  "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+  "type": "InterfacesL1::DiagramIntent"
+ },
+ "pin:n6:drawnDiagram": {
+  "kind": "item",
+  "name": "drawnDiagram",
+  "owner": "FnDiagramWebview::Drawing::DrawDiagram",
+  "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::drawnDiagram",
+  "type": "InterfacesL1::DrawnDiagram"
+ },
+ "pin:n6:renderRequest": {
+  "kind": "item",
+  "name": "renderRequest",
+  "owner": "FnDiagramWebview::Drawing::DrawDiagram",
+  "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::renderRequest",
+  "type": "RenderRequest"
+ },
+ "pin:n7:diagramIntent": {
+  "kind": "item",
+  "name": "diagramIntent",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram::diagramIntent",
+  "type": "InterfacesL1::DiagramIntent"
+ },
+ "pin:n8:editOutcome": {
+  "kind": "item",
+  "name": "editOutcome",
+  "owner": "FnExtensionHost::Editing::CheckEditAllowed",
+  "qualifiedName": "FnExtensionHost::Editing::CheckEditAllowed::editOutcome",
+  "type": "EditOutcome"
+ },
+ "pin:n9:editOutcome": {
+  "kind": "item",
+  "name": "editOutcome",
+  "owner": "FnExtensionHost::Applying::ReportEditOutcome",
+  "qualifiedName": "FnExtensionHost::Applying::ReportEditOutcome::editOutcome",
+  "type": "EditOutcome"
+ }
+}

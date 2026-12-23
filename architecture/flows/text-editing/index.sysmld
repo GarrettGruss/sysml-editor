@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "FlowTextEditing",
+  "sources": [
+    "logical/flows/text-editing.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow",
+      "x": 20,
+      "y": 20,
+      "w": 255,
+      "h": 262
+    },
+    {
+      "id": "n3",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingSequence",
+      "x": 315,
+      "y": 20,
+      "w": 258,
+      "h": 170
+    },
+    {
+      "id": "n4",
+      "ref": "FlowTextEditing::HoverAndCompleteFlow",
+      "x": 613,
+      "y": 20,
+      "w": 252,
+      "h": 262
+    },
+    {
+      "id": "n5",
+      "ref": "FlowTextEditing::RenameInTextEditorFlow",
+      "x": 905,
+      "y": 20,
+      "w": 258,
+      "h": 294
+    },
+    {
+      "id": "n6",
+      "ref": "FlowTextEditing::RenameInTextEditorSequence",
+      "x": 1203,
+      "y": 20,
+      "w": 260,
+      "h": 170
+    },
+    {
+      "id": "n7",
+      "ref": "FlowTextEditing::FormatFileFlow",
+      "x": 20,
+      "y": 354,
+      "w": 259,
+      "h": 262
+    },
+    {
+      "id": "n8",
+      "ref": "FlowTextEditing::FormatProjectFlow",
+      "x": 319,
+      "y": 354,
+      "w": 257,
+      "h": 262
+    },
+    {
+      "id": "n9",
+      "ref": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+      "x": 616,
+      "y": 354,
+      "w": 257,
+      "h": 310
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which flows are there for text editing?\nThe flows of editing SysML text: problems while typing, hover and completion, rename, formatting a file and a project, and a file that changes on disk.",
+    "title": "Text editing: flows"
+  }
+}

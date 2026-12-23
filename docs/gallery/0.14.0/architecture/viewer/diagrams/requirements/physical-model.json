@@ -1,0 +1,656 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 1017
+    },
+    {
+     "x": 412,
+     "y": 1017
+    },
+    {
+     "x": 412,
+     "y": 1007
+    },
+    {
+     "x": 472,
+     "y": 1007
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 859
+    },
+    {
+     "x": 418,
+     "y": 859
+    },
+    {
+     "x": 418,
+     "y": 727
+    },
+    {
+     "x": 472,
+     "y": 727
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 693
+    },
+    {
+     "x": 472,
+     "y": 693
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 911
+    },
+    {
+     "x": 296,
+     "y": 911
+    },
+    {
+     "x": 296,
+     "y": 973
+    },
+    {
+     "x": 472,
+     "y": 973
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 169
+    },
+    {
+     "x": 468,
+     "y": 169
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 880
+    },
+    {
+     "x": 472,
+     "y": 880
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 721
+    },
+    {
+     "x": 310,
+     "y": 721
+    },
+    {
+     "x": 310,
+     "y": 833
+    },
+    {
+     "x": 472,
+     "y": 833
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 265,
+     "y": 70
+    },
+    {
+     "x": 457,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 590
+    },
+    {
+     "x": 412,
+     "y": 590
+    },
+    {
+     "x": 412,
+     "y": 475
+    },
+    {
+     "x": 472,
+     "y": 475
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 450
+    },
+    {
+     "x": 472,
+     "y": 450
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 310
+    },
+    {
+     "x": 412,
+     "y": 310
+    },
+    {
+     "x": 412,
+     "y": 425
+    },
+    {
+     "x": 472,
+     "y": 425
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about physical model, and which parts do it?\nPHM: The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model.",
+  "title": "Physical model"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The allocation file: add and remove allocations of logical elements to modules, entry points or globs, by ID.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "AllocationRecords",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The allocation file: add and remove allocations of logical elements to modules, entry points or globs, by ID.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AllocationRecords",
+    "qualifiedName": "SysmlPhysicalStructure::AllocationRecords"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Reports logical functions without allocation, code that traces to no logical element, allocations to removed symbols and, optionally, code dependencies between components that have no interface.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 30,
+    "y": 540
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "DriftCheck",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reports logical functions without allocation, code that traces to no logical element, allocations to removed symbols and, optionally, code dependencies between components that have no interface.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DriftCheck",
+    "qualifiedName": "SysmlPhysicalStructure::DriftCheck"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The [physical] table of sysml.toml, the embedded metadata library and the crate's module list.",
+   "geometry": {
+    "h": 100,
+    "w": 248,
+    "x": 32,
+    "y": 260
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "PhysicalConfig",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The [physical] table of sysml.toml, the embedded metadata library and the crate's module list.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PhysicalConfig",
+    "qualifiedName": "SysmlPhysicalStructure::PhysicalConfig"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Gives generated elements stable IDs across moves and renames by matching the code reference, then the symbol hash.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 20,
+    "y": 140
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "PhysicalIds",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Gives generated elements stable IDs across moves and renames by matching the code reference, then the symbol hash.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PhysicalIds",
+    "qualifiedName": "SysmlPhysicalStructure::PhysicalIds"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The operations behind extract, allocate and check and the matching agent tools.",
+   "geometry": {
+    "h": 84,
+    "w": 251,
+    "x": 29,
+    "y": 843
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "PhysicalRun",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The operations behind extract, allocate and check and the matching agent tools.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PhysicalRun",
+    "qualifiedName": "SysmlPhysicalStructure::PhysicalRun"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Reads Rust, TypeScript and Python files with tree-sitter into modules, entry points and dependency edges, and renders them as SysML text.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 967
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "SourceExtraction",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reads Rust, TypeScript and Python files with tree-sitter into modules, entry points and dependency edges, and renders them as SysML text.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SourceExtraction",
+    "qualifiedName": "SysmlPhysicalStructure::SourceExtraction"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The system SHALL generate a physical SysML model from a codebase, with a `part` or `action` per module and public entry point, each carrying `@CodeRef { path; symbol; language; }`. The generated file SHALL NOT be hand-edited.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 472,
+    "y": 940
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<PHM-01> GeneratedPhysicalModel",
+   "props": {
+    "documentation": "The system SHALL generate a physical SysML model from a codebase, with a `part` or `action` per module and public entry point, each carrying `@CodeRef { path; symbol; language; }`. The generated file SHALL NOT be hand-edited.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "GeneratedPhysicalModel",
+    "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::GeneratedPhysicalModel",
+    "shortName": "PHM-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extractor SHALL reuse an element's `e_` ID when its symbol only moved or was renamed.",
+   "geometry": {
+    "h": 84,
+    "w": 291,
+    "x": 468,
+    "y": 148
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<PHM-02> StableIDsAcrossMovesAndRenames",
+   "props": {
+    "documentation": "The extractor SHALL reuse an element's `e_` ID when its symbol only moved or was renamed.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "StableIDsAcrossMovesAndRenames",
+    "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::StableIDsAcrossMovesAndRenames",
+    "shortName": "PHM-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml physical extract --check` SHALL regenerate the model in memory, write nothing, and exit 1 only on structural differences (elements added, removed, renamed or moved, `@CodeRef` changes, call edges, IDs of existing elements), listing them. Differences in symbol hashes alone SHALL pass, with one summary line giving their count. CI SHALL use this command instead of a diff of the regenerated files.",
+   "geometry": {
+    "h": 100,
+    "w": 229,
+    "x": 472,
+    "y": 800
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<PHM-03> StructuralDriftCheck",
+   "props": {
+    "documentation": "`sysml physical extract --check` SHALL regenerate the model in memory, write nothing, and exit 1 only on structural differences (elements added, removed, renamed or moved, `@CodeRef` changes, call edges, IDs of existing elements), listing them. Differences in symbol hashes alone SHALL pass, with one summary line giving their count. CI SHALL use this command instead of a diff of the regenerated files.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "StructuralDriftCheck",
+    "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::StructuralDriftCheck",
+    "shortName": "PHM-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Logical functions and components SHALL be linked to physical elements by SysML `allocate` in a separate reviewed file, referencing elements by ID.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 457,
+    "y": 20
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<PHM-04> AllocationLink",
+   "props": {
+    "documentation": "Logical functions and components SHALL be linked to physical elements by SysML `allocate` in a separate reviewed file, referencing elements by ID.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AllocationLink",
+    "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::AllocationLink",
+    "shortName": "PHM-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml validate` and `sysml physical check` SHALL report logical functions with no allocation, significant physical elements that trace to no logical element and are not marked infrastructure, and allocations to removed symbols, naming the symbol.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 472,
+    "y": 400
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<PHM-05> DriftChecks",
+   "props": {
+    "documentation": "`sysml validate` and `sysml physical check` SHALL report logical functions with no allocation, significant physical elements that trace to no logical element and are not marked infrastructure, and allocations to removed symbols, naming the symbol.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DriftChecks",
+    "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::DriftChecks",
+    "shortName": "PHM-05"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The feature SHALL be implemented in a Rust crate extending the core library and exposed through the `sysml` CLI and agent tools.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 472,
+    "y": 660
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<PHM-06> RustImplementationOnly",
+   "props": {
+    "documentation": "The feature SHALL be implemented in a Rust crate extending the core library and exposed through the `sysml` CLI and agent tools.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RustImplementationOnly",
+    "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::RustImplementationOnly",
+    "shortName": "PHM-06"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 400
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "Dispatch",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Dispatch",
+    "qualifiedName": "CliStructure::Dispatch"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "physical extract, allocate and check on the command line.",
+   "geometry": {
+    "h": 84,
+    "w": 246,
+    "x": 34,
+    "y": 665
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "PhysicalCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "physical extract, allocate and check on the command line.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PhysicalCommands",
+    "qualifiedName": "CliStructure::PhysicalCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqPhysicalModel::PhysicalModelCapability"
+}

@@ -1,0 +1,273 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "What does the VS Code interface offer (views, menus and other contributions)?\nEach box is a group of entries; the entries are in the documents.",
+  "title": "VS Code: views, menus and other contributions"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysmlSearch : VsCodeView",
+      "sysmlModel : VsCodeView",
+      "sysmlDiagramOutline : VsCodeView",
+      "sysmlProperties : VsCodeView",
+      "sysml : VsCodeView",
+      "viewsWelcome sysmlModel : VsCodeView"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "The views of the SysML activity bar, the container that holds them and the text of an empty view.",
+   "geometry": {
+    "h": 218,
+    "w": 251,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«item def»",
+   "label": "VsCodeViews",
+   "props": {
+    "documentation": "The views of the SysML activity bar, the container that holds them and the text of an empty view.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeViews",
+    "qualifiedName": "SurfaceVscode::VsCodeViews"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.diagram : VsCodeEditor"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "The custom editors of the extension.",
+   "geometry": {
+    "h": 106,
+    "w": 214,
+    "x": 311,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«item def»",
+   "label": "VsCodeEditors",
+   "props": {
+    "documentation": "The custom editors of the extension.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeEditors",
+    "qualifiedName": "SurfaceVscode::VsCodeEditors"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "editor/title navigation : VsCodeMenuGroup",
+      "view/item/context 1_diagram : VsCodeMenuGroup",
+      "view/item/context 2_select : VsCodeMenuGroup",
+      "view/item/context 3_clipboard : VsCodeMenuGroup",
+      "view/item/context navigation : VsCodeMenuGroup",
+      "view/item/context diagram : VsCodeMenuGroup",
+      "view/item/context search : VsCodeMenuGroup",
+      "view/item/context edit : VsCodeMenuGroup",
+      "view/item/context library : VsCodeMenuGroup",
+      "view/item/context requirements : VsCodeMenuGroup",
+      "commandPalette (no group) : VsCodeMenuGroup",
+      "explorer/context navigation : VsCodeMenuGroup",
+      "view/title 1_edit : VsCodeMenuGroup",
+      "view/title 2_format : VsCodeMenuGroup",
+      "view/title navigation : VsCodeMenuGroup"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "The menu groups the extension adds to VS Code menus, with their commands and conditions.",
+   "geometry": {
+    "h": 346,
+    "w": 302,
+    "x": 565,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«item def»",
+   "label": "VsCodeMenuGroups",
+   "props": {
+    "documentation": "The menu groups the extension adds to VS Code menus, with their commands and conditions.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeMenuGroups",
+    "qualifiedName": "SurfaceVscode::VsCodeMenuGroups"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "f2 sysml.tree.rename : VsCodeKeybinding",
+      "ctrl+d sysml.tree.duplicate : VsCodeKeybinding",
+      "alt+delete sysml.diagram.deleteImpact : VsCodeKeybinding"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "The keyboard shortcuts of the extension.",
+   "geometry": {
+    "h": 138,
+    "w": 338,
+    "x": 20,
+    "y": 406
+   },
+   "id": "n5",
+   "keyword": "«item def»",
+   "label": "VsCodeKeybindings",
+   "props": {
+    "documentation": "The keyboard shortcuts of the extension.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeKeybindings",
+    "qualifiedName": "SurfaceVscode::VsCodeKeybindings"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "language sysml : VsCodeLanguage",
+      "language kerml : VsCodeLanguage",
+      "grammar source.sysml : VsCodeLanguage",
+      "grammar source.kerml : VsCodeLanguage"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "The languages and syntax grammars of the extension.",
+   "geometry": {
+    "h": 170,
+    "w": 252,
+    "x": 398,
+    "y": 406
+   },
+   "id": "n6",
+   "keyword": "«item def»",
+   "label": "VsCodeLanguages",
+   "props": {
+    "documentation": "The languages and syntax grammars of the extension.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeLanguages",
+    "qualifiedName": "SurfaceVscode::VsCodeLanguages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.firstSteps : VsCodeWalkthrough",
+      "sysml.diagramBasics : VsCodeWalkthrough"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "The guided walkthroughs of the Get Started page.",
+   "geometry": {
+    "h": 138,
+    "w": 253,
+    "x": 690,
+    "y": 406
+   },
+   "id": "n7",
+   "keyword": "«item def»",
+   "label": "VsCodeWalkthroughs",
+   "props": {
+    "documentation": "The guided walkthroughs of the Get Started page.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeWalkthroughs",
+    "qualifiedName": "SurfaceVscode::VsCodeWalkthroughs"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "languageModelTools : VsCodeContribution",
+      "mcpServerDefinitionProviders sysml.mcpServer : VsCodeContribution",
+      "markdown preview : VsCodeContribution",
+      "configurationDefaults : VsCodeContribution",
+      "activationEvents : VsCodeContribution"
+     ],
+     "title": "items"
+    }
+   ],
+   "doc": "The contribution points that are not commands, settings, views or menus.",
+   "geometry": {
+    "h": 186,
+    "w": 392,
+    "x": 20,
+    "y": 616
+   },
+   "id": "n8",
+   "keyword": "«item def»",
+   "label": "VsCodeOtherContributions",
+   "props": {
+    "documentation": "The contribution points that are not commands, settings, views or menus.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeOtherContributions",
+    "qualifiedName": "SurfaceVscode::VsCodeOtherContributions"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "SurfaceVscode"
+}

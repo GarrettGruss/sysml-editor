@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "RustCoreStructure::Analysis",
+  "sources": [
+    "logical/structure/rust-core.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "RustCoreStructure::Validator",
+      "x": 20,
+      "y": 20,
+      "w": 251,
+      "h": 84,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n2",
+      "ref": "PhysicalModel::crates__sysml_core__assist",
+      "x": 462,
+      "y": 369,
+      "w": 183,
+      "h": 46
+    },
+    {
+      "id": "n3",
+      "ref": "PhysicalModel::crates__sysml_core__check",
+      "x": 475,
+      "y": 271,
+      "w": 183,
+      "h": 46
+    },
+    {
+      "id": "n4",
+      "ref": "PhysicalModel::crates__sysml_core__inlay",
+      "x": 462,
+      "y": 455,
+      "w": 176,
+      "h": 46
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::crates__sysml_core__nav",
+      "x": 477,
+      "y": 151,
+      "w": 169,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::crates__sysml_core__validate",
+      "x": 469,
+      "y": 39,
+      "w": 193,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "RustCoreStructure::Assist",
+      "x": 20,
+      "y": 364,
+      "w": 244,
+      "h": 84,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n8",
+      "ref": "RustCoreStructure::CheckReport",
+      "x": 20,
+      "y": 244,
+      "w": 257,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n9",
+      "ref": "RustCoreStructure::Navigation",
+      "x": 20,
+      "y": 124,
+      "w": 259,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n10:n6": {
+      "points": [
+        {
+          "x": 271,
+          "y": 41
+        },
+        {
+          "x": 469,
+          "y": 41
+        }
+      ]
+    },
+    "d:allocation:n7:n2": {
+      "points": [
+        {
+          "x": 264,
+          "y": 392
+        },
+        {
+          "x": 462,
+          "y": 392
+        }
+      ]
+    },
+    "d:allocation:n7:n4": {
+      "points": [
+        {
+          "x": 264,
+          "y": 420
+        },
+        {
+          "x": 280,
+          "y": 420
+        },
+        {
+          "x": 280,
+          "y": 478
+        },
+        {
+          "x": 462,
+          "y": 478
+        }
+      ]
+    },
+    "d:allocation:n8:n3": {
+      "points": [
+        {
+          "x": 277,
+          "y": 294
+        },
+        {
+          "x": 475,
+          "y": 294
+        }
+      ]
+    },
+    "d:allocation:n9:n5": {
+      "points": [
+        {
+          "x": 279,
+          "y": 174
+        },
+        {
+          "x": 477,
+          "y": 174
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Analysis own?",
+    "title": "Code ownership: Analysis"
+  }
+}

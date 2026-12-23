@@ -1,0 +1,377 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "componentSetupModelEditing",
+   "points": [
+    {
+     "x": 173,
+     "y": 303
+    },
+    {
+     "x": 189,
+     "y": 303
+    },
+    {
+     "x": 189,
+     "y": 149
+    },
+    {
+     "x": 409,
+     "y": 149
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "componentSetupModelTree",
+   "points": [
+    {
+     "x": 173,
+     "y": 311.4
+    },
+    {
+     "x": 199,
+     "y": 311.4
+    },
+    {
+     "x": 199,
+     "y": 235
+    },
+    {
+     "x": 409,
+     "y": 235
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "componentSetupRequirementsEditor",
+   "points": [
+    {
+     "x": 173,
+     "y": 319.8
+    },
+    {
+     "x": 409,
+     "y": 319.8
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e4",
+   "label": "componentSetupDodafGenerator",
+   "points": [
+    {
+     "x": 173,
+     "y": 328.2
+    },
+    {
+     "x": 209,
+     "y": 328.2
+    },
+    {
+     "x": 209,
+     "y": 407
+    },
+    {
+     "x": 409,
+     "y": 407
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e5",
+   "label": "componentSetupDiagramEditor",
+   "points": [
+    {
+     "x": 173,
+     "y": 336.6
+    },
+    {
+     "x": 199,
+     "y": 336.6
+    },
+    {
+     "x": 199,
+     "y": 493
+    },
+    {
+     "x": 409,
+     "y": 493
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e9",
+   "label": "sharedModelUseRuntime",
+   "points": [
+    {
+     "x": 173,
+     "y": 345
+    },
+    {
+     "x": 189,
+     "y": 345
+    },
+    {
+     "x": 189,
+     "y": 579
+    },
+    {
+     "x": 409,
+     "y": 579
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n7"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How does the extension host start its components, and what do they share?\n19 more interfaces between these parts are drawn in: Extension host: Editing the model from the host; Extension host: The diagram editor and the other components; Extension host: Who uses the shared model code.",
+  "title": "Extension host: Start-up and the shared model"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface.",
+   "geometry": {
+    "h": 592,
+    "w": 676,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "ExtensionHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ExtensionHost",
+    "qualifiedName": "ExtensionHostStructure::ExtensionHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 123,
+    "x": 30,
+    "y": 281
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "runtime : Runtime",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "runtime",
+    "qualifiedName": "ExtensionHostStructure::ExtensionHost::runtime",
+    "type": "Runtime"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 182,
+    "x": 389,
+    "y": 106
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "modelEditing : ModelEditing",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "modelEditing",
+    "qualifiedName": "ExtensionHostStructure::ExtensionHost::modelEditing",
+    "type": "ModelEditing"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 151,
+    "x": 389,
+    "y": 192
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "modelTree : ModelTree",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "modelTree",
+    "qualifiedName": "ExtensionHostStructure::ExtensionHost::modelTree",
+    "type": "ModelTree"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 257,
+    "x": 389,
+    "y": 278
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "requirementsEditor : RequirementsEditor",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "requirementsEditor",
+    "qualifiedName": "ExtensionHostStructure::ExtensionHost::requirementsEditor",
+    "type": "RequirementsEditor"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 213,
+    "x": 389,
+    "y": 364
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "dodafGenerator : DodafGenerator",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "dodafGenerator",
+    "qualifiedName": "ExtensionHostStructure::ExtensionHost::dodafGenerator",
+    "type": "DodafGenerator"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 181,
+    "x": 389,
+    "y": 536
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "sharedModel : SharedModel",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "sharedModel",
+    "qualifiedName": "ExtensionHostStructure::ExtensionHost::sharedModel",
+    "type": "SharedModel"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 195,
+    "x": 389,
+    "y": 450
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "diagramEditor : DiagramEditor",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramEditor",
+    "qualifiedName": "ExtensionHostStructure::ExtensionHost::diagramEditor",
+    "type": "DiagramEditor"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "ExtensionHostStructure::ExtensionHost"
+}

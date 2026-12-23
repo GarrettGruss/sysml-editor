@@ -1,0 +1,306 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqAccessibility::AccessibilityCapability",
+  "sources": [
+    "logical/requirements/accessibility.sysml",
+    "logical/structure/diagram-webview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqAccessibility::AccessibilityCapability::KeyboardOperationOfTheDiagram",
+      "x": 471,
+      "y": 307,
+      "w": 276,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqAccessibility::AccessibilityCapability::KeysBelongToTheCanvas",
+      "x": 471,
+      "y": 447,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqAccessibility::AccessibilityCapability::NoKeyboardTrap",
+      "x": 471,
+      "y": 42,
+      "w": 259,
+      "h": 84
+    },
+    {
+      "id": "n5",
+      "ref": "ReqAccessibility::AccessibilityCapability::ZoomAndFitKeys",
+      "x": 471,
+      "y": 167,
+      "w": 247,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "DiagramWebviewStructure::Gestures",
+      "x": 25,
+      "y": 20,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "DiagramWebviewStructure::Keyboard",
+      "x": 20,
+      "y": 323,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 29,
+      "y": 160,
+      "w": 250,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::KeyboardOperationOfTheDiagram",
+          "DiagramWebviewStructure::Keyboard"
+        ]
+      },
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 373
+        },
+        {
+          "x": 471,
+          "y": 373
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::KeyboardOperationOfTheDiagram",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 220
+        },
+        {
+          "x": 325,
+          "y": 220
+        },
+        {
+          "x": 325,
+          "y": 340
+        },
+        {
+          "x": 471,
+          "y": 340
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::KeysBelongToTheCanvas",
+          "DiagramWebviewStructure::Keyboard"
+        ]
+      },
+      "source": "n7",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 398
+        },
+        {
+          "x": 295,
+          "y": 398
+        },
+        {
+          "x": 295,
+          "y": 513
+        },
+        {
+          "x": 471,
+          "y": 513
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::KeysBelongToTheCanvas",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n8",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 240
+        },
+        {
+          "x": 305,
+          "y": 240
+        },
+        {
+          "x": 305,
+          "y": 480
+        },
+        {
+          "x": 471,
+          "y": 480
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::NoKeyboardTrap",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n8",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 180
+        },
+        {
+          "x": 295,
+          "y": 180
+        },
+        {
+          "x": 295,
+          "y": 101
+        },
+        {
+          "x": 411,
+          "y": 101
+        },
+        {
+          "x": 411,
+          "y": 98
+        },
+        {
+          "x": 471,
+          "y": 98
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::NoKeyboardTrap",
+          "DiagramWebviewStructure::Gestures"
+        ]
+      },
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 70
+        },
+        {
+          "x": 471,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::ZoomAndFitKeys",
+          "DiagramWebviewStructure::Keyboard"
+        ]
+      },
+      "source": "n7",
+      "target": "n5",
+      "points": [
+        {
+          "x": 279,
+          "y": 348
+        },
+        {
+          "x": 315,
+          "y": 348
+        },
+        {
+          "x": 315,
+          "y": 233
+        },
+        {
+          "x": 471,
+          "y": 233
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::ZoomAndFitKeys",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 279,
+          "y": 200
+        },
+        {
+          "x": 471,
+          "y": 200
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about keys of the canvas (accessibility), and which parts do it?\nACC: The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.",
+    "title": "Accessibility: keys of the canvas"
+  }
+}

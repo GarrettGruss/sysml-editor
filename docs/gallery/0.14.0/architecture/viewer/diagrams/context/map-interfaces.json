@@ -1,0 +1,175 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which interfaces does the SysML Editor offer: command line, agent tools, VS Code, language server, page messages, file formats?\nOpen a node to see the groups of that interface.",
+  "title": "Map: the interfaces"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command line of the sysml program: every command and subcommand as read from its own help, each traced to the function that runs it.",
+   "geometry": {
+    "h": 82,
+    "w": 258,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "label": "SurfaceCli",
+   "nest": {
+    "family": "package",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The command line of the sysml program: every command and subcommand as read from its own help, each traced to the function that runs it.",
+    "isUsage": false,
+    "kind": "package",
+    "name": "SurfaceCli",
+    "qualifiedName": "SurfaceCli"
+   },
+   "resolved": true,
+   "shape": "package"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The file formats of the product: models, diagrams, project files, records between programs and published documents, each traced to the function that reads or writes it.",
+   "geometry": {
+    "h": 82,
+    "w": 256,
+    "x": 20,
+    "y": 142
+   },
+   "id": "n3",
+   "label": "SurfaceFormats",
+   "nest": {
+    "family": "package",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The file formats of the product: models, diagrams, project files, records between programs and published documents, each traced to the function that reads or writes it.",
+    "isUsage": false,
+    "kind": "package",
+    "name": "SurfaceFormats",
+    "qualifiedName": "SurfaceFormats"
+   },
+   "resolved": true,
+   "shape": "package"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The messages between the editor and the language server: the standard ones the server implements and the sysml/* and model/* ones of this product, each traced to the function that answers or sends it.",
+   "geometry": {
+    "h": 82,
+    "w": 245,
+    "x": 316,
+    "y": 142
+   },
+   "id": "n4",
+   "label": "SurfaceLsp",
+   "nest": {
+    "family": "package",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The messages between the editor and the language server: the standard ones the server implements and the sysml/* and model/* ones of this product, each traced to the function that answers or sends it.",
+    "isUsage": false,
+    "kind": "package",
+    "name": "SurfaceLsp",
+    "qualifiedName": "SurfaceLsp"
+   },
+   "resolved": true,
+   "shape": "package"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent tools served over MCP and as language model tools: every tool of the published contract, each traced to the function that answers it.",
+   "geometry": {
+    "h": 82,
+    "w": 239,
+    "x": 20,
+    "y": 264
+   },
+   "id": "n5",
+   "label": "SurfaceMcp",
+   "nest": {
+    "family": "package",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The agent tools served over MCP and as language model tools: every tool of the published contract, each traced to the function that answers it.",
+    "isUsage": false,
+    "kind": "package",
+    "name": "SurfaceMcp",
+    "qualifiedName": "SurfaceMcp"
+   },
+   "resolved": true,
+   "shape": "package"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "What the extension adds to VS Code, as read from package.json: commands, settings, views, editors, menus, keyboard shortcuts, languages, walkthroughs and other contributions, each traced to the function that answers it.",
+   "geometry": {
+    "h": 82,
+    "w": 252,
+    "x": 299,
+    "y": 264
+   },
+   "id": "n6",
+   "label": "SurfaceVscode",
+   "nest": {
+    "family": "package",
+    "movable": false
+   },
+   "props": {
+    "documentation": "What the extension adds to VS Code, as read from package.json: commands, settings, views, editors, menus, keyboard shortcuts, languages, walkthroughs and other contributions, each traced to the function that answers it.",
+    "isUsage": false,
+    "kind": "package",
+    "name": "SurfaceVscode",
+    "qualifiedName": "SurfaceVscode"
+   },
+   "resolved": true,
+   "shape": "package"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The messages between the extension and its pages, in both directions, as defined by the protocol types of each page, each traced to the function that does what the message asks.",
+   "geometry": {
+    "h": 82,
+    "w": 256,
+    "x": 20,
+    "y": 386
+   },
+   "id": "n7",
+   "label": "SurfaceWebview",
+   "nest": {
+    "family": "package",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The messages between the extension and its pages, in both directions, as defined by the protocol types of each page, each traced to the function that does what the message asks.",
+    "isUsage": false,
+    "kind": "package",
+    "name": "SurfaceWebview",
+    "qualifiedName": "SurfaceWebview"
+   },
+   "resolved": true,
+   "shape": "package"
+  }
+ ],
+ "root": "Context::Modeler"
+}

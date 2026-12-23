@@ -1,0 +1,38 @@
+L DLY-01 | DiagramCheck | crates/sysml-core/src/diagram/check.rs | bar_problems | bar_problems: the rules of the bar for a saved diagram @@ Readability bar
+L DLY-01 | PaletteAndProperties | src/webview/diagram/bar.ts | BarProblem | the bar problems of a drawn diagram @@ Readability bar
+L DLY-01 | DiagramList | crates/sysml-core/src/diagram_list.rs | DEFAULT_MAX_CROSSINGS | max_crossings per project @@ Readability bar
+L DLY-02 | EdgeRouting | src/webview/diagram/crossings.ts | drawnCrossings | crossings of every drawn line @@ Crossings are counted as drawn
+L DLY-02 | DiagramCheck | crates/sysml-core/src/diagram/check.rs | STALE_ROUTE | saved routes counted without the editor @@ Crossings are counted as drawn
+L DLY-03 | AutoLayout | src/webview/diagram/layout-strategies.ts | TWO_SIDED | rules tree, two-sided and hub; best candidate kept @@ Layout without options
+L DLY-04 | AutoLayout | src/webview/diagram/layout-score.ts | routedCrossings | the same measure for the previous and the new layout @@ A worse layout is not applied
+L DLY-04 | DiagramAgentService | src/diagram/agent/diagram-tools.ts | layoutVerdict | answers that the layout was kept @@ A worse layout is not applied
+L DLY-05 | DiagramAgentService | src/diagram/agent-service.ts | VsCodeDiagramService | closed diagram laid out in a render-only panel and written @@ Layout of a closed diagram
+L DLY-05 | DiagramTools | crates/sysml-core/src/tools/diagram_tools.rs | needs_editor | needs_editor refusal without an editor @@ Layout of a closed diagram
+L DLY-06 | DiagramEditorPanel | src/diagram/diagram-editor.ts | DiagramUi | an open diagram changes as one undoable, unsaved step @@ Layout of an open diagram stays unsaved
+L DLY-06 | DiagramAgentService | src/diagram/agent-service.ts | editorState | the request goes to the open editor @@ Layout of an open diagram stays unsaved
+L DLY-07 | AutoLayout | src/webview/diagram/layout.ts | placed | nodes placed by hand keep their position and size @@ Positions placed by hand are kept
+L DLY-07 | DiagramAgentService | src/diagram/agent/diagram-tools.ts | placed | replacePlaced and the count of kept nodes @@ Positions placed by hand are kept
+L DLY-08 | DiagramAgentService | src/diagram/agent/diagram-tools.ts | problem | answer with meetsBar, problems and size, without node lists @@ Layout answer
+L DLY-09 | DiagramList | crates/sysml-core/src/diagram_list.rs | DiagramList | reads and validates diagrams.toml @@ Diagram list
+L DLY-10 | DiagramAgentService | src/diagram/build-diagrams.ts | buildDiagrams | sysml_build_diagrams, build steps 3 and 4 @@ Build all listed diagrams
+L DLY-10 | DiagramListCommands | crates/sysml-cli/src/diagrams_cmd.rs | build | sysml diagrams build @@ Build all listed diagrams
+L DLY-10 | DiagramEditorPanel | src/diagram/build-command.ts | registerBuildCommand | SysML: Build Diagrams @@ Build all listed diagrams
+L DLY-11 | DiagramTools | crates/sysml-core/src/tools/diagram_tools/list.rs | BuildOptions | build leaves a matching diagram unchanged @@ Build changes only what must change
+L DLY-11 | AutoLayout | src/webview/diagram/layout.ts | placed | pinned and placed nodes keep their place @@ Build changes only what must change
+L DLY-12 | DiagramTools | crates/sysml-core/src/tools/diagram_tools/list.rs | workspace_names | names what was kept or removed, frame and style untouched @@ A build keeps what the user added
+L DLY-13 | DiagramListCommands | crates/sysml-cli/src/diagrams_cmd.rs | build | build without an editor reports what needs a layout, exit code 3 @@ Build without an editor
+L DLY-13 | DiagramTools | crates/sysml-core/src/tools/diagram_tools/list.rs | node_name | updates nodes and lines without a layout @@ Build without an editor
+L DLY-14 | DiagramListCommands | crates/sysml-cli/src/diagrams_cmd.rs | check | sysml diagrams check @@ Check without an editor
+L DLY-14 | DiagramTools | crates/sysml-core/src/tools/diagram_tools/check.rs | check_file | list check findings @@ Check without an editor
+L DLY-15 | AutoLayout | src/webview/diagram/layout-groups.ts | GROUP_PREFIX | groups as levels of the layout @@ Layout groups
+L DLY-15 | DiagramFile | crates/sysml-core/src/diagram/groups.rs | GROUPS_WIN | groups in the diagram file @@ Layout groups
+L DLY-16 | DiagramFile | crates/sysml-core/src/diagram/groups.rs | GROUPS_WIN | groups kept by an older reader @@ Groups are view data
+L DLY-16 | DiagramState | src/diagram/groups.ts | GroupLabel | group edits are undoable and unsaved @@ Groups are view data
+L DLY-17 | AutoLayout | src/webview/diagram/layout-groups.ts | COLUMN_GAP | columns, tree, radial, stress, grid with fallback to layered @@ Choice of algorithm
+L DLY-17 | DiagramEditorPanel | src/diagram/group-commands.ts | GROUP_COMMANDS | Set Group Layout and Set Layout Strategy @@ Choice of algorithm
+L DLY-18 | DiagramLint | src/diagram/lint.ts | DEFAULT_MAX_ELEMENTS | too-many-elements warning with DEFAULT_MAX_ELEMENTS @@ Size limit
+L DLY-18 | DiagramList | crates/sysml-core/src/diagram_list.rs | DEFAULT_MAX_ELEMENTS | max_elements of the list @@ Size limit
+L DLY-19 | AutoLayout | src/webview/diagram/layout-size.ts | sizeNeed | node size follows its lines @@ Node size follows its lines
+S DLY-20 | out of scope | Test tooling: the benchmark of 30 diagrams is test/benchmark/layout, outside the shipped code. @@ Layout benchmark
+L DLY-18 | DiagramAgentService | src/diagram/agent/diagram-tools.ts | layoutSize | the size warning and the containers that could split off @@ Size limit
+L DLY-03 | DiagramAgentService | src/diagram/agent/diagram-tools.ts | diagramToolDefinitions | the layout tool takes only the diagram @@ Layout without options

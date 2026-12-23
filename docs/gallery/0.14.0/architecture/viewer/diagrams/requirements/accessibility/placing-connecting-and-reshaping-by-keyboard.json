@@ -1,0 +1,535 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e18",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 451
+    },
+    {
+     "x": 307,
+     "y": 451
+    },
+    {
+     "x": 307,
+     "y": 540
+    },
+    {
+     "x": 471,
+     "y": 540
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e19",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 573
+    },
+    {
+     "x": 471,
+     "y": 573
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e20",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 467
+    },
+    {
+     "x": 295,
+     "y": 467
+    },
+    {
+     "x": 295,
+     "y": 680
+    },
+    {
+     "x": 471,
+     "y": 680
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e21",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 713
+    },
+    {
+     "x": 471,
+     "y": 713
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e22",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 244
+    },
+    {
+     "x": 295,
+     "y": 244
+    },
+    {
+     "x": 295,
+     "y": 379
+    },
+    {
+     "x": 471,
+     "y": 379
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e23",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 419
+    },
+    {
+     "x": 471,
+     "y": 419
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e24",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 399
+    },
+    {
+     "x": 309,
+     "y": 399
+    },
+    {
+     "x": 309,
+     "y": 272
+    },
+    {
+     "x": 471,
+     "y": 272
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e25",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 212
+    },
+    {
+     "x": 307,
+     "y": 212
+    },
+    {
+     "x": 307,
+     "y": 239
+    },
+    {
+     "x": 471,
+     "y": 239
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e26",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 176
+    },
+    {
+     "x": 295,
+     "y": 176
+    },
+    {
+     "x": 295,
+     "y": 132
+    },
+    {
+     "x": 471,
+     "y": 132
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e27",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 70
+    },
+    {
+     "x": 411,
+     "y": 70
+    },
+    {
+     "x": 411,
+     "y": 99
+    },
+    {
+     "x": 471,
+     "y": 99
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about placing, connecting and reshaping by keyboard (accessibility), and which parts do it?\nACC: The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.",
+  "title": "Accessibility: placing, connecting and reshaping by keyboard"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The palette of element kinds, the Properties panel with the rows of what is inside, connected and shown elsewhere, the strip with the path, Go Up and Open Inside, and the sizes and hiding of the panels.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 22,
+    "y": 523
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "PaletteAndProperties",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The palette of element kinds, the Properties panel with the rows of what is inside, connected and shown elsewhere, the strip with the path, Go Up and Open Inside, and the sizes and hiding of the panels.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PaletteAndProperties",
+    "qualifiedName": "DiagramWebviewStructure::PaletteAndProperties"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 29,
+    "y": 383
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "With a palette tool active, Enter SHALL place the element in the selected container, or in the diagram's root when nothing is selected.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 471,
+    "y": 506
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<ACC-12> PlaceAnElementByKeyboard",
+   "props": {
+    "documentation": "With a palette tool active, Enter SHALL place the element in the selected container, or in the diagram's root when nothing is selected.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "PlaceAnElementByKeyboard",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::PlaceAnElementByKeyboard",
+    "shortName": "ACC-12"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "With a connection tool active, Enter SHALL choose the selected node as the source and then, on another node, as the target.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 471,
+    "y": 646
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<ACC-13> ConnectTwoNodesByKeyboard",
+   "props": {
+    "documentation": "With a connection tool active, Enter SHALL choose the selected node as the source and then, on another node, as the target.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ConnectTwoNodesByKeyboard",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::ConnectTwoNodesByKeyboard",
+    "shortName": "ACC-13"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Every action that works by dragging SHALL also work without dragging (2.5.7), except those that `docs/accessibility.md` lists as an exception.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 471,
+    "y": 345
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<ACC-14> AlternativesToDragging",
+   "props": {
+    "documentation": "Every action that works by dragging SHALL also work without dragging (2.5.7), except those that `docs/accessibility.md` lists as an exception.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AlternativesToDragging",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::AlternativesToDragging",
+    "shortName": "ACC-14"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The menu of a line SHALL offer to reconnect its source and its target by choosing another node with Tab and Enter.",
+   "geometry": {
+    "h": 100,
+    "w": 273,
+    "x": 471,
+    "y": 205
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<ACC-15> ReconnectALineWithoutDragging",
+   "props": {
+    "documentation": "The menu of a line SHALL offer to reconnect its source and its target by choosing another node with Tab and Enter.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ReconnectALineWithoutDragging",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::ReconnectALineWithoutDragging",
+    "shortName": "ACC-15"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The menu SHALL offer Resize for a node, and Bend, Move Label and Resize Label for a line. Each SHALL start a mode in which the arrow keys change the item by one grid step, Enter keeps the result as one undo step and Escape restores the earlier state.",
+   "geometry": {
+    "h": 100,
+    "w": 338,
+    "x": 471,
+    "y": 65
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<ACC-16> ResizeBendAndMoveLabelsWithoutDragging",
+   "props": {
+    "documentation": "The menu SHALL offer Resize for a node, and Bend, Move Label and Resize Label for a line. Each SHALL start a mode in which the arrow keys change the item by one grid step, Enter keeps the result as one undo step and Escape restores the earlier state.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ResizeBendAndMoveLabelsWithoutDragging",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability::ResizeBendAndMoveLabelsWithoutDragging",
+    "shortName": "ACC-16"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 23,
+    "y": 20
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "EdgeRouting",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EdgeRouting",
+    "qualifiedName": "DiagramWebviewStructure::EdgeRouting"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 25,
+    "y": 663
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "Gestures",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Gestures",
+    "qualifiedName": "DiagramWebviewStructure::Gestures"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 160
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "Keyboard",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Keyboard",
+    "qualifiedName": "DiagramWebviewStructure::Keyboard"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqAccessibility::AccessibilityCapability"
+}

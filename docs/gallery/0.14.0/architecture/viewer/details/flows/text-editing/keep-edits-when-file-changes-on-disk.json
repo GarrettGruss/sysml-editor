@@ -1,0 +1,543 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkConflict : SyncOpenDocuments"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "userChoice"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "fileToRead : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takeFileEvent : WatchWorkspaceFiles"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readFileAgain : UpdateDocument"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession flow",
+  "name": "newFileText : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readFileAgain : UpdateDocument"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "announceModel : AnnounceModelChange"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession flow",
+  "name": "modelChanged : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "announceModel : AnnounceModelChange"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "copyModel : MirrorServerModel"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "showDifference : NotifyDiskChange"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "tellUser : NotifyDiskChange"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "copyModel : MirrorServerModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeFileEvent : WatchWorkspaceFiles"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkConflict : SyncOpenDocuments"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "unsavedEditsAndNewFile"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "name": "[editsAreUnsaved]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "unsavedEditsAndNewFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "tellUser : NotifyDiskChange"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "unsavedEditsAndNewFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession flow",
+  "name": "notice : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "tellUser : NotifyDiskChange"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "chooseAction"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "chooseAction"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "userChoice"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "name": "[compareChosen]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "userChoice"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "showDifference : NotifyDiskChange"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "name": "[useDiskChosen]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "userChoice"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "loadDiskText : NotifyDiskChange"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Two things happen at once: the server reads the file again, keeping the editor text of an open file with unsaved edits; and the extension compares the file with the open text and, on a real conflict, tells the user and waits for the choice, never overwriting the edits.",
+  "kind": "action def",
+  "name": "KeepEditsWhenFileChangesOnDiskFlow",
+  "owner": "FlowTextEditing",
+  "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow"
+ },
+ "n10": {
+  "documentation": "The server takes the event of the file watcher; a file that is open with unsaved edits keeps the editor text, any other file is loaded again.",
+  "kind": "perform",
+  "name": "takeFileEvent",
+  "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::server",
+  "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::server::takeFileEvent",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readFileAgain : UpdateDocument"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::WatchWorkspaceFiles"
+ },
+ "n11": {
+  "documentation": "The server tells the client which documents changed.",
+  "kind": "perform",
+  "name": "announceModel",
+  "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::server",
+  "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::server::announceModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "copyModel : MirrorServerModel"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "readFileAgain : UpdateDocument"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::AnnounceModelChange"
+ },
+ "n12": {
+  "documentation": "The core replaces the text of that file and refreshes the indexes it touches.",
+  "kind": "perform",
+  "name": "readFileAgain",
+  "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::core",
+  "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::core::readFileAgain",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "announceModel : AnnounceModelChange"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takeFileEvent : WatchWorkspaceFiles"
+   }
+  ],
+  "type": "FnRustCore::Indexing::UpdateDocument"
+ },
+ "n13": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "checkConflict : SyncOpenDocuments"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "takeFileEvent : WatchWorkspaceFiles"
+   }
+  ]
+ },
+ "n14": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "copyModel : MirrorServerModel"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "unsavedEditsAndNewFile"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "userChoice"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "unsavedEditsAndNewFile",
+  "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+  "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::unsavedEditsAndNewFile",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkConflict : SyncOpenDocuments"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "tellUser : NotifyDiskChange"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "decide",
+  "name": "userChoice",
+  "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow",
+  "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::userChoice",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "chooseAction"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "loadDiskText : NotifyDiskChange"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "showDifference : NotifyDiskChange"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler reads the notice and chooses one of the three buttons, or ignores it.",
+  "kind": "perform",
+  "name": "chooseAction",
+  "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::modeler",
+  "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::modeler::chooseAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "userChoice"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "tellUser : NotifyDiskChange"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The extension compares the file on disk with the open document by content, not by time, and says whether unsaved edits and a changed file meet.",
+  "kind": "perform",
+  "name": "checkConflict",
+  "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host",
+  "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::checkConflict",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "unsavedEditsAndNewFile"
+   }
+  ],
+  "type": "FnExtensionHost::Requests::SyncOpenDocuments"
+ },
+ "n6": {
+  "documentation": "The extension tells the user once, without a dialog that blocks, and offers Compare, Keep Mine and Use the File on Disk.",
+  "kind": "perform",
+  "name": "tellUser",
+  "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host",
+  "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::tellUser",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "showDifference : NotifyDiskChange"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "unsavedEditsAndNewFile"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "chooseAction"
+   }
+  ],
+  "type": "FnExtensionHost::Requests::NotifyDiskChange"
+ },
+ "n7": {
+  "documentation": "Compare opens the file on disk beside the editor text; nothing is changed.",
+  "kind": "perform",
+  "name": "showDifference",
+  "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host",
+  "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::showDifference",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "tellUser : NotifyDiskChange"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "userChoice"
+   }
+  ],
+  "type": "FnExtensionHost::Requests::NotifyDiskChange"
+ },
+ "n8": {
+  "documentation": "Use the File on Disk reverts the open document to the file; the unsaved edits are gone and Undo brings them back.",
+  "kind": "perform",
+  "name": "loadDiskText",
+  "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host",
+  "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::loadDiskText",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "userChoice"
+   }
+  ],
+  "type": "FnExtensionHost::Requests::NotifyDiskChange"
+ },
+ "n9": {
+  "documentation": "The extension takes the changed documents into its copy of the model.",
+  "kind": "perform",
+  "name": "copyModel",
+  "owner": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host",
+  "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow::host::copyModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "announceModel : AnnounceModelChange"
+   }
+  ],
+  "type": "FnExtensionHost::Mirror::MirrorServerModel"
+ },
+ "pin:n10:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::WatchWorkspaceFiles",
+  "qualifiedName": "FnLanguageServer::Serving::WatchWorkspaceFiles::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n11:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::AnnounceModelChange",
+  "qualifiedName": "FnLanguageServer::Serving::AnnounceModelChange::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n12:documentsToCheck": {
+  "kind": "item",
+  "name": "documentsToCheck",
+  "owner": "FnRustCore::Indexing::UpdateDocument",
+  "qualifiedName": "FnRustCore::Indexing::UpdateDocument::documentsToCheck",
+  "type": "DocumentsToCheck"
+ },
+ "pin:n12:sourceText": {
+  "kind": "item",
+  "name": "sourceText",
+  "owner": "FnRustCore::Indexing::UpdateDocument",
+  "qualifiedName": "FnRustCore::Indexing::UpdateDocument::sourceText",
+  "type": "SourceText"
+ },
+ "pin:n9:modelDocuments": {
+  "kind": "item",
+  "name": "modelDocuments",
+  "owner": "FnExtensionHost::Mirror::MirrorServerModel",
+  "qualifiedName": "FnExtensionHost::Mirror::MirrorServerModel::modelDocuments",
+  "type": "ModelDocuments"
+ }
+}

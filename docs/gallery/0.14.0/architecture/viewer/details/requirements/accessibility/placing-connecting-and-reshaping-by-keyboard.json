@@ -1,0 +1,352 @@
+{
+ "e18": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-12> PlaceAnElementByKeyboard"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-12> PlaceAnElementByKeyboard"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-13> ConnectTwoNodesByKeyboard"
+   }
+  ]
+ },
+ "e21": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-13> ConnectTwoNodesByKeyboard"
+   }
+  ]
+ },
+ "e22": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-14> AlternativesToDragging"
+   }
+  ]
+ },
+ "e23": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-14> AlternativesToDragging"
+   }
+  ]
+ },
+ "e24": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-15> ReconnectALineWithoutDragging"
+   }
+  ]
+ },
+ "e25": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-15> ReconnectALineWithoutDragging"
+   }
+  ]
+ },
+ "e26": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-16> ResizeBendAndMoveLabelsWithoutDragging"
+   }
+  ]
+ },
+ "e27": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-16> ResizeBendAndMoveLabelsWithoutDragging"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The palette of element kinds, the Properties panel with the rows of what is inside, connected and shown elsewhere, the strip with the path, Go Up and Open Inside, and the sizes and hiding of the panels.",
+  "kind": "part def",
+  "name": "PaletteAndProperties",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::PaletteAndProperties",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-12> PlaceAnElementByKeyboard"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-12> PlaceAnElementByKeyboard"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-13> ConnectTwoNodesByKeyboard"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-14> AlternativesToDragging"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-15> ReconnectALineWithoutDragging"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "With a palette tool active, Enter SHALL place the element in the selected container, or in the diagram's root when nothing is selected.",
+  "kind": "requirement",
+  "name": "PlaceAnElementByKeyboard",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::PlaceAnElementByKeyboard",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "With a connection tool active, Enter SHALL choose the selected node as the source and then, on another node, as the target.",
+  "kind": "requirement",
+  "name": "ConnectTwoNodesByKeyboard",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::ConnectTwoNodesByKeyboard",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Every action that works by dragging SHALL also work without dragging (2.5.7), except those that `docs/accessibility.md` lists as an exception.",
+  "kind": "requirement",
+  "name": "AlternativesToDragging",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::AlternativesToDragging",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The menu of a line SHALL offer to reconnect its source and its target by choosing another node with Tab and Enter.",
+  "kind": "requirement",
+  "name": "ReconnectALineWithoutDragging",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::ReconnectALineWithoutDragging",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The menu SHALL offer Resize for a node, and Bend, Move Label and Resize Label for a line. Each SHALL start a mode in which the arrow keys change the item by one grid step, Enter keeps the result as one undo step and Escape restores the earlier state.",
+  "kind": "requirement",
+  "name": "ResizeBendAndMoveLabelsWithoutDragging",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::ResizeBendAndMoveLabelsWithoutDragging",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Keyboard"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+  "kind": "part def",
+  "name": "EdgeRouting",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::EdgeRouting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-16> ResizeBendAndMoveLabelsWithoutDragging"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+  "kind": "part def",
+  "name": "Gestures",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Gestures",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-13> ConnectTwoNodesByKeyboard"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+  "kind": "part def",
+  "name": "Keyboard",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Keyboard",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-14> AlternativesToDragging"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-15> ReconnectALineWithoutDragging"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-16> ResizeBendAndMoveLabelsWithoutDragging"
+   }
+  ]
+ }
+}

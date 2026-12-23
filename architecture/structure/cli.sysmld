@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "CliStructure::Cli",
+  "sources": [
+    "logical/structure/cli.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "CliStructure::Cli",
+      "x": 20,
+      "y": 20,
+      "w": 780,
+      "h": 374
+    },
+    {
+      "id": "n2",
+      "ref": "CliStructure::Cli::'frame'",
+      "x": 129,
+      "y": 106,
+      "w": 100,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "CliStructure::Cli::modelCommands",
+      "x": 512,
+      "y": 212,
+      "w": 232,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "CliStructure::Cli::manifestCommands",
+      "x": 50,
+      "y": 318,
+      "w": 260,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "CliStructure::Cli::diagramListCommands",
+      "x": 30,
+      "y": 212,
+      "w": 299,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "CliStructure::Cli::toolingCommands",
+      "x": 506,
+      "y": 106,
+      "w": 244,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "CliStructure::Cli::modelCommandRuns",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 249,
+          "y": 170
+        },
+        {
+          "x": 390.5,
+          "y": 170
+        },
+        {
+          "x": 390.5,
+          "y": 234
+        },
+        {
+          "x": 532,
+          "y": 234
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "CliStructure::Cli::projectCommandRuns",
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 149,
+          "y": 149
+        },
+        {
+          "x": 38,
+          "y": 149
+        },
+        {
+          "x": 38,
+          "y": 361
+        },
+        {
+          "x": 70,
+          "y": 361
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "CliStructure::Cli::diagramCommandRuns",
+      "source": "n2",
+      "target": "n5",
+      "points": [
+        {
+          "x": 199,
+          "y": 172
+        },
+        {
+          "x": 199,
+          "y": 232
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "CliStructure::Cli::toolingCommandRuns",
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 249,
+          "y": 137.5
+        },
+        {
+          "x": 526,
+          "y": 137.5
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "CliStructure::Cli::projectErrorOutcomes",
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 330,
+          "y": 361
+        },
+        {
+          "x": 648,
+          "y": 361
+        },
+        {
+          "x": 648,
+          "y": 278
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "CliStructure::Cli::diagramErrorOutcomes",
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 349,
+          "y": 250
+        },
+        {
+          "x": 532,
+          "y": 250
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "CliStructure::Cli::toolingErrorOutcomes",
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 648,
+          "y": 172
+        },
+        {
+          "x": 648,
+          "y": 232
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do the parts of CLI work together?\nThe code of the leaves is in: Code ownership: CLI: Manifest commands and Diagram list commands.",
+    "title": "CLI: structure"
+  }
+}

@@ -1,0 +1,156 @@
+{
+  "build": "0.13.0 e13bdd6c",
+  "model": "claude-sonnet-5-5",
+  "effort": "high",
+  "tasks": {
+    "full-build": {
+      "runs": [
+        {
+          "toolCalls": 169,
+          "byTool": {
+            "Bash": 36,
+            "ToolSearch": 3,
+            "mcp__sysml__sysml_guide": 1,
+            "mcp__sysml__sysml_list_diagrams": 1,
+            "mcp__sysml__sysml_create_diagram": 1,
+            "mcp__sysml__sysml_read_diagram": 11,
+            "mcp__sysml__sysml_ui_diagram": 35,
+            "mcp__sysml__sysml_layout_diagram": 38,
+            "mcp__sysml__sysml_ui_command": 37,
+            "mcp__sysml__sysml_ui_state": 2,
+            "mcp__sysml__sysml_ui_screenshot": 3,
+            "SubagentHandback": 1
+          },
+          "tokens": {
+            "input": 218349,
+            "output": 39502,
+            "cacheRead": 15811999,
+            "total": 257851
+          },
+          "wallSeconds": 816,
+          "metBar": 28,
+          "overCap": 7,
+          "crossings": 32,
+          "changed": 25,
+          "failed": [
+            "diagrams/structure/L3_Core_EditPlanner_SharedPlanning.sysmld: 2 lines or labels outside the drawing",
+            "diagrams/structure/L3_ExtensionHost_ExtensionHost.sysmld: 1 lines or labels outside the drawing"
+          ],
+          "suspect": []
+        },
+        {
+          "toolCalls": 206,
+          "byTool": {
+            "Bash": 77,
+            "ToolSearch": 3,
+            "mcp__sysml__sysml_guide": 1,
+            "mcp__sysml__sysml_list_diagrams": 1,
+            "mcp__sysml__sysml_create_diagram": 1,
+            "mcp__sysml__sysml_add_to_diagram": 3,
+            "mcp__sysml__sysml_read_diagram": 23,
+            "mcp__sysml__sysml_ui_diagram": 40,
+            "mcp__sysml__sysml_ui_state": 3,
+            "mcp__sysml__sysml_ui_command": 49,
+            "bash": 1,
+            "mcp__sysml__sysml_layout_diagram": 2,
+            "mcp__sysml__sysml_diagram_check": 1,
+            "SubagentHandback": 1
+          },
+          "tokens": {
+            "input": 341518,
+            "output": 103625,
+            "cacheRead": 24319409,
+            "total": 445143
+          },
+          "wallSeconds": 3137,
+          "metBar": 30,
+          "overCap": 7,
+          "crossings": 23,
+          "changed": 30,
+          "failed": [],
+          "suspect": []
+        }
+      ],
+      "median": {
+        "toolCalls": 187.5,
+        "tokens": 351497.0,
+        "wallSeconds": 1976.5,
+        "metBar": 29.0
+      }
+    },
+    "refresh": {
+      "runs": [
+        {
+          "toolCalls": 99,
+          "byTool": {
+            "Bash": 39,
+            "ToolSearch": 2,
+            "mcp__sysml__sysml_guide": 1,
+            "mcp__sysml__sysml_add_to_diagram": 3,
+            "mcp__sysml__sysml_ui_state": 4,
+            "mcp__sysml__sysml_ui_diagram": 17,
+            "mcp__sysml__sysml_read_diagram": 10,
+            "mcp__sysml__sysml_diagram_check": 3,
+            "mcp__sysml__sysml_layout_diagram": 10,
+            "mcp__sysml__sysml_ui_command": 9,
+            "SubagentHandback": 1
+          },
+          "tokens": {
+            "input": 202212,
+            "output": 39253,
+            "cacheRead": 9599903,
+            "total": 241465
+          },
+          "wallSeconds": 820,
+          "metBar": 29,
+          "overCap": 7,
+          "crossings": 49,
+          "changed": 7,
+          "failed": [
+            "diagrams/context/SysMLEditorSystemContext.sysmld: 1 lines or labels outside the drawing"
+          ],
+          "suspect": []
+        },
+        {
+          "toolCalls": 149,
+          "byTool": {
+            "Bash": 44,
+            "ToolSearch": 1,
+            "mcp__sysml__sysml_guide": 1,
+            "mcp__sysml__sysml_list_diagrams": 1,
+            "mcp__sysml__sysml_add_to_diagram": 4,
+            "mcp__sysml__sysml_remove_from_diagram": 3,
+            "mcp__sysml__sysml_ui_diagram": 38,
+            "mcp__sysml__sysml_ui_command": 15,
+            "mcp__sysml__sysml_read_diagram": 22,
+            "mcp__sysml__sysml_ui_state": 3,
+            "mcp__sysml__sysml_ui_tree": 2,
+            "mcp__sysml__sysml_layout_diagram": 10,
+            "bash": 1,
+            "mcp__sysml__sysml_ui_screenshot": 3,
+            "SubagentHandback": 1
+          },
+          "tokens": {
+            "input": 330649,
+            "output": 58513,
+            "cacheRead": 17833360,
+            "total": 389162
+          },
+          "wallSeconds": 875,
+          "metBar": 30,
+          "overCap": 7,
+          "crossings": 34,
+          "changed": 8,
+          "failed": [],
+          "suspect": []
+        }
+      ],
+      "median": {
+        "toolCalls": 124.0,
+        "tokens": 315313.5,
+        "wallSeconds": 847.5,
+        "metBar": 29.5
+      }
+    }
+  }
+}

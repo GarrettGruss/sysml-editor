@@ -1,0 +1,534 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e17",
+   "label": "toolContractReading",
+   "points": [
+    {
+     "x": 299,
+     "y": 548
+    },
+    {
+     "x": 315,
+     "y": 548
+    },
+    {
+     "x": 315,
+     "y": 176
+    },
+    {
+     "x": 583,
+     "y": 176
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "interface",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e18",
+   "label": "extensionBundle",
+   "points": [
+    {
+     "x": 299,
+     "y": 564
+    },
+    {
+     "x": 327,
+     "y": 564
+    },
+    {
+     "x": 327,
+     "y": 316
+    },
+    {
+     "x": 583,
+     "y": 316
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e19",
+   "label": "diagramPageBundle",
+   "points": [
+    {
+     "x": 299,
+     "y": 580
+    },
+    {
+     "x": 339,
+     "y": 580
+    },
+    {
+     "x": 339,
+     "y": 456
+    },
+    {
+     "x": 583,
+     "y": 456
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "buildCommandLineInvocation",
+   "points": [
+    {
+     "x": 299,
+     "y": 589.14
+    },
+    {
+     "x": 441,
+     "y": 589.14
+    },
+    {
+     "x": 441,
+     "y": 559
+    },
+    {
+     "x": 583,
+     "y": 559
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e20",
+   "label": "requirementsPageBundle",
+   "points": [
+    {
+     "x": 299,
+     "y": 612
+    },
+    {
+     "x": 341,
+     "y": 612
+    },
+    {
+     "x": 341,
+     "y": 736
+    },
+    {
+     "x": 583,
+     "y": 736
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "interface",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e21",
+   "label": "previewPageBundle",
+   "points": [
+    {
+     "x": 299,
+     "y": 628
+    },
+    {
+     "x": 315,
+     "y": 628
+    },
+    {
+     "x": 315,
+     "y": 624
+    },
+    {
+     "x": 333,
+     "y": 624
+    },
+    {
+     "x": 333,
+     "y": 876
+    },
+    {
+     "x": 583,
+     "y": 876
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "interface",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e22",
+   "label": "viewerPageBundle",
+   "points": [
+    {
+     "x": 299,
+     "y": 632
+    },
+    {
+     "x": 325,
+     "y": 632
+    },
+    {
+     "x": 325,
+     "y": 982
+    },
+    {
+     "x": 583,
+     "y": 982
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "interface",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e23",
+   "label": "binaryBuild",
+   "points": [
+    {
+     "x": 299,
+     "y": 597.14
+    },
+    {
+     "x": 583,
+     "y": 597.14
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e24",
+   "label": "galleryPublishing",
+   "points": [
+    {
+     "x": 299,
+     "y": 644
+    },
+    {
+     "x": 315,
+     "y": 644
+    },
+    {
+     "x": 315,
+     "y": 1014
+    },
+    {
+     "x": 583,
+     "y": 1014
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "interface",
+   "target": "n7"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "What does the build produce for each part?\n15 more interfaces between these parts are drawn in: Text, server and command line; Pages that draw; Agent tools and the core; Agent tools in the editor.",
+  "title": "Build and release"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The SysML Editor lets people and AI agents write, check and draw SysML v2 models in VS Code or from a command line. SysML v2 is the modelling language of systems engineering; a model is shown as text, diagrams and requirements tables. One principle governs every change to a model: the server plans it as text edits, the editor applies them (without an editor, the server, the command line or the bridge write the files themselves) and the text is saved at once, so the text and the graphical editors never disagree; only the layout and style of a diagram stay in memory until the diagram is saved. It is made of eleven subsystems that run in a few programs. Five parts are one program, the binary sysml: the core library, the language server, the command line, the physical tool and the Rust bridge of the agent server. VS Code's extension starts it as the language server, once for each VS Code window; a person, script, pipeline or agent starts it for one command, or an agent starts it as the bridge (sysml mcp). The extension host and most of the agent server are one Node.js program in each VS Code window. The pages run in sandboxed windows: the host opens four (the diagram and requirements pages, which are subsystems, and the Properties and Search views, which belong to the host), VS Code itself opens the Markdown preview and loads the plugin and script that the extension adds, and the gallery viewer is a page in a browser. The Node bridge (dist/mcp-bridge.js) is a small separate program that an agent starts. Building and releasing run on GitHub and on a developer's computer.",
+   "geometry": {
+    "h": 1056,
+    "w": 882,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "SysMLEditor",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The SysML Editor lets people and AI agents write, check and draw SysML v2 models in VS Code or from a command line. SysML v2 is the modelling language of systems engineering; a model is shown as text, diagrams and requirements tables. One principle governs every change to a model: the server plans it as text edits, the editor applies them (without an editor, the server, the command line or the bridge write the files themselves) and the text is saved at once, so the text and the graphical editors never disagree; only the layout and style of a diagram stay in memory until the diagram is saved. It is made of eleven subsystems that run in a few programs. Five parts are one program, the binary sysml: the core library, the language server, the command line, the physical tool and the Rust bridge of the agent server. VS Code's extension starts it as the language server, once for each VS Code window; a person, script, pipeline or agent starts it for one command, or an agent starts it as the bridge (sysml mcp). The extension host and most of the agent server are one Node.js program in each VS Code window. The pages run in sandboxed windows: the host opens four (the diagram and requirements pages, which are subsystems, and the Properties and Search views, which belong to the host), VS Code itself opens the Markdown preview and loads the plugin and script that the extension adds, and the gallery viewer is a page in a browser. The Node bridge (dist/mcp-bridge.js) is a small separate program that an agent starts. Building and releasing run on GitHub and on a developer's computer.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SysMLEditor",
+    "qualifiedName": "SystemStructure::SysMLEditor"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command line: the same model operations as the editor, as the program sysml, for people, scripts, pipelines and agents.",
+   "geometry": {
+    "h": 100,
+    "w": 242,
+    "x": 563,
+    "y": 526
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "cli : Cli",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The command line: the same model operations as the editor, as the program sysml, for people, scripts, pipelines and agents.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "cli",
+    "qualifiedName": "SystemStructure::SysMLEditor::cli",
+    "type": "Cli"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension host: the part of the VS Code extension that runs as a Node.js program inside VS Code. It owns the commands, the model tree and the editors, and it opens the pages. It also creates the agent server when it activates, and every command of the extension registers through src/command-events.ts, which the agent server's UI driver owns.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 563,
+    "y": 246
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "extensionHost : ExtensionHost",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The extension host: the part of the VS Code extension that runs as a Node.js program inside VS Code. It owns the commands, the model tree and the editors, and it opens the pages. It also creates the agent server when it activates, and every command of the extension registers through src/command-events.ts, which the agent server's UI driver owns.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "extensionHost",
+    "qualifiedName": "SystemStructure::SysMLEditor::extensionHost",
+    "type": "ExtensionHost"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram page: a page, that is a web program in a sandboxed window with no access to the model, which draws a diagram and sends what the user does to the extension host.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 563,
+    "y": 386
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "diagramWebview : DiagramWebview",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The diagram page: a page, that is a web program in a sandboxed window with no access to the model, which draws a diagram and sends what the user does to the extension host.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramWebview",
+    "qualifiedName": "SystemStructure::SysMLEditor::diagramWebview",
+    "type": "DiagramWebview"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The requirements page: a page that draws the requirements document and tables and sends what the user does to the extension host.",
+   "geometry": {
+    "h": 100,
+    "w": 289,
+    "x": 563,
+    "y": 666
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "requirementsWebview : RequirementsWebview",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The requirements page: a page that draws the requirements document and tables and sends what the user does to the extension host.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "requirementsWebview",
+    "qualifiedName": "SystemStructure::SysMLEditor::requirementsWebview",
+    "type": "RequirementsWebview"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Markdown preview support: it draws diagrams that a Markdown file links, inside the Markdown preview of VS Code.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 563,
+    "y": 806
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "markdownPreview : MarkdownPreview",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The Markdown preview support: it draws diagrams that a Markdown file links, inside the Markdown preview of VS Code.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "markdownPreview",
+    "qualifiedName": "SystemStructure::SysMLEditor::markdownPreview",
+    "type": "MarkdownPreview"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The gallery viewer: a read-only page for a browser that shows the diagrams of an acceptance run, and the scripts that build the gallery of all runs.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 563,
+    "y": 946
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "webViewer : WebViewer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The gallery viewer: a read-only page for a browser that shows the diagrams of an acceptance run, and the scripts that build the gallery of all runs.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "webViewer",
+    "qualifiedName": "SystemStructure::SysMLEditor::webViewer",
+    "type": "WebViewer"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent server: it offers the model tools to AI agents over MCP, through a bridge or over HTTP (see AgentToolBridge and AgentToolHttp in Context), registers its tools with VS Code's own agent features, and also holds the tools that drive the editor's own pages for tests and the tutor. The extension host creates this server, and the commands of the whole extension register through its file src/command-events.ts.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 563,
+    "y": 106
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "mcpServer : McpServer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The agent server: it offers the model tools to AI agents over MCP, through a bridge or over HTTP (see AgentToolBridge and AgentToolHttp in Context), registers its tools with VS Code's own agent features, and also holds the tools that drive the editor's own pages for tests and the tutor. The extension host creates this server, and the commands of the whole extension register through its file src/command-events.ts.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "mcpServer",
+    "qualifiedName": "SystemStructure::SysMLEditor::mcpServer",
+    "type": "McpServer"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The build and release tooling: the bundler, the packaging, the install script, the parser parity gate and the workflows that run on GitHub.",
+   "geometry": {
+    "h": 100,
+    "w": 249,
+    "x": 30,
+    "y": 526
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "buildRelease : BuildRelease",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "documentation": "The build and release tooling: the bundler, the packaging, the install script, the parser parity gate and the workflows that run on GitHub.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "buildRelease",
+    "qualifiedName": "SystemStructure::SysMLEditor::buildRelease",
+    "type": "BuildRelease"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "SystemStructure::SysMLEditor"
+}

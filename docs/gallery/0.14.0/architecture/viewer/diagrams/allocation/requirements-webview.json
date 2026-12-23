@@ -1,0 +1,492 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n12:n2",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 274,
+     "y": 504
+    },
+    {
+     "x": 290,
+     "y": 504
+    },
+    {
+     "x": 290,
+     "y": 443
+    },
+    {
+     "x": 472,
+     "y": 443
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "allocation",
+   "target": "n2"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n12:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 274,
+     "y": 554
+    },
+    {
+     "x": 290,
+     "y": 554
+    },
+    {
+     "x": 290,
+     "y": 615
+    },
+    {
+     "x": 472,
+     "y": 615
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "allocation",
+   "target": "n4"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n12:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 274,
+     "y": 529
+    },
+    {
+     "x": 472,
+     "y": 529
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n10:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 279,
+     "y": 53
+    },
+    {
+     "x": 477,
+     "y": 53
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n10:n9",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 279,
+     "y": 87
+    },
+    {
+     "x": 295,
+     "y": 87
+    },
+    {
+     "x": 295,
+     "y": 139
+    },
+    {
+     "x": 477,
+     "y": 139
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "allocation",
+   "target": "n9"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n11:n3",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 272,
+     "y": 266
+    },
+    {
+     "x": 288,
+     "y": 266
+    },
+    {
+     "x": 288,
+     "y": 205
+    },
+    {
+     "x": 470,
+     "y": 205
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "allocation",
+   "target": "n3"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n11:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 272,
+     "y": 291
+    },
+    {
+     "x": 470,
+     "y": 291
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n11:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 272,
+     "y": 316
+    },
+    {
+     "x": 288,
+     "y": 316
+    },
+    {
+     "x": 288,
+     "y": 377
+    },
+    {
+     "x": 470,
+     "y": 377
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "allocation",
+   "target": "n8"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Requirements webview own?\nRequirements page owns 7 modules; the 3 with most entry points are shown, 4 more are in src/requirements (2), src/webview/requirements (2).",
+  "title": "Code ownership: Requirements webview"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The verification matrix and the configurations table: the code that draws their rows and cells in the page.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 20
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "MatrixTables",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The verification matrix and the configurations table: the code that draws their rows and cells in the page.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "MatrixTables",
+    "qualifiedName": "RequirementsWebviewStructure::MatrixTables"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 20,
+    "y": 241
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "RequirementsPage",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsPage",
+    "qualifiedName": "RequirementsWebviewStructure::RequirementsPage"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The messages between the host and the requirements page, and the shapes of the view models they carry, including those of the matrix and the configurations table. The host and the agent UI driver depend on this leaf.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 20,
+    "y": 479
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "RequirementsProtocol",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The messages between the host and the requirements page, and the shapes of the view models they carry, including those of the matrix and the configurations table. The host and the agent UI driver depend on this leaf.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsProtocol",
+    "qualifiedName": "RequirementsWebviewStructure::RequirementsProtocol"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 253,
+    "x": 472,
+    "y": 420
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "src_requirements_configurations_shape",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_requirements_configurations_shape",
+    "qualifiedName": "PhysicalModel::src_requirements_configurations_shape"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 156,
+    "x": 470,
+    "y": 182
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "src_requirements_gaps",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_requirements_gaps",
+    "qualifiedName": "PhysicalModel::src_requirements_gaps"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 205,
+    "x": 472,
+    "y": 592
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "src_requirements_matrix_shape",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_requirements_matrix_shape",
+    "qualifiedName": "PhysicalModel::src_requirements_matrix_shape"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 176,
+    "x": 472,
+    "y": 506
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "src_requirements_protocol",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_requirements_protocol",
+    "qualifiedName": "PhysicalModel::src_requirements_protocol"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 300,
+    "x": 477,
+    "y": 30
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "src_webview_requirements_configurations_view",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_requirements_configurations_view",
+    "qualifiedName": "PhysicalModel::src_webview_requirements_configurations_view"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 244,
+    "x": 470,
+    "y": 268
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "src_webview_requirements_doc_menu",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_requirements_doc_menu",
+    "qualifiedName": "PhysicalModel::src_webview_requirements_doc_menu"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 216,
+    "x": 470,
+    "y": 354
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "src_webview_requirements_focus",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_requirements_focus",
+    "qualifiedName": "PhysicalModel::src_webview_requirements_focus"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 253,
+    "x": 477,
+    "y": 116
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "src_webview_requirements_matrix_view",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_requirements_matrix_view",
+    "qualifiedName": "PhysicalModel::src_webview_requirements_matrix_view"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "RequirementsWebviewStructure::RequirementsWebview"
+}

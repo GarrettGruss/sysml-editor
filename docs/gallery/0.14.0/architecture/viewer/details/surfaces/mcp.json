@@ -1,0 +1,51 @@
+{
+ "n2": {
+  "documentation": "Tools that read the model: files, elements, trees, relations, validation and guides.",
+  "kind": "item def",
+  "name": "McpReadTools",
+  "owner": "SurfaceMcp",
+  "qualifiedName": "SurfaceMcp::McpReadTools"
+ },
+ "n3": {
+  "documentation": "Tools that change the model: create, rename, delete, set, relate, repair and refactor.",
+  "kind": "item def",
+  "name": "McpEditTools",
+  "owner": "SurfaceMcp",
+  "qualifiedName": "SurfaceMcp::McpEditTools"
+ },
+ "n4": {
+  "documentation": "Tools that edit states, transitions, cases and variations.",
+  "kind": "item def",
+  "name": "McpBehaviourTools",
+  "owner": "SurfaceMcp",
+  "qualifiedName": "SurfaceMcp::McpBehaviourTools"
+ },
+ "n5": {
+  "documentation": "Tools that read and write requirements and their documents.",
+  "kind": "item def",
+  "name": "McpRequirementsTools",
+  "owner": "SurfaceMcp",
+  "qualifiedName": "SurfaceMcp::McpRequirementsTools"
+ },
+ "n6": {
+  "documentation": "Tools that read, build, lay out and style diagrams.",
+  "kind": "item def",
+  "name": "McpDiagramTools",
+  "owner": "SurfaceMcp",
+  "qualifiedName": "SurfaceMcp::McpDiagramTools"
+ },
+ "n7": {
+  "documentation": "Tools that generate DoDAF documents and extract, allocate and check the physical model.",
+  "kind": "item def",
+  "name": "McpDodafAndPhysicalTools",
+  "owner": "SurfaceMcp",
+  "qualifiedName": "SurfaceMcp::McpDodafAndPhysicalTools"
+ },
+ "n8": {
+  "documentation": "Tools that drive and read the open editor: state, screenshots, commands, prompts and highlights.",
+  "kind": "item def",
+  "name": "McpEditorTools",
+  "owner": "SurfaceMcp",
+  "qualifiedName": "SurfaceMcp::McpEditorTools"
+ }
+}

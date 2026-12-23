@@ -1,0 +1,512 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqLanguageServer::LanguageServerCapability",
+  "sources": [
+    "logical/requirements/language-server.sysml",
+    "logical/structure/cli.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/language-server.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "ReqLanguageServer::LanguageServerCapability::DiscoveryRecord",
+      "x": 1194,
+      "y": 140,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "CliStructure::ServerCommands",
+      "x": 766,
+      "y": 157,
+      "w": 236,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ExtensionHostStructure::ServerLink",
+      "x": 745,
+      "y": 313,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "LanguageServerStructure::PlanService",
+      "x": 20,
+      "y": 820,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "LanguageServerStructure::ServerLoop",
+      "x": 21,
+      "y": 680,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "RustCoreStructure::ElementIds",
+      "x": 20,
+      "y": 20,
+      "w": 242,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "RustCoreStructure::LibrarySnapshot",
+      "x": 20,
+      "y": 280,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "RustCoreStructure::Navigation",
+      "x": 20,
+      "y": 540,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n18",
+      "ref": "RustCoreStructure::Parser",
+      "x": 728,
+      "y": 20,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n19",
+      "ref": "RustCoreStructure::WorkspaceIndex",
+      "x": 24,
+      "y": 140,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqLanguageServer::LanguageServerCapability::LanguageServerProcess",
+      "x": 1194,
+      "y": 280,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqLanguageServer::LanguageServerCapability::LanguageFeaturesOverLSP",
+      "x": 471,
+      "y": 557,
+      "w": 239,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqLanguageServer::LanguageServerCapability::CustomModelRequests",
+      "x": 471,
+      "y": 713,
+      "w": 231,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqLanguageServer::LanguageServerCapability::EditPlannerReturnsTextEdits",
+      "x": 471,
+      "y": 853,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqLanguageServer::LanguageServerCapability::StableElementIDs",
+      "x": 454,
+      "y": 20,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqLanguageServer::LanguageServerCapability::ParserConformance",
+      "x": 1180,
+      "y": 20,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqLanguageServer::LanguageServerCapability::PerformanceBudget",
+      "x": 469,
+      "y": 157,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqLanguageServer::LanguageServerCapability::Distribution",
+      "x": 1194,
+      "y": 420,
+      "w": 257,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqLanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "LanguageServerCapability::LanguageServerProcess",
+          "ExtensionHostStructure::ServerLink"
+        ]
+      },
+      "source": "n12",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1002,
+          "y": 347
+        },
+        {
+          "x": 1194,
+          "y": 347
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqLanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "LanguageServerCapability::PerformanceBudget",
+          "RustCoreStructure::WorkspaceIndex"
+        ]
+      },
+      "source": "n19",
+      "target": "n8",
+      "points": [
+        {
+          "x": 277,
+          "y": 190
+        },
+        {
+          "x": 469,
+          "y": 190
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqLanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "LanguageServerCapability::PerformanceBudget",
+          "RustCoreStructure::LibrarySnapshot"
+        ]
+      },
+      "source": "n16",
+      "target": "n8",
+      "points": [
+        {
+          "x": 277,
+          "y": 330
+        },
+        {
+          "x": 409,
+          "y": 330
+        },
+        {
+          "x": 409,
+          "y": 223
+        },
+        {
+          "x": 469,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqLanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "LanguageServerCapability::Distribution",
+          "ExtensionHostStructure::ServerLink"
+        ]
+      },
+      "source": "n12",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1002,
+          "y": 380
+        },
+        {
+          "x": 1018,
+          "y": 380
+        },
+        {
+          "x": 1018,
+          "y": 470
+        },
+        {
+          "x": 1194,
+          "y": 470
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqLanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "LanguageServerCapability::DiscoveryRecord",
+          "CliStructure::ServerCommands"
+        ]
+      },
+      "source": "n11",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1002,
+          "y": 190
+        },
+        {
+          "x": 1194,
+          "y": 190
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqLanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "LanguageServerCapability::LanguageServerProcess",
+          "CliStructure::ServerCommands"
+        ]
+      },
+      "source": "n11",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1002,
+          "y": 223
+        },
+        {
+          "x": 1018,
+          "y": 223
+        },
+        {
+          "x": 1018,
+          "y": 313
+        },
+        {
+          "x": 1194,
+          "y": 313
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqLanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "LanguageServerCapability::LanguageFeaturesOverLSP",
+          "LanguageServerStructure::ServerLoop"
+        ]
+      },
+      "source": "n14",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 713
+        },
+        {
+          "x": 411,
+          "y": 713
+        },
+        {
+          "x": 411,
+          "y": 623
+        },
+        {
+          "x": 471,
+          "y": 623
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqLanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "LanguageServerCapability::LanguageFeaturesOverLSP",
+          "RustCoreStructure::Navigation"
+        ]
+      },
+      "source": "n17",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 590
+        },
+        {
+          "x": 471,
+          "y": 590
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqLanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "LanguageServerCapability::CustomModelRequests",
+          "LanguageServerStructure::ServerLoop"
+        ]
+      },
+      "source": "n14",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 747
+        },
+        {
+          "x": 471,
+          "y": 747
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqLanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "LanguageServerCapability::CustomModelRequests",
+          "LanguageServerStructure::PlanService"
+        ]
+      },
+      "source": "n13",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 853
+        },
+        {
+          "x": 417,
+          "y": 853
+        },
+        {
+          "x": 417,
+          "y": 780
+        },
+        {
+          "x": 471,
+          "y": 780
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqLanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "LanguageServerCapability::EditPlannerReturnsTextEdits",
+          "LanguageServerStructure::PlanService"
+        ]
+      },
+      "source": "n13",
+      "target": "n5",
+      "points": [
+        {
+          "x": 279,
+          "y": 887
+        },
+        {
+          "x": 295,
+          "y": 887
+        },
+        {
+          "x": 295,
+          "y": 903
+        },
+        {
+          "x": 471,
+          "y": 903
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqLanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "LanguageServerCapability::StableElementIDs",
+          "RustCoreStructure::ElementIds"
+        ]
+      },
+      "source": "n15",
+      "target": "n6",
+      "points": [
+        {
+          "x": 262,
+          "y": 70
+        },
+        {
+          "x": 454,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqLanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "LanguageServerCapability::ParserConformance",
+          "RustCoreStructure::Parser"
+        ]
+      },
+      "source": "n18",
+      "target": "n7",
+      "points": [
+        {
+          "x": 988,
+          "y": 70
+        },
+        {
+          "x": 1180,
+          "y": 70
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about language server, and which parts do it?\nLSP: The Rust language server and core (`sysml server`): parsing, the model index, stable IDs, edit planning and diagnostics for the extension, the CLI and agents.\nLeft out because they only share the work: Bundling, Parser gate, Headless access, Format service, Project state, Model api, Plan core, Assist",
+    "title": "Language server"
+  }
+}

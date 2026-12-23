@@ -1,0 +1,744 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n17",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 279,
+     "y": 207
+    },
+    {
+     "x": 295,
+     "y": 207
+    },
+    {
+     "x": 295,
+     "y": 259
+    },
+    {
+     "x": 477,
+     "y": 259
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n17"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n18",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 279,
+     "y": 173
+    },
+    {
+     "x": 477,
+     "y": 173
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n18"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n12",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 273,
+     "y": 386
+    },
+    {
+     "x": 289,
+     "y": 386
+    },
+    {
+     "x": 289,
+     "y": 325
+    },
+    {
+     "x": 471,
+     "y": 325
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n12"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n13",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 273,
+     "y": 411
+    },
+    {
+     "x": 471,
+     "y": 411
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n13"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n5:n11",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 273,
+     "y": 436
+    },
+    {
+     "x": 289,
+     "y": 436
+    },
+    {
+     "x": 289,
+     "y": 497
+    },
+    {
+     "x": 471,
+     "y": 497
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "allocation",
+   "target": "n11"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n6:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 273,
+     "y": 70
+    },
+    {
+     "x": 471,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n10",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 887
+    },
+    {
+     "x": 478,
+     "y": 887
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n10"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 912
+    },
+    {
+     "x": 296,
+     "y": 912
+    },
+    {
+     "x": 296,
+     "y": 973
+    },
+    {
+     "x": 478,
+     "y": 973
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n8"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n9",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 862
+    },
+    {
+     "x": 296,
+     "y": 862
+    },
+    {
+     "x": 296,
+     "y": 801
+    },
+    {
+     "x": 478,
+     "y": 801
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n9"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n14",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 278,
+     "y": 624
+    },
+    {
+     "x": 294,
+     "y": 624
+    },
+    {
+     "x": 294,
+     "y": 563
+    },
+    {
+     "x": 476,
+     "y": 563
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n14"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n15",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 278,
+     "y": 649
+    },
+    {
+     "x": 476,
+     "y": 649
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n15"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n16",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 278,
+     "y": 674
+    },
+    {
+     "x": 294,
+     "y": 674
+    },
+    {
+     "x": 294,
+     "y": 735
+    },
+    {
+     "x": 476,
+     "y": 735
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n16"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of MCP server own?\nHTTP server owns 4 modules; the 3 with most entry points are shown, 1 more are in src/mcp (1).\nAgent tools owns 10 modules; the 3 with most entry points are shown, 7 more are in src/agent-tools (7).",
+  "title": "Code ownership: MCP server: HTTP server, Node bridge, SysML MCP command, Agent tools and Agent guides"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 181,
+    "x": 478,
+    "y": 864
+   },
+   "id": "n10",
+   "keyword": "«part»",
+   "label": "src_agent_tools_ui_support",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_agent_tools_ui_support",
+    "qualifiedName": "PhysicalModel::src_agent_tools_ui_support"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 113,
+    "x": 471,
+    "y": 474
+   },
+   "id": "n11",
+   "keyword": "«part»",
+   "label": "src_mcp_bridge",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_mcp_bridge",
+    "qualifiedName": "PhysicalModel::src_mcp_bridge"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 145,
+    "x": 471,
+    "y": 302
+   },
+   "id": "n12",
+   "keyword": "«part»",
+   "label": "src_mcp_bridge_core",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_mcp_bridge_core",
+    "qualifiedName": "PhysicalModel::src_mcp_bridge_core"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 148,
+    "x": 471,
+    "y": 388
+   },
+   "id": "n13",
+   "keyword": "«part»",
+   "label": "src_mcp_bridge_main",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_mcp_bridge_main",
+    "qualifiedName": "PhysicalModel::src_mcp_bridge_main"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 133,
+    "x": 476,
+    "y": 540
+   },
+   "id": "n14",
+   "keyword": "«part»",
+   "label": "src_mcp_discovery",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_mcp_discovery",
+    "qualifiedName": "PhysicalModel::src_mcp_discovery"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 113,
+    "x": 476,
+    "y": 626
+   },
+   "id": "n15",
+   "keyword": "«part»",
+   "label": "src_mcp_server",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_mcp_server",
+    "qualifiedName": "PhysicalModel::src_mcp_server"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 153,
+    "x": 476,
+    "y": 712
+   },
+   "id": "n16",
+   "keyword": "«part»",
+   "label": "src_mcp_tool_contract",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_mcp_tool_contract",
+    "qualifiedName": "PhysicalModel::src_mcp_tool_contract"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 185,
+    "x": 477,
+    "y": 236
+   },
+   "id": "n17",
+   "keyword": "«part»",
+   "label": "src_skills_bundle_generated",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_skills_bundle_generated",
+    "qualifiedName": "PhysicalModel::src_skills_bundle_generated"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 151,
+    "x": 477,
+    "y": 150
+   },
+   "id": "n18",
+   "keyword": "«part»",
+   "label": "src_skills_instructions",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_skills_instructions",
+    "qualifiedName": "PhysicalModel::src_skills_instructions"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 140
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "AgentGuides",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AgentGuides",
+    "qualifiedName": "McpServerStructure::AgentGuides"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The tool layer in TypeScript: the tool list built from the contract file, the check of every input against its schema, the UI-control tools (run a command, answer prompts, read the UI state, screenshots, highlights) and the reader of what the user selected.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 837
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "AgentTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The tool layer in TypeScript: the tool list built from the contract file, the check of every input against its schema, the UI-control tools (run a command, answer prompts, read the UI state, screenshots, highlights) and the reader of what the user selected.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AgentTools",
+    "qualifiedName": "McpServerStructure::AgentTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The MCP server the extension hosts: it serves the agent tools over streamable HTTP on loopback with a per-session token, offers the bundled skills as prompts, loads the published tool contract and writes the discovery record that lets clients find the server.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 20,
+    "y": 599
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "HttpServer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The MCP server the extension hosts: it serves the agent tools over streamable HTTP on loopback with a per-session token, offers the bundled skills as prompts, loads the published tool contract and writes the discovery record that lets clients find the server.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "HttpServer",
+    "qualifiedName": "McpServerStructure::HttpServer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The Node program an agent starts (dist/mcp-bridge.js): it forwards the MCP messages on standard input to the server hosted by the extension over HTTP, finds that server from its discovery record and keeps running when the server goes away.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 20,
+    "y": 361
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "NodeBridge",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Node program an agent starts (dist/mcp-bridge.js): it forwards the MCP messages on standard input to the server hosted by the extension over HTTP, finds that server from its discovery record and keeps running when the server goes away.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "NodeBridge",
+    "qualifiedName": "McpServerStructure::NodeBridge"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The sysml mcp command, written in Rust: it answers an agent on standard input as an MCP server, sends tool calls to the live language server over its socket or runs them on the files, writes the entry for itself into the agent configuration and shows whether a server is live. The command line verbs use its socket calls to reach a running server.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 20,
+    "y": 20
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "SysmlMcpCommand",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The sysml mcp command, written in Rust: it answers an agent on standard input as an MCP server, sends tool calls to the live language server over its socket or runs them on the files, writes the entry for itself into the agent configuration and shows whether a server is live. The command line verbs use its socket calls to reach a running server.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SysmlMcpCommand",
+    "qualifiedName": "McpServerStructure::SysmlMcpCommand"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 161,
+    "x": 471,
+    "y": 47
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "crates__sysml_cli__mcp",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_cli__mcp",
+    "qualifiedName": "PhysicalModel::crates__sysml_cli__mcp"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 113,
+    "x": 478,
+    "y": 950
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "src_agent_tools",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_agent_tools",
+    "qualifiedName": "PhysicalModel::src_agent_tools"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 192,
+    "x": 478,
+    "y": 778
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "src_agent_tools_test_support",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_agent_tools_test_support",
+    "qualifiedName": "PhysicalModel::src_agent_tools_test_support"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "McpServerStructure::McpServer"
+}

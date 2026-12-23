@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowAgentSessions::AgentRefactorsWithToolSequence",
+  "sources": [
+    "logical/flows/agent-sessions.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolSequence"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolSequence::mcpServer"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolSequence::languageServer"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolSequence::rustCore"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolSequence::extensionHost"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolSequence::toolCall",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolSequence::askTool",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolSequence::plannedForEditor",
+      "source": "n4",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolSequence::applyPlanRequest",
+      "source": "n3",
+      "target": "n5"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolSequence::planToCheck",
+      "source": "n5",
+      "target": "n2"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolSequence::planAllowed",
+      "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e7",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolSequence::applied",
+      "source": "n5",
+      "target": "n3"
+    },
+    {
+      "id": "e8",
+      "ref": "FlowAgentSessions::AgentRefactorsWithToolSequence::answerFromEditor",
+      "source": "n3",
+      "target": "n2"
+    }
+  ],
+  "frame": {
+    "kind": "sd",
+    "legend": "An AI agent renames an element with a model tool; the server plans it and the open editor applies it to all files, or the server writes the files itself when no editor is attached.",
+    "title": "Sequence: Agent refactors with tool"
+  }
+}

@@ -1,0 +1,58 @@
+{
+ "n2": {
+  "documentation": "VS Code sends each change to the server; the core parses the changed file and checks it at once, and the server publishes the problems only when they differ; the files that depend on it are checked later, when the server is idle, which keeps typing fast.",
+  "kind": "action def",
+  "name": "DiagnoseWhileTypingFlow",
+  "owner": "FlowTextEditing",
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingFlow"
+ },
+ "n3": {
+  "documentation": "The messages of one keystroke, in order: the text goes to the server and the core, the problems of the changed file come back at once, and the problems of the dependent files later.",
+  "kind": "part def",
+  "name": "DiagnoseWhileTypingSequence",
+  "owner": "FlowTextEditing",
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingSequence"
+ },
+ "n4": {
+  "documentation": "The server turns the editor position into a text position and asks the core, which looks the element up or lists what fits; VS Code shows the answer.",
+  "kind": "action def",
+  "name": "HoverAndCompleteFlow",
+  "owner": "FlowTextEditing",
+  "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow"
+ },
+ "n5": {
+  "documentation": "VS Code first asks whether the name can be renamed and lets the modeler type the new name, then asks for the edits; the core refuses when a reference would resolve to something else afterwards; the extension saves the renamed files.",
+  "kind": "action def",
+  "name": "RenameInTextEditorFlow",
+  "owner": "FlowTextEditing",
+  "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow"
+ },
+ "n6": {
+  "documentation": "The messages of a text rename, in order: the rename request with the new name, the check and the edits (or the refusal), and the saving of the files.",
+  "kind": "part def",
+  "name": "RenameInTextEditorSequence",
+  "owner": "FlowTextEditing",
+  "qualifiedName": "FlowTextEditing::RenameInTextEditorSequence"
+ },
+ "n7": {
+  "documentation": "The core rewrites the whole file and proves it kept every token before the server hands the line edits to the editor; a file with syntax errors is refused.",
+  "kind": "action def",
+  "name": "FormatFileFlow",
+  "owner": "FlowTextEditing",
+  "qualifiedName": "FlowTextEditing::FormatFileFlow"
+ },
+ "n8": {
+  "documentation": "The server computes the edits of all files from the open text, the extension applies them as one undo step and saves the files that were clean before; files with unsaved edits stay unsaved.",
+  "kind": "action def",
+  "name": "FormatProjectFlow",
+  "owner": "FlowTextEditing",
+  "qualifiedName": "FlowTextEditing::FormatProjectFlow"
+ },
+ "n9": {
+  "documentation": "Two things happen at once: the server reads the file again, keeping the editor text of an open file with unsaved edits; and the extension compares the file with the open text and, on a real conflict, tells the user and waits for the choice, never overwriting the edits.",
+  "kind": "action def",
+  "name": "KeepEditsWhenFileChangesOnDiskFlow",
+  "owner": "FlowTextEditing",
+  "qualifiedName": "FlowTextEditing::KeepEditsWhenFileChangesOnDiskFlow"
+ }
+}

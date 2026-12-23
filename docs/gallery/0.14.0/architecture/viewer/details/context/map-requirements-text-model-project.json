@@ -1,0 +1,58 @@
+{
+ "n2": {
+  "documentation": "The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning.",
+  "kind": "requirement",
+  "name": "FormatterCapability",
+  "owner": "ReqFormatter",
+  "qualifiedName": "ReqFormatter::FormatterCapability"
+ },
+ "n3": {
+  "documentation": "The Rust language server and core (`sysml server`): parsing, the model index, stable IDs, edit planning and diagnostics for the extension, the CLI and agents.",
+  "kind": "requirement",
+  "name": "LanguageServerCapability",
+  "owner": "ReqLanguageServer",
+  "qualifiedName": "ReqLanguageServer::LanguageServerCapability"
+ },
+ "n4": {
+  "documentation": "Productivity editing operations on the model, such as redefining features and find and replace.",
+  "kind": "requirement",
+  "name": "ModelEditingCapability",
+  "owner": "ReqModelEditing",
+  "qualifiedName": "ReqModelEditing::ModelEditingCapability"
+ },
+ "n5": {
+  "documentation": "Parsing the workspace and keeping the model index and edits in sync with the SysML text.",
+  "kind": "requirement",
+  "name": "ModelSynchronizationCapability",
+  "owner": "ReqModelSynchronization",
+  "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability"
+ },
+ "n6": {
+  "documentation": "The Model tree view of the workspace: browsing, selecting, and acting on elements and files.",
+  "kind": "requirement",
+  "name": "ModelTreeViewCapability",
+  "owner": "ReqModelTreeView",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability"
+ },
+ "n7": {
+  "documentation": "The `sysml.toml` project manifest: project root discovery, scope, dependencies and library resolution for the editor, language server and CLI.",
+  "kind": "requirement",
+  "name": "ProjectManifestCapability",
+  "owner": "ReqProjectManifest",
+  "qualifiedName": "ReqProjectManifest::ProjectManifestCapability"
+ },
+ "n8": {
+  "documentation": "Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs.",
+  "kind": "requirement",
+  "name": "ProjectServersCapability",
+  "owner": "ReqProjectServers",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability"
+ },
+ "n9": {
+  "documentation": "How agents write new model content as SysML text and verify it with `sysml check` and `sysml apply`, with the tools kept for refactors.",
+  "kind": "requirement",
+  "name": "TextFirstAuthoringCapability",
+  "owner": "ReqTextFirstAuthoring",
+  "qualifiedName": "ReqTextFirstAuthoring::TextFirstAuthoringCapability"
+ }
+}

@@ -1,0 +1,724 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runCommand"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "name": "[editorHasUnsavedChanges]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramHasUnsavedEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "moreDiagrams"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramHasUnsavedEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "layOut : LayOutOnRequest"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "layoutResult : DiagramIntent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "layOut : LayOutOnRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "writeLayout : WriteDiagramFile"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "writeLayout : WriteDiagramFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "moreDiagrams"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession",
+  "name": "[moreDiagramsInList]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "moreDiagrams"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "writeFiles : BuildDiagramsForAgent"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "moreDiagrams"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "showSummary : BuildDiagramsCommand"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "succession flow",
+  "name": "summary : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "showSummary : BuildDiagramsCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeSummary"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeSummary"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "buildCommand : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "startBuild : BuildDiagramsCommand"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "toolCall : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "startBuild : BuildDiagramsCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "routeCall : RouteToolCall"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession flow",
+  "name": "routedCall : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "routeCall : RouteToolCall"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendToolCall : SendToolCallToServer"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession flow",
+  "name": "sysmlTool : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendToolCall : SendToolCallToServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeBuild : RunToolRequest"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession flow",
+  "name": "listRequest : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takeBuild : RunToolRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planFiles : BuildDiagramListTool"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession flow",
+  "name": "filePlan : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planFiles : BuildDiagramListTool"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendPlan : RunToolRequest"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "buildPlan : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendPlan : RunToolRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "writeFiles : BuildDiagramsForAgent"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "writeFiles : BuildDiagramsForAgent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramHasUnsavedEdits"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The extension runs the build tool; the server and the core plan which files to write; for each diagram the extension writes the file and has the page lay it out in a hidden panel when the diagram is closed; a diagram open with unsaved changes (also one whose file was deleted) is skipped and reported, a listed file deleted under an open editor without changes is written again, and the build goes on with the next.",
+  "kind": "action def",
+  "name": "BuildDiagramListFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow"
+ },
+ "n10": {
+  "documentation": "After the last diagram the extension shows the summary, writes the details to its output channel and offers the diagrams that failed.",
+  "kind": "perform",
+  "name": "showSummary",
+  "owner": "FlowDiagramAuthoring::BuildDiagramListFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::host::showSummary",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "moreDiagrams"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeSummary"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand"
+ },
+ "n11": {
+  "documentation": "The tool call router sends a model tool to the Rust server, which plans the file steps; the layout steps stay in the editor.",
+  "kind": "perform",
+  "name": "routeCall",
+  "owner": "FlowDiagramAuthoring::BuildDiagramListFlow::mcp",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::mcp::routeCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendToolCall : SendToolCallToServer"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "startBuild : BuildDiagramsCommand"
+   }
+  ],
+  "type": "FnMcpServer::AgentHosting::RouteToolCall"
+ },
+ "n12": {
+  "documentation": "The server runs the tool on the live model with the text of the open buffers.",
+  "kind": "perform",
+  "name": "takeBuild",
+  "owner": "FlowDiagramAuthoring::BuildDiagramListFlow::server",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::server::takeBuild",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "planFiles : BuildDiagramListTool"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendToolCall : SendToolCallToServer"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::RunToolRequest"
+ },
+ "n13": {
+  "documentation": "The server answers with the files to write and the diagrams that need a layout.",
+  "kind": "perform",
+  "name": "sendPlan",
+  "owner": "FlowDiagramAuthoring::BuildDiagramListFlow::server",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::server::sendPlan",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "planFiles : BuildDiagramListTool"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "writeFiles : BuildDiagramsForAgent"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::RunToolRequest"
+ },
+ "n14": {
+  "documentation": "The core reads the list, matches its element patterns and plans the diagram files to create or bring up to date.",
+  "kind": "perform",
+  "name": "planFiles",
+  "owner": "FlowDiagramAuthoring::BuildDiagramListFlow::core",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::core::planFiles",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendPlan : RunToolRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takeBuild : RunToolRequest"
+   }
+  ],
+  "type": "FnRustCoreEdit::DiagramToolCalls::BuildDiagramListTool"
+ },
+ "n15": {
+  "documentation": "The page lays the diagram out, keeps a layout that already meets the bar and measures the result; a closed diagram is laid out in a hidden panel.",
+  "kind": "perform",
+  "name": "layOut",
+  "owner": "FlowDiagramAuthoring::BuildDiagramListFlow::page",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::page::layOut",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "diagramHasUnsavedEdits"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "writeLayout : WriteDiagramFile"
+   }
+  ],
+  "type": "FnDiagramWebview::Page::LayOutOnRequest"
+ },
+ "n16": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "runCommand"
+   }
+  ]
+ },
+ "n17": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeSummary"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "diagramHasUnsavedEdits",
+  "owner": "FlowDiagramAuthoring::BuildDiagramListFlow",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::diagramHasUnsavedEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "layOut : LayOutOnRequest"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "moreDiagrams"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "writeFiles : BuildDiagramsForAgent"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "decide",
+  "name": "moreDiagrams",
+  "owner": "FlowDiagramAuthoring::BuildDiagramListFlow",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::moreDiagrams",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "diagramHasUnsavedEdits"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "showSummary : BuildDiagramsCommand"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "writeFiles : BuildDiagramsForAgent"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "writeLayout : WriteDiagramFile"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler runs SysML: Build Diagrams (an agent calls sysml_build_diagrams; the command line runs sysml diagrams build).",
+  "kind": "perform",
+  "name": "runCommand",
+  "owner": "FlowDiagramAuthoring::BuildDiagramListFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::modeler::runCommand",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "startBuild : BuildDiagramsCommand"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The modeler reads the summary and, with failures, picks a failed diagram to open.",
+  "kind": "perform",
+  "name": "seeSummary",
+  "owner": "FlowDiagramAuthoring::BuildDiagramListFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::modeler::seeSummary",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "showSummary : BuildDiagramsCommand"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The extension asks which project, with several, and calls the tool for the whole list, with progress.",
+  "kind": "perform",
+  "name": "startBuild",
+  "owner": "FlowDiagramAuthoring::BuildDiagramListFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::host::startBuild",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "routeCall : RouteToolCall"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "runCommand"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand"
+ },
+ "n7": {
+  "documentation": "The extension sends the call to the server as a sysml/tool request over its language client, with the text of the unsaved diagrams.",
+  "kind": "perform",
+  "name": "sendToolCall",
+  "owner": "FlowDiagramAuthoring::BuildDiagramListFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::host::sendToolCall",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "routeCall : RouteToolCall"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takeBuild : RunToolRequest"
+   }
+  ],
+  "type": "FnExtensionHost::Server::SendToolCallToServer"
+ },
+ "n8": {
+  "documentation": "For each diagram the extension writes its file (a file deleted under an open editor without changes is written again); a diagram that is open with unsaved changes is skipped and reported, and the build goes on with the next one, or ends when it was the last.",
+  "kind": "perform",
+  "name": "writeFiles",
+  "owner": "FlowDiagramAuthoring::BuildDiagramListFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::host::writeFiles",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "diagramHasUnsavedEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "moreDiagrams"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendPlan : RunToolRequest"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::Agent::BuildDiagramsForAgent"
+ },
+ "n9": {
+  "documentation": "The extension writes the laid-out diagram to its file, and goes on with the next diagram of the list.",
+  "kind": "perform",
+  "name": "writeLayout",
+  "owner": "FlowDiagramAuthoring::BuildDiagramListFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::host::writeLayout",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "moreDiagrams"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "layOut : LayOutOnRequest"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile"
+ },
+ "pin:n10:buildAnswer": {
+  "kind": "item",
+  "name": "buildAnswer",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand::buildAnswer",
+  "type": "BuildAnswer"
+ },
+ "pin:n10:buildInput": {
+  "kind": "item",
+  "name": "buildInput",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand::buildInput",
+  "type": "BuildInput"
+ },
+ "pin:n11:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::AgentHosting::RouteToolCall",
+  "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n11:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::AgentHosting::RouteToolCall",
+  "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n12:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnLanguageServer::Serving::RunToolRequest",
+  "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n12:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnLanguageServer::Serving::RunToolRequest",
+  "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n13:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnLanguageServer::Serving::RunToolRequest",
+  "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n13:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnLanguageServer::Serving::RunToolRequest",
+  "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n14:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnRustCoreEdit::DiagramToolCalls::BuildDiagramListTool",
+  "qualifiedName": "FnRustCoreEdit::DiagramToolCalls::BuildDiagramListTool::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n14:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnRustCoreEdit::DiagramToolCalls::BuildDiagramListTool",
+  "qualifiedName": "FnRustCoreEdit::DiagramToolCalls::BuildDiagramListTool::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n15:layoutRequest": {
+  "kind": "item",
+  "name": "layoutRequest",
+  "owner": "FnDiagramWebview::Page::LayOutOnRequest",
+  "qualifiedName": "FnDiagramWebview::Page::LayOutOnRequest::layoutRequest",
+  "type": "LayoutRequest"
+ },
+ "pin:n15:layoutResult": {
+  "kind": "item",
+  "name": "layoutResult",
+  "owner": "FnDiagramWebview::Page::LayOutOnRequest",
+  "qualifiedName": "FnDiagramWebview::Page::LayOutOnRequest::layoutResult",
+  "type": "LayoutResult"
+ },
+ "pin:n6:buildAnswer": {
+  "kind": "item",
+  "name": "buildAnswer",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand::buildAnswer",
+  "type": "BuildAnswer"
+ },
+ "pin:n6:buildInput": {
+  "kind": "item",
+  "name": "buildInput",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand::buildInput",
+  "type": "BuildInput"
+ },
+ "pin:n7:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnExtensionHost::Server::SendToolCallToServer",
+  "qualifiedName": "FnExtensionHost::Server::SendToolCallToServer::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n7:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnExtensionHost::Server::SendToolCallToServer",
+  "qualifiedName": "FnExtensionHost::Server::SendToolCallToServer::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n8:buildAnswer": {
+  "kind": "item",
+  "name": "buildAnswer",
+  "owner": "FnExtensionHostDiagram::Agent::BuildDiagramsForAgent",
+  "qualifiedName": "FnExtensionHostDiagram::Agent::BuildDiagramsForAgent::buildAnswer",
+  "type": "BuildAnswer"
+ },
+ "pin:n8:buildInput": {
+  "kind": "item",
+  "name": "buildInput",
+  "owner": "FnExtensionHostDiagram::Agent::BuildDiagramsForAgent",
+  "qualifiedName": "FnExtensionHostDiagram::Agent::BuildDiagramsForAgent::buildInput",
+  "type": "BuildInput"
+ },
+ "pin:n9:diagramDocumentContent": {
+  "kind": "item",
+  "name": "diagramDocumentContent",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile::diagramDocumentContent",
+  "type": "DiagramDocumentContent"
+ }
+}

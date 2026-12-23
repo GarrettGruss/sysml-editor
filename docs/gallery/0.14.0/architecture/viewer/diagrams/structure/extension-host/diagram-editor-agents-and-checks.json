@@ -1,0 +1,449 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e11",
+   "label": "lintStateCalls",
+   "points": [
+    {
+     "x": 329,
+     "y": 524
+    },
+    {
+     "x": 345,
+     "y": 524
+    },
+    {
+     "x": 345,
+     "y": 398
+    },
+    {
+     "x": 527,
+     "y": 398
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "interface",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e12",
+   "label": "agentViewModelCalls",
+   "points": [
+    {
+     "x": 329,
+     "y": 361
+    },
+    {
+     "x": 353,
+     "y": 361
+    },
+    {
+     "x": 353,
+     "y": 528
+    },
+    {
+     "x": 527,
+     "y": 528
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "interface",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e13",
+   "label": "lintViewModelCalls",
+   "points": [
+    {
+     "x": 329,
+     "y": 556
+    },
+    {
+     "x": 527,
+     "y": 556
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "interface",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e15",
+   "label": "agentFileIoCalls",
+   "points": [
+    {
+     "x": 329,
+     "y": 319
+    },
+    {
+     "x": 345,
+     "y": 319
+    },
+    {
+     "x": 345,
+     "y": 253
+    },
+    {
+     "x": 527,
+     "y": 253
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e16",
+   "label": "commandsFileIoCalls",
+   "points": [
+    {
+     "x": 329,
+     "y": 149
+    },
+    {
+     "x": 621.5,
+     "y": 149
+    },
+    {
+     "x": 621.5,
+     "y": 230
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "agentPanelCalls",
+   "points": [
+    {
+     "x": 329,
+     "y": 347
+    },
+    {
+     "x": 361,
+     "y": 347
+    },
+    {
+     "x": 361,
+     "y": 456
+    },
+    {
+     "x": 527,
+     "y": 456
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e4",
+   "label": "crossingMeasureReads",
+   "points": [
+    {
+     "x": 329,
+     "y": 540
+    },
+    {
+     "x": 361,
+     "y": 540
+    },
+    {
+     "x": 361,
+     "y": 484
+    },
+    {
+     "x": 527,
+     "y": 484
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e7",
+   "label": "commandsAgentCalls",
+   "points": [
+    {
+     "x": 200.5,
+     "y": 172
+    },
+    {
+     "x": 200.5,
+     "y": 317
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e9",
+   "label": "agentStateCalls",
+   "points": [
+    {
+     "x": 329,
+     "y": 333
+    },
+    {
+     "x": 369,
+     "y": 333
+    },
+    {
+     "x": 369,
+     "y": 370
+    },
+    {
+     "x": 527,
+     "y": 370
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "interface",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the agent tools and the diagram warnings work on an open diagram?\n7 more interfaces between these parts are drawn in: Diagram editor: Opening and drawing a diagram; Diagram editor: The commands of a diagram.\nThe code of the leaves is in: Code ownership: Diagram editor: Diagram editor panel, Diagram file IO, Diagram layout commands and Diagram navigation; Code ownership: Diagram editor: Diagram commands, Diagram state, Diagram view model and Diagram agent service; Code ownership: Diagram editor: Diagram lint.",
+  "title": "Diagram editor: Agent tools and warnings"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The host side of the diagram editor: the custom editor for diagram files and its commands, the state of each open diagram, the view model sent to the page, the tools for agents and the diagram lint.",
+   "geometry": {
+    "h": 562,
+    "w": 796,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "DiagramEditor",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The host side of the diagram editor: the custom editor for diagram files and its commands, the state of each open diagram, the view model sent to the page, the tools for agents and the diagram lint.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramEditor",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 259,
+    "x": 507,
+    "y": 420
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "diagramEditorPanel : DiagramEditorPanel",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramEditorPanel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramEditorPanel",
+    "type": "DiagramEditorPanel"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 189,
+    "x": 507,
+    "y": 210
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "diagramFileIo : DiagramFileIo",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramFileIo",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramFileIo",
+    "type": "DiagramFileIo"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 257,
+    "x": 52,
+    "y": 106
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "diagramCommands : DiagramCommands",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramCommands",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramCommands",
+    "type": "DiagramCommands"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 185,
+    "x": 507,
+    "y": 334
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "diagramState : DiagramState",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramState",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramState",
+    "type": "DiagramState"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 249,
+    "x": 507,
+    "y": 506
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "diagramViewModel : DiagramViewModel",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramViewModel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramViewModel",
+    "type": "DiagramViewModel"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 279,
+    "x": 30,
+    "y": 297
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "diagramAgentService : DiagramAgentService",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramAgentService",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramAgentService",
+    "type": "DiagramAgentService"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 170,
+    "x": 139,
+    "y": 502
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "diagramLint : DiagramLint",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramLint",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramLint",
+    "type": "DiagramLint"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "ExtensionHostDiagramStructure::DiagramEditor"
+}

@@ -1,0 +1,400 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow",
+  "sources": [
+    "logical/flows/diagram-authoring.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow",
+      "x": 20,
+      "y": 20,
+      "w": 2407,
+      "h": 854
+    },
+    {
+      "id": "n10",
+      "ref": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::views::buildView",
+      "x": 1761,
+      "y": 520,
+      "w": 209,
+      "h": 116,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::renderer::drawBefore",
+      "x": 2108,
+      "y": 512,
+      "w": 223,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 216,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 734,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::textStillFits",
+      "x": 1018,
+      "y": 386,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::modeler::pressUndo",
+      "x": 125,
+      "y": 184,
+      "w": 242,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::modeler::seeResult",
+      "x": 121,
+      "y": 697,
+      "w": 251,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::panel::takeUndo",
+      "x": 492,
+      "y": 163,
+      "w": 252,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::service::undoEdit",
+      "x": 908,
+      "y": 152,
+      "w": 260,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::editHost::writeFiles",
+      "x": 1353,
+      "y": 340,
+      "w": 228,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::editHost::followDiagram",
+      "x": 1340,
+      "y": 515,
+      "w": 254,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::editHost::warnUser",
+      "x": 1342,
+      "y": 684,
+      "w": 250,
+      "h": 126,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.pressUndo"
+        ]
+      },
+      "source": "n12",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 246
+        },
+        {
+          "x": 145,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::diagramChange",
+      "source": "n8",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1614,
+          "y": 598
+        },
+        {
+          "x": 1781,
+          "y": 598
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::viewModel",
+      "source": "n10",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1990,
+          "y": 588
+        },
+        {
+          "x": 2128,
+          "y": 588
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::undone",
+      "source": "n11",
+      "target": "n4",
+      "points": [
+        {
+          "x": 2128,
+          "y": 620
+        },
+        {
+          "x": 2012,
+          "y": 620
+        },
+        {
+          "x": 2012,
+          "y": 844
+        },
+        {
+          "x": 412,
+          "y": 844
+        },
+        {
+          "x": 412,
+          "y": 796
+        },
+        {
+          "x": 392,
+          "y": 796
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::warning",
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1362,
+          "y": 767
+        },
+        {
+          "x": 392,
+          "y": 767
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeResult",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n13",
+      "points": [
+        {
+          "x": 141,
+          "y": 767
+        },
+        {
+          "x": 66,
+          "y": 767
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::undo",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 387,
+          "y": 246
+        },
+        {
+          "x": 512,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::undoRequest",
+      "source": "n5",
+      "target": "n6",
+      "points": [
+        {
+          "x": 764,
+          "y": 246
+        },
+        {
+          "x": 928,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "service.undoEdit",
+          "textStillFits"
+        ]
+      },
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1058,
+          "y": 320
+        },
+        {
+          "x": 1058,
+          "y": 406
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "editHost.writeFiles"
+        ]
+      },
+      "source": "n2",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1078,
+          "y": 426
+        },
+        {
+          "x": 1373,
+          "y": 426
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "editHost.warnUser"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1038,
+          "y": 426
+        },
+        {
+          "x": 1020,
+          "y": 426
+        },
+        {
+          "x": 1020,
+          "y": 724
+        },
+        {
+          "x": 1362,
+          "y": 724
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "editHost.writeFiles",
+          "editHost.followDiagram"
+        ]
+      },
+      "source": "n7",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1487,
+          "y": 492
+        },
+        {
+          "x": 1487,
+          "y": 535
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler presses Undo after an edit made from a diagram, and the text of the model and the diagram go back together.  If the text was changed by something else meanwhile, nothing is undone and the modeler is told.",
+    "title": "Flow: Undo model edit from diagram"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}
