@@ -2209,7 +2209,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       const d = ctx?.diagram(doc.uri.toString());
       if (!ctx || !d) continue;
       const origin = this.origins.get(p);
-      const levels = pathOf(ctx, d.root, origin);
+      const levels = pathOf(ctx, d.root, origin, doc.uri.toString());
       p.levels = levels;
       const markers = d.doc.nodes.filter((n) => {
         const el = d.elementOf(n.id);

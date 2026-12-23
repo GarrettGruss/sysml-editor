@@ -86,6 +86,16 @@ describe("viewer-data", () => {
     const m = JSON.parse(readFileSync(path.join(to, "viewer", "manifest.json"), "utf8")) as { diagrams: { id: string }[] };
     expect(m.diagrams.map((d) => d.id)).toEqual(["z/first", "c", "a", "b"]);
   });
+  it("two diagrams of one root: each path ends with its own title, and the same title shows the file name (#1032)", async () => {
+    const titled = (t?: string) => JSON.stringify({ version: 1, kind: "general", root: "L", sources: ["m.sysml"], nodes: [{ id: "n0", ref: "L::Fn" }], edges: [], ...(t ? { frame: { title: t } } : {}) });
+    const dir = run("titles", { "a.sysmld": titled("Map: one"), "b.sysmld": titled("Map: two"), "c.sysmld": titled("Same"), "d.sysmld": titled("Same") });
+    const to = path.join(tmp, "case-titles");
+    await viewerData(dir, to);
+    const m = JSON.parse(readFileSync(path.join(to, "viewer", "manifest.json"), "utf8")) as { diagrams: { id: string; levels: { path: { label: string; to?: string[] }[] } }[] };
+    const last = (id: string) => m.diagrams.find((d) => d.id === id)!.levels.path.at(-1)!.label;
+    expect([last("a"), last("b"), last("c"), last("d")]).toEqual(["Map: one", "Map: two", "c", "d"]);
+    expect(m.diagrams.find((d) => d.id === "a")!.levels.path.at(-2)).toMatchObject({ label: "L", to: ["a", "b", "c", "d"] });
+  });
   it("gives the same files for two equal runs", async () => {
     const a = path.join(tmp, "case-a"), b = path.join(tmp, "case-a2");
     await viewerData(run("run2", diagrams), a);
@@ -122,7 +132,7 @@ describe("viewer-data", () => {
     expect(by("top").inside).toEqual({ n0: { to: ["fn1", "fn2"], path: [{ label: "Fn", qualifiedName: "L::Fn" }] } });
     expect(by("fn1").inside).toEqual({ n0: { to: ["fn2"], path: [{ label: "Fn", qualifiedName: "L::Fn" }] } });
     expect(by("top").path).toEqual([{ label: "L", qualifiedName: "L" }]);
-    expect(by("fn1").path).toEqual([{ label: "L", qualifiedName: "L", to: ["top"] }, { label: "Fn", qualifiedName: "L::Fn" }]);
+    expect(by("fn1").path).toEqual([{ label: "L", qualifiedName: "L", to: ["top"] }, { label: "Fn", qualifiedName: "L::Fn", to: ["fn1", "fn2"] }, { label: "fn1", title: true }]);
     expect(by("fn1").parent).toEqual([{ diagram: "top", node: "n0" }]);
     expect(by("top").parent).toEqual([]);
   });

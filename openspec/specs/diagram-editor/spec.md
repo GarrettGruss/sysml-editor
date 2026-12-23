@@ -1160,11 +1160,19 @@ The marker, the path, the buttons above the canvas and the unsaved notice SHALL 
 - **THEN** the screenshot shows the markers and the path, because it shows what the user sees
 
 ### Requirement: Breadcrumb
-The diagram editor SHALL show the path to the open diagram in a navigation landmark above the canvas. A level that has a diagram SHALL be a button that opens it, every other level SHALL be text, and the last level SHALL be marked as the current page.
+The diagram editor SHALL show the path to the open diagram in a navigation landmark above the canvas. A level that has a diagram SHALL be a button that opens it, every other level SHALL be text, and the last level SHALL be marked as the current page. When the element of the open diagram is the root of more than one diagram, the path SHALL end with a level that holds the title of the open diagram (the title of its frame, else its file name without `.sysmld`; the file name when another of those diagrams has the same title), the level of the element SHALL list those diagrams, the open one included, and this SHALL stay so when Open Inside is used from that diagram. An element with one diagram SHALL keep its path. The web viewer SHALL show the same path. When there is not enough room, the title SHALL be shortened before the element in front of it disappears, and the full path is the tooltip.
 
 #### Scenario: Path of a diagram opened directly
 - **WHEN** the diagram of `Fleet::Vehicle::engine` is opened from the Explorer and only `Vehicle` has a diagram
 - **THEN** the path shows `Fleet` as text, `Vehicle` as a button and `engine` as the current page
+
+#### Scenario: Element with two diagrams
+- **WHEN** `Modeler` is the root of the diagrams `Map: the interfaces` and `Map: the behaviour` and the first is open
+- **THEN** the path ends with `Context / Modeler / Map: the interfaces`, the title is the current page, and activating `Modeler` lists both diagrams
+
+#### Scenario: Open Inside from one of two diagrams
+- **WHEN** the user opens the inside of `SurfaceCli` from `Map: the interfaces`
+- **THEN** the path is `Context / Modeler / Map: the interfaces / SurfaceCli`, and activating the title opens exactly that diagram
 
 #### Scenario: Go up by the path
 - **WHEN** the user opened the inside of `centre` from the diagram of `dispatchSystem` and activates `dispatchSystem` in the path

@@ -118,8 +118,8 @@ async function build(root: string, caseDir: string, sidecar: string | undefined)
   for (const d of manifest.diagrams) {
     const uri = uriOf(d.id), got = drill.diagram(uri);
     const levels: Levels = { inside: {}, path: [], parent: [] };
-    const levelsOf = (path: PathLevel[]): PathData[] => path.map((l) => ({ label: l.label, ...(l.qualifiedName !== undefined ? { qualifiedName: l.qualifiedName } : {}), ...(l.uri || l.choose ? { to: ids(l.choose ? l.choose.map((c) => c.uri) : [l.uri!]) } : {}) }));
-    const own = pathOf(drill, got?.root);
+    const levelsOf = (path: PathLevel[]): PathData[] => path.map((l) => ({ label: l.label, ...(l.title ? { title: true as const } : {}), ...(l.qualifiedName !== undefined ? { qualifiedName: l.qualifiedName } : {}), ...(l.uri || l.choose ? { to: ids(l.choose ? l.choose.map((c) => c.uri) : [l.uri!]) } : {}) }));
+    const own = pathOf(drill, got?.root, undefined, uri);
     for (const n of got?.doc.nodes ?? []) {
       const el = got?.elementOf(n.id);
       const cand = el ? insideCandidates(index, el, drill.rootedAt).filter((c) => c.uri !== uri) : [];
