@@ -94,3 +94,7 @@ Builders: Sonnet 5.5, high effort. Graders: Opus, low effort. Several agents wor
 - `svg/`: every diagram as a picture
 - `requirements/`: a document and a satisfaction matrix for each capability, and an overview of who satisfies what
 - the interactive viewer opens the same diagrams with pan, zoom, search and drill-down
+
+## After the grading
+
+Changes of the review that came after the grading: the frame text moved to the top, below the title tab (#1035); the path above the canvas ends with the title of the diagram when an element has several (#1032); every compartment row and the description can be selected (#1034, with #1029 for the frame and layout groups, #1033 and #1036 for Open Inside and the quick create handles); the marker names "Open Inside" (#1031); screen readers no longer hear the internal id of a layout group (#1030); the empty notice box is gone (#1027); the file icon of `.sysmld` (#1038). The pictures, the model copy, the requirements documents and the viewer data in this folder were built again from the architecture of this branch; the graded numbers above are unchanged. The model now has 518 requirements (with the 23 constraints of CLAUDE.md) and 845 acceptance criteria, in 24 documents.

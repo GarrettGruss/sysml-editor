@@ -1,4 +1,4 @@
-_Exported from package `ReqArchitectureConstraints` on 2026-12-22T23:40:14Z. A snapshot: regenerate it to refresh._
+_Exported from package `ReqArchitectureConstraints` on 2026-12-23T21:33:14Z. A snapshot: regenerate it to refresh._
 
 | Number | Id | Name | Satisfied by | Verification method | Verified by | Status |
 | --- | --- | --- | --- | --- | --- | --- |

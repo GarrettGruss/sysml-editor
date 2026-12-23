@@ -52,3 +52,27 @@ export function hullTitle(h: Hull, measure: Measure, room: TitleRoom): { text: s
   if (!best || (best.cost > 0 && !h.always)) return undefined;
   return { text: t, x: best.b.x, y: best.b.y + 11, box: best.b };
 }
+
+/** Distance from `p` to the border of `b`, whichever side of it `p` is on. */
+function borderDistance(b: Box, p: Pt): number {
+  const dx = Math.max(b.x - p.x, 0, p.x - (b.x + b.w)), dy = Math.max(b.y - p.y, 0, p.y - (b.y + b.h));
+  if (dx > 0 || dy > 0) return Math.hypot(dx, dy);
+  return Math.min(p.x - b.x, b.x + b.w - p.x, p.y - b.y, b.y + b.h - p.y);
+}
+
+/**
+ * The outline under a point (#1029): a drawn outline within `reach` of its border or on its title, else the border of the frame within
+ * `reach`. Of nested outlines the nearest wins, the inner one on a tie; an outline wins over the frame. `hulls` lists outer groups first.
+ * What lies on top of an outline (nodes, lines, labels) is the caller's: it asks only where nothing else is.
+ */
+export function outlineAt(p: Pt, hulls: readonly { id: string; box: Box; title?: Box }[], frame: Box | undefined, reach: number): { group: string; title: boolean } | { frame: true } | undefined {
+  let best: { id: string; d: number; title: boolean } | undefined;
+  for (const h of hulls) {
+    const t = h.title, onTitle = t !== undefined && p.x >= t.x && p.x <= t.x + t.w && p.y >= t.y && p.y <= t.y + t.h;
+    const d = onTitle ? 0 : borderDistance(h.box, p);
+    if (d <= reach && (!best || d <= best.d)) best = { id: h.id, d, title: onTitle };
+  }
+  if (best) return { group: best.id, title: best.title };
+  if (frame && borderDistance(frame, p) <= reach) return { frame: true };
+  return undefined;
+}

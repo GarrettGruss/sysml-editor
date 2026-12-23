@@ -1,4 +1,4 @@
-_Exported from package `ReqPhysicalModel` on 2026-12-22T23:41:01Z. A snapshot: regenerate it to refresh._
+_Exported from package `ReqPhysicalModel` on 2026-12-23T21:38:06Z. A snapshot: regenerate it to refresh._
 
 # ReqPhysicalModel <!-- qn: ReqPhysicalModel -->
 

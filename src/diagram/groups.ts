@@ -143,9 +143,10 @@ export function removeFromGroup(groups: readonly DiagramGroup[], ids: readonly s
   return { groups: groupsWithout(groups, new Set(units)) ?? [] };
 }
 
-/** Dissolve the innermost group of each node of `ids`: its members go to the group round it, or stand free. */
-export function ungroup(groups: readonly DiagramGroup[], ids: readonly string[]): GroupResult {
-  const targets = [...new Set(ids.map((i) => chainOf(groups, i)[0]).filter((g): g is DiagramGroup => g !== undefined).map((g) => g.id))];
+/** Dissolve the innermost group of each node of `ids`, or only the group `only` (a group selected by its outline): its members go to the group round it, or stand free. */
+export function ungroup(groups: readonly DiagramGroup[], ids: readonly string[], only?: string): GroupResult {
+  if (only !== undefined && !groups.some((g) => g.id === only)) return { error: "That group no longer exists." };
+  const targets = only !== undefined ? [only] : [...new Set(ids.map((i) => chainOf(groups, i)[0]).filter((g): g is DiagramGroup => g !== undefined).map((g) => g.id))];
   if (!targets.length) return { error: "None of the selected nodes is in a group." };
   let next = groups.map((g) => ({ ...g, members: [...g.members] }));
   for (const gid of targets) {
@@ -199,7 +200,8 @@ export function setGroupLayout(groups: readonly DiagramGroup[], gid: string, pat
 
 /** The groups a node is in, for a screen reader: `in group Intake of System`. */
 export function groupSentence(groups: readonly DiagramGroup[], id: string): string | undefined {
-  const names = chainOf(groups, id).map(groupName);
+  // A group with no title and no drawn outline only arranges other groups: its internal id is not said.
+  const names = chainOf(groups, id).filter((g) => g.title !== undefined || g.hull === "dashed").map(groupName);
   return names.length ? `in group ${names.join(" of ")}` : undefined;
 }
 

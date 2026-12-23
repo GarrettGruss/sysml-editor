@@ -41,10 +41,11 @@ describe("marker drawing", () => {
   it("is a shape with an accessible name, in the theme's colours or fixed ones", () => {
     const svg = markerSvg([{ id: "n1", name: "centre", box }], 1);
     expect(svg).toContain('data-marker="n1"');
-    expect(svg).toContain('aria-label="Open the inside of centre"');
+    expect(svg).toContain('aria-label="Open Inside centre"');
+    expect(svg).toContain("<title>Open Inside</title>");
     expect(svg.match(/<rect/g)).toHaveLength(2);
     expect(markerSvg([{ id: "n1", name: "centre", box }], 1, { bg: "#fff", text: "#000" })).toContain('stroke="#000"');
-    expect(markerLabel("x")).toBe("Open the inside of x");
+    expect(markerLabel("x")).toBe("Open Inside x");
   });
   it("escapes names", () => {
     expect(markerSvg([{ id: "a\"", name: "<b>", box }], 1)).not.toContain("<b>");
@@ -55,7 +56,7 @@ describe("markers are not part of the diagram", () => {
   const vm = { nodes: [{ id: "n1", shape: "part", label: "centre", resolved: true, props: { kind: "part", name: "centre" } }], edges: [], kind: "general" } as unknown as ViewModel;
   it("buildSvg (image export, Markdown preview) draws none, whatever the theme", () => {
     const r = buildSvg(vm, new Map([["n1", { x: 0, y: 0, w: 120, h: 60 }]]), measure, { palette: LIGHT_PALETTE }, { routes: new Map(), selected: new Set<string>() });
-    expect(r.content).not.toMatch(/data-marker|class="marker|has a diagram|Open the inside/);
+    expect(r.content).not.toMatch(/data-marker|class="marker|has a diagram|Open Inside/);
   });
   it("only the renderer imports the marker module; export, preview and svg do not", () => {
     for (const f of ["svg.ts", "export-map.ts", "../markdown/preview.ts", "../../markdown/preview.ts"]) {

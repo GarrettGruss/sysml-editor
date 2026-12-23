@@ -21,6 +21,28 @@
       "programIsUsable : Boolean",
       "serverStaysUp : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "programIsUsable",
+        "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::programIsUsable",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::programIsUsable"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "serverStaysUp",
+        "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::serverStaysUp",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::serverStaysUp"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -79,6 +101,26 @@
       "programCheck",
       "serverCheck"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "programCheck",
+        "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::programCheck"
+       },
+       "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::programCheck"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "serverCheck",
+        "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::serverCheck"
+       },
+       "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::serverCheck"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -189,6 +231,18 @@
      "lines": [
       "recordIsLive : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "recordIsLive",
+        "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::recordIsLive",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::recordIsLive"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -246,6 +300,17 @@
      "lines": [
       "recordCheck"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "recordCheck",
+        "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::recordCheck"
+       },
+       "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::recordCheck"
+      }
+     },
      "title": "decides"
     }
    ],

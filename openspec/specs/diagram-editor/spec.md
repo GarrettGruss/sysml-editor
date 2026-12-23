@@ -424,7 +424,7 @@ Every connection tool SHALL show a dashed orthogonal preview with an arrowhead f
 - **THEN** the preview is removed and nothing is written
 
 ### Requirement: Quick-connect handles
-Hovering a state or an Action Flow node SHALL show a small box at the middle of each side. Dragging from one SHALL start a connection leaving from that side with the ghost line. Dropping on a node SHALL write the transition or succession like the palette tool. This is a model edit, saved at once.
+A state or an Action Flow node SHALL show a small box at the middle of each side while it is the one selected node, by mouse or keyboard, wherever the pointer is; the pointer over another node SHALL show nothing, and a press on a node that is not selected SHALL select it and never start a line. No handles SHALL show with several nodes, a line, a compartment row, the frame or a group selected, while a palette tool is active, or when quick handles are off. A handle and a resize handle of the same node SHALL stay apart, and a press SHALL reach the one it is on, also when zoomed out. On a selected lifeline the handle SHALL follow the pointer's height while the pointer is over the lifeline. Dragging from one SHALL start a connection leaving from that side with the ghost line. Dropping on a node SHALL write the transition or succession like the palette tool. This is a model edit, saved at once.
 
 #### Scenario: Handle to another state
 - **WHEN** the user drags from the right handle of `idle` onto `running`
@@ -856,11 +856,15 @@ Ctrl, Cmd or Shift click SHALL add an unselected node or line to the selection a
 - **THEN** the transition is added to the selection, and a second Shift+click removes it
 
 ### Requirement: Quick-connect handles stay reachable
-The quick-connect squares SHALL stay visible while the pointer moves from the node to a square, and dragging one SHALL start a transition or succession.
+The quick-connect squares of the selected node SHALL stay visible while the pointer moves from the node to a square or anywhere else, and dragging one SHALL start a transition or succession.
 
-#### Scenario: Hover then drag
-- **WHEN** the pointer moves from a state's centre to a square in small steps and drags
+#### Scenario: Select, then drag
+- **WHEN** a state is selected, the pointer moves from its centre to a square in small steps and drags
 - **THEN** the squares stay visible during the move and a transition is started
+
+#### Scenario: Hover shows nothing
+- **WHEN** the pointer rests over a state that is not selected
+- **THEN** no square is shown, and a press there selects the state and starts no line
 
 ### Requirement: Outside click confirms a route
 After a route or handle drag on a transition, a click on empty canvas, inside or outside the enclosing frame, SHALL confirm the new route.
@@ -1049,16 +1053,24 @@ When the element has no diagram and nothing a diagram could show inside it, Open
 - **WHEN** the selected node is unresolved and the user runs Open Inside
 - **THEN** it stays selected and the message says it cannot be resolved
 
+#### Scenario: Parameter pin
+- **WHEN** a parameter pin drawn from the model is selected and the user runs Open Inside
+- **THEN** it is handled as the usage it stands for, and the message about a line is said only for a line
+
 ### Requirement: Ways to open inside
-Open Inside SHALL run from Enter on one selected node, the first item of the node menu, a button above the canvas, the node's marker and the model tree's element menu.
+Open Inside SHALL run from Enter on one selected node, the first item of the node menu, a button above the canvas, the node's marker and the model tree's element menu. The button and the menu item SHALL be disabled when Open Inside has nothing to open for the selected node, as the host answers, and the tooltip of the button SHALL say why. Enter SHALL keep its message.
 
 #### Scenario: Same result
 - **WHEN** the user selects a part and uses each of Enter, the menu item, the button and the marker in turn
 - **THEN** each opens the same diagram
 
 #### Scenario: Button without a node
-- **WHEN** no node or more than one node is selected
+- **WHEN** no node or more than one node is selected, or a line
 - **THEN** the Open Inside button is disabled
+
+#### Scenario: Nothing to open
+- **WHEN** the selected action has nothing inside
+- **THEN** the button and the menu item are disabled and the tooltip says "Nothing is inside" and its name
 
 #### Scenario: Double-click
 - **WHEN** the user double-clicks the name of a node that has a marker
@@ -1135,11 +1147,11 @@ A node SHALL show a marker when its element, or the definition of its usage, is 
 - **THEN** the marker appears or disappears within 2 s (TBR) without reopening the diagram
 
 ### Requirement: Marker is recognisable without sight or colour
-The marker SHALL be a shape, not a colour difference. The marker SHALL have the accessible name "Open the inside of <name>". The accessible name of a node with a marker SHALL say that it has a diagram.
+The marker SHALL be a shape, not a colour difference. The marker SHALL have the tooltip "Open Inside" and the accessible name "Open Inside <name>". The accessible name of a node with a marker SHALL say that it has a diagram.
 
 #### Scenario: Names
 - **WHEN** the node `part centre : DispatchCentre` has a marker
-- **THEN** its accessible name ends with "has a diagram" and the marker is named "Open the inside of centre"
+- **THEN** its accessible name ends with "has a diagram" and the marker has the tooltip "Open Inside" and is named "Open Inside centre"
 
 ### Requirement: Markers do not slow down opening
 Markers and the path SHALL NOT delay the first drawing of a diagram.
@@ -1160,11 +1172,19 @@ The marker, the path, the buttons above the canvas and the unsaved notice SHALL 
 - **THEN** the screenshot shows the markers and the path, because it shows what the user sees
 
 ### Requirement: Breadcrumb
-The diagram editor SHALL show the path to the open diagram in a navigation landmark above the canvas. A level that has a diagram SHALL be a button that opens it, every other level SHALL be text, and the last level SHALL be marked as the current page.
+The diagram editor SHALL show the path to the open diagram in a navigation landmark above the canvas. A level that has a diagram SHALL be a button that opens it, every other level SHALL be text, and the last level SHALL be marked as the current page. When the element of the open diagram is the root of more than one diagram, the path SHALL end with a level that holds the title of the open diagram (the title of its frame, else its file name without `.sysmld`; the file name when another of those diagrams has the same title), the level of the element SHALL list those diagrams, the open one included, and this SHALL stay so when Open Inside is used from that diagram. An element with one diagram SHALL keep its path. The web viewer SHALL show the same path. When there is not enough room, the title SHALL be shortened before the element in front of it disappears, and the full path is the tooltip.
 
 #### Scenario: Path of a diagram opened directly
 - **WHEN** the diagram of `Fleet::Vehicle::engine` is opened from the Explorer and only `Vehicle` has a diagram
 - **THEN** the path shows `Fleet` as text, `Vehicle` as a button and `engine` as the current page
+
+#### Scenario: Element with two diagrams
+- **WHEN** `Modeler` is the root of the diagrams `Map: the interfaces` and `Map: the behaviour` and the first is open
+- **THEN** the path ends with `Context / Modeler / Map: the interfaces`, the title is the current page, and activating `Modeler` lists both diagrams
+
+#### Scenario: Open Inside from one of two diagrams
+- **WHEN** the user opens the inside of `SurfaceCli` from `Map: the interfaces`
+- **THEN** the path is `Context / Modeler / Map: the interfaces / SurfaceCli`, and activating the title opens exactly that diagram
 
 #### Scenario: Go up by the path
 - **WHEN** the user opened the inside of `centre` from the diagram of `dispatchSystem` and activates `dispatchSystem` in the path
@@ -1290,11 +1310,34 @@ A state machine SHALL NOT list in the `transitions` compartment of a state the t
 - **THEN** the compartment lists that transition alone
 
 ### Requirement: The outline of a group is seen inside a box
-The outline of a layout group that lies inside a box SHALL be drawn above the fill of the boxes its members lie in and below the members of the group and the lines, in the editor, in exports, in the Markdown preview and in the web viewer, in every theme. Hit test and selection of the outline SHALL stay as they are.
+The outline of a layout group that lies inside a box SHALL be drawn above the fill of the boxes its members lie in and below the members of the group and the lines, in the editor, in exports, in the Markdown preview and in the web viewer, in every theme.
 
 #### Scenario: Group inside a part definition
 - **WHEN** an Interconnection view shows a part definition as a frame with two groups of parts inside it
 - **THEN** the dashed outline of each group is visible on the fill of the frame, and the parts stand above it
+
+### Requirement: The frame border and the outline of a group take the pointer
+In the editor, a press within the reach of a line (5 px on screen at any zoom) of the border of the diagram frame SHALL select the frame as a press on its title tab does: it is highlighted, Properties shows it, double-click edits its title and right-click offers Edit Frame and Remove Frame. A press within the same reach of a drawn outline of a layout group, or on its title, SHALL select the group: the outline is highlighted, the members are selected so that a drag of the outline or the title moves the whole group, and Properties shows the Layout group section of that group, also for a group with one member and for a group in a group. Double-click on the title SHALL edit it in place (Enter saves, Escape cancels), and right-click SHALL offer Rename Group and Ungroup. While a group is selected, F2 SHALL edit its title, Ctrl+Shift+G (Cmd+Shift+G) SHALL dissolve that group and no group in it, and a click on one of its members SHALL select only that member. A node, port, line or label under the pointer SHALL win over an outline, an outline SHALL win over the frame border, and of nested outlines the nearest SHALL win. A click on the empty area inside a frame or a group SHALL clear the selection and a drag there SHALL pan or draw the lasso, as before. Exports SHALL NOT change.
+
+#### Scenario: Select the frame by its border
+- **WHEN** the user clicks 3 px from the border of the frame
+- **THEN** the frame is selected and Properties shows its title
+
+#### Scenario: Select a group by its outline
+- **WHEN** the user clicks on the dashed outline of a group with one member
+- **THEN** the group is highlighted, its member is selected and Properties shows the Layout group section
+
+#### Scenario: Drag the outline
+- **WHEN** the user drags the outline of a group
+- **THEN** every member of the group moves
+
+#### Scenario: Nested outlines
+- **WHEN** the user clicks on the outline of a group that lies inside another group
+- **THEN** the inner group is selected
+
+#### Scenario: A line wins
+- **WHEN** a line crosses an outline and the user clicks on the line at that place
+- **THEN** the line is selected
 
 ### Requirement: Lines of an automatic layout do not lie on one track
 
@@ -1315,3 +1358,25 @@ In an automatic layout no stretch of one line SHALL lie on the same track (the s
 #### Scenario: More lines than vertices
 - **WHEN** two lines leave the same vertex of a decision diamond that has more lines than vertices and part within 24 px
 - **THEN** no `line-overlap` is reported; when they would run together farther, one turns off or steps aside there
+
+### Requirement: The frame text stands at the top of the frame
+The text of a diagram frame (`frame.legend`) SHALL be drawn below the title tab with room between them, left aligned and before the elements, above every element, line, lane and group outline. The frame SHALL grow upwards for it: no element moves, and a diagram without frame text SHALL be drawn as before. Click, double-click, right-click and Properties on the text SHALL work as before, also with several lines. The banner SHALL stay outside the frame. The editor, exports, the Markdown preview and the web viewer SHALL show it in the same place, and fit SHALL show the whole frame.
+
+#### Scenario: Frame text above the drawing
+- **WHEN** a diagram has frame text
+- **THEN** the text stands between the title tab and the first element, the frame's lower edge and every element are where they are without the text, and the frame's upper edge is higher by the height of the text
+
+### Requirement: Every compartment row and the description can be selected
+A click on a row of any compartment that stands for a named element (parts, attributes, items, ports, actions, states, parameters, decides and the like) SHALL select that element as a click on a part row does: a dashed outline, and Properties shows that element with the same locks (inherited, library, read-only). Edits in Properties and Go to Definition SHALL reach that element. A click on the description SHALL outline the description, and Properties SHALL bring the Documentation field of the node into view without taking the focus. A row with no element of its own, or whose name leads to another element (two features with one name), SHALL select the node. While a row is selected, Delete, Alt+Delete, copy, duplicate and Enter SHALL change nothing and say that the row and not the box is selected, and F2 SHALL go to its name in Properties; while the description is selected, Delete and Alt+Delete SHALL do the same and F2 SHALL edit the description. A right-click SHALL select the node, which its menu acts on. A row whose element is renamed SHALL stay selected. Dragging from a row SHALL still move the node. A selected row SHALL be said to a screen reader by kind and name, and `sysml_get_editor_context` SHALL report its element (`selectedPart`). Composition lines SHALL still start only at part rows, and the layout, exports, the Markdown preview and the web viewer SHALL NOT change.
+
+#### Scenario: Attribute row
+- **WHEN** the user clicks the row `speed : Real` of the attributes compartment
+- **THEN** the row has a dashed outline and Properties shows the attribute `speed`
+
+#### Scenario: Description
+- **WHEN** the user clicks the description of a node
+- **THEN** the description is outlined, Properties shows the node and its Documentation field is in view, and the focus stays on the canvas
+
+#### Scenario: Delete with a row selected
+- **WHEN** the row `speed : Real` is selected and the user presses Delete
+- **THEN** the node stays on the diagram and a notice says that a row is selected, not the box

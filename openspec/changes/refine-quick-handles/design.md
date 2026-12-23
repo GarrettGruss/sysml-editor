@@ -2,7 +2,7 @@
 
 ## Context
 
-Quick-connect handles (v0.8.1) show four boxes at the middle of each side of a hovered state or Action Flow node, with a 200 ms grace so the pointer can cross the gap. A drag draws the ghost line; a drop on a node writes the transition or succession; a drop on empty canvas opens the quick bar (`quickBarItems`). `connect.ts` decides which diagrams and nodes have handles. The Sequence View exists (lifelines, messages in time order) but has no handles. Decision numbers continue after D137.
+Quick-connect handles (v0.8.1) show four boxes at the middle of each side of a state or Action Flow node (first the hovered one, with a 200 ms grace; since #1036 only the selected one). A drag draws the ghost line; a drop on a node writes the transition or succession; a drop on empty canvas opens the quick bar (`quickBarItems`). `connect.ts` decides which diagrams and nodes have handles. The Sequence View exists (lifelines, messages in time order) but has no handles. Decision numbers continue after D137.
 
 ## Goals / Non-Goals
 

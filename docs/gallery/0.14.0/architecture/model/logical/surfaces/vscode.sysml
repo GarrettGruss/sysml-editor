@@ -1200,7 +1200,7 @@ package SurfaceVscode {
             :>> defaultValue = "light";
         }
         item 'sysml.diagram.quickHandles' : VsCodeSetting {
-            doc /* Whether a new diagram shows the quick handles that start a line from an element. */
+            doc /* Whether a new diagram shows the quick handles that start a line from an element, on the selected element only. */
             :>> type = "boolean";
             :>> defaultValue = "true";
         }
@@ -1592,6 +1592,13 @@ package SurfaceVscode {
             :>> extensions = ".kerml";
             :>> configuration = "./language-configuration.json";
         }
+        item 'language sysmld' : VsCodeLanguage {
+            doc /* The SysML Diagram language for .sysmld files. */
+            :>> id = "sysmld";
+            :>> aliases = "SysML Diagram";
+            :>> extensions = ".sysmld";
+            :>> configuration = "(none)";
+        }
         item 'grammar source.sysml' : VsCodeLanguage {
             doc /* The TextMate grammar that colours sysml text. */
             :>> id = "sysml";
@@ -1604,14 +1611,24 @@ package SurfaceVscode {
             :>> aliases = "source.kerml";
             :>> configuration = "./syntaxes/kerml.tmLanguage.json";
         }
+        item 'grammar source.sysmld' : VsCodeLanguage {
+            doc /* The TextMate grammar that colours sysmld text. */
+            :>> id = "sysmld";
+            :>> aliases = "source.sysmld";
+            :>> configuration = "./syntaxes/sysmld.tmLanguage.json";
+        }
         dependency from 'language sysml' to FnExtensionHost::Lifecycle::HighlightSyntax;
         dependency from 'language sysml' to FnExtensionHost::Lifecycle::DeclareContributions;
         dependency from 'language kerml' to FnExtensionHost::Lifecycle::HighlightSyntax;
         dependency from 'language kerml' to FnExtensionHost::Lifecycle::DeclareContributions;
+        dependency from 'language sysmld' to FnExtensionHost::Lifecycle::HighlightSyntax;
+        dependency from 'language sysmld' to FnExtensionHost::Lifecycle::DeclareContributions;
         dependency from 'grammar source.sysml' to FnExtensionHost::Lifecycle::HighlightSyntax;
         dependency from 'grammar source.sysml' to FnExtensionHost::Lifecycle::DeclareContributions;
         dependency from 'grammar source.kerml' to FnExtensionHost::Lifecycle::HighlightSyntax;
         dependency from 'grammar source.kerml' to FnExtensionHost::Lifecycle::DeclareContributions;
+        dependency from 'grammar source.sysmld' to FnExtensionHost::Lifecycle::HighlightSyntax;
+        dependency from 'grammar source.sysmld' to FnExtensionHost::Lifecycle::DeclareContributions;
     }
     item def VsCodeWalkthroughs {
         doc /* The guided walkthroughs of the Get Started page. */

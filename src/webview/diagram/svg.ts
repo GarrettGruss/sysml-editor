@@ -71,6 +71,10 @@ export interface SvgResult {
   hitRoutes: Map<string, Pt[]>;
   /** The routing intents each automatically routed line fails (issue 682); none for a line that meets them all and for a line the user routed. */
   intentFailures: { edge: string; failed: IntentFailure[] }[];
+  /** For the hit test only, not drawn: the rectangle of the diagram frame, when there is one (#1029). */
+  frameBox?: Box;
+  /** For the hit test only: the outlines drawn, outer first, with the box of the title when one is drawn (#1029). */
+  hulls: { id: string; box: Box; members: readonly string[]; title?: Box }[];
 }
 
 export interface BuildExtras {
@@ -1055,6 +1059,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     out += o.screen ? drawnLabel.replace(/^<text /, `<text data-port-label="${esc(n.id)}" `) : drawnLabel;
   }
   for (const d of drawn) out += drawEdgeLabel(d.e, o, labels.get(d.e.id), labelLines.get(d.e.id) ?? [], d.pts, d.e.style === "succession-flow" || mergedInto.has(d.e.id) || carriers.has(d.e.id) ? SUCCESSION_FLOW_TIP : undefined);
+  const hullHits: SvgResult["hulls"] = [];
   if (hulls.length) {
     const containers = new Set(vm.nodes.map((n) => n.parent));
     const taken = [...order.map((n) => (containers.has(n.id) ? headerBand(n) : abs.get(n.id)!)), ...labels.values(), ...portLabels];
@@ -1063,6 +1068,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     for (const h of hulls) {
       const b = h.box, t = hullTitle(h, measure, { boxes: taken, routes: drawnRoutes });
       if (t) taken.push(t.box);
+      hullHits.push({ id: h.id, box: h.box, members: h.members, ...(t ? { title: t.box } : {}) });
       const level = h.members.reduce((m, id) => Math.min(m, d.get(id) ?? m), Infinity), at = level > 0 ? (levelAt[level] ?? hullsAt) : hullsAt;
       inserts.set(at, (inserts.get(at) ?? "") + `<g data-group="${esc(h.id)}"${h.always ? "" : ' data-faint="true"'} pointer-events="none" role="img" aria-label="${esc(`group ${h.title}`)}"><rect x="${f(b.x)}" y="${f(b.y)}" width="${f(b.w)}" height="${f(b.h)}" rx="6" stroke-dasharray="6 4"${h.always ? "" : ' opacity="0.6"'}${paint(o, "none", "edge")}/>`
         + (t ? text(o, t.x, t.y, t.text, "small", "subtext") : "") + "</g>");
@@ -1086,14 +1092,16 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     if (failed.length) intentFailures.push({ edge: id, failed });
   }
   const hitRoutes = new Map([...routes].map(([id, p]) => [id, branches.get(id) ?? p] as const));
+  let frameBox: Box | undefined;
   if ((vm.frame || vm.banner) && shapes.length) {
     // The frame round the drawing and the banner above and below it are part of the content, so exports carry them (D112).
     const inner = boundsOf(shapes, 0);
     const framed = drawFrameAndBanner(vm, inner, o, measure);
     out = framed.before + out + framed.after;
     shapes.push(...framed.boxes);
+    frameBox = framed.frame;
   }
-  return { content: out, bounds: boundsOf(shapes, 0), routes, labels, labelLines, laidOut, hitRoutes, intentFailures };
+  return { content: out, bounds: boundsOf(shapes, 0), routes, labels, labelLines, laidOut, hitRoutes, intentFailures, hulls: hullHits, ...(frameBox ? { frameBox } : {}) };
 }
 
 const FRAME_PAD = 16;
@@ -1114,33 +1122,39 @@ export function wrapLegend(s: string, max: number, measure: Measure): string[] {
   return out;
 }
 const LEGEND_LINE = 14;
+/** Room between the title tab and the frame text. */
+const LEGEND_GAP = 6;
 
-/** The frame (a rectangle with a `kind title` tab, and the legend once inside it) and the banner text above and below, round `inner`. The tab, the legend and the banner are parts the user can select (issue 790). */
-function drawFrameAndBanner(vm: ViewModel, inner: Box, o: SvgOptions, measure: Measure): { before: string; after: string; boxes: Box[] } {
+/** The frame (a rectangle with a `kind title` tab, and the legend below the tab) and the banner text above and below, round `inner`. The tab, the legend and the banner are parts the user can select (issue 790). */
+function drawFrameAndBanner(vm: ViewModel, inner: Box, o: SvgOptions, measure: Measure): { before: string; after: string; boxes: Box[]; frame?: Box } {
   const boxes: Box[] = [];
+  let frame: Box | undefined;
   let before = "";
   let after = "";
   let area = inner;
   if (vm.frame) {
     const label = [vm.frame.kind, vm.frame.title].filter(Boolean).join(" ");
-    const x = inner.x - FRAME_PAD, y = inner.y - FRAME_PAD - FRAME_HEAD;
+    const x = inner.x - FRAME_PAD;
     const w = Math.max(inner.w + 2 * FRAME_PAD, Math.ceil(measure(label, "bold")) + 2 * FRAME_PAD);
     const lines = vm.frame.legend ? wrapLegend(vm.frame.legend, Math.max(w - 2 * FRAME_PAD, 240), measure) : [];
     const lw = lines.length ? Math.max(...lines.map((l) => Math.ceil(measure(l, "normal")))) + 2 * FRAME_PAD : 0;
     const fw = Math.max(w, lw);
-    const legendH = lines.length ? lines.length * LEGEND_LINE + 8 : 0;
+    const legendH = lines.length ? LEGEND_GAP + lines.length * LEGEND_LINE + 8 : 0;
+    // The text stands below the title tab and above the drawing: the frame grows upwards, so no element moves.
+    const y = inner.y - FRAME_PAD - FRAME_HEAD - legendH;
     const h = inner.h + 2 * FRAME_PAD + FRAME_HEAD + legendH;
     const tab = Math.min(fw, Math.ceil(measure(label, "bold")) + 2 * TAB_PAD + 8);
     before += `<g data-frame="true"><rect x="${f(x)}" y="${f(y)}" width="${f(fw)}" height="${f(h)}" pointer-events="none"${paint(o, "none", "line")}/>`
       + `<g data-frame-part="frame"${o.screen ? bandAttr({ x, y, w: tab - 8, h: FRAME_HEAD }, label) : ""}><path d="M${f(x)} ${f(y)}h${f(tab)}v${f(FRAME_HEAD - 8)}l-8 8H${f(x)}z"${paint(o, "node", "line")}/>${zd(o, "n", text(o, x + TAB_PAD, y + 15, label, "bold", "text"))}</g>`;
     if (lines.length) {
-      const ly = inner.y + inner.h + FRAME_PAD;
-      before += `<g data-frame-part="legend" data-legend-box="${f(x + FRAME_PAD)},${f(ly - 4)},${f(fw - 2 * FRAME_PAD)},${f(legendH)}">`
-        + `<rect x="${f(x + FRAME_PAD - 4)}" y="${f(ly - 4)}" width="${f(fw - 2 * FRAME_PAD + 8)}" height="${f(legendH)}" fill="transparent"/>`
+      const ly = y + FRAME_HEAD + LEGEND_GAP + 4, th = legendH - LEGEND_GAP;
+      before += `<g data-frame-part="legend" data-legend-box="${f(x + FRAME_PAD)},${f(ly - 4)},${f(fw - 2 * FRAME_PAD)},${f(th)}">`
+        + `<rect x="${f(x + FRAME_PAD - 4)}" y="${f(ly - 4)}" width="${f(fw - 2 * FRAME_PAD + 8)}" height="${f(th)}" fill="transparent"/>`
         + lines.map((l, i) => text(o, x + FRAME_PAD, ly + 8 + i * LEGEND_LINE, l, "normal", "text")).join("") + "</g>";
     }
     before += "</g>";
     area = { x, y, w: fw, h };
+    frame = area;
     boxes.push(area);
   }
   if (vm.banner) {
@@ -1151,7 +1165,7 @@ function drawFrameAndBanner(vm: ViewModel, inner: Box, o: SvgOptions, measure: M
     after += `<g data-banner="bottom" data-frame-part="banner">${text(o, cx, area.y + area.h + BANNER_H - 6, vm.banner, "bold", "text", "middle")}</g>`;
     boxes.push({ x: cx - w / 2, y: area.y - BANNER_H, w, h: area.h + 2 * BANNER_H });
   }
-  return { before, after, boxes };
+  return { before, after, boxes, ...(frame ? { frame } : {}) };
 }
 
 /** Selection outlines and resize handles (single selected non-port node), and the rubber band. */

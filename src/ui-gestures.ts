@@ -87,7 +87,7 @@ export type DiagramGesture =
   | { kind: "quickBar"; item?: string }
   /** Select the line `id`, then drag its `end` onto a node (`target`) or a canvas point (`x`, `y`). */
   | { kind: "reconnectDrag"; id: string; end: "source" | "target"; target?: string; x?: number; y?: number; hold?: boolean }
-  /** Hover a node (no button) so its quick-connect handles show. */
+  /** Move the pointer over a node (no button). Its quick-connect handles show only while it is selected, not on hover. */
   | { kind: "hoverNode"; id: string }
   /** Click an edge (a succession, transition or message) to select it. */
   | { kind: "selectEdge"; id: string }

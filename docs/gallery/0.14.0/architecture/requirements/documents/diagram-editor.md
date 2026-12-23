@@ -1,4 +1,4 @@
-_Exported from package `ReqDiagramEditor` on 2026-12-22T23:40:19Z. A snapshot: regenerate it to refresh._
+_Exported from package `ReqDiagramEditor` on 2026-12-23T21:33:44Z. A snapshot: regenerate it to refresh._
 
 # ReqDiagramEditor <!-- qn: ReqDiagramEditor -->
 
@@ -546,7 +546,7 @@ WHEN the user presses Escape while connecting THEN the preview is removed and no
 
 1.41 **DED-37 QuickConnectHandles** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::QuickConnectHandles -->
 
-Hovering or keyboard-selecting a state, an Action Flow node (action, decision, merge, fork, join, start, final, subject to its allowed sides) or a Sequence View lifeline SHALL show a small box at each allowed side, kept for a 200 ms grace after the pointer leaves. Dragging from one SHALL start a connection leaving from that side with the ghost line and highlighted valid targets. Dropping on a node SHALL write the relation like the palette tool. Dropping on empty canvas SHALL open a picker of valid node kinds, most likely first; choosing one SHALL create the node and the line as one model edit and one undo step, saved at once. Escape SHALL cancel and write nothing.
+Selecting (by mouse or keyboard) one state, an Action Flow node (action, decision, merge, fork, join, start, final, subject to its allowed sides) or a Sequence View lifeline SHALL show a small box at each allowed side for as long as it is the one selected node, wherever the pointer is; a pointer over another node SHALL show nothing, and a press on a node that is not selected SHALL select it and never start a line. A handle and a resize handle of the same node SHALL stay apart at every zoom. Dragging from one SHALL start a connection leaving from that side with the ghost line and highlighted valid targets. Dropping on a node SHALL write the relation like the palette tool. Dropping on empty canvas SHALL open a picker of valid node kinds, most likely first; choosing one SHALL create the node and the line as one model edit and one undo step, saved at once. Escape SHALL cancel and write nothing.
 
 - Satisfied by: Renderer, Gestures, DiagramViewModel
 
@@ -1106,13 +1106,17 @@ WHEN a node is selected and the user Shift+clicks a transition THEN the transiti
 
 1.83 **DED-79 QuickConnectHandlesStayReachable** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::QuickConnectHandlesStayReachable -->
 
-The quick-connect squares SHALL stay visible while the pointer moves from the node to a square, and dragging one SHALL start a transition or succession.
+The quick-connect squares of the selected node SHALL stay visible while the pointer moves from the node to a square or anywhere else, and dragging one SHALL start a transition or succession.
 
 - Satisfied by: Renderer
 
-1.83.1 **DED-79.1 HoverThenDrag** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::QuickConnectHandlesStayReachable::HoverThenDrag -->
+1.83.1 **DED-79.1 SelectThenDrag** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::QuickConnectHandlesStayReachable::SelectThenDrag -->
 
-WHEN the pointer moves from a state's centre to a square in small steps and drags THEN the squares stay visible during the move and a transition is started
+WHEN a state is selected, the pointer moves from its centre to a square in small steps and drags THEN the squares stay visible during the move and a transition is started
+
+1.83.2 **DED-79.2 HoverShowsNothing** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::QuickConnectHandlesStayReachable::HoverShowsNothing -->
+
+WHEN the pointer rests over a state that is not selected THEN no square is shown, and a press there selects the state and starts no line
 
 1.84 **DED-80 OutsideClickConfirmsARoute** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::OutsideClickConfirmsARoute -->
 
@@ -1352,9 +1356,13 @@ WHEN the selected part has no diagram and neither it nor its definition has memb
 
 WHEN the selected node is unresolved and the user runs Open Inside THEN it stays selected and the message says it cannot be resolved
 
+1.100.3 **DED-96.3 ParameterPin** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::NothingInside::ParameterPin -->
+
+WHEN a parameter pin drawn from the model is selected and the user runs Open Inside THEN it is handled as the usage it stands for, and the message about a line is said only for a line
+
 1.101 **DED-97 WaysToOpenInside** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::WaysToOpenInside -->
 
-Open Inside SHALL run from Enter on one selected node, the first item of the node menu, a button above the canvas, the node's marker and the model tree's element menu.
+Open Inside SHALL run from Enter on one selected node, the first item of the node menu, a button above the canvas, the node's marker and the model tree's element menu. The button and the menu item SHALL be disabled when Open Inside has nothing to open for the selected node, as the host answers, and the tooltip of the button SHALL say why. Enter SHALL keep its message.
 
 - Satisfied by: Keyboard, PaletteAndProperties, Renderer
 
@@ -1364,9 +1372,13 @@ WHEN the user selects a part and uses each of Enter, the menu item, the button a
 
 1.101.2 **DED-97.2 ButtonWithoutANode** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::WaysToOpenInside::ButtonWithoutANode -->
 
-WHEN no node or more than one node is selected THEN the Open Inside button is disabled
+WHEN no node or more than one node is selected, or a line THEN the Open Inside button is disabled
 
-1.101.3 **DED-97.3 DoubleClick** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::WaysToOpenInside::DoubleClick -->
+1.101.3 **DED-97.4 NothingToOpen** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::WaysToOpenInside::NothingToOpen -->
+
+WHEN the selected action has nothing inside THEN the button and the menu item are disabled and the tooltip says "Nothing is inside" and its name
+
+1.101.4 **DED-97.3 DoubleClick** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::WaysToOpenInside::DoubleClick -->
 
 WHEN the user double-clicks the name of a node that has a marker THEN the inline rename opens and no diagram opens
 
@@ -1460,13 +1472,13 @@ WHEN a diagram of an element is created or deleted while another diagram that sh
 
 1.108 **DED-104 MarkerIsRecognisableWithoutSightOrColour** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::MarkerIsRecognisableWithoutSightOrColour -->
 
-The marker SHALL be a shape, not a colour difference. The marker SHALL have the accessible name "Open the inside of <name>". The accessible name of a node with a marker SHALL say that it has a diagram.
+The marker SHALL be a shape, not a colour difference. The marker SHALL have the tooltip "Open Inside" and the accessible name "Open Inside <name>". The accessible name of a node with a marker SHALL say that it has a diagram.
 
 - Satisfied by: Renderer
 
 1.108.1 **DED-104.1 Names** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::MarkerIsRecognisableWithoutSightOrColour::Names -->
 
-WHEN the node `part centre : DispatchCentre` has a marker THEN its accessible name ends with "has a diagram" and the marker is named "Open the inside of centre"
+WHEN the node `part centre : DispatchCentre` has a marker THEN its accessible name ends with "has a diagram" and the marker has the tooltip "Open Inside" and is named "Open Inside centre"
 
 1.109 **DED-105 MarkersDoNotSlowDownOpening** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::MarkersDoNotSlowDownOpening -->
 
@@ -1494,7 +1506,7 @@ WHEN an agent takes a screenshot of the diagram editor with `sysml_ui_screenshot
 
 1.111 **DED-107 Breadcrumb** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::Breadcrumb -->
 
-The diagram editor SHALL show the path to the open diagram in a navigation landmark above the canvas. A level that has a diagram SHALL be a button that opens it, every other level SHALL be text, and the last level SHALL be marked as the current page.
+The diagram editor SHALL show the path to the open diagram in a navigation landmark above the canvas. A level that has a diagram SHALL be a button that opens it, every other level SHALL be text, and the last level SHALL be marked as the current page. When the element of the open diagram is the root of more than one diagram, the path SHALL end with a level that holds the title of the open diagram (the title of its frame, else its file name without `.sysmld`; the file name when another of those diagrams has the same title), the level of the element SHALL list those diagrams, the open one included, and this SHALL stay so when Open Inside is used from that diagram. An element with one diagram SHALL keep its path. The web viewer SHALL show the same path. When there is not enough room, the title SHALL be shortened before the element in front of it disappears, and the full path is the tooltip.
 
 - Satisfied by: PaletteAndProperties
 
@@ -1502,7 +1514,15 @@ The diagram editor SHALL show the path to the open diagram in a navigation landm
 
 WHEN the diagram of `Fleet::Vehicle::engine` is opened from the Explorer and only `Vehicle` has a diagram THEN the path shows `Fleet` as text, `Vehicle` as a button and `engine` as the current page
 
-1.111.2 **DED-107.2 GoUpByThePath** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::Breadcrumb::GoUpByThePath -->
+1.111.2 **DED-107.3 ElementWithTwoDiagrams** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::Breadcrumb::ElementWithTwoDiagrams -->
+
+WHEN `Modeler` is the root of the diagrams `Map: the interfaces` and `Map: the behaviour` and the first is open THEN the path ends with `Context / Modeler / Map: the interfaces`, the title is the current page, and activating `Modeler` lists both diagrams
+
+1.111.3 **DED-107.4 OpenInsideFromOneOfTwoDiagrams** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::Breadcrumb::OpenInsideFromOneOfTwoDiagrams -->
+
+WHEN the user opens the inside of `SurfaceCli` from `Map: the interfaces` THEN the path is `Context / Modeler / Map: the interfaces / SurfaceCli`, and activating the title opens exactly that diagram
+
+1.111.4 **DED-107.2 GoUpByThePath** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::Breadcrumb::GoUpByThePath -->
 
 WHEN the user opened the inside of `centre` from the diagram of `dispatchSystem` and activates `dispatchSystem` in the path THEN that diagram opens with `centre` selected and in view
 
@@ -1662,7 +1682,7 @@ WHEN the line of one transition is not in the diagram THEN the compartment lists
 
 1.125 **DED-127 TheOutlineOfAGroupIsSeenInsideABox** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::TheOutlineOfAGroupIsSeenInsideABox -->
 
-The outline of a layout group that lies inside a box SHALL be drawn above the fill of the boxes its members lie in and below the members of the group and the lines, in the editor, in exports, in the Markdown preview and in the web viewer, in every theme. Hit test and selection of the outline SHALL stay as they are.
+The outline of a layout group that lies inside a box SHALL be drawn above the fill of the boxes its members lie in and below the members of the group and the lines, in the editor, in exports, in the Markdown preview and in the web viewer, in every theme.
 
 - Satisfied by: Renderer
 
@@ -1670,44 +1690,98 @@ The outline of a layout group that lies inside a box SHALL be drawn above the fi
 
 WHEN an Interconnection view shows a part definition as a frame with two groups of parts inside it THEN the dashed outline of each group is visible on the fill of the frame, and the parts stand above it
 
-1.126 **DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack -->
+1.126 **DED-129 TheFrameBorderAndTheOutlineOfAGroupTakeThePointer** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::TheFrameBorderAndTheOutlineOfAGroupTakeThePointer -->
+
+In the editor, a press within the reach of a line (5 px on screen at any zoom) of the border of the diagram frame SHALL select the frame as a press on its title tab does: it is highlighted, Properties shows it, double-click edits its title and right-click offers Edit Frame and Remove Frame. A press within the same reach of a drawn outline of a layout group, or on its title, SHALL select the group: the outline is highlighted, the members are selected so that a drag of the outline or the title moves the whole group, and Properties shows the Layout group section of that group, also for a group with one member and for a group in a group. Double-click on the title SHALL edit it in place (Enter saves, Escape cancels), and right-click SHALL offer Rename Group and Ungroup. While a group is selected, F2 SHALL edit its title, Ctrl+Shift+G (Cmd+Shift+G) SHALL dissolve that group and no group in it, and a click on one of its members SHALL select only that member. A node, port, line or label under the pointer SHALL win over an outline, an outline SHALL win over the frame border, and of nested outlines the nearest SHALL win. A click on the empty area inside a frame or a group SHALL clear the selection and a drag there SHALL pan or draw the lasso, as before. Exports SHALL NOT change.
+
+- Satisfied by: Renderer, PaletteAndProperties
+
+1.126.1 **DED-129.1 SelectTheFrameByItsBorder** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::TheFrameBorderAndTheOutlineOfAGroupTakeThePointer::SelectTheFrameByItsBorder -->
+
+WHEN the user clicks 3 px from the border of the frame THEN the frame is selected and Properties shows its title
+
+1.126.2 **DED-129.2 SelectAGroupByItsOutline** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::TheFrameBorderAndTheOutlineOfAGroupTakeThePointer::SelectAGroupByItsOutline -->
+
+WHEN the user clicks on the dashed outline of a group with one member THEN the group is highlighted, its member is selected and Properties shows the Layout group section
+
+1.126.3 **DED-129.3 DragTheOutline** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::TheFrameBorderAndTheOutlineOfAGroupTakeThePointer::DragTheOutline -->
+
+WHEN the user drags the outline of a group THEN every member of the group moves
+
+1.126.4 **DED-129.4 NestedOutlines** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::TheFrameBorderAndTheOutlineOfAGroupTakeThePointer::NestedOutlines -->
+
+WHEN the user clicks on the outline of a group that lies inside another group THEN the inner group is selected
+
+1.126.5 **DED-129.5 ALineWins** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::TheFrameBorderAndTheOutlineOfAGroupTakeThePointer::ALineWins -->
+
+WHEN a line crosses an outline and the user clicks on the line at that place THEN the line is selected
+
+1.127 **DED-128 LinesOfAnAutomaticLayoutDoNotLieOnOneTrack** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack -->
 
 In an automatic layout no stretch of one line SHALL lie on the same track (the same x or y, within 1 px) as a stretch of another line over more than 2 px, whatever router, strategy, layout group, swimlane or state diagram produced the route, and also when one line is routed again after a node was moved by hand. Stretches of different lines that run side by side over more than 12 px SHALL keep at least 8 px from each other where there is room for it without a new crossing, without running along another node's border and without two ends on one point. A stretch on another line's track moves to the nearest free track, at least 8 px away where there is room; when it must cross the other line for that, it crosses it. An automatic layout of the whole diagram SHALL store the routes that are drawn the same when the file is opened again. A stored route that fits its ends SHALL NOT be moved for this rule, because the file does not say which routes the user drew; a pass of the drawing that would put it on another line SHALL leave it off that line. Two lines that start or end at one point (a vertex of a decision, a port) may share the first 24 px from it. A route the user is dragging, specialisation branches of one tree and lines drawn as one bundle (`mergeCandidates`) are left as they are. The readability bar SHALL name an overlap that is still left, or two lines less than 4 px apart over more than 24 px, as the problem `line-overlap` with the names of both lines, so that `No further check is needed.` is not printed for a diagram that has one; when choosing between layouts an overlap counts worse than a crossing. `sysml diagrams check` applies the same rule to the stored routes.
 
 - Satisfied by: EdgeRouting, DiagramCheck, Renderer
 
-1.126.1 **DED-128.1 TwoLinesShareAHeightInTheHeadersOfTheirNodes** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack::TwoLinesShareAHeightInTheHeadersOfTheirNodes -->
+1.127.1 **DED-128.1 TwoLinesShareAHeightInTheHeadersOfTheirNodes** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack::TwoLinesShareAHeightInTheHeadersOfTheirNodes -->
 
 WHEN one line ends at the height at which another line starts, over 100 px, in the layout of a requirements diagram THEN one of them runs at another height, no stretches of two lines overlap by more than 2 px, and the diagram is ok
 
-1.126.2 **DED-128.2 AnOverlapThatCannotBeRemoved** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack::AnOverlapThatCannotBeRemoved -->
+1.127.2 **DED-128.2 AnOverlapThatCannotBeRemoved** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack::AnOverlapThatCannotBeRemoved -->
 
 WHEN two stored routes run on one track over 40 px THEN both are drawn as stored, and the bar and `sysml diagrams check` report `line-overlap` with the names of the two lines
 
-1.126.3 **DED-128.4 TwoLinesThatLookLikeOne** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack::TwoLinesThatLookLikeOne -->
+1.127.3 **DED-128.4 TwoLinesThatLookLikeOne** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack::TwoLinesThatLookLikeOne -->
 
 WHEN two lines run 2 px apart over 80 px in an automatic layout THEN one of them moves so that they are 8 px apart; when both are stored routes they stay and the bar and `sysml diagrams check` report `line-overlap`; at 4 px or more nothing is reported
 
-1.126.4 **DED-128.3 MoreLinesThanVertices** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack::MoreLinesThanVertices -->
+1.127.4 **DED-128.3 MoreLinesThanVertices** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack::MoreLinesThanVertices -->
 
 WHEN two lines leave the same vertex of a decision diamond that has more lines than vertices and part within 24 px THEN no `line-overlap` is reported; when they would run together farther, one turns off or steps aside there
 
-1.127 **DED-116 QuickHandleClickAndKeyboard** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::QuickHandleClickAndKeyboard -->
+1.128 **DED-130 TheFrameTextStandsAtTheTopOfTheFrame** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::TheFrameTextStandsAtTheTopOfTheFrame -->
+
+The text of a diagram frame (`frame.legend`) SHALL be drawn below the title tab with room between them, left aligned and before the elements, above every element, line, lane and group outline. The frame SHALL grow upwards for it: no element moves, and a diagram without frame text SHALL be drawn as before. Click, double-click, right-click and Properties on the text SHALL work as before, also with several lines. The banner SHALL stay outside the frame. The editor, exports, the Markdown preview and the web viewer SHALL show it in the same place, and fit SHALL show the whole frame.
+
+- Satisfied by: Renderer
+
+1.128.1 **DED-130.1 FrameTextAboveTheDrawing** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::TheFrameTextStandsAtTheTopOfTheFrame::FrameTextAboveTheDrawing -->
+
+WHEN a diagram has frame text THEN the text stands between the title tab and the first element, the frame's lower edge and every element are where they are without the text, and the frame's upper edge is higher by the height of the text
+
+1.129 **DED-131 EveryCompartmentRowAndTheDescriptionCanBeSelected** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::EveryCompartmentRowAndTheDescriptionCanBeSelected -->
+
+A click on a row of any compartment that stands for a named element (parts, attributes, items, ports, actions, states, parameters, decides and the like) SHALL select that element as a click on a part row does: a dashed outline, and Properties shows that element with the same locks (inherited, library, read-only). Edits in Properties and Go to Definition SHALL reach that element. A click on the description SHALL outline the description, and Properties SHALL bring the Documentation field of the node into view without taking the focus. A row with no element of its own, or whose name leads to another element (two features with one name), SHALL select the node. While a row is selected, Delete, Alt+Delete, copy, duplicate and Enter SHALL change nothing and say that the row and not the box is selected, and F2 SHALL go to its name in Properties; while the description is selected, Delete and Alt+Delete SHALL do the same and F2 SHALL edit the description. A right-click SHALL select the node, which its menu acts on. A row whose element is renamed SHALL stay selected. Dragging from a row SHALL still move the node. A selected row SHALL be said to a screen reader by kind and name, and `sysml_get_editor_context` SHALL report its element (`selectedPart`). Composition lines SHALL still start only at part rows, and the layout, exports, the Markdown preview and the web viewer SHALL NOT change.
+
+- Satisfied by: DiagramViewModel, Renderer, PaletteAndProperties
+
+1.129.1 **DED-131.1 AttributeRow** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::EveryCompartmentRowAndTheDescriptionCanBeSelected::AttributeRow -->
+
+WHEN the user clicks the row `speed : Real` of the attributes compartment THEN the row has a dashed outline and Properties shows the attribute `speed`
+
+1.129.2 **DED-131.2 Description** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::EveryCompartmentRowAndTheDescriptionCanBeSelected::Description -->
+
+WHEN the user clicks the description of a node THEN the description is outlined, Properties shows the node and its Documentation field is in view, and the focus stays on the canvas
+
+1.129.3 **DED-131.3 DeleteWithARowSelected** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::EveryCompartmentRowAndTheDescriptionCanBeSelected::DeleteWithARowSelected -->
+
+WHEN the row `speed : Real` is selected and the user presses Delete THEN the node stays on the diagram and a notice says that a row is selected, not the box
+
+1.130 **DED-116 QuickHandleClickAndKeyboard** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::QuickHandleClickAndKeyboard -->
 
 Clicking a handle SHALL create the first picker item one grid step away in that direction, connected, with its name selected for rename. With one node selected, Alt+Arrow SHALL do the same for that side and Alt+Shift+Arrow SHALL open the picker; in the picker Up, Down and Tab SHALL move, Enter SHALL choose and Escape SHALL cancel. Focus SHALL move to the new node.
 
 - Satisfied by: Renderer, DiagramViewModel
 
-1.127.1 **DED-116.1 KeyboardChain** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::QuickHandleClickAndKeyboard::KeyboardChain -->
+1.130.1 **DED-116.1 KeyboardChain** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::QuickHandleClickAndKeyboard::KeyboardChain -->
 
 WHEN an action is selected and the user presses Alt+Down, then Alt+Shift+Down and chooses Final THEN a second action follows the first, then a final node follows it, each connected
 
-1.128 **DED-117 SequenceViewQuickHandles** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::SequenceViewQuickHandles -->
+1.131 **DED-117 SequenceViewQuickHandles** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::SequenceViewQuickHandles -->
 
 A lifeline SHALL show handles; dragging one down to empty canvas SHALL offer a lifeline to add and write a message to it ordered after the previous message; dropping on another lifeline SHALL write a message to it; a click SHALL write a message to the nearest lifeline on that side. The vertical order of messages SHALL always reflect the model's time order.
 
 - Satisfied by: Renderer, AutoLayout, BehaviourEdits
 
-1.128.1 **DED-117.1 MessageToANewLifeline** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::SequenceViewQuickHandles::MessageToANewLifeline -->
+1.131.1 **DED-117.1 MessageToANewLifeline** (requirement) <!-- qn: ReqDiagramEditor::DiagramEditorCapability::SequenceViewQuickHandles::MessageToANewLifeline -->
 
 WHEN the user drags from the handle of lifeline `driver` to empty canvas and chooses part `vehicle` THEN `vehicle` is shown as a lifeline and a message from `driver` to `vehicle` is written after the previous message

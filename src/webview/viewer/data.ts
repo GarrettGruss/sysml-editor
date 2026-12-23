@@ -23,7 +23,7 @@ export interface InsideData {
 }
 
 /** One level of the path above a diagram: the owners of its root. `to` lists the diagrams that are rooted at the level's element. */
-export interface PathData { label: string; qualifiedName?: string; to?: string[] }
+export interface PathData { label: string; qualifiedName?: string; to?: string[]; /** The title of the diagram itself, after an element that has several (#1032). */ title?: true }
 
 /** A diagram Go Up can open and the node to select in it. */
 export interface ParentData { diagram: string; node?: string }

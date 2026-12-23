@@ -224,12 +224,35 @@
      "lines": [
       "deleteConfirmed : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "deleteConfirmed",
+        "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::deleteConfirmed",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::deleteConfirmed"
+      }
+     },
      "title": "attributes"
     },
     {
      "lines": [
       "confirmed"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "confirmed",
+        "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::confirmed"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::confirmed"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -320,12 +343,35 @@
      "lines": [
       "editIsAllowed : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "editIsAllowed",
+        "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::editIsAllowed",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::editIsAllowed"
+      }
+     },
      "title": "attributes"
     },
     {
      "lines": [
       "editAllowed"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "editAllowed",
+        "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::editAllowed"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::editAllowed"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -416,12 +462,35 @@
      "lines": [
       "replaceConfirmed : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "replaceConfirmed",
+        "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::replaceConfirmed",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::replaceConfirmed"
+      }
+     },
      "title": "attributes"
     },
     {
      "lines": [
       "confirmed"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "confirmed",
+        "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::confirmed"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::confirmed"
+      }
+     },
      "title": "decides"
     }
    ],

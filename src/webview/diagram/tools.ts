@@ -157,6 +157,7 @@ export class Tools {
     this.searchClear.addEventListener("click", () => { this.search(""); this.searchInput.focus(); });
     this.searchRow.append(this.searchInput, this.searchClear);
     this.noMatch.hidden = true;
+    this.noticeLine.hidden = true; // Shown only while it has text (#1027).
     this.palette.setAttribute("role", "toolbar");
     this.palette.setAttribute("aria-label", "Palette");
     this.props.setAttribute("role", "region");
@@ -355,6 +356,18 @@ export class Tools {
     this.build(node);
   }
 
+  /** Put the focus on the name of the shown element, to rename it. False when Properties is hidden or the name cannot be edited. */
+  focusName(): boolean {
+    const i = this.inputs.get("name");
+    if (!i || i.disabled || this.props.hasAttribute("hidden")) return false;
+    i.focus();
+    i.select();
+    return true;
+  }
+
+  /** Bring a field of the shown element into view, without taking the focus (#1034). */
+  revealField(field: Field): void { this.inputs.get(field)?.scrollIntoView?.({ block: "nearest" }); }
+
   /** Show the fields of the selected frame, legend or banner. */
   setFrameSelection(vm: ViewModel, part: FramePart): void {
     this.shown = undefined;
@@ -449,6 +462,17 @@ export class Tools {
     const group = commonGroup(this.groups, ids);
     if (!group) return;
     this.body.append(...this.groupRows(group, ids));
+    this.focusGroupField(focused);
+  }
+
+  /** A layout group selected by its outline (#1029): its Layout group section, also for a group with one member and for a group in a group. */
+  setGroupSelection(vm: ViewModel, gid: string): void {
+    const focused = this.focusedGroupField();
+    this.showNothing("A layout group is selected.");
+    this.groups = vm.kind === "sequence" || vm.swimlanes ? [] : vm.groups ?? [];
+    const group = this.groups.find((g) => g.id === gid);
+    if (!group) return;
+    this.body.append(...this.groupRows(group, nodesOf(this.groups, gid)));
     this.focusGroupField(focused);
   }
 

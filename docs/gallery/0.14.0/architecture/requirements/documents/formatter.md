@@ -1,4 +1,4 @@
-_Exported from package `ReqFormatter` on 2026-12-22T23:40:42Z. A snapshot: regenerate it to refresh._
+_Exported from package `ReqFormatter` on 2026-12-23T21:36:06Z. A snapshot: regenerate it to refresh._
 
 # ReqFormatter <!-- qn: ReqFormatter -->
 

@@ -64,15 +64,21 @@ export function pointerTests(c: Ctx): Test[] {
       }
     })],
 
-    ["#469 the quick-connect squares stay while the real pointer travels from the node to each of them", r.withPointer("lamp-state-transition.sysmld", "tmp-ptr-handles.sysmld", async (f, mouse) => {
+    ["#469 #1036 the quick-connect squares show on the selected node only, stay while the pointer is elsewhere, and a press on each starts a line", r.withPointer("lamp-state-transition.sysmld", "tmp-ptr-handles.sysmld", async (f, mouse) => {
       const n = (await states(f))[0]!;
       const sysmlBefore = readFileSync(r.uriOf("states.sysml").fsPath);
       const from = await r.at(f, mouse, r.centre(n));
       await mouse.move(from);
       const sq = async (side: string) => mouse.eval<{ x: number; y: number } | null>(`(() => { const e = document.querySelector('[data-connect-handle="${side}"]'); if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; })()`);
+      assert.ok(!(await sq("R")), "hovering a node that is not selected shows no squares");
+      await mouse.click(from);
+      await c.eventually(async () => assert.ok(await sq("R"), "the squares show on the selected node"), "squares shown");
+      await mouse.move({ x: 2, y: 2 });
+      assert.ok(await sq("R"), "the squares stay while the pointer is elsewhere");
       for (const side of ["R", "L", "U", "D"]) {
+        if (!(await sq(side))) await r.gesture(f, { kind: "select", id: n.id });
         await mouse.move(from);
-        await c.eventually(async () => assert.ok(await sq(side), "the squares show while hovering the node"), "squares shown");
+        await c.eventually(async () => assert.ok(await sq(side), "the squares are shown"), "squares shown");
         const target = (await sq(side))!;
         await mouse.hoverThenMove(from, target, 2);
         const now = await sq(side);

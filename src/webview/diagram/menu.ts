@@ -32,7 +32,7 @@ export function showMenu<A extends string>(host: HTMLElement, x: number, y: numb
     b.textContent = it.label;
     if (it.key !== undefined) { b.dataset.key = it.key; b.setAttribute("aria-keyshortcuts", it.key.replace("Ctrl", "Control").replace("Cmd", "Meta")); }
     if (it.disabled) b.setAttribute("aria-disabled", "true");
-    b.addEventListener("click", () => { if (it.disabled) return; close(); onPick(it.action); });
+    b.addEventListener("click", () => { if (b.getAttribute("aria-disabled") === "true") return; close(); onPick(it.action); });
     menu.append(b);
     buttons.push(b);
   }
@@ -55,6 +55,11 @@ export function showMenu<A extends string>(host: HTMLElement, x: number, y: numb
   buttons[0]?.focus();
 }
 
+/** An item of the open menu can, or can no longer, be used. Nothing happens when no menu with that item is open. */
+export function setMenuItemDisabled(label: string, disabled: boolean): void {
+  for (const b of document.querySelectorAll<HTMLButtonElement>(".ctx-menu button")) if (b.textContent === label) { if (disabled) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled"); }
+}
+
 /** The menu item for a compartment: "Hide X" while it is shown, "Show X" while it is hidden. */
 export function compartmentLabel(t: string, shown: boolean): string {
   return `${shown ? "Hide" : "Show"} ${t === "doc" ? "Description" : t.charAt(0).toUpperCase() + t.slice(1)}`;
@@ -67,9 +72,9 @@ export function relatePair(selection: readonly string[], id: string, resolved: (
 }
 
 /** The drill-down items that start a node menu, with their keys (D184): Open Inside, Go Up (disabled without a parent diagram) and, for a resolved node, Shown In. */
-export function drillItems(canGoUp: boolean, resolved: boolean): MenuItem<"openInside" | "goUp" | "shownIn">[] {
+export function drillItems(canGoUp: boolean, resolved: boolean, canOpenInside = true): MenuItem<"openInside" | "goUp" | "shownIn">[] {
   return [
-    { label: "Open Inside", action: "openInside", key: "Enter" },
+    { label: "Open Inside", action: "openInside", key: "Enter", disabled: !canOpenInside },
     { label: "Go Up", action: "goUp", key: "Shift+Enter", disabled: !canGoUp },
     ...(resolved ? [{ label: "Shown In\u2026", action: "shownIn" as const }] : []),
   ];

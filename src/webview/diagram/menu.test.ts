@@ -34,6 +34,10 @@ describe("drillItems", () => {
     expect(items.map((i) => i.key)).toEqual(["Enter", "Shift+Enter", undefined]);
     expect(items.every((i) => !i.disabled)).toBe(true);
   });
+  it("disables Open Inside where nothing can be opened (#1033)", () => {
+    expect(drillItems(true, true, false).find((i) => i.action === "openInside")!.disabled).toBe(true);
+    expect(drillItems(true, true).find((i) => i.action === "openInside")!.disabled).toBe(false);
+  });
   it("disables Go Up without a parent and leaves Shown In out of an unresolved node", () => {
     const items = drillItems(false, false);
     expect(items.find((i) => i.action === "goUp")!.disabled).toBe(true);

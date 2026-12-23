@@ -142,12 +142,35 @@
      "lines": [
       "editIsAllowed : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "editIsAllowed",
+        "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::editIsAllowed",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::editIsAllowed"
+      }
+     },
      "title": "attributes"
     },
     {
      "lines": [
       "editAllowed"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "editAllowed",
+        "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::editAllowed"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::editAllowed"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -342,12 +365,35 @@
      "lines": [
       "textIsUnchanged : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "textIsUnchanged",
+        "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::textIsUnchanged",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::textIsUnchanged"
+      }
+     },
      "title": "attributes"
     },
     {
      "lines": [
       "textStillFits"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "textStillFits",
+        "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::textStillFits"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::textStillFits"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -431,6 +477,58 @@
       "existingPicked : Boolean",
       "newPicked : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "nothingInside",
+        "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::nothingInside",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::nothingInside"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "severalDiagrams",
+        "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::severalDiagrams",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::severalDiagrams"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "oneDiagram",
+        "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::oneDiagram",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::oneDiagram"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "existingPicked",
+        "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::existingPicked",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::existingPicked"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "newPicked",
+        "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::newPicked",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::newPicked"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -438,6 +536,26 @@
       "whatIsInside",
       "pickedDiagram"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "whatIsInside",
+        "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::whatIsInside"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::whatIsInside"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "pickedDiagram",
+        "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::pickedDiagram"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::DrillDownFlow::pickedDiagram"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -517,12 +635,35 @@
      "lines": [
       "parentKnown : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "parentKnown",
+        "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::parentKnown",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::parentKnown"
+      }
+     },
      "title": "attributes"
     },
     {
      "lines": [
       "hasParent"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "hasParent",
+        "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::hasParent"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::hasParent"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -636,6 +777,28 @@
       "editorHasUnsavedChanges : Boolean",
       "moreDiagramsInList : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "editorHasUnsavedChanges",
+        "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::editorHasUnsavedChanges",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::editorHasUnsavedChanges"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "moreDiagramsInList",
+        "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::moreDiagramsInList",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::moreDiagramsInList"
+      }
+     },
      "title": "attributes"
     },
     {
@@ -643,6 +806,26 @@
       "diagramHasUnsavedEdits",
       "moreDiagrams"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "diagramHasUnsavedEdits",
+        "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::diagramHasUnsavedEdits"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::diagramHasUnsavedEdits"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "moreDiagrams",
+        "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::moreDiagrams"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::moreDiagrams"
+      }
+     },
      "title": "decides"
     }
    ],
@@ -826,12 +1009,35 @@
      "lines": [
       "diagramIsClean : Boolean"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "diagramIsClean",
+        "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::diagramIsClean",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::diagramIsClean"
+      }
+     },
      "title": "attributes"
     },
     {
      "lines": [
       "hasUnsavedChanges"
      ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "hasUnsavedChanges",
+        "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::hasUnsavedChanges"
+       },
+       "qualifiedName": "FlowDiagramAuthoring::KeepDiagramEditsWhenFileChangesOnDiskFlow::hasUnsavedChanges"
+      }
+     },
      "title": "decides"
     }
    ],

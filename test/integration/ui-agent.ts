@@ -1,5 +1,5 @@
 import * as assert from "node:assert";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import type { Ctx } from "./diagram-interaction.js";
@@ -635,6 +635,17 @@ export function uiAgentTests(c: Ctx): Test[] {
       type Drill = { opened: string; unsaved: boolean; breadcrumb?: Level[]; markers?: string[]; prompts: { id: number; kind: string; items?: string[] }[]; selected: string[] };
       const step = async (path: string, gesture: object) => await g(path, gesture) as unknown as Drill;
       const a = "tmp-ui-a.sysmld";
+      // The path has a title level when its element has several diagrams (#1032): the diagrams of the tests before this one must be gone first.
+      // The "Model edits" test ends with a delete from the model; the write that takes the node out of its diagram can land after its cleanup and make the file again.
+      rmSync(abs("tmp-ui-ed.sysmld"), { force: true });
+      const others = async () => ({
+        listed: ((ok(await call("sysml_list_diagrams", {}), "list").json.diagrams ?? []) as { path: string; root?: string }[]).filter((d) => d.root === "UiFleet").map((d) => d.path),
+        onDisk: readdirSync(abs(".")).filter((f) => f.endsWith(".sysmld") && /"root": *"UiFleet"/.test(readFileSync(abs(f), "utf8"))),
+        path: (await state() as unknown as { diagrams: { path: string; breadcrumb: Level[] }[] }).diagrams.find((d) => d.path === a)?.breadcrumb.map((l) => l.label),
+      });
+      await step(a, { kind: "flush" });
+      let seenOthers: Awaited<ReturnType<typeof others>> | undefined;
+      await waitFor(async () => (seenOthers = await others()).path?.join() === "UiFleet", 10000, "UiFleet has one diagram").catch(() => assert.fail(`UiFleet has another diagram: ${JSON.stringify(seenOthers)}`));
       const inside = await step(a, { kind: "openInside", id: "n3" });
       assert.match(inside.opened, /Destroyer.*\.sysmld$/);
       assert.strictEqual(inside.unsaved, true);
@@ -662,6 +673,30 @@ export function uiAgentTests(c: Ctx): Test[] {
       const back = await step("tmp-ui-f2.sysmld", { kind: "breadcrumb", label: "UiFleet" });
       assert.deepStrictEqual([back.opened, back.selected], [a, ["n2"]]);
       assert.ok(back.markers?.includes("n2"), `markers: ${JSON.stringify(back.markers)}`);
+    })],
+
+    ["Open Inside on a parameter pin drawn from the model is not answered with the text about a line (#1033)", withUi(async () => {
+      const model = "tmp-uipin.sysml", file = "tmp-uipin.sysmld";
+      writeFileSync(abs(model), "package UiPin { action def Run { in item crate; first start; then done; } }\n");
+      await vscode.workspace.openTextDocument(uriOf(model));
+      await waitFor(() => api.model.index.findByQualifiedName("UiPin::Run").length > 0, 30000, "the model is indexed");
+      writeFileSync(abs(file), JSON.stringify({ version: 1, kind: "actionFlow", root: "UiPin::Run", sources: [model], nodes: [{ id: "n1", ref: "UiPin::Run" }], edges: [] }, null, 2) + "\n");
+      const notes: string[] = [];
+      api.diagram.setUi({ notify: (m: string) => { notes.push(m); }, fail: async () => undefined, pick: async () => undefined });
+      try {
+        await g(file, { kind: "select", id: "n1" });
+        // The new language of .sysmld files (#1038) leaves the diagram editor as the default editor.
+        assert.strictEqual((await state()).activeEditor?.kind, "diagram");
+        assert.strictEqual((await vscode.workspace.openTextDocument(uriOf(file))).languageId, "sysmld");
+        const pin = "pin:n1:crate";
+        const r = await g(file, { kind: "openInside", id: pin }) as unknown as { opened: string; prompts: unknown[] };
+        assert.strictEqual(r.opened, file, "no other diagram opened");
+        assert.deepStrictEqual(r.prompts, []);
+        assert.ok(notes.every((n) => !/not a line|Select a node/i.test(n)), `a pin is a node, not a line: ${JSON.stringify(notes)}`);
+      } finally {
+        await closeEditors();
+        for (const f of [model, file]) rmSync(abs(f), { force: true });
+      }
     })],
 
     ["Tree New File and New Folder through sysml_ui_tree and sysml_ui_answer; a name in use is refused and the box stays open", withUi(async () => {

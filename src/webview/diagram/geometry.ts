@@ -22,7 +22,7 @@ export const TAB_PAD = 6;
 export const tabWidth = (textW: number, boxW: number): number => Math.min(boxW, Math.ceil(textW) + 2 * TAB_PAD);
 
 export type RowKind = "keyword" | "label" | "doc" | "ctitle" | "cline" | "icline" | "warn";
-export interface Row { kind: RowKind; text: string; /** Baseline y within the node. */ y: number; style: TextStyle; /** Drawn left-aligned in the name tab of a package, not in the body. */ tab?: boolean; /** A row of a parts compartment: the part usage it stands for (issue 681). */ ref?: string }
+export interface Row { kind: RowKind; text: string; /** Baseline y within the node. */ y: number; style: TextStyle; /** Drawn left-aligned in the name tab of a package, not in the body. */ tab?: boolean; /** A row of a compartment: the element it stands for (issues 681, 1034). Only a part row anchors a composition line. */ ref?: string }
 export interface BoxContent {
   /** Natural width and height to hold all text. */
   w: number;
@@ -272,8 +272,14 @@ export function countOutsideParent(vm: ViewModel, abs: ReadonlyMap<string, Box>)
   return count;
 }
 
-/** The boxes of the rows of a node's parts compartment, in the node's own coordinates: each is a diagram object of its own (issue 681). */
+/** The boxes of the rows of a node's compartments that stand for an element, in the diagram's coordinates: each is a diagram object of its own (issues 681, 1034). */
 export function partRows(n: VmNode, box: Box, measure: Measure): { ref: string; box: Box }[] {
   const c = describeBox(n, measure, box.w);
   return c.rows.filter((r) => r.ref !== undefined).map((r) => ({ ref: r.ref!, box: { x: box.x, y: box.y + r.y - 12, w: box.w, h: 16 } }));
+}
+
+/** The box of a node's description, in the diagram's coordinates (undefined without one): a click on it selects the description (#1034). */
+export function descriptionBox(n: VmNode, box: Box, measure: Measure): Box | undefined {
+  const a = describeBox(n, measure, box.w).docArea;
+  return a ? { x: box.x, y: box.y + a.y - 2, w: box.w, h: a.h + 4 } : undefined;
 }
