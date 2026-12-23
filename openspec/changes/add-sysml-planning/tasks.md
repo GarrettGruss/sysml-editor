@@ -6,11 +6,10 @@ Before group 1: v0.14.0 is released, and OQ1, OQ2 and OQ4 of `design.md` are ans
 
 ## 1. Conventions and library
 Touches: `architecture/planning/` (new), `architecture/logical/CONVENTIONS.md`, `architecture/README.md`, `architecture/tools/requirements/`.
-- [ ] 1.1 Bring the requirements of this change into the model, as for every open change: prefix `PLN` for `planning` in `h_spec.py` and `h_verify.py`, map lines, `h_gen.py`. Verify: `h_verify.py` reports 0 problems (until then it stops with "a change adds a capability without a prefix")
+- [ ] 1.1 In the pull request that brings this change into the deploy branch, because CI runs `h_verify.py` since #1028: bring the requirements of this change into the model, as for every open change: prefix `PLN` for `planning` in `h_spec.py` and `h_verify.py`, map lines, `h_gen.py`. Verify: `h_verify.py` reports 0 problems (until then it stops with "a change adds a capability without a prefix")
 - [ ] 1.2 `planning/library.sysml` with `ManagedRequirement`, `Decision`, `Task`; `planning/SYSML_VERSION` (D262, D265, D266, D269). Verify: `sysml check --strict` and `sysml physical check` on `architecture/` report nothing, with the released and with the built `sysml`
 - [ ] 1.3 `planning/decisions.sysml` with D260 to D272 as short records, linked to the `planning` requirements. Verify: `sysml export requirements Decisions --format md` shows each with its links
 - [ ] 1.4 A section "Planned work" in the conventions: status words, change of a requirement in force, decision, task, plan file, numbers, one example of each. Verify: the examples pass `sysml check --strict` in a scratch project
-- [ ] 1.5 Correct the sentence in the README that the model cannot drift from the requirements without a failing build
 
 ## 2. Planning script and CI
 Touches: `architecture/tools/plan.py` (new) with tests, `.github/workflows/ci.yml`.
@@ -18,7 +17,7 @@ Touches: `architecture/tools/plan.py` (new) with tests, `.github/workflows/ci.ym
 - [ ] 2.2 `plan.py check [--since REF]` with every rule of the spec. Verify: one test for each error of the requirements "Tasks deliver requirements", "Decision records", "Evidence for done" and "Errors in proposed changes", and one model without errors
 - [ ] 2.3 `plan.py since REF`. Verify: a test with two commits; run on the commit before b811ca71 and on b811ca71, and compare the answer with the diff of `openspec/specs` that this commit brought into the model
 - [ ] 2.4 The script works on a temporary copy with the `sysml` of `SYSML_VERSION` (D269). Verify: `git status` is empty after each command, in a test
-- [ ] 2.5 CI installs that release with `scripts/install.sh` and runs `plan.py check --since <base>`; `h_verify.py` runs in CI too. Verify: a pull request with a requirement without status fails, and is then closed
+- [ ] 2.5 CI installs that release with `scripts/install.sh` and runs `plan.py check --since <base>` (`h_verify.py` already runs there since #1028). Verify: a pull request with a requirement without status fails, and is then closed
 
 ## 3. `cli` moves, and the skill
 Touches: `architecture/logical/requirements/cli.sysml`, `openspec/specs/cli/` (deleted), `architecture/tools/requirements/`, two diagrams, `.claude/skills/sysml-planning/`, `CLAUDE.md`, `CONTRIBUTING.md`.
@@ -50,7 +49,7 @@ Touches: `crates/sysml-physical/src/check.rs`, `docs/`.
 
 ## 8. Result of the pilot, and the plan for the commands
 Touches: `architecture/planning/`.
-- [ ] 8.1 Summary for the maintainer: what the notes of group 4 show, which rules and steps go, which commands are needed. Verify: he decides to go on, to change or to go back
+- [ ] 8.1 Summary for the maintainer: what the notes of group 4 show, which rules and steps go, which commands are needed. Verify: the maintainer decides to go on, to change or to go back
 - [ ] 8.2 Plan in the model, by the skill, for the crate `sysml-planning` with only those commands, the library and skill as part of the product, and the way in from the extension (D271). Verify: `plan.py check` passes and the maintainer approves the plan
 - Its work is done as tasks of that plan, not of this file. When `sysml planning` is released, it replaces `plan.py`.
 

@@ -2,7 +2,7 @@
 
 ## Why
 
-Every requirement of this project exists twice: in `openspec/specs` and, word for word, in the SysML model of `architecture/`. The model says more (which part satisfies a requirement), OpenSpec says what is planned and why, and nothing in CI compares the two. The maintainer decided on 2026-12-23 (#1042) that the model becomes the only place, with an extension of our own; OpenSpec is not changed or forked.
+Every requirement of this project exists twice: in `openspec/specs` and, word for word, in the SysML model of `architecture/`. The model says more (which part satisfies a requirement), OpenSpec says what is planned and why. CI compares the two since v0.14.0, so every change of a requirement is written in one and generated into the other. The maintainer decided on 2026-12-23 (#1042) that the model becomes the only place, with an extension of our own; OpenSpec is not changed or forked.
 
 The model cannot take over today. It has no agreed way to say that a requirement is planned, that a requirement in force will change, or why it exists, and a planned function fails CI.
 

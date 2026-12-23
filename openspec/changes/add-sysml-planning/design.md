@@ -244,7 +244,7 @@ Order in `tasks.md`: conventions, script, `cli` with the skill (groups 1 to 3); 
 
 ## Open Questions
 
-For the maintainer; the tasks use the default until he decides otherwise.
+For the maintainer; the tasks use the default until they decide otherwise.
 
 - **OQ1: May tests be named in the model?** On 2026-12-18 tests were ruled out of it. Without them `done` rests on the reviewer. *Default:* yes, only for requirements that are finished or changed from the pilot on.
 - **OQ2: Does a plan need the maintainer's approval, although agents may merge into deploy branches?** *Default:* yes, for plans only.
