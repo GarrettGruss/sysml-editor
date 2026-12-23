@@ -424,7 +424,7 @@ Every connection tool SHALL show a dashed orthogonal preview with an arrowhead f
 - **THEN** the preview is removed and nothing is written
 
 ### Requirement: Quick-connect handles
-Hovering a state or an Action Flow node SHALL show a small box at the middle of each side. Dragging from one SHALL start a connection leaving from that side with the ghost line. Dropping on a node SHALL write the transition or succession like the palette tool. This is a model edit, saved at once.
+A state or an Action Flow node SHALL show a small box at the middle of each side while it is the one selected node, by mouse or keyboard, wherever the pointer is; the pointer over another node SHALL show nothing, and a press on a node that is not selected SHALL select it and never start a line. No handles SHALL show with several nodes, a line, a compartment row, the frame or a group selected, while a palette tool is active, or when quick handles are off. A handle and a resize handle of the same node SHALL stay apart, and a press SHALL reach the one it is on, also when zoomed out. On a selected lifeline the handle SHALL follow the pointer's height while the pointer is over the lifeline. Dragging from one SHALL start a connection leaving from that side with the ghost line. Dropping on a node SHALL write the transition or succession like the palette tool. This is a model edit, saved at once.
 
 #### Scenario: Handle to another state
 - **WHEN** the user drags from the right handle of `idle` onto `running`
@@ -856,11 +856,15 @@ Ctrl, Cmd or Shift click SHALL add an unselected node or line to the selection a
 - **THEN** the transition is added to the selection, and a second Shift+click removes it
 
 ### Requirement: Quick-connect handles stay reachable
-The quick-connect squares SHALL stay visible while the pointer moves from the node to a square, and dragging one SHALL start a transition or succession.
+The quick-connect squares of the selected node SHALL stay visible while the pointer moves from the node to a square or anywhere else, and dragging one SHALL start a transition or succession.
 
-#### Scenario: Hover then drag
-- **WHEN** the pointer moves from a state's centre to a square in small steps and drags
+#### Scenario: Select, then drag
+- **WHEN** a state is selected, the pointer moves from its centre to a square in small steps and drags
 - **THEN** the squares stay visible during the move and a transition is started
+
+#### Scenario: Hover shows nothing
+- **WHEN** the pointer rests over a state that is not selected
+- **THEN** no square is shown, and a press there selects the state and starts no line
 
 ### Requirement: Outside click confirms a route
 After a route or handle drag on a transition, a click on empty canvas, inside or outside the enclosing frame, SHALL confirm the new route.

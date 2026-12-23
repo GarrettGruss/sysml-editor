@@ -30,7 +30,7 @@ import { markerAt, markerRect, markerSvg, pinShift, type MarkerSpec } from "./ma
 import { labelHit, layoutAt, moveBox, resizeBox, toggleWrap, type LabelLayout } from "./labels.js";
 import { addBend, adjustRoute, staleRoute, moveEndToSnap, dragBend, dragSegment, isHorizontal, routeHandleAt, keepSnapPoints, segmentAt, snapRouteEnds } from "./route-edit.js";
 import { clean, pickEdge, routeFits, type Side } from "./routing.js";
-import { afterIndexOf, landingIndex, lifelineHandle, messageRowYs, ordinalOf, defaultNodeSize, handleOwner, endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleKey, handleKeyActs, handleRelation, handleSides, hasHandles, inHandleZone, lineRelation, nearestLifeline, pickerKey, sideAt, successorPlacement } from "./connect.js";
+import { afterIndexOf, landingIndex, lifelineHandle, messageRowYs, ordinalOf, defaultNodeSize, endProblem, ghostRoute, ghostSvg, handleBoxesOf, handleKey, handleKeyActs, handleRelation, handleSides, hasHandles, lineRelation, nearestLifeline, pickerKey, sideAt, successorPlacement } from "./connect.js";
 import { handlePickerItems, quickBarItems, type PaletteItem } from "../../diagram/palette.js";
 import { buildScene } from "./scene.js";
 import { looksLikeShorthand, parseShorthand } from "../../shared/shorthand-parse.js";
@@ -128,8 +128,6 @@ export class SvgRenderer implements DiagramRenderer {
   private cg?: ConnGesture;
   /** The quick bar over the end of a line released on empty canvas, and the line it belongs to. */
   private quick?: { el: HTMLElement; at: Pt; items: string[]; source: string; relation: "succession" | "transition"; side?: Side };
-  /** The node whose quick-connect handles show (the pointer is over it or over a handle). */
-  private handleNode?: string;
   /** The pointer height over the lifeline whose handle shows (issue 680): the handle sits on the dashed line at this height. */
   private handleY?: number;
   /** A node a handle gesture asked the host to create: when it appears its name opens for rename (D151), until the deadline. */
@@ -245,7 +243,6 @@ export class SvgRenderer implements DiagramRenderer {
     // An open connection survives a re-render while its source (and, for a moved line end, the line) still exists.
     const g = this.cg;
     if (!(g && this.scene.get(g.source) && (g.kind !== "reconnect" || viewModel.edges.some((e) => e.id === g.edge)))) this.dropConnect();
-    else this.handleNode = undefined;
     this.tools.setDiagram(viewModel);
     // An input for a new element belongs to the ghost, not to a node: a redraw (the host's layout answer, a file change) leaves it open.
     // One on a node stays while that node does.
@@ -2861,7 +2858,13 @@ export class SvgRenderer implements DiagramRenderer {
     this.quick = undefined;
     this.tip.hidden = true;
     this.svg.style.cursor = "";
-    this.handleNode = undefined;
+  }
+
+  /** Select `id` alone, as a click on it does: its quick handles show only then (#1036). */
+  private selectOnly(id: string): void {
+    this.selectedRow = undefined; this.selectedFrame = undefined; this.selectedGroup = undefined; this.selectedEdge = undefined; this.selectedContext = false; this.lassoEdges.clear();
+    this.ia.setSelection([id], true);
+    this.repaint();
   }
 
   /** A line drawn from a quick-connect handle leaves from that side: write the route once the host has added the line. */
@@ -2877,27 +2880,20 @@ export class SvgRenderer implements DiagramRenderer {
     this.emitEdge("Route", { id: e.id, points: pts.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 })) });
   }
 
-  /** Quick-connect handles: shown on the state or Action Flow node under the pointer. */
-  private handleGrace?: ReturnType<typeof setTimeout>;
+  /**
+   * Quick-connect handles show only on the one selected node (#1036). On a selected lifeline the handle follows the pointer's height while
+   * the pointer is over the lifeline or its handle (#680), and otherwise stands where the keyboard selection puts it.
+   */
   private hoverHandles(p: Pt): void {
-    const vm = this.vm;
-    if (!vm) return;
-    const cur = this.handleNode;
-    const box = cur !== undefined ? this.scene.get(cur)?.abs : undefined;
-    const id = handleOwner(vm, cur, hit(this.scene, p), box !== undefined && inHandleZone(box, p, this.handleSize()));
-    if (id !== undefined && id === cur && this.handleGrace !== undefined) { clearTimeout(this.handleGrace); this.handleGrace = undefined; }
-    const lifeline = id !== undefined && vm.kind === "sequence" && vm.nodes.find((n) => n.id === id)?.shape === "lifeline";
-    if (lifeline && id === this.handleNode && this.handleY !== p.y) { this.handleY = p.y; this.repaintOverlay(); }
-    if (id === this.handleNode) return;
-    if (id === undefined && this.handleNode !== undefined) {
-      // A short grace before hiding covers a diagonal move towards a square.
-      this.handleGrace ??= setTimeout(() => { this.handleGrace = undefined; this.handleNode = undefined; this.repaintOverlay(); }, 200);
+    const id = this.handleHost(), vm = this.vm;
+    if (id === undefined || !vm || vm.kind !== "sequence" || vm.nodes.find((n) => n.id === id)?.shape !== "lifeline") {
+      if (this.handleY !== undefined) { this.handleY = undefined; this.repaintOverlay(); }
       return;
     }
-    if (this.handleGrace !== undefined) { clearTimeout(this.handleGrace); this.handleGrace = undefined; }
-    this.handleNode = id;
-    this.handleY = lifeline ? p.y : undefined;
-    this.repaintOverlay();
+    const hb = this.handleBoxOf(id, "R"), m = this.handleSize() / 2;
+    const onHandle = !!hb && p.x >= hb.x - m && p.x <= hb.x + hb.w + m && p.y >= hb.y - m && p.y <= hb.y + hb.h + m;
+    const y = hit(this.scene, p) === id || onHandle ? (onHandle && hit(this.scene, p) !== id ? this.handleY : p.y) : undefined;
+    if (y !== this.handleY) { this.handleY = y; this.repaintOverlay(); }
   }
 
   /** The height of a lifeline's part box, which carries no handle: the handle starts under it (issue 680). */
@@ -2918,11 +2914,10 @@ export class SvgRenderer implements DiagramRenderer {
   /** The message rows of the diagram, top to bottom. */
   private rowYs(): number[] { return this.vm ? messageRowYs(this.vm, this.drawn.routes) : []; }
 
-  /** The node whose handles show: the hovered one, or the one node selected with the keyboard (D152). */
+  /** The node whose handles show: the one selected node, by mouse or keyboard (D152, #1036). */
   private handleHost(): string | undefined {
-    if (this.handleNode !== undefined) return this.handleNode;
     const vm = this.vm;
-    if (!vm || this.svg.hasAttribute("data-pointer") || this.selectedEdge !== undefined || this.ia.selection.length !== 1 || this.tool) return undefined;
+    if (!vm || this.selectedEdge !== undefined || this.selectedRow !== undefined || this.selectedFrame !== undefined || this.selectedGroup !== undefined || this.selectedContext || this.lassoEdges.size > 0 || this.ia.selection.length !== 1 || this.tool) return undefined;
     const n = vm.nodes.find((x) => x.id === this.ia.selection[0]);
     return n && hasHandles(vm, n) ? n.id : undefined;
   }
@@ -3417,6 +3412,7 @@ export class SvgRenderer implements DiagramRenderer {
         if (g.side) {
           const box = this.scene.get(g.source)?.abs;
           if (!box) throw new Error(`no node ${g.source}`);
+          this.selectOnly(g.source);
           this.fire("pointermove", from, { buttons: 0 });
           const hb = this.handleBoxOf(g.source, g.side);
           if (!hb) throw new Error(`node ${g.source} has no ${g.side} handle`);
@@ -3431,6 +3427,7 @@ export class SvgRenderer implements DiagramRenderer {
       case "handleClick": {
         const box = this.scene.get(g.source)?.abs;
         if (!box) throw new Error(`no node ${g.source}`);
+        this.selectOnly(g.source);
         this.fire("pointermove", this.pointOn(g.source), { buttons: 0 });
         const hb = this.handleBoxOf(g.source, g.side);
         if (!hb) throw new Error(`node ${g.source} has no ${g.side} handle`);

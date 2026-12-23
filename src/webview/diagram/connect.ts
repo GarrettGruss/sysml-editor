@@ -107,9 +107,16 @@ export function handleSides(n: VmNode, b: Box): Side[] {
   return [...SIDES];
 }
 
-/** The four handle boxes (size `s`), at the middle of each side, just outside it so they never sit on a resize handle. */
+/**
+ * How far from the border the near edge of a quick handle of size `s` (10 / zoom) stands: just beyond the hit area of a resize handle at the
+ * middle of that side (`HANDLE_SIZE / zoom + 4` wide), at every zoom, so that a press reaches the one it is on (#1036).
+ */
+export function handleGap(s: number): number { return 0.4 * s + 3; }
+
+/** The four handle boxes (size `s`), at the middle of each side, outside it and clear of the resize handles. */
 export function handleBoxesOf(b: Box, s: number): Record<Side, Box> {
-  const at = (p: Pt, dx: number, dy: number): Box => ({ x: p.x + dx * s - s / 2, y: p.y + dy * s - s / 2, w: s, h: s });
+  const d = handleGap(s) + s / 2;
+  const at = (p: Pt, dx: number, dy: number): Box => ({ x: p.x + dx * d - s / 2, y: p.y + dy * d - s / 2, w: s, h: s });
   return { R: at(sidePoint(b, "R"), 1, 0), L: at(sidePoint(b, "L"), -1, 0), U: at(sidePoint(b, "U"), 0, -1), D: at(sidePoint(b, "D"), 0, 1) };
 }
 
@@ -160,12 +167,6 @@ export function nearestLifeline(from: { id: string; box: Box }, others: readonly
   return nearest(right) ?? nearest(left);
 }
 
-/** The hover zone of a node's quick-connect handles (D141): its box grown by the handle offset plus size, so the pointer can travel to a square without the handles vanishing. */
-export function inHandleZone(b: Box, p: Pt, s: number): boolean {
-  const m = 2 * s;
-  return p.x >= b.x - m && p.x <= b.x + b.w + m && p.y >= b.y - m && p.y <= b.y + b.h + m;
-}
-
 export function sideAt(b: Box, p: Pt, s: number, sides: readonly Side[] = SIDES): Side | undefined {
   const boxes = handleBoxesOf(b, s);
   return sides.find((k) => { const h = boxes[k]; return p.x >= h.x && p.x <= h.x + h.w && p.y >= h.y && p.y <= h.y + h.h; });
@@ -194,29 +195,12 @@ export function handleKeyActs(vm: ViewModel, n: VmNode | undefined, box: Box | u
 }
 
 /**
- * The node whose quick-connect handles show for a pointer at `hitId` (the innermost node under it). The current owner is kept only while the
- * pointer is over it, over one of its ancestors inside its handle zone (the handle squares sit on the parent), or in its zone over nothing;
- * a nested node with handles under the pointer always takes them from its container.
- */
-export function handleOwner(vm: ViewModel, current: string | undefined, hitId: string | undefined, inZone: boolean): string | undefined {
-  const byId = new Map(vm.nodes.map((n) => [n.id, n]));
-  const hitNode = hitId !== undefined ? byId.get(hitId) : undefined;
-  if (current !== undefined) {
-    if (hitId === current) return current;
-    let isAncestor = false;
-    for (let a = byId.get(current)?.parent, i = 0; a !== undefined && i < 100; a = byId.get(a)?.parent, i++) if (a === hitId) isAncestor = true;
-    if (inZone && (hitId === undefined || isAncestor || !(hitNode && hasHandles(vm, hitNode)))) return current;
-  }
-  return hitNode && hasHandles(vm, hitNode) ? hitNode.id : undefined;
-}
-
-/**
  * The single quick handle of a Sequence View lifeline (issue 680): a square on the dashed line at the pointer's height `y`, kept below the
  * part box and above the line's end. Undefined when the pointer is over the part box (it is not a point in time) .
  */
 export function lifelineHandle(box: Box, headH: number, y: number | undefined, s: number): Box | undefined {
   if (y !== undefined && y < box.y + headH) return undefined;
-  const lo = box.y + headH + s, hi = box.y + box.h - s / 2;
+  const lo = box.y + headH + s, hi = box.y + box.h - handleGap(s) - s / 2;
   const cy = Math.min(hi, Math.max(lo, y ?? box.y + headH + 3 * s));
   return { x: box.x + box.w / 2 - s / 2, y: cy - s / 2, w: s, h: s };
 }
