@@ -4088,7 +4088,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_diagram_editor {
-        // hash: 1e26626593d40a0e
+        // hash: 0b163218bd75b65e
         @CodeRef { path = "src/diagram/diagram-editor.ts"; symbol = "src/diagram/diagram-editor"; 'language' = "typescript"; }
     }
     part src_diagram_diagram_index {
@@ -4942,10 +4942,10 @@ package PhysicalModel {
         }
     }
     part src_diagram_view_model {
-        // hash: 2463b274a2804460
+        // hash: 6565783ac2d57582
         @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model"; 'language' = "typescript"; }
         action buildViewModel {
-            // hash: 86013f202205f698
+            // hash: 26661ff67d4ce933
             @CodeRef { path = "src/diagram/view-model.ts"; symbol = "src/diagram/view-model#buildViewModel"; 'language' = "typescript"; }
         }
         action edgeStyleOf {
@@ -8194,7 +8194,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_menu {
-        // hash: 5bd7c6b34590f098
+        // hash: 0ffe3c5aaf67d45b
         @CodeRef { path = "src/webview/diagram/menu.ts"; symbol = "src/webview/diagram/menu"; 'language' = "typescript"; }
         action compartmentLabel {
             // hash: 2001410ffc805472
@@ -8212,8 +8212,12 @@ package PhysicalModel {
             // hash: cdf2a090cf96ae59
             @CodeRef { path = "src/webview/diagram/menu.ts"; symbol = "src/webview/diagram/menu#relatePair"; 'language' = "typescript"; }
         }
+        action setMenuItemDisabled {
+            // hash: 9ce39f4ca55ed727
+            @CodeRef { path = "src/webview/diagram/menu.ts"; symbol = "src/webview/diagram/menu#setMenuItemDisabled"; 'language' = "typescript"; }
+        }
         action showMenu {
-            // hash: 4d59dd2faec00a55
+            // hash: aad5d86698764eca
             @CodeRef { path = "src/webview/diagram/menu.ts"; symbol = "src/webview/diagram/menu#showMenu"; 'language' = "typescript"; }
         }
     }
@@ -8322,7 +8326,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_renderer {
-        // hash: 442a7084e269a343
+        // hash: d4363c177a74da71
         @CodeRef { path = "src/webview/diagram/renderer.ts"; symbol = "src/webview/diagram/renderer"; 'language' = "typescript"; }
     }
     part src_webview_diagram_reveal {
@@ -8694,7 +8698,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_svg {
-        // hash: 0b16084fed263ddd
+        // hash: 8e219074b88159ee
         @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg"; 'language' = "typescript"; }
         action applyNodeStyles {
             // hash: dce45c925aa9fbef
@@ -8774,7 +8778,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_tools {
-        // hash: 7599344fa6241d09
+        // hash: c96dc0d606553695
         @CodeRef { path = "src/webview/diagram/tools.ts"; symbol = "src/webview/diagram/tools"; 'language' = "typescript"; }
         action refusal {
             // hash: c0872464cc35e61f

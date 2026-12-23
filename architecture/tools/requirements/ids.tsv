@@ -705,6 +705,7 @@ DED-130.1	diagram-editor	The frame text stands at the top of the frame :: Frame 
 DED-131	diagram-editor	Every compartment row and the description can be selected	
 DED-131.1	diagram-editor	Every compartment row and the description can be selected :: Attribute row	
 DED-131.2	diagram-editor	Every compartment row and the description can be selected :: Description	
+DED-131.3	diagram-editor	Every compartment row and the description can be selected :: Delete with a row selected	
 DFI-01	diagram-files	Separate diagram file	
 DFI-01.1	diagram-files	Separate diagram file :: Moving a node	
 DFI-01.2	diagram-files	Separate diagram file :: Deleting the diagram	

@@ -136,7 +136,7 @@ for k in keys:
 cs.append(Container('VsCodeKeybindings','The keyboard shortcuts of the extension.','vscode',kb))
 # languages, grammars, walkthroughs, other contributions
 lg=[]
-for l in C['languages']: lg.append(Entry('language '+l['id'],'VsCodeLanguage',f"The {l['aliases'][0]} language for {', '.join(l['extensions'])} files.",dict(id=l['id'],aliases=', '.join(l['aliases']),extensions=', '.join(l['extensions']),configuration=l['configuration']),pick(l['id'],['HighlightSyntax','DeclareContributions'],['package.json','src/extension.ts'],PROBLEMS)))
+for l in C['languages']: lg.append(Entry('language '+l['id'],'VsCodeLanguage',f"The {l['aliases'][0]} language for {', '.join(l['extensions'])} files.",dict(id=l['id'],aliases=', '.join(l['aliases']),extensions=', '.join(l['extensions']),configuration=l.get('configuration','(none)')),pick(l['id'],['HighlightSyntax','DeclareContributions'],['package.json','src/extension.ts'],PROBLEMS)))
 for g in C['grammars']: lg.append(Entry('grammar '+g['scopeName'],'VsCodeLanguage',f"The TextMate grammar that colours {g['language']} text.",dict(id=g['language'],aliases=g['scopeName'],extensions='',configuration=g['path']),pick(g['scopeName'],['HighlightSyntax','DeclareContributions'],['package.json','src/extension.ts'],PROBLEMS)))
 cs.append(Container('VsCodeLanguages','The languages and syntax grammars of the extension.','vscode',lg))
 wk=[]

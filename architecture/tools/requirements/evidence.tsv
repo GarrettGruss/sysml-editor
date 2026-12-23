@@ -7,32 +7,32 @@ ACC-02	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/relatio
 ACC-02	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/outline.ts	OutlineItem	10	the text outline of every drawn fact
 ACC-03	DiagramWebviewStructure::Keyboard	src/webview/diagram/key-modes.ts	placeSpot	45	keyboard modes in place of dragging
 ACC-03	DiagramWebviewStructure::Keyboard	src/webview/diagram/keymap.ts	KeyAction	8	the key map of the canvas
-ACC-03	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	applyMode	2261	the keyboard mode that replaces a drag is applied here
+ACC-03	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	applyMode	2332	the keyboard mode that replaces a drag is applied here
 ACC-04	DiagramWebviewStructure::Keyboard	src/webview/diagram/keymap.ts	keyAction	94	keys act only while the canvas has focus
-ACC-04	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	canvasKey	840	key handler on the canvas stops the default of Alt+Arrow
+ACC-04	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	canvasKey	909	key handler on the canvas stops the default of Alt+Arrow
 ACC-05	DiagramWebviewStructure::Gestures	src/webview/diagram/interaction.ts	stepTab	345	Tab moves along the order and leaves after the last item
-ACC-05	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	leaveContext	486	Tab and Shift+Tab leave the canvas after the last item
+ACC-05	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	leaveContext	525	Tab and Shift+Tab leave the canvas after the last item
 ACC-06	DiagramWebviewStructure::Keyboard	src/webview/diagram/keymap.ts	KEYMAP	18	+ - 0 and 1 as zoomIn, zoomOut, fit and actual size
-ACC-06	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	zoomBy	858	the zoom itself
+ACC-06	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	zoomBy	927	the zoom itself
 ACC-07	DiagramWebviewStructure::Gestures	src/webview/diagram/interaction.ts	tabOrder	320	the order: nodes in reading order, each node's lines after it
-ACC-07	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	stepTab	804	Tab order with lines after their source; Home and End
-ACC-08	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	edgeName(e, nodes)	1188	puts the name on the drawn line
+ACC-07	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	stepTab	845	Tab order with lines after their source; Home and End
+ACC-08	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	edgeName(e, nodes)	1254	puts the name on the drawn line
 ACC-08	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/spoken.ts	edgeName	29	the accessible name of a line
 ACC-09	DiagramWebviewStructure::Gestures	src/webview/diagram/interaction.ts	ContextMenu	701	Shift+F10 and the Menu key reach the item menu
 ACC-09	DiagramWebviewStructure::Keyboard	src/webview/diagram/menu.ts	showMenu	13	context menu from Shift+F10 and the Menu key
 ACC-10	DiagramWebviewStructure::Keyboard	src/webview/diagram/key-modes.ts	pickStep	10	selection mode with Tab and Shift+Space
 ACC-10	DiagramWebviewStructure::Keyboard	src/webview/diagram/keymap.ts	KEYMAP	18	Shift+Space starts a selection built by keyboard
-ACC-10	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	selectionItems	2037	Add to Selection and Remove from Selection menu items
+ACC-10	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	selectionItems	2108	Add to Selection and Remove from Selection menu items
 ACC-11	DiagramWebviewStructure::Gestures	src/webview/diagram/interaction.ts	stepTab	345	Tab moves the current item without selecting
 ACC-11	DiagramWebviewStructure::PageEntry	src/webview/diagram/diagram.css	.diagram:focus-visible	5	focus ring different from the selected mark
 ACC-12	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	setTool	222	which palette tool is active
-ACC-12	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	toolEnter	1884	toolEnter: Enter places the active tool's element in the selected container
+ACC-12	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	toolEnter	1954	toolEnter: Enter places the active tool's element in the selected container
 ACC-13	DiagramWebviewStructure::Gestures	src/webview/diagram/connect.ts	ghostRoute	27	the connection being built
-ACC-13	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	toolEnter	1884	toolEnter chooses source then target for a connection tool
+ACC-13	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	toolEnter	1954	toolEnter chooses source then target for a connection tool
 ACC-14	DiagramWebviewStructure::Keyboard	src/webview/diagram/key-modes.ts	arrowStep	17	every drag has a keyboard mode
-ACC-14	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	applyMode	2261	drag alternatives
+ACC-14	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	applyMode	2332	drag alternatives
 ACC-15	DiagramWebviewStructure::Keyboard	src/webview/diagram/keymap.ts	KEYMAP	18	Tab and Enter choose the new end (Nest Into and Reconnect)
-ACC-15	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	startReconnect	966	startReconnect: reconnect mode chosen from the line menu
+ACC-15	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	startReconnect	1038	startReconnect: reconnect mode chosen from the line menu
 ACC-16	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/route-edit.ts	RouteHandle	173	route edited by grid steps
 ACC-16	DiagramWebviewStructure::Keyboard	src/webview/diagram/key-modes.ts	movedSegment	63	Resize, Bend, Move Label and Resize Label modes
 ACC-17	DiagramWebviewStructure::Keyboard	src/webview/diagram/names.ts	selectionAnnouncement	28	announcements of the selection
@@ -40,7 +40,7 @@ ACC-17	DiagramWebviewStructure::WebviewSupport	src/webview/shared/announce.ts	An
 ACC-18	DiagramWebviewStructure::WebviewSupport	src/webview/shared/announce.ts	Announcer	22	results, refusals and notices announced
 ACC-18	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/spoken.ts	EditWords	55	spoken text of edits
 ACC-19	DiagramWebviewStructure::Keyboard	src/webview/diagram/shortcuts.ts	showShortcuts	47	the full list of keys
-ACC-19	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	canvasKey	840	aria-description of the canvas
+ACC-19	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	canvasKey	909	aria-description of the canvas
 ACC-20	DiagramWebviewStructure::WebviewSupport	src/webview/shared/highlight.ts	calloutPosition	34	tutor callout with accessible name and announced text
 ACC-21	McpServerStructure::AgentTools	src/agent-tools/ui-tools.ts	sysmlUiState	114	sysml_ui_state reports them
 ACC-21	McpServerStructure::EditorUiDriver	src/agent-ui-driver.ts	state	335	announcements in the UI state
@@ -165,7 +165,7 @@ AGI-41	RustCoreEditStructure::RelationEdits	crates/sysml-core/src/edit/kinds.rs	
 AGI-42	McpServerStructure::AgentTools	src/agent-tools/editor-surfaces.ts	Surface	8	tree, requirements, text and last surface
 AGI-43	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	readDiagram	242	crossings in sysml_read_diagram
 AGI-43	ExtensionHostDiagramStructure::DiagramLint	src/diagnostics/diagram-publisher.ts	registerDiagramDiagnostics	14	one edge-crossings warning per diagram in Problems
-AGI-44	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	trackDoubleClick	1636	dblclick gesture of the driver
+AGI-44	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	trackDoubleClick	1707	dblclick gesture of the driver
 AGI-44	DiagramWebviewStructure::WebviewSupport	src/ui-gestures.ts	DiagramGesture	35	the dblclick gesture type
 AGI-45	CliStructure::SkillsInstall	crates/sysml-cli/src/skills_cmd.rs	SKILLS	9	installs the skills that teach the CLI-first way (text is infrastructure)
 AGI-45	McpServerStructure::AgentGuides	src/skills/sysml-modeling/SKILL.md	sysml check	3	the CLI-first way
@@ -258,7 +258,7 @@ DED-02	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts
 DED-03	DiagramWebviewStructure::AutoLayout	src/webview/diagram/auto-layout.ts	WholeLayout	9	auto layout
 DED-03	DiagramWebviewStructure::Gestures	src/webview/diagram/interaction.ts	planMove	200	select, move and resize gestures
 DED-03	ExtensionHostDiagramStructure::DiagramState	src/diagram/edits.ts	changed	98	layout edits change only the diagram document
-DED-04	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	ELEMENT_MIME	1963	drop of elements from the tree onto the canvas
+DED-04	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	ELEMENT_MIME	2034	drop of elements from the tree onto the canvas
 DED-04	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/commands.ts	showInDiagram	220	Add to Diagram command
 DED-05	DiagramWebviewStructure::Keyboard	src/webview/diagram/keymap.ts	KEYMAP	18	Delete removes from the diagram
 DED-05	ExtensionHostDiagramStructure::DiagramState	src/diagram/edits.ts	removeItems	39	removing an element from the diagram document only
@@ -272,12 +272,12 @@ DED-09	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/loops.ts	loopHei
 DED-10	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	Relation	14	the palette of element and relationship kinds
 DED-10	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/palette.ts	paletteFor	37	kinds valid for the diagram kind
 DED-10	ExtensionHostStructure::ModelService	src/model-service/service.ts	addElement	719	creates the element in the model
-DED-11	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	deleteSelectionFromModel	1670	Delete from Model with confirmation
+DED-11	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	deleteSelectionFromModel	1678	Delete from Model with confirmation
 DED-11	ExtensionHostStructure::ModelEditHost	src/model-service/diagram-changes.ts	removeEntriesChange	190	the diagram entries removed with the deleted element
 DED-12	DiagramWebviewStructure::Keyboard	src/webview/diagram/inline-input.ts	InlineInputOptions	16	inline rename input
 DED-12	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	FIELDS	60	the editable fields of the Properties panel
 DED-12	RustCoreEditStructure::PropertyEdits	crates/sysml-core/src/edit/props.rs	plan_set_short_name	23	name, short name, multiplicity and type edits
-DED-13	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	inheritedBy	569	features drawn as inherited
+DED-13	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	inheritedBy	576	features drawn as inherited
 DED-13	ExtensionHostStructure::ModelService	src/model-service/service.ts	refuseIfInherited	666	refusals on inherited features, with the declaring element
 DED-14	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/palette.ts	REQUIREMENTS	19	satisfy, verify and derivation in the Requirements View palette
 DED-14	RustCoreEditStructure::RequirementEdits	crates/sysml-core/src/edit/requirements.rs	plan_derivation	743	the same text as the requirements editor
@@ -299,9 +299,9 @@ DED-22	ExtensionHostDiagramStructure::DiagramState	src/diagram/edits.ts	removeIt
 DED-23	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/route-edit.ts	dragSegment	115	segment drag around nodes
 DED-24	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/route-edit.ts	dragBend	125	bend drag flips the corner
 DED-25	DiagramWebviewStructure::Gestures	src/webview/diagram/interaction.ts	commit	598	a released drag stays drawn until the host answers
-DED-25	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	drawnRoute	3583	routes released and drawn until confirmed
+DED-25	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	drawnRoute	3656	routes released and drawn until confirmed
 DED-26	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/labels.ts	labelHandleBoxes	55	label boxes
-DED-26	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	markSelectedLines	331	labels drawn above nodes; a label click selects its line
+DED-26	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	markSelectedLines	352	labels drawn above nodes; a label click selects its line
 DED-27	DiagramWebviewStructure::PageEntry	src/webview/diagram/diagram.css	.vscode-high-contrast	34	selection stroke in high contrast themes
 DED-27	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	lineC	103	wide translucent highlight behind a selected line
 DED-28	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout-lines.ts	loops	50	labels wrapped and given space, self-loops
@@ -311,7 +311,7 @@ DED-30	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts
 DED-30	RustCoreStructure::ElementModel	crates/sysml-core/src/model/mod.rs	direction	88	Element.direction records in, out and inout
 DED-31	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/new-diagram.ts	KIND_LABELS	11	only the kinds that fit the root
 DED-31	ExtensionHostDiagramStructure::DiagramState	src/diagram/create.ts	rootProblem	66	rootProblem for an invalid root
-DED-32	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	fitOnOpen	1390	fit on first open, stored zoom and pan kept
+DED-32	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	fitOnOpen	1461	fit on first open, stored zoom and pan kept
 DED-33	DiagramWebviewStructure::PageEntry	src/webview/diagram/diagram.css	.diagram:focus-visible	5	focus-visible inset line, no border on mouse focus
 DED-33	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/requirements.css	:focus	29	the same rule for the requirements editor
 DED-34	DiagramWebviewStructure::Renderer	src/webview/diagram/view-input.ts	wheelFactor	10	wheelFactor
@@ -319,9 +319,9 @@ DED-35	DiagramWebviewStructure::Keyboard	src/webview/diagram/keymap.ts	keyAction
 DED-35	DiagramWebviewStructure::Renderer	src/webview/diagram/view-input.ts	arrowPan	13	arrowPan
 DED-36	DiagramWebviewStructure::Gestures	src/webview/diagram/connect.ts	ghostRoute	27	ghost line, valid target highlight and snapping
 DED-37	DiagramWebviewStructure::Gestures	src/webview/diagram/connect.ts	handleRelation	85	drag from a handle starts a connection
-DED-37	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	edgeHandles	884	quick-connect handles of the selected node
+DED-37	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	edgeHandles	956	quick-connect handles of the selected node
 DED-37	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/palette.ts	handlePickerItems	67	handlePickerItems for the picker of valid node kinds
-DED-38	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	openQuickBar	2736	the quick bar and the ghost line
+DED-38	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	openQuickBar	2810	the quick bar and the ghost line
 DED-38	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/palette.ts	quickBarItems	49	quickBarItems at the end of a line over empty canvas
 DED-39	DiagramWebviewStructure::Gestures	src/webview/diagram/connect.ts	endProblem	60	reconnect handle at each line end
 DED-39	RustCoreEditStructure::RelationEdits	crates/sysml-core/src/edit/connect.rs	EndArg	17	rewrites one end and keeps the statement
@@ -337,13 +337,13 @@ DED-44	DiagramWebviewStructure::Gestures	src/webview/diagram/interaction.ts	canO
 DED-44	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/nest.rs	nest_family	16	nest by drop, move out one level
 DED-45	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	nodeTooltip	127	pins on the border with labels and tooltips
 DED-45	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	flowPinEnd	194	parameter pins of an action
-DED-46	DiagramWebviewStructure::Keyboard	src/webview/diagram/menu.ts	drillItems	70	the node command
+DED-46	DiagramWebviewStructure::Keyboard	src/webview/diagram/menu.ts	drillItems	75	the node command
 DED-46	ExtensionHostDiagramStructure::DiagramState	src/diagram/visibility.ts	applyContent	68	show and hide direct parts and ports
-DED-47	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	openMenu	203	the Display Related Elements menu item
+DED-47	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	openMenu	205	the Display Related Elements menu item
 DED-47	ExtensionHostDiagramStructure::DiagramState	src/diagram/related.ts	RelatedKind	117	related elements by kind of relation
 DED-48	ExtensionHostDiagramStructure::DiagramLayoutCommands	src/diagram/clipboard.ts	ClipNode	13	copyNodes and pasteNodes on a clipboard shared by open diagrams
 DED-49	DiagramWebviewStructure::Gestures	src/webview/diagram/align.ts	ALIGN_MODES	7	align and distribute
-DED-50	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	userEdit	823	the compartments edit is applied here
+DED-50	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	userEdit	824	the compartments edit is applied here
 DED-50	ExtensionHostDiagramStructure::DiagramState	src/diagram/style.ts	NodeStyle	21	compartment visibility as diagram style held in memory
 DED-51	DiagramWebviewStructure::Renderer	src/webview/diagram/legend.ts	LegendNode	4	the legend of drawn kinds, in exports too
 DED-51	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/commands.ts	toggleLegend	491	sysml.diagram.toggleLegend
@@ -368,7 +368,7 @@ DED-61	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	twin	644	edg
 DED-61	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	isReferenceUsage	216	interface usage drawn as a connection
 DED-62	DiagramWebviewStructure::AutoLayout	src/webview/diagram/sequence-layout.ts	SEQ_GUARD	24	frames with guards and dashed separators
 DED-62	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	SeqFragment	206	fragments of alternative messages
-DED-62	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	repliesOf	415	a message is a reply by the order of the calls it answers
+DED-62	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	repliesOf	422	a message is a reply by the order of the calls it answers
 DED-63	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/commands.ts	elementsOf	126	Create Relationship from two selected elements
 DED-63	RustCoreEditStructure::RelationEdits	crates/sysml-core/src/edit/kinds.rs	KindEntry	13	valid kinds only
 DED-64	ExtensionHostStructure::PropertiesState	src/model-service/properties.ts	ElementRef	19	what the selected element shows
@@ -391,31 +391,31 @@ DED-72	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.t
 DED-72	RustCoreEditStructure::BehaviourEdits	crates/sysml-core/src/edit/behavior.rs	state_action_member	1838	start and done states, entry, do and exit actions, exhibit state
 DED-73	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	isConnect	15	connector tools
 DED-73	RustCoreEditStructure::RelationEdits	crates/sysml-core/src/edit/connect.rs	plan_allocate	246	ports, interfaces, bindings, allocate and subsetting
-DED-74	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	items	610	Timeslice and Snapshot palette items
+DED-74	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	items	619	Timeslice and Snapshot palette items
 DED-74	RustCoreEditStructure::BehaviourEdits	crates/sysml-core/src/edit/variability.rs	choice_member	523	timeslice and snapshot members
-DED-75	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	items	610	use case palette items
+DED-75	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	items	619	use case palette items
 DED-75	RustCoreEditStructure::BehaviourEdits	crates/sysml-core/src/edit/use_case.rs	is_use_case	9	use cases, actors and include
 DED-76	DiagramWebviewStructure::Gestures	src/webview/diagram/lasso.ts	LassoNode	7	freehand lasso
-DED-77	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	trackDoubleClick	1636	real pointer handlers: double-click, modifier clicks, hover, drag
+DED-77	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	trackDoubleClick	1707	real pointer handlers: double-click, modifier clicks, hover, drag
 DED-78	DiagramWebviewStructure::Gestures	src/webview/diagram/interaction.ts	Interaction	415	add or remove with Ctrl, Cmd or Shift click
-DED-79	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	edgeHandles	884	handles of the selected node stay visible
+DED-79	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	edgeHandles	956	handles of the selected node stay visible
 DED-80	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/route-edit.ts	RouteHandle	173	route confirmation
-DED-80	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	Routes released by the user	157	a click on empty canvas confirms the route
+DED-80	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	Routes released by the user	159	a click on empty canvas confirms the route
 DED-81	DiagramWebviewStructure::Keyboard	src/webview/diagram/menu.ts	placeMenu	5	context menu kept inside the view
 DED-82	DiagramWebviewStructure::Gestures	src/webview/diagram/interaction.ts	commit	598	Ctrl or Cmd drag sets pinned
 DED-82	ExtensionHostDiagramStructure::DiagramState	src/diagram/visibility.ts	setNodeFlag	23	pin and Unpin
 DED-83	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/snap.ts	SnapShape	9	snap points of each shape
 DED-84	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/routing.ts	collinearOverlap	100	routes spread over free points
 DED-84	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/snap.ts	SnapPoint	11	choice of snap points and dragging a line end
-DED-85	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	openItemMenu	864	Reset Position and Size menu item
+DED-85	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	openItemMenu	933	Reset Position and Size menu item
 DED-85	ExtensionHostDiagramStructure::DiagramState	src/diagram/edits.ts	adjustRoute	120	the edit that drops route, label and snaps
 DED-86	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/crossings.ts	Crossing	14	crossings at an angle
 DED-86	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	hoppedPath	326	hops drawn by z-order
 DED-87	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout.ts	lines	170	composition lines start at their compartment row
 DED-88	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/open-phases.ts	OpenPhases	11	open time and the phases in the debug log
-DED-89	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	openInsideTab	2060	opens the diagram
+DED-89	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	openInsideTab	2071	opens the diagram
 DED-89	ExtensionHostDiagramStructure::DiagramState	src/diagram/inside.ts	RootedAt	16	Open Inside: the diagram rooted at the element, else at its definition
-DED-90	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	openInsideTab	2060	the pick with kinds and New diagram
+DED-90	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	openInsideTab	2071	the pick with kinds and New diagram
 DED-90	ExtensionHostDiagramStructure::DiagramState	src/diagram/inside.ts	Inside	23	the choice list of several diagrams
 DED-91	ExtensionHostDiagramStructure::DiagramState	src/diagram/inside.ts	newDiagramKind	59	a new unsaved diagram when none exists, kind by element
 DED-92	ExtensionHostDiagramStructure::DiagramState	src/diagram/inside.ts	RootedAt	16	the opened element is the root
@@ -431,9 +431,9 @@ DED-98	ExtensionHostDiagramStructure::DiagramState	src/diagram/shown-in.ts	shown
 DED-99	ExtensionHostDiagramStructure::DiagramNavigation	src/diagram/origins.ts	originAfterGoUp	42	the remembered diagram the user came from
 DED-99	ExtensionHostDiagramStructure::DiagramState	src/diagram/inside.ts	ParentDiagram	252	Go Up: parent diagram with the origin selected
 DED-100	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/path-strip.ts	actionButton	75	Go Up button, disabled without a parent
-DED-100	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	drillKey	1205	Shift+Enter and the drillKey rules
-DED-101	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	setFocusSelected	397	the canvas takes focus after moving between levels
-DED-102	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	drillKey	1205	drillKey is off while an editor, find box, palette search, menu or bar has focus
+DED-100	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	drillKey	1271	Shift+Enter and the drillKey rules
+DED-101	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	setFocusSelected	418	the canvas takes focus after moving between levels
+DED-102	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	drillKey	1271	drillKey is off while an editor, find box, palette search, menu or bar has focus
 DED-103	DiagramWebviewStructure::Renderer	src/webview/diagram/marker.ts	MARKER_SIZE	12	the marker of a node whose element is a diagram root
 DED-104	DiagramWebviewStructure::Renderer	src/webview/diagram/marker.ts	MARKER_SIZE	12	marker shape and accessible name
 DED-105	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/open-phases.ts	OpenPhases	11	markers measured in the open phases
@@ -444,7 +444,7 @@ DED-108	ExtensionHostDiagramStructure::DiagramNavigation	src/diagram/origins.ts	
 DED-109	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/relations.ts	renderRelations	18	Connected to and Flows groups
 DED-109	ExtensionHostDiagramStructure::DiagramState	src/diagram/connections.ts	connectionsOf	87	the connections of an element
 DED-110	ExtensionHostDiagramStructure::DiagramState	src/diagram/connections.ts	connectionsOf	87	outside connections of the diagram's element
-DED-111	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	openInsideTab	2060	opens a diagram that shows the other end
+DED-111	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	openInsideTab	2071	opens a diagram that shows the other end
 DED-111	ExtensionHostDiagramStructure::DiagramState	src/diagram/connections.ts	connectionsOf	87	follow a connection
 DED-112	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/relations.ts	renderRelations	18	what is inside, in Properties
 DED-112	ExtensionHostDiagramStructure::DiagramState	src/diagram/inside.ts	Inside	23	what Open Inside would open
@@ -453,34 +453,34 @@ DED-113	McpServerStructure::EditorUiDriver	src/agent-ui-driver.ts	UiDriverDeps	4
 DED-114	McpServerStructure::AgentTools	src/agent-tools/ui-support.ts	breadcrumbOf	484	the per-diagram state shape
 DED-114	McpServerStructure::EditorUiDriver	src/agent-ui-driver.ts	diagramGesture	378	path, can go up and unsaved per open diagram
 DED-115	MarkdownPreviewStructure::PreviewScript	src/webview/markdown/preview.ts	drawOne	52	no marker, no path, no drill keys in the preview
-DED-116	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	arrowMode	2263	handle click, Alt+Arrow and Alt+Shift+Arrow, picker keys
+DED-116	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	arrowMode	2334	handle click, Alt+Arrow and Alt+Shift+Arrow, picker keys
 DED-116	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/palette.ts	handlePickerItems	67	handlePickerItems order
 DED-117	DiagramWebviewStructure::AutoLayout	src/webview/diagram/sequence-layout.ts	layoutSequence	99	time order after the drop
-DED-117	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	edgeHandles	884	lifeline handles
+DED-117	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	edgeHandles	956	lifeline handles
 DED-117	RustCoreEditStructure::BehaviourEdits	crates/sysml-core/src/edit/behavior.rs	MessageSpec	901	message written after the previous message
-DED-118	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	zoomDetail	391	the page setting and the redraw
+DED-118	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	zoomDetail	412	the page setting and the redraw
 DED-118	DiagramWebviewStructure::Renderer	src/webview/diagram/zoom-detail.ts	isLowDetail	28	when the drawing is too small to read, names are drawn as overlays
 DED-118	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/commands.ts	toggleZoomDetail	464	the command that turns it on and off
 DED-119	DiagramWebviewStructure::Renderer	src/webview/diagram/focus.ts	focusKept	11	what stays undimmed for the selection
-DED-119	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	setFocusSelected	397	the focus is applied to the drawing
+DED-119	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	setFocusSelected	418	the focus is applied to the drawing
 DED-119	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/commands.ts	toggleFocus	461	the command
 DED-120	ExtensionHostDiagramStructure::DiagramState	src/diagram/create.ts	performedSteps	79	steps of part usages the root owns belong to the frame of a new view
 DED-120	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_model.rs	performed_steps	186	the same in the Rust diagram model
 DED-121	DiagramWebviewStructure::Gestures	src/webview/diagram/connect.ts	lineRelation	80	the end of a succession flow joins features, not control nodes
 DED-121	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	drawEdge	319	the line and the label of a succession flow
 DED-121	ExtensionHostDiagramStructure::DiagramState	src/diagram/relations.ts	relationOf	44	flow, succession flow and message between steps are lines
-DED-121	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	EDGE_STYLES	348	succession flow is the line kind succession-flow
+DED-121	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	EDGE_STYLES	355	succession flow is the line kind succession-flow
 DED-121	ExtensionHostStructure::ModelReader	src/shared/model/behavior.ts	analyze	304	a flow end through the performing parts is the step
 DED-121	RustCoreEditStructure::BehaviourEdits	crates/sysml-core/src/edit/behavior_model.rs	analyze	645	the same reading in the Rust core
 DED-122	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/label-on-line.ts	labelOnOwnLine	40	a label without room beside its line stands on it
 DED-122	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	drawEdgeLabel	394	label text on a ground that covers no node or arrow head
 DED-122	DiagramWebviewStructure::Renderer	src/webview/diagram/swimlanes.ts	gapNeeds	124	the gap between lanes is wide enough for the labels
-DED-123	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	addPins	480	a parameter with a pin is not listed again in items
+DED-123	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	addPins	487	a parameter with a pin is not listed again in items
 DED-124	DiagramWebviewStructure::Keyboard	src/webview/diagram/find.ts	findMatches	17	Find still matches the whole path of a type
 DED-124	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/type-names.ts	markActionTypes	38	the types in the actions of a state by their last name
 DED-124	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/type-names.ts	typeNamer	50	the last name of a type, the owner only where two types end alike
 DED-125	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/geometry.ts	describeBox	101	the description uses the width of its box
-DED-126	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	buildViewModel	552	the transitions compartment lists only transitions without a line
+DED-126	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	buildViewModel	559	the transitions compartment lists only transitions without a line
 DED-127	DiagramWebviewStructure::Renderer	src/webview/diagram/group-hulls.ts	groupHulls	24	the outline above the fill of the boxes of its members
 DED-128	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/bar.ts	barProblems	34	the bar names lines on one track
 DED-128	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/line-overlap.ts	separateOverlaps	146	a stretch on another line's track moves to a free track
@@ -488,9 +488,9 @@ DED-128	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	buildSvg	48
 DED-128	RustCoreStructure::DiagramCheck	crates/sysml-core/src/diagram/check.rs	overlap_pairs	202	the same rule in the Rust check (line-overlap)
 DED-129	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	Tools	85	the Layout group section of the group selected by its outline
 DED-129	DiagramWebviewStructure::Renderer	src/webview/diagram/group-hulls.ts	outlineAt	68	the pointer takes the border of the frame and the outline of a group, the nearest outline first
-DED-130	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	drawFrameAndBanner	1127	the frame text below the title tab, the frame growing upwards
+DED-130	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	drawFrameAndBanner	1129	the frame text below the title tab, the frame growing upwards
 DED-131	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/tools.ts	Tools	85	Properties shows the row's element, or the node with the Documentation field in view
-DED-131	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	rowAt	515	a click on a row or the description selects it
+DED-131	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	rowAt	555	a click on a row or the description selects it
 DED-131	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	compartmentsOf	280	a row for every named element of a compartment
 DFI-01	ExtensionHostStructure::SharedFormat	src/shared/diagram-format.ts	DiagramDocument	85	DiagramDocument types hold presentation state and references only
 DFI-01	RustCoreStructure::DiagramFile	crates/sysml-core/src/diagram/mod.rs	Diagram	96	the .sysmld document in the Rust core
@@ -580,7 +580,7 @@ DSW-07	ExtensionHostDiagramStructure::DiagramState	src/diagram/create.ts	perform
 DSW-07	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_model.rs	with_default_lanes	491	lanes on by default for diagrams made by a tool
 DSW-08	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_model.rs	many_performers_note	513	the answer says why lanes are off and suggests splitting
 DSW-09	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	ownerSymbol	304	variant membership line
-DSW-09	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	variant	301	variants compartment and variant membership line
+DSW-09	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	variant	295	variants compartment and variant membership line
 DSW-10	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	ownerSymbol	304	portion line
 DSW-10	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	Compartment	36	timeslices and snapshots compartments and portion line
 DSW-11	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_model.rs	derivation	99	derived variant and portion lines listed by kind, not stored
@@ -719,10 +719,10 @@ MTV-08	ExtensionHostStructure::SidebarViews	src/tree/search-view.ts	SEARCH_VIEW_
 MTV-09	ExtensionHostStructure::ModelEditHost	src/model-service/commands.ts	registerModelCommands	12	the Delete File command
 MTV-09	ExtensionHostStructure::ModelService	src/model-service/delete-file.ts	FileReferences	3	Delete File with the references that will no longer resolve
 MTV-10	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/commands.ts	showInDiagram	220	Show in Diagram, Add to Diagram, New Diagram from an element
-MTV-10	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	followSelection	419	the tree follows a node selected in a diagram
+MTV-10	ExtensionHostDiagramStructure::DiagramEditorPanel	src/diagram/diagram-editor.ts	followSelection	420	the tree follows a node selected in a diagram
 MTV-11	ExtensionHostStructure::ModelEditHost	src/model-service/commands.ts	deleteFile	144	add child, rename and delete from the tree
 MTV-11	ExtensionHostStructure::ModelService	src/model-service/service.ts	STALE_PLAN	39	the operations go through the server plan
-MTV-12	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	nodeElement	418	drop of elements at the pointer position
+MTV-12	DiagramWebviewStructure::Renderer	src/webview/diagram/renderer.ts	nodeElement	439	drop of elements at the pointer position
 MTV-12	ExtensionHostStructure::ModelTreeView	src/tree/tree-provider.ts	ModelTreeDragAndDrop	999	drag controller for tree elements
 MTV-13	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/new-diagram.ts	defaultDiagramFileName	28	New Diagram on a file: root choice, fitting kinds, messages
 MTV-13	ExtensionHostDiagramStructure::DiagramState	src/diagram/create.ts	rootProblem	66	kinds that fit the root, message otherwise
