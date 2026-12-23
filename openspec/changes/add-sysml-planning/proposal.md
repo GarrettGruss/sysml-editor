@@ -10,7 +10,7 @@ The model cannot take over today. It has no agreed way to say that a requirement
 
 - Conventions for planned work in the model: status with the standard `StatusInfo`, a change of a requirement in force as `proposedText` beside the text that is still true, decisions with a reason, tasks linked to what they deliver, one plan file for each piece of planned work.
 - A small library `Planning` with the words that SysML v2 lacks: `ManagedRequirement`, `Decision`, `Task`, `Artifact`.
-- A place and rules for files that are not SysML, such as JSON schemas, HTML mockups and analysis: each has an element with its path, role and status, and requirements link to it.
+- A place and rules for files that are not SysML, such as JSON schemas, HTML mockups and analysis: each has an element with its path, role and status, and stands beside the SysML that points to it.
 - A script that lists what is open, checks the conventions and compares two states of the model. It runs the last released `sysml`.
 - One skill in place of the six OpenSpec skills for work that is planned in the model.
 - A pilot on the capability `cli` (12 requirements). Its file in `openspec/specs` goes, and the generator leaves it alone.

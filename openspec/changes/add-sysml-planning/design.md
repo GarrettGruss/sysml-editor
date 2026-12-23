@@ -213,7 +213,7 @@ Next to `sysml-physical`, a crate `sysml-planning` on `sysml-core`; the CLI and 
 
 | General, belongs in the product | Convention of this repository |
 |---|---|
-| Library `Planning` with `Artifact`; meaning of the status words; links from task to requirement and from decision to requirement | Folders `planning/plans`, `artifacts`; numbers `CLI-13`, `D264` |
+| Library `Planning` with `Artifact`; meaning of the status words; links from task to requirement and from decision to requirement | Folder `planning/plans`; numbers `CLI-13`, `D264` |
 | Open work, comparison of two revisions, checks on links, proposals and evidence | SHALL, WHEN/THEN, 500 characters |
 | Status, reason, proposed text in the views; planned functions | Plan needs the maintainer's approval; two ways by size; CI step |
 | Skill, without the names of this repository | Tests named with `CodeRef`; the check that the file and the test exist |
@@ -231,43 +231,57 @@ The type `ManagedRequirement` is added to requirements and scenarios. `@SpecRef`
 ### D273: Files that are not SysML are elements of the type `Artifact`
 A plan often needs files that SysML should not hold: the JSON Schema of an answer, an HTML mockup of a page, a table of measurements. Each such file has one element that says where it is, what it is for and how it stands; requirements, decisions, tasks and item definitions point to that element.
 
-```sysml
-package Artifacts {
-    item ListAnswerSchema : Artifact {
-        doc /* The answer of `sysml planning list --format json`. */
-        attribute :>> path = "schemas/planning-list.schema.json";
-        attribute :>> role = ArtifactRole::contract;
-        attribute :>> format = "json-schema";
-    }
-    item ListPageMockup : Artifact {
-        doc /* The list of open work in the editor, on a dark and a light theme. */
-        attribute :>> path = "architecture/planning/artifacts/design/list-page.html";
-        attribute :>> role = ArtifactRole::design;
-        @StatusInfo { status = StatusKind::tbc; }
-    }
-    dependency from CliCapability::PlanningList to ListAnswerSchema, ListPageMockup;
-    dependency from ListAnswer to ListAnswerSchema;   // the item def that an interface carries
-}
+The file and its element stand as close as possible to the SysML that points to them (maintainer, 2026-12-23): the element in the same SysML file, the file in a folder beside it with the same name.
+
+```text
+architecture/logical/requirements/
+    cli.sysml                          the requirements and their artifact elements
+    cli/planning-list.schema.json      contract
+    cli/list-page.html                 design
+architecture/planning/plans/
+    list-command.sysml                 the plan
+    list-command/measurements.csv      note that only the plan needs
 ```
 
-| Role | Examples | What it counts for | Where the file is |
-|---|---|---|---|
-| `contract` | JSON Schema, OpenAPI, protobuf, example messages | It is the exact form of the data. The model says what the data is and who exchanges it, and does not repeat the fields | with the code that reads it (`schemas/`), once. While planned: `planning/artifacts/contract/` |
-| `design` | HTML mockup, screenshot, sketch | It shows what is meant. Where it and a requirement differ, the requirement holds | `planning/artifacts/design/` |
-| `note` | analysis, comparison, measurements (Markdown, CSV) | Background only | `planning/artifacts/note/` |
+```sysml
+// in architecture/logical/requirements/cli.sysml
+item cliListAnswerSchema : Artifact {
+    doc /* The answer of `sysml planning list --format json`. */
+    attribute :>> path = "cli/planning-list.schema.json";    // from the folder of this SysML file
+    attribute :>> role = ArtifactRole::contract;
+    attribute :>> format = "json-schema";
+}
+item cliListPageMockup : Artifact {
+    doc /* The list of open work in the editor, on a dark and a light theme. */
+    attribute :>> path = "cli/list-page.html";
+    attribute :>> role = ArtifactRole::design;
+    @StatusInfo { status = StatusKind::tbc; }
+}
+dependency from CliCapability::PlanningList to cliListAnswerSchema, cliListPageMockup;
+```
 
+| Role | Examples | What it counts for |
+|---|---|---|
+| `contract` | JSON Schema, OpenAPI, protobuf, example messages | It is the exact form of the data. The model says what the data is and who exchanges it, and does not repeat the fields |
+| `design` | HTML mockup, screenshot, sketch | It shows what is meant. Where it and a requirement differ, the requirement holds |
+| `note` | analysis, comparison, measurements (Markdown, CSV) | Background only |
+
+- **Place:** the same rule for all three roles, planned or in force, so nothing moves when a plan ends. `path` starts at the folder of the SysML file, so both can move together.
+- **Several SysML files point to it:** it stands with the requirement that asks for it; without one, with the decision or the item definition. The others link to the element.
+- **Code that reads a contract** reads it from there; there is no second copy. The Rust and TypeScript code already reads `schemas/` by a relative path, so this is another path and nothing else.
+- **Exception:** a tool or a published address needs the file somewhere else. Then it stays there, `path` points to it, and the `doc` of the element says why.
 - **Status** as in D260: `open` = a contract that no code follows yet, `tbc` = a design that waits for approval, `done` = in use or approved, `closed` = replaced, with the name of what replaced it.
-- **A contract in force that will change** follows D262: the file stays as it is, and `proposedPath` names the complete new file in `planning/artifacts/contract/`. At the end the new file takes its place, in the pull request that changes the code. The diff of the two files is what the maintainer reviews.
-- **How long a file stays:** as long as a requirement, a decision or an item definition points to it. A file that only the plan or its tasks point to goes with the plan.
+- **A contract in force that will change** follows D262: the file stays as it is, and `proposedPath` names the complete new file beside it (`cli/planning-list.proposed.schema.json`). At the end the new file takes its place, in the pull request that changes the code. The diff of the two files is what the maintainer reviews.
+- **How long a file stays:** as long as a requirement, a decision or an item definition points to it. A file that only the plan or its tasks point to stands in the folder of the plan, and that folder is deleted with the plan.
 - **An approved design that changes** in a pull request goes back to `tbc`. The check against the base branch finds it, so no hash is stored.
 - **Form:** text formats that git can compare; an HTML file holds its styles and pictures itself and loads nothing from the network; no real data of persons; at most 500 KB for each file (TBR).
-- **The check** reports: a path that does not exist or leaves the repository, two elements for one file, a file in `planning/artifacts/` that no element names, a contract that is not valid JSON or JSON Schema when `format` says so.
+- **The check** reports: a path that does not exist or leaves the repository, two elements for one file, a file under `architecture/` in the folder of a SysML file that no element names, a contract that is not valid JSON or JSON Schema when `format` says so.
 
-Tried with 0.14.0: the text above passes `check --strict` (with invented names), a rename of an artifact follows into the links, and a wrong name in a link is reported. A wrong path is not: that is what the planning check is for. The document does not print the links yet; that comes with D267.
+Tried with 0.14.0 on the real `architecture/`: with two artifacts in `cli.sysml` and their files in `requirements/cli/`, `check --strict`, `physical check` and `h_verify.py` report nothing; a rename of an artifact follows into the links, and a wrong name in a link is reported. A wrong path is not: that is what the planning check is for. The document does not print the links yet; that comes with D267.
 
-*Rejected:* a metadata annotation with the path on every requirement (the path of one mockup in many places, no status, no link that is checked); the content inside the model with `rep language "json"` (no editor, schema tool or browser can use it, and a program would need it as a file again); a copy of a contract beside the model (two truths); generating item definitions from a schema or the reverse (a separate idea, not needed for planning).
+*Rejected:* a metadata annotation with the path on every requirement (the path of one mockup in many places, no status, no link that is checked); the content inside the model with `rep language "json"` (no editor, schema tool or browser can use it, and a program would need it as a file again); a copy of a contract beside the model (two truths); one folder for all artifacts, or one for each role (far from the text that explains them, and a file has to move when its plan ends); generating item definitions from a schema or the reverse (a separate idea, not needed for planning).
 
-The 11 mockups in `docs/mockups/` stay where they are. One gets an element when a requirement or decision in the model points to it.
+**Files that exist:** `cli.schema.json` moves to `architecture/logical/requirements/cli/` when `cli` moves into the model, with the code, tests and texts that name it; the other three in `schemas/` move with their capabilities (OQ7). A mockup in `docs/mockups/` moves when a requirement or decision in the model first points to it.
 
 ## Risks / Trade-offs
 
@@ -293,4 +307,4 @@ For the maintainer; the tasks use the default until they decide otherwise.
 - **OQ4: Should a changed requirement also carry `open`,** as in the first sketch of `proposedText`? *Default:* no (D262).
 - **OQ5: When is the pilot over?** *Default:* with the release of the version after it began, and after at least two plans, three small changes and one drop. v0.15.0 has little work on `cli` so far; if the cases do not come, one more small capability joins.
 - **OQ6: May an agent write decisions as `tbc` and build on them?** *Default:* yes in a change of one pull request, where they are listed in its description; in a plan the approval confirms them before the work.
-- **OQ7: Do mockups and notes stand in `architecture/planning/artifacts/`, and contracts only with the code?** *Default:* yes. The other way is one folder for all; then schemas that the code reads would have to be copied or moved.
+- **OQ7: Do the four schemas in `schemas/` move beside the SysML that points to them?** *Default:* yes, each with its capability, `cli.schema.json` first. The build of the program then reads files under `architecture/`. The other way: they stay as named exceptions, and only new schemas follow the rule.

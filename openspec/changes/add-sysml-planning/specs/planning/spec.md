@@ -155,7 +155,7 @@ The repository SHALL have one skill that tells an agent how to change a requirem
 - **THEN** it follows the skill, writes no code, and the planning check passes on the result
 
 ### Requirement: Artifacts that are not SysML
-A file that is not SysML and that a requirement, decision, task or item definition relies on SHALL have one element of the type `Artifact` with its path, its role (`contract`, `design` or `note`) and, while it is planned or waits for approval, its status. The elements that rely on it SHALL be linked to it by a `dependency`. A contract that code reads SHALL exist once, with that code.
+A file that is not SysML and that a requirement, decision, task or item definition relies on SHALL have one element of the type `Artifact` with its path, its role (`contract`, `design` or `note`) and, while it is planned or waits for approval, its status. The elements that rely on it SHALL be linked to it by a `dependency`.
 
 #### Scenario: JSON schema of an answer
 - **WHEN** a planned command answers with JSON
@@ -171,14 +171,29 @@ A file that is not SysML and that a requirement, decision, task or item definiti
 
 #### Scenario: Schema in force changes
 - **WHEN** a plan changes a schema that code reads
-- **THEN** the file in force stays as it is, `proposedPath` names the complete new file, and the pull request that changes the code puts the new file in its place
+- **THEN** the file in force stays as it is, `proposedPath` names the complete new file beside it, and the pull request that changes the code puts the new file in its place
 
 #### Scenario: End of a plan
 - **WHEN** a plan file is deleted
 - **THEN** the artifacts that only the plan or its tasks relied on are deleted with it, and the others stay
 
+### Requirement: Artifacts stand beside the SysML that uses them
+The `Artifact` element SHALL stand in the SysML file of an element that relies on it, and its file in a folder beside that SysML file with the same name. Only a file that a tool or a published address needs elsewhere SHALL stand elsewhere, with the reason in the text of its element. A contract SHALL exist once, and code SHALL read that file.
+
+#### Scenario: Place of a file
+- **WHEN** a requirement in `requirements/cli.sysml` relies on a mockup
+- **THEN** the `Artifact` stands in `requirements/cli.sysml`, the mockup in `requirements/cli/`, and its path is given from the folder of the SysML file
+
+#### Scenario: Schema that code reads
+- **WHEN** the program needs the JSON schema of an answer
+- **THEN** its code reads the file beside the SysML file, and the repository holds no second copy
+
+#### Scenario: Note of a plan
+- **WHEN** only a plan and its tasks rely on a file
+- **THEN** the file stands in the folder beside the plan file and is deleted with it
+
 ### Requirement: Errors in artifacts
-The planning check SHALL report as errors: an `Artifact` whose file does not exist or lies outside the repository, two artifacts for one file, a file in the artifact folder of the project that no `Artifact` names, and a contract that is not valid in the format that it names (JSON and JSON Schema). With a base revision it SHALL also report a design with the status `done` whose file changed since then.
+The planning check SHALL report as errors: an `Artifact` whose file does not exist or lies outside the repository, two artifacts for one file, a file in the folder of a SysML file that no `Artifact` names, and a contract that is not valid in the format that it names (JSON and JSON Schema). With a base revision it SHALL also report a design with the status `done` whose file changed since then.
 
 #### Scenario: Renamed file
 - **WHEN** a mockup is renamed and its `Artifact` still has the old path

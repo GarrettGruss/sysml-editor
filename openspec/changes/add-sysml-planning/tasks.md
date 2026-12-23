@@ -7,7 +7,7 @@ Before group 1: v0.14.0 is released, and OQ1, OQ2 and OQ4 of `design.md` are ans
 ## 1. Conventions and library
 Touches: `architecture/planning/` (new), `architecture/logical/CONVENTIONS.md`, `architecture/README.md`, `architecture/tools/requirements/`.
 - [ ] 1.1 In the pull request that brings this change into the deploy branch, because CI runs `h_verify.py` since #1028: bring the requirements of this change into the model, as for every open change: prefix `PLN` for `planning` in `h_spec.py` and `h_verify.py`, map lines, `h_gen.py`. Verify: `h_verify.py` reports 0 problems (until then it stops with "a change adds a capability without a prefix")
-- [ ] 1.2 `planning/library.sysml` with `ManagedRequirement`, `Decision`, `Task`, `Artifact`; `planning/artifacts.sysml`, the folders `planning/artifacts/{contract,design,note}`; `planning/SYSML_VERSION` (D262, D265, D266, D269, D273). Verify: `sysml check --strict` and `sysml physical check` on `architecture/` report nothing, with the released and with the built `sysml`
+- [ ] 1.2 `planning/library.sysml` with `ManagedRequirement`, `Decision`, `Task`, `Artifact`; `planning/SYSML_VERSION` (D262, D265, D266, D269, D273). Verify: `sysml check --strict` and `sysml physical check` on `architecture/` report nothing, with the released and with the built `sysml`
 - [ ] 1.3 `planning/decisions.sysml` with D260 to D273 as short records, linked to the `planning` requirements. Verify: `sysml export requirements Decisions --format md` shows each with its links
 - [ ] 1.4 A section "Planned work" in the conventions: status words, change of a requirement in force, decision, task, plan file, artifact, numbers, one example of each. Verify: the examples pass `sysml check --strict` in a scratch project
 
@@ -29,7 +29,7 @@ Touches: `architecture/logical/requirements/cli.sysml`, `openspec/specs/cli/` (d
 
 ## 4. Pilot on `cli`
 No pull request of its own. Every change of a `cli` requirement goes through the skill, at least two plans, three small changes and one drop (OQ5). One of the plans has a JSON schema that changes and one a mockup (D273).
-- [ ] 4.1 For each change, a line in `architecture/planning/artifacts/note/pilot.md`: way (one pull request or plan), what `plan.py check` found, what was done by hand and went wrong, what the maintainer missed in the review. Verify: the file has a line for every merged change of `cli`
+- [ ] 4.1 For each change, a line in `architecture/planning/plans/pilot/notes.md`, the note of the plan file `pilot.sysml`: way (one pull request or plan), what `plan.py check` found, what was done by hand and went wrong, what the maintainer missed in the review. Verify: the file has a line for every merged change of `cli`
 - [ ] 4.2 Two plans at the same time that touch `cli`. Verify: the note says what conflicted and how it was solved
 
 ## 5. Status, reason and values in document, matrix and tools (Rust)
