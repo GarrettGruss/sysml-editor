@@ -664,6 +664,30 @@ export function uiAgentTests(c: Ctx): Test[] {
       assert.ok(back.markers?.includes("n2"), `markers: ${JSON.stringify(back.markers)}`);
     })],
 
+    ["Open Inside on a parameter pin drawn from the model is not answered with the text about a line (#1033)", withUi(async () => {
+      const model = "tmp-uipin.sysml", file = "tmp-uipin.sysmld";
+      writeFileSync(abs(model), "package UiPin { action def Run { in item crate; first start; then done; } }\n");
+      await vscode.workspace.openTextDocument(uriOf(model));
+      await waitFor(() => api.model.index.findByQualifiedName("UiPin::Run").length > 0, 30000, "the model is indexed");
+      writeFileSync(abs(file), JSON.stringify({ version: 1, kind: "actionFlow", root: "UiPin::Run", sources: [model], nodes: [{ id: "n1", ref: "UiPin::Run" }], edges: [] }, null, 2) + "\n");
+      const notes: string[] = [];
+      api.diagram.setUi({ notify: (m: string) => { notes.push(m); }, fail: async () => undefined, pick: async () => undefined });
+      try {
+        await g(file, { kind: "select", id: "n1" });
+        // The new language of .sysmld files (#1038) leaves the diagram editor as the default editor.
+        assert.strictEqual((await state()).activeEditor?.kind, "diagram");
+        assert.strictEqual((await vscode.workspace.openTextDocument(uriOf(file))).languageId, "sysmld");
+        const pin = "pin:n1:crate";
+        const r = await g(file, { kind: "openInside", id: pin }) as unknown as { opened: string; prompts: unknown[] };
+        assert.strictEqual(r.opened, file, "no other diagram opened");
+        assert.deepStrictEqual(r.prompts, []);
+        assert.ok(notes.every((n) => !/not a line|Select a node/i.test(n)), `a pin is a node, not a line: ${JSON.stringify(notes)}`);
+      } finally {
+        await closeEditors();
+        for (const f of [model, file]) rmSync(abs(f), { force: true });
+      }
+    })],
+
     ["Tree New File and New Folder through sysml_ui_tree and sysml_ui_answer; a name in use is refused and the box stays open", withUi(async () => {
       const file = "tmp-ui-newfile.sysml", dir = "tmp-ui-newdir";
       try {
