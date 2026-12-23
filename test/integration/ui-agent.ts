@@ -1,5 +1,5 @@
 import * as assert from "node:assert";
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import type { Ctx } from "./diagram-interaction.js";
@@ -635,6 +635,15 @@ export function uiAgentTests(c: Ctx): Test[] {
       type Drill = { opened: string; unsaved: boolean; breadcrumb?: Level[]; markers?: string[]; prompts: { id: number; kind: string; items?: string[] }[]; selected: string[] };
       const step = async (path: string, gesture: object) => await g(path, gesture) as unknown as Drill;
       const a = "tmp-ui-a.sysmld";
+      // The path has a title level when its element has several diagrams (#1032): the diagrams of the tests before this one must be gone first.
+      const others = async () => ({
+        listed: ((ok(await call("sysml_list_diagrams", {}), "list").json.diagrams ?? []) as { path: string; root?: string }[]).filter((d) => d.root === "UiFleet").map((d) => d.path),
+        onDisk: readdirSync(abs(".")).filter((f) => f.endsWith(".sysmld") && /"root": *"UiFleet"/.test(readFileSync(abs(f), "utf8"))),
+        path: (await state() as unknown as { diagrams: { path: string; breadcrumb: Level[] }[] }).diagrams.find((d) => d.path === a)?.breadcrumb.map((l) => l.label),
+      });
+      await step(a, { kind: "flush" });
+      let seenOthers: Awaited<ReturnType<typeof others>> | undefined;
+      await waitFor(async () => (seenOthers = await others()).path?.join() === "UiFleet", 10000, "UiFleet has one diagram").catch(() => assert.fail(`UiFleet has another diagram: ${JSON.stringify(seenOthers)}`));
       const inside = await step(a, { kind: "openInside", id: "n3" });
       assert.match(inside.opened, /Destroyer.*\.sysmld$/);
       assert.strictEqual(inside.unsaved, true);

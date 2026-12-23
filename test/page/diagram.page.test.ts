@@ -193,9 +193,11 @@ describe("announcements and the selection in view (4.1.3, 2.4.11)", () => {
       if (await w.page.locator(".props").isVisible()) await w.page.locator('[data-panel="props"]').click();
       expect(await w.page.locator(".canvas-notice").isVisible()).toBe(false);
       await w.send({ type: "notice", message: "queue is inherited." });
+      await w.page.waitForTimeout(50); // the message is handled after `send` returns
       expect(await w.page.locator(".canvas-notice").isVisible()).toBe(true);
       expect(await w.page.locator(".canvas-notice").textContent()).toContain("queue is inherited.");
       await w.send({ type: "notice", message: "" });
+      await w.page.waitForTimeout(50);
       expect(await w.page.locator(".canvas-notice").isVisible()).toBe(false);
     }
   });
