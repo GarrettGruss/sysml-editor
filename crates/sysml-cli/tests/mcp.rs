@@ -463,9 +463,9 @@ fn headless_refuses_to_write_outside_the_workspace() {
     }
 }
 
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 #[test]
-fn a_record_whose_socket_does_not_accept_is_removed_with_its_directory() {
+fn a_record_whose_pid_belongs_to_another_program_is_removed_with_its_socket_directory() {
     let ws = Ws::new("deadsock");
     let sockdir = std::env::temp_dir().join(format!("sysml-deadsock-{}", std::process::id()));
     std::fs::create_dir_all(&sockdir).unwrap();
@@ -473,14 +473,13 @@ fn a_record_whose_socket_does_not_accept_is_removed_with_its_directory() {
     drop(std::os::unix::net::UnixListener::bind(&sock).unwrap()); // bound, then closed
     let dir = ws.0.join(".sysml");
     std::fs::create_dir_all(&dir).unwrap();
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .unwrap()
-        .as_millis() as u64;
+    // The pid runs, but it started long after the record was written: it was given to another
+    // program (a live server whose socket is only slow is kept, #1071).
+    let written = 1u64;
     std::fs::write(
         dir.join("server.json"),
         json!({ "pid": std::process::id(), "extension": "t", "serverVersion": "0",
-                "startedAt": "x", "startedMs": now, "devHost": false,
+                "startedAt": "x", "startedMs": written, "devHost": false,
                 "workspace": ws.path(), "transport": "stdio", "socket": sock })
         .to_string(),
     )
