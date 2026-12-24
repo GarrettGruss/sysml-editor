@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "sources": [
+    "logical/requirements/requirements-editor.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/requirements-webview.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::ScenariosInTheDocument",
+      "x": 472,
+      "y": 153,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::StatusAndReasonInTheDocument",
+      "x": 472,
+      "y": 293,
+      "w": 275,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ExtensionHostStructure::RequirementsHost",
+      "x": 20,
+      "y": 471,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ExtensionHostStructure::RequirementsModel",
+      "x": 23,
+      "y": 20,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "RequirementsWebviewStructure::RequirementsPage",
+      "x": 28,
+      "y": 331,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "RustCoreEditStructure::RequirementsTools",
+      "x": 20,
+      "y": 160,
+      "w": 260,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e48",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::ScenariosInTheDocument",
+          "ExtensionHostStructure::RequirementsModel"
+        ]
+      },
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 58
+        },
+        {
+          "x": 602,
+          "y": 58
+        },
+        {
+          "x": 602,
+          "y": 153
+        }
+      ]
+    },
+    {
+      "id": "e49",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::ScenariosInTheDocument",
+          "ExtensionHostStructure::RequirementsHost"
+        ]
+      },
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 504
+        },
+        {
+          "x": 432,
+          "y": 504
+        },
+        {
+          "x": 432,
+          "y": 233
+        },
+        {
+          "x": 472,
+          "y": 233
+        }
+      ]
+    },
+    {
+      "id": "e50",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::ScenariosInTheDocument",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 364
+        },
+        {
+          "x": 422,
+          "y": 364
+        },
+        {
+          "x": 422,
+          "y": 213
+        },
+        {
+          "x": 472,
+          "y": 213
+        }
+      ]
+    },
+    {
+      "id": "e51",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::ScenariosInTheDocument",
+          "RustCoreEditStructure::RequirementsTools"
+        ]
+      },
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 182
+        },
+        {
+          "x": 472,
+          "y": 182
+        }
+      ]
+    },
+    {
+      "id": "e52",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::StatusAndReasonInTheDocument",
+          "ExtensionHostStructure::RequirementsModel"
+        ]
+      },
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 87
+        },
+        {
+          "x": 412,
+          "y": 87
+        },
+        {
+          "x": 412,
+          "y": 319
+        },
+        {
+          "x": 472,
+          "y": 319
+        }
+      ]
+    },
+    {
+      "id": "e53",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::StatusAndReasonInTheDocument",
+          "ExtensionHostStructure::RequirementsHost"
+        ]
+      },
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 534
+        },
+        {
+          "x": 610,
+          "y": 534
+        },
+        {
+          "x": 610,
+          "y": 393
+        }
+      ]
+    },
+    {
+      "id": "e54",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::StatusAndReasonInTheDocument",
+          "RustCoreEditStructure::RequirementsTools"
+        ]
+      },
+      "source": "n7",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 227
+        },
+        {
+          "x": 296,
+          "y": 227
+        },
+        {
+          "x": 296,
+          "y": 339
+        },
+        {
+          "x": 472,
+          "y": 339
+        }
+      ]
+    },
+    {
+      "id": "e55",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::StatusAndReasonInTheDocument",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 415
+        },
+        {
+          "x": 488,
+          "y": 415
+        },
+        {
+          "x": 488,
+          "y": 393
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about scenarios and status in the document (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor.",
+    "title": "Requirements editor: scenarios and status in the document"
+  }
+}

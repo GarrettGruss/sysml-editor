@@ -72,6 +72,14 @@
       "h": 46
     },
     {
+      "id": "n18",
+      "ref": "PhysicalModel::src_webview_diagram_keep_routes",
+      "x": 447,
+      "y": 106,
+      "w": 225,
+      "h": 46
+    },
+    {
       "id": "n2",
       "ref": "DiagramWebviewStructure::AutoLayout",
       "x": 20,
@@ -139,7 +147,7 @@
       "id": "n7",
       "ref": "PhysicalModel::src_webview_diagram_layout_groups",
       "x": 447,
-      "y": 106,
+      "y": 20,
       "w": 237,
       "h": 46
     },
@@ -147,22 +155,14 @@
       "id": "n8",
       "ref": "PhysicalModel::src_webview_diagram_layout_lines",
       "x": 447,
-      "y": 20,
-      "w": 224,
-      "h": 46
-    },
-    {
-      "id": "n9",
-      "ref": "PhysicalModel::src_webview_diagram_layout_size",
-      "x": 447,
       "y": 192,
-      "w": 219,
+      "w": 224,
       "h": 46
     }
   ],
   "edges": [],
   "derivedEdges": {
-    "d:allocation:n2:n7": {
+    "d:allocation:n2:n18": {
       "points": [
         {
           "x": 249,
@@ -171,41 +171,33 @@
         {
           "x": 447,
           "y": 129
+        }
+      ]
+    },
+    "d:allocation:n2:n7": {
+      "points": [
+        {
+          "x": 135,
+          "y": 79
+        },
+        {
+          "x": 135,
+          "y": 43
+        },
+        {
+          "x": 447,
+          "y": 43
         }
       ]
     },
     "d:allocation:n2:n8": {
       "points": [
         {
-          "x": 249,
-          "y": 104
+          "x": 135,
+          "y": 179
         },
         {
-          "x": 265,
-          "y": 104
-        },
-        {
-          "x": 265,
-          "y": 43
-        },
-        {
-          "x": 447,
-          "y": 43
-        }
-      ]
-    },
-    "d:allocation:n2:n9": {
-      "points": [
-        {
-          "x": 249,
-          "y": 154
-        },
-        {
-          "x": 265,
-          "y": 154
-        },
-        {
-          "x": 265,
+          "x": 135,
           "y": 215
         },
         {
@@ -217,15 +209,11 @@
     "d:allocation:n3:n14": {
       "points": [
         {
-          "x": 276,
-          "y": 342
+          "x": 148,
+          "y": 317
         },
         {
-          "x": 292,
-          "y": 342
-        },
-        {
-          "x": 292,
+          "x": 148,
           "y": 281
         },
         {
@@ -249,15 +237,11 @@
     "d:allocation:n3:n6": {
       "points": [
         {
-          "x": 276,
-          "y": 392
+          "x": 148,
+          "y": 417
         },
         {
-          "x": 292,
-          "y": 392
-        },
-        {
-          "x": 292,
+          "x": 148,
           "y": 453
         },
         {
@@ -269,15 +253,11 @@
     "d:allocation:n4:n11": {
       "points": [
         {
-          "x": 277,
-          "y": 580
+          "x": 149,
+          "y": 555
         },
         {
-          "x": 293,
-          "y": 580
-        },
-        {
-          "x": 293,
+          "x": 149,
           "y": 519
         },
         {
@@ -301,15 +281,11 @@
     "d:allocation:n4:n13": {
       "points": [
         {
-          "x": 277,
-          "y": 630
+          "x": 149,
+          "y": 655
         },
         {
-          "x": 293,
-          "y": 630
-        },
-        {
-          "x": 293,
+          "x": 149,
           "y": 691
         },
         {
@@ -333,15 +309,11 @@
     "d:allocation:n5:n16": {
       "points": [
         {
-          "x": 270,
-          "y": 868
+          "x": 145,
+          "y": 893
         },
         {
-          "x": 286,
-          "y": 868
-        },
-        {
-          "x": 286,
+          "x": 145,
           "y": 929
         },
         {
@@ -353,15 +325,11 @@
     "d:allocation:n5:n17": {
       "points": [
         {
-          "x": 270,
-          "y": 818
+          "x": 145,
+          "y": 793
         },
         {
-          "x": 286,
-          "y": 818
-        },
-        {
-          "x": 286,
+          "x": 145,
           "y": 757
         },
         {
@@ -373,7 +341,7 @@
   },
   "frame": {
     "kind": "bdd",
-    "legend": "Which code does each leaf of Diagram webview own?\nAuto layout owns 10 modules; the 3 with most entry points are shown, 7 more are in src/webview/diagram (7).\nEdge routing owns 14 modules; the 3 with most entry points are shown, 11 more are in src/webview/diagram (11).\nRenderer owns 14 modules; the 3 with most entry points are shown, 11 more are in src/webview/diagram (11).\nPalette and properties owns 4 modules; the 3 with most entry points are shown, 1 more are in src/webview/diagram (1).",
+    "legend": "Which code does each leaf of Diagram webview own?\nAuto layout owns 12 modules; the 3 with most entry points are shown, 9 more are in src/webview/diagram (9).\nEdge routing owns 14 modules; the 3 with most entry points are shown, 11 more are in src/webview/diagram (11).\nRenderer owns 14 modules; the 3 with most entry points are shown, 11 more are in src/webview/diagram (11).\nPalette and properties owns 4 modules; the 3 with most entry points are shown, 1 more are in src/webview/diagram (1).",
     "title": "Code ownership: Diagram webview: Auto layout, Edge routing, Renderer and Palette and properties"
   }
 }

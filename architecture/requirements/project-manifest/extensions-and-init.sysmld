@@ -1,0 +1,268 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqProjectManifest::ProjectManifestCapability",
+  "sources": [
+    "logical/requirements/project-manifest.sysml",
+    "logical/structure/cli.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqProjectManifest::ProjectManifestCapability::ExtensionsSetUpAProjectAtInit",
+      "x": 472,
+      "y": 20,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqProjectManifest::ProjectManifestCapability::AnInitWritesNothingUntilEveryPlanIsMade",
+      "x": 472,
+      "y": 440,
+      "w": 322,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqProjectManifest::ProjectManifestCapability::AnExtensionIsSetUpInAProjectThatExists",
+      "x": 472,
+      "y": 300,
+      "w": 319,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqProjectManifest::ProjectManifestCapability::ForcedInitKeepsWhatAPersonWrote",
+      "x": 472,
+      "y": 580,
+      "w": 287,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqProjectManifest::ProjectManifestCapability::CommandsOfTheExtensionsComeFromTheRegistry",
+      "x": 472,
+      "y": 160,
+      "w": 377,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "CliStructure::Dispatch",
+      "x": 20,
+      "y": 118,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "CliStructure::ManifestCommands",
+      "x": 32,
+      "y": 258,
+      "w": 248,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "RustCoreStructure::Manifest",
+      "x": 33,
+      "y": 555,
+      "w": 247,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::ExtensionsSetUpAProjectAtInit",
+          "CliStructure::ManifestCommands"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 283
+        },
+        {
+          "x": 296,
+          "y": 283
+        },
+        {
+          "x": 296,
+          "y": 70
+        },
+        {
+          "x": 472,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::AnInitWritesNothingUntilEveryPlanIsMade",
+          "RustCoreStructure::Manifest"
+        ]
+      },
+      "source": "n9",
+      "target": "n3",
+      "points": [
+        {
+          "x": 264,
+          "y": 555
+        },
+        {
+          "x": 264,
+          "y": 490
+        },
+        {
+          "x": 472,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::AnExtensionIsSetUpInAProjectThatExists",
+          "CliStructure::ManifestCommands"
+        ]
+      },
+      "source": "n8",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 333
+        },
+        {
+          "x": 472,
+          "y": 333
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::AnExtensionIsSetUpInAProjectThatExists",
+          "RustCoreStructure::Manifest"
+        ]
+      },
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 157,
+          "y": 555
+        },
+        {
+          "x": 157,
+          "y": 384
+        },
+        {
+          "x": 472,
+          "y": 384
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::ForcedInitKeepsWhatAPersonWrote",
+          "RustCoreStructure::Manifest"
+        ]
+      },
+      "source": "n9",
+      "target": "n5",
+      "points": [
+        {
+          "x": 280,
+          "y": 630
+        },
+        {
+          "x": 472,
+          "y": 630
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::CommandsOfTheExtensionsComeFromTheRegistry",
+          "CliStructure::Dispatch"
+        ]
+      },
+      "source": "n7",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 193
+        },
+        {
+          "x": 472,
+          "y": 193
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::CommandsOfTheExtensionsComeFromTheRegistry",
+          "CliStructure::ManifestCommands"
+        ]
+      },
+      "source": "n8",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 308
+        },
+        {
+          "x": 306,
+          "y": 308
+        },
+        {
+          "x": 306,
+          "y": 227
+        },
+        {
+          "x": 472,
+          "y": 227
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about extensions and init (project manifest), and which parts do it?\nPMF: The `sysml.toml` project manifest: project root discovery, scope, dependencies and library resolution for the editor, language server and CLI.",
+    "title": "Project manifest: extensions and init"
+  }
+}

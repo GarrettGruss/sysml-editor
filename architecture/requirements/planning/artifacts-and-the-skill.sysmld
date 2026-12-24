@@ -1,0 +1,156 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqPlanning::PlanningCapability",
+  "sources": [
+    "logical/requirements/planning.sysml",
+    "logical/structure/build-release.sysml",
+    "logical/structure/cli.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqPlanning::PlanningCapability::OneSkillForChangesInTheModel",
+      "x": 272,
+      "y": 20,
+      "w": 264,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqPlanning::PlanningCapability::ArtifactsThatAreNotSysML",
+      "x": 20,
+      "y": 20,
+      "w": 232,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqPlanning::PlanningCapability::ArtifactsStandBesideTheSysMLThatUsesThem",
+      "x": 556,
+      "y": 20,
+      "w": 346,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqPlanning::PlanningCapability::ErrorsInArtifacts",
+      "x": 465,
+      "y": 140,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqPlanning::PlanningCapability::PlanningInitInstallsTheSkill",
+      "x": 460,
+      "y": 277,
+      "w": 240,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "BuildReleaseStructure::Workflows",
+      "x": 20,
+      "y": 140,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "CliStructure::ManifestCommands",
+      "x": 20,
+      "y": 260,
+      "w": 248,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "CliStructure::SkillsInstall",
+      "x": 35,
+      "y": 400,
+      "w": 233,
+      "h": 84
+    }
+  ],
+  "edges": [
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::ErrorsInArtifacts",
+          "BuildReleaseStructure::Workflows"
+        ]
+      },
+      "source": "n7",
+      "target": "n5",
+      "points": [
+        {
+          "x": 273,
+          "y": 190
+        },
+        {
+          "x": 465,
+          "y": 190
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::PlanningInitInstallsTheSkill",
+          "CliStructure::SkillsInstall"
+        ]
+      },
+      "source": "n9",
+      "target": "n6",
+      "points": [
+        {
+          "x": 268,
+          "y": 421
+        },
+        {
+          "x": 580,
+          "y": 421
+        },
+        {
+          "x": 580,
+          "y": 377
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::PlanningInitInstallsTheSkill",
+          "CliStructure::ManifestCommands"
+        ]
+      },
+      "source": "n8",
+      "target": "n6",
+      "points": [
+        {
+          "x": 268,
+          "y": 310
+        },
+        {
+          "x": 460,
+          "y": 310
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about artifacts and the skill (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-14 One skill for changes in the model: not satisfied by a part (proposed: add-sysml-planning).\nPLN-15 Artifacts that are not sys ML: not satisfied by a part (proposed: add-sysml-planning).\nPLN-16 Artifacts stand beside the sys ML that uses them: not satisfied by a part (proposed: add-sysml-planning).",
+    "title": "Planning: artifacts and the skill"
+  }
+}

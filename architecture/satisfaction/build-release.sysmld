@@ -5,6 +5,7 @@
   "sources": [
     "logical/requirements/architecture-constraints.sysml",
     "logical/requirements/language-server.sysml",
+    "logical/requirements/planning.sysml",
     "logical/requirements/web-viewer.sysml",
     "logical/structure/build-release.sysml"
   ],
@@ -13,7 +14,7 @@
       "id": "n1",
       "ref": "BuildReleaseStructure::BuildRelease",
       "x": 20,
-      "y": 45,
+      "y": 50,
       "w": 249,
       "h": 100
     },
@@ -21,7 +22,7 @@
       "id": "n2",
       "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
       "x": 461,
-      "y": 160,
+      "y": 300,
       "w": 259,
       "h": 100
     },
@@ -29,7 +30,7 @@
       "id": "n3",
       "ref": "ReqLanguageServer::LanguageServerCapability",
       "x": 461,
-      "y": 300,
+      "y": 440,
       "w": 251,
       "h": 100
     },
@@ -39,6 +40,14 @@
       "x": 461,
       "y": 20,
       "w": 238,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqPlanning::PlanningCapability",
+      "x": 461,
+      "y": 160,
+      "w": 257,
       "h": 100
     }
   ],
@@ -57,20 +66,16 @@
       "target": "n2",
       "points": [
         {
-          "x": 269,
-          "y": 95
+          "x": 253,
+          "y": 150
         },
         {
-          "x": 295,
-          "y": 95
-        },
-        {
-          "x": 295,
-          "y": 210
+          "x": 253,
+          "y": 350
         },
         {
           "x": 461,
-          "y": 210
+          "y": 350
         }
       ]
     },
@@ -88,20 +93,16 @@
       "target": "n3",
       "points": [
         {
-          "x": 269,
-          "y": 120
+          "x": 145,
+          "y": 150
         },
         {
-          "x": 285,
-          "y": 120
-        },
-        {
-          "x": 285,
-          "y": 350
+          "x": 145,
+          "y": 490
         },
         {
           "x": 461,
-          "y": 350
+          "y": 490
         }
       ]
     },
@@ -125,6 +126,33 @@
         {
           "x": 461,
           "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability",
+          "BuildReleaseStructure::BuildRelease"
+        ]
+      },
+      "source": "n1",
+      "target": "n5",
+      "points": [
+        {
+          "x": 269,
+          "y": 134
+        },
+        {
+          "x": 590,
+          "y": 134
+        },
+        {
+          "x": 590,
+          "y": 160
         }
       ]
     }

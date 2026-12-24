@@ -177,15 +177,11 @@
     "d:allocation:n2:n7": {
       "points": [
         {
-          "x": 273,
-          "y": 818
+          "x": 147,
+          "y": 793
         },
         {
-          "x": 289,
-          "y": 818
-        },
-        {
-          "x": 289,
+          "x": 147,
           "y": 757
         },
         {
@@ -197,15 +193,11 @@
     "d:allocation:n2:n9": {
       "points": [
         {
-          "x": 273,
-          "y": 868
+          "x": 147,
+          "y": 893
         },
         {
-          "x": 289,
-          "y": 868
-        },
-        {
-          "x": 289,
+          "x": 147,
           "y": 929
         },
         {
@@ -229,15 +221,11 @@
     "d:allocation:n3:n14": {
       "points": [
         {
-          "x": 277,
-          "y": 630
+          "x": 149,
+          "y": 655
         },
         {
-          "x": 293,
-          "y": 630
-        },
-        {
-          "x": 293,
+          "x": 149,
           "y": 691
         },
         {
@@ -249,15 +237,11 @@
     "d:allocation:n3:n8": {
       "points": [
         {
-          "x": 277,
-          "y": 580
+          "x": 149,
+          "y": 555
         },
         {
-          "x": 293,
-          "y": 580
-        },
-        {
-          "x": 293,
+          "x": 149,
           "y": 519
         },
         {
@@ -269,15 +253,11 @@
     "d:allocation:n4:n11": {
       "points": [
         {
-          "x": 280,
-          "y": 104
+          "x": 150,
+          "y": 79
         },
         {
-          "x": 296,
-          "y": 104
-        },
-        {
-          "x": 296,
+          "x": 150,
           "y": 43
         },
         {
@@ -301,15 +281,11 @@
     "d:allocation:n4:n16": {
       "points": [
         {
-          "x": 280,
-          "y": 154
+          "x": 150,
+          "y": 179
         },
         {
-          "x": 296,
-          "y": 154
-        },
-        {
-          "x": 296,
+          "x": 150,
           "y": 215
         },
         {
@@ -321,15 +297,11 @@
     "d:allocation:n5:n13": {
       "points": [
         {
-          "x": 276,
-          "y": 342
+          "x": 148,
+          "y": 317
         },
         {
-          "x": 292,
-          "y": 342
-        },
-        {
-          "x": 292,
+          "x": 148,
           "y": 281
         },
         {
@@ -353,15 +325,11 @@
     "d:allocation:n5:n17": {
       "points": [
         {
-          "x": 276,
-          "y": 392
+          "x": 148,
+          "y": 417
         },
         {
-          "x": 292,
-          "y": 392
-        },
-        {
-          "x": 292,
+          "x": 148,
           "y": 453
         },
         {
@@ -373,7 +341,7 @@
   },
   "frame": {
     "kind": "bdd",
-    "legend": "Which code does each leaf of Diagram editor own?\nDiagram state owns 17 modules; the 3 with most entry points are shown, 14 more are in src/diagram (14).\nDiagram view model owns 9 modules; the 3 with most entry points are shown, 6 more are in src/diagram (6).\nDiagram agent service owns 6 modules; the 3 with most entry points are shown, 3 more are in src/diagram (3).",
+    "legend": "Which code does each leaf of Diagram editor own?\nDiagram state owns 17 modules; the 3 with most entry points are shown, 14 more are in src/diagram (14).\nDiagram view model owns 12 modules; the 3 with most entry points are shown, 9 more are in src/diagram (9).\nDiagram agent service owns 6 modules; the 3 with most entry points are shown, 3 more are in src/diagram (3).",
     "title": "Code ownership: Diagram editor: Diagram commands, Diagram state, Diagram view model and Diagram agent service"
   }
 }

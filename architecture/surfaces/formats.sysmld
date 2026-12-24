@@ -28,13 +28,13 @@
       "x": 640,
       "y": 20,
       "w": 252,
-      "h": 218
+      "h": 234
     },
     {
       "id": "n5",
       "ref": "SurfaceFormats::FormatRecords",
       "x": 20,
-      "y": 278,
+      "y": 294,
       "w": 339,
       "h": 170
     },
@@ -42,7 +42,7 @@
       "id": "n6",
       "ref": "SurfaceFormats::FormatPublishedFiles",
       "x": 399,
-      "y": 278,
+      "y": 294,
       "w": 258,
       "h": 234
     }

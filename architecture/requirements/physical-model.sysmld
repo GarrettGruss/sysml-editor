@@ -20,7 +20,7 @@
       "id": "n11",
       "ref": "SysmlPhysicalStructure::DriftCheck",
       "x": 30,
-      "y": 540,
+      "y": 1051,
       "w": 250,
       "h": 100
     },
@@ -28,15 +28,15 @@
       "id": "n12",
       "ref": "SysmlPhysicalStructure::PhysicalConfig",
       "x": 32,
-      "y": 260,
+      "y": 905,
       "w": 248,
       "h": 100
     },
     {
       "id": "n13",
       "ref": "SysmlPhysicalStructure::PhysicalIds",
-      "x": 20,
-      "y": 140,
+      "x": 737,
+      "y": 20,
       "w": 256,
       "h": 100
     },
@@ -44,7 +44,7 @@
       "id": "n14",
       "ref": "SysmlPhysicalStructure::PhysicalRun",
       "x": 29,
-      "y": 843,
+      "y": 462,
       "w": 251,
       "h": 84
     },
@@ -52,23 +52,55 @@
       "id": "n15",
       "ref": "SysmlPhysicalStructure::SourceExtraction",
       "x": 20,
-      "y": 967,
+      "y": 140,
       "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "CliStructure::ManifestCommands",
+      "x": 32,
+      "y": 594,
+      "w": 248,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability::PlannedFunctions",
+      "x": 472,
+      "y": 1068,
+      "w": 243,
+      "h": 100
+    },
+    {
+      "id": "n18",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability::PhysicalInit",
+      "x": 472,
+      "y": 578,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n19",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability::PhysicalTableToComplete",
+      "x": 472,
+      "y": 718,
+      "w": 253,
       "h": 100
     },
     {
       "id": "n2",
       "ref": "ReqPhysicalModel::PhysicalModelCapability::GeneratedPhysicalModel",
       "x": 472,
-      "y": 940,
+      "y": 157,
       "w": 257,
       "h": 100
     },
     {
       "id": "n3",
       "ref": "ReqPhysicalModel::PhysicalModelCapability::StableIDsAcrossMovesAndRenames",
-      "x": 468,
-      "y": 148,
+      "x": 1185,
+      "y": 28,
       "w": 291,
       "h": 84
     },
@@ -76,7 +108,7 @@
       "id": "n4",
       "ref": "ReqPhysicalModel::PhysicalModelCapability::StructuralDriftCheck",
       "x": 472,
-      "y": 800,
+      "y": 297,
       "w": 229,
       "h": 100
     },
@@ -92,7 +124,7 @@
       "id": "n6",
       "ref": "ReqPhysicalModel::PhysicalModelCapability::DriftChecks",
       "x": 472,
-      "y": 400,
+      "y": 928,
       "w": 255,
       "h": 100
     },
@@ -100,7 +132,7 @@
       "id": "n7",
       "ref": "ReqPhysicalModel::PhysicalModelCapability::RustImplementationOnly",
       "x": 472,
-      "y": 660,
+      "y": 438,
       "w": 259,
       "h": 100
     },
@@ -108,7 +140,7 @@
       "id": "n8",
       "ref": "CliStructure::Dispatch",
       "x": 20,
-      "y": 400,
+      "y": 765,
       "w": 260,
       "h": 100
     },
@@ -116,7 +148,7 @@
       "id": "n9",
       "ref": "CliStructure::PhysicalCommands",
       "x": 34,
-      "y": 665,
+      "y": 338,
       "w": 246,
       "h": 84
     }
@@ -137,19 +169,11 @@
       "points": [
         {
           "x": 280,
-          "y": 1017
-        },
-        {
-          "x": 412,
-          "y": 1017
-        },
-        {
-          "x": 412,
-          "y": 1007
+          "y": 190
         },
         {
           "x": 472,
-          "y": 1007
+          "y": 190
         }
       ]
     },
@@ -168,19 +192,11 @@
       "points": [
         {
           "x": 280,
-          "y": 859
-        },
-        {
-          "x": 418,
-          "y": 859
-        },
-        {
-          "x": 418,
-          "y": 727
+          "y": 504
         },
         {
           "x": 472,
-          "y": 727
+          "y": 504
         }
       ]
     },
@@ -198,12 +214,151 @@
       "target": "n7",
       "points": [
         {
-          "x": 280,
-          "y": 693
+          "x": 157,
+          "y": 422
+        },
+        {
+          "x": 157,
+          "y": 454
         },
         {
           "x": 472,
-          "y": 693
+          "y": 454
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::PlannedFunctions",
+          "SysmlPhysicalStructure::DriftCheck"
+        ]
+      },
+      "source": "n11",
+      "target": "n17",
+      "points": [
+        {
+          "x": 280,
+          "y": 1118
+        },
+        {
+          "x": 472,
+          "y": 1118
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::PhysicalInit",
+          "SysmlPhysicalStructure::PhysicalRun"
+        ]
+      },
+      "source": "n14",
+      "target": "n18",
+      "points": [
+        {
+          "x": 280,
+          "y": 528
+        },
+        {
+          "x": 308,
+          "y": 528
+        },
+        {
+          "x": 308,
+          "y": 611
+        },
+        {
+          "x": 472,
+          "y": 611
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::PhysicalInit",
+          "CliStructure::ManifestCommands"
+        ]
+      },
+      "source": "n16",
+      "target": "n18",
+      "points": [
+        {
+          "x": 280,
+          "y": 644
+        },
+        {
+          "x": 472,
+          "y": 644
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::PhysicalTableToComplete",
+          "SysmlPhysicalStructure::PhysicalRun"
+        ]
+      },
+      "source": "n14",
+      "target": "n19",
+      "points": [
+        {
+          "x": 280,
+          "y": 544
+        },
+        {
+          "x": 296,
+          "y": 544
+        },
+        {
+          "x": 296,
+          "y": 751
+        },
+        {
+          "x": 472,
+          "y": 751
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::PhysicalTableToComplete",
+          "SysmlPhysicalStructure::PhysicalConfig"
+        ]
+      },
+      "source": "n12",
+      "target": "n19",
+      "points": [
+        {
+          "x": 280,
+          "y": 921
+        },
+        {
+          "x": 599,
+          "y": 921
+        },
+        {
+          "x": 599,
+          "y": 818
         }
       ]
     },
@@ -222,19 +377,19 @@
       "points": [
         {
           "x": 280,
-          "y": 911
+          "y": 464
         },
         {
           "x": 296,
-          "y": 911
+          "y": 464
         },
         {
           "x": 296,
-          "y": 973
+          "y": 223
         },
         {
           "x": 472,
-          "y": 973
+          "y": 223
         }
       ]
     },
@@ -252,12 +407,12 @@
       "target": "n3",
       "points": [
         {
-          "x": 276,
-          "y": 169
+          "x": 993,
+          "y": 49
         },
         {
-          "x": 468,
-          "y": 169
+          "x": 1185,
+          "y": 49
         }
       ]
     },
@@ -276,11 +431,19 @@
       "points": [
         {
           "x": 280,
-          "y": 880
+          "y": 480
+        },
+        {
+          "x": 310,
+          "y": 480
+        },
+        {
+          "x": 310,
+          "y": 363
         },
         {
           "x": 472,
-          "y": 880
+          "y": 363
         }
       ]
     },
@@ -298,20 +461,16 @@
       "target": "n4",
       "points": [
         {
-          "x": 280,
-          "y": 721
+          "x": 157,
+          "y": 338
         },
         {
-          "x": 310,
-          "y": 721
-        },
-        {
-          "x": 310,
-          "y": 833
+          "x": 157,
+          "y": 322
         },
         {
           "x": 472,
-          "y": 833
+          "y": 322
         }
       ]
     },
@@ -352,20 +511,16 @@
       "target": "n6",
       "points": [
         {
-          "x": 280,
-          "y": 590
+          "x": 155,
+          "y": 1051
         },
         {
-          "x": 412,
-          "y": 590
-        },
-        {
-          "x": 412,
-          "y": 475
+          "x": 155,
+          "y": 1012
         },
         {
           "x": 472,
-          "y": 475
+          "y": 1012
         }
       ]
     },
@@ -384,11 +539,15 @@
       "points": [
         {
           "x": 280,
-          "y": 450
+          "y": 849
         },
         {
-          "x": 472,
-          "y": 450
+          "x": 488,
+          "y": 849
+        },
+        {
+          "x": 488,
+          "y": 928
         }
       ]
     },
@@ -407,19 +566,11 @@
       "points": [
         {
           "x": 280,
-          "y": 310
-        },
-        {
-          "x": 412,
-          "y": 310
-        },
-        {
-          "x": 412,
-          "y": 425
+          "y": 955
         },
         {
           "x": 472,
-          "y": 425
+          "y": 955
         }
       ]
     }

@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqPlanning::PlanningCapability",
+  "sources": [
+    "logical/requirements/planning.sysml",
+    "logical/structure/build-release.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqPlanning::PlanningCapability::ChangeInOnePullRequest",
+      "x": 20,
+      "y": 20,
+      "w": 247,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqPlanning::PlanningCapability::ChangeInSeveralPullRequests",
+      "x": 287,
+      "y": 20,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqPlanning::PlanningCapability::OpenRequirementsNameTheirIssue",
+      "x": 465,
+      "y": 140,
+      "w": 283,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqPlanning::PlanningCapability::ReleasedToolForPlanning",
+      "x": 465,
+      "y": 280,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "BuildReleaseStructure::Workflows",
+      "x": 20,
+      "y": 157,
+      "w": 253,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::OpenRequirementsNameTheirIssue",
+          "BuildReleaseStructure::Workflows"
+        ]
+      },
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 273,
+          "y": 190
+        },
+        {
+          "x": 465,
+          "y": 190
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::ReleasedToolForPlanning",
+          "BuildReleaseStructure::Workflows"
+        ]
+      },
+      "source": "n6",
+      "target": "n5",
+      "points": [
+        {
+          "x": 147,
+          "y": 257
+        },
+        {
+          "x": 147,
+          "y": 330
+        },
+        {
+          "x": 465,
+          "y": 330
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about changes and pull requests (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-04 Change in one pull request: not satisfied by a part (proposed: add-sysml-planning).\nPLN-05 Change in several pull requests: not satisfied by a part (proposed: add-sysml-planning).",
+    "title": "Planning: changes and pull requests"
+  }
+}

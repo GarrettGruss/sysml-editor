@@ -5,47 +5,56 @@
   "sources": [
     "logical/requirements/requirements-editor.sysml",
     "logical/structure/extension-host.sysml",
-    "logical/structure/requirements-webview.sysml"
+    "logical/structure/requirements-webview.sysml",
+    "logical/structure/rust-core-edit.sysml"
   ],
   "nodes": [
     {
       "id": "n2",
       "ref": "ReqRequirementsEditor::RequirementsEditorCapability::VerificationMatrix",
-      "x": 471,
-      "y": 199,
+      "x": 472,
+      "y": 230,
       "w": 259,
       "h": 100
     },
     {
       "id": "n3",
       "ref": "ReqRequirementsEditor::RequirementsEditorCapability::MatrixCells",
-      "x": 471,
-      "y": 339,
+      "x": 472,
+      "y": 370,
       "w": 252,
       "h": 100
     },
     {
       "id": "n4",
       "ref": "ReqRequirementsEditor::RequirementsEditorCapability::MatrixStatusAndCoverage",
-      "x": 471,
-      "y": 59,
-      "w": 255,
+      "x": 472,
+      "y": 90,
+      "w": 253,
       "h": 100
     },
     {
       "id": "n5",
       "ref": "ExtensionHostStructure::RequirementsModel",
-      "x": 22,
-      "y": 331,
+      "x": 23,
+      "y": 362,
       "w": 257,
       "h": 100
     },
     {
       "id": "n6",
       "ref": "RequirementsWebviewStructure::MatrixTables",
+      "x": 21,
+      "y": 160,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "RustCoreEditStructure::RequirementsTools",
       "x": 20,
       "y": 20,
-      "w": 259,
+      "w": 260,
       "h": 100
     }
   ],
@@ -64,20 +73,16 @@
       "target": "n2",
       "points": [
         {
-          "x": 279,
-          "y": 79
+          "x": 280,
+          "y": 210
         },
         {
-          "x": 315,
-          "y": 79
+          "x": 602,
+          "y": 210
         },
         {
-          "x": 315,
-          "y": 233
-        },
-        {
-          "x": 471,
-          "y": 233
+          "x": 602,
+          "y": 230
         }
       ]
     },
@@ -95,12 +100,12 @@
       "target": "n3",
       "points": [
         {
-          "x": 279,
-          "y": 406
+          "x": 280,
+          "y": 437
         },
         {
-          "x": 471,
-          "y": 406
+          "x": 472,
+          "y": 437
         }
       ]
     },
@@ -118,20 +123,20 @@
       "target": "n3",
       "points": [
         {
-          "x": 279,
-          "y": 104
+          "x": 280,
+          "y": 244
         },
         {
-          "x": 295,
-          "y": 104
+          "x": 296,
+          "y": 244
         },
         {
-          "x": 295,
-          "y": 373
+          "x": 296,
+          "y": 404
         },
         {
-          "x": 471,
-          "y": 373
+          "x": 472,
+          "y": 404
         }
       ]
     },
@@ -149,20 +154,20 @@
       "target": "n4",
       "points": [
         {
-          "x": 279,
-          "y": 347
+          "x": 280,
+          "y": 378
         },
         {
-          "x": 303,
-          "y": 347
+          "x": 304,
+          "y": 378
         },
         {
-          "x": 303,
-          "y": 126
+          "x": 304,
+          "y": 165
         },
         {
-          "x": 471,
-          "y": 126
+          "x": 472,
+          "y": 165
         }
       ]
     },
@@ -180,20 +185,43 @@
       "target": "n4",
       "points": [
         {
-          "x": 279,
-          "y": 54
+          "x": 151,
+          "y": 160
         },
         {
-          "x": 323,
-          "y": 54
+          "x": 151,
+          "y": 140
         },
         {
-          "x": 323,
-          "y": 93
+          "x": 472,
+          "y": 140
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::MatrixStatusAndCoverage",
+          "RustCoreEditStructure::RequirementsTools"
+        ]
+      },
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 70
         },
         {
-          "x": 471,
-          "y": 93
+          "x": 599,
+          "y": 70
+        },
+        {
+          "x": 599,
+          "y": 90
         }
       ]
     },
@@ -211,20 +239,20 @@
       "target": "n2",
       "points": [
         {
-          "x": 279,
-          "y": 381
+          "x": 280,
+          "y": 394
         },
         {
-          "x": 313,
-          "y": 381
+          "x": 312,
+          "y": 394
         },
         {
-          "x": 313,
-          "y": 266
+          "x": 312,
+          "y": 297
         },
         {
-          "x": 471,
-          "y": 266
+          "x": 472,
+          "y": 297
         }
       ]
     }

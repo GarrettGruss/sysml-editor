@@ -8,6 +8,22 @@
   ],
   "nodes": [
     {
+      "id": "n10",
+      "ref": "PhysicalModel::src_requirements_artifact_path",
+      "x": 478,
+      "y": 344,
+      "w": 200,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::src_requirements_planning",
+      "x": 475,
+      "y": 20,
+      "w": 178,
+      "h": 46
+    },
+    {
       "id": "n2",
       "ref": "ExtensionHostStructure::RequirementsHost",
       "x": 20,
@@ -39,7 +55,7 @@
       "id": "n4",
       "ref": "PhysicalModel::src_requirements_commands",
       "x": 478,
-      "y": 344,
+      "y": 430,
       "w": 191,
       "h": 46
     },
@@ -47,23 +63,15 @@
       "id": "n5",
       "ref": "PhysicalModel::src_requirements_controller",
       "x": 478,
-      "y": 430,
-      "w": 183,
-      "h": 46
-    },
-    {
-      "id": "n6",
-      "ref": "PhysicalModel::src_requirements_document_markdown",
-      "x": 478,
       "y": 258,
-      "w": 252,
+      "w": 183,
       "h": 46
     },
     {
       "id": "n7",
       "ref": "PhysicalModel::src_requirements_matrix",
       "x": 475,
-      "y": 20,
+      "y": 106,
       "w": 164,
       "h": 46
     },
@@ -71,22 +79,14 @@
       "id": "n8",
       "ref": "PhysicalModel::src_requirements_relations",
       "x": 475,
-      "y": 106,
-      "w": 178,
-      "h": 46
-    },
-    {
-      "id": "n9",
-      "ref": "PhysicalModel::src_requirements_view_model",
-      "x": 475,
       "y": 192,
-      "w": 196,
+      "w": 178,
       "h": 46
     }
   ],
   "edges": [],
   "derivedEdges": {
-    "d:allocation:n2:n4": {
+    "d:allocation:n2:n10": {
       "points": [
         {
           "x": 280,
@@ -95,46 +95,54 @@
         {
           "x": 478,
           "y": 367
+        }
+      ]
+    },
+    "d:allocation:n2:n4": {
+      "points": [
+        {
+          "x": 150,
+          "y": 417
+        },
+        {
+          "x": 150,
+          "y": 453
+        },
+        {
+          "x": 478,
+          "y": 453
         }
       ]
     },
     "d:allocation:n2:n5": {
       "points": [
         {
-          "x": 280,
-          "y": 392
+          "x": 150,
+          "y": 317
         },
         {
-          "x": 296,
-          "y": 392
-        },
-        {
-          "x": 296,
-          "y": 453
+          "x": 150,
+          "y": 281
         },
         {
           "x": 478,
-          "y": 453
+          "y": 281
         }
       ]
     },
-    "d:allocation:n2:n6": {
+    "d:allocation:n3:n11": {
       "points": [
         {
-          "x": 280,
-          "y": 342
+          "x": 149,
+          "y": 79
         },
         {
-          "x": 296,
-          "y": 342
+          "x": 149,
+          "y": 43
         },
         {
-          "x": 296,
-          "y": 281
-        },
-        {
-          "x": 478,
-          "y": 281
+          "x": 475,
+          "y": 43
         }
       ]
     },
@@ -142,46 +150,22 @@
       "points": [
         {
           "x": 277,
-          "y": 104
-        },
-        {
-          "x": 293,
-          "y": 104
-        },
-        {
-          "x": 293,
-          "y": 43
+          "y": 129
         },
         {
           "x": 475,
-          "y": 43
+          "y": 129
         }
       ]
     },
     "d:allocation:n3:n8": {
       "points": [
         {
-          "x": 277,
-          "y": 129
+          "x": 149,
+          "y": 179
         },
         {
-          "x": 475,
-          "y": 129
-        }
-      ]
-    },
-    "d:allocation:n3:n9": {
-      "points": [
-        {
-          "x": 277,
-          "y": 154
-        },
-        {
-          "x": 293,
-          "y": 154
-        },
-        {
-          "x": 293,
+          "x": 149,
           "y": 215
         },
         {
@@ -193,7 +177,7 @@
   },
   "frame": {
     "kind": "bdd",
-    "legend": "Which code does each leaf of Requirements editor own?\nRequirements host owns 5 modules; the 3 with most entry points are shown, 2 more are in src/requirements (2).\nRequirements model owns 7 modules; the 3 with most entry points are shown, 4 more are in src/requirements (4).",
+    "legend": "Which code does each leaf of Requirements editor own?\nRequirements host owns 7 modules; the 3 with most entry points are shown, 4 more are in src/requirements (4).\nRequirements model owns 9 modules; the 3 with most entry points are shown, 6 more are in src/requirements (5), src/shared (1).",
     "title": "Code ownership: Requirements editor"
   }
 }

@@ -299,7 +299,8 @@ lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rend
 
 [theme.AGI]
 "Server and tool contract" = "1,2,5,13,45-47"
-"Reading the model" = "3,4,15,19,20,35,38,40,43,49"
+"Reading the model" = "3,15,19,20,38,49"
+"Validation and relationships" = "4,35,40,43"
 "Editing elements" = "14,36,37,39"
 "Requirements, behaviour and use cases" = "16-18,41"
 "Reading and generating diagrams" = "6-8,21,48"
@@ -311,7 +312,8 @@ lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rend
 
 [theme.RQE]
 "Requirements and their relationships" = "1-7,27"
-"The Document view" = "8-16,35,36"
+"The Document view" = "8-16"
+"Scenarios and status in the document" = "35,36"
 "Adding requirements in the document" = "17,19,20,30,31"
 "Arranging and showing the hierarchy" = "18,21,32-34"
 "Matrix cells and coverage" = "22-24"
@@ -326,6 +328,11 @@ lines = ["rendererPanelCalls", "panelAnnouncementCalls", "pagePanelCalls", "rend
 "Changes and pull requests" = "4-6,13"
 "Decision records and evidence" = "7-11"
 "Artifacts and the skill" = "14-18"
+
+[theme.MED]
+"Relationships and expressions" = "1,2,9,11"
+"Redefining, labels and properties" = "3,6,7,8"
+"Whole-element operations" = "4,5,10"
 
 [theme.MTV]
 "The tree and what it shows" = "1-7,21,22,24-26"

@@ -20,7 +20,7 @@
       "x": 382,
       "y": 20,
       "w": 366,
-      "h": 394
+      "h": 410
     },
     {
       "id": "n12",
@@ -50,7 +50,7 @@
       "id": "n3",
       "ref": "SurfaceWebview::DiagramHostToPageReplyMessages",
       "x": 20,
-      "y": 454,
+      "y": 470,
       "w": 297,
       "h": 314
     },
@@ -58,7 +58,7 @@
       "id": "n4",
       "ref": "SurfaceWebview::DiagramPageToHostReportMessages",
       "x": 357,
-      "y": 454,
+      "y": 470,
       "w": 257,
       "h": 378
     },
@@ -66,15 +66,15 @@
       "id": "n5",
       "ref": "SurfaceWebview::DiagramPageToHostRequestMessages",
       "x": 654,
-      "y": 454,
+      "y": 470,
       "w": 263,
-      "h": 314
+      "h": 330
     },
     {
       "id": "n6",
       "ref": "SurfaceWebview::DiagramEditKinds",
       "x": 957,
-      "y": 454,
+      "y": 470,
       "w": 273,
       "h": 250
     },
@@ -82,7 +82,7 @@
       "id": "n7",
       "ref": "SurfaceWebview::DiagramModelIntentKinds",
       "x": 1270,
-      "y": 454,
+      "y": 470,
       "w": 314,
       "h": 426
     },
@@ -90,7 +90,7 @@
       "id": "n8",
       "ref": "SurfaceWebview::RequirementsHostToPageMessages",
       "x": 1624,
-      "y": 454,
+      "y": 470,
       "w": 280,
       "h": 298
     },
@@ -98,7 +98,7 @@
       "id": "n9",
       "ref": "SurfaceWebview::RequirementsPageToHostMessages",
       "x": 20,
-      "y": 920,
+      "y": 936,
       "w": 275,
       "h": 250
     }

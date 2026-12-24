@@ -13,128 +13,64 @@
     {
       "id": "n1",
       "ref": "ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure",
-      "x": 469,
-      "y": 677,
+      "x": 472,
+      "y": 688,
       "w": 256,
       "h": 100
     },
     {
       "id": "n10",
       "ref": "ReqAgentIntegration::AgentIntegrationCapability::ElementReadReportsRelationshipsAndInheritedFeatures",
-      "x": 469,
-      "y": 429,
+      "x": 472,
+      "y": 564,
       "w": 401,
       "h": 84
     },
     {
       "id": "n11",
       "ref": "ReqAgentIntegration::AgentIntegrationCapability::FeatureDirectionInReadTools",
-      "x": 469,
-      "y": 553,
+      "x": 472,
+      "y": 440,
       "w": 253,
       "h": 84
     },
     {
       "id": "n12",
       "ref": "ReqAgentIntegration::AgentIntegrationCapability::ReadRequirementsDocument",
-      "x": 1194,
-      "y": 20,
+      "x": 472,
+      "y": 160,
       "w": 260,
       "h": 100
     },
     {
       "id": "n13",
       "ref": "ReqAgentIntegration::AgentIntegrationCapability::ReadVerificationMatrixTool",
-      "x": 1194,
-      "y": 160,
+      "x": 472,
+      "y": 20,
       "w": 260,
       "h": 100
     },
     {
-      "id": "n14",
-      "ref": "ReqAgentIntegration::AgentIntegrationCapability::RelationshipKindsQuery",
-      "x": 469,
-      "y": 817,
-      "w": 258,
-      "h": 100
-    },
-    {
-      "id": "n15",
-      "ref": "ReqAgentIntegration::AgentIntegrationCapability::ValidateModel",
-      "x": 469,
-      "y": 957,
-      "w": 257,
-      "h": 100
-    },
-    {
-      "id": "n16",
-      "ref": "ReqAgentIntegration::AgentIntegrationCapability::ValidationReportsRules",
-      "x": 469,
-      "y": 289,
-      "w": 253,
-      "h": 100
-    },
-    {
-      "id": "n2",
-      "ref": "ExtensionHostDiagramStructure::DiagramAgentService",
-      "x": 20,
-      "y": 20,
-      "w": 253,
-      "h": 100
-    },
-    {
-      "id": "n3",
-      "ref": "ExtensionHostDiagramStructure::DiagramLint",
-      "x": 35,
-      "y": 160,
-      "w": 238,
-      "h": 100
-    },
-    {
-      "id": "n4",
-      "ref": "LanguageServerStructure::SocketHub",
-      "x": 26,
-      "y": 973,
-      "w": 251,
-      "h": 100
-    },
-    {
-      "id": "n5",
-      "ref": "RustCoreEditStructure::RelationEdits",
-      "x": 45,
-      "y": 833,
-      "w": 232,
+      "id": "n17",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability::MetadataAndAttributeValuesInElementDetails",
+      "x": 472,
+      "y": 300,
+      "w": 337,
       "h": 100
     },
     {
       "id": "n6",
       "ref": "RustCoreEditStructure::RequirementsTools",
-      "x": 742,
-      "y": 37,
+      "x": 20,
+      "y": 45,
       "w": 260,
       "h": 100
     },
     {
       "id": "n7",
       "ref": "RustCoreEditStructure::ToolDispatch",
-      "x": 20,
-      "y": 670,
-      "w": 257,
-      "h": 100
-    },
-    {
-      "id": "n8",
-      "ref": "RustCoreStructure::Validator",
-      "x": 26,
-      "y": 280,
-      "w": 251,
-      "h": 84
-    },
-    {
-      "id": "n9",
-      "ref": "ReqAgentIntegration::AgentIntegrationCapability::CrossingsInValidation",
-      "x": 465,
-      "y": 37,
+      "x": 23,
+      "y": 347,
       "w": 257,
       "h": 100
     }
@@ -154,174 +90,66 @@
       "target": "n1",
       "points": [
         {
-          "x": 277,
-          "y": 727
+          "x": 152,
+          "y": 447
         },
         {
-          "x": 469,
-          "y": 727
+          "x": 152,
+          "y": 738
+        },
+        {
+          "x": 472,
+          "y": 738
         }
       ]
     },
     {
-      "id": "e10",
+      "id": "e14",
       "locator": {
         "owner": "ReqAgentIntegration",
         "kind": "satisfy",
         "ends": [
-          "AgentIntegrationCapability::ValidateModel",
+          "AgentIntegrationCapability::MetadataAndAttributeValuesInElementDetails",
+          "RustCoreEditStructure::RequirementsTools"
+        ]
+      },
+      "source": "n6",
+      "target": "n17",
+      "points": [
+        {
+          "x": 150,
+          "y": 145
+        },
+        {
+          "x": 150,
+          "y": 316
+        },
+        {
+          "x": 472,
+          "y": 316
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability::MetadataAndAttributeValuesInElementDetails",
           "RustCoreEditStructure::ToolDispatch"
         ]
       },
       "source": "n7",
-      "target": "n15",
+      "target": "n17",
       "points": [
         {
-          "x": 277,
-          "y": 768
+          "x": 280,
+          "y": 367
         },
         {
-          "x": 293,
-          "y": 768
-        },
-        {
-          "x": 293,
-          "y": 990
-        },
-        {
-          "x": 469,
-          "y": 990
-        }
-      ]
-    },
-    {
-      "id": "e11",
-      "locator": {
-        "owner": "ReqAgentIntegration",
-        "kind": "satisfy",
-        "ends": [
-          "AgentIntegrationCapability::ValidateModel",
-          "LanguageServerStructure::SocketHub"
-        ]
-      },
-      "source": "n4",
-      "target": "n15",
-      "points": [
-        {
-          "x": 277,
-          "y": 1023
-        },
-        {
-          "x": 469,
-          "y": 1023
-        }
-      ]
-    },
-    {
-      "id": "e12",
-      "locator": {
-        "owner": "ReqAgentIntegration",
-        "kind": "satisfy",
-        "ends": [
-          "AgentIntegrationCapability::ValidationReportsRules",
-          "RustCoreStructure::Validator"
-        ]
-      },
-      "source": "n8",
-      "target": "n16",
-      "points": [
-        {
-          "x": 277,
-          "y": 309
-        },
-        {
-          "x": 469,
-          "y": 309
-        }
-      ]
-    },
-    {
-      "id": "e13",
-      "locator": {
-        "owner": "ReqAgentIntegration",
-        "kind": "satisfy",
-        "ends": [
-          "AgentIntegrationCapability::ValidationReportsRules",
-          "RustCoreEditStructure::ToolDispatch"
-        ]
-      },
-      "source": "n7",
-      "target": "n16",
-      "points": [
-        {
-          "x": 277,
-          "y": 672
-        },
-        {
-          "x": 293,
-          "y": 672
-        },
-        {
-          "x": 293,
-          "y": 355
-        },
-        {
-          "x": 469,
-          "y": 355
-        }
-      ]
-    },
-    {
-      "id": "e2",
-      "locator": {
-        "owner": "ReqAgentIntegration",
-        "kind": "satisfy",
-        "ends": [
-          "AgentIntegrationCapability::CrossingsInValidation",
-          "ExtensionHostDiagramStructure::DiagramLint"
-        ]
-      },
-      "source": "n3",
-      "target": "n9",
-      "points": [
-        {
-          "x": 273,
-          "y": 210
-        },
-        {
-          "x": 405,
-          "y": 210
-        },
-        {
-          "x": 405,
-          "y": 103
-        },
-        {
-          "x": 465,
-          "y": 103
-        }
-      ]
-    },
-    {
-      "id": "e3",
-      "locator": {
-        "owner": "ReqAgentIntegration",
-        "kind": "satisfy",
-        "ends": [
-          "AgentIntegrationCapability::CrossingsInValidation",
-          "ExtensionHostDiagramStructure::DiagramAgentService"
-        ]
-      },
-      "source": "n2",
-      "target": "n9",
-      "points": [
-        {
-          "x": 273,
-          "y": 70
-        },
-        {
-          "x": 465,
-          "y": 70
+          "x": 472,
+          "y": 367
         }
       ]
     },
@@ -339,20 +167,16 @@
       "target": "n10",
       "points": [
         {
-          "x": 277,
-          "y": 688
+          "x": 264,
+          "y": 447
         },
         {
-          "x": 303,
-          "y": 688
+          "x": 264,
+          "y": 585
         },
         {
-          "x": 303,
-          "y": 450
-        },
-        {
-          "x": 469,
-          "y": 450
+          "x": 472,
+          "y": 585
         }
       ]
     },
@@ -370,20 +194,16 @@
       "target": "n11",
       "points": [
         {
-          "x": 277,
-          "y": 704
+          "x": 280,
+          "y": 422
         },
         {
-          "x": 313,
-          "y": 704
+          "x": 599,
+          "y": 422
         },
         {
-          "x": 313,
-          "y": 574
-        },
-        {
-          "x": 469,
-          "y": 574
+          "x": 599,
+          "y": 440
         }
       ]
     },
@@ -401,12 +221,16 @@
       "target": "n12",
       "points": [
         {
-          "x": 1002,
-          "y": 70
+          "x": 264,
+          "y": 145
         },
         {
-          "x": 1194,
-          "y": 70
+          "x": 264,
+          "y": 210
+        },
+        {
+          "x": 472,
+          "y": 210
         }
       ]
     },
@@ -424,74 +248,12 @@
       "target": "n13",
       "points": [
         {
-          "x": 1002,
-          "y": 103
+          "x": 280,
+          "y": 70
         },
         {
-          "x": 1018,
-          "y": 103
-        },
-        {
-          "x": 1018,
-          "y": 210
-        },
-        {
-          "x": 1194,
-          "y": 210
-        }
-      ]
-    },
-    {
-      "id": "e8",
-      "locator": {
-        "owner": "ReqAgentIntegration",
-        "kind": "satisfy",
-        "ends": [
-          "AgentIntegrationCapability::RelationshipKindsQuery",
-          "RustCoreEditStructure::RelationEdits"
-        ]
-      },
-      "source": "n5",
-      "target": "n14",
-      "points": [
-        {
-          "x": 277,
-          "y": 883
-        },
-        {
-          "x": 469,
-          "y": 883
-        }
-      ]
-    },
-    {
-      "id": "e9",
-      "locator": {
-        "owner": "ReqAgentIntegration",
-        "kind": "satisfy",
-        "ends": [
-          "AgentIntegrationCapability::RelationshipKindsQuery",
-          "RustCoreEditStructure::ToolDispatch"
-        ]
-      },
-      "source": "n7",
-      "target": "n14",
-      "points": [
-        {
-          "x": 277,
-          "y": 752
-        },
-        {
-          "x": 303,
-          "y": 752
-        },
-        {
-          "x": 303,
-          "y": 850
-        },
-        {
-          "x": 469,
-          "y": 850
+          "x": 472,
+          "y": 70
         }
       ]
     }

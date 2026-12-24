@@ -11,7 +11,7 @@
       "id": "n2",
       "ref": "CliStructure::PhysicalCommands",
       "x": 20,
-      "y": 124,
+      "y": 20,
       "w": 246,
       "h": 84,
       "style": {
@@ -25,7 +25,7 @@
       "id": "n3",
       "ref": "CliStructure::ServerCommands",
       "x": 20,
-      "y": 228,
+      "y": 124,
       "w": 236,
       "h": 100,
       "style": {
@@ -39,7 +39,7 @@
       "id": "n4",
       "ref": "CliStructure::SkillsInstall",
       "x": 20,
-      "y": 20,
+      "y": 246,
       "w": 233,
       "h": 84,
       "style": {
@@ -53,7 +53,7 @@
       "id": "n5",
       "ref": "PhysicalModel::crates__sysml_cli__physical_cmd",
       "x": 464,
-      "y": 143,
+      "y": 39,
       "w": 216,
       "h": 46
     },
@@ -61,7 +61,7 @@
       "id": "n6",
       "ref": "PhysicalModel::crates__sysml_cli__server_cmd",
       "x": 454,
-      "y": 255,
+      "y": 151,
       "w": 204,
       "h": 46
     },
@@ -69,8 +69,24 @@
       "id": "n7",
       "ref": "PhysicalModel::crates__sysml_cli__skills_cmd",
       "x": 451,
-      "y": 39,
+      "y": 416,
       "w": 198,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "PhysicalModel::crates__sysml_planning",
+      "x": 451,
+      "y": 330,
+      "w": 160,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "PhysicalModel::crates__sysml_planning__init",
+      "x": 451,
+      "y": 244,
+      "w": 191,
       "h": 46
     }
   ],
@@ -80,11 +96,11 @@
       "points": [
         {
           "x": 266,
-          "y": 145
+          "y": 41
         },
         {
           "x": 464,
-          "y": 145
+          "y": 41
         }
       ]
     },
@@ -92,23 +108,51 @@
       "points": [
         {
           "x": 256,
-          "y": 278
+          "y": 174
         },
         {
           "x": 454,
-          "y": 278
+          "y": 174
         }
       ]
     },
     "d:allocation:n4:n7": {
       "points": [
         {
-          "x": 253,
-          "y": 41
+          "x": 137,
+          "y": 330
+        },
+        {
+          "x": 137,
+          "y": 439
         },
         {
           "x": 451,
-          "y": 41
+          "y": 439
+        }
+      ]
+    },
+    "d:allocation:n4:n8": {
+      "points": [
+        {
+          "x": 237,
+          "y": 330
+        },
+        {
+          "x": 531,
+          "y": 330
+        }
+      ]
+    },
+    "d:allocation:n4:n9": {
+      "points": [
+        {
+          "x": 253,
+          "y": 267
+        },
+        {
+          "x": 451,
+          "y": 267
         }
       ]
     }

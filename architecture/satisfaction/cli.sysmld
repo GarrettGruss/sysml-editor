@@ -19,7 +19,7 @@
       "id": "n1",
       "ref": "CliStructure::Cli",
       "x": 20,
-      "y": 580,
+      "y": 446,
       "w": 256,
       "h": 100
     },
@@ -104,11 +104,11 @@
       "points": [
         {
           "x": 276,
-          "y": 582
+          "y": 448
         },
         {
           "x": 292,
-          "y": 582
+          "y": 448
         },
         {
           "x": 292,
@@ -135,11 +135,11 @@
       "points": [
         {
           "x": 276,
-          "y": 603.33
+          "y": 480
         },
         {
           "x": 316,
-          "y": 603.33
+          "y": 480
         },
         {
           "x": 316,
@@ -166,11 +166,11 @@
       "points": [
         {
           "x": 276,
-          "y": 614
+          "y": 496
         },
         {
           "x": 324,
-          "y": 614
+          "y": 496
         },
         {
           "x": 324,
@@ -197,19 +197,11 @@
       "points": [
         {
           "x": 276,
-          "y": 624.67
-        },
-        {
-          "x": 332,
-          "y": 624.67
-        },
-        {
-          "x": 332,
-          "y": 490
+          "y": 512
         },
         {
           "x": 468,
-          "y": 490
+          "y": 512
         }
       ]
     },
@@ -228,11 +220,11 @@
       "points": [
         {
           "x": 276,
-          "y": 582
+          "y": 448
         },
         {
           "x": 300,
-          "y": 582
+          "y": 448
         },
         {
           "x": 300,
@@ -259,11 +251,11 @@
       "points": [
         {
           "x": 276,
-          "y": 592.67
+          "y": 464
         },
         {
           "x": 308,
-          "y": 592.67
+          "y": 464
         },
         {
           "x": 308,
@@ -290,11 +282,11 @@
       "points": [
         {
           "x": 276,
-          "y": 651.82
+          "y": 528
         },
         {
           "x": 322,
-          "y": 651.82
+          "y": 528
         },
         {
           "x": 322,
@@ -321,11 +313,11 @@
       "points": [
         {
           "x": 276,
-          "y": 660.55
+          "y": 544
         },
         {
           "x": 312,
-          "y": 660.55
+          "y": 544
         },
         {
           "x": 312,
@@ -351,15 +343,11 @@
       "target": "n6",
       "points": [
         {
-          "x": 276,
-          "y": 669.27
+          "x": 260,
+          "y": 546
         },
         {
-          "x": 302,
-          "y": 669.27
-        },
-        {
-          "x": 302,
+          "x": 260,
           "y": 894
         },
         {
@@ -382,15 +370,11 @@
       "target": "n7",
       "points": [
         {
-          "x": 276,
-          "y": 678
+          "x": 148,
+          "y": 546
         },
         {
-          "x": 292,
-          "y": 678
-        },
-        {
-          "x": 292,
+          "x": 148,
           "y": 1034
         },
         {
@@ -402,7 +386,7 @@
   ],
   "frame": {
     "kind": "req",
-    "legend": "Which capabilities does CLI serve?\nCLI also helps to satisfy Agent integration, CLI, Project servers through its leaves (see their requirement views).",
+    "legend": "Which capabilities does CLI serve?\nCLI also helps to satisfy Agent integration, CLI, Planning, Project servers through its leaves (see their requirement views).",
     "title": "CLI: the capabilities it serves"
   }
 }

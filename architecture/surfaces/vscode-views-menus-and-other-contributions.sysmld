@@ -43,13 +43,13 @@
       "ref": "SurfaceVscode::VsCodeLanguages",
       "x": 398,
       "y": 406,
-      "w": 252,
-      "h": 170
+      "w": 255,
+      "h": 202
     },
     {
       "id": "n7",
       "ref": "SurfaceVscode::VsCodeWalkthroughs",
-      "x": 690,
+      "x": 693,
       "y": 406,
       "w": 253,
       "h": 138
@@ -58,7 +58,7 @@
       "id": "n8",
       "ref": "SurfaceVscode::VsCodeOtherContributions",
       "x": 20,
-      "y": 616,
+      "y": 648,
       "w": 392,
       "h": 186
     }
