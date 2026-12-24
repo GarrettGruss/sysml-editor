@@ -22,6 +22,7 @@ const FLEET = `package Fleet {
 `;
 
 /** Architecture tools: showing content (parts and ports, related elements, copy and paste) and layout and style (align, compartments, legend, aspects). */
+let alignRun = 0;
 export function architectureTests(c: Ctx): Test[] {
   const { api, folder } = c;
   const uriOf = (name: string) => vscode.Uri.joinPath(folder, name);
@@ -396,6 +397,8 @@ export function architectureTests(c: Ctx): Test[] {
     }, async () => {
       const f = "tmp-fleet-align.sysmld";
       await open(f);
+      // TEMPORARY (#1075): sweep the moment of the first click over the 300 ms after which the tree restores a lost selection.
+      await sleep((alignRun++ * 5) % 250);
       await selectNodes(f, ["n1", "n2", "n3"]);
       await c.eventually(async () => assert.strictEqual(await selectionKey(), 3, `the selection size is a context key; selected in the page: ${(await api.diagram.metrics(uriOf(f))).selected.join(", ")}`), "three selected");
       await vscode.commands.executeCommand("sysml.diagram.alignLeft");
