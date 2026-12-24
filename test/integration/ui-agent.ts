@@ -575,7 +575,12 @@ export function uiAgentTests(c: Ctx): Test[] {
       await g(f, { kind: "menu", id: dep!.id, action: "deleteModel" });
       // An edge is an unnamed statement: the confirmation always follows, once the server has answered the impact check.
       let c0: { id: number } | undefined;
-      await waitFor(async () => !!(c0 = (await state()).prompts.find((x) => x.kind === "confirm")), 15000, "the delete confirmation is asked");
+      try {
+        await waitFor(async () => !!(c0 = (await state()).prompts.find((x) => x.kind === "confirm")), 15000, "the delete confirmation is asked");
+      } catch (e) {
+        // Without a question the diagram says why (a notice) or the item was not found; the state of the editor tells which (#1059).
+        throw new Error(`${e instanceof Error ? e.message : String(e)}; state: ${JSON.stringify(await state()).slice(0, 1500)}`);
+      }
       ok(await call("sysml_ui_answer", { prompt: c0!.id, confirm: true }), "confirm");
       await waitFor(() => !/dependency from/.test(text()), 15000, "the statement leaves the model");
       // text and diagram sync: a rename in the model shows in the open diagram

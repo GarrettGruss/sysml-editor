@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 /** `DiagramEditorProvider` on real files: what a model edit does to an open diagram whose file was deleted (#1040). */
 const h = vi.hoisted(() => {
   const uri = (p: string) => ({ scheme: "file", path: p, fsPath: p, toString: () => `file://${p}` });
-  return { uri, events: [] as (() => void)[], warnings: [] as string[] };
+  return { uri, events: [] as (() => void)[], warnings: [] as string[], renames: [] as ((e: { files: { oldUri: unknown; newUri: unknown }[] }) => void)[] };
 });
 vi.mock("vscode", async () => {
   const f = await import("node:fs/promises"), p = await import("node:path");
@@ -19,7 +19,7 @@ vi.mock("vscode", async () => {
     window: { tabGroups: { all: [], onDidChangeTabs: none, onDidChangeTabGroups: none, activeTabGroup: {} }, showWarningMessage: async (m: string) => void h.warnings.push(m) },
     commands: { executeCommand: async () => undefined },
     workspace: {
-      isTrusted: true, workspaceFolders: [], onDidRenameFiles: none, createFileSystemWatcher: watcher,
+      isTrusted: true, workspaceFolders: [], onDidRenameFiles: (fn: (e: { files: { oldUri: unknown; newUri: unknown }[] }) => void) => { h.renames.push(fn); return none(); }, createFileSystemWatcher: watcher,
       getConfiguration: () => ({ get: (_k: string, d?: unknown) => d }), getWorkspaceFolder: () => undefined, asRelativePath: (x: unknown) => String(x),
       fs: { readFile: (u: { fsPath: string }) => f.readFile(u.fsPath), stat: async (u: { fsPath: string }) => { const s = await f.stat(u.fsPath); return { mtime: s.mtimeMs, size: s.size }; } },
     },
@@ -46,7 +46,7 @@ describe("a model edit and an open diagram whose file was deleted (#1040)", () =
   const original = serializeDiagram(docOf("A"));
 
   beforeEach(async () => {
-    h.events.length = h.warnings.length = 0;
+    h.events.length = h.warnings.length = h.renames.length = 0;
     dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "deleted-file-")));
     file = path.join(dir, "a.sysmld");
     fs.writeFileSync(file, original);
@@ -101,5 +101,69 @@ describe("a model edit and an open diagram whose file was deleted (#1040)", () =
     expect(onDisk()).toEqual(["A", "B"]);
     expect(JSON.parse(fs.readFileSync(file, "utf8")).nodes[0].x).toBe(500);
     expect(doc.state.dirty).toBe(false);
+  });
+
+  /** The file is moved the way the Explorer does: on disk, then the rename event. */
+  const move = (to: string) => { fs.renameSync(file, to); for (const r of h.renames) r({ files: [{ oldUri: h.uri(file), newUri: h.uri(to) }] }); };
+  const onDiskAt = (p: string) => (JSON.parse(fs.readFileSync(p, "utf8")) as DiagramDocument).nodes.map((n) => n.id);
+
+  it("a model edit made when the open file was just moved reaches the moved file, and the old path stays empty (#1048)", async () => {
+    const moved = path.join(dir, "moved.sysmld");
+    move(moved);
+    expect(await provider.forceOpen(doc, add("B"), "apply")).toBe(true);
+    expect(fs.readdirSync(dir)).toEqual(["moved.sysmld"]);
+    expect(onDiskAt(moved)).toEqual(["A", "B"]);
+    expect(h.warnings).toEqual([]);
+  });
+
+  it("the same into the editor that is already open at the new path, and an undone edit too", async () => {
+    const moved = path.join(dir, "moved.sysmld");
+    move(moved);
+    const other = await provider.openCustomDocument(h.uri(moved) as never, {} as never);
+    await new Promise((r) => setTimeout(r, 50));
+    const b = add("B");
+    expect(await provider.forceOpen(doc, b, "apply")).toBe(true);
+    expect(onDiskAt(moved)).toEqual(["A", "B"]);
+    expect(other.state.doc!.nodes.map((n) => n.id)).toEqual(["A", "B"]);
+    expect(await provider.forceOpen(doc, b, "revert")).toBe(true);
+    expect(onDiskAt(moved)).toEqual(["A"]);
+    expect(fs.readdirSync(dir)).toEqual(["moved.sysmld"]);
+    other.dispose();
+  });
+
+  it("the same when the file is moved between the read and the write of the edit", async () => {
+    const moved = path.join(dir, "moved.sysmld");
+    const own = (provider as any).writeOwn.bind(provider);
+    vi.spyOn(provider as any, "writeOwn").mockImplementationOnce(async (...a: unknown[]) => { move(moved); return own(...a); });
+    expect(await provider.forceOpen(doc, add("B"), "apply")).toBe(true);
+    expect(fs.readdirSync(dir)).toEqual(["moved.sysmld"]);
+    expect(onDiskAt(moved)).toEqual(["A", "B"]);
+  });
+
+  it("a file that is gone and was not moved still keeps the edit in memory only", async () => {
+    fs.rmSync(file);
+    for (const r of h.renames) r({ files: [{ oldUri: h.uri(path.join(dir, "other.sysmld")), newUri: h.uri(path.join(dir, "x.sysmld")) }] });
+    expect(await provider.forceOpen(doc, add("B"), "apply")).toBe(false);
+    expect(fs.readdirSync(dir)).toEqual([]);
+  });
+});
+
+describe("Delete from Model on an item the model does not know (#1059)", () => {
+  it("says so instead of asking and doing nothing", async () => {
+    const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "deleted-file-")));
+    const file = path.join(dir, "a.sysmld");
+    fs.writeFileSync(file, serializeDiagram(docOf("A")));
+    const index = await modelOf({ "file:///w/m.sysml": "package P { part def A; }" });
+    const provider = new DiagramEditorProvider(h.uri("/ext") as never, () => {}, undefined, { ready: Promise.resolve(), index });
+    const doc = await provider.openCustomDocument(h.uri(file) as never, {} as never);
+    await new Promise((r) => setTimeout(r, 50));
+    const asked = vi.fn();
+    (provider as any).modelActions = { delete: asked };
+    const said = vi.spyOn(provider as any, "notice").mockImplementation(() => undefined);
+    const r = await (provider as any).onModelIntent(doc, { kind: "deleteFromModel", ids: ["no-such-item"] });
+    expect(r).toBeUndefined();
+    expect(asked).not.toHaveBeenCalled();
+    expect(said).toHaveBeenCalledWith(doc, expect.stringMatching(/could not be found in the model, so nothing was deleted/));
+    doc.dispose(); provider.dispose(); fs.rmSync(dir, { recursive: true, force: true });
   });
 });
