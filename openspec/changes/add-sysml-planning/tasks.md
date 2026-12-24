@@ -59,7 +59,7 @@ Touches: `src/requirements/`, `src/webview/requirements/`.
 
 ## 7. Planned functions in the physical check
 Touches: `crates/sysml-physical/src/check.rs`, `docs/`.
-- [ ] 7.1 An open function needs no allocation; one with an allocation is a warning (D267). Verify: tests for the three scenarios of the spec; `sysml physical check` on `architecture/` is unchanged
+- [x] 7.1 An open function needs no allocation; one with an allocation is a warning (D267). Verify: tests for the three scenarios of the spec; `sysml physical check` on `architecture/` is unchanged
 
 ## 8. Result of the pilot, and the plan for the commands
 Touches: `architecture/planning/`.

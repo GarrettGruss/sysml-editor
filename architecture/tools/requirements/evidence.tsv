@@ -735,10 +735,11 @@ PHM-03	CliStructure::PhysicalCommands	crates/sysml-cli/src/physical_cmd.rs	extra
 PHM-03	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/run.rs	structural_diff	99	extract --check with structural differences
 PHM-04	SysmlPhysicalStructure::AllocationRecords	crates/sysml-physical/src/allocate.rs	DEFAULT_FILE	16	allocations by ID in a separate file
 PHM-05	CliStructure::Dispatch	crates/sysml-cli/src/commands.rs	validate	562	sysml validate reports the same drift
-PHM-05	SysmlPhysicalStructure::DriftCheck	crates/sysml-physical/src/check.rs	CODE_UNALLOCATED	34	unallocated functions, untraced code, removed symbols
+PHM-05	SysmlPhysicalStructure::DriftCheck	crates/sysml-physical/src/check.rs	CODE_UNALLOCATED	36	unallocated functions, untraced code, removed symbols
 PHM-05	SysmlPhysicalStructure::PhysicalConfig	crates/sysml-physical/src/config.rs	infrastructure	22	the infrastructure list that exempts code
 PHM-06	CliStructure::PhysicalCommands	crates/sysml-cli/src/physical_cmd.rs	run	17	exposed through the sysml CLI
 PHM-06	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/tools.rs	is_physical_tool	13	agent tools of the physical crate
+PHM-07	SysmlPhysicalStructure::DriftCheck	crates/sysml-physical/src/check.rs	open_status	160	an open function needs no allocation; allocated, a warning
 PHM-08	CliStructure::ManifestCommands	crates/sysml-cli/src/extension_init.rs	run_extension	135	sysml physical init
 PHM-08	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/init.rs	find	99	the languages and source folders of the repository
 PHM-09	SysmlPhysicalStructure::PhysicalConfig	crates/sysml-physical/src/config.rs	CODE_PHYSICAL_NO_LANGUAGE	10	the hint of sysml check
