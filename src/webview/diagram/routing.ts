@@ -163,7 +163,8 @@ export const ALONG = ((m) => [m[1]!, m[0]!, m[2]!])(fractions(3));
  */
 export function routeOrthogonal(a: Box, b: Box, aSide?: Side, bSide?: Side, obstacles: readonly Box[] = [], others: readonly (readonly Pt[])[] = [], frames: readonly Box[] = [], bound?: Box): Pt[] {
   const first = routeFacing(a, b, aSide, bSide);
-  if (!obstacles.length && !others.length && !frames.length) return first;
+  // A first route along the border of one of its own ends is searched again (issue 1085).
+  if (!obstacles.length && !others.length && !frames.length && !(alongBorder(first, a, BORDER_CLEAR) || alongBorder(first, b, BORDER_CLEAR))) return first;
   const best = routeShapes(a, b, aSide, bSide, obstacles, others, frames, first);
   if (!bound) return best;
   // A hard limit (issue 292): a route that leaves `bound` (its end containers and a margin) or crosses a node is replaced
@@ -183,6 +184,7 @@ export function intentSetup(a: Box, b: Box, obstacles: readonly Box[], others: r
   const all = [a, b, ...obstacles, ...frames];
   const ext = { x0: Math.min(...all.map((o) => o.x)), y0: Math.min(...all.map((o) => o.y)), x1: Math.max(...all.map((o) => o.x + o.w)), y1: Math.max(...all.map((o) => o.y + o.h)) };
   const onMargin = (r: Pt[]) => Number(r.some((p) => p.x < ext.x0 || p.y < ext.y0 || p.x > ext.x1 || p.y > ext.y1));
+  const plain = obstacles;
   // Keep clear of other nodes by a margin, so a route does not run along a border.
   obstacles = obstacles.map((o) => ({ x: o.x - 8, y: o.y - 8, w: o.w + 16, h: o.h + 16 }));
   const nested = contains(a, b) || contains(b, a);
@@ -193,7 +195,14 @@ export function intentSetup(a: Box, b: Box, obstacles: readonly Box[], others: r
     return n;
   };
   const collisionsAll = (r: Pt[], cap = Infinity) => collisions(r, cap) + (nested ? 0 : Number(routeThroughBox(r, a) || routeThroughBox(r, b)));
-  const hugs = (r: Pt[]) => frames.filter((f) => alongBorder(r, f)).length;
+  // Along a frame's border, and along the border of a node, its own two ends included (issue 1085): a line on a border reads as part of the box.
+  const hugs = (r: Pt[]) => {
+    let n = frames.filter((f) => alongBorder(r, f)).length;
+    const rb = ptsBounds(r, 0);
+    const touches = (o: Box) => rb[2] >= o.x - BORDER_CLEAR && rb[0] <= o.x + o.w + BORDER_CLEAR && rb[3] >= o.y - BORDER_CLEAR && rb[1] <= o.y + o.h + BORDER_CLEAR;
+    for (const o of nested ? plain : [a, b, ...plain]) if (touches(o) && alongBorder(r, o, BORDER_CLEAR)) n++;
+    return n;
+  };
   const length = (r: Pt[]) => r.reduce((n, p, i) => (i ? n + Math.abs(p.x - r[i - 1]!.x) + Math.abs(p.y - r[i - 1]!.y) : 0), 0);
   // An end away from the middle of its side only wins over a middle one when nothing else differs but the length.
   const offCentre = (p: Pt, box: Box) => Number(Math.abs(p.x - (box.x + box.w / 2)) > 1 && Math.abs(p.y - (box.y + box.h / 2)) > 1);
@@ -454,14 +463,21 @@ export function segmentsCross(p: Pt, q: Pt, r: Pt, t: Pt): boolean {
 
 /** How far a route keeps from the border of a frame it crosses. */
 const FRAME_CLEAR = 8;
+/** How near a segment parallel to the border of a node, over its length, counts as lying on it (issue 1085). */
+const BORDER_CLEAR = 2;
 /** Whether a segment of the route runs along a border of the frame closer than FRAME_CLEAR (parallel to it and overlapping it). */
-export function alongBorder(r: readonly Pt[], f: Box): boolean {
+export function alongBorder(r: readonly Pt[], f: Box, clear = FRAME_CLEAR): boolean {
   return r.some((q, i) => {
     if (i === 0) return false;
     const p = r[i - 1]!;
-    if (eq(p.y, q.y)) return Math.max(p.x, q.x) > f.x && Math.min(p.x, q.x) < f.x + f.w && (Math.abs(p.y - f.y) < FRAME_CLEAR || Math.abs(p.y - f.y - f.h) < FRAME_CLEAR);
-    return Math.max(p.y, q.y) > f.y && Math.min(p.y, q.y) < f.y + f.h && (Math.abs(p.x - f.x) < FRAME_CLEAR || Math.abs(p.x - f.x - f.w) < FRAME_CLEAR);
+    if (eq(p.y, q.y)) return Math.max(p.x, q.x) > f.x && Math.min(p.x, q.x) < f.x + f.w && (Math.abs(p.y - f.y) < clear || Math.abs(p.y - f.y - f.h) < clear);
+    return Math.max(p.y, q.y) > f.y && Math.min(p.y, q.y) < f.y + f.h && (Math.abs(p.x - f.x) < clear || Math.abs(p.x - f.x - f.w) < clear);
   });
+}
+
+/** How many of `boxes` have a segment of the route lying on a border of theirs (issue 1085). */
+export function onBorders(r: readonly Pt[], boxes: readonly Box[]): number {
+  return boxes.reduce((n, b) => n + Number(alongBorder(r, b, BORDER_CLEAR)), 0);
 }
 
 function routeFacing(a: Box, b: Box, aSide?: Side, bSide?: Side): Pt[] {

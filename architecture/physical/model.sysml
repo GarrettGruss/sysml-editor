@@ -7139,7 +7139,7 @@ package PhysicalModel {
         }
     }
     part src_skills_bundle_generated {
-        // hash: 47222c8b41480462
+        // hash: 04d79b4b2f891822
         @CodeRef { path = "src/skills/bundle.generated.ts"; symbol = "src/skills/bundle.generated"; 'language' = "typescript"; }
     }
     part src_skills_instructions {
@@ -7790,7 +7790,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_auto_layout {
-        // hash: d325305f71b1a840
+        // hash: c153030915c92c1d
         @CodeRef { path = "src/webview/diagram/auto-layout.ts"; symbol = "src/webview/diagram/auto-layout"; 'language' = "typescript"; }
         action isBetter {
             // hash: a2aec1c5da08c92d
@@ -8842,7 +8842,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_routing_intents {
-        // hash: 17d301c14976094b
+        // hash: 2e6b906d099a0198
         @CodeRef { path = "src/webview/diagram/routing-intents.ts"; symbol = "src/webview/diagram/routing-intents"; 'language' = "typescript"; }
         action boxGap {
             // hash: 8a47deb9e396640c
@@ -8862,10 +8862,10 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_routing {
-        // hash: cf585d642ba625e0
+        // hash: 7e285e4c4f310f44
         @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing"; 'language' = "typescript"; }
         action alongBorder {
-            // hash: 9002b8c55ffd82d4
+            // hash: dcd575dfeadf1931
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#alongBorder"; 'language' = "typescript"; }
         }
         action anchor {
@@ -8917,7 +8917,7 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#generalizationTree"; 'language' = "typescript"; }
         }
         action intentSetup {
-            // hash: d77ff5f7823e6712
+            // hash: d62d18b5bcbc5271
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#intentSetup"; 'language' = "typescript"; }
         }
         action labelOnRoute {
@@ -8939,6 +8939,10 @@ package PhysicalModel {
         action moveOffDividers {
             // hash: 75321ec7017c6169
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#moveOffDividers"; 'language' = "typescript"; }
+        }
+        action onBorders {
+            // hash: 4ed0e3866233c335
+            @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#onBorders"; 'language' = "typescript"; }
         }
         action outwardSide {
             // hash: 9a7014bf13773ef1
@@ -8969,7 +8973,7 @@ package PhysicalModel {
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#routeIntentFailures"; 'language' = "typescript"; }
         }
         action routeOrthogonal {
-            // hash: b78b0191a08a31f1
+            // hash: 364c4b5e39771ca3
             @CodeRef { path = "src/webview/diagram/routing.ts"; symbol = "src/webview/diagram/routing#routeOrthogonal"; 'language' = "typescript"; }
         }
         action runsOnTop {
@@ -9146,14 +9150,14 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_svg {
-        // hash: 7439a220669ef84e
+        // hash: 5cdfca1164e0f0b7
         @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg"; 'language' = "typescript"; }
         action applyNodeStyles {
             // hash: dce45c925aa9fbef
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#applyNodeStyles"; 'language' = "typescript"; }
         }
         action buildSvg {
-            // hash: 0ddfe3aea8b812cf
+            // hash: 4fbe488fd970d202
             @CodeRef { path = "src/webview/diagram/svg.ts"; symbol = "src/webview/diagram/svg#buildSvg"; 'language' = "typescript"; }
         }
         action contextHighlightSvg {
@@ -18315,6 +18319,8 @@ package PhysicalModel {
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_moveOffDividers_to_src_webview_diagram_routing_cornerClear from src_webview_diagram_routing::moveOffDividers to src_webview_diagram_routing::cornerClear;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_routing_onBorders_to_src_webview_diagram_routing_alongBorder from src_webview_diagram_routing::onBorders to src_webview_diagram_routing::alongBorder;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_overlapsWith_to_src_webview_diagram_routing_collinearOverlap from src_webview_diagram_routing::overlapsWith to src_webview_diagram_routing::collinearOverlap;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_routeIntentFailures_to_src_webview_diagram_routing_intentSetup from src_webview_diagram_routing::routeIntentFailures to src_webview_diagram_routing::intentSetup;
@@ -18324,6 +18330,8 @@ package PhysicalModel {
     dependency call_src_webview_diagram_routing_routeOrthogonal_to_src_diagram_route_fit_contains from src_webview_diagram_routing::routeOrthogonal to src_diagram_route_fit::contains;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_routeOrthogonal_to_src_diagram_route_fit_routeThroughBox from src_webview_diagram_routing::routeOrthogonal to src_diagram_route_fit::routeThroughBox;
+    /* best-effort call edge (syntax only, may miss dynamic dispatch) */
+    dependency call_src_webview_diagram_routing_routeOrthogonal_to_src_webview_diagram_routing_alongBorder from src_webview_diagram_routing::routeOrthogonal to src_webview_diagram_routing::alongBorder;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */
     dependency call_src_webview_diagram_routing_routeOrthogonal_to_src_webview_diagram_routing_mazeRoute from src_webview_diagram_routing::routeOrthogonal to src_webview_diagram_routing::mazeRoute;
     /* best-effort call edge (syntax only, may miss dynamic dispatch) */

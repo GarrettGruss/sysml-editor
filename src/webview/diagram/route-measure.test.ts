@@ -1,7 +1,7 @@
 /**
  * Measures Auto Layout over every diagram of architecture/ (issue 1037): turns, crossings, overlaps, lines through boxes, setback below
  * SETBACK, labels over boxes, time, and what a reader notices besides: lines into the space of a self loop, labels on their own or another
- * line or against a box, ends at a corner or close together, lines along a container's border. Runs only with ROUTE_MEASURE=<output.json>;
+ * line or against a box, ends at a corner or close together, lines along a container's border or on a node's (issue 1085). Runs only with ROUTE_MEASURE=<output.json>;
  * without it the file is skipped. ROUTE_BEFORE=1 measures the layout without the pass; ROUTE_ONLY=<part of a name> takes some diagrams.
  */
 import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
@@ -18,7 +18,7 @@ import { wholeLayout, type WholeLayout } from "./auto-layout.js";
 import { absoluteBoxes, type Box } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
 import { mergeCandidates } from "./svg.js";
-import { alongBorder, boxRouteDist, contains, routeThroughBox } from "./routing.js";
+import { alongBorder, boxRouteDist, contains, onBorders, routeThroughBox } from "./routing.js";
 import { loopSpace } from "./loops.js";
 import { hasFixedSnaps } from "./snap.js";
 import { buildSvg, LIGHT_PALETTE, wrapStandalone } from "./svg.js";
@@ -41,12 +41,13 @@ describe.skipIf(!out)("measure Auto Layout over architecture/", () => {
       const merged = mergeCandidates(drawn), edges = drawn.edges.filter((e) => svg.routes.has(e.id) && !merged.has(e.id)), route = (id: string) => svg.routes.get(id)!;
       const parents = new Set(drawn.nodes.map((n) => n.parent)), leaves = drawn.nodes.filter((n) => n.shape !== "port" && !parents.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!);
       const free = new Set(drawn.nodes.filter((n) => n.shape !== "port" && n.attachedTo === undefined && !hasFixedSnaps(n.shape)).map((n) => n.id));
-      const r = { loopEnter: 0, labelOnOwn: 0, labelOnOther: 0, labelNearerOther: 0, labelAtBox: 0, corner: 0, nearEnds: 0, alongFrame: 0 };
+      const r = { loopEnter: 0, labelOnOwn: 0, labelOnOther: 0, labelNearerOther: 0, labelAtBox: 0, corner: 0, nearEnds: 0, alongFrame: 0, onBorder: 0 };
       const ends: { node: string; side: string; at: number; tree: string }[] = [];
       for (const e of edges) {
         const p = route(e.id);
         if (e.source !== e.target) for (const s of edges) if (s.source === s.target && routeThroughBox([...p], loopSpace(route(s.id)))) r.loopEnter++;
         for (const n of drawn.nodes) if (parents.has(n.id) && abs.has(n.id) && alongBorder(p, abs.get(n.id)!)) r.alongFrame++;
+        if (e.source !== e.target) r.onBorder += onBorders(p, leaves);
         if (e.source !== e.target) for (const [k, id] of [[0, e.source], [p.length - 1, e.target]] as const) {
           const b = abs.get(id);
           if (!b || !free.has(id)) continue;
