@@ -1,0 +1,414 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 503
+    },
+    {
+     "x": 472,
+     "y": 503
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 338
+    },
+    {
+     "x": 320,
+     "y": 338
+    },
+    {
+     "x": 320,
+     "y": 484
+    },
+    {
+     "x": 472,
+     "y": 484
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 272,
+     "y": 70
+    },
+    {
+     "x": 464,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 272,
+     "y": 210
+    },
+    {
+     "x": 612,
+     "y": 210
+    },
+    {
+     "x": 612,
+     "y": 137
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 150,
+     "y": 528
+    },
+    {
+     "x": 150,
+     "y": 654
+    },
+    {
+     "x": 472,
+     "y": 654
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 363
+    },
+    {
+     "x": 310,
+     "y": 363
+    },
+    {
+     "x": 310,
+     "y": 624
+    },
+    {
+     "x": 472,
+     "y": 624
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 444
+    },
+    {
+     "x": 599,
+     "y": 444
+    },
+    {
+     "x": 599,
+     "y": 380
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 313
+    },
+    {
+     "x": 472,
+     "y": 313
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n8"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about actions in the pages and the tree (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+  "title": "Agent integration: actions in the pages and the tree"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml_ui_diagram` SHALL perform on an open diagram the gestures the integration tests use (select, multi-select, drag, resize, rubber-band, keys, context menu and its items, palette, drop, inline edit, toggles) and SHALL return the observed state after the gesture settles.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 472,
+    "y": 451
+   },
+   "id": "n1",
+   "keyword": "«requirement»",
+   "label": "<AGI-24> DiagramWebviewActions",
+   "props": {
+    "documentation": "`sysml_ui_diagram` SHALL perform on an open diagram the gestures the integration tests use (select, multi-select, drag, resize, rubber-band, keys, context menu and its items, palette, drop, inline edit, toggles) and SHALL return the observed state after the gesture settles.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramWebviewActions",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::DiagramWebviewActions",
+    "shortName": "AGI-24"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 22,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Helpers shared by the web pages: the screen-reader live region, the tutor highlight overlay and the test gesture types.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 20,
+    "y": 160
+   },
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "WebviewSupport",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Helpers shared by the web pages: the screen-reader live region, the tutor highlight overlay and the test gesture types.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "WebviewSupport",
+    "qualifiedName": "DiagramWebviewStructure::WebviewSupport"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tool layer in TypeScript: the tool list built from the contract file, the check of every input against its schema, the UI-control tools (run a command, answer prompts, read the UI state, screenshots, highlights) and the reader of what the user selected.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 428
+   },
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "AgentTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The tool layer in TypeScript: the tool list built from the contract file, the check of every input against its schema, the UI-control tools (run a command, answer prompts, read the UI state, screenshots, highlights) and the reader of what the user selected.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AgentTools",
+    "qualifiedName": "McpServerStructure::AgentTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Runs the commands and gestures of the UI tools in the editor behind the gate and writes the audit line. It also owns command-events.ts, through which the commands of eight leaves of the extension are registered so that wait-for-user can see what the user did; a command registered with VS Code directly would be invisible to the tutor.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 24,
+    "y": 288
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "EditorUiDriver",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Runs the commands and gestures of the UI tools in the editor behind the gate and writes the audit line. It also owns command-events.ts, through which the commands of eight leaves of the extension are registered so that wait-for-user can see what the user did; a command registered with VS Code directly would be invisible to the tutor.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EditorUiDriver",
+    "qualifiedName": "McpServerStructure::EditorUiDriver"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The `dblclick` gesture of `sysml_ui_diagram` SHALL send pointerdown, pointerup and click twice, so it follows the path a user takes.",
+   "geometry": {
+    "h": 100,
+    "w": 296,
+    "x": 464,
+    "y": 37
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<AGI-44> DriverGesturesSendTheRealSequence",
+   "props": {
+    "documentation": "The `dblclick` gesture of `sysml_ui_diagram` SHALL send pointerdown, pointerup and click twice, so it follows the path a user takes.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DriverGesturesSendTheRealSequence",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::DriverGesturesSendTheRealSequence",
+    "shortName": "AGI-44"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml_ui_requirements` SHALL, for a package or file scope, switch between Document and Matrix, add a requirement inline, edit its text, drag a requirement in the table of contents to reorder or nest it, expand or collapse, and export the matrix. It SHALL return the metrics the integration tests read: outline, items, matrix rows, pending edits, and notice.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 472,
+    "y": 591
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<AGI-25> RequirementsEditorActions",
+   "props": {
+    "documentation": "`sysml_ui_requirements` SHALL, for a package or file scope, switch between Document and Matrix, add a requirement inline, edit its text, drag a requirement in the table of contents to reorder or nest it, expand or collapse, and export the matrix. It SHALL return the metrics the integration tests read: outline, items, matrix rows, pending edits, and notice.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RequirementsEditorActions",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::RequirementsEditorActions",
+    "shortName": "AGI-25"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml_ui_tree` SHALL list the visible tree nodes with labels and context values, select one node, collapse the tree, and invoke a view title command or a node context command offered for that node. It SHALL refuse a command not offered for the node.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 472,
+    "y": 280
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<AGI-26> TreeActions",
+   "props": {
+    "documentation": "`sysml_ui_tree` SHALL list the visible tree nodes with labels and context values, select one node, collapse the tree, and invoke a view title command or a node context command offered for that node. It SHALL refuse a command not offered for the node.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TreeActions",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::TreeActions",
+    "shortName": "AGI-26"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqAgentIntegration::AgentIntegrationCapability::DiagramWebviewActions"
+}

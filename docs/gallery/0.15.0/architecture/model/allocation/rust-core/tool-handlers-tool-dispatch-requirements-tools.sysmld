@@ -1,0 +1,347 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "RustCoreEditStructure::ToolHandlers",
+  "sources": [
+    "logical/structure/rust-core-edit.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::crates__sysml_core__tools__requirements_model",
+      "x": 478,
+      "y": 820,
+      "w": 309,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::crates__sysml_core__tools__requirements_tools",
+      "x": 478,
+      "y": 906,
+      "w": 302,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "PhysicalModel::crates__sysml_core__tools__service",
+      "x": 475,
+      "y": 20,
+      "w": 232,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "RustCoreEditStructure::DiagramTools",
+      "x": 20,
+      "y": 555,
+      "w": 259,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n14",
+      "ref": "RustCoreEditStructure::ModelEditTools",
+      "x": 20,
+      "y": 317,
+      "w": 250,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n15",
+      "ref": "RustCoreEditStructure::RequirementsTools",
+      "x": 20,
+      "y": 793,
+      "w": 260,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n16",
+      "ref": "RustCoreEditStructure::ToolDispatch",
+      "x": 20,
+      "y": 79,
+      "w": 257,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n17",
+      "ref": "PhysicalModel::crates__sysml_core__tools__planning_values",
+      "x": 478,
+      "y": 734,
+      "w": 285,
+      "h": 46
+    },
+    {
+      "id": "n2",
+      "ref": "PhysicalModel::crates__sysml_core__tools",
+      "x": 475,
+      "y": 106,
+      "w": 177,
+      "h": 46
+    },
+    {
+      "id": "n3",
+      "ref": "PhysicalModel::crates__sysml_core__tools__behavior_tools",
+      "x": 468,
+      "y": 344,
+      "w": 276,
+      "h": 46
+    },
+    {
+      "id": "n4",
+      "ref": "PhysicalModel::crates__sysml_core__tools__diagram_model",
+      "x": 477,
+      "y": 668,
+      "w": 279,
+      "h": 46
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::crates__sysml_core__tools__diagram_tools",
+      "x": 477,
+      "y": 582,
+      "w": 273,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::crates__sysml_core__tools__diagram_tools__list",
+      "x": 477,
+      "y": 496,
+      "w": 303,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::crates__sysml_core__tools__edit_tools",
+      "x": 468,
+      "y": 258,
+      "w": 247,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "PhysicalModel::crates__sysml_core__tools__package_tools",
+      "x": 468,
+      "y": 430,
+      "w": 274,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "PhysicalModel::crates__sysml_core__tools__read",
+      "x": 475,
+      "y": 192,
+      "w": 216,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n13:n4": {
+      "points": [
+        {
+          "x": 150,
+          "y": 655
+        },
+        {
+          "x": 150,
+          "y": 691
+        },
+        {
+          "x": 477,
+          "y": 691
+        }
+      ]
+    },
+    "d:allocation:n13:n5": {
+      "points": [
+        {
+          "x": 279,
+          "y": 605
+        },
+        {
+          "x": 477,
+          "y": 605
+        }
+      ]
+    },
+    "d:allocation:n13:n6": {
+      "points": [
+        {
+          "x": 150,
+          "y": 555
+        },
+        {
+          "x": 150,
+          "y": 519
+        },
+        {
+          "x": 477,
+          "y": 519
+        }
+      ]
+    },
+    "d:allocation:n14:n3": {
+      "points": [
+        {
+          "x": 270,
+          "y": 367
+        },
+        {
+          "x": 468,
+          "y": 367
+        }
+      ]
+    },
+    "d:allocation:n14:n7": {
+      "points": [
+        {
+          "x": 145,
+          "y": 317
+        },
+        {
+          "x": 145,
+          "y": 281
+        },
+        {
+          "x": 468,
+          "y": 281
+        }
+      ]
+    },
+    "d:allocation:n14:n8": {
+      "points": [
+        {
+          "x": 145,
+          "y": 417
+        },
+        {
+          "x": 145,
+          "y": 453
+        },
+        {
+          "x": 468,
+          "y": 453
+        }
+      ]
+    },
+    "d:allocation:n15:n10": {
+      "points": [
+        {
+          "x": 280,
+          "y": 843
+        },
+        {
+          "x": 478,
+          "y": 843
+        }
+      ]
+    },
+    "d:allocation:n15:n11": {
+      "points": [
+        {
+          "x": 150,
+          "y": 893
+        },
+        {
+          "x": 150,
+          "y": 929
+        },
+        {
+          "x": 478,
+          "y": 929
+        }
+      ]
+    },
+    "d:allocation:n15:n17": {
+      "points": [
+        {
+          "x": 150,
+          "y": 793
+        },
+        {
+          "x": 150,
+          "y": 757
+        },
+        {
+          "x": 478,
+          "y": 757
+        }
+      ]
+    },
+    "d:allocation:n16:n12": {
+      "points": [
+        {
+          "x": 149,
+          "y": 79
+        },
+        {
+          "x": 149,
+          "y": 43
+        },
+        {
+          "x": 475,
+          "y": 43
+        }
+      ]
+    },
+    "d:allocation:n16:n2": {
+      "points": [
+        {
+          "x": 277,
+          "y": 129
+        },
+        {
+          "x": 475,
+          "y": 129
+        }
+      ]
+    },
+    "d:allocation:n16:n9": {
+      "points": [
+        {
+          "x": 149,
+          "y": 179
+        },
+        {
+          "x": 149,
+          "y": 215
+        },
+        {
+          "x": 475,
+          "y": 215
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Tool handlers own?\nTool dispatch owns 6 modules; the 3 with most entry points are shown, 3 more are in crates/sysml-core/src/tools (3).\nDiagram tools owns 4 modules; the 3 with most entry points are shown, 1 more are in crates/sysml-core/src/tools/diagram_tools (1).",
+    "title": "Code ownership: Tool handlers: Tool dispatch, Diagram tools, Model edit tools and Requirements tools"
+  }
+}

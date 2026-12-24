@@ -1,0 +1,370 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "sources": [
+    "logical/requirements/requirements-editor.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/requirements-webview.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "RustCoreEditStructure::BehaviourEdits",
+      "x": 55,
+      "y": 300,
+      "w": 225,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::MatrixExport",
+      "x": 472,
+      "y": 20,
+      "w": 239,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::TraceLine",
+      "x": 472,
+      "y": 471,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::MatrixRowActions",
+      "x": 472,
+      "y": 611,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::ConfigurationsTable",
+      "x": 472,
+      "y": 207,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ExtensionHostStructure::RequirementsHost",
+      "x": 20,
+      "y": 20,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ExtensionHostStructure::RequirementsModel",
+      "x": 23,
+      "y": 160,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "RequirementsWebviewStructure::MatrixTables",
+      "x": 21,
+      "y": 440,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "RequirementsWebviewStructure::RequirementsPage",
+      "x": 28,
+      "y": 580,
+      "w": 252,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e35",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::MatrixExport",
+          "ExtensionHostStructure::RequirementsHost"
+        ]
+      },
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 53
+        },
+        {
+          "x": 472,
+          "y": 53
+        }
+      ]
+    },
+    {
+      "id": "e36",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::MatrixExport",
+          "ExtensionHostStructure::RequirementsModel"
+        ]
+      },
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 176
+        },
+        {
+          "x": 592,
+          "y": 176
+        },
+        {
+          "x": 592,
+          "y": 120
+        }
+      ]
+    },
+    {
+      "id": "e37",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::TraceLine",
+          "ExtensionHostStructure::RequirementsModel"
+        ]
+      },
+      "source": "n7",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 244
+        },
+        {
+          "x": 296,
+          "y": 244
+        },
+        {
+          "x": 296,
+          "y": 504
+        },
+        {
+          "x": 472,
+          "y": 504
+        }
+      ]
+    },
+    {
+      "id": "e38",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::TraceLine",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n9",
+      "target": "n3",
+      "points": [
+        {
+          "x": 154,
+          "y": 580
+        },
+        {
+          "x": 154,
+          "y": 555
+        },
+        {
+          "x": 472,
+          "y": 555
+        }
+      ]
+    },
+    {
+      "id": "e40",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::MatrixRowActions",
+          "RequirementsWebviewStructure::MatrixTables"
+        ]
+      },
+      "source": "n8",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 507
+        },
+        {
+          "x": 300,
+          "y": 507
+        },
+        {
+          "x": 300,
+          "y": 644
+        },
+        {
+          "x": 472,
+          "y": 644
+        }
+      ]
+    },
+    {
+      "id": "e41",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::MatrixRowActions",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 664
+        },
+        {
+          "x": 472,
+          "y": 664
+        }
+      ]
+    },
+    {
+      "id": "e42",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::ConfigurationsTable",
+          "RequirementsWebviewStructure::MatrixTables"
+        ]
+      },
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 280,
+          "y": 456
+        },
+        {
+          "x": 601,
+          "y": 456
+        },
+        {
+          "x": 601,
+          "y": 307
+        }
+      ]
+    },
+    {
+      "id": "e43",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::ConfigurationsTable",
+          "ExtensionHostStructure::RequirementsModel"
+        ]
+      },
+      "source": "n7",
+      "target": "n5",
+      "points": [
+        {
+          "x": 280,
+          "y": 210
+        },
+        {
+          "x": 320,
+          "y": 210
+        },
+        {
+          "x": 320,
+          "y": 253
+        },
+        {
+          "x": 472,
+          "y": 253
+        }
+      ]
+    },
+    {
+      "id": "e44",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::ConfigurationsTable",
+          "ExtensionHostStructure::RequirementsHost"
+        ]
+      },
+      "source": "n6",
+      "target": "n5",
+      "points": [
+        {
+          "x": 280,
+          "y": 104
+        },
+        {
+          "x": 376,
+          "y": 104
+        },
+        {
+          "x": 376,
+          "y": 223
+        },
+        {
+          "x": 472,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "e45",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::ConfigurationsTable",
+          "RustCoreEditStructure::BehaviourEdits"
+        ]
+      },
+      "source": "n10",
+      "target": "n5",
+      "points": [
+        {
+          "x": 280,
+          "y": 350
+        },
+        {
+          "x": 488,
+          "y": 350
+        },
+        {
+          "x": 488,
+          "y": 307
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about matrix rows, export and configurations (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor.",
+    "title": "Requirements editor: matrix rows, export and configurations"
+  }
+}

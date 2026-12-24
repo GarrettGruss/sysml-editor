@@ -1,0 +1,411 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "req",
+  "legend": "Which themes does agent integration have?\nEach box stands for the theme named on its outline; open it to see the theme. The same list by number:\nAGI-01: Server and tool contract\nAGI-03: Reading the model\nAGI-04: Validation and relationships\nAGI-06: Reading and generating diagrams\nAGI-09: Editing diagrams\nAGI-12: What the user is looking at\nAGI-14: Editing elements\nAGI-16: Requirements, behaviour and use cases\nAGI-22: The gate and the allowed commands\nAGI-24: Actions in the pages and the tree\nAGI-30: Tutor",
+  "title": "Agent integration: the themes"
+ },
+ "groups": [
+  {
+   "hull": "dashed",
+   "id": "g1",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n2"
+   ],
+   "title": "Server and tool contract"
+  },
+  {
+   "hull": "dashed",
+   "id": "g2",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n3"
+   ],
+   "title": "Reading the model"
+  },
+  {
+   "hull": "dashed",
+   "id": "g3",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n12"
+   ],
+   "title": "Validation and relationships"
+  },
+  {
+   "hull": "dashed",
+   "id": "g4",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n7"
+   ],
+   "title": "Editing elements"
+  },
+  {
+   "hull": "dashed",
+   "id": "g5",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n8"
+   ],
+   "title": "Requirements, behaviour and use cases"
+  },
+  {
+   "hull": "dashed",
+   "id": "g6",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n4"
+   ],
+   "title": "Reading and generating diagrams"
+  },
+  {
+   "hull": "dashed",
+   "id": "g7",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n5"
+   ],
+   "title": "Editing diagrams"
+  },
+  {
+   "hull": "dashed",
+   "id": "g8",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n6"
+   ],
+   "title": "What the user is looking at"
+  },
+  {
+   "hull": "dashed",
+   "id": "g9",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n9"
+   ],
+   "title": "The gate and the allowed commands"
+  },
+  {
+   "hull": "dashed",
+   "id": "g10",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n10"
+   ],
+   "title": "Actions in the pages and the tree"
+  },
+  {
+   "hull": "dashed",
+   "id": "g11",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n11"
+   ],
+   "title": "Tutor"
+  }
+ ],
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml_ui_diagram` SHALL perform on an open diagram the gestures the integration tests use (select, multi-select, drag, resize, rubber-band, keys, context menu and its items, palette, drop, inline edit, toggles) and SHALL return the observed state after the gesture settles.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 32,
+    "y": 48
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<AGI-24> DiagramWebviewActions",
+   "props": {
+    "documentation": "`sysml_ui_diagram` SHALL perform on an open diagram the gestures the integration tests use (select, multi-select, drag, resize, rubber-band, keys, context menu and its items, palette, drop, inline edit, toggles) and SHALL return the observed state after the gesture settles.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramWebviewActions",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::DiagramWebviewActions",
+    "shortName": "AGI-24"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tutor tools (`sysml_ui_highlight`, `sysml_ui_wait_for_user`) and the read-only tools `sysml_ui_state` and `sysml_ui_screenshot` SHALL be available when `sysml.agent.tutor` is on (application scope, default off) or `sysml.agent.uiControl` is on, and the workspace is trusted. With only the tutor setting on, every other UI tool SHALL be refused naming `sysml.agent.uiControl`. Every tutor call SHALL be written to the \"SysML Agent UI\" output channel before it runs.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 355,
+    "y": 48
+   },
+   "id": "n11",
+   "keyword": "«requirement»",
+   "label": "<AGI-30> TutorGate",
+   "props": {
+    "documentation": "The tutor tools (`sysml_ui_highlight`, `sysml_ui_wait_for_user`) and the read-only tools `sysml_ui_state` and `sysml_ui_screenshot` SHALL be available when `sysml.agent.tutor` is on (application scope, default off) or `sysml.agent.uiControl` is on, and the workspace is trusted. With only the tutor setting on, every other UI tool SHALL be refused naming `sysml.agent.uiControl`. Every tutor call SHALL be written to the \"SysML Agent UI\" output channel before it runs.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TutorGate",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::TutorGate",
+    "shortName": "AGI-30"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Agent tools SHALL include a validate tool that reports syntax errors and unresolved names for one file or the whole workspace, each with file, line, and message. It SHALL reflect unsaved editor content, and files changed on disk by an agent SHALL be included without the agent doing anything else.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 674,
+    "y": 48
+   },
+   "id": "n12",
+   "keyword": "«requirement»",
+   "label": "<AGI-04> ValidateModel",
+   "props": {
+    "documentation": "Agent tools SHALL include a validate tool that reports syntax errors and unresolved names for one file or the whole workspace, each with file, line, and message. It SHALL reflect unsaved editor content, and files changed on disk by an agent SHALL be included without the agent doing anything else.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ValidateModel",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ValidateModel",
+    "shortName": "AGI-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The MCP server SHALL be served by `sysml mcp` through the workspace language server, exposing the published tool contract to any MCP-compliant agent on the same machine. Model tools SHALL work while VS Code is closed through a headless server; tools that need the editor UI SHALL require VS Code open on the workspace. The extension SHALL also host an MCP server of its own with the same tools, unless `sysml.agent.channels` is `lmTools`.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 32,
+    "y": 228
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<AGI-01> ExtensionHostedMCPServer",
+   "props": {
+    "documentation": "The MCP server SHALL be served by `sysml mcp` through the workspace language server, exposing the published tool contract to any MCP-compliant agent on the same machine. Model tools SHALL work while VS Code is closed through a headless server; tools that need the editor UI SHALL require VS Code open on the workspace. The extension SHALL also host an MCP server of its own with the same tools, unless `sysml.agent.channels` is `lmTools`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ExtensionHostedMCPServer",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ExtensionHostedMCPServer",
+    "shortName": "AGI-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Agent tools SHALL include tools to list SysML files, browse the element hierarchy, and get an element's details (kind, qualified name, type, multiplicity, documentation, owned members, relationships, source location) as structured JSON.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 356,
+    "y": 228
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<AGI-03> ReadModelStructure",
+   "props": {
+    "documentation": "Agent tools SHALL include tools to list SysML files, browse the element hierarchy, and get an element's details (kind, qualified name, type, multiplicity, documentation, owned members, relationships, source location) as structured JSON.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ReadModelStructure",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure",
+    "shortName": "AGI-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Agent tools SHALL include a tool that lists the diagram files in the workspace with each diagram's kind and root element.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 676,
+    "y": 228
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<AGI-06> ListDiagrams",
+   "props": {
+    "documentation": "Agent tools SHALL include a tool that lists the diagram files in the workspace with each diagram's kind and root element.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ListDiagrams",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ListDiagrams",
+    "shortName": "AGI-06"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Agent tools SHALL include tools to add existing elements to a diagram, remove elements from a diagram, and re-run automatic layout. These tools SHALL change only the diagram file.",
+   "geometry": {
+    "h": 100,
+    "w": 230,
+    "x": 32,
+    "y": 408
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<AGI-09> EditDiagramContents",
+   "props": {
+    "documentation": "Agent tools SHALL include tools to add existing elements to a diagram, remove elements from a diagram, and re-run automatic layout. These tools SHALL change only the diagram file.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EditDiagramContents",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::EditDiagramContents",
+    "shortName": "AGI-09"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "An agent tool `sysml_get_editor_context` SHALL return the active diagram (workspace-relative path, kind, root element and `focused`) or none, the diagram element under the pointer, the selected elements, and the other open diagrams. The active diagram SHALL be the one in the active tab or, when that is not a diagram, the last active diagram panel if still visible. The tool SHALL be read-only and available over both agent channels.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 326,
+    "y": 408
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<AGI-12> ReadWhatTheUserIsLookingAt",
+   "props": {
+    "documentation": "An agent tool `sysml_get_editor_context` SHALL return the active diagram (workspace-relative path, kind, root element and `focused`) or none, the diagram element under the pointer, the selected elements, and the other open diagrams. The active diagram SHALL be the one in the active tab or, when that is not a diagram, the last active diagram panel if still visible. The tool SHALL be read-only and available over both agent channels.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ReadWhatTheUserIsLookingAt",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ReadWhatTheUserIsLookingAt",
+    "shortName": "AGI-12"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Agent tools SHALL include tools to create elements (optionally placing them on a diagram), delete elements from the model, rename elements, set element properties, and create connections and satisfy relationships.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 645,
+    "y": 408
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<AGI-14> EditTheModel",
+   "props": {
+    "documentation": "Agent tools SHALL include tools to create elements (optionally placing them on a diagram), delete elements from the model, rename elements, set element properties, and create connections and satisfy relationships.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EditTheModel",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::EditTheModel",
+    "shortName": "AGI-14"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Agent tools SHALL include tools to create a requirement and to add satisfy, verify, and derivation relationships, producing the same text as the requirements editor.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 32,
+    "y": 588
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<AGI-16> EditRequirements",
+   "props": {
+    "documentation": "Agent tools SHALL include tools to create a requirement and to add satisfy, verify, and derivation relationships, producing the same text as the requirements editor.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EditRequirements",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::EditRequirements",
+    "shortName": "AGI-16"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The UI-control tools SHALL be available only when the setting `sysml.agent.uiControl` is on (user-level only, default off) and the workspace is trusted. Otherwise each call SHALL be refused with a reason naming the missing condition. Every UI action SHALL be written to the \"SysML Agent UI\" output channel with tool, target and arguments, whether or not it succeeded.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 348,
+    "y": 588
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<AGI-22> UIControlGate",
+   "props": {
+    "documentation": "The UI-control tools SHALL be available only when the setting `sysml.agent.uiControl` is on (user-level only, default off) and the workspace is trusted. Otherwise each call SHALL be refused with a reason naming the missing condition. Every UI action SHALL be written to the \"SysML Agent UI\" output channel with tool, target and arguments, whether or not it succeeded.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "UIControlGate",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::UIControlGate",
+    "shortName": "AGI-22"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqAgentIntegration::AgentIntegrationCapability"
+}

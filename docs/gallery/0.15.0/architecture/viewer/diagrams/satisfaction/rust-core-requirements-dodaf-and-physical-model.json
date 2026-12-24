@@ -1,0 +1,234 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 261,
+     "y": 142
+    },
+    {
+     "x": 261,
+     "y": 289
+    },
+    {
+     "x": 469,
+     "y": 289
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 149,
+     "y": 142
+    },
+    {
+     "x": 149,
+     "y": 413
+    },
+    {
+     "x": 469,
+     "y": 413
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 66
+    },
+    {
+     "x": 469,
+     "y": 66
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 126
+    },
+    {
+     "x": 597,
+     "y": 126
+    },
+    {
+     "x": 597,
+     "y": 144
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "Which capabilities does Rust core serve in the area requirements, dodaf and physical model?\nRust core also helps to satisfy Accessibility, CLI, Planning through its leaves (see their requirement views).",
+  "title": "Rust core: the capabilities it serves (requirements, dodaf and physical model)"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Rust library that holds everything about SysML text: it reads text into a syntax tree, keeps the model of all files, checks it, plans edits as text changes, formats, reads project manifests, handles diagram files and runs the agent tools. It reads the model, manifest and diagram files of a workspace itself and writes sysml.lock, the ID file and migrated diagram files. It has no user interface and knows nothing of VS Code or the language server protocol.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 42
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "RustCore",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Rust library that holds everything about SysML text: it reads text into a syntax tree, keeps the model of all files, checks it, plans edits as text changes, formats, reads project manifests, handles diagram files and runs the agent tools. It reads the model, manifest and diagram files of a workspace itself and writes sysml.lock, the ID file and migrated diagram files. It has no user interface and knows nothing of VS Code or the language server protocol.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RustCore",
+    "qualifiedName": "RustCoreStructure::RustCore"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Generation of the DoDAF 2.02 architecture description document from the model.",
+   "geometry": {
+    "h": 84,
+    "w": 249,
+    "x": 469,
+    "y": 268
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<DDC> DodafDocumentCapability",
+   "props": {
+    "documentation": "Generation of the DoDAF 2.02 architecture description document from the model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DodafDocumentCapability",
+    "qualifiedName": "ReqDodafDocument::DodafDocumentCapability",
+    "shortName": "DDC"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The library of SysML v2 definitions used to tag model elements for DoDAF views.",
+   "geometry": {
+    "h": 84,
+    "w": 247,
+    "x": 469,
+    "y": 392
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<DLB> DodafLibraryCapability",
+   "props": {
+    "documentation": "The library of SysML v2 definitions used to tag model elements for DoDAF views.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DodafLibraryCapability",
+    "qualifiedName": "ReqDodafLibrary::DodafLibraryCapability",
+    "shortName": "DLB"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tabular DoDAF views derived from the tagged model.",
+   "geometry": {
+    "h": 84,
+    "w": 247,
+    "x": 469,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<DTB> DodafTablesCapability",
+   "props": {
+    "documentation": "The tabular DoDAF views derived from the tagged model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DodafTablesCapability",
+    "qualifiedName": "ReqDodafTables::DodafTablesCapability",
+    "shortName": "DTB"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The requirements document and verification matrix editor.",
+   "geometry": {
+    "h": 84,
+    "w": 255,
+    "x": 469,
+    "y": 144
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<RQE> RequirementsEditorCapability",
+   "props": {
+    "documentation": "The requirements document and verification matrix editor.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RequirementsEditorCapability",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability",
+    "shortName": "RQE"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "RustCoreStructure::RustCore"
+}

@@ -1,0 +1,1219 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 235
+    },
+    {
+     "x": 141,
+     "y": 235
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e10",
+   "points": [
+    {
+     "x": 1463,
+     "y": 602
+    },
+    {
+     "x": 1463,
+     "y": 688
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e11",
+   "label": "[linkIsSatisfy]",
+   "points": [
+    {
+     "x": 1483,
+     "y": 708
+    },
+    {
+     "x": 1716,
+     "y": 708
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e12",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 1443,
+     "y": 708
+    },
+    {
+     "x": 1427,
+     "y": 708
+    },
+    {
+     "x": 1427,
+     "y": 798
+    },
+    {
+     "x": 1821,
+     "y": 798
+    },
+    {
+     "x": 1821,
+     "y": 814
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e15",
+   "label": "satisfyPlan : CoreResult",
+   "points": [
+    {
+     "x": 1925,
+     "y": 716
+    },
+    {
+     "x": 1956,
+     "y": 716
+    },
+    {
+     "x": 1956,
+     "y": 948
+    },
+    {
+     "x": 1548,
+     "y": 948
+    },
+    {
+     "x": 1548,
+     "y": 930
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession-flow",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e16",
+   "label": "verifyPlan : CoreResult",
+   "points": [
+    {
+     "x": 1701,
+     "y": 872
+    },
+    {
+     "x": 1568,
+     "y": 872
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "succession-flow",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e17",
+   "label": "planAnswer : LspReply",
+   "points": [
+    {
+     "x": 1359,
+     "y": 872
+    },
+    {
+     "x": 1182,
+     "y": 872
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession-flow",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e18",
+   "points": [
+    {
+     "x": 1061,
+     "y": 938
+    },
+    {
+     "x": 1061,
+     "y": 978
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e19",
+   "label": "traceStatus : ScreenUpdate",
+   "points": [
+    {
+     "x": 932,
+     "y": 1041
+    },
+    {
+     "x": 389,
+     "y": 1041
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "traceAction : UserAction",
+   "points": [
+    {
+     "x": 393,
+     "y": 235
+    },
+    {
+     "x": 515,
+     "y": 235
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e20",
+   "points": [
+    {
+     "x": 145,
+     "y": 1012
+    },
+    {
+     "x": 53,
+     "y": 1012
+    },
+    {
+     "x": 53,
+     "y": 549
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n17"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "linkIntent : RequirementsIntent",
+   "points": [
+    {
+     "x": 772,
+     "y": 235
+    },
+    {
+     "x": 934,
+     "y": 235
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e4",
+   "label": "targetList : ScreenUpdate",
+   "points": [
+    {
+     "x": 1062,
+     "y": 298
+    },
+    {
+     "x": 1062,
+     "y": 380
+    },
+    {
+     "x": 390,
+     "y": 380
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "points": [
+    {
+     "x": 266.5,
+     "y": 422
+    },
+    {
+     "x": 266.5,
+     "y": 516
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "label": "[targetChosen]",
+   "points": [
+    {
+     "x": 287,
+     "y": 536
+    },
+    {
+     "x": 937,
+     "y": 536
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 247,
+     "y": 536
+    },
+    {
+     "x": 66,
+     "y": 536
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n17"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "editIntent : LspMessage",
+   "points": [
+    {
+     "x": 1186,
+     "y": 536
+    },
+    {
+     "x": 1337,
+     "y": 536
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n12"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler chooses Satisfy by, Verify in or Derived from in the action menu of a requirement, picks the other end in a list, and the link is written as text; its trace status shows at once.  Cancel changes nothing.",
+  "title": "Flow: Trace requirement"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page sends only the requirement; the extension asks the user for the other end, the server and the core write a satisfy statement or a verify or derivation link, and the document is built again with its trace status.",
+   "geometry": {
+    "h": 1128,
+    "w": 1986,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "TraceRequirementFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page sends only the requirement; the extension asks the user for the other end, the server and the core write a satisfy statement or a verify or derivation link, and the document is built again with its trace status.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "TraceRequirementFlow",
+    "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension applies the plan and saves the file.",
+   "geometry": {
+    "h": 132,
+    "w": 241,
+    "x": 921,
+    "y": 786
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "saveText : ApplyPlanToWorkspace",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension applies the plan and saves the file.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "saveText",
+    "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host::saveText",
+    "type": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension reads the trace relations again and sends the view models with the trace status of each requirement; the page draws each requirement coloured by it, and an open requirement with a calm mark instead of a gap.",
+   "geometry": {
+    "h": 126,
+    "w": 258,
+    "x": 912,
+    "y": 958
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "publishState : PublishRequirementsState",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension reads the trace relations again and sends the view models with the trace status of each requirement; the page draws each requirement coloured by it, and an open requirement with a calm mark instead of a gap.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "publishState",
+    "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host::publishState",
+    "type": "FnExtensionHost::Editor::PublishRequirementsState"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server takes the edit intent with the two ends.",
+   "geometry": {
+    "h": 132,
+    "w": 252,
+    "x": 1317,
+    "y": 450
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "takeIntent : PlanEditIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::TraceRequirementFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server takes the edit intent with the two ends.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takeIntent",
+    "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::server::takeIntent",
+    "type": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server answers with the plan.",
+   "geometry": {
+    "h": 116,
+    "w": 209,
+    "x": 1339,
+    "y": 794
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "sendPlan : PlanEditIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::TraceRequirementFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server answers with the plan.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendPlan",
+    "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::server::sendPlan",
+    "type": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core writes a satisfy statement.",
+   "geometry": {
+    "h": 116,
+    "w": 209,
+    "x": 1696,
+    "y": 630
+   },
+   "id": "n14",
+   "keyword": "«perform»",
+   "label": "planSatisfy : PlanRelationship",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::TraceRequirementFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core writes a satisfy statement.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "planSatisfy",
+    "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::core::planSatisfy",
+    "type": "FnRustCoreEdit::Relationships::PlanRelationship"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core writes a verify or derivation link.",
+   "geometry": {
+    "h": 116,
+    "w": 239,
+    "x": 1681,
+    "y": 794
+   },
+   "id": "n15",
+   "keyword": "«perform»",
+   "label": "planVerify : PlanRequirementLink",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::TraceRequirementFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core writes a verify or derivation link.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "planVerify",
+    "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::core::planVerify",
+    "type": "FnRustCoreEdit::Requirements::PlanRequirementLink"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 205
+   },
+   "id": "n16",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 503
+   },
+   "id": "n17",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 227,
+    "y": 496
+   },
+   "id": "n2",
+   "label": "targetPicked",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "targetPicked",
+    "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::targetPicked"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1423,
+    "y": 668
+   },
+   "id": "n3",
+   "label": "linkKind",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "linkKind",
+    "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::linkKind"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler opens the action menu of a requirement and chooses a trace action, for example Satisfy by.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 121,
+    "y": 165
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "chooseTrace",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::TraceRequirementFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler opens the action menu of a requirement and chooses a trace action, for example Satisfy by.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "chooseTrace",
+    "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::modeler::chooseTrace"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler picks the other end in the list, names a new verification case, or cancels.",
+   "geometry": {
+    "h": 84,
+    "w": 247,
+    "x": 123,
+    "y": 318
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "pickTarget",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::TraceRequirementFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler picks the other end in the list, names a new verification case, or cancels.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "pickTarget",
+    "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::modeler::pickTarget"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the requirement with its new trace status; after Cancel nothing changed.",
+   "geometry": {
+    "h": 100,
+    "w": 244,
+    "x": 125,
+    "y": 971
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "seeStatus",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::TraceRequirementFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the requirement with its new trace status; after Cancel nothing changed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeStatus",
+    "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::modeler::seeStatus"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page posts the request with the requirement only; the other end is not known yet.",
+   "geometry": {
+    "h": 126,
+    "w": 257,
+    "x": 495,
+    "y": 152
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "sendLink : SendRequirementIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::TraceRequirementFlow::page",
+    "path": "page",
+    "type": "RequirementsWebview"
+   },
+   "props": {
+    "documentation": "The page posts the request with the requirement only; the other end is not known yet.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendLink",
+    "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::page::sendLink",
+    "type": "FnRequirementsWebview::Page::SendRequirementIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension checks the message, then asks for the element that satisfies, the verification case (or the name of a new one) or the original it derives from.",
+   "geometry": {
+    "h": 126,
+    "w": 255,
+    "x": 914,
+    "y": 152
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "askTarget : AskForTraceTarget",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension checks the message, then asks for the element that satisfies, the verification case (or the name of a new one) or the original it derives from.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askTarget",
+    "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host::askTarget",
+    "type": "FnExtensionHost::Editor::AskForTraceTarget"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The model service turns the choice into the edit of a satisfy, verify or derivation link between the two elements and asks the server for the plan.",
+   "geometry": {
+    "h": 148,
+    "w": 249,
+    "x": 917,
+    "y": 442
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "makeLink : ConnectModelElements",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The model service turns the choice into the edit of a satisfy, verify or derivation link between the two elements and asks the server for the plan.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "makeLink",
+    "qualifiedName": "FlowRequirementsAndBehaviour::TraceRequirementFlow::host::makeLink",
+    "type": "FnExtensionHost::Editing::ConnectModelElements"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:planApplication",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+   },
+   "label": "planApplication",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planApplication",
+    "type": "PlanApplication"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planApplication",
+    "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planApplication",
+    "type": "PlanApplication"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in planApplication : PlanApplication (inherited from ApplyPlanToWorkspace)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:planOutcome",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+   },
+   "label": "planOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planOutcome",
+    "type": "PlanOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planOutcome",
+    "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planOutcome",
+    "type": "PlanOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out planOutcome : PlanOutcome (inherited from ApplyPlanToWorkspace)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:requirementsViewModel",
+   "inherited": {
+    "from": "FnExtensionHost::Editor::PublishRequirementsState"
+   },
+   "label": "requirementsViewModel",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Editor::PublishRequirementsState::requirementsViewModel",
+    "type": "RequirementsViewModel"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "requirementsViewModel",
+    "qualifiedName": "FnExtensionHost::Editor::PublishRequirementsState::requirementsViewModel",
+    "type": "RequirementsViewModel"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out requirementsViewModel : RequirementsViewModel (inherited from PublishRequirementsState)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:serverPlanRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlanRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlanRequest",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverPlanRequest : ServerPlanRequest (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:serverPlan",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlan",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverPlan : ServerPlanAnswer (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:serverPlanRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlanRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlanRequest",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverPlanRequest : ServerPlanRequest (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:serverPlan",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlan",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverPlan : ServerPlanAnswer (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:statementRequest",
+   "inherited": {
+    "from": "FnRustCoreEdit::Relationships::PlanRelationship"
+   },
+   "label": "statementRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCoreEdit::Relationships::PlanRelationship::statementRequest",
+    "type": "StatementRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "statementRequest",
+    "qualifiedName": "FnRustCoreEdit::Relationships::PlanRelationship::statementRequest",
+    "type": "StatementRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in statementRequest : StatementRequest (inherited from PlanRelationship)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:editFragment",
+   "inherited": {
+    "from": "FnRustCoreEdit::Relationships::PlanRelationship"
+   },
+   "label": "editFragment",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCoreEdit::Relationships::PlanRelationship::editFragment",
+    "type": "EditFragment"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "editFragment",
+    "qualifiedName": "FnRustCoreEdit::Relationships::PlanRelationship::editFragment",
+    "type": "EditFragment"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out editFragment : EditFragment (inherited from PlanRelationship)"
+  },
+  {
+   "attachedTo": "n15",
+   "id": "pin:n15:operation",
+   "inherited": {
+    "from": "FnRustCoreEdit::Requirements::PlanRequirementLink"
+   },
+   "label": "operation",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCoreEdit::Requirements::PlanRequirementLink::operation",
+    "type": "EditOperation"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "operation",
+    "qualifiedName": "FnRustCoreEdit::Requirements::PlanRequirementLink::operation",
+    "type": "EditOperation"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in operation : EditOperation (inherited from PlanRequirementLink)"
+  },
+  {
+   "attachedTo": "n15",
+   "id": "pin:n15:plan",
+   "inherited": {
+    "from": "FnRustCoreEdit::Requirements::PlanRequirementLink"
+   },
+   "label": "plan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCoreEdit::Requirements::PlanRequirementLink::plan",
+    "type": "EditPlan"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "plan",
+    "qualifiedName": "FnRustCoreEdit::Requirements::PlanRequirementLink::plan",
+    "type": "EditPlan"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out plan : EditPlan (inherited from PlanRequirementLink)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:requirementsIntent",
+   "inherited": {
+    "from": "FnRequirementsWebview::Page::SendRequirementIntent"
+   },
+   "label": "requirementsIntent",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRequirementsWebview::Page::SendRequirementIntent::requirementsIntent",
+    "type": "RequirementsIntent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "requirementsIntent",
+    "qualifiedName": "FnRequirementsWebview::Page::SendRequirementIntent::requirementsIntent",
+    "type": "RequirementsIntent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out requirementsIntent : RequirementsIntent (inherited from SendRequirementIntent)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:requirementsScope",
+   "inherited": {
+    "from": "FnExtensionHost::Editor::AskForTraceTarget"
+   },
+   "label": "requirementsScope",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Editor::AskForTraceTarget::requirementsScope",
+    "type": "RequirementsScope"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "requirementsScope",
+    "qualifiedName": "FnExtensionHost::Editor::AskForTraceTarget::requirementsScope",
+    "type": "RequirementsScope"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out requirementsScope : RequirementsScope (inherited from AskForTraceTarget)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:modelEditRequest",
+   "inherited": {
+    "from": "FnExtensionHost::Editing::ConnectModelElements"
+   },
+   "label": "modelEditRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Editing::ConnectModelElements::modelEditRequest",
+    "type": "ModelEditRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelEditRequest",
+    "qualifiedName": "FnExtensionHost::Editing::ConnectModelElements::modelEditRequest",
+    "type": "ModelEditRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in modelEditRequest : ModelEditRequest (inherited from ConnectModelElements)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:editOutcome",
+   "inherited": {
+    "from": "FnExtensionHost::Editing::ConnectModelElements"
+   },
+   "label": "editOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Editing::ConnectModelElements::editOutcome",
+    "type": "EditOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "editOutcome",
+    "qualifiedName": "FnExtensionHost::Editing::ConnectModelElements::editOutcome",
+    "type": "EditOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out editOutcome : EditOutcome (inherited from ConnectModelElements)"
+  }
+ ],
+ "root": "FlowRequirementsAndBehaviour::TraceRequirementFlow",
+ "swimlanes": true
+}

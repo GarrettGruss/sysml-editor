@@ -79,7 +79,7 @@ package FlowDodafAndPreview {
         doc /* The completion list is built by the core from the library files; the tag is then text like any other, checked while typing; the plan of the views is a separate step (Plan Dodaf Views). */
         part modeler : Context::Modeler {
             perform action typeTag {
-                doc /* The modeler types # or @ before a declaration to tag it. */
+                doc /* The modeler types # or @ before a declaration to tag it, and the first letters of the name; Ctrl+Space also asks for the list, which # or @ alone does not open. */
             }
             perform action pickName {
                 doc /* The modeler picks a name, or types it in full. */

@@ -1,0 +1,1329 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 246
+    },
+    {
+     "x": 148,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e10",
+   "label": "[editorHasUnsavedChanges]",
+   "points": [
+    {
+     "x": 633,
+     "y": 810
+    },
+    {
+     "x": 614,
+     "y": 810
+    },
+    {
+     "x": 614,
+     "y": 904
+    },
+    {
+     "x": 804,
+     "y": 904
+    },
+    {
+     "x": 804,
+     "y": 1110
+    },
+    {
+     "x": 673,
+     "y": 1110
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e11",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 673,
+     "y": 810
+    },
+    {
+     "x": 1920,
+     "y": 810
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e13",
+   "label": "layoutResult : DiagramIntent",
+   "points": [
+    {
+     "x": 2047,
+     "y": 884
+    },
+    {
+     "x": 2047,
+     "y": 987
+    },
+    {
+     "x": 789,
+     "y": 987
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e14",
+   "points": [
+    {
+     "x": 614,
+     "y": 1050
+    },
+    {
+     "x": 614,
+     "y": 1110
+    },
+    {
+     "x": 633,
+     "y": 1110
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e15",
+   "label": "[moreDiagramsInList]",
+   "points": [
+    {
+     "x": 653,
+     "y": 1090
+    },
+    {
+     "x": 653,
+     "y": 1064
+    },
+    {
+     "x": 494,
+     "y": 1064
+    },
+    {
+     "x": 494,
+     "y": 644
+    },
+    {
+     "x": 524,
+     "y": 644
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e16",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 653,
+     "y": 1130
+    },
+    {
+     "x": 653,
+     "y": 1170
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e17",
+   "label": "summary : ScreenUpdate",
+   "points": [
+    {
+     "x": 523,
+     "y": 1244
+    },
+    {
+     "x": 393,
+     "y": 1244
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e18",
+   "points": [
+    {
+     "x": 148,
+     "y": 1244
+    },
+    {
+     "x": 66,
+     "y": 1244
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n17"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "buildCommand : UserAction",
+   "points": [
+    {
+     "x": 393,
+     "y": 246
+    },
+    {
+     "x": 529,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "toolCall : ToolCall",
+   "points": [
+    {
+     "x": 778,
+     "y": 246
+    },
+    {
+     "x": 901,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e4",
+   "label": "routedCall : ToolCall",
+   "points": [
+    {
+     "x": 1030,
+     "y": 320
+    },
+    {
+     "x": 1030,
+     "y": 376
+    },
+    {
+     "x": 783,
+     "y": 376
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e5",
+   "label": "sysmlTool : LspMessage",
+   "points": [
+    {
+     "x": 783,
+     "y": 434
+    },
+    {
+     "x": 1248,
+     "y": 434
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e6",
+   "label": "listRequest : CoreRequest",
+   "points": [
+    {
+     "x": 1489,
+     "y": 434
+    },
+    {
+     "x": 1588,
+     "y": 434
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession-flow",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e7",
+   "label": "filePlan : CoreResult",
+   "points": [
+    {
+     "x": 1715,
+     "y": 508
+    },
+    {
+     "x": 1715,
+     "y": 622
+    },
+    {
+     "x": 1487,
+     "y": 622
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession-flow",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e8",
+   "label": "buildPlan : LspReply",
+   "points": [
+    {
+     "x": 1250,
+     "y": 622
+    },
+    {
+     "x": 782,
+     "y": 622
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e9",
+   "points": [
+    {
+     "x": 653,
+     "y": 696
+    },
+    {
+     "x": 653,
+     "y": 790
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n2"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "One command builds every diagram of the list diagrams.toml: each file is created or brought up to date, laid out and written, and a summary names the diagrams that miss the bar.  The build goes through the list one diagram after the other.",
+  "title": "Flow: Build diagram list"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension runs the build tool; the server and the core plan which files to write; for each diagram the extension writes the file and has the page lay it out in a hidden panel when the diagram is closed; a diagram open with unsaved changes (also one whose file was deleted) is skipped and reported, a listed file deleted under an open editor without changes is written again, and the build goes on with the next.",
+   "geometry": {
+    "h": 1342,
+    "w": 2204,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "BuildDiagramListFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension runs the build tool; the server and the core plan which files to write; for each diagram the extension writes the file and has the page lay it out in a hidden panel when the diagram is closed; a diagram open with unsaved changes (also one whose file was deleted) is skipped and reported, a listed file deleted under an open editor without changes is written again, and the build goes on with the next.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "BuildDiagramListFlow",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "After the last diagram the extension shows the summary with a note of the lines routed by hand that were kept or drawn again, writes the details to its output channel and offers the diagrams that failed.",
+   "geometry": {
+    "h": 148,
+    "w": 260,
+    "x": 503,
+    "y": 1150
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "showSummary : BuildDiagramsCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::BuildDiagramListFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "After the last diagram the extension shows the summary with a note of the lines routed by hand that were kept or drawn again, writes the details to its output channel and offers the diagrams that failed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "showSummary",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::host::showSummary",
+    "type": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tool call router sends a model tool to the Rust server, which plans the file steps; the layout steps stay in the editor.",
+   "geometry": {
+    "h": 148,
+    "w": 257,
+    "x": 881,
+    "y": 152
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "routeCall : RouteToolCall",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::BuildDiagramListFlow::mcp",
+    "path": "mcp",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The tool call router sends a model tool to the Rust server, which plans the file steps; the layout steps stay in the editor.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "routeCall",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::mcp::routeCall",
+    "type": "FnMcpServer::AgentHosting::RouteToolCall"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server runs the tool on the live model with the text of the open buffers.",
+   "geometry": {
+    "h": 132,
+    "w": 241,
+    "x": 1228,
+    "y": 348
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "takeBuild : RunToolRequest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::BuildDiagramListFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server runs the tool on the live model with the text of the open buffers.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takeBuild",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::server::takeBuild",
+    "type": "FnLanguageServer::Serving::RunToolRequest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server answers with the files to write and the diagrams that need a layout.",
+   "geometry": {
+    "h": 132,
+    "w": 237,
+    "x": 1230,
+    "y": 536
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "sendPlan : RunToolRequest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::BuildDiagramListFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server answers with the files to write and the diagrams that need a layout.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendPlan",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::server::sendPlan",
+    "type": "FnLanguageServer::Serving::RunToolRequest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core reads the list, matches its element patterns and plans the diagram files to create or bring up to date.",
+   "geometry": {
+    "h": 148,
+    "w": 253,
+    "x": 1568,
+    "y": 340
+   },
+   "id": "n14",
+   "keyword": "«perform»",
+   "label": "planFiles : BuildDiagramListTool",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::BuildDiagramListFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core reads the list, matches its element patterns and plans the diagram files to create or bring up to date.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "planFiles",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::core::planFiles",
+    "type": "FnRustCoreEdit::DiagramToolCalls::BuildDiagramListTool"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page lays the diagram out as Auto-layout does (turns taken out of the lines, lines the user routed by hand carried along) and measures the result; a closed diagram is laid out in a hidden panel.",
+   "geometry": {
+    "h": 148,
+    "w": 254,
+    "x": 1900,
+    "y": 716
+   },
+   "id": "n15",
+   "keyword": "«perform»",
+   "label": "layOut : LayOutOnRequest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::BuildDiagramListFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page lays the diagram out as Auto-layout does (turns taken out of the lines, lines the user routed by hand carried along) and measures the result; a closed diagram is laid out in a hidden panel.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "layOut",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::page::layOut",
+    "type": "FnDiagramWebview::Page::LayOutOnRequest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 216
+   },
+   "id": "n16",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 1211
+   },
+   "id": "n17",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 613,
+    "y": 770
+   },
+   "id": "n2",
+   "label": "diagramHasUnsavedEdits",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "diagramHasUnsavedEdits",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::diagramHasUnsavedEdits"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 613,
+    "y": 1070
+   },
+   "id": "n3",
+   "label": "moreDiagrams",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "moreDiagrams",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::moreDiagrams"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler runs SysML: Build Diagrams (an agent calls sysml_build_diagrams; the command line runs sysml diagrams build).",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 128,
+    "y": 176
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "runCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::BuildDiagramListFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler runs SysML: Build Diagrams (an agent calls sysml_build_diagrams; the command line runs sysml diagrams build).",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "runCommand",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::modeler::runCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler reads the summary and, with failures, picks a failed diagram to open.",
+   "geometry": {
+    "h": 84,
+    "w": 245,
+    "x": 128,
+    "y": 1182
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "seeSummary",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::BuildDiagramListFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler reads the summary and, with failures, picks a failed diagram to open.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeSummary",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::modeler::seeSummary"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension asks which project, with several, and calls the tool for the whole list, with progress.",
+   "geometry": {
+    "h": 148,
+    "w": 249,
+    "x": 509,
+    "y": 152
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "startBuild : BuildDiagramsCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::BuildDiagramListFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension asks which project, with several, and calls the tool for the whole list, with progress.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "startBuild",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::host::startBuild",
+    "type": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension sends the call to the server as a sysml/tool request over its language client, with the text of the unsaved diagrams.",
+   "geometry": {
+    "h": 148,
+    "w": 259,
+    "x": 504,
+    "y": 340
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "sendToolCall : SendToolCallToServer",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::BuildDiagramListFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension sends the call to the server as a sysml/tool request over its language client, with the text of the unsaved diagrams.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendToolCall",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::host::sendToolCall",
+    "type": "FnExtensionHost::Server::SendToolCallToServer"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "For each diagram the extension writes its file (a file deleted under an open editor without changes is written again); a diagram that is open with unsaved changes is skipped and reported, and the build goes on with the next one, or ends when it was the last.",
+   "geometry": {
+    "h": 148,
+    "w": 258,
+    "x": 504,
+    "y": 528
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "writeFiles : BuildDiagramsForAgent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::BuildDiagramListFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "For each diagram the extension writes its file (a file deleted under an open editor without changes is written again); a diagram that is open with unsaved changes is skipped and reported, and the build goes on with the next one, or ends when it was the last.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "writeFiles",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::host::writeFiles",
+    "type": "FnExtensionHostDiagram::Agent::BuildDiagramsForAgent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension writes the laid-out diagram to its file, and goes on with the next diagram of the list.",
+   "geometry": {
+    "h": 126,
+    "w": 272,
+    "x": 497,
+    "y": 904
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "writeLayout : WriteDiagramFile",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::BuildDiagramListFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension writes the laid-out diagram to its file, and goes on with the next diagram of the list.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "writeLayout",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListFlow::host::writeLayout",
+    "type": "FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:buildInput",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand"
+   },
+   "label": "buildInput",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand::buildInput",
+    "type": "BuildInput"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "buildInput",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand::buildInput",
+    "type": "BuildInput"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in buildInput : BuildInput (inherited from BuildDiagramsCommand)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:buildAnswer",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand"
+   },
+   "label": "buildAnswer",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand::buildAnswer",
+    "type": "BuildAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "buildAnswer",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand::buildAnswer",
+    "type": "BuildAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out buildAnswer : BuildAnswer (inherited from BuildDiagramsCommand)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::AgentHosting::RouteToolCall"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from RouteToolCall)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::AgentHosting::RouteToolCall"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from RouteToolCall)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:toolCall",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RunToolRequest"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from RunToolRequest)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:toolResult",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RunToolRequest"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from RunToolRequest)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:toolCall",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RunToolRequest"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from RunToolRequest)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:toolResult",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RunToolRequest"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnLanguageServer::Serving::RunToolRequest::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from RunToolRequest)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:toolCall",
+   "inherited": {
+    "from": "FnRustCoreEdit::DiagramToolCalls::BuildDiagramListTool"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCoreEdit::DiagramToolCalls::BuildDiagramListTool::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnRustCoreEdit::DiagramToolCalls::BuildDiagramListTool::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from BuildDiagramListTool)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:toolResult",
+   "inherited": {
+    "from": "FnRustCoreEdit::DiagramToolCalls::BuildDiagramListTool"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCoreEdit::DiagramToolCalls::BuildDiagramListTool::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnRustCoreEdit::DiagramToolCalls::BuildDiagramListTool::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from BuildDiagramListTool)"
+  },
+  {
+   "attachedTo": "n15",
+   "id": "pin:n15:layoutRequest",
+   "inherited": {
+    "from": "FnDiagramWebview::Page::LayOutOnRequest"
+   },
+   "label": "layoutRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::Page::LayOutOnRequest::layoutRequest",
+    "type": "LayoutRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutRequest",
+    "qualifiedName": "FnDiagramWebview::Page::LayOutOnRequest::layoutRequest",
+    "type": "LayoutRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in layoutRequest : LayoutRequest (inherited from LayOutOnRequest)"
+  },
+  {
+   "attachedTo": "n15",
+   "id": "pin:n15:layoutResult",
+   "inherited": {
+    "from": "FnDiagramWebview::Page::LayOutOnRequest"
+   },
+   "label": "layoutResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Page::LayOutOnRequest::layoutResult",
+    "type": "LayoutResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutResult",
+    "qualifiedName": "FnDiagramWebview::Page::LayOutOnRequest::layoutResult",
+    "type": "LayoutResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out layoutResult : LayoutResult (inherited from LayOutOnRequest)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:buildInput",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand"
+   },
+   "label": "buildInput",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand::buildInput",
+    "type": "BuildInput"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "buildInput",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand::buildInput",
+    "type": "BuildInput"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in buildInput : BuildInput (inherited from BuildDiagramsCommand)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:buildAnswer",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand"
+   },
+   "label": "buildAnswer",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand::buildAnswer",
+    "type": "BuildAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "buildAnswer",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand::buildAnswer",
+    "type": "BuildAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out buildAnswer : BuildAnswer (inherited from BuildDiagramsCommand)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:toolCall",
+   "inherited": {
+    "from": "FnExtensionHost::Server::SendToolCallToServer"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Server::SendToolCallToServer::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnExtensionHost::Server::SendToolCallToServer::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from SendToolCallToServer)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:toolResult",
+   "inherited": {
+    "from": "FnExtensionHost::Server::SendToolCallToServer"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Server::SendToolCallToServer::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnExtensionHost::Server::SendToolCallToServer::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from SendToolCallToServer)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:buildInput",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::Agent::BuildDiagramsForAgent"
+   },
+   "label": "buildInput",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::Agent::BuildDiagramsForAgent::buildInput",
+    "type": "BuildInput"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "buildInput",
+    "qualifiedName": "FnExtensionHostDiagram::Agent::BuildDiagramsForAgent::buildInput",
+    "type": "BuildInput"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in buildInput : BuildInput (inherited from BuildDiagramsForAgent)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:buildAnswer",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::Agent::BuildDiagramsForAgent"
+   },
+   "label": "buildAnswer",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::Agent::BuildDiagramsForAgent::buildAnswer",
+    "type": "BuildAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "buildAnswer",
+    "qualifiedName": "FnExtensionHostDiagram::Agent::BuildDiagramsForAgent::buildAnswer",
+    "type": "BuildAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out buildAnswer : BuildAnswer (inherited from BuildDiagramsForAgent)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:diagramDocumentContent",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile"
+   },
+   "label": "diagramDocumentContent",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile::diagramDocumentContent",
+    "type": "DiagramDocumentContent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramDocumentContent",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile::diagramDocumentContent",
+    "type": "DiagramDocumentContent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in diagramDocumentContent : DiagramDocumentContent (inherited from WriteDiagramFile)"
+  }
+ ],
+ "root": "FlowDiagramAuthoring::BuildDiagramListFlow",
+ "swimlanes": true
+}

@@ -1,0 +1,496 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqAccessibility::AccessibilityCapability",
+  "sources": [
+    "logical/requirements/accessibility.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/mcp-server.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "DiagramWebviewStructure::Keyboard",
+      "x": 20,
+      "y": 748,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "DiagramWebviewStructure::PageEntry",
+      "x": 20,
+      "y": 37,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 29,
+      "y": 577,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "DiagramWebviewStructure::WebviewSupport",
+      "x": 27,
+      "y": 437,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "ExtensionHostDiagramStructure::DiagramViewModel",
+      "x": 23,
+      "y": 280,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "ExtensionHostStructure::Activation",
+      "x": 25,
+      "y": 888,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "McpServerStructure::AgentTools",
+      "x": 744,
+      "y": 20,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "McpServerStructure::EditorUiDriver",
+      "x": 748,
+      "y": 160,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqAccessibility::AccessibilityCapability::AnnounceTheSelection",
+      "x": 471,
+      "y": 591,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqAccessibility::AccessibilityCapability::AnnounceResultsAndRefusals",
+      "x": 471,
+      "y": 297,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqAccessibility::AccessibilityCapability::InstructionsOnTheCanvas",
+      "x": 471,
+      "y": 731,
+      "w": 237,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqAccessibility::AccessibilityCapability::TutorCallout",
+      "x": 471,
+      "y": 437,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqAccessibility::AccessibilityCapability::LastAnnouncementForAgents",
+      "x": 1196,
+      "y": 42,
+      "w": 253,
+      "h": 84
+    },
+    {
+      "id": "n7",
+      "ref": "ReqAccessibility::AccessibilityCapability::LoadingMessage",
+      "x": 469,
+      "y": 20,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqAccessibility::AccessibilityCapability::EmptyMessage",
+      "x": 469,
+      "y": 160,
+      "w": 255,
+      "h": 84
+    },
+    {
+      "id": "n9",
+      "ref": "ReqAccessibility::AccessibilityCapability::KeyboardShortcutList",
+      "x": 471,
+      "y": 871,
+      "w": 260,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e23",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::AnnounceTheSelection",
+          "DiagramWebviewStructure::Keyboard"
+        ]
+      },
+      "source": "n10",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 773
+        },
+        {
+          "x": 295,
+          "y": 773
+        },
+        {
+          "x": 295,
+          "y": 658
+        },
+        {
+          "x": 471,
+          "y": 658
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::AnnounceTheSelection",
+          "DiagramWebviewStructure::WebviewSupport"
+        ]
+      },
+      "source": "n13",
+      "target": "n2",
+      "points": [
+        {
+          "x": 153,
+          "y": 537
+        },
+        {
+          "x": 153,
+          "y": 564
+        },
+        {
+          "x": 601,
+          "y": 564
+        },
+        {
+          "x": 601,
+          "y": 591
+        }
+      ]
+    },
+    {
+      "id": "e25",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::AnnounceResultsAndRefusals",
+          "DiagramWebviewStructure::WebviewSupport"
+        ]
+      },
+      "source": "n13",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 462
+        },
+        {
+          "x": 295,
+          "y": 462
+        },
+        {
+          "x": 295,
+          "y": 363
+        },
+        {
+          "x": 471,
+          "y": 363
+        }
+      ]
+    },
+    {
+      "id": "e26",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::AnnounceResultsAndRefusals",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n14",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 330
+        },
+        {
+          "x": 471,
+          "y": 330
+        }
+      ]
+    },
+    {
+      "id": "e27",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::InstructionsOnTheCanvas",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n12",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 627
+        },
+        {
+          "x": 411,
+          "y": 627
+        },
+        {
+          "x": 411,
+          "y": 764
+        },
+        {
+          "x": 471,
+          "y": 764
+        }
+      ]
+    },
+    {
+      "id": "e28",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::InstructionsOnTheCanvas",
+          "DiagramWebviewStructure::Keyboard"
+        ]
+      },
+      "source": "n10",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 798
+        },
+        {
+          "x": 471,
+          "y": 798
+        }
+      ]
+    },
+    {
+      "id": "e29",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::TutorCallout",
+          "DiagramWebviewStructure::WebviewSupport"
+        ]
+      },
+      "source": "n13",
+      "target": "n5",
+      "points": [
+        {
+          "x": 279,
+          "y": 487
+        },
+        {
+          "x": 471,
+          "y": 487
+        }
+      ]
+    },
+    {
+      "id": "e30",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::LastAnnouncementForAgents",
+          "McpServerStructure::EditorUiDriver"
+        ]
+      },
+      "source": "n17",
+      "target": "n6",
+      "points": [
+        {
+          "x": 1004,
+          "y": 210
+        },
+        {
+          "x": 1323,
+          "y": 210
+        },
+        {
+          "x": 1323,
+          "y": 126
+        }
+      ]
+    },
+    {
+      "id": "e31",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::LastAnnouncementForAgents",
+          "McpServerStructure::AgentTools"
+        ]
+      },
+      "source": "n16",
+      "target": "n6",
+      "points": [
+        {
+          "x": 1004,
+          "y": 70
+        },
+        {
+          "x": 1196,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e38",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::LoadingMessage",
+          "DiagramWebviewStructure::PageEntry"
+        ]
+      },
+      "source": "n11",
+      "target": "n7",
+      "points": [
+        {
+          "x": 277,
+          "y": 70
+        },
+        {
+          "x": 469,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e39",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::EmptyMessage",
+          "DiagramWebviewStructure::PageEntry"
+        ]
+      },
+      "source": "n11",
+      "target": "n8",
+      "points": [
+        {
+          "x": 149,
+          "y": 137
+        },
+        {
+          "x": 149,
+          "y": 181
+        },
+        {
+          "x": 469,
+          "y": 181
+        }
+      ]
+    },
+    {
+      "id": "e40",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::KeyboardShortcutList",
+          "DiagramWebviewStructure::Keyboard"
+        ]
+      },
+      "source": "n10",
+      "target": "n9",
+      "points": [
+        {
+          "x": 279,
+          "y": 823
+        },
+        {
+          "x": 295,
+          "y": 823
+        },
+        {
+          "x": 295,
+          "y": 904
+        },
+        {
+          "x": 471,
+          "y": 904
+        }
+      ]
+    },
+    {
+      "id": "e41",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability::KeyboardShortcutList",
+          "ExtensionHostStructure::Activation"
+        ]
+      },
+      "source": "n15",
+      "target": "n9",
+      "points": [
+        {
+          "x": 279,
+          "y": 938
+        },
+        {
+          "x": 471,
+          "y": 938
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about announcements and instructions (accessibility), and which parts do it?\nACC: The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.",
+    "title": "Accessibility: announcements and instructions"
+  }
+}

@@ -1,0 +1,693 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 243
+    },
+    {
+     "x": 142,
+     "y": 243
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "openedFile : ScreenUpdate",
+   "points": [
+    {
+     "x": 919,
+     "y": 484
+    },
+    {
+     "x": 380,
+     "y": 484
+    },
+    {
+     "x": 380,
+     "y": 822
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "openedPage : ScreenUpdate",
+   "points": [
+    {
+     "x": 912,
+     "y": 764
+    },
+    {
+     "x": 412,
+     "y": 764
+    },
+    {
+     "x": 412,
+     "y": 844
+    },
+    {
+     "x": 396,
+     "y": 844
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e12",
+   "label": "reason : ScreenUpdate",
+   "points": [
+    {
+     "x": 919,
+     "y": 872
+    },
+    {
+     "x": 396,
+     "y": 872
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e13",
+   "points": [
+    {
+     "x": 141,
+     "y": 872
+    },
+    {
+     "x": 66,
+     "y": 872
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "fileClick : UserAction",
+   "points": [
+    {
+     "x": 395,
+     "y": 243
+    },
+    {
+     "x": 518,
+     "y": 243
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "openRequest : RequirementsIntent",
+   "points": [
+    {
+     "x": 769,
+     "y": 243
+    },
+    {
+     "x": 916,
+     "y": 243
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 1044.5,
+     "y": 293
+    },
+    {
+     "x": 1044.5,
+     "y": 338
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "label": "[isOtherFile]",
+   "points": [
+    {
+     "x": 1025,
+     "y": 358
+    },
+    {
+     "x": 1004,
+     "y": 358
+    },
+    {
+     "x": 1004,
+     "y": 418
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "label": "[isPageInLocalWindow]",
+   "points": [
+    {
+     "x": 1044.5,
+     "y": 378
+    },
+    {
+     "x": 1044.5,
+     "y": 404
+    },
+    {
+     "x": 1180,
+     "y": 404
+    },
+    {
+     "x": 1180,
+     "y": 516
+    },
+    {
+     "x": 892,
+     "y": 516
+    },
+    {
+     "x": 892,
+     "y": 700
+    },
+    {
+     "x": 912,
+     "y": 700
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "label": "[isPageInRemoteWindow]",
+   "points": [
+    {
+     "x": 1065,
+     "y": 358
+    },
+    {
+     "x": 1212,
+     "y": 358
+    },
+    {
+     "x": 1212,
+     "y": 564
+    },
+    {
+     "x": 1175,
+     "y": 564
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 1044.5,
+     "y": 378
+    },
+    {
+     "x": 1044.5,
+     "y": 396
+    },
+    {
+     "x": 1060,
+     "y": 396
+    },
+    {
+     "x": 1060,
+     "y": 388
+    },
+    {
+     "x": 1196,
+     "y": 388
+    },
+    {
+     "x": 1196,
+     "y": 852
+    },
+    {
+     "x": 1171,
+     "y": 852
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e9",
+   "points": [
+    {
+     "x": 1044.5,
+     "y": 642
+    },
+    {
+     "x": 1044.5,
+     "y": 682
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n9"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler opens a file that is linked to a requirement, such as a JSON schema or an HTML mockup, from the requirements document: a page in the browser, also from a remote window, any other file in VS Code.",
+  "title": "Flow: Open file of requirement"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page names the requirement and the artifact, never a path; the extension reads the path from the model, checks it and opens the file: an HTML page in the browser of the user's computer, any other file beside the document. In a remote window the page is first served on the loopback address, because the browser cannot read a file of the remote machine.",
+   "geometry": {
+    "h": 946,
+    "w": 1242,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "OpenFileOfRequirementFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page names the requirement and the artifact, never a path; the extension reads the path from the model, checks it and opens the file: an HTML page in the browser of the user's computer, any other file beside the document. In a remote window the page is first served on the loopback address, because the browser cannot read a file of the remote machine.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "OpenFileOfRequirementFlow",
+    "qualifiedName": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension answers why the file was not opened, and the page shows the reason.",
+   "geometry": {
+    "h": 84,
+    "w": 252,
+    "x": 899,
+    "y": 810
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "sayWhyNot : OpenRequirementArtifact",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension answers why the file was not opened, and the page shows the reason.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sayWhyNot",
+    "qualifiedName": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host::sayWhyNot",
+    "type": "FnExtensionHost::Editor::OpenRequirementArtifact"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 213
+   },
+   "id": "n11",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 839
+   },
+   "id": "n12",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1005,
+    "y": 318
+   },
+   "id": "n2",
+   "label": "whatToOpen",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "whatToOpen",
+    "qualifiedName": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::whatToOpen"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler clicks the path of a file under a requirement in the Document view.",
+   "geometry": {
+    "h": 84,
+    "w": 253,
+    "x": 122,
+    "y": 181
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "clickFile",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler clicks the path of a file under a requirement in the Document view.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "clickFile",
+    "qualifiedName": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::modeler::clickFile"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the file in the editor or the page in the browser, or reads in the document why it was not opened.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 121,
+    "y": 802
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "seeFile",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the file in the editor or the page in the browser, or reads in the document why it was not opened.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeFile",
+    "qualifiedName": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::modeler::seeFile"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page posts the request with the names of the requirement and of the artifact.",
+   "geometry": {
+    "h": 110,
+    "w": 251,
+    "x": 498,
+    "y": 168
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "sendRequest : SendRequirementIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::page",
+    "path": "page",
+    "type": "RequirementsWebview"
+   },
+   "props": {
+    "documentation": "The page posts the request with the names of the requirement and of the artifact.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendRequest",
+    "qualifiedName": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::page::sendRequest",
+    "type": "FnRequirementsWebview::Page::SendRequirementIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension reads the path of the artifact from the model and checks that the workspace is trusted, that the file exists and that it lies inside the workspace, links followed.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 896,
+    "y": 173
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "checkFile : OpenRequirementArtifact",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension reads the path of the artifact from the model and checks that the workspace is trusted, that the file exists and that it lies inside the workspace, links followed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkFile",
+    "qualifiedName": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host::checkFile",
+    "type": "FnExtensionHost::Editor::OpenRequirementArtifact"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Any file that is not an HTML page opens in VS Code beside the document.",
+   "geometry": {
+    "h": 84,
+    "w": 251,
+    "x": 899,
+    "y": 398
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "openInEditor : OpenRequirementArtifact",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "Any file that is not an HTML page opens in VS Code beside the document.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "openInEditor",
+    "qualifiedName": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host::openInEditor",
+    "type": "FnExtensionHost::Editor::OpenRequirementArtifact"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "In a remote window (WSL, SSH, container, Codespaces) the extension serves the bytes it read at the click on the loopback address, under a random address that ends after 5 minutes; VS Code forwards the port.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 895,
+    "y": 522
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "servePage : ServeArtifactPage",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "In a remote window (WSL, SSH, container, Codespaces) the extension serves the bytes it read at the click on the loopback address, under a random address that ends after 5 minutes; VS Code forwards the port.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "servePage",
+    "qualifiedName": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host::servePage",
+    "type": "FnExtensionHost::Editor::ServeArtifactPage"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension has VS Code open the page in the browser; when the browser cannot be opened, the text of the page opens in the editor with a message.",
+   "geometry": {
+    "h": 100,
+    "w": 265,
+    "x": 892,
+    "y": 662
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "openInBrowser : OpenRequirementArtifact",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension has VS Code open the page in the browser; when the browser cannot be opened, the text of the page opens in the editor with a message.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "openInBrowser",
+    "qualifiedName": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host::openInBrowser",
+    "type": "FnExtensionHost::Editor::OpenRequirementArtifact"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:requirementsIntent",
+   "inherited": {
+    "from": "FnRequirementsWebview::Page::SendRequirementIntent"
+   },
+   "label": "requirementsIntent",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRequirementsWebview::Page::SendRequirementIntent::requirementsIntent",
+    "type": "RequirementsIntent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "requirementsIntent",
+    "qualifiedName": "FnRequirementsWebview::Page::SendRequirementIntent::requirementsIntent",
+    "type": "RequirementsIntent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out requirementsIntent : RequirementsIntent (inherited from SendRequirementIntent)"
+  }
+ ],
+ "root": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow",
+ "swimlanes": true
+}

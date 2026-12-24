@@ -1,0 +1,310 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "SystemStructure::SysMLEditor",
+  "sources": [
+    "logical/structure/markdown-preview.sysml",
+    "logical/structure/mcp-server.sysml",
+    "logical/structure/system.sysml",
+    "logical/structure/web-viewer.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "SystemStructure::SysMLEditor::webViewer",
+      "x": 32,
+      "y": 48,
+      "w": 258,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "parts",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n11",
+      "ref": "SystemStructure::SysMLEditor::mcpServer",
+      "x": 32,
+      "y": 648,
+      "w": 255,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "parts",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n12",
+      "ref": "SystemStructure::SysMLEditor::buildRelease",
+      "x": 354,
+      "y": 48,
+      "w": 249,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "parts",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n13",
+      "ref": "MarkdownPreviewStructure::PreviewExtensionSide",
+      "x": 327,
+      "y": 648,
+      "w": 258,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "parts",
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n14",
+      "ref": "McpServerStructure::NodeBridge",
+      "x": 667,
+      "y": 48,
+      "w": 253,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "parts",
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n15",
+      "ref": "McpServerStructure::SysmlMcpCommand",
+      "x": 1275,
+      "y": 328,
+      "w": 253,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "parts",
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n16",
+      "ref": "WebViewerStructure::GalleryBuild",
+      "x": 354,
+      "y": 188,
+      "w": 246,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "parts",
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n2",
+      "ref": "SystemStructure::SysMLEditor::rustCore",
+      "x": 984,
+      "y": 48,
+      "w": 252,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "parts",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "SystemStructure::SysMLEditor::languageServer",
+      "x": 984,
+      "y": 188,
+      "w": 254,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "parts",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "SystemStructure::SysMLEditor::cli",
+      "x": 1278,
+      "y": 188,
+      "w": 242,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "parts",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "SystemStructure::SysMLEditor::sysmlPhysical",
+      "x": 984,
+      "y": 328,
+      "w": 251,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "parts",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n6",
+      "ref": "SystemStructure::SysMLEditor::extensionHost",
+      "x": 32,
+      "y": 508,
+      "w": 259,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "parts",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n7",
+      "ref": "SystemStructure::SysMLEditor::diagramWebview",
+      "x": 649,
+      "y": 508,
+      "w": 259,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "parts",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n8",
+      "ref": "SystemStructure::SysMLEditor::requirementsWebview",
+      "x": 649,
+      "y": 648,
+      "w": 289,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "parts",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n9",
+      "ref": "SystemStructure::SysMLEditor::markdownPreview",
+      "x": 978,
+      "y": 648,
+      "w": 246,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "parts",
+          "ports"
+        ]
+      }
+    }
+  ],
+  "edges": [],
+  "groups": [
+    {
+      "id": "g1",
+      "title": "Binary sysml",
+      "members": [
+        "n2",
+        "n3",
+        "n4",
+        "n5",
+        "n15"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g2",
+      "title": "Extension host (Node.js, one in each VS Code window)",
+      "members": [
+        "n6",
+        "n11",
+        "n13"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g3",
+      "title": "Started by the agent",
+      "members": [
+        "n14"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g4",
+      "title": "Sandboxed pages",
+      "members": [
+        "n7",
+        "n8",
+        "n9"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g5",
+      "title": "Browser",
+      "members": [
+        "n10"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g6",
+      "title": "GitHub and the developer computer",
+      "members": [
+        "n12",
+        "n16"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    }
+  ],
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which parts is the SysML Editor made of, and in which program does each run?\nThree subsystems run in more than one program. The agent server (mcpServer) runs mostly in the extension host; its command sysml mcp is part of the binary sysml (SysmlMcpCommand), and its Node bridge is a small program that an agent starts (NodeBridge). The Markdown preview has a host side in the extension host (PreviewExtensionSide) and a script in the preview page. The gallery viewer is a page in a browser; the scripts that build the gallery (GalleryBuild) run on the developer's computer. The core library is part of the binary sysml: the command line, the language server and the physical tool use it.",
+    "title": "What runs where"
+  }
+}

@@ -1,0 +1,455 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+  "sources": [
+    "logical/flows/ci-and-physical.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+      "x": 20,
+      "y": 20,
+      "w": 964,
+      "h": 1128
+    },
+    {
+      "id": "n10",
+      "ref": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::cli::checkDiagrams",
+      "x": 593,
+      "y": 168,
+      "w": 284,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 224,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1029,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::diagramVerdict",
+      "x": 715,
+      "y": 370,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::requirementVerdict",
+      "x": 281,
+      "y": 480,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::planVerdict",
+      "x": 281,
+      "y": 920,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease::goOnAfterDriftCheck",
+      "x": 160,
+      "y": 184,
+      "w": 281,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease::compareRequirementTexts",
+      "x": 144,
+      "y": 340,
+      "w": 314,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease::runPlanningCheckInCi",
+      "x": 154,
+      "y": 560,
+      "w": 293,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease::checkPlannedWork",
+      "x": 173,
+      "y": 748,
+      "w": 255,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease::failTheChange",
+      "x": 172,
+      "y": 1000,
+      "w": 257,
+      "h": 84,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "buildRelease.goOnAfterDriftCheck"
+        ]
+      },
+      "source": "n11",
+      "target": "n5",
+      "points": [
+        {
+          "x": 63,
+          "y": 254
+        },
+        {
+          "x": 180,
+          "y": 254
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "buildRelease.checkPlannedWork",
+          "planVerdict"
+        ]
+      },
+      "source": "n8",
+      "target": "n4",
+      "points": [
+        {
+          "x": 320.5,
+          "y": 900
+        },
+        {
+          "x": 320.5,
+          "y": 940
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "planVerdict",
+          "buildRelease.failTheChange"
+        ]
+      },
+      "source": "n4",
+      "target": "n9",
+      "points": [
+        {
+          "x": 341,
+          "y": 960
+        },
+        {
+          "x": 364,
+          "y": 960
+        },
+        {
+          "x": 364,
+          "y": 1020
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "planVerdict",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n12",
+      "points": [
+        {
+          "x": 301,
+          "y": 960
+        },
+        {
+          "x": 53,
+          "y": 960
+        },
+        {
+          "x": 53,
+          "y": 1049
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "buildRelease.failTheChange",
+          "done"
+        ]
+      },
+      "source": "n9",
+      "target": "n12",
+      "points": [
+        {
+          "x": 192,
+          "y": 1062
+        },
+        {
+          "x": 66,
+          "y": 1062
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::runDiagramCheck",
+      "source": "n5",
+      "target": "n10",
+      "points": [
+        {
+          "x": 461,
+          "y": 254
+        },
+        {
+          "x": 613,
+          "y": 254
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "cli.checkDiagrams",
+          "diagramVerdict"
+        ]
+      },
+      "source": "n10",
+      "target": "n2",
+      "points": [
+        {
+          "x": 755,
+          "y": 320
+        },
+        {
+          "x": 755,
+          "y": 390
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "diagramVerdict",
+          "buildRelease.failTheChange"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 775,
+          "y": 410
+        },
+        {
+          "x": 796,
+          "y": 410
+        },
+        {
+          "x": 796,
+          "y": 1052
+        },
+        {
+          "x": 449,
+          "y": 1052
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "diagramVerdict",
+          "buildRelease.compareRequirementTexts"
+        ]
+      },
+      "source": "n2",
+      "target": "n6",
+      "points": [
+        {
+          "x": 735,
+          "y": 410
+        },
+        {
+          "x": 478,
+          "y": 410
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "buildRelease.compareRequirementTexts",
+          "requirementVerdict"
+        ]
+      },
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 320.5,
+          "y": 460
+        },
+        {
+          "x": 320.5,
+          "y": 500
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "requirementVerdict",
+          "buildRelease.failTheChange"
+        ]
+      },
+      "source": "n3",
+      "target": "n9",
+      "points": [
+        {
+          "x": 341,
+          "y": 520
+        },
+        {
+          "x": 484,
+          "y": 520
+        },
+        {
+          "x": 484,
+          "y": 1036
+        },
+        {
+          "x": 449,
+          "y": 1036
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "requirementVerdict",
+          "buildRelease.runPlanningCheckInCi"
+        ]
+      },
+      "source": "n3",
+      "target": "n7",
+      "points": [
+        {
+          "x": 301,
+          "y": 520
+        },
+        {
+          "x": 284,
+          "y": 520
+        },
+        {
+          "x": 284,
+          "y": 580
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "buildRelease.runPlanningCheckInCi",
+          "buildRelease.checkPlannedWork"
+        ]
+      },
+      "source": "n7",
+      "target": "n8",
+      "points": [
+        {
+          "x": 320.5,
+          "y": 728
+        },
+        {
+          "x": 320.5,
+          "y": 768
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "After the drift checks the build pipeline of this repository fails a change whose listed diagrams, requirement texts or planned work are not in order.",
+    "title": "Flow: Check diagrams and plans in CI"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

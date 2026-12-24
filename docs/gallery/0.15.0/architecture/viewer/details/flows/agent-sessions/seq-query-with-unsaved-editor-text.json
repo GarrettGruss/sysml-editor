@@ -1,0 +1,201 @@
+{
+ "e1": {
+  "kind": "message",
+  "name": "askUnsaved : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "mcpServer : McpServer"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "message",
+  "name": "unsavedQuestion : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "mcpServer : McpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "languageServer : LanguageServer"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "message",
+  "name": "unsavedTexts : ToolResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "mcpServer : McpServer"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "message",
+  "name": "textsBackToCommand : ToolResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "mcpServer : McpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "cli : Cli"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "message",
+  "name": "askIndex : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "rustCore : RustCore"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "message",
+  "name": "elements : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "rustCore : RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "cli : Cli"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The order of the calls when sysml query asks a running editor for its unsaved text.",
+  "kind": "part def",
+  "name": "QueryWithUnsavedEditorTextSequence",
+  "owner": "FlowAgentSessions",
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "cli",
+  "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence",
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::cli",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "mcpServer : McpServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "mcpServer : McpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "rustCore : RustCore"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "rustCore : RustCore"
+   }
+  ],
+  "type": "Cli"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "mcpServer",
+  "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence",
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::mcpServer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "languageServer : LanguageServer"
+   }
+  ],
+  "type": "McpServer"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "languageServer",
+  "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence",
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::languageServer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "mcpServer : McpServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "mcpServer : McpServer"
+   }
+  ],
+  "type": "LanguageServer"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "rustCore",
+  "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence",
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::rustCore",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "cli : Cli"
+   }
+  ],
+  "type": "RustCore"
+ }
+}

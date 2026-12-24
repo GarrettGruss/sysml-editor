@@ -1,0 +1,500 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-08> RustCoreServerAndCLI"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SysmlMcpCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-11> MCPServerForAgents"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-12> DiagramsDrawnOnlyInTheWebview"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsProtocol"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-13> WebviewsTalkByPostMessage"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Parser"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-16> FullGrammar"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-08> RustCoreServerAndCLI"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-08> RustCoreServerAndCLI"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-09> ExtensionIsTheOnlyInterface"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-09> ExtensionIsTheOnlyInterface"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-10> CoreIndependentOfVSCode"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-10> CoreIndependentOfVSCode"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SharedFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-10> CoreIndependentOfVSCode"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "McpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-11> MCPServerForAgents"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The sysml command line: the same model operations as the editor, for scripts, CI and agents, with a JSON envelope and fixed exit codes.",
+  "kind": "part def",
+  "name": "Cli",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::Cli",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-08> RustCoreServerAndCLI"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-09> ExtensionIsTheOnlyInterface"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-12> DiagramsDrawnOnlyInTheWebview"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The diagram file format in TypeScript: types, a validating parser, a canonical writer, layout groups, stable keys of element references, the shorthand label grammar and small helpers that the host and the pages share.",
+  "kind": "part def",
+  "name": "SharedFormat",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::SharedFormat",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-10> CoreIndependentOfVSCode"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The language server (sysml server --stdio): one process per workspace that answers the editor over the language server protocol, keeps the model of every open project in step with the editor's unsaved text, plans edits, and serves local clients such as the MCP bridge on a socket.",
+  "kind": "part def",
+  "name": "LanguageServer",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::LanguageServer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-08> RustCoreServerAndCLI"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-09> ExtensionIsTheOnlyInterface"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "The tool layer in TypeScript: the tool list built from the contract file, the check of every input against its schema, the UI-control tools (run a command, answer prompts, read the UI state, screenshots, highlights) and the reader of what the user selected.",
+  "kind": "part def",
+  "name": "AgentTools",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::AgentTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-10> CoreIndependentOfVSCode"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "Gives AI agents and other clients the model tools: the MCP server hosted in the extension, the Node bridge and the sysml mcp command an agent starts, the TypeScript tool layer for the editor's UI, the guides agents read and the integration with VS Code's agent features.",
+  "kind": "part def",
+  "name": "McpServer",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::McpServer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-11> MCPServerForAgents"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "The sysml mcp command, written in Rust: it answers an agent on standard input as an MCP server, sends tool calls to the live language server over its socket or runs them on the files, writes the entry for itself into the agent configuration and shows whether a server is live. The command line verbs use its socket calls to reach a running server.",
+  "kind": "part def",
+  "name": "SysmlMcpCommand",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::SysmlMcpCommand",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-11> MCPServerForAgents"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "The messages between the host and the requirements page, and the shapes of the view models they carry, including those of the matrix and the configurations table. The host and the agent UI driver depend on this leaf.",
+  "kind": "part def",
+  "name": "RequirementsProtocol",
+  "owner": "RequirementsWebviewStructure",
+  "qualifiedName": "RequirementsWebviewStructure::RequirementsProtocol",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-13> WebviewsTalkByPostMessage"
+   }
+  ]
+ },
+ "n18": {
+  "documentation": "Reads the full SysML v2 and KerML grammar by recursive descent and builds the syntax tree, reporting syntax errors.",
+  "kind": "part def",
+  "name": "Parser",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Parser",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-16> FullGrammar"
+   }
+  ]
+ },
+ "n19": {
+  "documentation": "The Rust library that holds everything about SysML text: it reads text into a syntax tree, keeps the model of all files, checks it, plans edits as text changes, formats, reads project manifests, handles diagram files and runs the agent tools. It reads the model, manifest and diagram files of a workspace itself and writes sysml.lock, the ID file and migrated diagram files. It has no user interface and knows nothing of VS Code or the language server protocol.",
+  "kind": "part def",
+  "name": "RustCore",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::RustCore",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-08> RustCoreServerAndCLI"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-10> CoreIndependentOfVSCode"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The core, language server and CLI are Rust, built with cargo.",
+  "kind": "requirement",
+  "name": "RustCoreServerAndCLI",
+  "owner": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::RustCoreServerAndCLI",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RustCore"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The VS Code extension is the only user interface. The CLI and language server run without VS Code but add no UI of their own; every feature must still be reachable from the extension.",
+  "kind": "requirement",
+  "name": "ExtensionIsTheOnlyInterface",
+  "owner": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::ExtensionIsTheOnlyInterface",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "LanguageServer"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Parser, model index, edit planner, diagram serialization, and agent tool handlers must not import `vscode`, so they can be unit tested without it. These live in `crates/sysml-core` and must not depend on LSP or VS Code types; the TypeScript copies must stay vscode-free until removed.",
+  "kind": "requirement",
+  "name": "CoreIndependentOfVSCode",
+  "owner": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::CoreIndependentOfVSCode",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SharedFormat"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "This project is a VS Code extension. It hosts an MCP server for agents.",
+  "kind": "requirement",
+  "name": "MCPServerForAgents",
+  "owner": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::MCPServerForAgents",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "McpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SysmlMcpCommand"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Diagrams are laid out and drawn only in the webview; do not add a second renderer in the extension host.",
+  "kind": "requirement",
+  "name": "DiagramsDrawnOnlyInTheWebview",
+  "owner": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::DiagramsDrawnOnlyInTheWebview",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Webviews run in a browser sandbox and communicate with the extension host only through `postMessage`; the extension forwards intents to the language server.",
+  "kind": "requirement",
+  "name": "WebviewsTalkByPostMessage",
+  "owner": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::WebviewsTalkByPostMessage",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsProtocol"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "`fixtures/` holds the official SysML v2 release and example models. Treat them as read-only test data.",
+  "kind": "requirement",
+  "name": "FixturesAreReadOnly",
+  "owner": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::FixturesAreReadOnly"
+ },
+ "n9": {
+  "documentation": "The parser accepts the full official SysML v2 and KerML grammar and passes `gate:parser`. Do not write a subset grammar. The vendored ANTLR4 grammar is the reference for the gate.",
+  "kind": "requirement",
+  "name": "FullGrammar",
+  "owner": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::FullGrammar",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Parser"
+   }
+  ]
+ }
+}

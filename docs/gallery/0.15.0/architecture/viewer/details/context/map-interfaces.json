@@ -1,0 +1,38 @@
+{
+ "n2": {
+  "documentation": "The command line of the sysml program: every command and subcommand as read from its own help, each traced to the function that runs it.",
+  "kind": "package",
+  "name": "SurfaceCli",
+  "qualifiedName": "SurfaceCli"
+ },
+ "n3": {
+  "documentation": "The file formats of the product: models, diagrams, project files, records between programs and published documents, each traced to the function that reads or writes it.",
+  "kind": "package",
+  "name": "SurfaceFormats",
+  "qualifiedName": "SurfaceFormats"
+ },
+ "n4": {
+  "documentation": "The messages between the editor and the language server: the standard ones the server implements and the sysml/* and model/* ones of this product, each traced to the function that answers or sends it.",
+  "kind": "package",
+  "name": "SurfaceLsp",
+  "qualifiedName": "SurfaceLsp"
+ },
+ "n5": {
+  "documentation": "The agent tools served over MCP and as language model tools: every tool of the published contract, each traced to the function that answers it.",
+  "kind": "package",
+  "name": "SurfaceMcp",
+  "qualifiedName": "SurfaceMcp"
+ },
+ "n6": {
+  "documentation": "What the extension adds to VS Code, as read from package.json: commands, settings, views, editors, menus, keyboard shortcuts, languages, walkthroughs and other contributions, each traced to the function that answers it.",
+  "kind": "package",
+  "name": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode"
+ },
+ "n7": {
+  "documentation": "The messages between the extension and its pages, in both directions, as defined by the protocol types of each page, each traced to the function that does what the message asks.",
+  "kind": "package",
+  "name": "SurfaceWebview",
+  "qualifiedName": "SurfaceWebview"
+ }
+}

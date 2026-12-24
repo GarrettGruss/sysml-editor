@@ -1,0 +1,716 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n18:n13",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 147,
+     "y": 361
+    },
+    {
+     "x": 147,
+     "y": 325
+    },
+    {
+     "x": 471,
+     "y": 325
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "allocation",
+   "target": "n13"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n18:n3",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 273,
+     "y": 411
+    },
+    {
+     "x": 471,
+     "y": 411
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "allocation",
+   "target": "n3"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n18:n9",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 147,
+     "y": 461
+    },
+    {
+     "x": 147,
+     "y": 497
+    },
+    {
+     "x": 471,
+     "y": 497
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "allocation",
+   "target": "n9"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n17:n10",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 268,
+     "y": 70
+    },
+    {
+     "x": 466,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "allocation",
+   "target": "n10"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n15:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 173
+    },
+    {
+     "x": 478,
+     "y": 173
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n15:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 150,
+     "y": 240
+    },
+    {
+     "x": 150,
+     "y": 259
+    },
+    {
+     "x": 478,
+     "y": 259
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "allocation",
+   "target": "n8"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n14:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 141,
+     "y": 699
+    },
+    {
+     "x": 141,
+     "y": 735
+    },
+    {
+     "x": 460,
+     "y": 735
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "allocation",
+   "target": "n4"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n14:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 141,
+     "y": 599
+    },
+    {
+     "x": 141,
+     "y": 563
+    },
+    {
+     "x": 460,
+     "y": 563
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n14:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 262,
+     "y": 649
+    },
+    {
+     "x": 460,
+     "y": 649
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n16:n11",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 837
+    },
+    {
+     "x": 149,
+     "y": 801
+    },
+    {
+     "x": 475,
+     "y": 801
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "allocation",
+   "target": "n11"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n16:n12",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 937
+    },
+    {
+     "x": 149,
+     "y": 973
+    },
+    {
+     "x": 475,
+     "y": 973
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "allocation",
+   "target": "n12"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n16:n2",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 887
+    },
+    {
+     "x": 475,
+     "y": 887
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "allocation",
+   "target": "n2"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Model own?\nElement IDs owns 6 modules; the 3 with most entry points are shown, 3 more are in crates/sysml-core/src/ids (3).",
+  "title": "Code ownership: Model"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 191,
+    "x": 466,
+    "y": 47
+   },
+   "id": "n10",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__resolve",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__resolve",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__resolve"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 202,
+    "x": 475,
+    "y": 778
+   },
+   "id": "n11",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__snapshot",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__snapshot",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__snapshot"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 243,
+    "x": 475,
+    "y": 950
+   },
+   "id": "n12",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__snapshot_codec",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__snapshot_codec",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__snapshot_codec"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 211,
+    "x": 471,
+    "y": 302
+   },
+   "id": "n13",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__workspace",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__workspace",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__workspace"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Gives every element an ID that survives renames and moves and keeps the IDs in the project's ids file.",
+   "geometry": {
+    "h": 100,
+    "w": 242,
+    "x": 20,
+    "y": 599
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "ElementIds",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Gives every element an ID that survives renames and moves and keeps the IDs in the project's ids file.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ElementIds",
+    "qualifiedName": "RustCoreStructure::ElementIds"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The tree of named elements (kind, names, qualified names, owner, children, unresolved relationship targets) derived from the syntax tree.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 140
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "ElementModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The tree of named elements (kind, names, qualified names, owner, children, unresolved relationship targets) derived from the syntax tree.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ElementModel",
+    "qualifiedName": "RustCoreStructure::ElementModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Holds the standard library parsed at build time and a per-file parse cache so that start-up is fast; also owns the crate manifest and build script.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 837
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "LibrarySnapshot",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Holds the standard library parsed at build time and a per-file parse cache so that start-up is fast; also owns the crate manifest and build script.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "LibrarySnapshot",
+    "qualifiedName": "RustCoreStructure::LibrarySnapshot"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Looks names up the way SysML defines it: outward through scopes, then imports, inherited members and typing.",
+   "geometry": {
+    "h": 100,
+    "w": 248,
+    "x": 20,
+    "y": 20
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n17",
+   "keyword": "«part def»",
+   "label": "NameResolution",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Looks names up the way SysML defines it: outward through scopes, then imports, inherited members and typing.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "NameResolution",
+    "qualifiedName": "RustCoreStructure::NameResolution"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Keeps the element trees of all project files and the standard library, reads and parses files on all cores, and refreshes only what changed together with the files that depend on it.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 20,
+    "y": 361
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n18",
+   "keyword": "«part def»",
+   "label": "WorkspaceIndex",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Keeps the element trees of all project files and the standard library, reads and parses files on all cores, and refreshes only what changed together with the files that depend on it.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "WorkspaceIndex",
+    "qualifiedName": "RustCoreStructure::WorkspaceIndex"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 183,
+    "x": 475,
+    "y": 864
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__cache",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__cache",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__cache"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 187,
+    "x": 471,
+    "y": 388
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__engine",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__engine",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__engine"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 166,
+    "x": 460,
+    "y": 712
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__ids",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__ids",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__ids"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 199,
+    "x": 460,
+    "y": 540
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__ids__live",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__ids__live",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__ids__live"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 223,
+    "x": 460,
+    "y": 626
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__ids__migrate",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__ids__migrate",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__ids__migrate"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 184,
+    "x": 478,
+    "y": 150
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__model",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__model",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__model"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 235,
+    "x": 478,
+    "y": 236
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__model__names",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__model__names",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__model__names"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 194,
+    "x": 471,
+    "y": 474
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__pipeline",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__pipeline",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__pipeline"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "RustCoreStructure::Model"
+}

@@ -1,0 +1,697 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 716
+    },
+    {
+     "x": 472,
+     "y": 716
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 249,
+     "y": 120
+    },
+    {
+     "x": 249,
+     "y": 221
+    },
+    {
+     "x": 472,
+     "y": 221
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 470
+    },
+    {
+     "x": 296,
+     "y": 470
+    },
+    {
+     "x": 296,
+     "y": 545
+    },
+    {
+     "x": 412,
+     "y": 545
+    },
+    {
+     "x": 412,
+     "y": 823
+    },
+    {
+     "x": 472,
+     "y": 823
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 856
+    },
+    {
+     "x": 472,
+     "y": 856
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 264,
+     "y": 386
+    },
+    {
+     "x": 264,
+     "y": 149
+    },
+    {
+     "x": 472,
+     "y": 149
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 95
+    },
+    {
+     "x": 472,
+     "y": 95
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 460
+    },
+    {
+     "x": 306,
+     "y": 460
+    },
+    {
+     "x": 306,
+     "y": 514
+    },
+    {
+     "x": 422,
+     "y": 514
+    },
+    {
+     "x": 422,
+     "y": 683
+    },
+    {
+     "x": 472,
+     "y": 683
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 420
+    },
+    {
+     "x": 472,
+     "y": 420
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 155,
+     "y": 120
+    },
+    {
+     "x": 155,
+     "y": 361
+    },
+    {
+     "x": 472,
+     "y": 361
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 907
+    },
+    {
+     "x": 602,
+     "y": 907
+    },
+    {
+     "x": 602,
+     "y": 946
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 1013
+    },
+    {
+     "x": 472,
+     "y": 1013
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 452
+    },
+    {
+     "x": 600,
+     "y": 452
+    },
+    {
+     "x": 600,
+     "y": 509
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 576
+    },
+    {
+     "x": 472,
+     "y": 576
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 402
+    },
+    {
+     "x": 306,
+     "y": 402
+    },
+    {
+     "x": 306,
+     "y": 272
+    },
+    {
+     "x": 472,
+     "y": 272
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n11"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about opening a diagram and the kinds of view (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+  "title": "Diagram editor: opening a diagram and the kinds of view"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Opening a `.sysmld` file SHALL open it in a graphical custom editor inside VS Code, which renders its referenced elements using live data from the SysML model. The editor SHALL participate in VS Code's dirty state, save, revert, undo, and redo.",
+   "geometry": {
+    "h": 100,
+    "w": 276,
+    "x": 472,
+    "y": 649
+   },
+   "id": "n1",
+   "keyword": "«requirement»",
+   "label": "<DED-01> DiagramEditorOpensDiagramFiles",
+   "props": {
+    "documentation": "Opening a `.sysmld` file SHALL open it in a graphical custom editor inside VS Code, which renders its referenced elements using live data from the SysML model. The editor SHALL participate in VS Code's dirty state, save, revert, undo, and redo.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramEditorOpensDiagramFiles",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::DiagramEditorOpensDiagramFiles",
+    "shortName": "DED-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor SHALL support a Sequence View that shows the parts taking part in an interaction as lifelines and the messages between them in time order.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 472,
+    "y": 509
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<DED-17> SequenceView",
+   "props": {
+    "documentation": "The editor SHALL support a Sequence View that shows the parts taking part in an interaction as lifelines and the messages between them in time order.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SequenceView",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::SequenceView",
+    "shortName": "DED-17"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor SHALL support a State Transition View that shows the states nested in a state, their entry, do, and exit actions, and the transitions between them labeled with trigger, guard, and effect.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 472,
+    "y": 205
+   },
+   "id": "n11",
+   "keyword": "«requirement»",
+   "label": "<DED-16> StateTransitionView",
+   "props": {
+    "documentation": "The editor SHALL support a State Transition View that shows the states nested in a state, their entry, do, and exit actions, and the transitions between them labeled with trigger, guard, and effect.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "StateTransitionView",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::StateTransitionView",
+    "shortName": "DED-16"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor SHALL support at minimum: a General View (definitions, usages, and specialization/composition/typing relationships), an Interconnection View (parts, ports, and connections nested within a part), and a Requirements View (requirements with satisfy, verify, and derivation relationships). Notation SHALL follow the SysML v2 graphical notation for the supported element kinds (compartmented boxes, kind keyword in guillemets, port squares on borders).",
+   "geometry": {
+    "h": 100,
+    "w": 238,
+    "x": 472,
+    "y": 789
+   },
+   "id": "n12",
+   "keyword": "«requirement»",
+   "label": "<DED-02> SupportedDiagramKinds",
+   "props": {
+    "documentation": "The editor SHALL support at minimum: a General View (definitions, usages, and specialization/composition/typing relationships), an Interconnection View (parts, ports, and connections nested within a part), and a Requirements View (requirements with satisfy, verify, and derivation relationships). Notation SHALL follow the SysML v2 graphical notation for the supported element kinds (compartmented boxes, kind keyword in guillemets, port squares on borders).",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SupportedDiagramKinds",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::SupportedDiagramKinds",
+    "shortName": "DED-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The General View SHALL show use case definitions and usages, their subject and actors, and include relationships, in SysML v2 graphical notation.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 472,
+    "y": 65
+   },
+   "id": "n13",
+   "keyword": "«requirement»",
+   "label": "<DED-18> UseCasesInTheGeneralView",
+   "props": {
+    "documentation": "The General View SHALL show use case definitions and usages, their subject and actors, and include relationships, in SysML v2 graphical notation.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "UseCasesInTheGeneralView",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::UseCasesInTheGeneralView",
+    "shortName": "DED-18"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+   "geometry": {
+    "h": 100,
+    "w": 229,
+    "x": 51,
+    "y": 526
+   },
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "AutoLayout",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AutoLayout",
+    "qualifiedName": "DiagramWebviewStructure::AutoLayout"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 30,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 23,
+    "y": 823
+   },
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "DiagramCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramCommands",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 666
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "DiagramEditorPanel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramEditorPanel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditorPanel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 963
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "DiagramState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramState",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 24,
+    "y": 386
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "DiagramViewModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramViewModel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor SHALL support an Action Flow View that shows the actions nested in an action, their successions and control nodes (start, done, fork, join, decide, merge), and the flows between their parameters, in SysML v2 graphical notation.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 472,
+    "y": 345
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<DED-15> ActionFlowView",
+   "props": {
+    "documentation": "The editor SHALL support an Action Flow View that shows the actions nested in an action, their successions and control nodes (start, done, fork, join, decide, merge), and the flows between their parameters, in SysML v2 graphical notation.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ActionFlowView",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ActionFlowView",
+    "shortName": "DED-15"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "\"New Diagram…\" SHALL offer only the kinds that fit the root: Interconnection needs a part, item, interface, or connection definition or usage. Opening a diagram with an invalid root SHALL show a message with the actions \"Change root\" and \"Convert to General\".",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 472,
+    "y": 946
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<DED-31> DiagramRootRules",
+   "props": {
+    "documentation": "\"New Diagram…\" SHALL offer only the kinds that fit the root: Interconnection needs a part, item, interface, or connection definition or usage. Opening a diagram with an invalid root SHALL show a message with the actions \"Change root\" and \"Convert to General\".",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramRootRules",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::DiagramRootRules",
+    "shortName": "DED-31"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqDiagramEditor::DiagramEditorCapability::DiagramEditorOpensDiagramFiles"
+}

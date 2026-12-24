@@ -1,0 +1,358 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowInitExtensions::InitExtensionsFlow",
+  "sources": [
+    "logical/flows/init-extensions.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowInitExtensions::InitExtensionsFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1672,
+      "h": 752
+    },
+    {
+      "id": "n10",
+      "ref": "FlowInitExtensions::InitExtensionsFlow::rustCore::writeFiles",
+      "x": 1344,
+      "y": 584,
+      "w": 257,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "locator": {
+        "owner": "FlowInitExtensions::InitExtensionsFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 216,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "locator": {
+        "owner": "FlowInitExtensions::InitExtensionsFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 621,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowInitExtensions::InitExtensionsFlow::plansVerdict",
+      "x": 1452,
+      "y": 480,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowInitExtensions::InitExtensionsFlow::modeler::runInit",
+      "x": 148,
+      "y": 184,
+      "w": 249,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowInitExtensions::InitExtensionsFlow::modeler::readOutcome",
+      "x": 144,
+      "y": 584,
+      "w": 257,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowInitExtensions::InitExtensionsFlow::cli::chooseExtensions",
+      "x": 566,
+      "y": 152,
+      "w": 255,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowInitExtensions::InitExtensionsFlow::cli::planPlanning",
+      "x": 564,
+      "y": 340,
+      "w": 258,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowInitExtensions::InitExtensionsFlow::cli::printOutcome",
+      "x": 563,
+      "y": 560,
+      "w": 260,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowInitExtensions::InitExtensionsFlow::sysmlPhysical::planPhysical",
+      "x": 976,
+      "y": 176,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowInitExtensions::InitExtensionsFlow::rustCore::resolvePlans",
+      "x": 1345,
+      "y": 340,
+      "w": 254,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowInitExtensions::InitExtensionsFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.runInit"
+        ]
+      },
+      "source": "n11",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 246
+        },
+        {
+          "x": 168,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowInitExtensions::InitExtensionsFlow::outcome",
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 583,
+          "y": 654
+        },
+        {
+          "x": 421,
+          "y": 654
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowInitExtensions::InitExtensionsFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.readOutcome",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n12",
+      "points": [
+        {
+          "x": 164,
+          "y": 654
+        },
+        {
+          "x": 66,
+          "y": 654
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowInitExtensions::InitExtensionsFlow::typedInit",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 417,
+          "y": 246
+        },
+        {
+          "x": 586,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowInitExtensions::InitExtensionsFlow::askPhysicalPlan",
+      "source": "n5",
+      "target": "n8",
+      "points": [
+        {
+          "x": 841,
+          "y": 246
+        },
+        {
+          "x": 996,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "FlowInitExtensions::InitExtensionsFlow::physicalPlan",
+      "source": "n8",
+      "target": "n6",
+      "points": [
+        {
+          "x": 1126,
+          "y": 296
+        },
+        {
+          "x": 1126,
+          "y": 376
+        },
+        {
+          "x": 842,
+          "y": 376
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "FlowInitExtensions::InitExtensionsFlow::askResolution",
+      "source": "n6",
+      "target": "n9",
+      "points": [
+        {
+          "x": 842,
+          "y": 410
+        },
+        {
+          "x": 1365,
+          "y": 410
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowInitExtensions::InitExtensionsFlow",
+        "kind": "succession",
+        "ends": [
+          "rustCore.resolvePlans",
+          "plansVerdict"
+        ]
+      },
+      "source": "n9",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1492,
+          "y": 460
+        },
+        {
+          "x": 1492,
+          "y": 500
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowInitExtensions::InitExtensionsFlow",
+        "kind": "succession",
+        "ends": [
+          "plansVerdict",
+          "rustCore.writeFiles"
+        ]
+      },
+      "source": "n2",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1512,
+          "y": 520
+        },
+        {
+          "x": 1532,
+          "y": 520
+        },
+        {
+          "x": 1532,
+          "y": 604
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowInitExtensions::InitExtensionsFlow",
+        "kind": "succession",
+        "ends": [
+          "plansVerdict",
+          "cli.printOutcome"
+        ]
+      },
+      "source": "n2",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1472,
+          "y": 520
+        },
+        {
+          "x": 713,
+          "y": 520
+        },
+        {
+          "x": 713,
+          "y": 580
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowInitExtensions::InitExtensionsFlow::writtenFiles",
+      "source": "n10",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1364,
+          "y": 654
+        },
+        {
+          "x": 843,
+          "y": 654
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler runs sysml init in a folder.",
+    "title": "Flow: Init extensions"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

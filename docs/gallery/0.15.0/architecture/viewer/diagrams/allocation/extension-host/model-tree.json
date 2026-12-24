@@ -1,0 +1,518 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n11",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 148,
+     "y": 79
+    },
+    {
+     "x": 148,
+     "y": 43
+    },
+    {
+     "x": 473,
+     "y": 43
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n11"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n12",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 275,
+     "y": 129
+    },
+    {
+     "x": 473,
+     "y": 129
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n12"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 148,
+     "y": 179
+    },
+    {
+     "x": 148,
+     "y": 215
+    },
+    {
+     "x": 473,
+     "y": 215
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n10",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 277,
+     "y": 367
+    },
+    {
+     "x": 475,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n10"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 417
+    },
+    {
+     "x": 149,
+     "y": 453
+    },
+    {
+     "x": 475,
+     "y": 453
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n4:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 317
+    },
+    {
+     "x": 149,
+     "y": 281
+    },
+    {
+     "x": 475,
+     "y": 281
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "allocation",
+   "target": "n7"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n8",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 278,
+     "y": 605
+    },
+    {
+     "x": 476,
+     "y": 605
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n8"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n9",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 655
+    },
+    {
+     "x": 149,
+     "y": 691
+    },
+    {
+     "x": 476,
+     "y": 691
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n9"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n3:n13",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 149,
+     "y": 555
+    },
+    {
+     "x": 149,
+     "y": 519
+    },
+    {
+     "x": 476,
+     "y": 519
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "allocation",
+   "target": "n13"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Model tree own?\nModel tree view owns 9 modules; the 3 with most entry points are shown, 6 more are in src/tree (6).\nTree actions owns 6 modules; the 3 with most entry points are shown, 3 more are in src/tree (3).\nSidebar views owns 6 modules; the 3 with most entry points are shown, 3 more are in src/tree (1), src/webview/properties (1), src/webview/search (1).",
+  "title": "Code ownership: Model tree"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 130,
+    "x": 475,
+    "y": 344
+   },
+   "id": "n10",
+   "keyword": "«part»",
+   "label": "src_tree_templates",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_tree_templates",
+    "qualifiedName": "PhysicalModel::src_tree_templates"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 138,
+    "x": 473,
+    "y": 20
+   },
+   "id": "n11",
+   "keyword": "«part»",
+   "label": "src_tree_tree_model",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_tree_tree_model",
+    "qualifiedName": "PhysicalModel::src_tree_tree_model"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 151,
+    "x": 473,
+    "y": 106
+   },
+   "id": "n12",
+   "keyword": "«part»",
+   "label": "src_tree_tree_provider",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_tree_tree_provider",
+    "qualifiedName": "PhysicalModel::src_tree_tree_provider"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 204,
+    "x": 476,
+    "y": 496
+   },
+   "id": "n13",
+   "keyword": "«part»",
+   "label": "src_webview_properties_render",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_webview_properties_render",
+    "qualifiedName": "PhysicalModel::src_webview_properties_render"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The Model view: maps the model to tree nodes, filters and sorts them, shows inheritance, structure and related branches and project roots, searches, moves by drop, offers dragged elements to diagrams and keeps the selection across refreshes.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 20,
+    "y": 79
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "ModelTreeView",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Model view: maps the model to tree nodes, filters and sorts them, shows inheritance, structure and related branches and project roots, searches, moves by drop, offers dragged elements to diagrams and keeps the selection across refreshes.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelTreeView",
+    "qualifiedName": "ExtensionHostStructure::ModelTreeView"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The Diagram Outline view, the Properties view and the search box above the tree, with their small web pages.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 20,
+    "y": 555
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "SidebarViews",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Diagram Outline view, the Properties view and the search box above the tree, with their small web pages.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SidebarViews",
+    "qualifiedName": "ExtensionHostStructure::SidebarViews"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "New file and folder typed in place in the tree, bundled file templates, create relationship from a tree item, add library folder and the helper of workspace symbol search.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 317
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "TreeActions",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "New file and folder typed in place in the tree, bundled file templates, create relationship from a tree item, add library folder and the helper of workspace symbol search.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "TreeActions",
+    "qualifiedName": "ExtensionHostStructure::TreeActions"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 184,
+    "x": 475,
+    "y": 430
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "src_tree_create_relationship",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_tree_create_relationship",
+    "qualifiedName": "PhysicalModel::src_tree_create_relationship"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 107,
+    "x": 473,
+    "y": 192
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "src_tree_filters",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_tree_filters",
+    "qualifiedName": "PhysicalModel::src_tree_filters"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 133,
+    "x": 475,
+    "y": 258
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "src_tree_new_entry",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_tree_new_entry",
+    "qualifiedName": "PhysicalModel::src_tree_new_entry"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 146,
+    "x": 476,
+    "y": 582
+   },
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "src_tree_outline_view",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_tree_outline_view",
+    "qualifiedName": "PhysicalModel::src_tree_outline_view"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 165,
+    "x": 476,
+    "y": 668
+   },
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "src_tree_properties_view",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_tree_properties_view",
+    "qualifiedName": "PhysicalModel::src_tree_properties_view"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "ExtensionHostStructure::ModelTree"
+}

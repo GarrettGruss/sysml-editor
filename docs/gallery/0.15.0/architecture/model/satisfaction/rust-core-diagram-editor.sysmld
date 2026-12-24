@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "RustCoreStructure::RustCore",
+  "sources": [
+    "logical/requirements/diagram-editor.sysml",
+    "logical/requirements/diagram-files.sysml",
+    "logical/requirements/diagram-layout.sysml",
+    "logical/requirements/diagram-swimlanes.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "RustCoreStructure::RustCore",
+      "x": 20,
+      "y": 50,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability",
+      "x": 469,
+      "y": 300,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqDiagramFiles::DiagramFilesCapability",
+      "x": 469,
+      "y": 440,
+      "w": 254,
+      "h": 84
+    },
+    {
+      "id": "n4",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability",
+      "x": 469,
+      "y": 20,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+      "x": 469,
+      "y": 160,
+      "w": 254,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability",
+          "RustCoreStructure::RustCore"
+        ]
+      },
+      "source": "n1",
+      "target": "n2",
+      "points": [
+        {
+          "x": 261,
+          "y": 150
+        },
+        {
+          "x": 261,
+          "y": 350
+        },
+        {
+          "x": 469,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqDiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramFilesCapability",
+          "RustCoreStructure::RustCore"
+        ]
+      },
+      "source": "n1",
+      "target": "n3",
+      "points": [
+        {
+          "x": 149,
+          "y": 150
+        },
+        {
+          "x": 149,
+          "y": 461
+        },
+        {
+          "x": 469,
+          "y": 461
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability",
+          "RustCoreStructure::RustCore"
+        ]
+      },
+      "source": "n1",
+      "target": "n4",
+      "points": [
+        {
+          "x": 277,
+          "y": 70
+        },
+        {
+          "x": 469,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability",
+          "RustCoreStructure::RustCore"
+        ]
+      },
+      "source": "n1",
+      "target": "n5",
+      "points": [
+        {
+          "x": 277,
+          "y": 134
+        },
+        {
+          "x": 596,
+          "y": 134
+        },
+        {
+          "x": 596,
+          "y": 160
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "Which capabilities does Rust core serve in the area diagram editor?\nRust core also helps to satisfy Accessibility, CLI, Planning through its leaves (see their requirement views).",
+    "title": "Rust core: the capabilities it serves (diagram editor)"
+  }
+}

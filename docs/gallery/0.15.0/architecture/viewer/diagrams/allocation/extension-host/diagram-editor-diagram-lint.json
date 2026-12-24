@@ -1,0 +1,182 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n3",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 258,
+     "y": 129
+    },
+    {
+     "x": 456,
+     "y": 129
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n3"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 139,
+     "y": 179
+    },
+    {
+     "x": 139,
+     "y": 215
+    },
+    {
+     "x": 456,
+     "y": 215
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n4"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n2:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 139,
+     "y": 79
+    },
+    {
+     "x": 139,
+     "y": 43
+    },
+    {
+     "x": 456,
+     "y": 43
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "allocation",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Diagram editor own?",
+  "title": "Code ownership: Diagram editor: Diagram lint"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Warns about diagrams that are too large, have idle lifelines or routes that fail the routing goals, and publishes diagram problems to the Problems view.",
+   "geometry": {
+    "h": 100,
+    "w": 238,
+    "x": 20,
+    "y": 79
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "DiagramLint",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Warns about diagrams that are too large, have idle lifelines or routes that fail the routing goals, and publishes diagram problems to the Problems view.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramLint",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramLint"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 226,
+    "x": 456,
+    "y": 106
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "src_diagnostics_diagram_publisher",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagnostics_diagram_publisher",
+    "qualifiedName": "PhysicalModel::src_diagnostics_diagram_publisher"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 168,
+    "x": 456,
+    "y": 192
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "src_diagnostics_lint_plan",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagnostics_lint_plan",
+    "qualifiedName": "PhysicalModel::src_diagnostics_lint_plan"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 117,
+    "x": 456,
+    "y": 20
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "src_diagram_lint",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "src_diagram_lint",
+    "qualifiedName": "PhysicalModel::src_diagram_lint"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "ExtensionHostDiagramStructure::DiagramEditor"
+}

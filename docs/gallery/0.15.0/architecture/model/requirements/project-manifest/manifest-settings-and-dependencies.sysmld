@@ -1,0 +1,361 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqProjectManifest::ProjectManifestCapability",
+  "sources": [
+    "logical/requirements/project-manifest.sysml",
+    "logical/structure/cli.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "RustCoreStructure::Scope",
+      "x": 20,
+      "y": 487,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqProjectManifest::ProjectManifestCapability::ProjectManifestAndDiscovery",
+      "x": 471,
+      "y": 580,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqProjectManifest::ProjectManifestCapability::ScopeSettings",
+      "x": 471,
+      "y": 720,
+      "w": 249,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqProjectManifest::ProjectManifestCapability::Dependencies",
+      "x": 471,
+      "y": 440,
+      "w": 247,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqProjectManifest::ProjectManifestCapability::DependencyDiagnostics",
+      "x": 471,
+      "y": 300,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqProjectManifest::ProjectManifestCapability::ProjectInitialisation",
+      "x": 471,
+      "y": 160,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqProjectManifest::ProjectManifestCapability::EditingDependenciesFromTheCLI",
+      "x": 471,
+      "y": 20,
+      "w": 273,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "CliStructure::ManifestCommands",
+      "x": 31,
+      "y": 45,
+      "w": 248,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "RustCoreStructure::Manifest",
+      "x": 32,
+      "y": 347,
+      "w": 247,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::ProjectManifestAndDiscovery",
+          "RustCoreStructure::Scope"
+        ]
+      },
+      "source": "n10",
+      "target": "n2",
+      "points": [
+        {
+          "x": 263,
+          "y": 587
+        },
+        {
+          "x": 263,
+          "y": 643
+        },
+        {
+          "x": 471,
+          "y": 643
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::EditingDependenciesFromTheCLI",
+          "CliStructure::ManifestCommands"
+        ]
+      },
+      "source": "n8",
+      "target": "n7",
+      "points": [
+        {
+          "x": 279,
+          "y": 70
+        },
+        {
+          "x": 471,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::ProjectManifestAndDiscovery",
+          "RustCoreStructure::Manifest"
+        ]
+      },
+      "source": "n9",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 407
+        },
+        {
+          "x": 319,
+          "y": 407
+        },
+        {
+          "x": 319,
+          "y": 613
+        },
+        {
+          "x": 471,
+          "y": 613
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::ScopeSettings",
+          "RustCoreStructure::Scope"
+        ]
+      },
+      "source": "n10",
+      "target": "n3",
+      "points": [
+        {
+          "x": 150,
+          "y": 587
+        },
+        {
+          "x": 150,
+          "y": 783
+        },
+        {
+          "x": 471,
+          "y": 783
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::ScopeSettings",
+          "RustCoreStructure::Manifest"
+        ]
+      },
+      "source": "n9",
+      "target": "n3",
+      "points": [
+        {
+          "x": 279,
+          "y": 427
+        },
+        {
+          "x": 309,
+          "y": 427
+        },
+        {
+          "x": 309,
+          "y": 753
+        },
+        {
+          "x": 471,
+          "y": 753
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::Dependencies",
+          "RustCoreStructure::Scope"
+        ]
+      },
+      "source": "n10",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 512
+        },
+        {
+          "x": 471,
+          "y": 512
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::Dependencies",
+          "RustCoreStructure::Manifest"
+        ]
+      },
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 387
+        },
+        {
+          "x": 329,
+          "y": 387
+        },
+        {
+          "x": 329,
+          "y": 473
+        },
+        {
+          "x": 471,
+          "y": 473
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::DependencyDiagnostics",
+          "RustCoreStructure::Manifest"
+        ]
+      },
+      "source": "n9",
+      "target": "n5",
+      "points": [
+        {
+          "x": 279,
+          "y": 367
+        },
+        {
+          "x": 471,
+          "y": 367
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::DependencyDiagnostics",
+          "CliStructure::ManifestCommands"
+        ]
+      },
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 155,
+          "y": 145
+        },
+        {
+          "x": 155,
+          "y": 316
+        },
+        {
+          "x": 471,
+          "y": 316
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::ProjectInitialisation",
+          "CliStructure::ManifestCommands"
+        ]
+      },
+      "source": "n8",
+      "target": "n6",
+      "points": [
+        {
+          "x": 263,
+          "y": 145
+        },
+        {
+          "x": 263,
+          "y": 210
+        },
+        {
+          "x": 471,
+          "y": 210
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about manifest, settings and dependencies (project manifest), and which parts do it?\nPMF: The `sysml.toml` project manifest: project root discovery, scope, dependencies and library resolution for the editor, language server and CLI.",
+    "title": "Project manifest: manifest, settings and dependencies"
+  }
+}

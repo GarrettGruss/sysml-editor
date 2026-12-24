@@ -1,0 +1,177 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PreviewPlugin"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MDP-01> LinkedDiagramsInTheMarkdownPreview"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PreviewResolve"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MDP-01> LinkedDiagramsInTheMarkdownPreview"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PreviewScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MDP-01> LinkedDiagramsInTheMarkdownPreview"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PreviewScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MDP-02> PreviewErrorsAreInline"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PreviewResolve"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MDP-02> PreviewErrorsAreInline"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The Markdown preview SHALL draw a diagram linked as `[text](path.sysmld)` read-only, using the saved layout or an unsaved auto-layout, resolved against the workspace model. The link SHALL still open the diagram editor. The host SHALL send resolved data and SHALL NOT render.",
+  "kind": "requirement",
+  "name": "LinkedDiagramsInTheMarkdownPreview",
+  "owner": "ReqMarkdownPreview::MarkdownPreviewCapability",
+  "qualifiedName": "ReqMarkdownPreview::MarkdownPreviewCapability::LinkedDiagramsInTheMarkdownPreview",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PreviewPlugin"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PreviewResolve"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PreviewScript"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "A missing file, parse failure or model error SHALL show a short inline message under the link, and the rest of the preview SHALL still render.",
+  "kind": "requirement",
+  "name": "PreviewErrorsAreInline",
+  "owner": "ReqMarkdownPreview::MarkdownPreviewCapability",
+  "qualifiedName": "ReqMarkdownPreview::MarkdownPreviewCapability::PreviewErrorsAreInline",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PreviewResolve"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PreviewScript"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The markdown-it plugin and the preview glue: it keeps a link to a diagram file and adds a placeholder after it, reads the linked diagram file from disk, and draws the preview again when a diagram or the model changes.",
+  "kind": "part def",
+  "name": "PreviewPlugin",
+  "owner": "MarkdownPreviewStructure",
+  "qualifiedName": "MarkdownPreviewStructure::PreviewPlugin",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MDP-01> LinkedDiagramsInTheMarkdownPreview"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Takes the text of a linked diagram file and resolves it against the workspace model like the diagram editor; it is also used by the gallery scripts.",
+  "kind": "part def",
+  "name": "PreviewResolve",
+  "owner": "MarkdownPreviewStructure",
+  "qualifiedName": "MarkdownPreviewStructure::PreviewResolve",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MDP-01> LinkedDiagramsInTheMarkdownPreview"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MDP-02> PreviewErrorsAreInline"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Draws each placeholder read-only, one pass at a time, with the diagram page's layout and drawing code, and adds a text summary under each drawing.",
+  "kind": "part def",
+  "name": "PreviewScript",
+  "owner": "MarkdownPreviewStructure",
+  "qualifiedName": "MarkdownPreviewStructure::PreviewScript",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MDP-01> LinkedDiagramsInTheMarkdownPreview"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MDP-02> PreviewErrorsAreInline"
+   }
+  ]
+ }
+}

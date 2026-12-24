@@ -1,0 +1,210 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "elementIdsElementModelCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "elementIds : ElementIds"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "elementModel : ElementModel"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "librarySnapshotElementModelCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "librarySnapshot : LibrarySnapshot"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "elementModel : ElementModel"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "nameResolutionElementModelCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "nameResolution : NameResolution"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "elementModel : ElementModel"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "interface",
+  "name": "workspaceIndexElementModelCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "workspaceIndex : WorkspaceIndex"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "elementModel : ElementModel"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "interface",
+  "name": "nameResolutionWorkspaceIndexCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "nameResolution : NameResolution"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "workspaceIndex : WorkspaceIndex"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "interface",
+  "name": "workspaceIndexLibrarySnapshotCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "workspaceIndex : WorkspaceIndex"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "librarySnapshot : LibrarySnapshot"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Builds the element model from the syntax tree, resolves names, indexes every file and keeps element IDs stable.",
+  "kind": "part def",
+  "name": "Model",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Model"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "elementModel",
+  "owner": "RustCoreStructure::Model",
+  "qualifiedName": "RustCoreStructure::Model::elementModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "elementIds : ElementIds"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "librarySnapshot : LibrarySnapshot"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "nameResolution : NameResolution"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "workspaceIndex : WorkspaceIndex"
+   }
+  ],
+  "type": "ElementModel"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "nameResolution",
+  "owner": "RustCoreStructure::Model",
+  "qualifiedName": "RustCoreStructure::Model::nameResolution",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "elementModel : ElementModel"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "workspaceIndex : WorkspaceIndex"
+   }
+  ],
+  "type": "NameResolution"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "workspaceIndex",
+  "owner": "RustCoreStructure::Model",
+  "qualifiedName": "RustCoreStructure::Model::workspaceIndex",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "elementModel : ElementModel"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "librarySnapshot : LibrarySnapshot"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "nameResolution : NameResolution"
+   }
+  ],
+  "type": "WorkspaceIndex"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "librarySnapshot",
+  "owner": "RustCoreStructure::Model",
+  "qualifiedName": "RustCoreStructure::Model::librarySnapshot",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "elementModel : ElementModel"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "workspaceIndex : WorkspaceIndex"
+   }
+  ],
+  "type": "LibrarySnapshot"
+ },
+ "n6": {
+  "kind": "part",
+  "name": "elementIds",
+  "owner": "RustCoreStructure::Model",
+  "qualifiedName": "RustCoreStructure::Model::elementIds",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "elementModel : ElementModel"
+   }
+  ],
+  "type": "ElementIds"
+ }
+}

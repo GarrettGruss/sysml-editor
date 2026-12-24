@@ -1,0 +1,1020 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 262
+    },
+    {
+     "x": 153,
+     "y": 262
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e10",
+   "label": "[not recordIsLive]",
+   "points": [
+    {
+     "x": 1411,
+     "y": 900
+    },
+    {
+     "x": 1388,
+     "y": 900
+    },
+    {
+     "x": 1388,
+     "y": 960
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "openConnection : ToolCall",
+   "points": [
+    {
+     "x": 1302,
+     "y": 1200
+    },
+    {
+     "x": 820,
+     "y": 1200
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e12",
+   "points": [
+    {
+     "x": 695.5,
+     "y": 1274
+    },
+    {
+     "x": 695.5,
+     "y": 1314
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e13",
+   "points": [
+    {
+     "x": 569,
+     "y": 1332
+    },
+    {
+     "x": 53,
+     "y": 1332
+    },
+    {
+     "x": 53,
+     "y": 1036
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e14",
+   "points": [
+    {
+     "x": 1311,
+     "y": 1023
+    },
+    {
+     "x": 66,
+     "y": 1023
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "hostOptions : McpHostOptions",
+   "points": [
+    {
+     "x": 438,
+     "y": 262
+    },
+    {
+     "x": 552,
+     "y": 262
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 695.5,
+     "y": 336
+    },
+    {
+     "x": 695.5,
+     "y": 376
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 695.5,
+     "y": 508
+    },
+    {
+     "x": 695.5,
+     "y": 548
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "points": [
+    {
+     "x": 823,
+     "y": 611
+    },
+    {
+     "x": 948,
+     "y": 611
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e6",
+   "label": "startedByAgent : ToolCall",
+   "points": [
+    {
+     "x": 1199,
+     "y": 611
+    },
+    {
+     "x": 1431,
+     "y": 611
+    },
+    {
+     "x": 1431,
+     "y": 714
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e7",
+   "label": "discoveryRecord : McpDiscoveryRecord",
+   "points": [
+    {
+     "x": 696,
+     "y": 674
+    },
+    {
+     "x": 696,
+     "y": 777
+    },
+    {
+     "x": 1305,
+     "y": 777
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "points": [
+    {
+     "x": 1431,
+     "y": 840
+    },
+    {
+     "x": 1431,
+     "y": 880
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e9",
+   "label": "[recordIsLive]",
+   "points": [
+    {
+     "x": 1451,
+     "y": 900
+    },
+    {
+     "x": 1580,
+     "y": 900
+    },
+    {
+     "x": 1580,
+     "y": 1148
+    },
+    {
+     "x": 1561,
+     "y": 1148
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n10"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "An AI agent starts the Node bridge and it finds the MCP server that the open editor hosts for the workspace.",
+  "title": "Flow: Discover MCP bridge"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor starts a loopback server with a secret token and writes a record that names its port. The bridge reads the records of the workspace itself, drops the ones whose process is gone, and connects to the live server; with no live server it says that VS Code must be open, and with several editor windows (not folders: one window with several folders counts once) it asks for --workspace.",
+   "geometry": {
+    "h": 1438,
+    "w": 1612,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "DiscoverMcpBridgeFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The editor starts a loopback server with a secret token and writes a record that names its port. The bridge reads the records of the workspace itself, drops the ones whose process is gone, and connects to the live server; with no live server it says that VS Code must be open, and with several editor windows (not folders: one window with several folders counts once) it asks for --workspace.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "DiscoverMcpBridgeFlow",
+    "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "With a live server found, the bridge reads the agent's messages on standard input and forwards each to the server over HTTP.",
+   "geometry": {
+    "h": 148,
+    "w": 259,
+    "x": 1282,
+    "y": 1106
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "forwardMessages : BridgeMcpOverStdio",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::DiscoverMcpBridgeFlow::nodeBridge",
+    "path": "nodeBridge",
+    "type": "NodeBridge"
+   },
+   "props": {
+    "documentation": "With a live server found, the bridge reads the agent's messages on standard input and forwards each to the server over HTTP.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "forwardMessages",
+    "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::nodeBridge::forwardMessages",
+    "type": "FnMcpServer::Bridging::BridgeMcpOverStdio"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The bridge looks for the server first: it reads the records, deletes those of dead processes, and picks the one of the workspace, before it reads a single message.",
+   "geometry": {
+    "h": 126,
+    "w": 252,
+    "x": 1285,
+    "y": 694
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "lookForServer : FindLiveServer",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::DiscoverMcpBridgeFlow::nodeBridge",
+    "path": "nodeBridge",
+    "type": "NodeBridge"
+   },
+   "props": {
+    "documentation": "The bridge looks for the server first: it reads the records, deletes those of dead processes, and picks the one of the workspace, before it reads a single message.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "lookForServer",
+    "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::nodeBridge::lookForServer",
+    "type": "FnMcpServer::Bridging::FindLiveServer"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "No live record: the bridge prints that VS Code must be open on the workspace, or that several editors are open and --workspace must name one, and exits before it reads a message.",
+   "geometry": {
+    "h": 126,
+    "w": 240,
+    "x": 1291,
+    "y": 940
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "sayNoEditorIsOpen : FindLiveServer",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::DiscoverMcpBridgeFlow::nodeBridge",
+    "path": "nodeBridge",
+    "type": "NodeBridge"
+   },
+   "props": {
+    "documentation": "No live record: the bridge prints that VS Code must be open on the workspace, or that several editors are open and --workspace must name one, and exits before it reads a message.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sayNoEditorIsOpen",
+    "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::nodeBridge::sayNoEditorIsOpen",
+    "type": "FnMcpServer::Bridging::FindLiveServer"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 232
+   },
+   "id": "n13",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 990
+   },
+   "id": "n14",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1391,
+    "y": 860
+   },
+   "id": "n2",
+   "label": "recordCheck",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "recordCheck",
+    "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::recordCheck"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent starts the bridge program that its configuration names.",
+   "geometry": {
+    "h": 84,
+    "w": 251,
+    "x": 928,
+    "y": 549
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "startBridge",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::DiscoverMcpBridgeFlow::aiAgent",
+    "path": "aiAgent",
+    "type": "AiAgent"
+   },
+   "props": {
+    "documentation": "The agent starts the bridge program that its configuration names.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "startBridge",
+    "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::aiAgent::startBridge"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension starts the hosted server for the workspace folders when the agent channels setting allows it, and stops it with the window.",
+   "geometry": {
+    "h": 148,
+    "w": 285,
+    "x": 133,
+    "y": 168
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "startHostedServer : RegisterHostedMcpServer",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::DiscoverMcpBridgeFlow::integration",
+    "path": "integration",
+    "type": "Integration"
+   },
+   "props": {
+    "documentation": "The extension starts the hosted server for the workspace folders when the agent channels setting allows it, and stops it with the window.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "startHostedServer",
+    "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::integration::startHostedServer",
+    "type": "FnMcpServer::AgentHosting::RegisterHostedMcpServer"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server orders its start and stop, so that a stop that comes in during a slow start leaves no server and no record behind.",
+   "geometry": {
+    "h": 148,
+    "w": 287,
+    "x": 532,
+    "y": 168
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "orderStartAndStop : SequenceServerStartStop",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::DiscoverMcpBridgeFlow::httpServer",
+    "path": "httpServer",
+    "type": "HttpServer"
+   },
+   "props": {
+    "documentation": "The server orders its start and stop, so that a stop that comes in during a slow start leaves no server and no record behind.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "orderStartAndStop",
+    "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::httpServer::orderStartAndStop",
+    "type": "FnMcpServer::Hosting::SequenceServerStartStop"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server listens on the loopback address with a secret token.",
+   "geometry": {
+    "h": 132,
+    "w": 249,
+    "x": 551,
+    "y": 356
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "listenOnLoopback : ServeMcpTools",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::DiscoverMcpBridgeFlow::httpServer",
+    "path": "httpServer",
+    "type": "HttpServer"
+   },
+   "props": {
+    "documentation": "The server listens on the loopback address with a secret token.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "listenOnLoopback",
+    "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::httpServer::listenOnLoopback",
+    "type": "FnMcpServer::Hosting::ServeMcpTools"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server writes the record with port, token and process for the workspace folder, readable by its owner only.",
+   "geometry": {
+    "h": 126,
+    "w": 255,
+    "x": 548,
+    "y": 528
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "writeRecord : PublishServerDiscovery",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::DiscoverMcpBridgeFlow::httpServer",
+    "path": "httpServer",
+    "type": "HttpServer"
+   },
+   "props": {
+    "documentation": "The server writes the record with port, token and process for the workspace folder, readable by its owner only.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "writeRecord",
+    "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::httpServer::writeRecord",
+    "type": "FnMcpServer::Hosting::PublishServerDiscovery"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server accepts the call only from the loopback address, with the right host name and the token, and not from a browser.",
+   "geometry": {
+    "h": 148,
+    "w": 249,
+    "x": 551,
+    "y": 1106
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "acceptConnection : ServeMcpTools",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::DiscoverMcpBridgeFlow::httpServer",
+    "path": "httpServer",
+    "type": "HttpServer"
+   },
+   "props": {
+    "documentation": "The server accepts the call only from the loopback address, with the right host name and the token, and not from a browser.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "acceptConnection",
+    "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::httpServer::acceptConnection",
+    "type": "FnMcpServer::Hosting::ServeMcpTools"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "On initialize and on the list of prompts the server gives its instructions and the bundled skills.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 549,
+    "y": 1294
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "sendGuides : ServeAgentGuides",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::DiscoverMcpBridgeFlow::httpServer",
+    "path": "httpServer",
+    "type": "HttpServer"
+   },
+   "props": {
+    "documentation": "On initialize and on the list of prompts the server gives its instructions and the bundled skills.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendGuides",
+    "qualifiedName": "FlowActivation::DiscoverMcpBridgeFlow::httpServer::sendGuides",
+    "type": "FnMcpServer::Hosting::ServeAgentGuides"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::Bridging::BridgeMcpOverStdio"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::Bridging::BridgeMcpOverStdio::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::Bridging::BridgeMcpOverStdio::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from BridgeMcpOverStdio)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::Bridging::BridgeMcpOverStdio"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::Bridging::BridgeMcpOverStdio::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::Bridging::BridgeMcpOverStdio::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from BridgeMcpOverStdio)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:mcpDiscoveryRecord",
+   "inherited": {
+    "from": "FnMcpServer::Bridging::FindLiveServer"
+   },
+   "label": "mcpDiscoveryRecord",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::Bridging::FindLiveServer::mcpDiscoveryRecord",
+    "type": "McpDiscoveryRecord"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "mcpDiscoveryRecord",
+    "qualifiedName": "FnMcpServer::Bridging::FindLiveServer::mcpDiscoveryRecord",
+    "type": "McpDiscoveryRecord"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in mcpDiscoveryRecord : McpDiscoveryRecord (inherited from FindLiveServer)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:mcpDiscoveryRecord",
+   "inherited": {
+    "from": "FnMcpServer::Bridging::FindLiveServer"
+   },
+   "label": "mcpDiscoveryRecord",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::Bridging::FindLiveServer::mcpDiscoveryRecord",
+    "type": "McpDiscoveryRecord"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "mcpDiscoveryRecord",
+    "qualifiedName": "FnMcpServer::Bridging::FindLiveServer::mcpDiscoveryRecord",
+    "type": "McpDiscoveryRecord"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in mcpDiscoveryRecord : McpDiscoveryRecord (inherited from FindLiveServer)"
+  },
+  {
+   "attachedTo": "n4",
+   "id": "pin:n4:mcpHostOptions",
+   "inherited": {
+    "from": "FnMcpServer::AgentHosting::RegisterHostedMcpServer"
+   },
+   "label": "mcpHostOptions",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::AgentHosting::RegisterHostedMcpServer::mcpHostOptions",
+    "type": "McpHostOptions"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "mcpHostOptions",
+    "qualifiedName": "FnMcpServer::AgentHosting::RegisterHostedMcpServer::mcpHostOptions",
+    "type": "McpHostOptions"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in mcpHostOptions : McpHostOptions (inherited from RegisterHostedMcpServer)"
+  },
+  {
+   "attachedTo": "n4",
+   "id": "pin:n4:mcpRunningServer",
+   "inherited": {
+    "from": "FnMcpServer::AgentHosting::RegisterHostedMcpServer"
+   },
+   "label": "mcpRunningServer",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::AgentHosting::RegisterHostedMcpServer::mcpRunningServer",
+    "type": "McpRunningServer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "mcpRunningServer",
+    "qualifiedName": "FnMcpServer::AgentHosting::RegisterHostedMcpServer::mcpRunningServer",
+    "type": "McpRunningServer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out mcpRunningServer : McpRunningServer (inherited from RegisterHostedMcpServer)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:mcpHostOptions",
+   "inherited": {
+    "from": "FnMcpServer::Hosting::SequenceServerStartStop"
+   },
+   "label": "mcpHostOptions",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::Hosting::SequenceServerStartStop::mcpHostOptions",
+    "type": "McpHostOptions"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "mcpHostOptions",
+    "qualifiedName": "FnMcpServer::Hosting::SequenceServerStartStop::mcpHostOptions",
+    "type": "McpHostOptions"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in mcpHostOptions : McpHostOptions (inherited from SequenceServerStartStop)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:mcpRunningServer",
+   "inherited": {
+    "from": "FnMcpServer::Hosting::SequenceServerStartStop"
+   },
+   "label": "mcpRunningServer",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::Hosting::SequenceServerStartStop::mcpRunningServer",
+    "type": "McpRunningServer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "mcpRunningServer",
+    "qualifiedName": "FnMcpServer::Hosting::SequenceServerStartStop::mcpRunningServer",
+    "type": "McpRunningServer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out mcpRunningServer : McpRunningServer (inherited from SequenceServerStartStop)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::Hosting::ServeMcpTools"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from ServeMcpTools)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::Hosting::ServeMcpTools"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from ServeMcpTools)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:mcpDiscoveryRecord",
+   "inherited": {
+    "from": "FnMcpServer::Hosting::PublishServerDiscovery"
+   },
+   "label": "mcpDiscoveryRecord",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::Hosting::PublishServerDiscovery::mcpDiscoveryRecord",
+    "type": "McpDiscoveryRecord"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "mcpDiscoveryRecord",
+    "qualifiedName": "FnMcpServer::Hosting::PublishServerDiscovery::mcpDiscoveryRecord",
+    "type": "McpDiscoveryRecord"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out mcpDiscoveryRecord : McpDiscoveryRecord (inherited from PublishServerDiscovery)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::Hosting::ServeMcpTools"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from ServeMcpTools)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::Hosting::ServeMcpTools"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from ServeMcpTools)"
+  }
+ ],
+ "root": "FlowActivation::DiscoverMcpBridgeFlow",
+ "swimlanes": true
+}

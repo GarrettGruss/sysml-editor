@@ -1,0 +1,176 @@
+{
+ "context": {
+  "id": "n1",
+  "keyword": "«part def»",
+  "label": "QueryWithUnsavedEditorTextSequence",
+  "props": {
+   "documentation": "The order of the calls when sysml query asks a running editor for its unsaved text.",
+   "isUsage": false,
+   "kind": "part def",
+   "name": "QueryWithUnsavedEditorTextSequence",
+   "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence"
+  },
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence"
+ },
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e1",
+   "label": "askUnsaved : ToolCall",
+   "order": 0,
+   "resolved": true,
+   "source": "n2",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e2",
+   "label": "unsavedQuestion : ToolCall",
+   "order": 1,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n4",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e3",
+   "label": "unsavedTexts : ToolResult",
+   "order": 2,
+   "reply": true,
+   "resolved": true,
+   "source": "n4",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e4",
+   "label": "textsBackToCommand : ToolResult",
+   "order": 3,
+   "reply": true,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n2",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e5",
+   "label": "askIndex : CoreRequest",
+   "order": 4,
+   "resolved": true,
+   "source": "n2",
+   "style": "message",
+   "target": "n5",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e6",
+   "label": "elements : CoreResult",
+   "order": 5,
+   "reply": true,
+   "resolved": true,
+   "source": "n5",
+   "style": "message",
+   "target": "n2",
+   "unordered": true
+  }
+ ],
+ "frame": {
+  "kind": "sd",
+  "legend": "An AI agent or a script queries or validates the model from the command line and sees the text the editor holds, not only the saved files.",
+  "title": "Sequence: Query with unsaved editor text"
+ },
+ "kind": "sequence",
+ "nodes": [
+  {
+   "id": "n2",
+   "label": "cli : Cli",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "cli",
+    "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::cli",
+    "type": "Cli"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n3",
+   "label": "mcpServer : McpServer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "mcpServer",
+    "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::mcpServer",
+    "type": "McpServer"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n4",
+   "label": "languageServer : LanguageServer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "languageServer",
+    "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::languageServer",
+    "type": "LanguageServer"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n5",
+   "label": "rustCore : RustCore",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "rustCore",
+    "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::rustCore",
+    "type": "RustCore"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  }
+ ],
+ "root": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence"
+}

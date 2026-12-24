@@ -1,0 +1,606 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SysmlMcpCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-01> ExtensionHostedMCPServer"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "HeadlessAccess"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-46> DiscoveryNeverGuesses"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-05> PublishedToolContract"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-05> PublishedToolContract"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "HttpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-47> TextFirstServerInstructions"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SysmlMcpCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-47> TextFirstServerInstructions"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentGuides"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-47> TextFirstServerInstructions"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentChannelHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-02> VSCodeLanguageModelToolsChannel"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-02> VSCodeLanguageModelToolsChannel"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SocketHub"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-01> ExtensionHostedMCPServer"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "NodeBridge"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-01> ExtensionHostedMCPServer"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-13> BehaviorParityWithTheGUI"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolCallRouter"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-13> BehaviorParityWithTheGUI"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SkillsInstall"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-45> CLIFirstForModelWork"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-45> CLIFirstForModelWork"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentGuides"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-45> CLIFirstForModelWork"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SysmlMcpCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-46> DiscoveryNeverGuesses"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The MCP server SHALL be served by `sysml mcp` through the workspace language server, exposing the published tool contract to any MCP-compliant agent on the same machine. Model tools SHALL work while VS Code is closed through a headless server; tools that need the editor UI SHALL require VS Code open on the workspace. The extension SHALL also host an MCP server of its own with the same tools, unless `sysml.agent.channels` is `lmTools`.",
+  "kind": "requirement",
+  "name": "ExtensionHostedMCPServer",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ExtensionHostedMCPServer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "NodeBridge"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SocketHub"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SysmlMcpCommand"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The sysml mcp command, written in Rust: it answers an agent on standard input as an MCP server, sends tool calls to the live language server over its socket or runs them on the files, writes the entry for itself into the agent configuration and shows whether a server is live. The command line verbs use its socket calls to reach a running server.",
+  "kind": "part def",
+  "name": "SysmlMcpCommand",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::SysmlMcpCommand",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-01> ExtensionHostedMCPServer"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-46> DiscoveryNeverGuesses"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-47> TextFirstServerInstructions"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "Decides for each tool call whether the Rust server or a TypeScript handler of the extension answers it, applies a write plan through the editor, and maps the paths agents see to workspace files.",
+  "kind": "part def",
+  "name": "ToolCallRouter",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::ToolCallRouter",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-13> BehaviorParityWithTheGUI"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+  "kind": "part def",
+  "name": "ToolDispatch",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::ToolDispatch",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-05> PublishedToolContract"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-13> BehaviorParityWithTheGUI"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-45> CLIFirstForModelWork"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "Model-changing agent tools, on either channel, SHALL follow the same model-synchronization rules as GUI edits: minimal format-preserving text edits, valid generated SysML v2 text, refusal on files with parse errors, and diagram reference maintenance on rename.",
+  "kind": "requirement",
+  "name": "BehaviorParityWithTheGUI",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::BehaviorParityWithTheGUI",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ToolCallRouter"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ToolDispatch"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "Skills and `sysml_guide` topics SHALL teach agents to write new content as SysML text, to read, check and refactor the model through `sysml` CLI subcommands, and to use MCP tools for UI and live-session work (`sysml_ui_*`, screenshots, editor context, live-webview tools). `sysml mcp` SHALL keep serving the full tool contract.",
+  "kind": "requirement",
+  "name": "CLIFirstForModelWork",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::CLIFirstForModelWork",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentGuides"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SkillsInstall"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ToolDispatch"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "`sysml mcp` SHALL NOT silently choose between several live servers for a workspace; it SHALL report the clash and fail unless `--pid`, `--prefer-dev` or `SYSML_SERVER_PID` selects one.",
+  "kind": "requirement",
+  "name": "DiscoveryNeverGuesses",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::DiscoveryNeverGuesses",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "HeadlessAccess"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SysmlMcpCommand"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "Every agent tool SHALL declare an `outputSchema` (JSON Schema, object type, per MCP 2025-06-18) next to its input schema, and a successful call SHALL return `structuredContent` matching it, together with the same result as text for clients that ignore structured content. The input and output schema of every tool SHALL be published as [`schemas/mcp-tools.schema.json`](../../../schemas/mcp-tools.schema.json), generated from the tool definitions by `npm run generate:manifest`.",
+  "kind": "requirement",
+  "name": "PublishedToolContract",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::PublishedToolContract",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ToolDispatch"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "The MCP server instructions SHALL say to write new content as SysML text and run `sysml check`, and SHALL NOT say to edit only through the tools.",
+  "kind": "requirement",
+  "name": "TextFirstServerInstructions",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::TextFirstServerInstructions",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentGuides"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "HttpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SysmlMcpCommand"
+   }
+  ]
+ },
+ "n18": {
+  "documentation": "Unless `sysml.agent.channels` is `mcp`, the extension SHALL register the same agent tool set as VS Code Language Model Tools, so in-editor agents can call them without an MCP client. Each tool SHALL have the same name, input schema, result content, and behavior on both channels.",
+  "kind": "requirement",
+  "name": "VSCodeLanguageModelToolsChannel",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::VSCodeLanguageModelToolsChannel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentChannelHost"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentTools"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Loads the workspace from disk, plans with the core, applies a plan to the files atomically, keeps the ID file in step, and reads the discovery records of the language servers that are running for a workspace.",
+  "kind": "part def",
+  "name": "HeadlessAccess",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::HeadlessAccess",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-46> DiscoveryNeverGuesses"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Installs the agent skills embedded in the binary into the user or project skills folder (sysml skills), and plans the write of the skill sysml-planning to the repository of the project, which is the init of the extension planning (crate sysml-planning).",
+  "kind": "part def",
+  "name": "SkillsInstall",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::SkillsInstall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-45> CLIFirstForModelWork"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The local socket (Unix socket or Windows named pipe) on which the MCP bridge and other local tools work on the same model as the editor, unsaved text included.",
+  "kind": "part def",
+  "name": "SocketHub",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::SocketHub",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-01> ExtensionHostedMCPServer"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Registers the language model tools and the hosted MCP server with VS Code, and switches them on or off by the sysml.agent.channels setting. It also builds the tool context from the workspace and the editor services and runs the tools that the extension answers itself (the diagram tools, DoDAF generation and the UI tools).",
+  "kind": "part def",
+  "name": "AgentChannelHost",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::AgentChannelHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-02> VSCodeLanguageModelToolsChannel"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing, and planning, which holds the rules for proposing, building, finishing and dropping a change of a requirement), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+  "kind": "part def",
+  "name": "AgentGuides",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::AgentGuides",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-45> CLIFirstForModelWork"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-47> TextFirstServerInstructions"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The tool layer in TypeScript: the tool list built from the contract file, the check of every input against its schema, the UI-control tools (run a command, answer prompts, read the UI state, screenshots, highlights) and the reader of what the user selected.",
+  "kind": "part def",
+  "name": "AgentTools",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::AgentTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-02> VSCodeLanguageModelToolsChannel"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-05> PublishedToolContract"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The MCP server the extension hosts: it serves the agent tools over streamable HTTP on loopback with a per-session token, offers the bundled skills as prompts, loads the published tool contract and writes the discovery record that lets clients find the server.",
+  "kind": "part def",
+  "name": "HttpServer",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::HttpServer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-47> TextFirstServerInstructions"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The Node program an agent starts (dist/mcp-bridge.js): it forwards the MCP messages on standard input to the server hosted by the extension over HTTP, finds that server from its discovery record and keeps running when the server goes away.",
+  "kind": "part def",
+  "name": "NodeBridge",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::NodeBridge",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-01> ExtensionHostedMCPServer"
+   }
+  ]
+ }
+}

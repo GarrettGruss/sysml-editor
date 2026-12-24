@@ -11,14 +11,14 @@
       "ref": "FlowReleaseAndGallery::PublishCaseToGalleryFlow",
       "x": 20,
       "y": 20,
-      "w": 2460,
-      "h": 1200
+      "w": 2412,
+      "h": 1296
     },
     {
       "id": "n10",
       "ref": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::cli::printDocuments",
-      "x": 1053,
-      "y": 427,
+      "x": 1005,
+      "y": 523,
       "w": 251,
       "h": 148,
       "parent": "n1"
@@ -26,8 +26,8 @@
     {
       "id": "n11",
       "ref": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::cli::answerWithDocuments",
-      "x": 1050,
-      "y": 645,
+      "x": 1002,
+      "y": 741,
       "w": 258,
       "h": 132,
       "parent": "n1"
@@ -35,8 +35,8 @@
     {
       "id": "n12",
       "ref": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::languageServer::snapshotModel",
-      "x": 1473,
-      "y": 438,
+      "x": 1425,
+      "y": 534,
       "w": 272,
       "h": 126,
       "parent": "n1"
@@ -44,8 +44,8 @@
     {
       "id": "n13",
       "ref": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::markdownPreview::resolveDiagram",
-      "x": 1839,
-      "y": 847,
+      "x": 1791,
+      "y": 943,
       "w": 259,
       "h": 148,
       "parent": "n1"
@@ -53,8 +53,8 @@
     {
       "id": "n14",
       "ref": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::extensionHost::findInside",
-      "x": 2158,
-      "y": 1046,
+      "x": 2110,
+      "y": 1142,
       "w": 252,
       "h": 110,
       "parent": "n1"
@@ -80,16 +80,25 @@
         "ends": []
       },
       "x": 20,
-      "y": 1088,
+      "y": 299,
       "w": 26,
       "h": 26,
       "parent": "n1"
     },
     {
+      "id": "n17",
+      "ref": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::webViewer::checkCase",
+      "x": 543,
+      "y": 152,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
       "id": "n2",
       "ref": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::caseCheck",
-      "x": 688,
-      "y": 314,
+      "x": 652,
+      "y": 292,
       "w": 40,
       "h": 40,
       "parent": "n1"
@@ -97,7 +106,7 @@
     {
       "id": "n3",
       "ref": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::maintainer::runGalleryAdd",
-      "x": 150,
+      "x": 138,
       "y": 152,
       "w": 245,
       "h": 100,
@@ -106,8 +115,8 @@
     {
       "id": "n4",
       "ref": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::maintainer::runViewerData",
-      "x": 144,
-      "y": 292,
+      "x": 132,
+      "y": 380,
       "w": 257,
       "h": 84,
       "parent": "n1"
@@ -115,26 +124,17 @@
     {
       "id": "n5",
       "ref": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::webViewer::copyCase",
-      "x": 582,
-      "y": 152,
-      "w": 253,
+      "x": 543,
+      "y": 372,
+      "w": 258,
       "h": 100,
-      "parent": "n1"
-    },
-    {
-      "id": "n6",
-      "ref": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::webViewer::refuseCase",
-      "x": 581,
-      "y": 1059,
-      "w": 255,
-      "h": 84,
       "parent": "n1"
     },
     {
       "id": "n7",
       "ref": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::webViewer::readModel",
-      "x": 587,
-      "y": 416,
+      "x": 551,
+      "y": 512,
       "w": 242,
       "h": 170,
       "parent": "n1"
@@ -142,8 +142,8 @@
     {
       "id": "n8",
       "ref": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::webViewer::resolveDiagrams",
-      "x": 579,
-      "y": 626,
+      "x": 543,
+      "y": 722,
       "w": 258,
       "h": 170,
       "parent": "n1"
@@ -151,8 +151,8 @@
     {
       "id": "n9",
       "ref": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::webViewer::writeLevels",
-      "x": 584,
-      "y": 836,
+      "x": 548,
+      "y": 932,
       "w": 248,
       "h": 170,
       "parent": "n1"
@@ -177,7 +177,7 @@
           "y": 222
         },
         {
-          "x": 170,
+          "x": 158,
           "y": 222
         }
       ]
@@ -189,12 +189,12 @@
       "target": "n8",
       "points": [
         {
-          "x": 1070,
-          "y": 731
+          "x": 1022,
+          "y": 827
         },
         {
-          "x": 857,
-          "y": 731
+          "x": 821,
+          "y": 827
         }
       ]
     },
@@ -205,20 +205,20 @@
       "target": "n13",
       "points": [
         {
-          "x": 857,
-          "y": 754
+          "x": 821,
+          "y": 854
         },
         {
-          "x": 1044,
-          "y": 754
+          "x": 994,
+          "y": 854
         },
         {
-          "x": 1044,
-          "y": 884
+          "x": 994,
+          "y": 984
         },
         {
-          "x": 1859,
-          "y": 884
+          "x": 1811,
+          "y": 984
         }
       ]
     },
@@ -229,12 +229,12 @@
       "target": "n9",
       "points": [
         {
-          "x": 1859,
-          "y": 941
+          "x": 1811,
+          "y": 1037
         },
         {
-          "x": 852,
-          "y": 941
+          "x": 816,
+          "y": 1037
         }
       ]
     },
@@ -245,20 +245,16 @@
       "target": "n14",
       "points": [
         {
-          "x": 852,
-          "y": 956
+          "x": 792,
+          "y": 1122
         },
         {
-          "x": 1812,
-          "y": 956
+          "x": 792,
+          "y": 1209
         },
         {
-          "x": 1812,
-          "y": 1086
-        },
-        {
-          "x": 2178,
-          "y": 1086
+          "x": 2130,
+          "y": 1209
         }
       ]
     },
@@ -269,20 +265,16 @@
       "target": "n9",
       "points": [
         {
-          "x": 2178,
-          "y": 1102
+          "x": 2130,
+          "y": 1225
         },
         {
-          "x": 1796,
-          "y": 1102
+          "x": 776,
+          "y": 1225
         },
         {
-          "x": 1796,
-          "y": 972
-        },
-        {
-          "x": 852,
-          "y": 972
+          "x": 776,
+          "y": 1122
         }
       ]
     },
@@ -300,16 +292,16 @@
       "target": "n16",
       "points": [
         {
-          "x": 604,
-          "y": 954
+          "x": 568,
+          "y": 974
         },
         {
           "x": 53,
-          "y": 954
+          "y": 974
         },
         {
           "x": 53,
-          "y": 1108
+          "y": 345
         }
       ]
     },
@@ -319,20 +311,93 @@
         "owner": "FlowReleaseAndGallery::PublishCaseToGalleryFlow",
         "kind": "succession",
         "ends": [
-          "webViewer.refuseCase",
+          "webViewer.checkCase",
+          "caseCheck"
+        ]
+      },
+      "source": "n17",
+      "target": "n2",
+      "points": [
+        {
+          "x": 692,
+          "y": 272
+        },
+        {
+          "x": 692,
+          "y": 312
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::PublishCaseToGalleryFlow",
+        "kind": "succession",
+        "ends": [
+          "caseCheck",
+          "webViewer.copyCase"
+        ]
+      },
+      "source": "n2",
+      "target": "n5",
+      "points": [
+        {
+          "x": 712,
+          "y": 332
+        },
+        {
+          "x": 734,
+          "y": 332
+        },
+        {
+          "x": 734,
+          "y": 392
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::PublishCaseToGalleryFlow",
+        "kind": "succession",
+        "ends": [
+          "caseCheck",
           "done"
         ]
       },
-      "source": "n6",
+      "source": "n2",
       "target": "n16",
       "points": [
         {
-          "x": 601,
-          "y": 1121
+          "x": 672,
+          "y": 332
         },
         {
           "x": 66,
-          "y": 1121
+          "y": 332
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::PublishCaseToGalleryFlow",
+        "kind": "succession",
+        "ends": [
+          "webViewer.copyCase",
+          "maintainer.runViewerData"
+        ]
+      },
+      "source": "n5",
+      "target": "n4",
+      "points": [
+        {
+          "x": 563,
+          "y": 442
+        },
+        {
+          "x": 409,
+          "y": 442
         }
       ]
     },
@@ -343,97 +408,12 @@
       "target": "n5",
       "points": [
         {
-          "x": 415,
+          "x": 403,
           "y": 222
         },
         {
-          "x": 602,
+          "x": 563,
           "y": 222
-        }
-      ]
-    },
-    {
-      "id": "e3",
-      "locator": {
-        "owner": "FlowReleaseAndGallery::PublishCaseToGalleryFlow",
-        "kind": "succession",
-        "ends": [
-          "webViewer.copyCase",
-          "caseCheck"
-        ]
-      },
-      "source": "n5",
-      "target": "n2",
-      "points": [
-        {
-          "x": 728,
-          "y": 272
-        },
-        {
-          "x": 728,
-          "y": 334
-        }
-      ]
-    },
-    {
-      "id": "e4",
-      "locator": {
-        "owner": "FlowReleaseAndGallery::PublishCaseToGalleryFlow",
-        "kind": "succession",
-        "ends": [
-          "caseCheck",
-          "maintainer.runViewerData"
-        ]
-      },
-      "source": "n2",
-      "target": "n4",
-      "points": [
-        {
-          "x": 708,
-          "y": 354
-        },
-        {
-          "x": 421,
-          "y": 354
-        }
-      ]
-    },
-    {
-      "id": "e5",
-      "locator": {
-        "owner": "FlowReleaseAndGallery::PublishCaseToGalleryFlow",
-        "kind": "succession",
-        "ends": [
-          "caseCheck",
-          "webViewer.refuseCase"
-        ]
-      },
-      "source": "n2",
-      "target": "n6",
-      "points": [
-        {
-          "x": 748,
-          "y": 354
-        },
-        {
-          "x": 804,
-          "y": 354
-        },
-        {
-          "x": 804,
-          "y": 424
-        },
-        {
-          "x": 574,
-          "y": 424
-        },
-        {
-          "x": 574,
-          "y": 1104
-        },
-        {
-          "x": 601,
-          "y": 1104
         }
       ]
     },
@@ -444,16 +424,16 @@
       "target": "n7",
       "points": [
         {
-          "x": 421,
-          "y": 374
+          "x": 281,
+          "y": 484
         },
         {
-          "x": 624,
-          "y": 374
+          "x": 281,
+          "y": 617
         },
         {
-          "x": 624,
-          "y": 436
+          "x": 571,
+          "y": 617
         }
       ]
     },
@@ -464,12 +444,12 @@
       "target": "n10",
       "points": [
         {
-          "x": 849,
-          "y": 521
+          "x": 813,
+          "y": 617
         },
         {
-          "x": 1073,
-          "y": 521
+          "x": 1025,
+          "y": 617
         }
       ]
     },
@@ -480,12 +460,12 @@
       "target": "n12",
       "points": [
         {
-          "x": 1324,
-          "y": 521
+          "x": 1276,
+          "y": 617
         },
         {
-          "x": 1493,
-          "y": 521
+          "x": 1445,
+          "y": 617
         }
       ]
     },
@@ -496,16 +476,16 @@
       "target": "n11",
       "points": [
         {
-          "x": 1629,
-          "y": 584
+          "x": 1581,
+          "y": 680
         },
         {
-          "x": 1629,
-          "y": 731
+          "x": 1581,
+          "y": 827
         },
         {
-          "x": 1328,
-          "y": 731
+          "x": 1280,
+          "y": 827
         }
       ]
     }

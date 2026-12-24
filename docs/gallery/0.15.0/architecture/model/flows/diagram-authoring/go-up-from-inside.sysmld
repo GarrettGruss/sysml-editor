@@ -1,0 +1,480 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+  "sources": [
+    "logical/flows/diagram-authoring.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1215,
+      "h": 790
+    },
+    {
+      "id": "n10",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 208,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 541,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::pickedParent",
+      "x": 238,
+      "y": 534,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::modeler::chooseParent",
+      "x": 136,
+      "y": 388,
+      "w": 245,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::host::askWhichParent",
+      "x": 884,
+      "y": 388,
+      "w": 252,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::hasParent",
+      "x": 990,
+      "y": 308,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::modeler::pressGoUp",
+      "x": 128,
+      "y": 176,
+      "w": 260,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::modeler::seeResult",
+      "x": 133,
+      "y": 641,
+      "w": 250,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::page::sendGoUp",
+      "x": 537,
+      "y": 171,
+      "w": 191,
+      "h": 94,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::page::showPath",
+      "x": 518,
+      "y": 644,
+      "w": 229,
+      "h": 94,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::host::findParent",
+      "x": 881,
+      "y": 168,
+      "w": 258,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::host::openParent",
+      "x": 890,
+      "y": 512,
+      "w": 241,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::host::sendPath",
+      "x": 885,
+      "y": 636,
+      "w": 251,
+      "h": 110,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.pressGoUp"
+        ]
+      },
+      "source": "n10",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 238
+        },
+        {
+          "x": 148,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::parentDiagram",
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 538,
+          "y": 711
+        },
+        {
+          "x": 403,
+          "y": 711
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeResult",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n11",
+      "points": [
+        {
+          "x": 153,
+          "y": 736
+        },
+        {
+          "x": 53,
+          "y": 736
+        },
+        {
+          "x": 53,
+          "y": 587
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+        "kind": "succession",
+        "ends": [
+          "host.openParent"
+        ],
+        "index": 0
+      },
+      "source": "n2",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1050,
+          "y": 348
+        },
+        {
+          "x": 1172,
+          "y": 348
+        },
+        {
+          "x": 1172,
+          "y": 548
+        },
+        {
+          "x": 1151,
+          "y": 548
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+        "kind": "succession",
+        "ends": [
+          "host.openParent"
+        ],
+        "index": 1
+      },
+      "source": "n12",
+      "target": "n8",
+      "points": [
+        {
+          "x": 298,
+          "y": 574
+        },
+        {
+          "x": 910,
+          "y": 574
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+        "kind": "succession",
+        "ends": [
+          "done"
+        ]
+      },
+      "source": "n12",
+      "target": "n11",
+      "points": [
+        {
+          "x": 258,
+          "y": 574
+        },
+        {
+          "x": 66,
+          "y": 574
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.chooseParent",
+          "pickedParent"
+        ]
+      },
+      "source": "n13",
+      "target": "n12",
+      "points": [
+        {
+          "x": 278,
+          "y": 492
+        },
+        {
+          "x": 278,
+          "y": 554
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+        "kind": "succession",
+        "ends": [
+          "host.askWhichParent"
+        ]
+      },
+      "source": "n2",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1030,
+          "y": 368
+        },
+        {
+          "x": 1030,
+          "y": 408
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::parentList",
+      "source": "n14",
+      "target": "n13",
+      "points": [
+        {
+          "x": 904,
+          "y": 450
+        },
+        {
+          "x": 401,
+          "y": 450
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::goUp",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 408,
+          "y": 238
+        },
+        {
+          "x": 557,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::goUpIntent",
+      "source": "n5",
+      "target": "n7",
+      "points": [
+        {
+          "x": 748,
+          "y": 238
+        },
+        {
+          "x": 901,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+        "kind": "succession",
+        "ends": [
+          "host.findParent",
+          "hasParent"
+        ]
+      },
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1030,
+          "y": 288
+        },
+        {
+          "x": 1030,
+          "y": 328
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeResult"
+        ]
+      },
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1010,
+          "y": 348
+        },
+        {
+          "x": 137,
+          "y": 348
+        },
+        {
+          "x": 137,
+          "y": 711
+        },
+        {
+          "x": 153,
+          "y": 711
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+        "kind": "succession",
+        "ends": [
+          "host.openParent",
+          "host.sendPath"
+        ]
+      },
+      "source": "n8",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1030,
+          "y": 616
+        },
+        {
+          "x": 1030,
+          "y": 656
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::pathAndMarks",
+      "source": "n9",
+      "target": "n6",
+      "points": [
+        {
+          "x": 905,
+          "y": 711
+        },
+        {
+          "x": 767,
+          "y": 711
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler presses Go Up in a diagram that was opened from another, and returns to that diagram with the node he came from selected.",
+    "title": "Flow: Go up from inside"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqMarkdownPreview::MarkdownPreviewCapability",
+  "sources": [
+    "logical/requirements/markdown-preview.sysml",
+    "logical/structure/markdown-preview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqMarkdownPreview::MarkdownPreviewCapability::LinkedDiagramsInTheMarkdownPreview",
+      "x": 470,
+      "y": 143,
+      "w": 312,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqMarkdownPreview::MarkdownPreviewCapability::PreviewErrorsAreInline",
+      "x": 470,
+      "y": 300,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "MarkdownPreviewStructure::PreviewPlugin",
+      "x": 23,
+      "y": 20,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "MarkdownPreviewStructure::PreviewResolve",
+      "x": 23,
+      "y": 300,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "MarkdownPreviewStructure::PreviewScript",
+      "x": 20,
+      "y": 160,
+      "w": 258,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqMarkdownPreview",
+        "kind": "satisfy",
+        "ends": [
+          "MarkdownPreviewCapability::LinkedDiagramsInTheMarkdownPreview",
+          "MarkdownPreviewStructure::PreviewPlugin"
+        ]
+      },
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 278,
+          "y": 70
+        },
+        {
+          "x": 454,
+          "y": 70
+        },
+        {
+          "x": 454,
+          "y": 159
+        },
+        {
+          "x": 470,
+          "y": 159
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqMarkdownPreview",
+        "kind": "satisfy",
+        "ends": [
+          "MarkdownPreviewCapability::LinkedDiagramsInTheMarkdownPreview",
+          "MarkdownPreviewStructure::PreviewResolve"
+        ]
+      },
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 278,
+          "y": 333
+        },
+        {
+          "x": 404,
+          "y": 333
+        },
+        {
+          "x": 404,
+          "y": 235
+        },
+        {
+          "x": 470,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqMarkdownPreview",
+        "kind": "satisfy",
+        "ends": [
+          "MarkdownPreviewCapability::LinkedDiagramsInTheMarkdownPreview",
+          "MarkdownPreviewStructure::PreviewScript"
+        ]
+      },
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 278,
+          "y": 193
+        },
+        {
+          "x": 470,
+          "y": 193
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqMarkdownPreview",
+        "kind": "satisfy",
+        "ends": [
+          "MarkdownPreviewCapability::PreviewErrorsAreInline",
+          "MarkdownPreviewStructure::PreviewScript"
+        ]
+      },
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 278,
+          "y": 227
+        },
+        {
+          "x": 420,
+          "y": 227
+        },
+        {
+          "x": 420,
+          "y": 333
+        },
+        {
+          "x": 470,
+          "y": 333
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqMarkdownPreview",
+        "kind": "satisfy",
+        "ends": [
+          "MarkdownPreviewCapability::PreviewErrorsAreInline",
+          "MarkdownPreviewStructure::PreviewResolve"
+        ]
+      },
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 278,
+          "y": 367
+        },
+        {
+          "x": 470,
+          "y": 367
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about markdown preview, and which parts do it?\nMDP: Diagrams in the Markdown preview: linked diagram blocks and inline error display.",
+    "title": "Markdown preview"
+  }
+}

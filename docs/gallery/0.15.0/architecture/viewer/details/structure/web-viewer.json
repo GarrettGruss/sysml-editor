@@ -1,0 +1,53 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "viewerDataFiles",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "galleryBuild : GalleryBuild"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "viewerUi : ViewerUi"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The published gallery of acceptance results, which holds the report, the generated document and the diagrams of each acceptance run by version: a read-only diagram viewer page that runs in a browser without VS Code, and the scripts that write its data and build the gallery pages.",
+  "kind": "part def",
+  "name": "WebViewer",
+  "owner": "WebViewerStructure",
+  "qualifiedName": "WebViewerStructure::WebViewer"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "viewerUi",
+  "owner": "WebViewerStructure::WebViewer",
+  "qualifiedName": "WebViewerStructure::WebViewer::viewerUi",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "galleryBuild : GalleryBuild"
+   }
+  ],
+  "type": "ViewerUi"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "galleryBuild",
+  "owner": "WebViewerStructure::WebViewer",
+  "qualifiedName": "WebViewerStructure::WebViewer::galleryBuild",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "viewerUi : ViewerUi"
+   }
+  ],
+  "type": "GalleryBuild"
+ }
+}

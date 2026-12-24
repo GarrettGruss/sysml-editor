@@ -1,0 +1,51 @@
+{
+ "n2": {
+  "documentation": "The views of the SysML activity bar, the container that holds them and the text of an empty view.",
+  "kind": "item def",
+  "name": "VsCodeViews",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeViews"
+ },
+ "n3": {
+  "documentation": "The custom editors of the extension.",
+  "kind": "item def",
+  "name": "VsCodeEditors",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeEditors"
+ },
+ "n4": {
+  "documentation": "The menu groups the extension adds to VS Code menus, with their commands and conditions.",
+  "kind": "item def",
+  "name": "VsCodeMenuGroups",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeMenuGroups"
+ },
+ "n5": {
+  "documentation": "The keyboard shortcuts of the extension.",
+  "kind": "item def",
+  "name": "VsCodeKeybindings",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeKeybindings"
+ },
+ "n6": {
+  "documentation": "The languages and syntax grammars of the extension.",
+  "kind": "item def",
+  "name": "VsCodeLanguages",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeLanguages"
+ },
+ "n7": {
+  "documentation": "The guided walkthroughs of the Get Started page.",
+  "kind": "item def",
+  "name": "VsCodeWalkthroughs",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeWalkthroughs"
+ },
+ "n8": {
+  "documentation": "The contribution points that are not commands, settings, views or menus.",
+  "kind": "item def",
+  "name": "VsCodeOtherContributions",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeOtherContributions"
+ }
+}

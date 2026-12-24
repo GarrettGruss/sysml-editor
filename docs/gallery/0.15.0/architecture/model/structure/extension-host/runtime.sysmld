@@ -1,0 +1,149 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "ExtensionHostStructure::Runtime",
+  "sources": [
+    "logical/structure/extension-host.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ExtensionHostStructure::Runtime",
+      "x": 20,
+      "y": 20,
+      "w": 739,
+      "h": 268
+    },
+    {
+      "id": "n2",
+      "ref": "ExtensionHostStructure::Runtime::activation",
+      "x": 49,
+      "y": 106,
+      "w": 145,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "ExtensionHostStructure::Runtime::serverLink",
+      "x": 456,
+      "y": 212,
+      "w": 154,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "ExtensionHostStructure::Runtime::modelMirror",
+      "x": 447,
+      "y": 106,
+      "w": 171,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "ExtensionHostStructure::Runtime::editRequests",
+      "x": 30,
+      "y": 212,
+      "w": 183,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "ExtensionHostStructure::Runtime::componentSetupServerLink",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 214,
+          "y": 170
+        },
+        {
+          "x": 345,
+          "y": 170
+        },
+        {
+          "x": 345,
+          "y": 234
+        },
+        {
+          "x": 476,
+          "y": 234
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "ExtensionHostStructure::Runtime::componentSetupModelMirror",
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 214,
+          "y": 137.5
+        },
+        {
+          "x": 467,
+          "y": 137.5
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "ExtensionHostStructure::Runtime::componentSetupEditRequests",
+      "source": "n2",
+      "target": "n5",
+      "points": [
+        {
+          "x": 141.5,
+          "y": 172
+        },
+        {
+          "x": 141.5,
+          "y": 232
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "ExtensionHostStructure::Runtime::serverRequestChannelEditRequests",
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 233,
+          "y": 250
+        },
+        {
+          "x": 476,
+          "y": 250
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "ExtensionHostStructure::Runtime::serverRequestChannelModelMirror",
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 553,
+          "y": 172
+        },
+        {
+          "x": 553,
+          "y": 232
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do the parts of Runtime work together?\nThe code of the leaves is in: Code ownership: Runtime.",
+    "title": "Runtime: structure"
+  }
+}

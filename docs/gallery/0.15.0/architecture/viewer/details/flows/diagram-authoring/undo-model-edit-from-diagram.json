@@ -1,0 +1,500 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "pressUndo"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "diagramChange : DiagramChange",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "followDiagram : UpdateDiagramsForEdit"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "buildView : BuildViewModel"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "viewModel : DiagramToDraw",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildView : BuildViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "drawBefore : DrawDiagram"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "undone : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "drawBefore : DrawDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "warning : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "warnUser : ReportEditOutcome"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeResult"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "undo : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "pressUndo"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeUndo : RecordDiagramUndoStep"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "undoRequest : ModelEditRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takeUndo : RecordDiagramUndoStep"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "undoEdit : UndoModelEdit"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "undoEdit : UndoModelEdit"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "textStillFits"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "name": "[textIsUnchanged]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "textStillFits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "writeFiles : ApplyPlanToWorkspace"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "textStillFits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "warnUser : ReportEditOutcome"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "writeFiles : ApplyPlanToWorkspace"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "followDiagram : UpdateDiagramsForEdit"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "VS Code calls the undo step that the diagram recorded; the model service computes the reverse text edits and checks them against the current text; if they still fit, they are written and saved and the diagram follows.",
+  "kind": "action def",
+  "name": "UndoModelEditFromDiagramFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow"
+ },
+ "n10": {
+  "documentation": "The view model is computed again.",
+  "kind": "perform",
+  "name": "buildView",
+  "owner": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::views",
+  "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::views::buildView",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "drawBefore : DrawDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "followDiagram : UpdateDiagramsForEdit"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+ },
+ "n11": {
+  "documentation": "The page draws the diagram as it was before the edit.",
+  "kind": "perform",
+  "name": "drawBefore",
+  "owner": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::renderer",
+  "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::renderer::drawBefore",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "buildView : BuildViewModel"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeResult"
+   }
+  ],
+  "type": "FnDiagramWebview::Drawing::DrawDiagram"
+ },
+ "n12": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "pressUndo"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "textStillFits",
+  "owner": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow",
+  "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::textStillFits",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "undoEdit : UndoModelEdit"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "warnUser : ReportEditOutcome"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "writeFiles : ApplyPlanToWorkspace"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler presses Undo (Ctrl+Z) in the diagram.",
+  "kind": "perform",
+  "name": "pressUndo",
+  "owner": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::modeler::pressUndo",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takeUndo : RecordDiagramUndoStep"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler sees the diagram and the text as they were before the edit, or the warning that the text was changed.",
+  "kind": "perform",
+  "name": "seeResult",
+  "owner": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::modeler::seeResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "drawBefore : DrawDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "warnUser : ReportEditOutcome"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "VS Code runs the undo of the entry that the model edit recorded in the undo stack, together with the diagram part of the edit.",
+  "kind": "perform",
+  "name": "takeUndo",
+  "owner": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::panel",
+  "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::panel::takeUndo",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "pressUndo"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "undoEdit : UndoModelEdit"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep"
+ },
+ "n6": {
+  "documentation": "The model service computes the reverse text edits and checks them against the current text of the files.",
+  "kind": "perform",
+  "name": "undoEdit",
+  "owner": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::service",
+  "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::service::undoEdit",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "textStillFits"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takeUndo : RecordDiagramUndoStep"
+   }
+  ],
+  "type": "FnExtensionHost::Editing::UndoModelEdit"
+ },
+ "n7": {
+  "documentation": "The reverse edits are applied as one workspace edit and the files are saved.",
+  "kind": "perform",
+  "name": "writeFiles",
+  "owner": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::editHost",
+  "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::editHost::writeFiles",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "followDiagram : UpdateDiagramsForEdit"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "textStillFits"
+   }
+  ],
+  "type": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+ },
+ "n8": {
+  "documentation": "The diagram part is undone: the node the edit added goes, an entry it removed comes back.",
+  "kind": "perform",
+  "name": "followDiagram",
+  "owner": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::editHost",
+  "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::editHost::followDiagram",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "writeFiles : ApplyPlanToWorkspace"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "buildView : BuildViewModel"
+   }
+  ],
+  "type": "FnExtensionHost::Applying::UpdateDiagramsForEdit"
+ },
+ "n9": {
+  "documentation": "The text changed since the edit, so nothing is reverted; the user is told, and the entry is spent.",
+  "kind": "perform",
+  "name": "warnUser",
+  "owner": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::editHost",
+  "qualifiedName": "FlowDiagramAuthoring::UndoModelEditFromDiagramFlow::editHost::warnUser",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "textStillFits"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeResult"
+   }
+  ],
+  "type": "FnExtensionHost::Applying::ReportEditOutcome"
+ },
+ "pin:n10:diagramViewModel": {
+  "kind": "item",
+  "name": "diagramViewModel",
+  "owner": "FnExtensionHostDiagram::ViewModel::BuildViewModel",
+  "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::diagramViewModel",
+  "type": "InterfacesL1::DiagramToDraw"
+ },
+ "pin:n10:viewModelRequest": {
+  "kind": "item",
+  "name": "viewModelRequest",
+  "owner": "FnExtensionHostDiagram::ViewModel::BuildViewModel",
+  "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::viewModelRequest",
+  "type": "ViewModelRequest"
+ },
+ "pin:n11:drawnDiagram": {
+  "kind": "item",
+  "name": "drawnDiagram",
+  "owner": "FnDiagramWebview::Drawing::DrawDiagram",
+  "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::drawnDiagram",
+  "type": "InterfacesL1::DrawnDiagram"
+ },
+ "pin:n11:renderRequest": {
+  "kind": "item",
+  "name": "renderRequest",
+  "owner": "FnDiagramWebview::Drawing::DrawDiagram",
+  "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::renderRequest",
+  "type": "RenderRequest"
+ },
+ "pin:n5:layoutEdit": {
+  "kind": "item",
+  "name": "layoutEdit",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep::layoutEdit",
+  "type": "LayoutEdit"
+ },
+ "pin:n6:editOutcome": {
+  "kind": "item",
+  "name": "editOutcome",
+  "owner": "FnExtensionHost::Editing::UndoModelEdit",
+  "qualifiedName": "FnExtensionHost::Editing::UndoModelEdit::editOutcome",
+  "type": "EditOutcome"
+ },
+ "pin:n6:planApplication": {
+  "kind": "item",
+  "name": "planApplication",
+  "owner": "FnExtensionHost::Editing::UndoModelEdit",
+  "qualifiedName": "FnExtensionHost::Editing::UndoModelEdit::planApplication",
+  "type": "PlanApplication"
+ },
+ "pin:n7:planApplication": {
+  "kind": "item",
+  "name": "planApplication",
+  "owner": "FnExtensionHost::Applying::ApplyPlanToWorkspace",
+  "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planApplication",
+  "type": "PlanApplication"
+ },
+ "pin:n7:planOutcome": {
+  "kind": "item",
+  "name": "planOutcome",
+  "owner": "FnExtensionHost::Applying::ApplyPlanToWorkspace",
+  "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planOutcome",
+  "type": "PlanOutcome"
+ },
+ "pin:n8:diagramChange": {
+  "kind": "item",
+  "name": "diagramChange",
+  "owner": "FnExtensionHost::Applying::UpdateDiagramsForEdit",
+  "qualifiedName": "FnExtensionHost::Applying::UpdateDiagramsForEdit::diagramChange",
+  "type": "DiagramChange"
+ },
+ "pin:n9:editOutcome": {
+  "kind": "item",
+  "name": "editOutcome",
+  "owner": "FnExtensionHost::Applying::ReportEditOutcome",
+  "qualifiedName": "FnExtensionHost::Applying::ReportEditOutcome::editOutcome",
+  "type": "EditOutcome"
+ }
+}

@@ -1,0 +1,1066 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 238
+    },
+    {
+     "x": 148,
+     "y": 238
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "operation : CoreRequest",
+   "points": [
+    {
+     "x": 1540,
+     "y": 558
+    },
+    {
+     "x": 1658,
+     "y": 558
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "plan : CoreResult",
+   "points": [
+    {
+     "x": 1787,
+     "y": 632
+    },
+    {
+     "x": 1787,
+     "y": 746
+    },
+    {
+     "x": 1540,
+     "y": 746
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession-flow",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e12",
+   "label": "planAnswer : LspReply",
+   "points": [
+    {
+     "x": 1331,
+     "y": 746
+    },
+    {
+     "x": 1189,
+     "y": 746
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession-flow",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e13",
+   "label": "viewModel : DiagramToDraw",
+   "points": [
+    {
+     "x": 943,
+     "y": 746
+    },
+    {
+     "x": 790,
+     "y": 746
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e14",
+   "label": "newMessage : ScreenUpdate",
+   "points": [
+    {
+     "x": 533,
+     "y": 746
+    },
+    {
+     "x": 399,
+     "y": 746
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e15",
+   "points": [
+    {
+     "x": 152,
+     "y": 724
+    },
+    {
+     "x": 53,
+     "y": 724
+    },
+    {
+     "x": 53,
+     "y": 571
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "drag : UserAction",
+   "points": [
+    {
+     "x": 403,
+     "y": 238
+    },
+    {
+     "x": 537,
+     "y": 238
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "messageIntent : DiagramIntent",
+   "points": [
+    {
+     "x": 787,
+     "y": 228
+    },
+    {
+     "x": 952,
+     "y": 228
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e4",
+   "label": "nameQuestion : ScreenUpdate",
+   "points": [
+    {
+     "x": 1066,
+     "y": 304
+    },
+    {
+     "x": 1066,
+     "y": 394
+    },
+    {
+     "x": 403,
+     "y": 394
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "points": [
+    {
+     "x": 275.5,
+     "y": 444
+    },
+    {
+     "x": 275.5,
+     "y": 538
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "label": "[nameTyped]",
+   "points": [
+    {
+     "x": 296,
+     "y": 558
+    },
+    {
+     "x": 948,
+     "y": 558
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 256,
+     "y": 558
+    },
+    {
+     "x": 66,
+     "y": 558
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "editIntent : LspMessage",
+   "points": [
+    {
+     "x": 1183,
+     "y": 558
+    },
+    {
+     "x": 1331,
+     "y": 558
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n11"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler draws a message between two lifelines in a sequence diagram and names it; the message is written in time order into the interaction.",
+  "title": "Flow: Edit sequence diagram"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page connects the lifelines, the extension asks for the name of the message, the core writes the message in time order, and the page lays out only the lifeline columns and widths, never the order of the messages.",
+   "geometry": {
+    "h": 844,
+    "w": 1964,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "EditSequenceDiagramFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page connects the lifelines, the extension asks for the name of the message, the core writes the message in time order, and the page lays out only the lifeline columns and widths, never the order of the messages.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "EditSequenceDiagramFlow",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension saves the text, brings the diagram along and records one undo step.",
+   "geometry": {
+    "h": 84,
+    "w": 246,
+    "x": 923,
+    "y": 684
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "saveText : SaveEditAndFollowDetail",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension saves the text, brings the diagram along and records one undo step.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "saveText",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::host::saveText",
+    "type": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server takes the edit intent.",
+   "geometry": {
+    "h": 116,
+    "w": 209,
+    "x": 1311,
+    "y": 480
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "takeIntent : PlanEditIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server takes the edit intent.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takeIntent",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::server::takeIntent",
+    "type": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server answers with the plan.",
+   "geometry": {
+    "h": 116,
+    "w": 209,
+    "x": 1311,
+    "y": 668
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "sendPlan : PlanEditIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server answers with the plan.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendPlan",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::server::sendPlan",
+    "type": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core writes the message at the place in time order that matches the height where its line was started, with a new part for the receiver when it has none.",
+   "geometry": {
+    "h": 148,
+    "w": 257,
+    "x": 1638,
+    "y": 464
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "planMessage : PlanMessage",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core writes the message at the place in time order that matches the height where its line was started, with a new part for the receiver when it has none.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "planMessage",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::core::planMessage",
+    "type": "FnRustCoreEdit::Behaviour::PlanMessage"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 208
+   },
+   "id": "n14",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 525
+   },
+   "id": "n15",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 236,
+    "y": 518
+   },
+   "id": "n2",
+   "label": "nameGiven",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "nameGiven",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::nameGiven"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler drags a line from one lifeline to another; the height at which the line starts decides the place of the message in time order.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 128,
+    "y": 168
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "dragMessage",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler drags a line from one lifeline to another; the height at which the line starts decides the place of the message in time order.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "dragMessage",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::modeler::dragMessage"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler types the name, or cancels; an empty name is allowed and gives an unnamed message.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 128,
+    "y": 324
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "typeName",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler types the name, or cancels; an empty name is allowed and gives an unnamed message.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "typeName",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::modeler::typeName"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the message as an arrow between the two lifelines, at that place in time order.",
+   "geometry": {
+    "h": 84,
+    "w": 247,
+    "x": 132,
+    "y": 684
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "seeMessage",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the message as an arrow between the two lifelines, at that place in time order.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeMessage",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::modeler::seeMessage"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page draws the ghost line between the lifelines and posts the intent.",
+   "geometry": {
+    "h": 132,
+    "w": 250,
+    "x": 517,
+    "y": 152
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "connectLifelines : ConnectNodes",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page draws the ghost line between the lifelines and posts the intent.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "connectLifelines",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::page::connectLifelines",
+    "type": "FnDiagramWebview::PointerGestures::ConnectNodes"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page places the lifelines in columns and the messages down the page in time order; only column order and widths are stored.",
+   "geometry": {
+    "h": 148,
+    "w": 257,
+    "x": 513,
+    "y": 652
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "layOutSequence : LayoutSequenceView",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page places the lifelines in columns and the messages down the page in time order; only column order and widths are stored.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "layOutSequence",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::page::layOutSequence",
+    "type": "FnDiagramWebview::Placement::LayoutSequenceView"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension asks for the name of the message.",
+   "geometry": {
+    "h": 132,
+    "w": 228,
+    "x": 932,
+    "y": 152
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "askName : AskEditQuestion",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension asks for the name of the message.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askName",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::host::askName",
+    "type": "FnExtensionHost::Applying::AskEditQuestion"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension turns it into the edit of a message in the interaction, and asks the server for the plan.",
+   "geometry": {
+    "h": 148,
+    "w": 235,
+    "x": 928,
+    "y": 464
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "makeMessage : EditBehaviour",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension turns it into the edit of a message in the interaction, and asks the server for the plan.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "makeMessage",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::host::makeMessage",
+    "type": "FnExtensionHost::Editing::EditBehaviour"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:serverPlanRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlanRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlanRequest",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverPlanRequest : ServerPlanRequest (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:serverPlan",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlan",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverPlan : ServerPlanAnswer (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:serverPlanRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlanRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlanRequest",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverPlanRequest : ServerPlanRequest (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:serverPlan",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlan",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverPlan : ServerPlanAnswer (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:operation",
+   "inherited": {
+    "from": "FnRustCoreEdit::Behaviour::PlanMessage"
+   },
+   "label": "operation",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCoreEdit::Behaviour::PlanMessage::operation",
+    "type": "EditOperation"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "operation",
+    "qualifiedName": "FnRustCoreEdit::Behaviour::PlanMessage::operation",
+    "type": "EditOperation"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in operation : EditOperation (inherited from PlanMessage)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:plan",
+   "inherited": {
+    "from": "FnRustCoreEdit::Behaviour::PlanMessage"
+   },
+   "label": "plan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCoreEdit::Behaviour::PlanMessage::plan",
+    "type": "EditPlan"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "plan",
+    "qualifiedName": "FnRustCoreEdit::Behaviour::PlanMessage::plan",
+    "type": "EditPlan"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out plan : EditPlan (inherited from PlanMessage)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:pointerInput",
+   "inherited": {
+    "from": "FnDiagramWebview::PointerGestures::ConnectNodes"
+   },
+   "label": "pointerInput",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::PointerGestures::ConnectNodes::pointerInput",
+    "type": "PointerInput"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "pointerInput",
+    "qualifiedName": "FnDiagramWebview::PointerGestures::ConnectNodes::pointerInput",
+    "type": "PointerInput"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in pointerInput : PointerInput (inherited from ConnectNodes)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:gesturePlan",
+   "inherited": {
+    "from": "FnDiagramWebview::PointerGestures::ConnectNodes"
+   },
+   "label": "gesturePlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::PointerGestures::ConnectNodes::gesturePlan",
+    "type": "GesturePlan"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "gesturePlan",
+    "qualifiedName": "FnDiagramWebview::PointerGestures::ConnectNodes::gesturePlan",
+    "type": "GesturePlan"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out gesturePlan : GesturePlan (inherited from ConnectNodes)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:layoutRequest",
+   "inherited": {
+    "from": "FnDiagramWebview::Placement::LayoutSequenceView"
+   },
+   "label": "layoutRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::Placement::LayoutSequenceView::layoutRequest",
+    "type": "LayoutRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutRequest",
+    "qualifiedName": "FnDiagramWebview::Placement::LayoutSequenceView::layoutRequest",
+    "type": "LayoutRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in layoutRequest : LayoutRequest (inherited from LayoutSequenceView)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:layoutResult",
+   "inherited": {
+    "from": "FnDiagramWebview::Placement::LayoutSequenceView"
+   },
+   "label": "layoutResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Placement::LayoutSequenceView::layoutResult",
+    "type": "LayoutResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutResult",
+    "qualifiedName": "FnDiagramWebview::Placement::LayoutSequenceView::layoutResult",
+    "type": "LayoutResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out layoutResult : LayoutResult (inherited from LayoutSequenceView)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:userQuestion",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::AskEditQuestion"
+   },
+   "label": "userQuestion",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Applying::AskEditQuestion::userQuestion",
+    "type": "UserQuestion"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "userQuestion",
+    "qualifiedName": "FnExtensionHost::Applying::AskEditQuestion::userQuestion",
+    "type": "UserQuestion"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out userQuestion : UserQuestion (inherited from AskEditQuestion)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:userAnswer",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::AskEditQuestion"
+   },
+   "label": "userAnswer",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Applying::AskEditQuestion::userAnswer",
+    "type": "UserAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "userAnswer",
+    "qualifiedName": "FnExtensionHost::Applying::AskEditQuestion::userAnswer",
+    "type": "UserAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in userAnswer : UserAnswer (inherited from AskEditQuestion)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:modelEditRequest",
+   "inherited": {
+    "from": "FnExtensionHost::Editing::EditBehaviour"
+   },
+   "label": "modelEditRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Editing::EditBehaviour::modelEditRequest",
+    "type": "ModelEditRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelEditRequest",
+    "qualifiedName": "FnExtensionHost::Editing::EditBehaviour::modelEditRequest",
+    "type": "ModelEditRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in modelEditRequest : ModelEditRequest (inherited from EditBehaviour)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:editOutcome",
+   "inherited": {
+    "from": "FnExtensionHost::Editing::EditBehaviour"
+   },
+   "label": "editOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Editing::EditBehaviour::editOutcome",
+    "type": "EditOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "editOutcome",
+    "qualifiedName": "FnExtensionHost::Editing::EditBehaviour::editOutcome",
+    "type": "EditOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out editOutcome : EditOutcome (inherited from EditBehaviour)"
+  }
+ ],
+ "root": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow",
+ "swimlanes": true
+}

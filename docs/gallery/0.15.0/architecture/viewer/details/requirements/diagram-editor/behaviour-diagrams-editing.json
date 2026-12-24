@@ -1,0 +1,710 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-19> EditActionsFromTheActionFlowView"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-21> EditMessagesFromTheSequenceView"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-21> EditMessagesFromTheSequenceView"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-20> EditStatesFromTheStateTransitionView"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-20> EditStatesFromTheStateTransitionView"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-22> LayoutOfBehaviourDiagrams"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-72> StateAuthoring"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-72> StateAuthoring"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-74> TimeslicesAndSnapshots"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-74> TimeslicesAndSnapshots"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-29> TransitionsBetweenNestedStates"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-19> EditActionsFromTheActionFlowView"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-75> UseCasePaletteItems"
+   }
+  ]
+ },
+ "e21": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-75> UseCasePaletteItems"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-71> ActionFlowStartAndDoneNodes"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-71> ActionFlowStartAndDoneNodes"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-62> AlternativesInTheSequenceView"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-62> AlternativesInTheSequenceView"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-73> ConnectorKinds"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-73> ConnectorKinds"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-57> DecisionsSitBetweenTheirNeighbours"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The Action Flow View SHALL provide a palette to add actions and control nodes and to draw successions between them, and SHALL allow deleting them from the model. Each edit SHALL be written to the SysML text under the model-synchronization rules.",
+  "kind": "requirement",
+  "name": "EditActionsFromTheActionFlowView",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::EditActionsFromTheActionFlowView",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PaletteAndProperties"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The diagram editor SHALL create `in`, `out` or `inout` ports, interface usages and binding connectors between ports, `allocate` relationships and subsetting, each with its own edge style, and SHALL refuse invalid pairs with a message.",
+  "kind": "requirement",
+  "name": "ConnectorKinds",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ConnectorKinds",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RelationEdits"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "In an Action Flow View, Auto-layout SHALL place each `decide` node in a layer after its incoming succession source and before its targets, so no succession out of a decision points upward.",
+  "kind": "requirement",
+  "name": "DecisionsSitBetweenTheirNeighbours",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::DecisionsSitBetweenTheirNeighbours",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AutoLayout"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The Sequence View SHALL allow adding a message between two lifelines and deleting a message from the model. The vertical order of messages SHALL always reflect the model's time order.",
+  "kind": "requirement",
+  "name": "EditMessagesFromTheSequenceView",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::EditMessagesFromTheSequenceView",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "BehaviourEdits"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The State Transition View SHALL provide a palette to add states and to draw transitions between them, SHALL allow editing a transition's trigger, guard, and effect as text in the properties panel, and SHALL allow deleting states and transitions from the model.",
+  "kind": "requirement",
+  "name": "EditStatesFromTheStateTransitionView",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::EditStatesFromTheStateTransitionView",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PaletteAndProperties"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "In the Action Flow, State Transition, and Sequence views the user SHALL be able to arrange nodes, add existing elements, and remove elements from the diagram without changing the model, as in the other diagram kinds.",
+  "kind": "requirement",
+  "name": "LayoutOfBehaviourDiagrams",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::LayoutOfBehaviourDiagrams",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramState"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "The State Transition View SHALL create start and done states, entry, do and exit actions, transitions in a transition compartment, and `exhibit state` usages, each saved at once.",
+  "kind": "requirement",
+  "name": "StateAuthoring",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::StateAuthoring",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PaletteAndProperties"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "The General View palette SHALL offer Timeslice and Snapshot for occurrence, item and part nodes, written as `timeslice` and `snapshot` members and drawn distinctly.",
+  "kind": "requirement",
+  "name": "TimeslicesAndSnapshots",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::TimeslicesAndSnapshots",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PaletteAndProperties"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "Drawing a transition or succession SHALL work when an end is a state or action nested below the owner. The text SHALL use a dotted path and the owner SHALL be the nearest common ancestor. When an end is unreachable the message SHALL say why. This is a model edit, saved at once.",
+  "kind": "requirement",
+  "name": "TransitionsBetweenNestedStates",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::TransitionsBetweenNestedStates",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "BehaviourEdits"
+   }
+  ]
+ },
+ "n18": {
+  "documentation": "The General View palette SHALL create use cases, actors and include relationships, each saved at once.",
+  "kind": "requirement",
+  "name": "UseCasePaletteItems",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::UseCasePaletteItems",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PaletteAndProperties"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+  "kind": "part def",
+  "name": "AutoLayout",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::AutoLayout",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-21> EditMessagesFromTheSequenceView"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-57> DecisionsSitBetweenTheirNeighbours"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-62> AlternativesInTheSequenceView"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The palette of element kinds, the Properties panel with the rows of what is inside, connected and shown elsewhere, the strip with the path, Go Up and Open Inside, and the sizes and hiding of the panels.",
+  "kind": "part def",
+  "name": "PaletteAndProperties",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::PaletteAndProperties",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-19> EditActionsFromTheActionFlowView"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-20> EditStatesFromTheStateTransitionView"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-71> ActionFlowStartAndDoneNodes"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-72> StateAuthoring"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-73> ConnectorKinds"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-74> TimeslicesAndSnapshots"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-75> UseCasePaletteItems"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+  "kind": "part def",
+  "name": "DiagramState",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramState",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-22> LayoutOfBehaviourDiagrams"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+  "kind": "part def",
+  "name": "DiagramViewModel",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-62> AlternativesInTheSequenceView"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Plans and reading for behaviour: successions, transitions, state actions, messages, use cases and variability.",
+  "kind": "part def",
+  "name": "BehaviourEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::BehaviourEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-19> EditActionsFromTheActionFlowView"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-20> EditStatesFromTheStateTransitionView"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-21> EditMessagesFromTheSequenceView"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-29> TransitionsBetweenNestedStates"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-71> ActionFlowStartAndDoneNodes"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-72> StateAuthoring"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-74> TimeslicesAndSnapshots"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-75> UseCasePaletteItems"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+  "kind": "part def",
+  "name": "RelationEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RelationEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-73> ConnectorKinds"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The Action Flow View SHALL create start and done nodes from the palette and an items compartment on an action node that lists and adds items.",
+  "kind": "requirement",
+  "name": "ActionFlowStartAndDoneNodes",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ActionFlowStartAndDoneNodes",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PaletteAndProperties"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The Sequence View SHALL draw alternative messages as a frame labelled `alt` with a guard for each branch, separated by dashed lines. Two or more messages that each follow the same message by a succession, and that the model leaves unordered against each other, SHALL be the branches: the guard of the first is its name, that of the others `else`. Reply messages SHALL be drawn with a dashed line: a message is a reply when a request the other way is still open, and it closes the newest such request; any other message is a request and stays open until answered, and a reply opens nothing. A message to oneself SHALL NOT be a reply. An alternative to a reply answers the same request and closes no other. The drawing, the outline and the spoken text SHALL use this one rule.",
+  "kind": "requirement",
+  "name": "AlternativesInTheSequenceView",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::AlternativesInTheSequenceView",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   }
+  ]
+ }
+}

@@ -1,0 +1,446 @@
+{
+ "d:allocation:n2:n18": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_diagram_keep_routes"
+   }
+  ]
+ },
+ "d:allocation:n2:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_diagram_layout_groups"
+   }
+  ]
+ },
+ "d:allocation:n2:n8": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_diagram_layout_lines"
+   }
+  ]
+ },
+ "d:allocation:n3:n14": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_diagram_route_edit"
+   }
+  ]
+ },
+ "d:allocation:n3:n15": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_diagram_routing"
+   }
+  ]
+ },
+ "d:allocation:n3:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_diagram_geometry"
+   }
+  ]
+ },
+ "d:allocation:n4:n11": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_diagram_panels"
+   }
+  ]
+ },
+ "d:allocation:n4:n12": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_diagram_path_strip"
+   }
+  ]
+ },
+ "d:allocation:n4:n13": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_diagram_relations"
+   }
+  ]
+ },
+ "d:allocation:n5:n10": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_diagram_marker"
+   }
+  ]
+ },
+ "d:allocation:n5:n16": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_diagram_svg"
+   }
+  ]
+ },
+ "d:allocation:n5:n17": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_diagram_zoom_detail"
+   }
+  ]
+ },
+ "n10": {
+  "kind": "part",
+  "name": "src_webview_diagram_marker",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_diagram_marker",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n11": {
+  "kind": "part",
+  "name": "src_webview_diagram_panels",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_diagram_panels",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "PaletteAndProperties"
+   }
+  ]
+ },
+ "n12": {
+  "kind": "part",
+  "name": "src_webview_diagram_path_strip",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_diagram_path_strip",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "PaletteAndProperties"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "part",
+  "name": "src_webview_diagram_relations",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_diagram_relations",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "PaletteAndProperties"
+   }
+  ]
+ },
+ "n14": {
+  "kind": "part",
+  "name": "src_webview_diagram_route_edit",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_diagram_route_edit",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "EdgeRouting"
+   }
+  ]
+ },
+ "n15": {
+  "kind": "part",
+  "name": "src_webview_diagram_routing",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_diagram_routing",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "EdgeRouting"
+   }
+  ]
+ },
+ "n16": {
+  "kind": "part",
+  "name": "src_webview_diagram_svg",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_diagram_svg",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n17": {
+  "kind": "part",
+  "name": "src_webview_diagram_zoom_detail",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_diagram_zoom_detail",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n18": {
+  "kind": "part",
+  "name": "src_webview_diagram_keep_routes",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_diagram_keep_routes",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "AutoLayout"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+  "kind": "part def",
+  "name": "AutoLayout",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::AutoLayout",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_diagram_keep_routes"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_diagram_layout_groups"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_diagram_layout_lines"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+  "kind": "part def",
+  "name": "EdgeRouting",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::EdgeRouting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_diagram_geometry"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_diagram_route_edit"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_diagram_routing"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The palette of element kinds, the Properties panel with the rows of what is inside, connected and shown elsewhere, the strip with the path, Go Up and Open Inside, and the sizes and hiding of the panels.",
+  "kind": "part def",
+  "name": "PaletteAndProperties",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::PaletteAndProperties",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_diagram_panels"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_diagram_path_strip"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_diagram_relations"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_diagram_marker"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_diagram_svg"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_diagram_zoom_detail"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "src_webview_diagram_geometry",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_diagram_geometry",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "EdgeRouting"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "src_webview_diagram_layout_groups",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_diagram_layout_groups",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "AutoLayout"
+   }
+  ]
+ },
+ "n8": {
+  "kind": "part",
+  "name": "src_webview_diagram_layout_lines",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_diagram_layout_lines",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "AutoLayout"
+   }
+  ]
+ }
+}

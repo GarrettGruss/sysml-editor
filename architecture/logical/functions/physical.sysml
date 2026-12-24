@@ -50,7 +50,7 @@ package FnSysmlPhysical {
     package Drift {
         doc /* Functions of DriftCheck about drift. */
         #SystemFunction action def CheckPhysicalDrift {
-            doc /* Report logical functions without allocation, code that traces to no logical element, allocations to removed symbols and globs that match nothing, and parts with more than one owner when asked. */
+            doc /* Report logical functions without allocation, code that traces to no logical element, allocations to removed symbols and globs that match nothing, a planned function (status open) as no finding and a still open function that is allocated to code that exists as a warning, and parts with more than one owner when asked. */
             @Code { glob = "crates/sysml-physical/src/check.rs"; symbol = "check"; }
             in item physicalFileTexts : PhysicalFileTexts;
             out item physicalFindingList : PhysicalFindingList;

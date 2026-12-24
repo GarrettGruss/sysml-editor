@@ -1,0 +1,299 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "ExtensionHostStructure::Runtime",
+  "sources": [
+    "logical/structure/extension-host.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::src_client_model_requests",
+      "x": 475,
+      "y": 464,
+      "w": 175,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::src_client_plan_requests",
+      "x": 475,
+      "y": 616,
+      "w": 165,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "PhysicalModel::src_client_project_gate",
+      "x": 475,
+      "y": 140,
+      "w": 155,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "PhysicalModel::src_client_project_options",
+      "x": 475,
+      "y": 226,
+      "w": 173,
+      "h": 46
+    },
+    {
+      "id": "n14",
+      "ref": "PhysicalModel::src_client_rename_save",
+      "x": 475,
+      "y": 702,
+      "w": 159,
+      "h": 46
+    },
+    {
+      "id": "n15",
+      "ref": "PhysicalModel::src_extension",
+      "x": 472,
+      "y": 47,
+      "w": 101,
+      "h": 46
+    },
+    {
+      "id": "n2",
+      "ref": "ExtensionHostStructure::Activation",
+      "x": 20,
+      "y": 20,
+      "w": 254,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "ExtensionHostStructure::EditRequests",
+      "x": 20,
+      "y": 675,
+      "w": 257,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "ExtensionHostStructure::ModelMirror",
+      "x": 20,
+      "y": 437,
+      "w": 257,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "ExtensionHostStructure::ServerLink",
+      "x": 20,
+      "y": 199,
+      "w": 257,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::src_client_core_setting",
+      "x": 475,
+      "y": 312,
+      "w": 155,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::src_client_documents_index",
+      "x": 475,
+      "y": 550,
+      "w": 185,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "PhysicalModel::src_client_format_commands",
+      "x": 475,
+      "y": 788,
+      "w": 191,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "PhysicalModel::src_client_model_readers",
+      "x": 475,
+      "y": 378,
+      "w": 169,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n2:n15": {
+      "points": [
+        {
+          "x": 274,
+          "y": 70
+        },
+        {
+          "x": 472,
+          "y": 70
+        }
+      ]
+    },
+    "d:allocation:n3:n11": {
+      "points": [
+        {
+          "x": 149,
+          "y": 675
+        },
+        {
+          "x": 149,
+          "y": 639
+        },
+        {
+          "x": 475,
+          "y": 639
+        }
+      ]
+    },
+    "d:allocation:n3:n14": {
+      "points": [
+        {
+          "x": 277,
+          "y": 725
+        },
+        {
+          "x": 475,
+          "y": 725
+        }
+      ]
+    },
+    "d:allocation:n3:n8": {
+      "points": [
+        {
+          "x": 149,
+          "y": 775
+        },
+        {
+          "x": 149,
+          "y": 811
+        },
+        {
+          "x": 475,
+          "y": 811
+        }
+      ]
+    },
+    "d:allocation:n4:n10": {
+      "points": [
+        {
+          "x": 277,
+          "y": 487
+        },
+        {
+          "x": 475,
+          "y": 487
+        }
+      ]
+    },
+    "d:allocation:n4:n7": {
+      "points": [
+        {
+          "x": 149,
+          "y": 537
+        },
+        {
+          "x": 149,
+          "y": 573
+        },
+        {
+          "x": 475,
+          "y": 573
+        }
+      ]
+    },
+    "d:allocation:n4:n9": {
+      "points": [
+        {
+          "x": 149,
+          "y": 437
+        },
+        {
+          "x": 149,
+          "y": 401
+        },
+        {
+          "x": 475,
+          "y": 401
+        }
+      ]
+    },
+    "d:allocation:n5:n12": {
+      "points": [
+        {
+          "x": 149,
+          "y": 199
+        },
+        {
+          "x": 149,
+          "y": 163
+        },
+        {
+          "x": 475,
+          "y": 163
+        }
+      ]
+    },
+    "d:allocation:n5:n13": {
+      "points": [
+        {
+          "x": 277,
+          "y": 249
+        },
+        {
+          "x": 475,
+          "y": 249
+        }
+      ]
+    },
+    "d:allocation:n5:n6": {
+      "points": [
+        {
+          "x": 149,
+          "y": 299
+        },
+        {
+          "x": 149,
+          "y": 335
+        },
+        {
+          "x": 475,
+          "y": 335
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Runtime own?\nServer link owns 8 modules; the 3 with most entry points are shown, 5 more are in src/client (5).\nModel mirror owns 5 modules; the 3 with most entry points are shown, 2 more are in src/client (2).\nEdit requests owns 7 modules; the 3 with most entry points are shown, 4 more are in src/client (4).",
+    "title": "Code ownership: Runtime"
+  }
+}

@@ -1,0 +1,469 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 316
+    },
+    {
+     "x": 470,
+     "y": 316
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 344
+    },
+    {
+     "x": 334,
+     "y": 344
+    },
+    {
+     "x": 334,
+     "y": 454
+    },
+    {
+     "x": 470,
+     "y": 454
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e20",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 275,
+     "y": 181
+    },
+    {
+     "x": 597,
+     "y": 181
+    },
+    {
+     "x": 597,
+     "y": 137
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e21",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 275,
+     "y": 70
+    },
+    {
+     "x": 467,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 364
+    },
+    {
+     "x": 324,
+     "y": 364
+    },
+    {
+     "x": 324,
+     "y": 594
+    },
+    {
+     "x": 470,
+     "y": 594
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 384
+    },
+    {
+     "x": 314,
+     "y": 384
+    },
+    {
+     "x": 314,
+     "y": 734
+    },
+    {
+     "x": 470,
+     "y": 734
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 262,
+     "y": 400
+    },
+    {
+     "x": 262,
+     "y": 874
+    },
+    {
+     "x": 470,
+     "y": 874
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 149,
+     "y": 400
+    },
+    {
+     "x": 149,
+     "y": 1014
+    },
+    {
+     "x": 470,
+     "y": 1014
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n7"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about layout rules (formatter), and which parts do it?\nFMT: The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning.",
+  "title": "Formatter: layout rules"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Answers the formatting requests: whole file, range and project.",
+   "geometry": {
+    "h": 84,
+    "w": 253,
+    "x": 22,
+    "y": 160
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "FormatService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Answers the formatting requests: whole file, range and project.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "FormatService",
+    "qualifiedName": "LanguageServerStructure::FormatService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Lays out whole SysML or KerML texts in one style (spacing, indent, one member per line) while keeping every token, comment and quoted name; it refuses a text with syntax errors.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 20,
+    "y": 300
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "Formatter",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Lays out whole SysML or KerML texts in one style (spacing, indent, one member per line) while keeping every token, comment and quoted name; it refuses a text with syntax errors.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Formatter",
+    "qualifiedName": "RustCoreStructure::Formatter"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The formatter SHALL indent each member one unit deeper than its owner, put the opening brace at the end of the declaration line after one space, put the closing brace of a body written over several lines on its own line at the owner's indent, and write an empty body as `{}`. An opening brace that follows a `//` comment SHALL stay on the line after the comment.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 470,
+    "y": 264
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<FMT-01> IndentationAndBraces",
+   "props": {
+    "documentation": "The formatter SHALL indent each member one unit deeper than its owner, put the opening brace at the end of the declaration line after one space, put the closing brace of a body written over several lines on its own line at the owner's indent, and write an empty body as `{}`. An opening brace that follows a `//` comment SHALL stay on the line after the comment.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "IndentationAndBraces",
+    "qualifiedName": "ReqFormatter::FormatterCapability::IndentationAndBraces",
+    "shortName": "FMT-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The formatter SHALL put one space on both sides of `:`, `:>`, `:>>`, `::>` and the `=` of a feature value, no space before `;` and `,`, no space between a name or type and its multiplicity, one space between a keyword and a multiplicity, and no padding inside `[ ]` of a multiplicity or `< >` of a short name.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 470,
+    "y": 404
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<FMT-02> SpacingInDeclarations",
+   "props": {
+    "documentation": "The formatter SHALL put one space on both sides of `:`, `:>`, `:>>`, `::>` and the `=` of a feature value, no space before `;` and `,`, no space between a name or type and its multiplicity, one space between a keyword and a multiplicity, and no padding inside `[ ]` of a multiplicity or `< >` of a short name.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SpacingInDeclarations",
+    "qualifiedName": "ReqFormatter::FormatterCapability::SpacingInDeclarations",
+    "shortName": "FMT-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Inside an expression the formatter SHALL only collapse runs of spaces and set the spacing of `,`. It SHALL NOT add or remove spaces around operators, comparison signs, units or index brackets.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 470,
+    "y": 544
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<FMT-03> ExpressionsKept",
+   "props": {
+    "documentation": "Inside an expression the formatter SHALL only collapse runs of spaces and set the spacing of `,`. It SHALL NOT add or remove spaces around operators, comparison signs, units or index brackets.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ExpressionsKept",
+    "qualifiedName": "ReqFormatter::FormatterCapability::ExpressionsKept",
+    "shortName": "FMT-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The formatter SHALL start every member on its own line. A body that is on one line in the source SHALL stay on one line when it contains only a result expression, only redefinitions, or the values of a metadata annotation, or when it is inside an expression; `entry;` followed by `then` on the same line SHALL stay on that line. A body with a comment in it SHALL NOT be kept on one line, and a body on several lines SHALL NOT be joined.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 470,
+    "y": 684
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<FMT-04> OneMemberPerLine",
+   "props": {
+    "documentation": "The formatter SHALL start every member on its own line. A body that is on one line in the source SHALL stay on one line when it contains only a result expression, only redefinitions, or the values of a metadata annotation, or when it is inside an expression; `entry;` followed by `then` on the same line SHALL stay on that line. A body with a comment in it SHALL NOT be kept on one line, and a body on several lines SHALL NOT be joined.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "OneMemberPerLine",
+    "qualifiedName": "ReqFormatter::FormatterCapability::OneMemberPerLine",
+    "shortName": "FMT-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The formatter SHALL keep at most one blank line in a row, remove blank lines directly after `{` and before `}`, remove trailing whitespace outside block comments, and end a file that is not empty with exactly one line break. Line breaks it writes SHALL use the file's own line ending. It SHALL NOT insert blank lines between members.",
+   "geometry": {
+    "h": 100,
+    "w": 236,
+    "x": 470,
+    "y": 824
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<FMT-05> BlankLinesAndFileEnd",
+   "props": {
+    "documentation": "The formatter SHALL keep at most one blank line in a row, remove blank lines directly after `{` and before `}`, remove trailing whitespace outside block comments, and end a file that is not empty with exactly one line break. Line breaks it writes SHALL use the file's own line ending. It SHALL NOT insert blank lines between members.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "BlankLinesAndFileEnd",
+    "qualifiedName": "ReqFormatter::FormatterCapability::BlankLinesAndFileEnd",
+    "shortName": "FMT-05"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The formatter SHALL keep line breaks inside a declaration or expression, SHALL NOT wrap long lines, and SHALL NOT switch between symbol and keyword forms such as `:>` and `specializes`.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 470,
+    "y": 964
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<FMT-06> LineBreaksInsideADeclaration",
+   "props": {
+    "documentation": "The formatter SHALL keep line breaks inside a declaration or expression, SHALL NOT wrap long lines, and SHALL NOT switch between symbol and keyword forms such as `:>` and `specializes`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LineBreaksInsideADeclaration",
+    "qualifiedName": "ReqFormatter::FormatterCapability::LineBreaksInsideADeclaration",
+    "shortName": "FMT-06"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The indent unit SHALL be `[format] indent` of `sysml.toml` when set. Otherwise the editor SHALL use its own tab size and spaces setting, and the CLI SHALL use the unit the file already uses, or four spaces when it has none.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 467,
+    "y": 37
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<FMT-20> IndentUnit",
+   "props": {
+    "documentation": "The indent unit SHALL be `[format] indent` of `sysml.toml` when set. Otherwise the editor SHALL use its own tab size and spaces setting, and the CLI SHALL use the unit the file already uses, or four spaces when it has none.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "IndentUnit",
+    "qualifiedName": "ReqFormatter::FormatterCapability::IndentUnit",
+    "shortName": "FMT-20"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "check, the problem list after writing text, and fmt, which formats the project's own files. Its error helpers are shared by the other command groups.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "CheckAndFormat",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "check, the problem list after writing text, and fmt, which formats the project's own files. Its error helpers are shared by the other command groups.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "CheckAndFormat",
+    "qualifiedName": "CliStructure::CheckAndFormat"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqFormatter::FormatterCapability"
+}

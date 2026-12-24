@@ -1,0 +1,699 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "What does the Language server protocol interface offer?\nEach box is a group of entries; the entries are in the documents.",
+  "title": "Language server protocol: groups of the interface"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "initialize : LspEntry",
+      "initialized : LspEntry",
+      "shutdown : LspEntry",
+      "exit : LspEntry"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The initialize request, sent by the extension (through the VS Code language client); local socket clients (the command line and the MCP bridge).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "initialize",
+        "qualifiedName": "SurfaceLsp::LspLifecycleMessages::initialize",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspLifecycleMessages::initialize"
+      },
+      "1": {
+       "props": {
+        "documentation": "The initialized notification, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "initialized",
+        "qualifiedName": "SurfaceLsp::LspLifecycleMessages::initialized",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspLifecycleMessages::initialized"
+      },
+      "2": {
+       "props": {
+        "documentation": "The shutdown request, sent by the extension (through the VS Code language client); local socket clients (the command line and the MCP bridge).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "shutdown",
+        "qualifiedName": "SurfaceLsp::LspLifecycleMessages::shutdown",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspLifecycleMessages::shutdown"
+      },
+      "3": {
+       "props": {
+        "documentation": "The exit notification, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "exit",
+        "qualifiedName": "SurfaceLsp::LspLifecycleMessages::'exit'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspLifecycleMessages::'exit'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The messages that start and stop a language server session.",
+   "geometry": {
+    "h": 170,
+    "w": 209,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«item def»",
+   "label": "LspLifecycleMessages",
+   "props": {
+    "documentation": "The messages that start and stop a language server session.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "LspLifecycleMessages",
+    "qualifiedName": "SurfaceLsp::LspLifecycleMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "textDocument/didOpen : LspEntry",
+      "textDocument/didChange : LspEntry",
+      "textDocument/didClose : LspEntry",
+      "textDocument/didSave : LspEntry",
+      "workspace/didChangeWorkspaceFolders : LspEntry",
+      "workspace/didChangeWatchedFiles : LspEntry",
+      "sysml/trust : LspEntry"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The textDocument/didOpen notification, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "textDocument/didOpen",
+        "qualifiedName": "SurfaceLsp::LspDocumentSyncMessages::'textDocument/didOpen'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspDocumentSyncMessages::'textDocument/didOpen'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The textDocument/didChange notification, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "textDocument/didChange",
+        "qualifiedName": "SurfaceLsp::LspDocumentSyncMessages::'textDocument/didChange'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspDocumentSyncMessages::'textDocument/didChange'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The textDocument/didClose notification, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "textDocument/didClose",
+        "qualifiedName": "SurfaceLsp::LspDocumentSyncMessages::'textDocument/didClose'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspDocumentSyncMessages::'textDocument/didClose'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The textDocument/didSave notification, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "textDocument/didSave",
+        "qualifiedName": "SurfaceLsp::LspDocumentSyncMessages::'textDocument/didSave'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspDocumentSyncMessages::'textDocument/didSave'"
+      },
+      "4": {
+       "props": {
+        "documentation": "The workspace/didChangeWorkspaceFolders notification, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "workspace/didChangeWorkspaceFolders",
+        "qualifiedName": "SurfaceLsp::LspDocumentSyncMessages::'workspace/didChangeWorkspaceFolders'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspDocumentSyncMessages::'workspace/didChangeWorkspaceFolders'"
+      },
+      "5": {
+       "props": {
+        "documentation": "The workspace/didChangeWatchedFiles notification, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "workspace/didChangeWatchedFiles",
+        "qualifiedName": "SurfaceLsp::LspDocumentSyncMessages::'workspace/didChangeWatchedFiles'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspDocumentSyncMessages::'workspace/didChangeWatchedFiles'"
+      },
+      "6": {
+       "props": {
+        "documentation": "The sysml/trust notification, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml/trust",
+        "qualifiedName": "SurfaceLsp::LspDocumentSyncMessages::'sysml/trust'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspDocumentSyncMessages::'sysml/trust'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The messages by which the editor tells the server about open text, files and trust.",
+   "geometry": {
+    "h": 218,
+    "w": 296,
+    "x": 269,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«item def»",
+   "label": "LspDocumentSyncMessages",
+   "props": {
+    "documentation": "The messages by which the editor tells the server about open text, files and trust.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "LspDocumentSyncMessages",
+    "qualifiedName": "SurfaceLsp::LspDocumentSyncMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "textDocument/definition : LspEntry",
+      "textDocument/references : LspEntry",
+      "textDocument/prepareRename : LspEntry",
+      "textDocument/rename : LspEntry",
+      "textDocument/hover : LspEntry",
+      "textDocument/completion : LspEntry",
+      "textDocument/formatting : LspEntry",
+      "textDocument/rangeFormatting : LspEntry",
+      "textDocument/inlayHint : LspEntry",
+      "textDocument/semanticTokens/full : LspEntry",
+      "textDocument/semanticTokens/range : LspEntry",
+      "textDocument/documentSymbol : LspEntry",
+      "workspace/symbol : LspEntry"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The textDocument/definition request, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "textDocument/definition",
+        "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/definition'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/definition'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The textDocument/references request, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "textDocument/references",
+        "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/references'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/references'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The textDocument/prepareRename request, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "textDocument/prepareRename",
+        "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/prepareRename'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/prepareRename'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The textDocument/rename request, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "textDocument/rename",
+        "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/rename'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/rename'"
+      },
+      "4": {
+       "props": {
+        "documentation": "The textDocument/hover request, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "textDocument/hover",
+        "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/hover'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/hover'"
+      },
+      "5": {
+       "props": {
+        "documentation": "The textDocument/completion request, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "textDocument/completion",
+        "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/completion'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/completion'"
+      },
+      "6": {
+       "props": {
+        "documentation": "The textDocument/formatting request, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "textDocument/formatting",
+        "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/formatting'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/formatting'"
+      },
+      "7": {
+       "props": {
+        "documentation": "The textDocument/rangeFormatting request, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "textDocument/rangeFormatting",
+        "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/rangeFormatting'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/rangeFormatting'"
+      },
+      "8": {
+       "props": {
+        "documentation": "The textDocument/inlayHint request, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "textDocument/inlayHint",
+        "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/inlayHint'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/inlayHint'"
+      },
+      "9": {
+       "props": {
+        "documentation": "The textDocument/semanticTokens/full request, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "textDocument/semanticTokens/full",
+        "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/semanticTokens/full'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/semanticTokens/full'"
+      },
+      "10": {
+       "props": {
+        "documentation": "The textDocument/semanticTokens/range request, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "textDocument/semanticTokens/range",
+        "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/semanticTokens/range'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/semanticTokens/range'"
+      },
+      "11": {
+       "props": {
+        "documentation": "The textDocument/documentSymbol request, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "textDocument/documentSymbol",
+        "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/documentSymbol'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'textDocument/documentSymbol'"
+      },
+      "12": {
+       "props": {
+        "documentation": "The workspace/symbol request, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "workspace/symbol",
+        "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'workspace/symbol'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests::'workspace/symbol'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The standard requests that give the editor hover, completion, navigation, rename, formatting, hints and colours.",
+   "geometry": {
+    "h": 330,
+    "w": 275,
+    "x": 605,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«item def»",
+   "label": "LspLanguageFeatureRequests",
+   "props": {
+    "documentation": "The standard requests that give the editor hover, completion, navigation, rename, formatting, hints and colours.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "LspLanguageFeatureRequests",
+    "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml/projects : LspEntry",
+      "sysml/unsaved : LspEntry",
+      "sysml/tool : LspEntry",
+      "sysml/applyOps : LspEntry",
+      "sysml/format : LspEntry",
+      "model/documents : LspEntry",
+      "model/tree : LspEntry",
+      "model/element : LspEntry",
+      "model/validate : LspEntry",
+      "model/plan : LspEntry",
+      "model/preview : LspEntry",
+      "model/diagram : LspEntry"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The sysml/projects request, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml/projects",
+        "qualifiedName": "SurfaceLsp::LspModelRequests::'sysml/projects'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspModelRequests::'sysml/projects'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The sysml/unsaved request, sent by local socket clients (the command line and the MCP bridge).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml/unsaved",
+        "qualifiedName": "SurfaceLsp::LspModelRequests::'sysml/unsaved'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspModelRequests::'sysml/unsaved'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The sysml/tool request, sent by the extension (through the VS Code language client) (the tool router and the requirements export); local socket clients (the command line and the MCP bridge) (sysml create, rename, delete, set, relate, tool, and sysml mcp).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml/tool",
+        "qualifiedName": "SurfaceLsp::LspModelRequests::'sysml/tool'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspModelRequests::'sysml/tool'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The sysml/applyOps request, sent by local socket clients (the command line and the MCP bridge): sysml apply and the bridge.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml/applyOps",
+        "qualifiedName": "SurfaceLsp::LspModelRequests::'sysml/applyOps'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspModelRequests::'sysml/applyOps'"
+      },
+      "4": {
+       "props": {
+        "documentation": "The sysml/format request, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml/format",
+        "qualifiedName": "SurfaceLsp::LspModelRequests::'sysml/format'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspModelRequests::'sysml/format'"
+      },
+      "5": {
+       "props": {
+        "documentation": "The model/documents request, sent by the extension (through the VS Code language client) (the model mirror that every view reads).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "model/documents",
+        "qualifiedName": "SurfaceLsp::LspModelRequests::'model/documents'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspModelRequests::'model/documents'"
+      },
+      "6": {
+       "props": {
+        "documentation": "The model/tree request, sent by the extension (through the VS Code language client) only through its test interface (rustTree, used by test/integration/rust-core.ts). The Model view is ModelTreeProvider over the mirror built from model/documents; the header of client/model-tree.ts that calls RustTreeProvider the Model view is out of date.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "model/tree",
+        "qualifiedName": "SurfaceLsp::LspModelRequests::'model/tree'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspModelRequests::'model/tree'"
+      },
+      "7": {
+       "props": {
+        "documentation": "The model/element request, sent by the extension (through the VS Code language client) only through its test interface (rustTree), as model/tree.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "model/element",
+        "qualifiedName": "SurfaceLsp::LspModelRequests::'model/element'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspModelRequests::'model/element'"
+      },
+      "8": {
+       "props": {
+        "documentation": "The model/validate request, sent by the extension (through the VS Code language client) only through its test interface (rustTree), as model/tree.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "model/validate",
+        "qualifiedName": "SurfaceLsp::LspModelRequests::'model/validate'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspModelRequests::'model/validate'"
+      },
+      "9": {
+       "props": {
+        "documentation": "The model/plan request, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "model/plan",
+        "qualifiedName": "SurfaceLsp::LspModelRequests::'model/plan'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspModelRequests::'model/plan'"
+      },
+      "10": {
+       "props": {
+        "documentation": "The model/preview request, sent by the extension (through the VS Code language client).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "model/preview",
+        "qualifiedName": "SurfaceLsp::LspModelRequests::'model/preview'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspModelRequests::'model/preview'"
+      },
+      "11": {
+       "props": {
+        "documentation": "The model/diagram request, sent by the extension (through the VS Code language client) only to log how long the server took when a diagram opens.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "model/diagram",
+        "qualifiedName": "SurfaceLsp::LspModelRequests::'model/diagram'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspModelRequests::'model/diagram'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The requests of this product that read, plan and change the model: sysml/* and model/*.",
+   "geometry": {
+    "h": 298,
+    "w": 255,
+    "x": 20,
+    "y": 390
+   },
+   "id": "n5",
+   "keyword": "«item def»",
+   "label": "LspModelRequests",
+   "props": {
+    "documentation": "The requests of this product that read, plan and change the model: sysml/* and model/*.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "LspModelRequests",
+    "qualifiedName": "SurfaceLsp::LspModelRequests"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "textDocument/publishDiagnostics : LspEntry",
+      "model/changed : LspEntry",
+      "window/showMessage : LspEntry",
+      "window/logMessage : LspEntry",
+      "client/registerCapability : LspEntry",
+      "sysml/applyPlan : LspEntry",
+      "sysml/uiTool : LspEntry"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The textDocument/publishDiagnostics notification, sent by the server.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "textDocument/publishDiagnostics",
+        "qualifiedName": "SurfaceLsp::LspServerMessages::'textDocument/publishDiagnostics'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspServerMessages::'textDocument/publishDiagnostics'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The model/changed notification, sent by the server.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "model/changed",
+        "qualifiedName": "SurfaceLsp::LspServerMessages::'model/changed'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspServerMessages::'model/changed'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The window/showMessage notification, sent by the server.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "window/showMessage",
+        "qualifiedName": "SurfaceLsp::LspServerMessages::'window/showMessage'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspServerMessages::'window/showMessage'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The window/logMessage notification, sent by the server.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "window/logMessage",
+        "qualifiedName": "SurfaceLsp::LspServerMessages::'window/logMessage'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspServerMessages::'window/logMessage'"
+      },
+      "4": {
+       "props": {
+        "documentation": "The client/registerCapability request, sent by the server (it registers its file watchers).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "client/registerCapability",
+        "qualifiedName": "SurfaceLsp::LspServerMessages::'client/registerCapability'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspServerMessages::'client/registerCapability'"
+      },
+      "5": {
+       "props": {
+        "documentation": "The sysml/applyPlan request, sent by the server, for a local socket client whose edit the editor must apply.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml/applyPlan",
+        "qualifiedName": "SurfaceLsp::LspServerMessages::'sysml/applyPlan'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspServerMessages::'sysml/applyPlan'"
+      },
+      "6": {
+       "props": {
+        "documentation": "The sysml/uiTool request, sent by the server, for a local socket client whose tool only the editor serves.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml/uiTool",
+        "qualifiedName": "SurfaceLsp::LspServerMessages::'sysml/uiTool'",
+        "type": "LspEntry"
+       },
+       "qualifiedName": "SurfaceLsp::LspServerMessages::'sysml/uiTool'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The messages the server sends to the editor.",
+   "geometry": {
+    "h": 218,
+    "w": 255,
+    "x": 315,
+    "y": 390
+   },
+   "id": "n6",
+   "keyword": "«item def»",
+   "label": "LspServerMessages",
+   "props": {
+    "documentation": "The messages the server sends to the editor.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "LspServerMessages",
+    "qualifiedName": "SurfaceLsp::LspServerMessages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "SurfaceLsp"
+}

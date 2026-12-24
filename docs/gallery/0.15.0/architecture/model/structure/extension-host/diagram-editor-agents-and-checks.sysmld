@@ -1,0 +1,264 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "ExtensionHostDiagramStructure::DiagramEditor",
+  "sources": [
+    "logical/structure/extension-host-diagram.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor",
+      "x": 20,
+      "y": 20,
+      "w": 796,
+      "h": 562
+    },
+    {
+      "id": "n2",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::diagramEditorPanel",
+      "x": 507,
+      "y": 420,
+      "w": 259,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::diagramFileIo",
+      "x": 507,
+      "y": 210,
+      "w": 189,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::diagramCommands",
+      "x": 52,
+      "y": 106,
+      "w": 257,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::diagramState",
+      "x": 507,
+      "y": 334,
+      "w": 185,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::diagramViewModel",
+      "x": 507,
+      "y": 506,
+      "w": 249,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::diagramAgentService",
+      "x": 30,
+      "y": 297,
+      "w": 279,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::diagramLint",
+      "x": 139,
+      "y": 502,
+      "w": 170,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e11",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::lintStateCalls",
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 244,
+          "y": 522
+        },
+        {
+          "x": 244,
+          "y": 398
+        },
+        {
+          "x": 527,
+          "y": 398
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::agentViewModelCalls",
+      "source": "n7",
+      "target": "n6",
+      "points": [
+        {
+          "x": 329,
+          "y": 361
+        },
+        {
+          "x": 353,
+          "y": 361
+        },
+        {
+          "x": 353,
+          "y": 528
+        },
+        {
+          "x": 527,
+          "y": 528
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::lintViewModelCalls",
+      "source": "n8",
+      "target": "n6",
+      "points": [
+        {
+          "x": 329,
+          "y": 556
+        },
+        {
+          "x": 527,
+          "y": 556
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::agentFileIoCalls",
+      "source": "n7",
+      "target": "n3",
+      "points": [
+        {
+          "x": 313,
+          "y": 317
+        },
+        {
+          "x": 313,
+          "y": 253
+        },
+        {
+          "x": 527,
+          "y": 253
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::commandsFileIoCalls",
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 329,
+          "y": 149
+        },
+        {
+          "x": 621.5,
+          "y": 149
+        },
+        {
+          "x": 621.5,
+          "y": 230
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::agentPanelCalls",
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 329,
+          "y": 345
+        },
+        {
+          "x": 721,
+          "y": 345
+        },
+        {
+          "x": 721,
+          "y": 440
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::crossingMeasureReads",
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 313,
+          "y": 522
+        },
+        {
+          "x": 313,
+          "y": 463
+        },
+        {
+          "x": 527,
+          "y": 463
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::commandsAgentCalls",
+      "source": "n4",
+      "target": "n7",
+      "points": [
+        {
+          "x": 200.5,
+          "y": 172
+        },
+        {
+          "x": 200.5,
+          "y": 317
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::agentStateCalls",
+      "source": "n7",
+      "target": "n5",
+      "points": [
+        {
+          "x": 329,
+          "y": 329
+        },
+        {
+          "x": 620,
+          "y": 329
+        },
+        {
+          "x": 620,
+          "y": 354
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do the agent tools and the diagram warnings work on an open diagram?\n7 more interfaces between these parts are drawn in: Diagram editor: Opening and drawing a diagram; Diagram editor: The commands of a diagram.\nThe code of the leaves is in: Code ownership: Diagram editor: Diagram editor panel, Diagram file IO, Diagram layout commands and Diagram navigation; Code ownership: Diagram editor: Diagram commands, Diagram state, Diagram view model and Diagram agent service; Code ownership: Diagram editor: Diagram lint.",
+    "title": "Diagram editor: Agent tools and warnings"
+  }
+}

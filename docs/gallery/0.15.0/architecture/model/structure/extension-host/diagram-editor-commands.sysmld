@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "ExtensionHostDiagramStructure::DiagramEditor",
+  "sources": [
+    "logical/structure/extension-host-diagram.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor",
+      "x": 20,
+      "y": 20,
+      "w": 870,
+      "h": 374
+    },
+    {
+      "id": "n2",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::diagramEditorPanel",
+      "x": 30,
+      "y": 212,
+      "w": 259,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::diagramLayoutCommands",
+      "x": 505,
+      "y": 106,
+      "w": 335,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::diagramNavigation",
+      "x": 35,
+      "y": 318,
+      "w": 249,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::diagramCommands",
+      "x": 31,
+      "y": 106,
+      "w": 257,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::diagramState",
+      "x": 580,
+      "y": 318,
+      "w": 185,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::diagramViewModel",
+      "x": 548,
+      "y": 212,
+      "w": 249,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e12",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::commandsNavigationCalls",
+      "source": "n5",
+      "target": "n4",
+      "points": [
+        {
+          "x": 51,
+          "y": 149
+        },
+        {
+          "x": 35,
+          "y": 149
+        },
+        {
+          "x": 35,
+          "y": 361
+        },
+        {
+          "x": 55,
+          "y": 361
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::commandsPanelCalls",
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 179.5,
+          "y": 172
+        },
+        {
+          "x": 179.5,
+          "y": 232
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::commandsStateCalls",
+      "source": "n5",
+      "target": "n6",
+      "points": [
+        {
+          "x": 308,
+          "y": 170
+        },
+        {
+          "x": 324,
+          "y": 170
+        },
+        {
+          "x": 324,
+          "y": 361
+        },
+        {
+          "x": 600,
+          "y": 361
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::commandsViewModelCalls",
+      "source": "n5",
+      "target": "n7",
+      "points": [
+        {
+          "x": 308,
+          "y": 154
+        },
+        {
+          "x": 336,
+          "y": 154
+        },
+        {
+          "x": 336,
+          "y": 263
+        },
+        {
+          "x": 568,
+          "y": 263
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::layoutCommandStateCalls",
+      "source": "n3",
+      "target": "n6",
+      "points": [
+        {
+          "x": 860,
+          "y": 149
+        },
+        {
+          "x": 876,
+          "y": 149
+        },
+        {
+          "x": 876,
+          "y": 361
+        },
+        {
+          "x": 785,
+          "y": 361
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::panelLayoutCommandCalls",
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 309,
+          "y": 255
+        },
+        {
+          "x": 541,
+          "y": 255
+        },
+        {
+          "x": 541,
+          "y": 172
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditor::layoutCommandViewModelCalls",
+      "source": "n3",
+      "target": "n7",
+      "points": [
+        {
+          "x": 692.5,
+          "y": 172
+        },
+        {
+          "x": 692.5,
+          "y": 232
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "Which parts run the diagram commands the user chooses?\n5 more interfaces between these parts are drawn in: Diagram editor: Opening and drawing a diagram.\nThe code of the leaves is in: Code ownership: Diagram editor: Diagram editor panel, Diagram file IO, Diagram layout commands and Diagram navigation; Code ownership: Diagram editor: Diagram commands, Diagram state, Diagram view model and Diagram agent service.",
+    "title": "Diagram editor: The commands of a diagram"
+  }
+}

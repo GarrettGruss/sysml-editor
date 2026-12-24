@@ -1,0 +1,202 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqPlanning::PlanningCapability",
+  "sources": [
+    "logical/requirements/planning.sysml",
+    "logical/structure/build-release.sysml",
+    "logical/structure/mcp-server.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqPlanning::PlanningCapability::ChangeInOnePullRequest",
+      "x": 471,
+      "y": 20,
+      "w": 247,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqPlanning::PlanningCapability::ChangeInSeveralPullRequests",
+      "x": 471,
+      "y": 160,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqPlanning::PlanningCapability::OpenRequirementsNameTheirIssue",
+      "x": 470,
+      "y": 437,
+      "w": 283,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqPlanning::PlanningCapability::ReleasedToolForPlanning",
+      "x": 470,
+      "y": 297,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "BuildReleaseStructure::Workflows",
+      "x": 25,
+      "y": 280,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "BuildReleaseStructure::PlanningScript",
+      "x": 20,
+      "y": 420,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "McpServerStructure::AgentGuides",
+      "x": 20,
+      "y": 37,
+      "w": 259,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::ReleasedToolForPlanning",
+          "BuildReleaseStructure::PlanningScript"
+        ]
+      },
+      "source": "n7",
+      "target": "n5",
+      "points": [
+        {
+          "x": 278,
+          "y": 453
+        },
+        {
+          "x": 294,
+          "y": 453
+        },
+        {
+          "x": 294,
+          "y": 363
+        },
+        {
+          "x": 470,
+          "y": 363
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::ReleasedToolForPlanning",
+          "BuildReleaseStructure::Workflows"
+        ]
+      },
+      "source": "n6",
+      "target": "n5",
+      "points": [
+        {
+          "x": 278,
+          "y": 330
+        },
+        {
+          "x": 470,
+          "y": 330
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::ChangeInOnePullRequest",
+          "McpServerStructure::AgentGuides"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 70
+        },
+        {
+          "x": 471,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::ChangeInSeveralPullRequests",
+          "McpServerStructure::AgentGuides"
+        ]
+      },
+      "source": "n8",
+      "target": "n3",
+      "points": [
+        {
+          "x": 150,
+          "y": 137
+        },
+        {
+          "x": 150,
+          "y": 210
+        },
+        {
+          "x": 471,
+          "y": 210
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::OpenRequirementsNameTheirIssue",
+          "BuildReleaseStructure::PlanningScript"
+        ]
+      },
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 278,
+          "y": 487
+        },
+        {
+          "x": 470,
+          "y": 487
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about changes and pull requests (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.",
+    "title": "Planning: changes and pull requests"
+  }
+}

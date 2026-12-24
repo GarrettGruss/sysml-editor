@@ -1,0 +1,416 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runInit"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "outcome : Envelope",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "printOutcome : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readOutcome"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readOutcome"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "typedInit : CommandArguments",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runInit"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "chooseExtensions : InitProjectCommand"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "askPhysicalPlan : PhysicalRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "chooseExtensions : InitProjectCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planPhysical : PlanPhysicalInit"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession flow",
+  "name": "physicalPlan : PhysicalReport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planPhysical : PlanPhysicalInit"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planPlanning : PlanPlanningInit"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession flow",
+  "name": "askResolution : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planPlanning : PlanPlanningInit"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "resolvePlans : ResolveInitPlans"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "resolvePlans : ResolveInitPlans"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "plansVerdict"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[plansHoldAndNoDryRun]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "plansVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "writeFiles : WriteInitFiles"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "name": "[not plansHoldAndNoDryRun]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "plansVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "printOutcome : WrapInEnvelope"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "writtenFiles : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "writeFiles : WriteInitFiles"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "printOutcome : WrapInEnvelope"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "sysml init chooses the extensions with --with and --without, or those that fit; each plans, the core resolves the plans without writing, and a refusal writes nothing. With --dry-run the plans are only printed. An extension that does not fit is skipped.",
+  "kind": "action def",
+  "name": "InitExtensionsFlow",
+  "owner": "FlowInitExtensions",
+  "qualifiedName": "FlowInitExtensions::InitExtensionsFlow"
+ },
+ "n10": {
+  "documentation": "The core writes the files one after the other, each beside its place and then renamed: the starter model, the files of the extensions and, last, sysml.toml with the added tables. So after a failure the command can be run again.",
+  "kind": "perform",
+  "name": "writeFiles",
+  "owner": "FlowInitExtensions::InitExtensionsFlow::rustCore",
+  "qualifiedName": "FlowInitExtensions::InitExtensionsFlow::rustCore::writeFiles",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "plansVerdict"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "printOutcome : WrapInEnvelope"
+   }
+  ],
+  "type": "FnRustCore::Manifests::WriteInitFiles"
+ },
+ "n11": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "runInit"
+   }
+  ]
+ },
+ "n12": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readOutcome"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "plansVerdict",
+  "owner": "FlowInitExtensions::InitExtensionsFlow",
+  "qualifiedName": "FlowInitExtensions::InitExtensionsFlow::plansVerdict",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "printOutcome : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "resolvePlans : ResolveInitPlans"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "writeFiles : WriteInitFiles"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler runs sysml init, optionally with --with, --without or --dry-run.",
+  "kind": "perform",
+  "name": "runInit",
+  "owner": "FlowInitExtensions::InitExtensionsFlow::modeler",
+  "qualifiedName": "FlowInitExtensions::InitExtensionsFlow::modeler::runInit",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "chooseExtensions : InitProjectCommand"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler reads for each extension which files and tables were written or kept, what a dry run would write, or why nothing was written.",
+  "kind": "perform",
+  "name": "readOutcome",
+  "owner": "FlowInitExtensions::InitExtensionsFlow::modeler",
+  "qualifiedName": "FlowInitExtensions::InitExtensionsFlow::modeler::readOutcome",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "printOutcome : WrapInEnvelope"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The command takes the extensions that fit the folder or are asked for and leaves out those named in --without.",
+  "kind": "perform",
+  "name": "chooseExtensions",
+  "owner": "FlowInitExtensions::InitExtensionsFlow::cli",
+  "qualifiedName": "FlowInitExtensions::InitExtensionsFlow::cli::chooseExtensions",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "planPhysical : PlanPhysicalInit"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "runInit"
+   }
+  ],
+  "type": "FnCli::Manifests::InitProjectCommand"
+ },
+ "n6": {
+  "documentation": "Planning always fits: it plans the skill sysml-planning at the root of the git repository, and names a personal copy that differs.",
+  "kind": "perform",
+  "name": "planPlanning",
+  "owner": "FlowInitExtensions::InitExtensionsFlow::cli",
+  "qualifiedName": "FlowInitExtensions::InitExtensionsFlow::cli::planPlanning",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "planPhysical : PlanPhysicalInit"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "resolvePlans : ResolveInitPlans"
+   }
+  ],
+  "type": "FnCli::Skills::PlanPlanningInit"
+ },
+ "n7": {
+  "documentation": "The command prints the steps of each extension as text or JSON; when a plan does not hold it says why, that nothing was written, and which --without leaves the extension out.",
+  "kind": "perform",
+  "name": "printOutcome",
+  "owner": "FlowInitExtensions::InitExtensionsFlow::cli",
+  "qualifiedName": "FlowInitExtensions::InitExtensionsFlow::cli::printOutcome",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "plansVerdict"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readOutcome"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "writeFiles : WriteInitFiles"
+   }
+  ],
+  "type": "FnCli::Commands::WrapInEnvelope"
+ },
+ "n8": {
+  "documentation": "The physical model fits when the folder has code: it plans the table [physical] with the languages and source folders it found, and the library file physical/Physical.sysml.",
+  "kind": "perform",
+  "name": "planPhysical",
+  "owner": "FlowInitExtensions::InitExtensionsFlow::sysmlPhysical",
+  "qualifiedName": "FlowInitExtensions::InitExtensionsFlow::sysmlPhysical::planPhysical",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "chooseExtensions : InitProjectCommand"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "planPlanning : PlanPlanningInit"
+   }
+  ],
+  "type": "FnSysmlPhysical::Running::PlanPhysicalInit"
+ },
+ "n9": {
+  "documentation": "The core checks every plan against the disk and sysml.toml: a file that differs is kept and reported, a path stays in the repository.",
+  "kind": "perform",
+  "name": "resolvePlans",
+  "owner": "FlowInitExtensions::InitExtensionsFlow::rustCore",
+  "qualifiedName": "FlowInitExtensions::InitExtensionsFlow::rustCore::resolvePlans",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "plansVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "planPlanning : PlanPlanningInit"
+   }
+  ],
+  "type": "FnRustCore::Manifests::ResolveInitPlans"
+ },
+ "pin:n5:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Manifests::InitProjectCommand",
+  "qualifiedName": "FnCli::Manifests::InitProjectCommand::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n5:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnCli::Manifests::InitProjectCommand",
+  "qualifiedName": "FnCli::Manifests::InitProjectCommand::commandArguments",
+  "type": "CommandArguments"
+ },
+ "pin:n7:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n7:envelope": {
+  "kind": "item",
+  "name": "envelope",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+  "type": "Envelope"
+ }
+}

@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence",
+  "sources": [
+    "logical/flows/behaviour-and-requirements.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::page"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::host"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::server"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::core"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::addIntent",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::editIntent",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::operation",
+      "source": "n4",
+      "target": "n5"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::plan",
+      "source": "n5",
+      "target": "n4"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::planAnswer",
+      "source": "n4",
+      "target": "n3"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence::viewModels",
+      "source": "n3",
+      "target": "n2"
+    }
+  ],
+  "frame": {
+    "kind": "sd",
+    "legend": "The modeler drags a new requirement from the Document view palette to a place between sections, and the requirement is written to the model text and saved.",
+    "title": "Sequence: Create requirement in document"
+  }
+}

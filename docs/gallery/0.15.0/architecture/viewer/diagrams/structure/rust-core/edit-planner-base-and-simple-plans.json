@@ -1,0 +1,303 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "renameMovePlanningToolkit",
+   "points": [
+    {
+     "x": 235,
+     "y": 239
+    },
+    {
+     "x": 467,
+     "y": 239
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "propertyEditsPlanningToolkit",
+   "points": [
+    {
+     "x": 238,
+     "y": 345
+    },
+    {
+     "x": 535,
+     "y": 345
+    },
+    {
+     "x": 535,
+     "y": 262
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "relationEditsPlanningToolkit",
+   "points": [
+    {
+     "x": 143.5,
+     "y": 156
+    },
+    {
+     "x": 143.5,
+     "y": 186
+    },
+    {
+     "x": 535,
+     "y": 186
+    },
+    {
+     "x": 535,
+     "y": 216
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e4",
+   "label": "diagramSyncModelAccess",
+   "points": [
+    {
+     "x": 569,
+     "y": 156
+    },
+    {
+     "x": 569,
+     "y": 216
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e5",
+   "label": "relationRefactoringCalls",
+   "points": [
+    {
+     "x": 98.25,
+     "y": 156
+    },
+    {
+     "x": 98.25,
+     "y": 216
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e6",
+   "label": "renameMoveDiagramUpdates",
+   "points": [
+    {
+     "x": 235,
+     "y": 218
+    },
+    {
+     "x": 459,
+     "y": 218
+    },
+    {
+     "x": 459,
+     "y": 156
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the simple plans use the base of the planner?\nThe code of the leaves is in: Code ownership: Edit planner: Plan core, Property edits, Rename move and Relation edits; Code ownership: Edit planner: Behaviour edits, Requirement edits and Diagram sync.",
+  "title": "Edit planner: The base and the simple plans"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Turns an operation on elements into a plan of text edits per file, without touching any file.",
+   "geometry": {
+    "h": 358,
+    "w": 683,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "EditPlanner",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Turns an operation on elements into a plan of text edits per file, without touching any file.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EditPlanner",
+    "qualifiedName": "RustCoreEditStructure::EditPlanner"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 136,
+    "x": 447,
+    "y": 196
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "planCore : PlanCore",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "planCore",
+    "qualifiedName": "RustCoreEditStructure::EditPlanner::planCore",
+    "type": "PlanCore"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 188,
+    "x": 30,
+    "y": 302
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "propertyEdits : PropertyEdits",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "propertyEdits",
+    "qualifiedName": "RustCoreEditStructure::EditPlanner::propertyEdits",
+    "type": "PropertyEdits"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 182,
+    "x": 33,
+    "y": 196
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "renameMove : RenameMove",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "renameMove",
+    "qualifiedName": "RustCoreEditStructure::EditPlanner::renameMove",
+    "type": "RenameMove"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 181,
+    "x": 33,
+    "y": 90
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "relationEdits : RelationEdits",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "relationEdits",
+    "qualifiedName": "RustCoreEditStructure::EditPlanner::relationEdits",
+    "type": "RelationEdits"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 183,
+    "x": 423,
+    "y": 90
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "diagramSync : DiagramSync",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramSync",
+    "qualifiedName": "RustCoreEditStructure::EditPlanner::diagramSync",
+    "type": "DiagramSync"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "RustCoreEditStructure::EditPlanner"
+}

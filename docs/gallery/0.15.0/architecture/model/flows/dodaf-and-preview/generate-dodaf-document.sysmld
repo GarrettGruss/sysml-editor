@@ -1,0 +1,531 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowDodafAndPreview::GenerateDodafDocumentFlow",
+  "sources": [
+    "logical/flows/dodaf-and-preview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow",
+      "x": 20,
+      "y": 20,
+      "w": 2037,
+      "h": 1144
+    },
+    {
+      "id": "n10",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::generate::addLibrary",
+      "x": 538,
+      "y": 1000,
+      "w": 250,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::generate::writeDocument",
+      "x": 532,
+      "y": 662,
+      "w": 263,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::router::routeCall",
+      "x": 916,
+      "y": 152,
+      "w": 246,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::plan::planViews",
+      "x": 1282,
+      "y": 496,
+      "w": 255,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::images::makeDiagrams",
+      "x": 1687,
+      "y": 509,
+      "w": 255,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::images::renderImages",
+      "x": 1693,
+      "y": 673,
+      "w": 243,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "locator": {
+        "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 208,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n17",
+      "locator": {
+        "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 723,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::libraryPresent",
+      "x": 643,
+      "y": 539,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::offerAnswer",
+      "x": 246,
+      "y": 1030,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::modeler::runCommand",
+      "x": 147,
+      "y": 168,
+      "w": 239,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::modeler::answerOffer",
+      "x": 136,
+      "y": 863,
+      "w": 260,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::modeler::seeReport",
+      "x": 146,
+      "y": 694,
+      "w": 241,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::generate::askAndCall",
+      "x": 548,
+      "y": 163,
+      "w": 231,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::generate::serveTool",
+      "x": 539,
+      "y": 324,
+      "w": 249,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::generate::offerLibrary",
+      "x": 536,
+      "y": 850,
+      "w": 255,
+      "h": 110,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.runCommand"
+        ]
+      },
+      "source": "n16",
+      "target": "n4",
+      "points": [
+        {
+          "x": 63,
+          "y": 238
+        },
+        {
+          "x": 167,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow",
+        "kind": "succession",
+        "ends": [
+          "generate.addLibrary"
+        ]
+      },
+      "source": "n3",
+      "target": "n10",
+      "points": [
+        {
+          "x": 306,
+          "y": 1070
+        },
+        {
+          "x": 558,
+          "y": 1070
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow",
+        "kind": "succession",
+        "ends": [
+          "done"
+        ]
+      },
+      "source": "n3",
+      "target": "n17",
+      "points": [
+        {
+          "x": 266,
+          "y": 1070
+        },
+        {
+          "x": 53,
+          "y": 1070
+        },
+        {
+          "x": 53,
+          "y": 769
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::runAgain",
+      "source": "n10",
+      "target": "n12",
+      "points": [
+        {
+          "x": 808,
+          "y": 1036
+        },
+        {
+          "x": 1059,
+          "y": 1036
+        },
+        {
+          "x": 1059,
+          "y": 304
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::diagramRequest",
+      "source": "n13",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1557,
+          "y": 579
+        },
+        {
+          "x": 1707,
+          "y": 579
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow",
+        "kind": "succession",
+        "ends": [
+          "images.makeDiagrams",
+          "images.renderImages"
+        ]
+      },
+      "source": "n14",
+      "target": "n15",
+      "points": [
+        {
+          "x": 1834.5,
+          "y": 629
+        },
+        {
+          "x": 1834.5,
+          "y": 693
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::builtDiagrams",
+      "source": "n15",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1713,
+          "y": 756
+        },
+        {
+          "x": 815,
+          "y": 756
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::report",
+      "source": "n11",
+      "target": "n6",
+      "points": [
+        {
+          "x": 552,
+          "y": 756
+        },
+        {
+          "x": 407,
+          "y": 756
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeReport",
+          "done"
+        ]
+      },
+      "source": "n6",
+      "target": "n17",
+      "points": [
+        {
+          "x": 166,
+          "y": 756
+        },
+        {
+          "x": 66,
+          "y": 756
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::generateCommand",
+      "source": "n4",
+      "target": "n7",
+      "points": [
+        {
+          "x": 406,
+          "y": 238
+        },
+        {
+          "x": 568,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::toolCall",
+      "source": "n7",
+      "target": "n12",
+      "points": [
+        {
+          "x": 799,
+          "y": 238
+        },
+        {
+          "x": 936,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::generateCall",
+      "source": "n12",
+      "target": "n8",
+      "points": [
+        {
+          "x": 952,
+          "y": 304
+        },
+        {
+          "x": 952,
+          "y": 410
+        },
+        {
+          "x": 808,
+          "y": 410
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow",
+        "kind": "succession",
+        "ends": [
+          "generate.serveTool",
+          "libraryPresent"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 683,
+          "y": 476
+        },
+        {
+          "x": 683,
+          "y": 559
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow",
+        "kind": "succession",
+        "ends": [
+          "plan.planViews"
+        ]
+      },
+      "source": "n2",
+      "target": "n13",
+      "points": [
+        {
+          "x": 703,
+          "y": 579
+        },
+        {
+          "x": 1302,
+          "y": 579
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow",
+        "kind": "succession",
+        "ends": [
+          "generate.offerLibrary"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 663,
+          "y": 579
+        },
+        {
+          "x": 524,
+          "y": 579
+        },
+        {
+          "x": 524,
+          "y": 892
+        },
+        {
+          "x": 556,
+          "y": 892
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow::missingLibrary",
+      "source": "n9",
+      "target": "n5",
+      "points": [
+        {
+          "x": 556,
+          "y": 925
+        },
+        {
+          "x": 416,
+          "y": 925
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowDodafAndPreview::GenerateDodafDocumentFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.answerOffer",
+          "offerAnswer"
+        ]
+      },
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 286,
+          "y": 967
+        },
+        {
+          "x": 286,
+          "y": 1050
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler generates the architecture description from a tagged model (SysML: Generate DoDAF Document): diagrams with their images, tables in Markdown and CSV, and one document file.",
+    "title": "Flow: Generate DoDAF document"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

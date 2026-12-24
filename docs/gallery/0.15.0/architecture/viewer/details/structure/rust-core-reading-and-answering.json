@@ -1,0 +1,236 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "modelSyntaxCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "model : Model"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "syntax : Syntax"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "analysisSyntaxCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "analysis : Analysis"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "syntax : Syntax"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "diagramsSyntaxCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagrams : Diagrams"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "syntax : Syntax"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "interface",
+  "name": "analysisModelCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "analysis : Analysis"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "model : Model"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "interface",
+  "name": "diagramsModelCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagrams : Diagrams"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "model : Model"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "interface",
+  "name": "projectModelCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "project : Project"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "model : Model"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "interface",
+  "name": "diagramsAnalysisCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagrams : Diagrams"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "analysis : Analysis"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The Rust library that holds everything about SysML text: it reads text into a syntax tree, keeps the model of all files, checks it, plans edits as text changes, formats, reads project manifests, handles diagram files and runs the agent tools. It reads the model, manifest and diagram files of a workspace itself and writes sysml.lock, the ID file and migrated diagram files. It has no user interface and knows nothing of VS Code or the language server protocol.",
+  "kind": "part def",
+  "name": "RustCore",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::RustCore"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "syntax",
+  "owner": "RustCoreStructure::RustCore",
+  "qualifiedName": "RustCoreStructure::RustCore::syntax",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "analysis : Analysis"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagrams : Diagrams"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "model : Model"
+   }
+  ],
+  "type": "Syntax"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "model",
+  "owner": "RustCoreStructure::RustCore",
+  "qualifiedName": "RustCoreStructure::RustCore::model",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "analysis : Analysis"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagrams : Diagrams"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "project : Project"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "syntax : Syntax"
+   }
+  ],
+  "type": "Model"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "analysis",
+  "owner": "RustCoreStructure::RustCore",
+  "qualifiedName": "RustCoreStructure::RustCore::'analysis'",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagrams : Diagrams"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "model : Model"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "syntax : Syntax"
+   }
+  ],
+  "type": "Analysis"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "project",
+  "owner": "RustCoreStructure::RustCore",
+  "qualifiedName": "RustCoreStructure::RustCore::project",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "model : Model"
+   }
+  ],
+  "type": "Project"
+ },
+ "n6": {
+  "kind": "part",
+  "name": "diagrams",
+  "owner": "RustCoreStructure::RustCore",
+  "qualifiedName": "RustCoreStructure::RustCore::diagrams",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "analysis : Analysis"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "model : Model"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "syntax : Syntax"
+   }
+  ],
+  "type": "Diagrams"
+ }
+}

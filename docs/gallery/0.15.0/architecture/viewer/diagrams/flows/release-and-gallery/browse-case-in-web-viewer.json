@@ -1,0 +1,1060 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 227
+    },
+    {
+     "x": 160,
+     "y": 227
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e10",
+   "points": [
+    {
+     "x": 701,
+     "y": 948
+    },
+    {
+     "x": 701,
+     "y": 988
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e11",
+   "label": "[elementHasDiagramInside]",
+   "points": [
+    {
+     "x": 721,
+     "y": 1008
+    },
+    {
+     "x": 740,
+     "y": 1008
+    },
+    {
+     "x": 740,
+     "y": 1068
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e12",
+   "label": "[not elementHasDiagramInside]",
+   "points": [
+    {
+     "x": 681,
+     "y": 1008
+    },
+    {
+     "x": 53,
+     "y": 1008
+    },
+    {
+     "x": 53,
+     "y": 1263
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e13",
+   "label": "drawInsideRequest : DiagramToDraw",
+   "points": [
+    {
+     "x": 831,
+     "y": 1131
+    },
+    {
+     "x": 1002,
+     "y": 1131
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession-flow",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e14",
+   "label": "screenInside : ScreenUpdate",
+   "points": [
+    {
+     "x": 1020,
+     "y": 1189
+    },
+    {
+     "x": 1020,
+     "y": 1252
+    },
+    {
+     "x": 393,
+     "y": 1252
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e15",
+   "points": [
+    {
+     "x": 164,
+     "y": 1276
+    },
+    {
+     "x": 66,
+     "y": 1276
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "openedLink : UserAction",
+   "points": [
+    {
+     "x": 396,
+     "y": 227
+    },
+    {
+     "x": 578,
+     "y": 227
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 701,
+     "y": 282
+    },
+    {
+     "x": 701,
+     "y": 322
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 701,
+     "y": 470
+    },
+    {
+     "x": 701,
+     "y": 510
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e5",
+   "label": "drawRequest : DiagramToDraw",
+   "points": [
+    {
+     "x": 829,
+     "y": 580
+    },
+    {
+     "x": 1011,
+     "y": 580
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e6",
+   "label": "screenDiagram : ScreenUpdate",
+   "points": [
+    {
+     "x": 1131,
+     "y": 650
+    },
+    {
+     "x": 1131,
+     "y": 674
+    },
+    {
+     "x": 279,
+     "y": 674
+    },
+    {
+     "x": 279,
+     "y": 698
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e7",
+   "label": "clickedNode : UserAction",
+   "points": [
+    {
+     "x": 399,
+     "y": 740
+    },
+    {
+     "x": 580,
+     "y": 740
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e8",
+   "label": "detailsShown : ScreenUpdate",
+   "points": [
+    {
+     "x": 580,
+     "y": 764
+    },
+    {
+     "x": 428,
+     "y": 764
+    },
+    {
+     "x": 428,
+     "y": 852
+    },
+    {
+     "x": 408,
+     "y": 852
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "markClicked : UserAction",
+   "points": [
+    {
+     "x": 408,
+     "y": 885
+    },
+    {
+     "x": 575,
+     "y": 885
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n11"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "A reader opens a case of the gallery in the browser, looks at its diagrams, selects an element and opens the diagram inside it, without VS Code.",
+  "title": "Flow: Browse case in web viewer"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page reads the address, loads the case's data files, draws the diagram with the editor's own drawing code, and on a click shows the details of the element and, when it has a diagram inside, opens it and writes the new address.",
+   "geometry": {
+    "h": 1342,
+    "w": 1318,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "BrowseCaseInWebViewerFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page reads the address, loads the case's data files, draws the diagram with the editor's own drawing code, and on a click shows the details of the element and, when it has a diagram inside, opens it and writes the new address.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "BrowseCaseInWebViewerFlow",
+    "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page selects the node, says what it is and shows its details as text.",
+   "geometry": {
+    "h": 84,
+    "w": 243,
+    "x": 560,
+    "y": 678
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "selectElement : SelectViewerItem",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer",
+    "path": "webViewer",
+    "type": "WebViewer"
+   },
+   "props": {
+    "documentation": "The page selects the node, says what it is and shows its details as text.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "selectElement",
+    "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer::selectElement",
+    "type": "FnWebViewer::Viewer::SelectViewerItem"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page reads from the manifest which diagrams lie inside the node, and where the reader came from. With none it selects the node and says that no diagram is inside it; its details stay on the screen.",
+   "geometry": {
+    "h": 126,
+    "w": 253,
+    "x": 555,
+    "y": 802
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "workOutLevels : NavigateViewerLevels",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer",
+    "path": "webViewer",
+    "type": "WebViewer"
+   },
+   "props": {
+    "documentation": "The page reads from the manifest which diagrams lie inside the node, and where the reader came from. With none it selects the node and says that no diagram is inside it; its details stay on the screen.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "workOutLevels",
+    "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer::workOutLevels",
+    "type": "FnWebViewer::Data::NavigateViewerLevels"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page opens the diagram inside the node, with a chooser when there are several, writes the new address into the history and gives the view model of that diagram to the drawing code.",
+   "geometry": {
+    "h": 126,
+    "w": 260,
+    "x": 551,
+    "y": 1048
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "openInside : OpenViewerLevel",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer",
+    "path": "webViewer",
+    "type": "WebViewer"
+   },
+   "props": {
+    "documentation": "The page opens the diagram inside the node, with a chooser when there are several, writes the new address into the history and gives the view model of that diagram to the drawing code.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "openInside",
+    "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer::openInside",
+    "type": "FnWebViewer::Viewer::OpenViewerLevel"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The drawing code lays out and draws the diagram as the editor does.",
+   "geometry": {
+    "h": 132,
+    "w": 239,
+    "x": 991,
+    "y": 498
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "drawDiagram : DrawDiagram",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::diagramWebview",
+    "path": "diagramWebview",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The drawing code lays out and draws the diagram as the editor does.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "drawDiagram",
+    "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::diagramWebview::drawDiagram",
+    "type": "FnDiagramWebview::Drawing::DrawDiagram"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The drawing code draws the diagram inside.",
+   "geometry": {
+    "h": 116,
+    "w": 256,
+    "x": 982,
+    "y": 1053
+   },
+   "id": "n14",
+   "keyword": "«perform»",
+   "label": "drawInsideDiagram : DrawDiagram",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::diagramWebview",
+    "path": "diagramWebview",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The drawing code draws the diagram inside.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "drawInsideDiagram",
+    "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::diagramWebview::drawInsideDiagram",
+    "type": "FnDiagramWebview::Drawing::DrawDiagram"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 197
+   },
+   "id": "n15",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 1243
+   },
+   "id": "n16",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 661,
+    "y": 968
+   },
+   "id": "n2",
+   "label": "insideCheck",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "insideCheck",
+    "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::insideCheck"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The reader follows a link to a case and a diagram of the gallery.",
+   "geometry": {
+    "h": 84,
+    "w": 236,
+    "x": 140,
+    "y": 165
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "openLink",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The reader follows a link to a case and a diagram of the gallery.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "openLink",
+    "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler::openLink"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The reader sees the diagram and clicks a node: a plain click only selects it.",
+   "geometry": {
+    "h": 84,
+    "w": 241,
+    "x": 138,
+    "y": 678
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "seeAndClickNode",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The reader sees the diagram and clicks a node: a plain click only selects it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeAndClickNode",
+    "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler::seeAndClickNode"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The reader clicks the small mark on the node, or presses Enter on the selected node, to open the diagram inside it.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 128,
+    "y": 815
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "openMark",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The reader clicks the small mark on the node, or presses Enter on the selected node, to open the diagram inside it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "openMark",
+    "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler::openMark"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The reader sees the diagram inside the node, with the path above it.",
+   "geometry": {
+    "h": 84,
+    "w": 229,
+    "x": 144,
+    "y": 1214
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "readInsideDiagram",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The reader sees the diagram inside the node, with the path above it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readInsideDiagram",
+    "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler::readInsideDiagram"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page reads the case, the diagram and the item from the address.",
+   "geometry": {
+    "h": 110,
+    "w": 247,
+    "x": 558,
+    "y": 152
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "readAddress : ResolveViewerAddress",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer",
+    "path": "webViewer",
+    "type": "WebViewer"
+   },
+   "props": {
+    "documentation": "The page reads the case, the diagram and the item from the address.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readAddress",
+    "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer::readAddress",
+    "type": "FnWebViewer::Data::ResolveViewerAddress"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page reads the manifest of the case, which lists its diagrams, and the files of the diagram, from its own site.",
+   "geometry": {
+    "h": 148,
+    "w": 248,
+    "x": 557,
+    "y": 302
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "loadCase : LoadViewerData",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer",
+    "path": "webViewer",
+    "type": "WebViewer"
+   },
+   "props": {
+    "documentation": "The page reads the manifest of the case, which lists its diagrams, and the files of the diagram, from its own site.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "loadCase",
+    "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer::loadCase",
+    "type": "FnWebViewer::Data::LoadViewerData"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page gives the view model to the drawing code and lets the reader pan, zoom and select.",
+   "geometry": {
+    "h": 148,
+    "w": 255,
+    "x": 554,
+    "y": 490
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "showDiagram : ViewDiagramReadOnly",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer",
+    "path": "webViewer",
+    "type": "WebViewer"
+   },
+   "props": {
+    "documentation": "The page gives the view model to the drawing code and lets the reader pan, zoom and select.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "showDiagram",
+    "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer::showDiagram",
+    "type": "FnWebViewer::Viewer::ViewDiagramReadOnly"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:diagramLevels",
+   "inherited": {
+    "from": "FnWebViewer::Data::NavigateViewerLevels"
+   },
+   "label": "diagramLevels",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnWebViewer::Data::NavigateViewerLevels::diagramLevels",
+    "type": "DiagramLevels"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramLevels",
+    "qualifiedName": "FnWebViewer::Data::NavigateViewerLevels::diagramLevels",
+    "type": "DiagramLevels"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramLevels : DiagramLevels (inherited from NavigateViewerLevels)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:diagramLevels",
+   "inherited": {
+    "from": "FnWebViewer::Viewer::OpenViewerLevel"
+   },
+   "label": "diagramLevels",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnWebViewer::Viewer::OpenViewerLevel::diagramLevels",
+    "type": "DiagramLevels"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramLevels",
+    "qualifiedName": "FnWebViewer::Viewer::OpenViewerLevel::diagramLevels",
+    "type": "DiagramLevels"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in diagramLevels : DiagramLevels (inherited from OpenViewerLevel)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:renderRequest",
+   "inherited": {
+    "from": "FnDiagramWebview::Drawing::DrawDiagram"
+   },
+   "label": "renderRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::renderRequest",
+    "type": "RenderRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "renderRequest",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::renderRequest",
+    "type": "RenderRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in renderRequest : RenderRequest (inherited from DrawDiagram)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:drawnDiagram",
+   "inherited": {
+    "from": "FnDiagramWebview::Drawing::DrawDiagram"
+   },
+   "label": "drawnDiagram",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::drawnDiagram",
+    "shownType": "DrawnDiagram",
+    "type": "InterfacesL1::DrawnDiagram"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "drawnDiagram",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::drawnDiagram",
+    "type": "InterfacesL1::DrawnDiagram"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out drawnDiagram : InterfacesL1::DrawnDiagram (inherited from DrawDiagram)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:renderRequest",
+   "inherited": {
+    "from": "FnDiagramWebview::Drawing::DrawDiagram"
+   },
+   "label": "renderRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::renderRequest",
+    "type": "RenderRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "renderRequest",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::renderRequest",
+    "type": "RenderRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in renderRequest : RenderRequest (inherited from DrawDiagram)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:drawnDiagram",
+   "inherited": {
+    "from": "FnDiagramWebview::Drawing::DrawDiagram"
+   },
+   "label": "drawnDiagram",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::drawnDiagram",
+    "shownType": "DrawnDiagram",
+    "type": "InterfacesL1::DrawnDiagram"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "drawnDiagram",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::drawnDiagram",
+    "type": "InterfacesL1::DrawnDiagram"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out drawnDiagram : InterfacesL1::DrawnDiagram (inherited from DrawDiagram)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:viewerAddress",
+   "inherited": {
+    "from": "FnWebViewer::Data::ResolveViewerAddress"
+   },
+   "label": "viewerAddress",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnWebViewer::Data::ResolveViewerAddress::viewerAddress",
+    "type": "ViewerAddress"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "viewerAddress",
+    "qualifiedName": "FnWebViewer::Data::ResolveViewerAddress::viewerAddress",
+    "type": "ViewerAddress"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in viewerAddress : ViewerAddress (inherited from ResolveViewerAddress)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:viewerAddress",
+   "inherited": {
+    "from": "FnWebViewer::Data::LoadViewerData"
+   },
+   "label": "viewerAddress",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnWebViewer::Data::LoadViewerData::viewerAddress",
+    "type": "ViewerAddress"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "viewerAddress",
+    "qualifiedName": "FnWebViewer::Data::LoadViewerData::viewerAddress",
+    "type": "ViewerAddress"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in viewerAddress : ViewerAddress (inherited from LoadViewerData)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:viewerData",
+   "inherited": {
+    "from": "FnWebViewer::Data::LoadViewerData"
+   },
+   "label": "viewerData",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnWebViewer::Data::LoadViewerData::viewerData",
+    "type": "ViewerCaseFiles"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "viewerData",
+    "qualifiedName": "FnWebViewer::Data::LoadViewerData::viewerData",
+    "type": "ViewerCaseFiles"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out viewerData : ViewerCaseFiles (inherited from LoadViewerData)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:diagramViewModel",
+   "inherited": {
+    "from": "FnWebViewer::Viewer::ViewDiagramReadOnly"
+   },
+   "label": "diagramViewModel",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnWebViewer::Viewer::ViewDiagramReadOnly::diagramViewModel",
+    "type": "DiagramToDraw"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramViewModel",
+    "qualifiedName": "FnWebViewer::Viewer::ViewDiagramReadOnly::diagramViewModel",
+    "type": "DiagramToDraw"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramViewModel : DiagramToDraw (inherited from ViewDiagramReadOnly)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:drawnDiagram",
+   "inherited": {
+    "from": "FnWebViewer::Viewer::ViewDiagramReadOnly"
+   },
+   "label": "drawnDiagram",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnWebViewer::Viewer::ViewDiagramReadOnly::drawnDiagram",
+    "type": "DrawnDiagram"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "drawnDiagram",
+    "qualifiedName": "FnWebViewer::Viewer::ViewDiagramReadOnly::drawnDiagram",
+    "type": "DrawnDiagram"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in drawnDiagram : DrawnDiagram (inherited from ViewDiagramReadOnly)"
+  }
+ ],
+ "root": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow",
+ "swimlanes": true
+}

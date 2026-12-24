@@ -1,0 +1,505 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDiagramEditor::DiagramEditorCapability::DiagramEditorOpensDiagramFiles",
+  "sources": [
+    "logical/requirements/diagram-editor.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host-diagram.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::DiagramEditorOpensDiagramFiles",
+      "x": 472,
+      "y": 649,
+      "w": 276,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::SequenceView",
+      "x": 472,
+      "y": 509,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::StateTransitionView",
+      "x": 472,
+      "y": 205,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::SupportedDiagramKinds",
+      "x": 472,
+      "y": 789,
+      "w": 238,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::UseCasesInTheGeneralView",
+      "x": 472,
+      "y": 65,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "DiagramWebviewStructure::AutoLayout",
+      "x": 51,
+      "y": 526,
+      "w": 229,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 30,
+      "y": 20,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ExtensionHostDiagramStructure::DiagramCommands",
+      "x": 23,
+      "y": 823,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditorPanel",
+      "x": 20,
+      "y": 666,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ExtensionHostDiagramStructure::DiagramState",
+      "x": 20,
+      "y": 963,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ExtensionHostDiagramStructure::DiagramViewModel",
+      "x": 24,
+      "y": 386,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::ActionFlowView",
+      "x": 472,
+      "y": 345,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::DiagramRootRules",
+      "x": 472,
+      "y": 946,
+      "w": 259,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DiagramEditorOpensDiagramFiles",
+          "ExtensionHostDiagramStructure::DiagramEditorPanel"
+        ]
+      },
+      "source": "n5",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 716
+        },
+        {
+          "x": 472,
+          "y": 716
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::StateTransitionView",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n3",
+      "target": "n11",
+      "points": [
+        {
+          "x": 249,
+          "y": 120
+        },
+        {
+          "x": 249,
+          "y": 221
+        },
+        {
+          "x": 472,
+          "y": 221
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::SupportedDiagramKinds",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n7",
+      "target": "n12",
+      "points": [
+        {
+          "x": 280,
+          "y": 470
+        },
+        {
+          "x": 296,
+          "y": 470
+        },
+        {
+          "x": 296,
+          "y": 545
+        },
+        {
+          "x": 412,
+          "y": 545
+        },
+        {
+          "x": 412,
+          "y": 823
+        },
+        {
+          "x": 472,
+          "y": 823
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::SupportedDiagramKinds",
+          "ExtensionHostDiagramStructure::DiagramCommands"
+        ]
+      },
+      "source": "n4",
+      "target": "n12",
+      "points": [
+        {
+          "x": 280,
+          "y": 856
+        },
+        {
+          "x": 472,
+          "y": 856
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::UseCasesInTheGeneralView",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n7",
+      "target": "n13",
+      "points": [
+        {
+          "x": 264,
+          "y": 386
+        },
+        {
+          "x": 264,
+          "y": 149
+        },
+        {
+          "x": 472,
+          "y": 149
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::UseCasesInTheGeneralView",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n3",
+      "target": "n13",
+      "points": [
+        {
+          "x": 280,
+          "y": 95
+        },
+        {
+          "x": 472,
+          "y": 95
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DiagramEditorOpensDiagramFiles",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n7",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 460
+        },
+        {
+          "x": 306,
+          "y": 460
+        },
+        {
+          "x": 306,
+          "y": 514
+        },
+        {
+          "x": 422,
+          "y": 514
+        },
+        {
+          "x": 422,
+          "y": 683
+        },
+        {
+          "x": 472,
+          "y": 683
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::ActionFlowView",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n7",
+      "target": "n8",
+      "points": [
+        {
+          "x": 280,
+          "y": 420
+        },
+        {
+          "x": 472,
+          "y": 420
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::ActionFlowView",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n3",
+      "target": "n8",
+      "points": [
+        {
+          "x": 155,
+          "y": 120
+        },
+        {
+          "x": 155,
+          "y": 361
+        },
+        {
+          "x": 472,
+          "y": 361
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DiagramRootRules",
+          "ExtensionHostDiagramStructure::DiagramCommands"
+        ]
+      },
+      "source": "n4",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 907
+        },
+        {
+          "x": 602,
+          "y": 907
+        },
+        {
+          "x": 602,
+          "y": 946
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DiagramRootRules",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n6",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 1013
+        },
+        {
+          "x": 472,
+          "y": 1013
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::SequenceView",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n7",
+      "target": "n10",
+      "points": [
+        {
+          "x": 280,
+          "y": 452
+        },
+        {
+          "x": 600,
+          "y": 452
+        },
+        {
+          "x": 600,
+          "y": 509
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::SequenceView",
+          "DiagramWebviewStructure::AutoLayout"
+        ]
+      },
+      "source": "n2",
+      "target": "n10",
+      "points": [
+        {
+          "x": 280,
+          "y": 576
+        },
+        {
+          "x": 472,
+          "y": 576
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::StateTransitionView",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n7",
+      "target": "n11",
+      "points": [
+        {
+          "x": 280,
+          "y": 402
+        },
+        {
+          "x": 306,
+          "y": 402
+        },
+        {
+          "x": 306,
+          "y": 272
+        },
+        {
+          "x": 472,
+          "y": 272
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about opening a diagram and the kinds of view (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+    "title": "Diagram editor: opening a diagram and the kinds of view"
+  }
+}

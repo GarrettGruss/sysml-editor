@@ -1,0 +1,218 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SystemStructure::SysMLEditor",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SystemStructure::SysMLEditor",
+      "x": 20,
+      "y": 20,
+      "w": 1187,
+      "h": 376
+    },
+    {
+      "id": "n2",
+      "ref": "SystemStructure::SysMLEditor::rustCore",
+      "x": 905,
+      "y": 106,
+      "w": 252,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SystemStructure::SysMLEditor::languageServer",
+      "x": 470,
+      "y": 106,
+      "w": 254,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SystemStructure::SysMLEditor::cli",
+      "x": 39,
+      "y": 266,
+      "w": 242,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SystemStructure::SysMLEditor::sysmlPhysical",
+      "x": 472,
+      "y": 266,
+      "w": 251,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SystemStructure::SysMLEditor::extensionHost",
+      "x": 30,
+      "y": 106,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "SystemStructure::SysMLEditor::cliCoreCalls",
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 180,
+          "y": 286
+        },
+        {
+          "x": 180,
+          "y": 256
+        },
+        {
+          "x": 988,
+          "y": 256
+        },
+        {
+          "x": 988,
+          "y": 226
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "SystemStructure::SysMLEditor::cliServerCalls",
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 301,
+          "y": 311
+        },
+        {
+          "x": 395.5,
+          "y": 311
+        },
+        {
+          "x": 395.5,
+          "y": 176
+        },
+        {
+          "x": 490,
+          "y": 176
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "SystemStructure::SysMLEditor::cliPhysicalCalls",
+      "source": "n4",
+      "target": "n5",
+      "points": [
+        {
+          "x": 301,
+          "y": 336
+        },
+        {
+          "x": 492,
+          "y": 336
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "SystemStructure::SysMLEditor::commandLineInvocation",
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 119.5,
+          "y": 226
+        },
+        {
+          "x": 119.5,
+          "y": 286
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "SystemStructure::SysMLEditor::serverCoreCalls",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 744,
+          "y": 176
+        },
+        {
+          "x": 925,
+          "y": 176
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "SystemStructure::SysMLEditor::serverPhysicalCalls",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 617.5,
+          "y": 226
+        },
+        {
+          "x": 617.5,
+          "y": 286
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "SystemStructure::SysMLEditor::physicalCoreCalls",
+      "source": "n5",
+      "target": "n2",
+      "points": [
+        {
+          "x": 743,
+          "y": 336
+        },
+        {
+          "x": 1051,
+          "y": 336
+        },
+        {
+          "x": 1051,
+          "y": 226
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "SystemStructure::SysMLEditor::languageServerProtocol",
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 309,
+          "y": 151
+        },
+        {
+          "x": 490,
+          "y": 151
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How does text editing in VS Code reach the model, and how does the command line?",
+    "title": "Text, server and command line"
+  }
+}

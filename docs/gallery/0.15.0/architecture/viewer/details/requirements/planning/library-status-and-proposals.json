@@ -1,0 +1,186 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanningScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-01> PlanningLibrary"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanningScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-02> StatusOfTheWorkOnAnElement"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentGuides"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-03> AProposalEditsTheModelItself"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanningScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-03> AProposalEditsTheModelItself"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanningScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-12> OpenWork"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The library package `Planning` SHALL define the item type `Artifact`. Status, reason and issue SHALL be the standard `StatusInfo`, `Rationale` and `Issue`. A requirement SHALL need no type of this library.",
+  "kind": "requirement",
+  "name": "PlanningLibrary",
+  "owner": "ReqPlanning::PlanningCapability",
+  "qualifiedName": "ReqPlanning::PlanningCapability::PlanningLibrary",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanningScript"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The status `open` SHALL say that a requirement, new or with a new text, is not true yet. The status `done` on a requirement SHALL say that it is built and that its evidence is named. A requirement without a status SHALL be in force. A nested requirement without its own status SHALL have that of its owner.",
+  "kind": "requirement",
+  "name": "StatusOfTheWorkOnAnElement",
+  "owner": "ReqPlanning::PlanningCapability",
+  "qualifiedName": "ReqPlanning::PlanningCapability::StatusOfTheWorkOnAnElement",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanningScript"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "A proposal SHALL be a pull request that changes the SysML in place: a new requirement at its final place, a new text in `doc`, a removed requirement deleted. What is not true yet SHALL have the status `open`. The model SHALL NOT hold an earlier or a later text beside the present one; earlier texts, differences and undoing SHALL come from git.",
+  "kind": "requirement",
+  "name": "AProposalEditsTheModelItself",
+  "owner": "ReqPlanning::PlanningCapability",
+  "qualifiedName": "ReqPlanning::PlanningCapability::AProposalEditsTheModelItself",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentGuides"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanningScript"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The planning script SHALL list the open requirements by issue, and the ADRs that are not confirmed. The list SHALL be computed from the repository without a network and be available as Markdown.",
+  "kind": "requirement",
+  "name": "OpenWork",
+  "owner": "ReqPlanning::PlanningCapability",
+  "qualifiedName": "ReqPlanning::PlanningCapability::OpenWork",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanningScript"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The planning script plan.py and the library of planned work. The script lists the open requirements and scenarios by issue and the decision records that are proposed, and checks the rules of planned work on a temporary copy of the model with the released sysml. CI runs the check; a person or an agent runs the list.",
+  "kind": "part def",
+  "name": "PlanningScript",
+  "owner": "BuildReleaseStructure",
+  "qualifiedName": "BuildReleaseStructure::PlanningScript",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-01> PlanningLibrary"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-02> StatusOfTheWorkOnAnElement"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-03> AProposalEditsTheModelItself"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-12> OpenWork"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing, and planning, which holds the rules for proposing, building, finishing and dropping a change of a requirement), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+  "kind": "part def",
+  "name": "AgentGuides",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::AgentGuides",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-03> AProposalEditsTheModelItself"
+   }
+  ]
+ }
+}

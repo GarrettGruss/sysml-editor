@@ -1,0 +1,1054 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 311,
+     "y": 580
+    },
+    {
+     "x": 351,
+     "y": 580
+    },
+    {
+     "x": 351,
+     "y": 440
+    },
+    {
+     "x": 572,
+     "y": 440
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 316,
+     "y": 936
+    },
+    {
+     "x": 552,
+     "y": 936
+    },
+    {
+     "x": 552,
+     "y": 1000
+    },
+    {
+     "x": 928,
+     "y": 1000
+    },
+    {
+     "x": 928,
+     "y": 1128
+    },
+    {
+     "x": 912,
+     "y": 1128
+    },
+    {
+     "x": 912,
+     "y": 1200
+    },
+    {
+     "x": 819,
+     "y": 1200
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 316,
+     "y": 1096
+    },
+    {
+     "x": 472,
+     "y": 1096
+    },
+    {
+     "x": 472,
+     "y": 1200
+    },
+    {
+     "x": 581,
+     "y": 1200
+    }
+   ],
+   "resolved": true,
+   "source": "n19",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 300,
+     "y": 1116
+    },
+    {
+     "x": 300,
+     "y": 1168
+    },
+    {
+     "x": 328,
+     "y": 1168
+    },
+    {
+     "x": 328,
+     "y": 1176
+    },
+    {
+     "x": 440,
+     "y": 1176
+    },
+    {
+     "x": 440,
+     "y": 1528
+    },
+    {
+     "x": 573,
+     "y": 1528
+    }
+   ],
+   "resolved": true,
+   "source": "n19",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 314,
+     "y": 710
+    },
+    {
+     "x": 552,
+     "y": 710
+    },
+    {
+     "x": 552,
+     "y": 672
+    },
+    {
+     "x": 912,
+     "y": 672
+    },
+    {
+     "x": 912,
+     "y": 112
+    },
+    {
+     "x": 834,
+     "y": 112
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 311,
+     "y": 540
+    },
+    {
+     "x": 327,
+     "y": 540
+    },
+    {
+     "x": 327,
+     "y": 82
+    },
+    {
+     "x": 566,
+     "y": 82
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 58,
+     "y": 704
+    },
+    {
+     "x": 40,
+     "y": 704
+    },
+    {
+     "x": 40,
+     "y": 280
+    },
+    {
+     "x": 508,
+     "y": 280
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 311,
+     "y": 560
+    },
+    {
+     "x": 339,
+     "y": 560
+    },
+    {
+     "x": 339,
+     "y": 246
+    },
+    {
+     "x": 508,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e17",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 268,
+     "y": 1116
+    },
+    {
+     "x": 268,
+     "y": 1152
+    },
+    {
+     "x": 456,
+     "y": 1152
+    },
+    {
+     "x": 456,
+     "y": 1360
+    },
+    {
+     "x": 556,
+     "y": 1360
+    }
+   ],
+   "resolved": true,
+   "source": "n19",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e18",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 186,
+     "y": 952
+    },
+    {
+     "x": 186,
+     "y": 984
+    },
+    {
+     "x": 502,
+     "y": 984
+    },
+    {
+     "x": 502,
+     "y": 1016
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e19",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 316,
+     "y": 1066
+    },
+    {
+     "x": 486,
+     "y": 1066
+    }
+   ],
+   "resolved": true,
+   "source": "n19",
+   "style": "satisfy",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 314,
+     "y": 735
+    },
+    {
+     "x": 336,
+     "y": 735
+    },
+    {
+     "x": 336,
+     "y": 640
+    },
+    {
+     "x": 848,
+     "y": 640
+    },
+    {
+     "x": 848,
+     "y": 440
+    },
+    {
+     "x": 828,
+     "y": 440
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 688
+    },
+    {
+     "x": 280,
+     "y": 632
+    },
+    {
+     "x": 320,
+     "y": 632
+    },
+    {
+     "x": 320,
+     "y": 608
+    },
+    {
+     "x": 572,
+     "y": 608
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 311,
+     "y": 600
+    },
+    {
+     "x": 363,
+     "y": 600
+    },
+    {
+     "x": 363,
+     "y": 574
+    },
+    {
+     "x": 572,
+     "y": 574
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 314,
+     "y": 760
+    },
+    {
+     "x": 442,
+     "y": 760
+    },
+    {
+     "x": 442,
+     "y": 744
+    },
+    {
+     "x": 570,
+     "y": 744
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 316,
+     "y": 872
+    },
+    {
+     "x": 552,
+     "y": 872
+    },
+    {
+     "x": 552,
+     "y": 768
+    },
+    {
+     "x": 570,
+     "y": 768
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 572,
+     "y": 1688
+    },
+    {
+     "x": 424,
+     "y": 1688
+    },
+    {
+     "x": 424,
+     "y": 1368
+    },
+    {
+     "x": 360,
+     "y": 1368
+    },
+    {
+     "x": 360,
+     "y": 1264
+    },
+    {
+     "x": 315,
+     "y": 1264
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 573,
+     "y": 1886
+    },
+    {
+     "x": 186,
+     "y": 1886
+    },
+    {
+     "x": 186,
+     "y": 1444
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 316,
+     "y": 902
+    },
+    {
+     "x": 573,
+     "y": 902
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n7"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about diagram swimlanes, and which parts do it?\nDSW: Swimlanes in action diagrams: how actions are grouped into lanes by the part that performs them, and how lanes are drawn, edited and stored.\nLeft out because they only share the work: Auto layout, Diagram commands",
+  "title": "Diagram swimlanes"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A variation SHALL list the variants that are not drawn as nodes in a `variants` compartment. A variant drawn as a node SHALL be joined to its drawn variation by the variant membership line of the standard: solid, with a circled plus at the variation.",
+   "geometry": {
+    "h": 100,
+    "w": 268,
+    "x": 566,
+    "y": 32
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<DSW-09> VariantsAreTiedToTheirVariation",
+   "props": {
+    "documentation": "A variation SHALL list the variants that are not drawn as nodes in a `variants` compartment. A variant drawn as a node SHALL be joined to its drawn variation by the variant membership line of the standard: solid, with a circled plus at the variation.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "VariantsAreTiedToTheirVariation",
+    "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::VariantsAreTiedToTheirVariation",
+    "shortName": "DSW-09"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "An occurrence SHALL list the time slices and snapshots that are not drawn as nodes in `timeslices` and `snapshots` compartments. One drawn as a node SHALL be joined to its drawn direct owner by the portion line of the standard: solid, with a notched disc at the owner.",
+   "geometry": {
+    "h": 100,
+    "w": 384,
+    "x": 508,
+    "y": 196
+   },
+   "id": "n11",
+   "keyword": "«requirement»",
+   "label": "<DSW-10> TimeSlicesAndSnapshotsAreTiedToTheirOccurrence",
+   "props": {
+    "documentation": "An occurrence SHALL list the time slices and snapshots that are not drawn as nodes in `timeslices` and `snapshots` compartments. One drawn as a node SHALL be joined to its drawn direct owner by the portion line of the standard: solid, with a notched disc at the owner.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TimeSlicesAndSnapshotsAreTiedToTheirOccurrence",
+    "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::TimeSlicesAndSnapshotsAreTiedToTheirOccurrence",
+    "shortName": "DSW-10"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Reading a diagram with a tool SHALL list the variant and portion lines with their kind. They SHALL NOT be saved in the diagram file as elements of the diagram.",
+   "geometry": {
+    "h": 100,
+    "w": 288,
+    "x": 556,
+    "y": 1344
+   },
+   "id": "n12",
+   "keyword": "«requirement»",
+   "label": "<DSW-11> DerivedLinesAreReportedNotStored",
+   "props": {
+    "documentation": "Reading a diagram with a tool SHALL list the variant and portion lines with their kind. They SHALL NOT be saved in the diagram file as elements of the diagram.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DerivedLinesAreReportedNotStored",
+    "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::DerivedLinesAreReportedNotStored",
+    "shortName": "DSW-11"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Adding a step to an Action Flow view (the tools, a drop from the tree, Expose) SHALL place it in the node of its nearest shown owning action, else in the root's frame, when the root owns or inherits the step, directly or through part usages: the rule by which a new view places it. A step of a part that the root does not own SHALL stay outside the root. Adding SHALL NOT move nodes already on the diagram.",
+   "geometry": {
+    "h": 100,
+    "w": 427,
+    "x": 486,
+    "y": 1016
+   },
+   "id": "n13",
+   "keyword": "«requirement»",
+   "label": "<DSW-12> AStepThatBelongsToTheRootIsAddedInsideTheRootSFrame",
+   "props": {
+    "documentation": "Adding a step to an Action Flow view (the tools, a drop from the tree, Expose) SHALL place it in the node of its nearest shown owning action, else in the root's frame, when the root owns or inherits the step, directly or through part usages: the rule by which a new view places it. A step of a part that the root does not own SHALL stay outside the root. Adding SHALL NOT move nodes already on the diagram.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AStepThatBelongsToTheRootIsAddedInsideTheRootSFrame",
+    "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::AStepThatBelongsToTheRootIsAddedInsideTheRootSFrame",
+    "shortName": "DSW-12"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 572,
+    "y": 1672
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "EdgeRouting",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EdgeRouting",
+    "qualifiedName": "DiagramWebviewStructure::EdgeRouting"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 573,
+    "y": 1836
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "Gestures",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Gestures",
+    "qualifiedName": "DiagramWebviewStructure::Gestures"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 61,
+    "y": 524
+   },
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 56,
+    "y": 852
+   },
+   "id": "n17",
+   "keyword": "«part def»",
+   "label": "DiagramState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramState",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 58,
+    "y": 688
+   },
+   "id": "n18",
+   "keyword": "«part def»",
+   "label": "DiagramViewModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramViewModel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 57,
+    "y": 1016
+   },
+   "id": "n19",
+   "keyword": "«part def»",
+   "label": "DiagramTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The diagram tools and the diagram model they share with the webview: list, read, create, add, remove, view, aspects, shown in, the diagram checks and the list of diagrams, and which elements are drawn as lines and lanes.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramTools",
+    "qualifiedName": "RustCoreEditStructure::DiagramTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "An Action Flow view with swimlanes on SHALL draw one lane for each part that performs a drawn action. Each lane SHALL hold the actions of its performer and SHALL have a header with `«performer»` and the performer's name. Lanes SHALL stand side by side, touch each other, and share their top and bottom edge.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 572,
+    "y": 360
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<DSW-01> OneLanePerPerformer",
+   "props": {
+    "documentation": "An Action Flow view with swimlanes on SHALL draw one lane for each part that performs a drawn action. Each lane SHALL hold the actions of its performer and SHALL have a header with `«performer»` and the performer's name. Lanes SHALL stand side by side, touch each other, and share their top and bottom edge.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "OneLanePerPerformer",
+    "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::OneLanePerPerformer",
+    "shortName": "DSW-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "An action that no part performs SHALL be in a lane headed with the name of the view's root. Start and done nodes SHALL stand outside the lanes. When no part performs any drawn action, no lane SHALL be drawn.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 572,
+    "y": 524
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<DSW-02> NodesWithoutAPerformer",
+   "props": {
+    "documentation": "An action that no part performs SHALL be in a lane headed with the name of the view's root. Start and done nodes SHALL stand outside the lanes. When no part performs any drawn action, no lane SHALL be drawn.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NodesWithoutAPerformer",
+    "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::NodesWithoutAPerformer",
+    "shortName": "DSW-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Lanes SHALL follow the model each time the diagram is drawn. The diagram file SHALL hold only whether swimlanes are on.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 570,
+    "y": 688
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<DSW-03> LanesComeFromTheModel",
+   "props": {
+    "documentation": "Lanes SHALL follow the model each time the diagram is drawn. The diagram file SHALL hold only whether swimlanes are on.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LanesComeFromTheModel",
+    "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::LanesComeFromTheModel",
+    "shortName": "DSW-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Laying out a flow with lanes SHALL place an action level with or below the action it follows, except where the flow loops back. Lines between lanes SHALL count as crossings where they cross other lines.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 58,
+    "y": 1180
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<DSW-04> FlowOrderInLanes",
+   "props": {
+    "documentation": "Laying out a flow with lanes SHALL place an action level with or below the action it follows, except where the flow loops back. Lines between lanes SHALL count as crossings where they cross other lines.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FlowOrderInLanes",
+    "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::FlowOrderInLanes",
+    "shortName": "DSW-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Dropping an action in another lane SHALL NOT change the model. The action SHALL return to its performer's lane and the editor SHALL say why.",
+   "geometry": {
+    "h": 100,
+    "w": 308,
+    "x": 32,
+    "y": 1344
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<DSW-05> DraggingDoesNotChangeThePerformer",
+   "props": {
+    "documentation": "Dropping an action in another lane SHALL NOT change the model. The action SHALL return to its performer's lane and the editor SHALL say why.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DraggingDoesNotChangeThePerformer",
+    "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::DraggingDoesNotChangeThePerformer",
+    "shortName": "DSW-05"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Each Action Flow diagram SHALL have a setting that turns swimlanes on or off, which a user and an agent can change. The change SHALL be undoable and unsaved until the diagram is saved. Turning swimlanes off SHALL draw the flow without lanes.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 573,
+    "y": 852
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<DSW-06> SwimlaneSetting",
+   "props": {
+    "documentation": "Each Action Flow diagram SHALL have a setting that turns swimlanes on or off, which a user and an agent can change. The change SHALL be undoable and unsaved until the diagram is saved. Turning swimlanes off SHALL draw the flow without lanes.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SwimlaneSetting",
+    "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::SwimlaneSetting",
+    "shortName": "DSW-06"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Swimlanes SHALL be on in a new Action Flow view whose actions have 2 to 6 performers (TBR), and off in other new views. An existing diagram without the setting SHALL be drawn without lanes.",
+   "geometry": {
+    "h": 100,
+    "w": 238,
+    "x": 581,
+    "y": 1180
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<DSW-07> DefaultOfTheSetting",
+   "props": {
+    "documentation": "Swimlanes SHALL be on in a new Action Flow view whose actions have 2 to 6 performers (TBR), and off in other new views. An existing diagram without the setting SHALL be drawn without lanes.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DefaultOfTheSetting",
+    "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::DefaultOfTheSetting",
+    "shortName": "DSW-07"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "When a tool creates an Action Flow view with more than 6 performers (TBR), its answer SHALL say that swimlanes are off for that reason and SHALL suggest splitting the flow or using a detail diagram. A user and an agent SHALL still be able to turn swimlanes on.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 573,
+    "y": 1508
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<DSW-08> FlowsWithManyPerformers",
+   "props": {
+    "documentation": "When a tool creates an Action Flow view with more than 6 performers (TBR), its answer SHALL say that swimlanes are off for that reason and SHALL suggest splitting the flow or using a detail diagram. A user and an agent SHALL still be able to turn swimlanes on.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FlowsWithManyPerformers",
+    "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability::FlowsWithManyPerformers",
+    "shortName": "DSW-08"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqDiagramSwimlanes::DiagramSwimlanesCapability"
+}

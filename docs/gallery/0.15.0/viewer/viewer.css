@@ -1,0 +1,506 @@
+/* The gallery viewer (D257): defines every --vscode-* variable that diagram.css reads, since the page has no VS Code to supply them.
+   gallery-viewer.ts puts diagram.css before this file's rules in the built viewer.css. A test fails when a variable of diagram.css is missing here. */
+/* --vscode-contrastBorder is `initial`, which reads as not set: like VS Code outside high contrast, so each `var()` uses its fallback. A colour here, even transparent, would paint every line of a drawing. */
+:root { color-scheme: light dark;
+  --vscode-button-background:#0969da;
+  --vscode-button-border:transparent;
+  --vscode-button-foreground:#ffffff;
+  --vscode-button-secondaryBackground:#eaeef2;
+  --vscode-button-secondaryForeground:#1f2328;
+  --vscode-button-secondaryHoverBackground:#dde3ea;
+  --vscode-charts-green:#1a7f37;
+  --vscode-charts-purple:#8250df;
+  --vscode-contrastBorder:initial;
+  --vscode-contrastActiveBorder:initial;
+  --vscode-descriptionForeground:#59636e;
+  --vscode-editor-background:#ffffff;
+  --vscode-editor-font-family:ui-monospace, SFMono-Regular, Consolas, monospace;
+  --vscode-editor-foreground:#1f2328;
+  --vscode-editor-inactiveSelectionBackground:#e9edf1;
+  --vscode-editorHoverWidget-background:#f6f8fa;
+  --vscode-editorHoverWidget-border:#d0d7de;
+  --vscode-editorHoverWidget-foreground:#1f2328;
+  --vscode-editorWarning-foreground:#9a6700;
+  --vscode-editorWidget-background:#f6f8fa;
+  --vscode-editorWidget-border:#d0d7de;
+  --vscode-editorWidget-foreground:#1f2328;
+  --vscode-errorForeground:#cf222e;
+  --vscode-focusBorder:#0969da;
+  --vscode-font-family:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --vscode-font-size:14px;
+  --vscode-foreground:#1f2328;
+  --vscode-input-background:#ffffff;
+  --vscode-input-border:#8c959f;
+  --vscode-input-foreground:#1f2328;
+  --vscode-inputValidation-errorBackground:#ffebe9;
+  --vscode-inputValidation-errorBorder:#cf222e;
+  --vscode-inputValidation-errorForeground:#1f2328;
+  --vscode-list-activeSelectionBackground:#ddf4ff;
+  --vscode-list-activeSelectionForeground:#1f2328;
+  --vscode-menu-background:#ffffff;
+  --vscode-menu-border:#d0d7de;
+  --vscode-menu-foreground:#1f2328;
+  --vscode-menu-selectionBackground:#ddf4ff;
+  --vscode-menu-selectionForeground:#1f2328;
+  --vscode-editorInfo-foreground:#0969da;
+  --vscode-textLink-activeForeground:#0969da;
+  --vscode-textLink-foreground:#0969da;
+  --vscode-toolbar-hoverBackground:#eaeef2;
+  --vscode-widget-shadow:rgba(0,0,0,0.16);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+  --vscode-button-background:#2f81f7;
+  --vscode-button-border:transparent;
+  --vscode-button-foreground:#ffffff;
+  --vscode-button-secondaryBackground:#30363d;
+  --vscode-button-secondaryForeground:#e6edf3;
+  --vscode-button-secondaryHoverBackground:#3b434b;
+  --vscode-charts-green:#3fb950;
+  --vscode-charts-purple:#b180d7;
+  --vscode-contrastBorder:initial;
+  --vscode-contrastActiveBorder:initial;
+  --vscode-descriptionForeground:#9198a1;
+  --vscode-editor-background:#0d1117;
+  --vscode-editor-font-family:ui-monospace, SFMono-Regular, Consolas, monospace;
+  --vscode-editor-foreground:#e6edf3;
+  --vscode-editor-inactiveSelectionBackground:#1f2630;
+  --vscode-editorHoverWidget-background:#161b22;
+  --vscode-editorHoverWidget-border:#3d444d;
+  --vscode-editorHoverWidget-foreground:#e6edf3;
+  --vscode-editorWarning-foreground:#d29922;
+  --vscode-editorWidget-background:#161b22;
+  --vscode-editorWidget-border:#3d444d;
+  --vscode-editorWidget-foreground:#e6edf3;
+  --vscode-errorForeground:#f85149;
+  --vscode-focusBorder:#2f81f7;
+  --vscode-font-family:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --vscode-font-size:14px;
+  --vscode-foreground:#e6edf3;
+  --vscode-input-background:#0d1117;
+  --vscode-input-border:#6e7681;
+  --vscode-input-foreground:#e6edf3;
+  --vscode-inputValidation-errorBackground:#5a1d1d;
+  --vscode-inputValidation-errorBorder:#f85149;
+  --vscode-inputValidation-errorForeground:#e6edf3;
+  --vscode-list-activeSelectionBackground:#1f3a5f;
+  --vscode-list-activeSelectionForeground:#e6edf3;
+  --vscode-menu-background:#161b22;
+  --vscode-menu-border:#3d444d;
+  --vscode-menu-foreground:#e6edf3;
+  --vscode-menu-selectionBackground:#1f3a5f;
+  --vscode-menu-selectionForeground:#e6edf3;
+  --vscode-editorInfo-foreground:#4493f8;
+  --vscode-textLink-activeForeground:#4493f8;
+  --vscode-textLink-foreground:#4493f8;
+  --vscode-toolbar-hoverBackground:#30363d;
+  --vscode-widget-shadow:rgba(0,0,0,0.6);
+  }
+}
+:root[data-theme="dark"] { color-scheme: dark;
+  --vscode-button-background:#2f81f7;
+  --vscode-button-border:transparent;
+  --vscode-button-foreground:#ffffff;
+  --vscode-button-secondaryBackground:#30363d;
+  --vscode-button-secondaryForeground:#e6edf3;
+  --vscode-button-secondaryHoverBackground:#3b434b;
+  --vscode-charts-green:#3fb950;
+  --vscode-charts-purple:#b180d7;
+  --vscode-contrastBorder:initial;
+  --vscode-contrastActiveBorder:initial;
+  --vscode-descriptionForeground:#9198a1;
+  --vscode-editor-background:#0d1117;
+  --vscode-editor-font-family:ui-monospace, SFMono-Regular, Consolas, monospace;
+  --vscode-editor-foreground:#e6edf3;
+  --vscode-editor-inactiveSelectionBackground:#1f2630;
+  --vscode-editorHoverWidget-background:#161b22;
+  --vscode-editorHoverWidget-border:#3d444d;
+  --vscode-editorHoverWidget-foreground:#e6edf3;
+  --vscode-editorWarning-foreground:#d29922;
+  --vscode-editorWidget-background:#161b22;
+  --vscode-editorWidget-border:#3d444d;
+  --vscode-editorWidget-foreground:#e6edf3;
+  --vscode-errorForeground:#f85149;
+  --vscode-focusBorder:#2f81f7;
+  --vscode-font-family:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --vscode-font-size:14px;
+  --vscode-foreground:#e6edf3;
+  --vscode-input-background:#0d1117;
+  --vscode-input-border:#6e7681;
+  --vscode-input-foreground:#e6edf3;
+  --vscode-inputValidation-errorBackground:#5a1d1d;
+  --vscode-inputValidation-errorBorder:#f85149;
+  --vscode-inputValidation-errorForeground:#e6edf3;
+  --vscode-list-activeSelectionBackground:#1f3a5f;
+  --vscode-list-activeSelectionForeground:#e6edf3;
+  --vscode-menu-background:#161b22;
+  --vscode-menu-border:#3d444d;
+  --vscode-menu-foreground:#e6edf3;
+  --vscode-menu-selectionBackground:#1f3a5f;
+  --vscode-menu-selectionForeground:#e6edf3;
+  --vscode-editorInfo-foreground:#4493f8;
+  --vscode-textLink-activeForeground:#4493f8;
+  --vscode-textLink-foreground:#4493f8;
+  --vscode-toolbar-hoverBackground:#30363d;
+  --vscode-widget-shadow:rgba(0,0,0,0.6);
+}
+:root[data-theme="light"] { color-scheme: light; }
+/* Forced colours: system colours for text, lines, selection and focus; the author's node colours are not applied (the script skips them). */
+@media (forced-colors: active) {
+  /* As specific as the dark rules above, so it wins over them. */
+  :root:root {
+  --vscode-button-background:ButtonText;
+  --vscode-button-border:ButtonText;
+  --vscode-button-foreground:ButtonFace;
+  --vscode-button-secondaryBackground:ButtonFace;
+  --vscode-button-secondaryForeground:ButtonText;
+  --vscode-button-secondaryHoverBackground:Highlight;
+  --vscode-charts-green:LinkText;
+  --vscode-charts-purple:LinkText;
+  --vscode-contrastBorder:CanvasText;
+  --vscode-contrastActiveBorder:Highlight;
+  --vscode-descriptionForeground:CanvasText;
+  --vscode-editor-background:Canvas;
+  --vscode-editor-font-family:ui-monospace, SFMono-Regular, Consolas, monospace;
+  --vscode-editor-foreground:CanvasText;
+  --vscode-editor-inactiveSelectionBackground:Canvas;
+  --vscode-editorHoverWidget-background:Canvas;
+  --vscode-editorHoverWidget-border:CanvasText;
+  --vscode-editorHoverWidget-foreground:CanvasText;
+  --vscode-editorWarning-foreground:CanvasText;
+  --vscode-editorWidget-background:Canvas;
+  --vscode-editorWidget-border:CanvasText;
+  --vscode-editorWidget-foreground:CanvasText;
+  --vscode-errorForeground:CanvasText;
+  --vscode-focusBorder:Highlight;
+  --vscode-font-family:system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --vscode-font-size:14px;
+  --vscode-foreground:CanvasText;
+  --vscode-input-background:Field;
+  --vscode-input-border:FieldText;
+  --vscode-input-foreground:FieldText;
+  --vscode-inputValidation-errorBackground:Canvas;
+  --vscode-inputValidation-errorBorder:CanvasText;
+  --vscode-inputValidation-errorForeground:CanvasText;
+  --vscode-list-activeSelectionBackground:Highlight;
+  --vscode-list-activeSelectionForeground:HighlightText;
+  --vscode-menu-background:Canvas;
+  --vscode-menu-border:CanvasText;
+  --vscode-menu-foreground:CanvasText;
+  --vscode-menu-selectionBackground:Highlight;
+  --vscode-menu-selectionForeground:HighlightText;
+  --vscode-editorInfo-foreground:CanvasText;
+  --vscode-textLink-activeForeground:LinkText;
+  --vscode-textLink-foreground:LinkText;
+  --vscode-toolbar-hoverBackground:Highlight;
+  --vscode-widget-shadow:transparent;
+  }
+  .diagram .s-sel, .diagram .sel-line { stroke-width: 3px; }
+}
+
+html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: var(--vscode-editor-background, #ffffff); color: var(--vscode-editor-foreground, #1f2328); font-family: var(--vscode-font-family); }
+.diagram { width: 100vw; height: calc(100vh - var(--strip-h, 0px)); margin-top: var(--strip-h, 0px); display: block; cursor: default; outline: none; }
+.diagram:focus { outline: none; }
+/* Keyboard focus only: a thin inset line, dotted so it does not read as a selection. A press with the mouse never shows it. */
+.diagram:focus-visible { outline: 1px dotted var(--vscode-focusBorder, var(--vscode-editor-foreground)); outline-offset: -3px; }
+.diagram[data-pointer]:focus-visible { outline: none; }
+.diagram .s-sel { stroke: var(--vscode-focusBorder, var(--vscode-editor-foreground)); }
+.diagram .sel-line { stroke: var(--vscode-focusBorder, var(--vscode-editor-foreground)); fill: none; }
+.diagram .sel-fill { fill: var(--vscode-focusBorder, var(--vscode-editor-foreground)); }
+.diagram .band { fill: var(--vscode-focusBorder, var(--vscode-editor-foreground)); stroke: var(--vscode-focusBorder, var(--vscode-editor-foreground)); }
+.diagram .overlay { pointer-events: none; }
+.toolbar { position: fixed; top: calc(8px + var(--strip-h, 0px)); left: 8px; display: flex; flex-wrap: wrap; gap: 4px; max-width: calc(100vw - 16px); z-index: 2; }
+.toolbar button { background: var(--vscode-button-secondaryBackground, var(--vscode-editorWidget-background)); color: var(--vscode-button-secondaryForeground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-contrastBorder, var(--vscode-button-border, transparent)); padding: 3px 9px; cursor: pointer; font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+.toolbar button[aria-pressed="true"] { background: var(--vscode-button-background, var(--vscode-focusBorder)); color: var(--vscode-button-foreground, var(--vscode-editor-background)); }
+.toolbar button:hover { background: var(--vscode-button-secondaryHoverBackground, var(--vscode-toolbar-hoverBackground)); }
+.toolbar button:focus-visible, .ctx-menu button:focus-visible { outline: 1px solid var(--vscode-focusBorder, var(--vscode-editor-foreground)); outline-offset: 1px; }
+.ctx-menu { position: fixed; z-index: 10; display: flex; flex-direction: column; min-width: 180px; padding: 4px 0; background: var(--vscode-menu-background, var(--vscode-editorWidget-background)); color: var(--vscode-menu-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-menu-border, var(--vscode-contrastBorder, var(--vscode-editorWidget-border, transparent))); box-shadow: 0 2px 8px var(--vscode-widget-shadow, transparent); }
+.ctx-menu button { background: none; color: inherit; border: none; text-align: left; padding: 4px 14px; cursor: pointer; font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+.ctx-menu button:hover, .ctx-menu button:focus { background: var(--vscode-menu-selectionBackground, var(--vscode-list-activeSelectionBackground)); color: var(--vscode-menu-selectionForeground, var(--vscode-list-activeSelectionForeground, inherit)); }
+.diagram .f-none { fill: none; }
+.diagram .s-none { stroke: none; }
+.diagram .f-bg { fill: var(--vscode-editor-background, #ffffff); }
+.diagram .f-node { fill: var(--vscode-editorWidget-background, var(--vscode-editor-background, #ffffff)); }
+.diagram .f-inherited { fill: var(--vscode-editor-inactiveSelectionBackground, var(--vscode-editorWidget-background, #e9edf1)); }
+.diagram .s-inherited { stroke: none; }
+.diagram .f-line, .diagram .f-edge { fill: var(--vscode-editor-foreground, #1f2328); }
+.diagram .f-text { fill: var(--vscode-editor-foreground, #1f2328); }
+.diagram .f-subtext { fill: var(--vscode-descriptionForeground, var(--vscode-editor-foreground, #1f2328)); }
+.diagram .f-warn { fill: var(--vscode-editorWarning-foreground, #bf8700); }
+.diagram .s-line, .diagram .s-edge { stroke: var(--vscode-contrastBorder, var(--vscode-editor-foreground, #1f2328)); }
+.diagram .s-warn { stroke: var(--vscode-editorWarning-foreground, #bf8700); }
+.diagram .s-text, .diagram .s-subtext, .diagram .s-bg, .diagram .s-node { stroke: none; }
+.diagram text { font-family: Arial, 'Liberation Sans', Helvetica, sans-serif; stroke: none; }
+.vscode-high-contrast .diagram .s-line, .vscode-high-contrast .diagram .s-edge, .vscode-high-contrast-light .diagram .s-line, .vscode-high-contrast-light .diagram .s-edge { stroke-width: 2; }
+.vscode-high-contrast .diagram g[data-selected] rect, .vscode-high-contrast-light .diagram g[data-selected] rect { stroke-width: 3; }
+.error-page { padding: 24px; max-width: 760px; font-family: var(--vscode-font-family); }
+.error-page h1 { font-size: 1.3em; }
+.error-page code { font-family: var(--vscode-editor-font-family); }
+.error-page button { background: var(--vscode-button-background); color: var(--vscode-button-foreground); border: 1px solid var(--vscode-button-border, transparent); padding: 6px 14px; cursor: pointer; }
+.error-page li { margin: 4px 0; }
+.palette { position: fixed; top: calc(18px + var(--toolbar-h, 26px) + var(--strip-h, 0px)); left: 8px; z-index: 2; display: flex; flex-direction: column; gap: 3px; width: var(--palette-w, 142px); max-height: calc(100vh - 26px - var(--toolbar-h, 26px) - var(--strip-h, 0px)); overflow: auto; box-sizing: border-box; padding: 6px; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent)); box-shadow: 0 2px 6px var(--vscode-widget-shadow, transparent); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+.panel-title, .props-title { margin: 0 0 4px; font-size: 0.85em; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--vscode-descriptionForeground, inherit); }
+.palette-item { text-align: left; background: var(--vscode-button-secondaryBackground, transparent); color: var(--vscode-button-secondaryForeground, inherit); border: 1px solid var(--vscode-button-border, var(--vscode-contrastBorder, transparent)); padding: 2px 8px; cursor: pointer; font-family: inherit; font-size: inherit; }
+.palette-item:hover { background: var(--vscode-button-secondaryHoverBackground, var(--vscode-toolbar-hoverBackground)); }
+.palette-item.active, .palette-item[aria-pressed="true"] { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
+.palette-item:focus-visible, .props input:focus-visible, .props textarea:focus-visible, .props button:focus-visible { outline: 1px solid var(--vscode-focusBorder, var(--vscode-editor-foreground)); outline-offset: 1px; }
+.diagram.tool-active { cursor: crosshair; }
+.props { position: fixed; top: calc(8px + var(--props-below, 0px) + var(--strip-h, 0px)); right: 8px; z-index: 2; width: var(--props-w, 250px); max-height: calc(100vh - 16px - var(--props-below, 0px) - var(--strip-h, 0px)); overflow: auto; box-sizing: border-box; padding: 8px; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent)); box-shadow: 0 2px 6px var(--vscode-widget-shadow, transparent); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+.props-row { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+.props-row label { font-size: 0.85em; color: var(--vscode-descriptionForeground, inherit); }
+.props input, .props textarea { box-sizing: border-box; width: 100%; background: var(--vscode-input-background); color: var(--vscode-input-foreground); border: 1px solid var(--vscode-input-border, var(--vscode-contrastBorder, transparent)); padding: 2px 4px; font-family: inherit; font-size: inherit; }
+.props input:disabled, .props textarea:disabled { opacity: 0.6; }
+.props-ro { font-family: var(--vscode-editor-font-family, monospace); word-break: break-all; font-size: 0.92em; }
+.props-hint, .props-reason, .props-notice { margin: 4px 0; color: var(--vscode-descriptionForeground, inherit); }
+.props-section { font-size: 0.9em; margin: 10px 0 4px; }
+label.props-row.props-check { flex-direction: row; align-items: center; font-size: inherit; color: inherit; }
+.props .props-check input { width: auto; margin: 0 4px 0 0; }
+/* The warning colour marks the edge: as text it has less than 4.5:1 in the light theme. */
+.props-reason { color: inherit; border-left: 3px solid var(--vscode-editorWarning-foreground, currentColor); padding-left: 6px; }
+.props-notice { color: var(--vscode-errorForeground, inherit); }
+.props-goto { background: var(--vscode-button-background); color: var(--vscode-button-foreground); border: 1px solid var(--vscode-button-border, transparent); padding: 3px 10px; cursor: pointer; font-family: inherit; font-size: inherit; }
+.props-links { list-style: none; margin: 0 0 4px; padding: 0; }
+.props-link { min-height: 24px; overflow-wrap: anywhere; background: none; border: 0; padding: 2px 0; color: var(--vscode-textLink-foreground); cursor: pointer; font-family: inherit; font-size: inherit; text-align: left; text-decoration: underline; }
+.props-link:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 1px; }
+.props-inside { margin: 0 0 4px; overflow-wrap: anywhere; }
+.inline-wrap { position: fixed; z-index: 11; box-sizing: border-box; }
+.inline-editor { display: block; width: 100%; box-sizing: border-box; height: 22px; background: var(--vscode-input-background); color: var(--vscode-input-foreground); border: 1px solid var(--vscode-focusBorder, var(--vscode-input-border, currentColor)); padding: 1px 4px; font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); font-weight: bold; }
+.inline-wrap.inline-doc .inline-editor { font-weight: normal; height: auto; resize: both; line-height: 1.3; }
+.inline-wrap.has-error .inline-editor { border-color: var(--vscode-inputValidation-errorBorder, #be1100); }
+.inline-error { margin-top: 1px; padding: 2px 4px; background: var(--vscode-inputValidation-errorBackground, #5a1d1d); color: var(--vscode-inputValidation-errorForeground, var(--vscode-foreground)); border: 1px solid var(--vscode-inputValidation-errorBorder, #be1100); font-family: var(--vscode-font-family); font-size: calc(var(--vscode-font-size) - 1px); }
+.inline-error[hidden] { display: none; }
+.palette-toggle { display: flex; align-items: center; gap: 4px; margin-top: 8px; cursor: pointer; }
+
+/* No text selection while dragging, panning, resizing or connecting on the canvas. */
+svg, svg * { -webkit-user-select: none; user-select: none; }
+.diagram [data-route-handle], .diagram [data-label-handle] { cursor: move; }
+.diagram [data-label-handle="resize"] { cursor: nwse-resize; }
+.ctx-menu button[aria-checked="true"]::before { content: "\2713"; margin-right: 6px; }
+.ctx-menu button[aria-checked="false"]::before { content: ""; display: inline-block; width: 1em; margin-right: 6px; }
+.diagram .drop-target-stroke { stroke: var(--vscode-focusBorder, var(--vscode-editor-foreground)); }
+
+.diagram .ghost-bad { stroke: var(--vscode-errorForeground, #d13438); fill: none; }
+.diagram [data-connect-handle] { cursor: crosshair; }
+.diagram [data-reconnect-handle] { cursor: grab; }
+.ghost-tip { position: fixed; z-index: 12; max-width: 280px; padding: 3px 8px; pointer-events: none; background: var(--vscode-editorHoverWidget-background, var(--vscode-editorWidget-background)); color: var(--vscode-editorHoverWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-editorHoverWidget-border, var(--vscode-editorWidget-border, transparent)); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+.ghost-tip[hidden] { display: none; }
+.quick-bar { position: fixed; z-index: 11; display: flex; gap: 3px; padding: 4px; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent)); box-shadow: 0 2px 6px var(--vscode-widget-shadow, transparent); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+.quick-bar button { background: var(--vscode-button-secondaryBackground, transparent); color: var(--vscode-button-secondaryForeground, inherit); border: 1px solid var(--vscode-button-border, var(--vscode-contrastBorder, transparent)); padding: 2px 8px; cursor: pointer; font: inherit; }
+.quick-bar button:hover, .quick-bar button:focus-visible { background: var(--vscode-button-background); color: var(--vscode-button-foreground); outline: none; }
+.find-box { position: fixed; top: calc(8px + var(--strip-h, 0px)); right: 8px; z-index: 11; display: flex; align-items: center; gap: 4px; padding: 4px; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent)); box-shadow: 0 2px 6px var(--vscode-widget-shadow, transparent); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+.find-box input { background: var(--vscode-input-background); color: var(--vscode-input-foreground); border: 1px solid var(--vscode-input-border, transparent); padding: 2px 4px; font: inherit; }
+.find-box button { background: var(--vscode-button-secondaryBackground, transparent); color: var(--vscode-button-secondaryForeground, inherit); border: 1px solid var(--vscode-button-border, var(--vscode-contrastBorder, transparent)); cursor: pointer; font: inherit; }
+.find-status { min-width: 4.5em; opacity: 0.8; }
+
+.palette-search-row { display: flex; gap: 2px; }
+.palette-search { flex: 1; min-width: 0; box-sizing: border-box; background: var(--vscode-input-background); color: var(--vscode-input-foreground); border: 1px solid var(--vscode-input-border, var(--vscode-contrastBorder, transparent)); padding: 2px 4px; font-family: inherit; font-size: inherit; }
+.palette-search:focus-visible { outline: 1px solid var(--vscode-focusBorder, var(--vscode-editor-foreground)); outline-offset: 1px; }
+.palette-search-clear { background: transparent; color: inherit; border: none; cursor: pointer; padding: 0 4px; font-size: inherit; }
+.palette-empty { opacity: 0.7; font-style: italic; padding: 2px 4px; }
+.toolbar button[aria-pressed="true"] { background: var(--vscode-button-background); color: var(--vscode-button-foreground); }
+.diagram .drop-valid { fill: none; stroke: var(--vscode-charts-green, #3fb950); stroke-width: 3; stroke-dasharray: 6 3; }
+.diagram .drop-valid[data-hover="true"] { fill: var(--vscode-charts-green, #3fb950); fill-opacity: 0.12; stroke-dasharray: none; }
+.diagram .drop-fade { fill: var(--vscode-editor-background); fill-opacity: 0.6; stroke: var(--vscode-errorForeground, #f14c4c); stroke-width: 1; stroke-dasharray: 2 3; }
+.diagram .drop-fade[data-hover="true"] { fill-opacity: 0.75; stroke-width: 2; }
+.diagram .helper-line { stroke: var(--vscode-charts-purple, #b180d7); stroke-dasharray: 4 3; }
+.diagram .snap-point { fill: var(--vscode-focusBorder, #007acc); fill-opacity: 0.8; }
+
+/* The strip above the canvas: path, Go Up, Open Inside and the unsaved notice (D185). */
+.drill-strip { position: fixed; top: 0; left: 0; right: 0; z-index: 3; box-sizing: border-box; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border-bottom: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent)); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+.drill-bar { display: flex; align-items: center; gap: 6px; padding: 4px 8px; min-width: 0; }
+.drill-path { flex: 1; min-width: 0; overflow: hidden; }
+.drill-path ol { display: flex; align-items: center; flex-wrap: nowrap; margin: 0; padding: 0; list-style: none; white-space: nowrap; }
+.drill-path li { display: flex; align-items: center; flex: 0 1 auto; min-width: 3em; }
+.drill-path.measuring li { flex-shrink: 0; }
+.drill-path .drill-gap { min-width: auto; flex-shrink: 0; }
+/* Read by a screen reader, not shown: the levels behind the ellipsis. */
+.drill-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.drill-path li + li::before { content: "/"; padding: 0 6px; color: var(--vscode-descriptionForeground, inherit); }
+.drill-level { background: transparent; color: var(--vscode-textLink-foreground, var(--vscode-editor-foreground)); border: 1px solid transparent; padding: 1px 4px; cursor: pointer; font: inherit; text-decoration: underline; overflow: hidden; text-overflow: ellipsis; }
+.drill-level:hover { color: var(--vscode-textLink-activeForeground, var(--vscode-textLink-foreground)); }
+.drill-text, .drill-gap { color: var(--vscode-descriptionForeground, inherit); padding: 1px 4px; overflow: hidden; text-overflow: ellipsis; }
+.drill-current { font-weight: bold; padding: 1px 4px; overflow: hidden; text-overflow: ellipsis; }
+.drill-btn { background: var(--vscode-button-secondaryBackground, var(--vscode-editorWidget-background)); color: var(--vscode-button-secondaryForeground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-contrastBorder, var(--vscode-button-border, transparent)); padding: 3px 9px; cursor: pointer; font: inherit; white-space: nowrap; }
+.drill-btn:hover:not(:disabled) { background: var(--vscode-button-secondaryHoverBackground, var(--vscode-toolbar-hoverBackground)); }
+.drill-btn:disabled { opacity: 0.55; cursor: default; border-style: dashed; }
+.drill-btn:focus-visible, .drill-level:focus-visible { outline: 1px solid var(--vscode-focusBorder, var(--vscode-editor-foreground)); outline-offset: -1px; }
+.drill-btn[data-key]::after { content: attr(data-key); margin-left: 8px; opacity: 0.8; }
+@media (max-width: 760px) { .drill-btn[data-key]::after { display: none; } }
+.drill-notice { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-top: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent)); }
+.drill-notice span::before { content: "\24D8\00a0" / ""; color: var(--vscode-editorInfo-foreground, inherit); }
+/* The diagram marker (D187): a shape, not a colour; stroke and fill follow the theme, so it shows in dark, light and both high contrast themes. */
+.diagram .marker .marker-box { fill: var(--vscode-editor-background, #ffffff); stroke: var(--vscode-editor-foreground, #1f2328); }
+.diagram .marker .marker-dot { fill: var(--vscode-editor-foreground, #1f2328); stroke: none; }
+/* The overlay ignores the pointer; the marker shows that it can be clicked, and its name as a tooltip. */
+.diagram:not(.tool-active) .marker { pointer-events: all; cursor: pointer; }
+.ctx-menu button[data-key]::after { content: attr(data-key); float: right; margin-left: 24px; opacity: 0.7; }
+.ctx-menu button[aria-disabled="true"] { opacity: 0.55; cursor: default; }
+
+/* The current item while moving without selecting, and the choice in a keyboard mode (D193, D194). */
+.cur-ring { stroke: var(--vscode-focusBorder, #0078d4); }
+.vscode-high-contrast .cur-ring, .vscode-high-contrast-light .cur-ring { stroke: var(--vscode-contrastActiveBorder, var(--vscode-focusBorder, #f38518)); }
+.mode-hint { position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 12; width: max-content; max-width: min(640px, calc(100vw - 24px)); box-sizing: border-box; padding: 6px 10px; pointer-events: none; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-focusBorder, var(--vscode-contrastBorder, transparent)); box-shadow: 0 2px 6px var(--vscode-widget-shadow, transparent); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+.mode-hint[hidden] { display: none; }
+
+/* In a narrow window or at a high zoom the toolbar takes several rows, and in a low one it stays one row that scrolls. */
+.toolbar button { flex: none; white-space: nowrap; }
+.palette > * { flex: none; }
+@media (max-height: 400px) { .toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; } }
+
+/* Panels (D199): hidden by the `hidden` attribute (their own display would win over it), resized by the separator on the inner edge. */
+.palette[hidden], .props[hidden], .panel-sep[hidden], .canvas-status[hidden], .canvas-notice[hidden] { display: none; }
+.panel-sep { position: fixed; z-index: 3; width: 24px; box-sizing: border-box; cursor: ew-resize; touch-action: none; }
+.panel-sep-palette::before { left: 3px; }
+.panel-sep-props::before { left: 19px; }
+.panel-sep::before { content: ""; position: absolute; top: 0; bottom: 0; width: 2px; background: transparent; }
+.panel-sep:hover::before, .panel-sep:focus-visible::before { background: var(--vscode-focusBorder, var(--vscode-editor-foreground)); }
+.panel-sep:focus-visible { outline: 1px solid var(--vscode-focusBorder, var(--vscode-editor-foreground)); outline-offset: -1px; }
+/* With Properties hidden its notice is shown over the canvas, below the toolbar: the hint of a mode has the bottom. */
+.canvas-notice { position: fixed; left: 50%; top: calc(16px + var(--toolbar-h, 26px) + var(--strip-h, 0px)); max-height: calc(100vh - 28px - var(--toolbar-h, 26px) - var(--strip-h, 0px)); overflow: auto; transform: translateX(-50%); z-index: 12; width: max-content; max-width: min(640px, calc(100vw - 24px)); box-sizing: border-box; margin: 0; padding: 6px 10px; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent)); border-left: 3px solid var(--vscode-errorForeground, currentColor); }
+/* Loading and empty (D201). */
+.canvas-status { position: fixed; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 1; width: max-content; max-width: min(420px, calc(100vw - 48px)); box-sizing: border-box; padding: 8px 12px; text-align: center; pointer-events: none; color: var(--vscode-editor-foreground, #1f2328); background: var(--vscode-editor-background, #ffffff); }
+.shortcuts-back { position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; background: transparent; }
+.shortcuts { display: flex; flex-direction: column; box-sizing: border-box; width: min(720px, calc(100vw - 24px)); max-height: calc(100vh - 24px); padding: 12px 16px; background: var(--vscode-editorWidget-background, var(--vscode-editor-background)); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, var(--vscode-focusBorder))); box-shadow: 0 2px 8px var(--vscode-widget-shadow, transparent); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+@media (max-height: 320px) { .shortcuts { display: block; overflow: auto; } }
+.shortcuts h2 { margin: 0 0 8px; font-size: 1.1em; }
+.shortcuts-scroll { overflow: auto; min-height: 0; }
+.shortcuts-scroll:focus-visible, .shortcuts-close:focus-visible { outline: 1px solid var(--vscode-focusBorder, var(--vscode-editor-foreground)); outline-offset: 1px; }
+.shortcuts table { border-collapse: collapse; width: 100%; }
+.shortcuts th, .shortcuts td { text-align: left; vertical-align: top; padding: 3px 8px; border-bottom: 1px solid var(--vscode-editorWidget-border, var(--vscode-contrastBorder, transparent)); }
+.shortcuts th[scope="row"] { width: 34%; font-weight: 600; }
+.shortcuts h3 { margin: 12px 0 4px; font-size: 1em; }
+.shortcuts h3:first-child { margin-top: 0; }
+.shortcuts-close { align-self: flex-end; margin-top: 8px; background: var(--vscode-button-background); color: var(--vscode-button-foreground); border: 1px solid var(--vscode-button-border, var(--vscode-contrastBorder, transparent)); padding: 3px 14px; cursor: pointer; font: inherit; }
+
+/* Targets are at least 24 px (2.5.8, D200). */
+.toolbar button, .palette-item, .ctx-menu button, .quick-bar button, .find-box button, .drill-btn, .drill-level, .props-goto, .props-link, .palette-search-clear, .shortcuts-close { min-height: 24px; min-width: 24px; box-sizing: border-box; }
+.ctx-menu button { display: flex; align-items: center; }
+.palette-search { min-height: 24px; }
+
+/* A pressed button must show it without colour alone: a bar under it, and in the high contrast themes a border (the button colours are the same as the unpressed ones there). */
+.toolbar button[aria-pressed="true"], .palette-item.active, .palette-item[aria-pressed="true"] { box-shadow: inset 0 -3px 0 currentColor; font-weight: 600; }
+.vscode-high-contrast .toolbar button[aria-pressed="true"], .vscode-high-contrast .palette-item.active, .vscode-high-contrast .palette-item[aria-pressed="true"],
+.vscode-high-contrast-light .toolbar button[aria-pressed="true"], .vscode-high-contrast-light .palette-item.active, .vscode-high-contrast-light .palette-item[aria-pressed="true"] { outline: 2px solid var(--vscode-contrastActiveBorder, var(--vscode-focusBorder, currentColor)); outline-offset: -2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+/* Less detail when zoomed out: view only. The detail goes, the large name (drawn by zoom-detail.ts) comes; boxes and lines stay. */
+.diagram .zd-big { display: none; }
+.diagram.zd-low .zd-big { display: inline; }
+.diagram.zd-low [data-zd="d"], .diagram.zd-low [data-edge-label], .diagram.zd-low [data-label-ground], .diagram.zd-low [data-zd-on] [data-zd="n"] { display: none; }
+.zd-tip { position: fixed; z-index: 11; pointer-events: none; padding: 2px 6px; max-width: 40vw; background: var(--vscode-editorHoverWidget-background, var(--vscode-editorWidget-background)); color: var(--vscode-editorHoverWidget-foreground, var(--vscode-editor-foreground)); border: 1px solid var(--vscode-editorHoverWidget-border, var(--vscode-contrastBorder, transparent)); font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+/* Focus on the selected element: the rest is dimmed to 0.6 (text stays above 3:1 in the light and dark themes), a faded node keeps its own 0.35. */
+.diagram.focus-on .fc-dim { opacity: 0.6; }
+.diagram.focus-on .fc-dim[data-faded] { opacity: 0.35; }
+/* The paler text colours would fall below 3:1 when dimmed, so dimmed text has the text colour. */
+.diagram.focus-on .fc-dim text:is(.f-subtext, .f-warn) { fill: var(--vscode-editor-foreground, #1f2328); }
+@media (forced-colors: active) { .diagram.focus-on .fc-dim { opacity: 1; } .diagram.focus-on .fc-dim[data-faded] { opacity: 0.35; } .diagram.focus-on g[data-node].fc-keep > :is(rect, ellipse, polygon), .diagram.focus-on g[data-edge].fc-keep > :is(polyline, path) { stroke-width: 4; } }
+/* The high contrast themes dim nothing: what is kept gets a thicker outline instead. */
+.vscode-high-contrast .diagram.focus-on .fc-dim, .vscode-high-contrast-light .diagram.focus-on .fc-dim { opacity: 1; }
+.vscode-high-contrast .diagram.focus-on .fc-dim[data-faded], .vscode-high-contrast-light .diagram.focus-on .fc-dim[data-faded] { opacity: 0.35; }
+.vscode-high-contrast .diagram.focus-on g[data-node].fc-keep > rect, .vscode-high-contrast-light .diagram.focus-on g[data-node].fc-keep > rect,
+.vscode-high-contrast .diagram.focus-on g[data-node].fc-keep > ellipse, .vscode-high-contrast-light .diagram.focus-on g[data-node].fc-keep > ellipse,
+.vscode-high-contrast .diagram.focus-on g[data-node].fc-keep > polygon, .vscode-high-contrast-light .diagram.focus-on g[data-node].fc-keep > polygon { stroke-width: 4; }
+.vscode-high-contrast .diagram.focus-on g[data-edge].fc-keep > polyline, .vscode-high-contrast-light .diagram.focus-on g[data-edge].fc-keep > polyline,
+.vscode-high-contrast .diagram.focus-on g[data-edge].fc-keep > path, .vscode-high-contrast-light .diagram.focus-on g[data-edge].fc-keep > path { stroke-width: 4; }
+
+/* The gallery viewer's page (D257). Built after viewer-vars.css and diagram.css, so these rules win. 44 px is the least size of a control outside the drawing. */
+html, body { height: 100%; overflow: hidden; }
+body { display: flex; flex-direction: column; font-family: var(--vscode-font-family); font-size: var(--vscode-font-size); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 8px; border-bottom: 1px solid var(--vscode-editorWidget-border, transparent); }
+.bar h1 { flex: 1 1 12rem; margin: 0; font-size: 1.1em; overflow-wrap: anywhere; }
+.controls { display: flex; flex-wrap: wrap; gap: 4px; }
+.controls button { min-width: 44px; min-height: 44px; font: inherit; cursor: pointer; background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); border: 1px solid var(--vscode-editorWidget-border, currentColor); }
+.controls button:hover { background: var(--vscode-button-secondaryHoverBackground); }
+.controls button:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 2px; }
+#needs-http, #status { margin: 0; padding: 8px; }
+#status:empty { padding: 0; }
+#diagrams[hidden] { display: none; }
+#skip { position: absolute; left: 4px; top: -100px; z-index: 1; min-height: 44px; padding: 0 12px; font: inherit; }
+#skip:focus { top: 4px; }
+:is(a, button, input, summary, #status):focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: -2px; }
+.panes { flex: 1 1 auto; min-height: 0; display: flex; }
+/* The list of diagrams and the outline share one column, so the drawing keeps more than half of a 1280 px window; each scrolls by itself. */
+.side { flex: 0 0 16rem; box-sizing: border-box; min-height: 0; display: flex; flex-direction: column; border-right: 1px solid var(--vscode-editorWidget-border, transparent); }
+#diagrams { flex: 1 1 0; min-height: 0; overflow: auto; }
+#diagrams:has(#list:not([open])) { flex: 0 0 auto; }
+#diagrams summary { min-height: 44px; box-sizing: border-box; padding: 11px 8px; cursor: pointer; }
+#diagrams h2 { display: inline; margin: 0; font-size: 1.05em; }
+#diagrams ul { list-style: none; margin: 0; padding: 0; }
+#diagrams a { display: flex; flex-direction: column; justify-content: center; min-height: 44px; padding: 2px 8px; color: inherit; text-decoration: none; overflow-wrap: anywhere; }
+#diagrams a[aria-current="page"] { font-weight: bold; background: var(--vscode-list-activeSelectionBackground); color: var(--vscode-list-activeSelectionForeground); }
+#diagrams a span, #diagrams #case-page { text-decoration: underline; }
+#details { flex: 0 0 18rem; overflow: auto; padding: 8px; border-left: 1px solid var(--vscode-editorWidget-border, transparent); overflow-wrap: anywhere; }
+#details h2 { margin: 0 0 4px; font-size: 1.05em; }
+#details dt { font-weight: bold; margin-top: 6px; }
+#details dd { margin: 0; }
+#details dd.doc { white-space: pre-wrap; }
+.find { display: flex; align-items: center; gap: 4px; margin: 0; }
+.find input { min-height: 44px; box-sizing: border-box; font: inherit; width: 12rem; }
+.find button { min-width: 44px; min-height: 44px; font: inherit; cursor: pointer; }
+#find-status { min-width: 5rem; }
+#status a { margin-left: 8px; }
+.stage .diagram g[data-node], .stage .diagram g[data-edge] { cursor: pointer; }
+.stage .diagram g[data-node]:focus-visible, .stage .diagram g[data-edge]:focus-visible { outline: 2px dashed var(--vscode-focusBorder); outline-offset: 2px; }
+.stage .diagram g[data-selected] :is(rect, path, polygon, ellipse, polyline) { stroke: var(--vscode-focusBorder); stroke-width: 3; }
+.drill-strip { position: static; }
+.drill-strip[hidden] { display: none; }
+.drill-strip .drill-btn, .drill-strip .drill-level { min-height: 44px; min-width: 44px; }
+.drill-strip .drill-btn { padding: 0 12px; }
+.drill-strip .drill-path li { align-items: center; }
+.drill-strip :is(.drill-btn, .drill-level):focus-visible { outline-width: 2px; outline-offset: -2px; }
+/* Over the page, so the drawing stays where it is; main.ts puts it beside the part. */
+#chooser { position: fixed; margin: 0; box-sizing: border-box; min-width: 16rem; max-width: min(30rem, calc(100vw - 16px)); max-height: calc(100vh - 16px); overflow: auto; padding: 8px; border: 2px solid var(--vscode-focusBorder); background: var(--vscode-editorWidget-background); color: var(--vscode-editorWidget-foreground, var(--vscode-editor-foreground)); box-shadow: 0 4px 16px rgb(0 0 0 / 0.35); font: inherit; }
+#chooser::backdrop { background: transparent; }
+#chooser h2 { margin: 0 0 8px; font-size: 1.05em; overflow-wrap: anywhere; }
+#chooser ul { list-style: none; margin: 0 0 4px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+#chooser li button { width: 100%; text-align: left; overflow-wrap: anywhere; }
+#chooser button { min-height: 44px; min-width: 44px; padding: 0 12px; font: inherit; cursor: pointer; background: var(--vscode-button-secondaryBackground); color: var(--vscode-button-secondaryForeground); border: 1px solid var(--vscode-editorWidget-border, currentColor); }
+#chooser button:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: 2px; }
+#chooser small { margin-left: 6px; opacity: 0.8; }
+.stage .diagram .marker { forced-color-adjust: none; }
+@media (forced-colors: active) { .stage .diagram .marker-box { fill: Canvas; stroke: CanvasText; } .stage .diagram .marker-dot { fill: CanvasText; } }
+.stage { flex: 1 1 auto; min-height: 0; position: relative; touch-action: none; }
+/* A message about the open diagram lies over the drawing, so nothing moves. */
+@media (min-width: 50.01rem) {
+  #note { position: relative; }
+  body[data-state="drawn"] #status:not(:empty) { position: absolute; z-index: 2; top: 0; left: 16rem; right: calc(18rem + 17px); background: var(--vscode-editorWidget-background); border-bottom: 1px solid var(--vscode-editorWidget-border, currentColor); }
+}
+@media (max-width: 50rem) {
+  #chooser { left: 8px !important; right: 8px; top: auto !important; bottom: 8px; width: auto; max-width: none; max-height: 70vh; }
+  .drill-bar { flex-wrap: wrap; }
+  .drill-path { flex: 1 0 100%; }
+  .drill-strip .drill-btn { flex: 1; }
+  .panes { flex-direction: column; overflow: auto; }
+  #diagrams { flex: 0 0 auto; max-height: 60%; border-bottom: 1px solid var(--vscode-editorWidget-border, transparent); }
+  #diagrams:not([hidden]) { display: flex; align-items: flex-start; }
+  #list { flex: 1 1 auto; }
+  .stage { flex: 1 0 max(50%, 15rem); }
+  #details { flex: 0 0 auto; max-height: 35%; border-left: 0; border-top: 1px solid var(--vscode-editorWidget-border, transparent); }
+}
+.stage .diagram { width: 100%; height: 100%; display: block; cursor: grab; }
+.stage .diagram:active { cursor: grabbing; }
+.stage .diagram:focus-visible { outline: 2px solid var(--vscode-focusBorder); outline-offset: -3px; }
+@media (forced-colors: active) {
+  .controls button { forced-color-adjust: auto; }
+  .stage .diagram g[data-selected] :is(rect, path, polygon, ellipse, polyline) { stroke: Highlight; stroke-width: 5; }
+  /* Without this the browser paints a plate in the page colour behind the text, which has that colour too. */
+  #diagrams a[aria-current="page"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  #diagrams a[aria-current="page"]:focus-visible { outline-color: HighlightText; outline-offset: -4px; }
+}
+#outline { flex: 1 1 0; min-height: 0; overflow: auto; border-top: 1px solid var(--vscode-editorWidget-border, transparent); }
+#outline:not([open]) { flex: 0 0 auto; }
+#outline[hidden] { display: none; }
+#outline summary { min-height: 44px; box-sizing: border-box; padding: 11px 8px; cursor: pointer; }
+#outline h2 { display: inline; margin: 0; font-size: 1.05em; }
+#outline-summary { margin: 0; padding: 0 8px 4px; }
+#outline ul { list-style: none; margin: 0; padding: 0; }
+#outline ul ul { padding-left: 12px; }
+#outline button { display: block; width: 100%; min-height: 44px; box-sizing: border-box; padding: 2px 8px; text-align: left; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; overflow-wrap: anywhere; }
+#outline button:hover { background: var(--vscode-list-hoverBackground); }
+#outline button[data-unresolved] { font-style: italic; }
+#outline button[aria-current="true"] { font-weight: bold; background: var(--vscode-list-activeSelectionBackground); color: var(--vscode-list-activeSelectionForeground); }
+.controls button[aria-pressed="false"] { text-decoration: line-through; }
+@media (max-width: 50rem) { .side { display: contents; } #outline, #outline:not([open]) { flex: 0 0 auto; max-height: 40%; order: 1; } .stage { order: 0; } #details { order: 2; } #diagrams { order: -1; } }
+@media (forced-colors: active) { #outline button[aria-current="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }

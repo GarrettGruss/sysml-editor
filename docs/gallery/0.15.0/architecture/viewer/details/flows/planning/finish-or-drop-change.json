@@ -1,0 +1,422 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "buildWithTests"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkRevertInCi : RunPlanningCheckInCi"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "mergeRevert"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "mergeRevert"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildWithTests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "markDone"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "runPhysicalCheck : CommandArguments",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "markDone"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkPhysical : CheckPhysicalCommand"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkPhysical : CheckPhysicalCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkEvidenceInCi : RunPlanningCheckInCi"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkEvidenceInCi : RunPlanningCheckInCi"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "mergeChange"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "mergeChange"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "dropVerdict"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[workIsDropped]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dropVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "revertWork"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "name": "[not workIsDropped]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dropVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "revertWork"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkRevertInCi : RunPlanningCheckInCi"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The agent writes code and tests, then in the pull request that makes a requirement true changes its status to done, removes its issue, links the part that satisfies it and names the method of each scenario with the test. The physical check proves that the part has code and the planning check proves the evidence. Work that is dropped before the merge ends with its pull request closed. After the merge it can still be dropped: one pull request reverts it with git, the decision record gets the status dropped and the planning check passes on the earlier text.",
+  "kind": "action def",
+  "name": "FinishOrDropChangeFlow",
+  "owner": "FlowPlanning",
+  "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow"
+ },
+ "n10": {
+  "documentation": "The pull request with the revert is merged; the model never shows the dropped work as in force.",
+  "kind": "perform",
+  "name": "mergeRevert",
+  "owner": "FlowPlanning::FinishOrDropChangeFlow::gitHub",
+  "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow::gitHub::mergeRevert",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkRevertInCi : RunPlanningCheckInCi"
+   }
+  ]
+ },
+ "n11": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "buildWithTests"
+   }
+  ]
+ },
+ "n12": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "dropVerdict"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "mergeRevert"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "dropVerdict",
+  "owner": "FlowPlanning::FinishOrDropChangeFlow",
+  "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow::dropVerdict",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "mergeChange"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "revertWork"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "After the approval the agent marks the decision record accepted and an approved design done, then writes the code and its tests, in the same pull request or one step in each; when the proposal proves wrong it first changes the SysML and asks again, and never narrows a requirement in silence.",
+  "kind": "perform",
+  "name": "buildWithTests",
+  "owner": "FlowPlanning::FinishOrDropChangeFlow::aiAgent",
+  "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow::aiAgent::buildWithTests",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "markDone"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The agent sets the status done, removes the issue, links the satisfying part with sysml relate, and gives each scenario its method and, for a test, the file and the name of the test.",
+  "kind": "perform",
+  "name": "markDone",
+  "owner": "FlowPlanning::FinishOrDropChangeFlow::aiAgent",
+  "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow::aiAgent::markDone",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "buildWithTests"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "checkPhysical : CheckPhysicalCommand"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "For work that is dropped the agent reverts the merge with git revert, so that each open requirement of the issue has its earlier text back or is deleted if it was new, sets the decision record to dropped with the reason and retires the new numbers.",
+  "kind": "perform",
+  "name": "revertWork",
+  "owner": "FlowPlanning::FinishOrDropChangeFlow::aiAgent",
+  "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow::aiAgent::revertWork",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "checkRevertInCi : RunPlanningCheckInCi"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "dropVerdict"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "sysml physical check proves that the part that satisfies the requirement owns code, and reports a planned function that has an allocation.",
+  "kind": "perform",
+  "name": "checkPhysical",
+  "owner": "FlowPlanning::FinishOrDropChangeFlow::cli",
+  "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow::cli::checkPhysical",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "checkEvidenceInCi : RunPlanningCheckInCi"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "markDone"
+   }
+  ],
+  "type": "FnCli::Physical::CheckPhysicalCommand"
+ },
+ "n7": {
+  "documentation": "The workflow runs plan.py check against the base of the pull request: done without a satisfying part, a scenario without a method or a test that does not exist is an error, and so is an open requirement that lost its status without evidence.",
+  "kind": "perform",
+  "name": "checkEvidenceInCi",
+  "owner": "FlowPlanning::FinishOrDropChangeFlow::buildRelease",
+  "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow::buildRelease::checkEvidenceInCi",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkPhysical : CheckPhysicalCommand"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "mergeChange"
+   }
+  ],
+  "type": "FnBuildRelease::Pipelines::RunPlanningCheckInCi"
+ },
+ "n8": {
+  "documentation": "The same check passes on the reverted text, because dropped work gets its earlier text back and needs no status; a text that goes back to one in the history of the file is found there.",
+  "kind": "perform",
+  "name": "checkRevertInCi",
+  "owner": "FlowPlanning::FinishOrDropChangeFlow::buildRelease",
+  "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow::buildRelease::checkRevertInCi",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "mergeRevert"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "revertWork"
+   }
+  ],
+  "type": "FnBuildRelease::Pipelines::RunPlanningCheckInCi"
+ },
+ "n9": {
+  "documentation": "The pull request is merged into the deploy branch; the issue is closed when no open requirement names it.",
+  "kind": "perform",
+  "name": "mergeChange",
+  "owner": "FlowPlanning::FinishOrDropChangeFlow::gitHub",
+  "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow::gitHub::mergeChange",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkEvidenceInCi : RunPlanningCheckInCi"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "dropVerdict"
+   }
+  ]
+ },
+ "pin:n6:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Physical::CheckPhysicalCommand",
+  "qualifiedName": "FnCli::Physical::CheckPhysicalCommand::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n6:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnCli::Physical::CheckPhysicalCommand",
+  "qualifiedName": "FnCli::Physical::CheckPhysicalCommand::commandArguments",
+  "type": "CommandArguments"
+ },
+ "pin:n7:planningRun": {
+  "kind": "item",
+  "name": "planningRun",
+  "owner": "FnBuildRelease::Pipelines::RunPlanningCheckInCi",
+  "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningRun",
+  "type": "PlanningRun"
+ },
+ "pin:n7:planningVerdict": {
+  "kind": "item",
+  "name": "planningVerdict",
+  "owner": "FnBuildRelease::Pipelines::RunPlanningCheckInCi",
+  "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningVerdict",
+  "type": "PlanningVerdict"
+ },
+ "pin:n8:planningRun": {
+  "kind": "item",
+  "name": "planningRun",
+  "owner": "FnBuildRelease::Pipelines::RunPlanningCheckInCi",
+  "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningRun",
+  "type": "PlanningRun"
+ },
+ "pin:n8:planningVerdict": {
+  "kind": "item",
+  "name": "planningVerdict",
+  "owner": "FnBuildRelease::Pipelines::RunPlanningCheckInCi",
+  "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningVerdict",
+  "type": "PlanningVerdict"
+ }
+}

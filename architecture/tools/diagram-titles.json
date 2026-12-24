@@ -256,6 +256,11 @@
   "kind": "ibd",
   "legend": "How do the parts of Build release work together?\nThe code of the leaves is in: Code ownership: Build release."
  },
+ "structure/build-release/release.sysmld": {
+  "title": "Release: structure",
+  "kind": "ibd",
+  "legend": "How do the parts of Release work together?\nThe code of the leaves is in: Code ownership: Build release."
+ },
  "structure/cli.sysmld": {
   "title": "CLI: structure",
   "kind": "ibd",
@@ -571,6 +576,11 @@
   "kind": "act",
   "legend": "The modeler exports the requirements of a package as one Markdown document with numbers and a table of contents, for people who do not use the editor, and picks the file.  Cancelling the file dialog asks for nothing and writes nothing."
  },
+ "flows/requirements-and-behaviour/open-file-of-requirement.sysmld": {
+  "title": "Flow: Open file of requirement",
+  "kind": "act",
+  "legend": "The modeler opens a file that is linked to a requirement, such as a JSON schema or an HTML mockup, from the requirements document: a page in the browser, also from a remote window, any other file in VS Code."
+ },
  "flows/requirements-and-behaviour/edit-state-machine-from-diagram.sysmld": {
   "title": "Flow: Edit state machine from diagram",
   "kind": "act",
@@ -610,6 +620,11 @@
   "title": "Sequence: Check architecture drift in CI",
   "kind": "sd",
   "legend": "The build pipeline of this repository fails a change when the architecture model no longer matches the code: a changed structure, a model with problems, a function or code without allocation, or a code dependency without an interface."
+ },
+ "flows/ci-and-physical/check-diagrams-and-plans-in-ci.sysmld": {
+  "title": "Flow: Check diagrams and plans in CI",
+  "kind": "act",
+  "legend": "After the drift checks the build pipeline of this repository fails a change whose listed diagrams, requirement texts or planned work are not in order."
  },
  "flows/ci-and-physical/detail-check-drift.sysmld": {
   "title": "Detail of a step: Check drift",
@@ -715,6 +730,21 @@
   "title": "Flow: Preview diagram in markdown",
   "kind": "act",
   "legend": "The modeler writes a link to a .sysmld file in a Markdown file and sees the diagram, read-only and drawn from the current model, in the Markdown preview.  A link that cannot be resolved shows its reason in place of the drawing."
+ },
+ "flows/init-extensions/init-extensions.sysmld": {
+  "title": "Flow: Init extensions",
+  "kind": "act",
+  "legend": "The modeler runs sysml init in a folder."
+ },
+ "flows/planning/propose-change.sysmld": {
+  "title": "Flow: Propose change",
+  "kind": "act",
+  "legend": "The maintainer asks an agent for a change of a requirement.  The agent proposes it in the model itself, as a pull request that holds only the SysML (and a decision record when a choice was made), and the maintainer approves or declines it before any code is written."
+ },
+ "flows/planning/finish-or-drop-change.sysmld": {
+  "title": "Flow: Finish or drop change",
+  "kind": "act",
+  "legend": "After the approval the agent builds the change with its tests in the same or in later pull requests, and finishes it: status done, a satisfying part, a method for each scenario.  Work that is dropped is undone with git and the model gets its earlier text back."
  },
  "flows/project-manifest/set-up-project.sysmld": {
   "title": "Flow: Set up project",
@@ -859,7 +889,7 @@
  "flows/ci-and-physical/index.sysmld": {
   "title": "CI and physical: flows",
   "kind": "bdd",
-  "legend": "Which flows are there for ci and physical?\nThe flows of the build pipeline and of the physical model: the check that runs without an editor, the update of the physical model, the record of an allocation, and the drift check that fails a change."
+  "legend": "Which flows are there for ci and physical?\nThe flows of the build pipeline and of the physical model: the check that runs without an editor, the update of the physical model, the record of an allocation, and the checks of this repository that fail a change: drift first, then diagrams, requirement texts and planned work."
  },
  "flows/diagram-authoring/index-drawing-and-arranging.sysmld": {
   "title": "Diagram authoring: drawing and arranging",
@@ -889,7 +919,7 @@
  "flows/requirements-and-behaviour/index.sysmld": {
   "title": "Requirements and behaviour: flows",
   "kind": "bdd",
-  "legend": "Which flows are there for requirements and behaviour?\nThe flows of the requirements editor (create, trace, matrix, Markdown export) and of the behaviour diagrams (state machine, action flow, sequence)."
+  "legend": "Which flows are there for requirements and behaviour?\nThe flows of the requirements editor (create, trace, matrix, Markdown export, opening a linked file) and of the behaviour diagrams (state machine, action flow, sequence)."
  },
  "flows/text-editing/index.sysmld": {
   "title": "Text editing: flows",
@@ -1617,6 +1647,10 @@
     "ports",
     "performs"
    ],
+   "BuildReleaseStructure::PlanningScript": [
+    "ports",
+    "performs"
+   ],
    "BuildReleaseStructure::ParserGate": [
     "ports",
     "performs"
@@ -2148,22 +2182,22 @@
  "requirements/planning/library-status-and-proposals.sysmld": {
   "title": "Planning: library, status and proposals",
   "kind": "req",
-  "legend": "What is required about library, status and proposals (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-01 Planning library: not satisfied by a part (proposed: add-sysml-planning).\nPLN-02 Status of the work on an element: not satisfied by a part (proposed: add-sysml-planning).\nPLN-03 A proposal edits the model itself: not satisfied by a part (proposed: add-sysml-planning)."
+  "legend": "What is required about library, status and proposals (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it."
  },
  "requirements/planning/changes-and-pull-requests.sysmld": {
   "title": "Planning: changes and pull requests",
   "kind": "req",
-  "legend": "What is required about changes and pull requests (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-04 Change in one pull request: not satisfied by a part (proposed: add-sysml-planning).\nPLN-05 Change in several pull requests: not satisfied by a part (proposed: add-sysml-planning)."
+  "legend": "What is required about changes and pull requests (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it."
  },
  "requirements/planning/decision-records-and-evidence.sysmld": {
   "title": "Planning: decision records and evidence",
   "kind": "req",
-  "legend": "What is required about decision records and evidence (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-07 Architecture decision records: not satisfied by a part (proposed: add-sysml-planning).\nPLN-09 Scenarios are verification cases: not satisfied by a part (proposed: add-sysml-planning)."
+  "legend": "What is required about decision records and evidence (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it."
  },
  "requirements/planning/artifacts-and-the-skill.sysmld": {
   "title": "Planning: artifacts and the skill",
   "kind": "req",
-  "legend": "What is required about artifacts and the skill (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-14 One skill for changes in the model: not satisfied by a part (proposed: add-sysml-planning).\nPLN-15 Artifacts that are not sys ML: not satisfied by a part (proposed: add-sysml-planning).\nPLN-16 Artifacts stand beside the sys ML that uses them: not satisfied by a part (proposed: add-sysml-planning)."
+  "legend": "What is required about artifacts and the skill (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-14 One skill for changes in the model: not satisfied by a part (proposed: add-sysml-planning)."
  },
  "requirements/project-manifest/manifest-settings-and-dependencies.sysmld": {
   "title": "Project manifest: manifest, settings and dependencies",
@@ -2258,22 +2292,22 @@
  "satisfaction/rust-core-agents-command-line-and-viewing.sysmld": {
   "title": "Rust core: the capabilities it serves (agents, command line and viewing)",
   "kind": "req",
-  "legend": "Which capabilities does Rust core serve in the area agents, command line and viewing?\nRust core also helps to satisfy Accessibility, CLI through its leaves (see their requirement views)."
+  "legend": "Which capabilities does Rust core serve in the area agents, command line and viewing?\nRust core also helps to satisfy Accessibility, CLI, Planning through its leaves (see their requirement views)."
  },
  "satisfaction/rust-core-requirements-dodaf-and-physical-model.sysmld": {
   "title": "Rust core: the capabilities it serves (requirements, dodaf and physical model)",
   "kind": "req",
-  "legend": "Which capabilities does Rust core serve in the area requirements, dodaf and physical model?\nRust core also helps to satisfy Accessibility, CLI through its leaves (see their requirement views)."
+  "legend": "Which capabilities does Rust core serve in the area requirements, dodaf and physical model?\nRust core also helps to satisfy Accessibility, CLI, Planning through its leaves (see their requirement views)."
  },
  "satisfaction/rust-core-diagram-editor.sysmld": {
   "title": "Rust core: the capabilities it serves (diagram editor)",
   "kind": "req",
-  "legend": "Which capabilities does Rust core serve in the area diagram editor?\nRust core also helps to satisfy Accessibility, CLI through its leaves (see their requirement views)."
+  "legend": "Which capabilities does Rust core serve in the area diagram editor?\nRust core also helps to satisfy Accessibility, CLI, Planning through its leaves (see their requirement views)."
  },
  "satisfaction/rust-core-text-model-and-project.sysmld": {
   "title": "Rust core: the capabilities it serves (text, model and project)",
   "kind": "req",
-  "legend": "Which capabilities does Rust core serve in the area text, model and project?\nRust core also helps to satisfy Accessibility, CLI through its leaves (see their requirement views)."
+  "legend": "Which capabilities does Rust core serve in the area text, model and project?\nRust core also helps to satisfy Accessibility, CLI, Planning through its leaves (see their requirement views)."
  },
  "satisfaction/language-server.sysmld": {
   "title": "Language server: the capabilities it serves",
@@ -2293,22 +2327,22 @@
  "satisfaction/extension-host-diagram-editor.sysmld": {
   "title": "Extension host: the capabilities it serves (diagram editor)",
   "kind": "req",
-  "legend": "Which capabilities does Extension host serve in the area diagram editor?\nExtension host also helps to satisfy Project manifest through its leaves (see their requirement views)."
+  "legend": "Which capabilities does Extension host serve in the area diagram editor?\nExtension host also helps to satisfy Planning, Project manifest through its leaves (see their requirement views)."
  },
  "satisfaction/extension-host-agents-command-line-and-viewing.sysmld": {
   "title": "Extension host: the capabilities it serves (agents, command line and viewing)",
   "kind": "req",
-  "legend": "Which capabilities does Extension host serve in the area agents, command line and viewing?\nExtension host also helps to satisfy Project manifest through its leaves (see their requirement views)."
+  "legend": "Which capabilities does Extension host serve in the area agents, command line and viewing?\nExtension host also helps to satisfy Planning, Project manifest through its leaves (see their requirement views)."
  },
  "satisfaction/extension-host-requirements-dodaf-and-physical-model.sysmld": {
   "title": "Extension host: the capabilities it serves (requirements, dodaf and physical model)",
   "kind": "req",
-  "legend": "Which capabilities does Extension host serve in the area requirements, dodaf and physical model?\nExtension host also helps to satisfy Project manifest through its leaves (see their requirement views)."
+  "legend": "Which capabilities does Extension host serve in the area requirements, dodaf and physical model?\nExtension host also helps to satisfy Planning, Project manifest through its leaves (see their requirement views)."
  },
  "satisfaction/extension-host-text-model-and-project.sysmld": {
   "title": "Extension host: the capabilities it serves (text, model and project)",
   "kind": "req",
-  "legend": "Which capabilities does Extension host serve in the area text, model and project?\nExtension host also helps to satisfy Project manifest through its leaves (see their requirement views)."
+  "legend": "Which capabilities does Extension host serve in the area text, model and project?\nExtension host also helps to satisfy Planning, Project manifest through its leaves (see their requirement views)."
  },
  "satisfaction/diagram-webview.sysmld": {
   "title": "Diagram webview: the capabilities it serves",

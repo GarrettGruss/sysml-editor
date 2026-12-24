@@ -1,0 +1,267 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "cliCoreCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "rustCore : RustCore"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "cliServerCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "languageServer : LanguageServer"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "cliPhysicalCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sysmlPhysical : SysmlPhysical"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "interface",
+  "name": "commandLineInvocation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "extensionHost : ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "cli : Cli"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "interface",
+  "name": "serverCoreCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "rustCore : RustCore"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "interface",
+  "name": "serverPhysicalCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sysmlPhysical : SysmlPhysical"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "interface",
+  "name": "physicalCoreCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sysmlPhysical : SysmlPhysical"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "rustCore : RustCore"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "interface",
+  "name": "languageServerProtocol",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "extensionHost : ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "languageServer : LanguageServer"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The SysML Editor lets people and AI agents write, check and draw SysML v2 models in VS Code or from a command line. SysML v2 is the modelling language of systems engineering; a model is shown as text, diagrams and requirements tables. One principle governs every change to a model: the server plans it as text edits, the editor applies them (without an editor, the server, the command line or the bridge write the files themselves) and the text is saved at once, so the text and the graphical editors never disagree; only the layout and style of a diagram stay in memory until the diagram is saved. It is made of eleven subsystems that run in a few programs. Five parts are one program, the binary sysml: the core library, the language server, the command line, the physical tool and the Rust bridge of the agent server. VS Code's extension starts it as the language server, once for each VS Code window; a person, script, pipeline or agent starts it for one command, or an agent starts it as the bridge (sysml mcp). The extension host and most of the agent server are one Node.js program in each VS Code window. The pages run in sandboxed windows: the host opens four (the diagram and requirements pages, which are subsystems, and the Properties and Search views, which belong to the host), VS Code itself opens the Markdown preview and loads the plugin and script that the extension adds, and the gallery viewer is a page in a browser. The Node bridge (dist/mcp-bridge.js) is a small separate program that an agent starts. Building and releasing run on GitHub and on a developer's computer.",
+  "kind": "part def",
+  "name": "SysMLEditor",
+  "owner": "SystemStructure",
+  "qualifiedName": "SystemStructure::SysMLEditor"
+ },
+ "n2": {
+  "documentation": "The core: the Rust library that reads SysML text, holds the model, checks it, plans edits and runs the agent tools. It has no user interface.",
+  "kind": "part",
+  "name": "rustCore",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::rustCore",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "sysmlPhysical : SysmlPhysical"
+   }
+  ],
+  "type": "RustCore"
+ },
+ "n3": {
+  "documentation": "The language server: one program for each VS Code window (several can serve one folder), which the extension host starts and which answers the editor about the files that are open, including text not yet saved. It is the binary sysml run as sysml server.",
+  "kind": "part",
+  "name": "languageServer",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::languageServer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "extensionHost : ExtensionHost"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "rustCore : RustCore"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "sysmlPhysical : SysmlPhysical"
+   }
+  ],
+  "type": "LanguageServer"
+ },
+ "n4": {
+  "documentation": "The command line: the same model operations as the editor, as the program sysml, for people, scripts, pipelines and agents.",
+  "kind": "part",
+  "name": "cli",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::cli",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "extensionHost : ExtensionHost"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "rustCore : RustCore"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "sysmlPhysical : SysmlPhysical"
+   }
+  ],
+  "type": "Cli"
+ },
+ "n5": {
+  "documentation": "The physical tool: it reads the source code into a physical model, that is a model of the code as modules and dependencies, and links the logical model to it.",
+  "kind": "part",
+  "name": "sysmlPhysical",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::sysmlPhysical",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "languageServer : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "rustCore : RustCore"
+   }
+  ],
+  "type": "SysmlPhysical"
+ },
+ "n6": {
+  "documentation": "The extension host: the part of the VS Code extension that runs as a Node.js program inside VS Code. It owns the commands, the model tree and the editors, and it opens the pages. It also creates the agent server when it activates, and every command of the extension registers through src/command-events.ts, which the agent server's UI driver owns.",
+  "kind": "part",
+  "name": "extensionHost",
+  "owner": "SystemStructure::SysMLEditor",
+  "qualifiedName": "SystemStructure::SysMLEditor::extensionHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "languageServer : LanguageServer"
+   }
+  ],
+  "type": "ExtensionHost"
+ }
+}

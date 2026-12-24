@@ -1,0 +1,195 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-126> ATransitionThatIsDrawnIsNotListed"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-128> LinesOfAnAutomaticLayoutDoNotLieOnOneTrack"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-128> LinesOfAnAutomaticLayoutDoNotLieOnOneTrack"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-127> TheOutlineOfAGroupIsSeenInsideABox"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-128> LinesOfAnAutomaticLayoutDoNotLieOnOneTrack"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "A state machine SHALL NOT list in the `transitions` compartment of a state the transitions that the diagram draws as lines. A transition without a line in the diagram, also because its states are hidden, SHALL stay in the list.",
+  "kind": "requirement",
+  "name": "ATransitionThatIsDrawnIsNotListed",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ATransitionThatIsDrawnIsNotListed",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+  "kind": "part def",
+  "name": "EdgeRouting",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::EdgeRouting",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-128> LinesOfAnAutomaticLayoutDoNotLieOnOneTrack"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-127> TheOutlineOfAGroupIsSeenInsideABox"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-128> LinesOfAnAutomaticLayoutDoNotLieOnOneTrack"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+  "kind": "part def",
+  "name": "DiagramViewModel",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-126> ATransitionThatIsDrawnIsNotListed"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Measures saved diagram files for stale references, stale routes, crossings and overlaps, and against the bar that the diagram list sets for each diagram.",
+  "kind": "part def",
+  "name": "DiagramCheck",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::DiagramCheck",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-128> LinesOfAnAutomaticLayoutDoNotLieOnOneTrack"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "In an automatic layout no stretch of one line SHALL lie on the same track (the same x or y, within 1 px) as a stretch of another line over more than 2 px, whatever router, strategy, layout group, swimlane or state diagram produced the route, and also when one line is routed again after a node was moved by hand. Stretches of different lines that run side by side over more than 12 px SHALL keep at least 8 px from each other where there is room for it without a new crossing, without running along another node's border and without two ends on one point. A stretch on another line's track moves to the nearest free track, at least 8 px away where there is room; when it must cross the other line for that, it crosses it. An automatic layout of the whole diagram SHALL store the routes that are drawn the same when the file is opened again. A stored route that fits its ends SHALL NOT be moved for this rule, because the file does not say which routes the user drew; a pass of the drawing that would put it on another line SHALL leave it off that line. Two lines that start or end at one point (a vertex of a decision, a port) may share the first 24 px from it. A route the user is dragging, specialisation branches of one tree and lines drawn as one bundle (`mergeCandidates`) are left as they are. The readability bar SHALL name an overlap that is still left, or two lines less than 4 px apart over more than 24 px, as the problem `line-overlap` with the names of both lines, so that `No further check is needed.` is not printed for a diagram that has one; when choosing between layouts an overlap counts worse than a crossing. `sysml diagrams check` applies the same rule to the stored routes.",
+  "kind": "requirement",
+  "name": "LinesOfAnAutomaticLayoutDoNotLieOnOneTrack",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::LinesOfAnAutomaticLayoutDoNotLieOnOneTrack",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The outline of a layout group that lies inside a box SHALL be drawn above the fill of the boxes its members lie in and below the members of the group and the lines, in the editor, in exports, in the Markdown preview and in the web viewer, in every theme.",
+  "kind": "requirement",
+  "name": "TheOutlineOfAGroupIsSeenInsideABox",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::TheOutlineOfAGroupIsSeenInsideABox",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ }
+}

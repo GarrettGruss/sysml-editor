@@ -113,7 +113,7 @@ package McpServerStructure {
     }
 
     #Leaf part def AgentGuides {
-        doc /* The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them. */
+        doc /* The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing, and planning, which holds the rules for proposing, building, finishing and dropping a change of a requirement), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them. */
         @Owns { glob = "src/skills/**"; }
         port mcpGuideReading : ~McpGuideReadingPort;
         port agentGuideEmbedding : ~AgentGuideEmbeddingPort;

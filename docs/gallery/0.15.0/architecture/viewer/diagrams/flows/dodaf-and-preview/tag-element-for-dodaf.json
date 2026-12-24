@@ -1,0 +1,700 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 246
+    },
+    {
+     "x": 172,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "tagStart : UserAction",
+   "points": [
+    {
+     "x": 379,
+     "y": 246
+    },
+    {
+     "x": 542,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "request : LspMessage",
+   "points": [
+    {
+     "x": 784,
+     "y": 246
+    },
+    {
+     "x": 964,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e4",
+   "label": "completionRequest : CoreRequest",
+   "points": [
+    {
+     "x": 1203,
+     "y": 236
+    },
+    {
+     "x": 1355,
+     "y": 236
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e5",
+   "label": "candidates : CoreResult",
+   "points": [
+    {
+     "x": 1484,
+     "y": 320
+    },
+    {
+     "x": 1484,
+     "y": 426
+    },
+    {
+     "x": 1207,
+     "y": 426
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e6",
+   "label": "completionAnswer : LspReply",
+   "points": [
+    {
+     "x": 959,
+     "y": 426
+    },
+    {
+     "x": 791,
+     "y": 426
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e7",
+   "label": "names : ScreenUpdate",
+   "points": [
+    {
+     "x": 535,
+     "y": 426
+    },
+    {
+     "x": 403,
+     "y": 426
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "points": [
+    {
+     "x": 148,
+     "y": 426
+    },
+    {
+     "x": 66,
+     "y": 426
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n10"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler tags an element with a DoDAF stereotype by typing it in the text (for example #OperationalPerformer before a part), with the names from the DoDAF library offered in the completion list.  The Properties panel does not write tags; an agent writes them with sysml_set_element_properties.",
+  "title": "Flow: Tag element for DoDAF"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The completion list is built by the core from the library files; the tag is then text like any other, checked while typing; the plan of the views is a separate step (Plan Dodaf Views).",
+   "geometry": {
+    "h": 516,
+    "w": 1673,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "TagElementForDodafFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The completion list is built by the core from the library files; the tag is then text like any other, checked while typing; the plan of the views is a separate step (Plan Dodaf Views).",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "TagElementForDodafFlow",
+    "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 393
+   },
+   "id": "n10",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler types # or @ before a declaration to tag it, and the first letters of the name; Ctrl+Space also asks for the list, which # or @ alone does not open.",
+   "geometry": {
+    "h": 84,
+    "w": 207,
+    "x": 152,
+    "y": 184
+   },
+   "id": "n2",
+   "keyword": "«perform»",
+   "label": "typeTag",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::TagElementForDodafFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler types # or @ before a declaration to tag it, and the first letters of the name; Ctrl+Space also asks for the list, which # or @ alone does not open.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "typeTag",
+    "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::modeler::typeTag"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler picks a name, or types it in full.",
+   "geometry": {
+    "h": 68,
+    "w": 255,
+    "x": 128,
+    "y": 372
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "pickName",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::TagElementForDodafFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler picks a name, or types it in full.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "pickName",
+    "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::modeler::pickName"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The language client sends the completion request with the position.",
+   "geometry": {
+    "h": 132,
+    "w": 242,
+    "x": 522,
+    "y": 160
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "askServer : ForwardEditorRequests",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::TagElementForDodafFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The language client sends the completion request with the position.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askServer",
+    "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::host::askServer",
+    "type": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The language client hands the answer to VS Code.",
+   "geometry": {
+    "h": 132,
+    "w": 256,
+    "x": 515,
+    "y": 340
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "bringBack : ForwardEditorRequests",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::TagElementForDodafFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The language client hands the answer to VS Code.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "bringBack",
+    "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::host::bringBack",
+    "type": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server finds the project and turns the position into a position in the text.",
+   "geometry": {
+    "h": 132,
+    "w": 239,
+    "x": 944,
+    "y": 160
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "routeQuery : AnswerLanguageQuery",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::TagElementForDodafFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server finds the project and turns the position into a position in the text.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "routeQuery",
+    "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::server::routeQuery",
+    "type": "FnLanguageServer::Serving::AnswerLanguageQuery"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server turns the offered names into completion items and answers.",
+   "geometry": {
+    "h": 132,
+    "w": 248,
+    "x": 939,
+    "y": 340
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "answerCompletion : AnswerCompletion",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::TagElementForDodafFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server turns the offered names into completion items and answers.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "answerCompletion",
+    "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::server::answerCompletion",
+    "type": "FnLanguageServer::Serving::AnswerCompletion"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core offers the stereotype and annotation names that fit, among them those of the DoDAF library files.",
+   "geometry": {
+    "h": 148,
+    "w": 258,
+    "x": 1335,
+    "y": 152
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "listNames : ProvideCompletion",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::TagElementForDodafFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core offers the stereotype and annotation names that fit, among them those of the DoDAF library files.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "listNames",
+    "qualifiedName": "FlowDodafAndPreview::TagElementForDodafFlow::core::listNames",
+    "type": "FnRustCore::Assistance::ProvideCompletion"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 216
+   },
+   "id": "n9",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "attachedTo": "n4",
+   "id": "pin:n4:lspMessage",
+   "inherited": {
+    "from": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspMessage : LspMessage (inherited from ForwardEditorRequests)"
+  },
+  {
+   "attachedTo": "n4",
+   "id": "pin:n4:lspReply",
+   "inherited": {
+    "from": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspReply : LspReply (inherited from ForwardEditorRequests)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:lspMessage",
+   "inherited": {
+    "from": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspMessage : LspMessage (inherited from ForwardEditorRequests)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:lspReply",
+   "inherited": {
+    "from": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspReply : LspReply (inherited from ForwardEditorRequests)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:lspMessage",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::AnswerLanguageQuery"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerLanguageQuery::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerLanguageQuery::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspMessage : LspMessage (inherited from AnswerLanguageQuery)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:lspReply",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::AnswerLanguageQuery"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerLanguageQuery::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerLanguageQuery::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspReply : LspReply (inherited from AnswerLanguageQuery)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:lspMessage",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::AnswerCompletion"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerCompletion::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerCompletion::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspMessage : LspMessage (inherited from AnswerCompletion)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:lspReply",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::AnswerCompletion"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerCompletion::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerCompletion::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspReply : LspReply (inherited from AnswerCompletion)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:textPosition",
+   "inherited": {
+    "from": "FnRustCore::Assistance::ProvideCompletion"
+   },
+   "label": "textPosition",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Assistance::ProvideCompletion::textPosition",
+    "type": "TextPosition"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "textPosition",
+    "qualifiedName": "FnRustCore::Assistance::ProvideCompletion::textPosition",
+    "type": "TextPosition"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in textPosition : TextPosition (inherited from ProvideCompletion)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:completionList",
+   "inherited": {
+    "from": "FnRustCore::Assistance::ProvideCompletion"
+   },
+   "label": "completionList",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Assistance::ProvideCompletion::completionList",
+    "type": "CompletionList"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "completionList",
+    "qualifiedName": "FnRustCore::Assistance::ProvideCompletion::completionList",
+    "type": "CompletionList"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out completionList : CompletionList (inherited from ProvideCompletion)"
+  }
+ ],
+ "root": "FlowDodafAndPreview::TagElementForDodafFlow",
+ "swimlanes": true
+}

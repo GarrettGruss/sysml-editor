@@ -1,0 +1,538 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 887
+    },
+    {
+     "x": 471,
+     "y": 887
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 1010
+    },
+    {
+     "x": 594,
+     "y": 1010
+    },
+    {
+     "x": 594,
+     "y": 953
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 210
+    },
+    {
+     "x": 604,
+     "y": 210
+    },
+    {
+     "x": 604,
+     "y": 137
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 70
+    },
+    {
+     "x": 471,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 836
+    },
+    {
+     "x": 599,
+     "y": 836
+    },
+    {
+     "x": 599,
+     "y": 797
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 730
+    },
+    {
+     "x": 471,
+     "y": 730
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 610
+    },
+    {
+     "x": 591,
+     "y": 610
+    },
+    {
+     "x": 591,
+     "y": 520
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 470
+    },
+    {
+     "x": 469,
+     "y": 470
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 330
+    },
+    {
+     "x": 591,
+     "y": 330
+    },
+    {
+     "x": 591,
+     "y": 420
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about properties, labels, expressions and variability (model editing), and which parts do it?\nMED: Productivity editing operations on the model, such as redefining features and find and replace.",
+  "title": "Model editing: properties, labels, expressions and variability"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans and reading for behaviour: successions, transitions, state actions, messages, use cases and variability.",
+   "geometry": {
+    "h": 100,
+    "w": 225,
+    "x": 54,
+    "y": 160
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "BehaviourEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans and reading for behaviour: successions, transitions, state actions, messages, use cases and variability.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "BehaviourEdits",
+    "qualifiedName": "RustCoreEditStructure::BehaviourEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans that change one property of one element: its short name, multiplicity, visibility, type or direction.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 280
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "PropertyEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans that change one property of one element: its short name, multiplicity, visibility, type or direction.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PropertyEdits",
+    "qualifiedName": "RustCoreEditStructure::PropertyEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+   "geometry": {
+    "h": 100,
+    "w": 232,
+    "x": 47,
+    "y": 820
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "RelationEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RelationEdits",
+    "qualifiedName": "RustCoreEditStructure::RelationEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans for the requirements editor: verify and derivation links, sections and paragraphs of a requirements document, and the parts of a requirement.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "RequirementEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans for the requirements editor: verify and derivation links, sections and paragraphs of a requirements document, and the parts of a requirement.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementEdits",
+    "qualifiedName": "RustCoreEditStructure::RequirementEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A label SHALL accept shorthand for name, short name, type, multiplicity, subsetting and redefinition, and report the invalid part without applying anything.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 471,
+    "y": 697
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<MED-06> LabelShorthand",
+   "props": {
+    "documentation": "A label SHALL accept shorthand for name, short name, type, multiplicity, subsetting and redefinition, and report the invalid part without applying anything.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LabelShorthand",
+    "qualifiedName": "ReqModelEditing::ModelEditingCapability::LabelShorthand",
+    "shortName": "MED-06"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Properties SHALL edit visibility as public, private or protected, and a model browser SHALL pick referenced elements.",
+   "geometry": {
+    "h": 100,
+    "w": 243,
+    "x": 469,
+    "y": 420
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<MED-07> VisibilityAndModelBrowser",
+   "props": {
+    "documentation": "Properties SHALL edit visibility as public, private or protected, and a model browser SHALL pick referenced elements.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "VisibilityAndModelBrowser",
+    "qualifiedName": "ReqModelEditing::ModelEditingCapability::VisibilityAndModelBrowser",
+    "shortName": "MED-07"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor SHALL create and edit expressions, apply them with Ctrl+Enter or Update, and refuse invalid text with a message.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 471,
+    "y": 853
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<MED-09> EditExpressions",
+   "props": {
+    "documentation": "The editor SHALL create and edit expressions, apply them with Ctrl+Enter or Update, and refuse invalid text with a message.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EditExpressions",
+    "qualifiedName": "ReqModelEditing::ModelEditingCapability::EditExpressions",
+    "shortName": "MED-09"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor SHALL create `variation` and `variant` members, `require constraint` and `assume constraint`, `stakeholder` and `frame concern` members, each saved at once.",
+   "geometry": {
+    "h": 100,
+    "w": 265,
+    "x": 471,
+    "y": 37
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<MED-11> VariabilityAndRequirementParts",
+   "props": {
+    "documentation": "The editor SHALL create `variation` and `variant` members, `require constraint` and `assume constraint`, `stakeholder` and `frame concern` members, each saved at once.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "VariabilityAndRequirementParts",
+    "qualifiedName": "ReqModelEditing::ModelEditingCapability::VariabilityAndRequirementParts",
+    "shortName": "MED-11"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 32,
+    "y": 420
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "ModelService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelService",
+    "qualifiedName": "ExtensionHostStructure::ModelService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The state of the Properties panel: what the selected element shows, which edits it offers and what to do with an edit that the panel posts.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 560
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "PropertiesState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state of the Properties panel: what the selected element shows, which edits it offers and what to do with an edit that the panel posts.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PropertiesState",
+    "qualifiedName": "ExtensionHostStructure::PropertiesState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram file format in TypeScript: types, a validating parser, a canonical writer, layout groups, stable keys of element references, the shorthand label grammar and small helpers that the host and the pages share.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 680
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "SharedFormat",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The diagram file format in TypeScript: types, a validating parser, a canonical writer, layout groups, stable keys of element references, the shorthand label grammar and small helpers that the host and the pages share.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SharedFormat",
+    "qualifiedName": "ExtensionHostStructure::SharedFormat"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Diagram Outline view, the Properties view and the search box above the tree, with their small web pages.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 21,
+    "y": 960
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "SidebarViews",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Diagram Outline view, the Properties view and the search box above the tree, with their small web pages.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SidebarViews",
+    "qualifiedName": "ExtensionHostStructure::SidebarViews"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqModelEditing::ModelEditingCapability"
+}

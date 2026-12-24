@@ -1,0 +1,533 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "dragNode"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dropStale : RejectStaleEdit"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "buildView : BuildViewModel"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "viewModel : DiagramToDraw",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildView : BuildViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "drawDiagram : DrawDiagram"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "movedNode : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "drawDiagram : DrawDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeDiagram"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "drag : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dragNode"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "moveNode : SelectAndMoveNodes"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "moveNode : SelectAndMoveNodes"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendEdit : PostIntentToHost"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession flow",
+  "name": "layoutEdit : DiagramIntent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendEdit : PostIntentToHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkEdit : CheckPageIntent"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkEdit : CheckPageIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "drawingIsCurrent"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "name": "[generationMatches]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "drawingIsCurrent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "applyLayout : EditDiagramLayout"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "drawingIsCurrent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "dropStale : RejectStaleEdit"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "applyLayout : EditDiagramLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "recordUndo : RecordDiagramUndoStep"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "recordUndo : RecordDiagramUndoStep"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "buildView : BuildViewModel"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The page sends the layout edit, the extension checks it came from the current drawing and records it as one undo step, and the page draws the result.",
+  "kind": "action def",
+  "name": "MoveNodeOnDiagramFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow"
+ },
+ "n10": {
+  "documentation": "The extension makes the edit one undo step and marks the diagram changed.",
+  "kind": "perform",
+  "name": "recordUndo",
+  "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host::recordUndo",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "applyLayout : EditDiagramLayout"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "buildView : BuildViewModel"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep"
+ },
+ "n11": {
+  "documentation": "The extension drops an edit made on an earlier load, tells the user it was not applied and draws again.",
+  "kind": "perform",
+  "name": "dropStale",
+  "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host::dropStale",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "buildView : BuildViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "drawingIsCurrent"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::RejectStaleEdit"
+ },
+ "n12": {
+  "documentation": "The extension computes the view model again.",
+  "kind": "perform",
+  "name": "buildView",
+  "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host::buildView",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "dropStale : RejectStaleEdit"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "recordUndo : RecordDiagramUndoStep"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "drawDiagram : DrawDiagram"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+ },
+ "n13": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "dragNode"
+   }
+  ]
+ },
+ "n14": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeDiagram"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "drawingIsCurrent",
+  "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow",
+  "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::drawingIsCurrent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "applyLayout : EditDiagramLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkEdit : CheckPageIntent"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "dropStale : RejectStaleEdit"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler drags or resizes a node, or drags a bend of a line.",
+  "kind": "perform",
+  "name": "dragNode",
+  "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::modeler::dragNode",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "moveNode : SelectAndMoveNodes"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler sees the node in its new place and the tab marked as changed, or a message that the edit was not applied.",
+  "kind": "perform",
+  "name": "seeDiagram",
+  "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::modeler::seeDiagram",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "drawDiagram : DrawDiagram"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The page snaps the move to the grid; the gesture ends in one undoable edit.",
+  "kind": "perform",
+  "name": "moveNode",
+  "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::page",
+  "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::page::moveNode",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "sendEdit : PostIntentToHost"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "dragNode"
+   }
+  ],
+  "type": "FnDiagramWebview::PointerGestures::SelectAndMoveNodes"
+ },
+ "n6": {
+  "documentation": "The page sends the layout edit with the generation of the drawing it was made on.",
+  "kind": "perform",
+  "name": "sendEdit",
+  "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::page",
+  "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::page::sendEdit",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "moveNode : SelectAndMoveNodes"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "checkEdit : CheckPageIntent"
+   }
+  ],
+  "type": "FnDiagramWebview::Page::PostIntentToHost"
+ },
+ "n7": {
+  "documentation": "The page draws the diagram again.",
+  "kind": "perform",
+  "name": "drawDiagram",
+  "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::page",
+  "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::page::drawDiagram",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "buildView : BuildViewModel"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeDiagram"
+   }
+  ],
+  "type": "FnDiagramWebview::Drawing::DrawDiagram"
+ },
+ "n8": {
+  "documentation": "The extension checks the shape of the message, which is untrusted input.",
+  "kind": "perform",
+  "name": "checkEdit",
+  "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host::checkEdit",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "drawingIsCurrent"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendEdit : PostIntentToHost"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::CheckPageIntent"
+ },
+ "n9": {
+  "documentation": "The extension changes position, size or route in the open document.",
+  "kind": "perform",
+  "name": "applyLayout",
+  "owner": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::MoveNodeOnDiagramFlow::host::applyLayout",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "drawingIsCurrent"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "recordUndo : RecordDiagramUndoStep"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::State::EditDiagramLayout"
+ },
+ "pin:n10:layoutEdit": {
+  "kind": "item",
+  "name": "layoutEdit",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep::layoutEdit",
+  "type": "LayoutEdit"
+ },
+ "pin:n12:diagramViewModel": {
+  "kind": "item",
+  "name": "diagramViewModel",
+  "owner": "FnExtensionHostDiagram::ViewModel::BuildViewModel",
+  "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::diagramViewModel",
+  "type": "InterfacesL1::DiagramToDraw"
+ },
+ "pin:n12:viewModelRequest": {
+  "kind": "item",
+  "name": "viewModelRequest",
+  "owner": "FnExtensionHostDiagram::ViewModel::BuildViewModel",
+  "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::viewModelRequest",
+  "type": "ViewModelRequest"
+ },
+ "pin:n5:gesturePlan": {
+  "kind": "item",
+  "name": "gesturePlan",
+  "owner": "FnDiagramWebview::PointerGestures::SelectAndMoveNodes",
+  "qualifiedName": "FnDiagramWebview::PointerGestures::SelectAndMoveNodes::gesturePlan",
+  "type": "GesturePlan"
+ },
+ "pin:n5:pointerInput": {
+  "kind": "item",
+  "name": "pointerInput",
+  "owner": "FnDiagramWebview::PointerGestures::SelectAndMoveNodes",
+  "qualifiedName": "FnDiagramWebview::PointerGestures::SelectAndMoveNodes::pointerInput",
+  "type": "PointerInput"
+ },
+ "pin:n6:diagramIntent": {
+  "kind": "item",
+  "name": "diagramIntent",
+  "owner": "FnDiagramWebview::Page::PostIntentToHost",
+  "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+  "type": "InterfacesL1::DiagramIntent"
+ },
+ "pin:n7:drawnDiagram": {
+  "kind": "item",
+  "name": "drawnDiagram",
+  "owner": "FnDiagramWebview::Drawing::DrawDiagram",
+  "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::drawnDiagram",
+  "type": "InterfacesL1::DrawnDiagram"
+ },
+ "pin:n7:renderRequest": {
+  "kind": "item",
+  "name": "renderRequest",
+  "owner": "FnDiagramWebview::Drawing::DrawDiagram",
+  "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::renderRequest",
+  "type": "RenderRequest"
+ },
+ "pin:n8:diagramIntent": {
+  "kind": "item",
+  "name": "diagramIntent",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::CheckPageIntent",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::CheckPageIntent::diagramIntent",
+  "type": "InterfacesL1::DiagramIntent"
+ },
+ "pin:n9:diagramSnapshot": {
+  "kind": "item",
+  "name": "diagramSnapshot",
+  "owner": "FnExtensionHostDiagram::State::EditDiagramLayout",
+  "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::diagramSnapshot",
+  "type": "DiagramSnapshot"
+ },
+ "pin:n9:layoutEdit": {
+  "kind": "item",
+  "name": "layoutEdit",
+  "owner": "FnExtensionHostDiagram::State::EditDiagramLayout",
+  "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::layoutEdit",
+  "type": "LayoutEdit"
+ }
+}

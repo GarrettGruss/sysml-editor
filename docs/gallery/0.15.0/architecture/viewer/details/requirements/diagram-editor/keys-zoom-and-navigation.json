@@ -1,0 +1,502 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PageEntry"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-06> ThemeAndAccessibility"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-118> LessDetailWhenZoomedOut"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-118> LessDetailWhenZoomedOut"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Activation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-56> Walkthroughs"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-34> WheelZoomSpeed"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-35> ArrowKeysPan"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PageEntry"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-33> CanvasFocusIndicator"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramNavigation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-54> DiagramNavigationHistory"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramEditorPanel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-88> DiagramOpenTime"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-32> FitOnFirstOpen"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-119> FocusOnTheSelectedElement"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-119> FocusOnTheSelectedElement"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditorUiDriver"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-55> HighlightOverlayAndDismissal"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The editor SHALL use VS Code theme colors, support light, dark, and high-contrast themes, and support keyboard operation for selection and removal. Accessibility requirements beyond these, including the WCAG 2.2 AA target, are in the `accessibility` capability.",
+  "kind": "requirement",
+  "name": "ThemeAndAccessibility",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ThemeAndAccessibility",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PageEntry"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The canvas SHALL NOT show a focus border on mouse focus. Keyboard focus SHALL show a thin inset line that does not look like a selection. The requirements editor SHALL be checked for the same border.",
+  "kind": "requirement",
+  "name": "CanvasFocusIndicator",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::CanvasFocusIndicator",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PageEntry"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "Each editor group SHALL keep a back and forward history of the diagrams opened in it, with commands and title buttons. Back reopens the previous diagram in the same group; opening a new diagram clears forward entries. A diagram whose file is gone SHALL be skipped.",
+  "kind": "requirement",
+  "name": "DiagramNavigationHistory",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::DiagramNavigationHistory",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramNavigation"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "A diagram of up to 100 nodes whose model is already parsed SHALL open, from the open request to the webview reporting ready, within 500 ms. The debug log SHALL report the time of each phase of the open, and the time the server took for the diagram as `server_ms`, which SHALL be under 80 ms for 100 nodes.",
+  "kind": "requirement",
+  "name": "DiagramOpenTime",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::DiagramOpenTime",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramEditorPanel"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "A diagram with no stored view SHALL be fitted to the window on open. A stored zoom and pan SHALL be kept.",
+  "kind": "requirement",
+  "name": "FitOnFirstOpen",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::FitOnFirstOpen",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "With \"Focus on Selected Element\" switched on in the View menu, the selected elements, their lines and the elements at the other ends SHALL stay as drawn, with their owners up to the frame, and all others SHALL be dimmed. In the high contrast themes nothing SHALL be dimmed and what stays SHALL get a thicker outline. This SHALL be view state that is not saved in the file.",
+  "kind": "requirement",
+  "name": "FocusOnTheSelectedElement",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::FocusOnTheSelectedElement",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "The diagram and requirements webviews SHALL draw highlights only on request from the host over `postMessage`. Esc and a close button on the callout SHALL clear all highlights. A highlight SHALL clear when its target disappears (node deleted, menu closed, view switched). Highlights SHALL not block input to the target and SHALL not change the model or diagram state.",
+  "kind": "requirement",
+  "name": "HighlightOverlayAndDismissal",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::HighlightOverlayAndDismissal",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EditorUiDriver"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "Below the zoom at which names would be smaller than about 7 px on screen (TBR), a diagram SHALL hide compartments, documentation and line and pin labels, and SHALL draw the names larger inside the same boxes. This SHALL change neither the file, nor the layout, nor exported images. The View menu and the setting `sysml.diagram.zoomDetail` SHALL switch it off.",
+  "kind": "requirement",
+  "name": "LessDetailWhenZoomedOut",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::LessDetailWhenZoomedOut",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "The extension SHALL contribute two walkthroughs: \"First Steps\" (browse the model tree, create a file, open the requirements editor) and \"Diagram Basics\" (create a diagram, place an element, connect elements, save). A step that names a command SHALL complete when that command runs.",
+  "kind": "requirement",
+  "name": "Walkthroughs",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::Walkthroughs",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Activation"
+   }
+  ]
+ },
+ "n18": {
+  "documentation": "The wheel zoom per step SHALL be 1.5 times the earlier exponent, symmetric for zoom in and out. Toolbar zoom steps and panning speed SHALL not change.",
+  "kind": "requirement",
+  "name": "WheelZoomSpeed",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::WheelZoomSpeed",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The entry point of the diagram bundle: receives messages from the host, owns the page state, lays out on request, shows the toolbar and posts intents back.",
+  "kind": "part def",
+  "name": "PageEntry",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::PageEntry",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-06> ThemeAndAccessibility"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-33> CanvasFocusIndicator"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-118> LessDetailWhenZoomedOut"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-119> FocusOnTheSelectedElement"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-32> FitOnFirstOpen"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-34> WheelZoomSpeed"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-35> ArrowKeysPan"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+  "kind": "part def",
+  "name": "DiagramCommands",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-118> LessDetailWhenZoomedOut"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-119> FocusOnTheSelectedElement"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own.",
+  "kind": "part def",
+  "name": "DiagramEditorPanel",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditorPanel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-88> DiagramOpenTime"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Where the user goes between diagrams: the back and forward history, the origin of each drill-down tab, the index of the diagram files of the workspace and the following of selections between the tree and the open diagrams.",
+  "kind": "part def",
+  "name": "DiagramNavigation",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramNavigation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-54> DiagramNavigationHistory"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+  "kind": "part def",
+  "name": "Activation",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::Activation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-56> Walkthroughs"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Runs the commands and gestures of the UI tools in the editor behind the gate and writes the audit line. It also owns command-events.ts, through which the commands of eight leaves of the extension are registered so that wait-for-user can see what the user did; a command registered with VS Code directly would be invisible to the tutor.",
+  "kind": "part def",
+  "name": "EditorUiDriver",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::EditorUiDriver",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-55> HighlightOverlayAndDismissal"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "When the canvas has focus and nothing is selected, the arrow keys SHALL pan the view by 40 px per press (larger with Shift), repeating while held. With a selection, arrow keys SHALL nudge as before. Escape SHALL clear the selection. Panning SHALL NOT happen while a text input has focus. Panning is a view change, not saved as a model edit.",
+  "kind": "requirement",
+  "name": "ArrowKeysPan",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ArrowKeysPan",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ }
+}

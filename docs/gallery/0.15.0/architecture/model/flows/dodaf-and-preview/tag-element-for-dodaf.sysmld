@@ -1,0 +1,263 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowDodafAndPreview::TagElementForDodafFlow",
+  "sources": [
+    "logical/flows/dodaf-and-preview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowDodafAndPreview::TagElementForDodafFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1673,
+      "h": 516
+    },
+    {
+      "id": "n10",
+      "locator": {
+        "owner": "FlowDodafAndPreview::TagElementForDodafFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 393,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowDodafAndPreview::TagElementForDodafFlow::modeler::typeTag",
+      "x": 152,
+      "y": 184,
+      "w": 207,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDodafAndPreview::TagElementForDodafFlow::modeler::pickName",
+      "x": 128,
+      "y": 372,
+      "w": 255,
+      "h": 68,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDodafAndPreview::TagElementForDodafFlow::host::askServer",
+      "x": 522,
+      "y": 160,
+      "w": 242,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDodafAndPreview::TagElementForDodafFlow::host::bringBack",
+      "x": 515,
+      "y": 340,
+      "w": 256,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDodafAndPreview::TagElementForDodafFlow::server::routeQuery",
+      "x": 944,
+      "y": 160,
+      "w": 239,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowDodafAndPreview::TagElementForDodafFlow::server::answerCompletion",
+      "x": 939,
+      "y": 340,
+      "w": 248,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowDodafAndPreview::TagElementForDodafFlow::core::listNames",
+      "x": 1335,
+      "y": 152,
+      "w": 258,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "locator": {
+        "owner": "FlowDodafAndPreview::TagElementForDodafFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 216,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowDodafAndPreview::TagElementForDodafFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.typeTag"
+        ]
+      },
+      "source": "n9",
+      "target": "n2",
+      "points": [
+        {
+          "x": 63,
+          "y": 246
+        },
+        {
+          "x": 172,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowDodafAndPreview::TagElementForDodafFlow::tagStart",
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 379,
+          "y": 246
+        },
+        {
+          "x": 542,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowDodafAndPreview::TagElementForDodafFlow::request",
+      "source": "n4",
+      "target": "n6",
+      "points": [
+        {
+          "x": 784,
+          "y": 246
+        },
+        {
+          "x": 964,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "FlowDodafAndPreview::TagElementForDodafFlow::completionRequest",
+      "source": "n6",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1203,
+          "y": 236
+        },
+        {
+          "x": 1355,
+          "y": 236
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "FlowDodafAndPreview::TagElementForDodafFlow::candidates",
+      "source": "n8",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1484,
+          "y": 320
+        },
+        {
+          "x": 1484,
+          "y": 426
+        },
+        {
+          "x": 1207,
+          "y": 426
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "FlowDodafAndPreview::TagElementForDodafFlow::completionAnswer",
+      "source": "n7",
+      "target": "n5",
+      "points": [
+        {
+          "x": 959,
+          "y": 426
+        },
+        {
+          "x": 791,
+          "y": 426
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "FlowDodafAndPreview::TagElementForDodafFlow::names",
+      "source": "n5",
+      "target": "n3",
+      "points": [
+        {
+          "x": 535,
+          "y": 426
+        },
+        {
+          "x": 403,
+          "y": 426
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowDodafAndPreview::TagElementForDodafFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.pickName",
+          "done"
+        ]
+      },
+      "source": "n3",
+      "target": "n10",
+      "points": [
+        {
+          "x": 148,
+          "y": 426
+        },
+        {
+          "x": 66,
+          "y": 426
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler tags an element with a DoDAF stereotype by typing it in the text (for example #OperationalPerformer before a part), with the names from the DoDAF library offered in the completion list.  The Properties panel does not write tags; an agent writes them with sysml_set_element_properties.",
+    "title": "Flow: Tag element for DoDAF"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

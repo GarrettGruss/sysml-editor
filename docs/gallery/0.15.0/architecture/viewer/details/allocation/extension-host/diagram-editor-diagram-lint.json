@@ -1,0 +1,113 @@
+{
+ "d:allocation:n2:n3": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramLint"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagnostics_diagram_publisher"
+   }
+  ]
+ },
+ "d:allocation:n2:n4": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramLint"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagnostics_lint_plan"
+   }
+  ]
+ },
+ "d:allocation:n2:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramLint"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_lint"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Warns about diagrams that are too large, have idle lifelines or routes that fail the routing goals, and publishes diagram problems to the Problems view.",
+  "kind": "part def",
+  "name": "DiagramLint",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramLint",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagnostics_diagram_publisher"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagnostics_lint_plan"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_lint"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "part",
+  "name": "src_diagnostics_diagram_publisher",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagnostics_diagram_publisher",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramLint"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "part",
+  "name": "src_diagnostics_lint_plan",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagnostics_lint_plan",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramLint"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "src_diagram_lint",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_lint",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramLint"
+   }
+  ]
+ }
+}

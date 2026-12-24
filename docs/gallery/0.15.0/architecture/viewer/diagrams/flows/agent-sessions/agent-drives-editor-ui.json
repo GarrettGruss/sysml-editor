@@ -1,0 +1,1172 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 262
+    },
+    {
+     "x": 149,
+     "y": 262
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "gestureMessage : DiagramToDraw",
+   "points": [
+    {
+     "x": 1202,
+     "y": 1052
+    },
+    {
+     "x": 1340,
+     "y": 1052
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession-flow",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "pageAnswer : DiagramIntent",
+   "points": [
+    {
+     "x": 1459,
+     "y": 1128
+    },
+    {
+     "x": 1459,
+     "y": 1242
+    },
+    {
+     "x": 1200,
+     "y": 1242
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession-flow",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e12",
+   "label": "gestureResult : UiGestureResult",
+   "points": [
+    {
+     "x": 947,
+     "y": 1242
+    },
+    {
+     "x": 779,
+     "y": 1242
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession-flow",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e13",
+   "label": "answerToAgent : ToolResult",
+   "points": [
+    {
+     "x": 522,
+     "y": 1242
+    },
+    {
+     "x": 268,
+     "y": 1242
+    },
+    {
+     "x": 268,
+     "y": 1364
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e14",
+   "label": "refusalToAgent : ToolResult",
+   "points": [
+    {
+     "x": 517,
+     "y": 1414
+    },
+    {
+     "x": 388,
+     "y": 1414
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e15",
+   "points": [
+    {
+     "x": 148,
+     "y": 1414
+    },
+    {
+     "x": 66,
+     "y": 1414
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "toolCall : ToolCall",
+   "points": [
+    {
+     "x": 386,
+     "y": 262
+    },
+    {
+     "x": 521,
+     "y": 262
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 650.5,
+     "y": 336
+    },
+    {
+     "x": 650.5,
+     "y": 376
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 650.5,
+     "y": 508
+    },
+    {
+     "x": 650.5,
+     "y": 548
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "points": [
+    {
+     "x": 650.5,
+     "y": 680
+    },
+    {
+     "x": 650.5,
+     "y": 720
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "points": [
+    {
+     "x": 650.5,
+     "y": 868
+    },
+    {
+     "x": 650.5,
+     "y": 908
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "label": "[uiControlAllowed]",
+   "points": [
+    {
+     "x": 631,
+     "y": 928
+    },
+    {
+     "x": 612,
+     "y": 928
+    },
+    {
+     "x": 612,
+     "y": 988
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "label": "[not uiControlAllowed]",
+   "points": [
+    {
+     "x": 671,
+     "y": 928
+    },
+    {
+     "x": 804,
+     "y": 928
+    },
+    {
+     "x": 804,
+     "y": 1364
+    },
+    {
+     "x": 784,
+     "y": 1364
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "gestureCall : UiGesture",
+   "points": [
+    {
+     "x": 777,
+     "y": 1062
+    },
+    {
+     "x": 945,
+     "y": 1062
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n12"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "An AI agent performs a gesture on the open diagram as a user would, when the user has allowed it.  The same checks apply to every UI tool; running a command and taking a screenshot are further calls of the same kind.",
+  "title": "Flow: Agent drives editor UI"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "One tool call: the hosted server accepts it, the router keeps it in the extension, the input is checked against the schema, and the gate (a user setting and a trusted workspace) lets it pass or answers with the setting to change. Then the driver sends the gesture to the diagram editor, which posts it to the page; the result goes back the same way.",
+   "geometry": {
+    "h": 1504,
+    "w": 1634,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "AgentDrivesEditorUiFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "One tool call: the hosted server accepts it, the router keeps it in the extension, the input is checked against the schema, and the gate (a user setting and a trusted workspace) lets it pass or answers with the setting to change. Then the driver sends the gesture to the diagram editor, which posts it to the page; the result goes back the same way.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "AgentDrivesEditorUiFlow",
+    "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The driver runs the gesture as an action of the agent, so that the user's own events are not mixed with it.",
+   "geometry": {
+    "h": 148,
+    "w": 253,
+    "x": 504,
+    "y": 968
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "sendGesture : DriveEditorUi",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The driver runs the gesture as an action of the agent, so that the user's own events are not mixed with it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendGesture",
+    "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::sendGesture",
+    "type": "FnMcpServer::AgentHosting::DriveEditorUi"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The hosted server returns the observation to the agent.",
+   "geometry": {
+    "h": 132,
+    "w": 257,
+    "x": 502,
+    "y": 1156
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "replyToAgent : ServeMcpTools",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The hosted server returns the observation to the agent.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "replyToAgent",
+    "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::replyToAgent",
+    "type": "FnMcpServer::Hosting::ServeMcpTools"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram editor posts the gesture to the page and waits for what the page measured.",
+   "geometry": {
+    "h": 84,
+    "w": 257,
+    "x": 925,
+    "y": 1000
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "runGesture : RunGestureForAgent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentDrivesEditorUiFlow::extensionHost",
+    "path": "extensionHost",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The diagram editor posts the gesture to the page and waits for what the page measured.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "runGesture",
+    "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::extensionHost::runGesture",
+    "type": "FnExtensionHostDiagram::Agent::RunGestureForAgent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram editor fails the call when it dropped a model edit for a stale generation, else returns the result.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 927,
+    "y": 1172
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "returnResult : RunGestureForAgent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentDrivesEditorUiFlow::extensionHost",
+    "path": "extensionHost",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The diagram editor fails the call when it dropped a model edit for a stale generation, else returns the result.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "returnResult",
+    "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::extensionHost::returnResult",
+    "type": "FnExtensionHostDiagram::Agent::RunGestureForAgent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page performs the gesture as a user would and reports what moved.",
+   "geometry": {
+    "h": 132,
+    "w": 238,
+    "x": 1320,
+    "y": 976
+   },
+   "id": "n14",
+   "keyword": "«perform»",
+   "label": "performGesture : RunTestGesture",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentDrivesEditorUiFlow::diagramWebview",
+    "path": "diagramWebview",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page performs the gesture as a user would and reports what moved.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "performGesture",
+    "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::diagramWebview::performGesture",
+    "type": "FnDiagramWebview::Page::RunTestGesture"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 232
+   },
+   "id": "n15",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 1381
+   },
+   "id": "n16",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 611,
+    "y": 888
+   },
+   "id": "n2",
+   "label": "gate",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "gate",
+    "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::gate"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent calls sysml_ui_diagram with a gesture, for example a click on a node.",
+   "geometry": {
+    "h": 84,
+    "w": 237,
+    "x": 129,
+    "y": 200
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "callGestureTool",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentDrivesEditorUiFlow::aiAgent",
+    "path": "aiAgent",
+    "type": "AiAgent"
+   },
+   "props": {
+    "documentation": "The agent calls sysml_ui_diagram with a gesture, for example a click on a node.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "callGestureTool",
+    "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::aiAgent::callGestureTool"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent reads the observation of the diagram after the gesture, or the setting it must ask the user to turn on.",
+   "geometry": {
+    "h": 100,
+    "w": 240,
+    "x": 128,
+    "y": 1344
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "readAnswer",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentDrivesEditorUiFlow::aiAgent",
+    "path": "aiAgent",
+    "type": "AiAgent"
+   },
+   "props": {
+    "documentation": "The agent reads the observation of the diagram after the gesture, or the setting it must ask the user to turn on.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readAnswer",
+    "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::aiAgent::readAnswer"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The hosted server accepts the call only from the loopback address, with the right host name and the secret token, and not from a browser.",
+   "geometry": {
+    "h": 148,
+    "w": 259,
+    "x": 501,
+    "y": 168
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "acceptCall : ServeMcpTools",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The hosted server accepts the call only from the loopback address, with the right host name and the secret token, and not from a browser.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "acceptCall",
+    "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::acceptCall",
+    "type": "FnMcpServer::Hosting::ServeMcpTools"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The router keeps every UI tool in the extension.",
+   "geometry": {
+    "h": 132,
+    "w": 215,
+    "x": 523,
+    "y": 356
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "routeCall : RouteToolCall",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The router keeps every UI tool in the extension.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "routeCall",
+    "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::routeCall",
+    "type": "FnMcpServer::AgentHosting::RouteToolCall"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tool layer checks the input against the schema of the tool.",
+   "geometry": {
+    "h": 132,
+    "w": 245,
+    "x": 508,
+    "y": 528
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "checkInput : CheckToolInput",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The tool layer checks the input against the schema of the tool.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkInput",
+    "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::checkInput",
+    "type": "FnMcpServer::UiTools::CheckToolInput"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tool layer writes the audit line and checks that the user turned UI control on in the user settings and that the workspace is trusted.",
+   "geometry": {
+    "h": 148,
+    "w": 260,
+    "x": 501,
+    "y": 700
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "checkGate : GateUiControl",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The tool layer writes the audit line and checks that the user turned UI control on in the user settings and that the workspace is trusted.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkGate",
+    "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::checkGate",
+    "type": "FnMcpServer::UiTools::GateUiControl"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tool layer refuses and names the setting to change; nothing in the editor is touched.",
+   "geometry": {
+    "h": 132,
+    "w": 267,
+    "x": 497,
+    "y": 1328
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "sayWhichSettingToChange : GateUiControl",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer",
+    "path": "mcpServer",
+    "type": "McpServer"
+   },
+   "props": {
+    "documentation": "The tool layer refuses and names the setting to change; nothing in the editor is touched.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sayWhichSettingToChange",
+    "qualifiedName": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::sayWhichSettingToChange",
+    "type": "FnMcpServer::UiTools::GateUiControl"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:mcpUiAction",
+   "inherited": {
+    "from": "FnMcpServer::AgentHosting::DriveEditorUi"
+   },
+   "label": "mcpUiAction",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::AgentHosting::DriveEditorUi::mcpUiAction",
+    "type": "McpUiAction"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "mcpUiAction",
+    "qualifiedName": "FnMcpServer::AgentHosting::DriveEditorUi::mcpUiAction",
+    "type": "McpUiAction"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in mcpUiAction : McpUiAction (inherited from DriveEditorUi)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:mcpUiObservation",
+   "inherited": {
+    "from": "FnMcpServer::AgentHosting::DriveEditorUi"
+   },
+   "label": "mcpUiObservation",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::AgentHosting::DriveEditorUi::mcpUiObservation",
+    "type": "McpUiObservation"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "mcpUiObservation",
+    "qualifiedName": "FnMcpServer::AgentHosting::DriveEditorUi::mcpUiObservation",
+    "type": "McpUiObservation"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out mcpUiObservation : McpUiObservation (inherited from DriveEditorUi)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::Hosting::ServeMcpTools"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from ServeMcpTools)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::Hosting::ServeMcpTools"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from ServeMcpTools)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:uiGesture",
+   "inherited": {
+    "from": "FnDiagramWebview::Page::RunTestGesture"
+   },
+   "label": "uiGesture",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::Page::RunTestGesture::uiGesture",
+    "shownType": "UiGesture",
+    "type": "InterfacesL1::UiGesture"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "uiGesture",
+    "qualifiedName": "FnDiagramWebview::Page::RunTestGesture::uiGesture",
+    "type": "InterfacesL1::UiGesture"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in uiGesture : InterfacesL1::UiGesture (inherited from RunTestGesture)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:dragReport",
+   "inherited": {
+    "from": "FnDiagramWebview::Page::RunTestGesture"
+   },
+   "label": "dragReport",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Page::RunTestGesture::dragReport",
+    "type": "DragReport"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "dragReport",
+    "qualifiedName": "FnDiagramWebview::Page::RunTestGesture::dragReport",
+    "type": "DragReport"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out dragReport : DragReport (inherited from RunTestGesture)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::Hosting::ServeMcpTools"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from ServeMcpTools)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::Hosting::ServeMcpTools"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from ServeMcpTools)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::AgentHosting::RouteToolCall"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from RouteToolCall)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::AgentHosting::RouteToolCall"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from RouteToolCall)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::UiTools::CheckToolInput"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::UiTools::CheckToolInput::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::UiTools::CheckToolInput::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from CheckToolInput)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::UiTools::CheckToolInput"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::UiTools::CheckToolInput::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::UiTools::CheckToolInput::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from CheckToolInput)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::UiTools::GateUiControl"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::UiTools::GateUiControl::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::UiTools::GateUiControl::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from GateUiControl)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::UiTools::GateUiControl"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::UiTools::GateUiControl::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::UiTools::GateUiControl::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from GateUiControl)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:toolCall",
+   "inherited": {
+    "from": "FnMcpServer::UiTools::GateUiControl"
+   },
+   "label": "toolCall",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnMcpServer::UiTools::GateUiControl::toolCall",
+    "type": "ToolCall"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolCall",
+    "qualifiedName": "FnMcpServer::UiTools::GateUiControl::toolCall",
+    "type": "ToolCall"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in toolCall : ToolCall (inherited from GateUiControl)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:toolResult",
+   "inherited": {
+    "from": "FnMcpServer::UiTools::GateUiControl"
+   },
+   "label": "toolResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnMcpServer::UiTools::GateUiControl::toolResult",
+    "type": "ToolResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "toolResult",
+    "qualifiedName": "FnMcpServer::UiTools::GateUiControl::toolResult",
+    "type": "ToolResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out toolResult : ToolResult (inherited from GateUiControl)"
+  }
+ ],
+ "root": "FlowAgentSessions::AgentDrivesEditorUiFlow",
+ "swimlanes": true
+}

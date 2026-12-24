@@ -1,0 +1,707 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "What does the VS Code interface offer (views, menus and other contributions)?\nEach box is a group of entries; the entries are in the documents.",
+  "title": "VS Code: views, menus and other contributions"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysmlSearch : VsCodeView",
+      "sysmlModel : VsCodeView",
+      "sysmlDiagramOutline : VsCodeView",
+      "sysmlProperties : VsCodeView",
+      "sysml : VsCodeView",
+      "viewsWelcome sysmlModel : VsCodeView"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The Search view in the SysML activity bar.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysmlSearch",
+        "qualifiedName": "SurfaceVscode::VsCodeViews::sysmlSearch",
+        "type": "VsCodeView"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeViews::sysmlSearch"
+      },
+      "1": {
+       "props": {
+        "documentation": "The SysML Model view in the SysML activity bar.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysmlModel",
+        "qualifiedName": "SurfaceVscode::VsCodeViews::sysmlModel",
+        "type": "VsCodeView"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeViews::sysmlModel"
+      },
+      "2": {
+       "props": {
+        "documentation": "The Diagram Outline view in the SysML activity bar.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysmlDiagramOutline",
+        "qualifiedName": "SurfaceVscode::VsCodeViews::sysmlDiagramOutline",
+        "type": "VsCodeView"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeViews::sysmlDiagramOutline"
+      },
+      "3": {
+       "props": {
+        "documentation": "The Properties view in the SysML activity bar.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysmlProperties",
+        "qualifiedName": "SurfaceVscode::VsCodeViews::sysmlProperties",
+        "type": "VsCodeView"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeViews::sysmlProperties"
+      },
+      "4": {
+       "props": {
+        "documentation": "The SysML activity bar container that holds the views.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml",
+        "qualifiedName": "SurfaceVscode::VsCodeViews::sysml",
+        "type": "VsCodeView"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeViews::sysml"
+      },
+      "5": {
+       "props": {
+        "documentation": "The text shown in the sysmlModel view when workspaceFolderCount == 0.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "viewsWelcome sysmlModel",
+        "qualifiedName": "SurfaceVscode::VsCodeViews::'viewsWelcome sysmlModel'",
+        "type": "VsCodeView"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeViews::'viewsWelcome sysmlModel'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The views of the SysML activity bar, the container that holds them and the text of an empty view.",
+   "geometry": {
+    "h": 218,
+    "w": 251,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«item def»",
+   "label": "VsCodeViews",
+   "props": {
+    "documentation": "The views of the SysML activity bar, the container that holds them and the text of an empty view.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeViews",
+    "qualifiedName": "SurfaceVscode::VsCodeViews"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.diagram : VsCodeEditor"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The SysML Diagram editor opens *.sysmld files.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagram",
+        "qualifiedName": "SurfaceVscode::VsCodeEditors::'sysml.diagram'",
+        "type": "VsCodeEditor"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeEditors::'sysml.diagram'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The custom editors of the extension.",
+   "geometry": {
+    "h": 106,
+    "w": 214,
+    "x": 311,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«item def»",
+   "label": "VsCodeEditors",
+   "props": {
+    "documentation": "The custom editors of the extension.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeEditors",
+    "qualifiedName": "SurfaceVscode::VsCodeEditors"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "editor/title navigation : VsCodeMenuGroup",
+      "view/item/context 1_diagram : VsCodeMenuGroup",
+      "view/item/context 2_select : VsCodeMenuGroup",
+      "view/item/context 3_clipboard : VsCodeMenuGroup",
+      "view/item/context navigation : VsCodeMenuGroup",
+      "view/item/context diagram : VsCodeMenuGroup",
+      "view/item/context search : VsCodeMenuGroup",
+      "view/item/context edit : VsCodeMenuGroup",
+      "view/item/context library : VsCodeMenuGroup",
+      "view/item/context requirements : VsCodeMenuGroup",
+      "commandPalette (no group) : VsCodeMenuGroup",
+      "explorer/context navigation : VsCodeMenuGroup",
+      "view/title 1_edit : VsCodeMenuGroup",
+      "view/title 2_format : VsCodeMenuGroup",
+      "view/title navigation : VsCodeMenuGroup"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The navigation group of the editor/title menu, with 2 commands.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "editor/title navigation",
+        "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'editor/title navigation'",
+        "type": "VsCodeMenuGroup"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'editor/title navigation'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The 1_diagram group of the view/item/context menu, with 7 commands.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "view/item/context 1_diagram",
+        "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/item/context 1_diagram'",
+        "type": "VsCodeMenuGroup"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/item/context 1_diagram'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The 2_select group of the view/item/context menu, with 2 commands.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "view/item/context 2_select",
+        "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/item/context 2_select'",
+        "type": "VsCodeMenuGroup"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/item/context 2_select'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The 3_clipboard group of the view/item/context menu, with 2 commands.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "view/item/context 3_clipboard",
+        "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/item/context 3_clipboard'",
+        "type": "VsCodeMenuGroup"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/item/context 3_clipboard'"
+      },
+      "4": {
+       "props": {
+        "documentation": "The navigation group of the view/item/context menu, with 1 commands.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "view/item/context navigation",
+        "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/item/context navigation'",
+        "type": "VsCodeMenuGroup"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/item/context navigation'"
+      },
+      "5": {
+       "props": {
+        "documentation": "The diagram group of the view/item/context menu, with 6 commands.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "view/item/context diagram",
+        "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/item/context diagram'",
+        "type": "VsCodeMenuGroup"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/item/context diagram'"
+      },
+      "6": {
+       "props": {
+        "documentation": "The search group of the view/item/context menu, with 1 commands.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "view/item/context search",
+        "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/item/context search'",
+        "type": "VsCodeMenuGroup"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/item/context search'"
+      },
+      "7": {
+       "props": {
+        "documentation": "The edit group of the view/item/context menu, with 17 commands.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "view/item/context edit",
+        "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/item/context edit'",
+        "type": "VsCodeMenuGroup"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/item/context edit'"
+      },
+      "8": {
+       "props": {
+        "documentation": "The library group of the view/item/context menu, with 1 commands.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "view/item/context library",
+        "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/item/context library'",
+        "type": "VsCodeMenuGroup"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/item/context library'"
+      },
+      "9": {
+       "props": {
+        "documentation": "The requirements group of the view/item/context menu, with 2 commands.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "view/item/context requirements",
+        "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/item/context requirements'",
+        "type": "VsCodeMenuGroup"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/item/context requirements'"
+      },
+      "10": {
+       "props": {
+        "documentation": "The (no group) group of the commandPalette menu, with 90 commands.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "commandPalette (no group)",
+        "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'commandPalette (no group)'",
+        "type": "VsCodeMenuGroup"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'commandPalette (no group)'"
+      },
+      "11": {
+       "props": {
+        "documentation": "The navigation group of the explorer/context menu, with 2 commands.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "explorer/context navigation",
+        "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'explorer/context navigation'",
+        "type": "VsCodeMenuGroup"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'explorer/context navigation'"
+      },
+      "12": {
+       "props": {
+        "documentation": "The 1_edit group of the view/title menu, with 1 commands.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "view/title 1_edit",
+        "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/title 1_edit'",
+        "type": "VsCodeMenuGroup"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/title 1_edit'"
+      },
+      "13": {
+       "props": {
+        "documentation": "The 2_format group of the view/title menu, with 2 commands.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "view/title 2_format",
+        "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/title 2_format'",
+        "type": "VsCodeMenuGroup"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/title 2_format'"
+      },
+      "14": {
+       "props": {
+        "documentation": "The navigation group of the view/title menu, with 7 commands.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "view/title navigation",
+        "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/title navigation'",
+        "type": "VsCodeMenuGroup"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeMenuGroups::'view/title navigation'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The menu groups the extension adds to VS Code menus, with their commands and conditions.",
+   "geometry": {
+    "h": 346,
+    "w": 302,
+    "x": 565,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«item def»",
+   "label": "VsCodeMenuGroups",
+   "props": {
+    "documentation": "The menu groups the extension adds to VS Code menus, with their commands and conditions.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeMenuGroups",
+    "qualifiedName": "SurfaceVscode::VsCodeMenuGroups"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "f2 sysml.tree.rename : VsCodeKeybinding",
+      "ctrl+d sysml.tree.duplicate : VsCodeKeybinding",
+      "alt+delete sysml.diagram.deleteImpact : VsCodeKeybinding"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The key f2 runs sysml.tree.rename.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "f2 sysml.tree.rename",
+        "qualifiedName": "SurfaceVscode::VsCodeKeybindings::'f2 sysml.tree.rename'",
+        "type": "VsCodeKeybinding"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeKeybindings::'f2 sysml.tree.rename'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The key ctrl+d runs sysml.tree.duplicate.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "ctrl+d sysml.tree.duplicate",
+        "qualifiedName": "SurfaceVscode::VsCodeKeybindings::'ctrl+d sysml.tree.duplicate'",
+        "type": "VsCodeKeybinding"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeKeybindings::'ctrl+d sysml.tree.duplicate'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The key alt+delete runs sysml.diagram.deleteImpact.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "alt+delete sysml.diagram.deleteImpact",
+        "qualifiedName": "SurfaceVscode::VsCodeKeybindings::'alt+delete sysml.diagram.deleteImpact'",
+        "type": "VsCodeKeybinding"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeKeybindings::'alt+delete sysml.diagram.deleteImpact'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The keyboard shortcuts of the extension.",
+   "geometry": {
+    "h": 138,
+    "w": 338,
+    "x": 20,
+    "y": 406
+   },
+   "id": "n5",
+   "keyword": "«item def»",
+   "label": "VsCodeKeybindings",
+   "props": {
+    "documentation": "The keyboard shortcuts of the extension.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeKeybindings",
+    "qualifiedName": "SurfaceVscode::VsCodeKeybindings"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "language sysml : VsCodeLanguage",
+      "language kerml : VsCodeLanguage",
+      "language sysmld : VsCodeLanguage",
+      "grammar source.sysml : VsCodeLanguage",
+      "grammar source.kerml : VsCodeLanguage",
+      "grammar source.sysmld : VsCodeLanguage"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The SysML v2 language for .sysml files.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "language sysml",
+        "qualifiedName": "SurfaceVscode::VsCodeLanguages::'language sysml'",
+        "type": "VsCodeLanguage"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeLanguages::'language sysml'"
+      },
+      "1": {
+       "props": {
+        "documentation": "The KerML language for .kerml files.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "language kerml",
+        "qualifiedName": "SurfaceVscode::VsCodeLanguages::'language kerml'",
+        "type": "VsCodeLanguage"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeLanguages::'language kerml'"
+      },
+      "2": {
+       "props": {
+        "documentation": "The SysML Diagram language for .sysmld files.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "language sysmld",
+        "qualifiedName": "SurfaceVscode::VsCodeLanguages::'language sysmld'",
+        "type": "VsCodeLanguage"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeLanguages::'language sysmld'"
+      },
+      "3": {
+       "props": {
+        "documentation": "The TextMate grammar that colours sysml text.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "grammar source.sysml",
+        "qualifiedName": "SurfaceVscode::VsCodeLanguages::'grammar source.sysml'",
+        "type": "VsCodeLanguage"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeLanguages::'grammar source.sysml'"
+      },
+      "4": {
+       "props": {
+        "documentation": "The TextMate grammar that colours kerml text.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "grammar source.kerml",
+        "qualifiedName": "SurfaceVscode::VsCodeLanguages::'grammar source.kerml'",
+        "type": "VsCodeLanguage"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeLanguages::'grammar source.kerml'"
+      },
+      "5": {
+       "props": {
+        "documentation": "The TextMate grammar that colours sysmld text.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "grammar source.sysmld",
+        "qualifiedName": "SurfaceVscode::VsCodeLanguages::'grammar source.sysmld'",
+        "type": "VsCodeLanguage"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeLanguages::'grammar source.sysmld'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The languages and syntax grammars of the extension.",
+   "geometry": {
+    "h": 202,
+    "w": 255,
+    "x": 398,
+    "y": 406
+   },
+   "id": "n6",
+   "keyword": "«item def»",
+   "label": "VsCodeLanguages",
+   "props": {
+    "documentation": "The languages and syntax grammars of the extension.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeLanguages",
+    "qualifiedName": "SurfaceVscode::VsCodeLanguages"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml.firstSteps : VsCodeWalkthrough",
+      "sysml.diagramBasics : VsCodeWalkthrough"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "Find your way around the model tree, create a file and open the requirements editor.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.firstSteps",
+        "qualifiedName": "SurfaceVscode::VsCodeWalkthroughs::'sysml.firstSteps'",
+        "type": "VsCodeWalkthrough"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeWalkthroughs::'sysml.firstSteps'"
+      },
+      "1": {
+       "props": {
+        "documentation": "Create a diagram, place and connect elements, and save it.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml.diagramBasics",
+        "qualifiedName": "SurfaceVscode::VsCodeWalkthroughs::'sysml.diagramBasics'",
+        "type": "VsCodeWalkthrough"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeWalkthroughs::'sysml.diagramBasics'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The guided walkthroughs of the Get Started page.",
+   "geometry": {
+    "h": 138,
+    "w": 253,
+    "x": 693,
+    "y": 406
+   },
+   "id": "n7",
+   "keyword": "«item def»",
+   "label": "VsCodeWalkthroughs",
+   "props": {
+    "documentation": "The guided walkthroughs of the Get Started page.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeWalkthroughs",
+    "qualifiedName": "SurfaceVscode::VsCodeWalkthroughs"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "languageModelTools : VsCodeContribution",
+      "mcpServerDefinitionProviders sysml.mcpServer : VsCodeContribution",
+      "markdown preview : VsCodeContribution",
+      "configurationDefaults : VsCodeContribution",
+      "activationEvents : VsCodeContribution"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The agent tools offered to VS Code language model chat; they are the tools of the MCP surface.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "languageModelTools",
+        "qualifiedName": "SurfaceVscode::VsCodeOtherContributions::languageModelTools",
+        "type": "VsCodeContribution"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeOtherContributions::languageModelTools"
+      },
+      "1": {
+       "props": {
+        "documentation": "Lets VS Code find the SysML Editor MCP server (SysML Editor).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "mcpServerDefinitionProviders sysml.mcpServer",
+        "qualifiedName": "SurfaceVscode::VsCodeOtherContributions::'mcpServerDefinitionProviders sysml.mcpServer'",
+        "type": "VsCodeContribution"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeOtherContributions::'mcpServerDefinitionProviders sysml.mcpServer'"
+      },
+      "2": {
+       "props": {
+        "documentation": "Adds linked diagrams to the built-in Markdown preview.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "markdown preview",
+        "qualifiedName": "SurfaceVscode::VsCodeOtherContributions::'markdown preview'",
+        "type": "VsCodeContribution"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeOtherContributions::'markdown preview'"
+      },
+      "3": {
+       "props": {
+        "documentation": "Turns on semantic highlighting for SysML and KerML text.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "configurationDefaults",
+        "qualifiedName": "SurfaceVscode::VsCodeOtherContributions::configurationDefaults",
+        "type": "VsCodeContribution"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeOtherContributions::configurationDefaults"
+      },
+      "4": {
+       "props": {
+        "documentation": "The events that start the extension.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "activationEvents",
+        "qualifiedName": "SurfaceVscode::VsCodeOtherContributions::activationEvents",
+        "type": "VsCodeContribution"
+       },
+       "qualifiedName": "SurfaceVscode::VsCodeOtherContributions::activationEvents"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The contribution points that are not commands, settings, views or menus.",
+   "geometry": {
+    "h": 186,
+    "w": 392,
+    "x": 20,
+    "y": 648
+   },
+   "id": "n8",
+   "keyword": "«item def»",
+   "label": "VsCodeOtherContributions",
+   "props": {
+    "documentation": "The contribution points that are not commands, settings, views or menus.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "VsCodeOtherContributions",
+    "qualifiedName": "SurfaceVscode::VsCodeOtherContributions"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "SurfaceVscode"
+}

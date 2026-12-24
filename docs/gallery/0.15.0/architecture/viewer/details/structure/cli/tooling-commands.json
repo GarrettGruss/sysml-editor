@@ -1,0 +1,30 @@
+{
+ "n1": {
+  "documentation": "Commands about the tools around the model.",
+  "kind": "part def",
+  "name": "ToolingCommands",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::ToolingCommands"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "physicalCommands",
+  "owner": "CliStructure::ToolingCommands",
+  "qualifiedName": "CliStructure::ToolingCommands::physicalCommands",
+  "type": "PhysicalCommands"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "serverCommands",
+  "owner": "CliStructure::ToolingCommands",
+  "qualifiedName": "CliStructure::ToolingCommands::serverCommands",
+  "type": "ServerCommands"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "skillsInstall",
+  "owner": "CliStructure::ToolingCommands",
+  "qualifiedName": "CliStructure::ToolingCommands::skillsInstall",
+  "type": "SkillsInstall"
+ }
+}

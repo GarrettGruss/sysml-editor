@@ -1,0 +1,387 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 445
+    },
+    {
+     "x": 416,
+     "y": 445
+    },
+    {
+     "x": 416,
+     "y": 363
+    },
+    {
+     "x": 470,
+     "y": 363
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 330
+    },
+    {
+     "x": 470,
+     "y": 330
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 470
+    },
+    {
+     "x": 470,
+     "y": 470
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 149,
+     "y": 520
+    },
+    {
+     "x": 149,
+     "y": 627
+    },
+    {
+     "x": 470,
+     "y": 627
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 563,
+     "y": 210
+    },
+    {
+     "x": 875,
+     "y": 210
+    },
+    {
+     "x": 875,
+     "y": 137
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 563,
+     "y": 70
+    },
+    {
+     "x": 755,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about artifacts and the skill (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-14 One skill for changes in the model: not satisfied by a part (proposed: add-sysml-planning).",
+  "title": "Planning: artifacts and the skill"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The planning script plan.py and the library of planned work. The script lists the open requirements and scenarios by issue and the decision records that are proposed, and checks the rules of planned work on a temporary copy of the model with the released sysml. CI runs the check; a person or an agent runs the list.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 20,
+    "y": 420
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "PlanningScript",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The planning script plan.py and the library of planned work. The script lists the open requirements and scenarios by issue and the decision records that are proposed, and checks the rules of planned work on a temporary copy of the model with the released sysml. CI runs the check; a person or an agent runs the list.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PlanningScript",
+    "qualifiedName": "BuildReleaseStructure::PlanningScript"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 21,
+    "y": 280
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "RequirementsModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsModel",
+    "qualifiedName": "ExtensionHostStructure::RequirementsModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The repository SHALL have one skill that tells an agent how to change a requirement in the model: choose the way, read what exists, write the proposal, build it, finish it and drop it. For a capability that is kept in the model, `CLAUDE.md` and `CONTRIBUTING.md` SHALL name this skill and not the OpenSpec skills.",
+   "geometry": {
+    "h": 100,
+    "w": 264,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<PLN-14> OneSkillForChangesInTheModel",
+   "props": {
+    "documentation": "The repository SHALL have one skill that tells an agent how to change a requirement in the model: choose the way, read what exists, write the proposal, build it, finish it and drop it. For a capability that is kept in the model, `CLAUDE.md` and `CONTRIBUTING.md` SHALL name this skill and not the OpenSpec skills.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "OneSkillForChangesInTheModel",
+    "qualifiedName": "ReqPlanning::PlanningCapability::OneSkillForChangesInTheModel",
+    "shortName": "PLN-14"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A file that is not SysML and that a requirement or item definition relies on SHALL have one element of the type `Artifact` with its path, its role (`contract` or `design`) and, while it is planned or waits for approval, its status. The elements that rely on it SHALL be linked to it by a `dependency`.",
+   "geometry": {
+    "h": 100,
+    "w": 232,
+    "x": 470,
+    "y": 297
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<PLN-15> ArtifactsThatAreNotSysML",
+   "props": {
+    "documentation": "A file that is not SysML and that a requirement or item definition relies on SHALL have one element of the type `Artifact` with its path, its role (`contract` or `design`) and, while it is planned or waits for approval, its status. The elements that rely on it SHALL be linked to it by a `dependency`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ArtifactsThatAreNotSysML",
+    "qualifiedName": "ReqPlanning::PlanningCapability::ArtifactsThatAreNotSysML",
+    "shortName": "PLN-15"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The `Artifact` element SHALL stand in the SysML file of an element that relies on it, and its file in a folder beside that SysML file with the same name. Only a file that a tool or a published address needs elsewhere SHALL stand elsewhere, with the reason in the text of its element. A contract SHALL exist once, and code SHALL read that file.",
+   "geometry": {
+    "h": 100,
+    "w": 346,
+    "x": 470,
+    "y": 437
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<PLN-16> ArtifactsStandBesideTheSysMLThatUsesThem",
+   "props": {
+    "documentation": "The `Artifact` element SHALL stand in the SysML file of an element that relies on it, and its file in a folder beside that SysML file with the same name. Only a file that a tool or a published address needs elsewhere SHALL stand elsewhere, with the reason in the text of its element. A contract SHALL exist once, and code SHALL read that file.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ArtifactsStandBesideTheSysMLThatUsesThem",
+    "qualifiedName": "ReqPlanning::PlanningCapability::ArtifactsStandBesideTheSysMLThatUsesThem",
+    "shortName": "PLN-16"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The planning check SHALL report as errors: an `Artifact` whose file does not exist or lies outside the repository, two artifacts for one file, a file in the folder of a SysML file that no `Artifact` names, and a contract that is not valid in the format that it names (JSON and JSON Schema). With a base revision it SHALL also report a design with the status `done` whose file changed since then without a new approval.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 470,
+    "y": 577
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<PLN-17> ErrorsInArtifacts",
+   "props": {
+    "documentation": "The planning check SHALL report as errors: an `Artifact` whose file does not exist or lies outside the repository, two artifacts for one file, a file in the folder of a SysML file that no `Artifact` names, and a contract that is not valid in the format that it names (JSON and JSON Schema). With a base revision it SHALL also report a design with the status `done` whose file changed since then without a new approval.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ErrorsInArtifacts",
+    "qualifiedName": "ReqPlanning::PlanningCapability::ErrorsInArtifacts",
+    "shortName": "PLN-17"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml planning init` SHALL write the skill `sysml-planning` to `.claude/skills/` at the root of the git repository that holds the project, or in the project folder when there is none, and `sysml init` SHALL run it for every project. A skill file that differs is kept and reported unless `--force` is given.",
+   "geometry": {
+    "h": 100,
+    "w": 240,
+    "x": 755,
+    "y": 37
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<PLN-18> PlanningInitInstallsTheSkill",
+   "props": {
+    "documentation": "`sysml planning init` SHALL write the skill `sysml-planning` to `.claude/skills/` at the root of the git repository that holds the project, or in the project folder when there is none, and `sysml init` SHALL run it for every project. A skill file that differs is kept and reported unless `--force` is given.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "PlanningInitInstallsTheSkill",
+    "qualifiedName": "ReqPlanning::PlanningCapability::PlanningInitInstallsTheSkill",
+    "shortName": "PLN-18"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "init (of a project and of an extension), add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project.",
+   "geometry": {
+    "h": 100,
+    "w": 248,
+    "x": 315,
+    "y": 20
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "ManifestCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "init (of a project and of an extension), add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ManifestCommands",
+    "qualifiedName": "CliStructure::ManifestCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Installs the agent skills embedded in the binary into the user or project skills folder (sysml skills), and plans the write of the skill sysml-planning to the repository of the project, which is the init of the extension planning (crate sysml-planning).",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 304,
+    "y": 160
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "SkillsInstall",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Installs the agent skills embedded in the binary into the user or project skills folder (sysml skills), and plans the write of the skill sysml-planning to the repository of the project, which is the init of the extension planning (crate sysml-planning).",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SkillsInstall",
+    "qualifiedName": "CliStructure::SkillsInstall"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqPlanning::PlanningCapability"
+}

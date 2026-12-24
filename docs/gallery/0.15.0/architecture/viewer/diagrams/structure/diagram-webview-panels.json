@@ -1,0 +1,233 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "rendererPanelCalls",
+   "points": [
+    {
+     "x": 188,
+     "y": 172
+    },
+    {
+     "x": 188,
+     "y": 242
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "rendererAnnouncementCalls",
+   "points": [
+    {
+     "x": 276,
+     "y": 154
+    },
+    {
+     "x": 337,
+     "y": 154
+    },
+    {
+     "x": 337,
+     "y": 360
+    },
+    {
+     "x": 248,
+     "y": 360
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "pageRenderCalls",
+   "points": [
+    {
+     "x": 248,
+     "y": 376
+    },
+    {
+     "x": 353,
+     "y": 376
+    },
+    {
+     "x": 353,
+     "y": 170
+    },
+    {
+     "x": 276,
+     "y": 170
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e4",
+   "label": "panelAnnouncementCalls",
+   "points": [
+    {
+     "x": 202,
+     "y": 288
+    },
+    {
+     "x": 202,
+     "y": 358
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e5",
+   "label": "pagePanelCalls",
+   "points": [
+    {
+     "x": 232,
+     "y": 358
+    },
+    {
+     "x": 232,
+     "y": 288
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the palette and the Properties panel work with the page?\nThe code of the leaves is in: Code ownership: Diagram webview: Auto layout, Edge routing, Renderer and Palette and properties.",
+  "title": "Diagram webview: Palette and Properties"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The browser page of a diagram: it lays out nodes, routes lines, draws the SysML notation as SVG and turns pointer and keyboard input into intents for the extension host. It never reads the model itself and runs in a sandbox that talks to the host only by messages.",
+   "geometry": {
+    "h": 394,
+    "w": 368,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "DiagramWebview",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The browser page of a diagram: it lays out nodes, routes lines, draws the SysML notation as SVG and turns pointer and keyboard input into intents for the extension host. It never reads the model itself and runs in a sandbox that talks to the host only by messages.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramWebview",
+    "qualifiedName": "DiagramWebviewStructure::DiagramWebview"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 133,
+    "x": 123,
+    "y": 106
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "renderer : Renderer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "renderer",
+    "qualifiedName": "DiagramWebviewStructure::DiagramWebview::renderer",
+    "type": "Renderer"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 275,
+    "x": 30,
+    "y": 222
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "paletteAndProperties : PaletteAndProperties",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "paletteAndProperties",
+    "qualifiedName": "DiagramWebviewStructure::DiagramWebview::paletteAndProperties",
+    "type": "PaletteAndProperties"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 90,
+    "x": 138,
+    "y": 338
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "shell : Shell",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "shell",
+    "qualifiedName": "DiagramWebviewStructure::DiagramWebview::shell",
+    "type": "Shell"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "DiagramWebviewStructure::DiagramWebview"
+}

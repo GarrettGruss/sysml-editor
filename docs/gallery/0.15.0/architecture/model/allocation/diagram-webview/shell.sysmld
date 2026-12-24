@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "DiagramWebviewStructure::Shell",
+  "sources": [
+    "logical/structure/diagram-webview.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "DiagramWebviewStructure::PageEntry",
+      "x": 20,
+      "y": 20,
+      "w": 257,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "DiagramWebviewStructure::WebviewSupport",
+      "x": 20,
+      "y": 199,
+      "w": 252,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "PhysicalModel::src_ui_gestures",
+      "x": 470,
+      "y": 226,
+      "w": 113,
+      "h": 46
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::src_webview_diagram_main",
+      "x": 475,
+      "y": 47,
+      "w": 183,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::src_webview_shared_announce",
+      "x": 470,
+      "y": 140,
+      "w": 204,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::src_webview_shared_highlight",
+      "x": 470,
+      "y": 312,
+      "w": 198,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n2:n5": {
+      "points": [
+        {
+          "x": 277,
+          "y": 70
+        },
+        {
+          "x": 475,
+          "y": 70
+        }
+      ]
+    },
+    "d:allocation:n3:n4": {
+      "points": [
+        {
+          "x": 272,
+          "y": 249
+        },
+        {
+          "x": 470,
+          "y": 249
+        }
+      ]
+    },
+    "d:allocation:n3:n6": {
+      "points": [
+        {
+          "x": 146,
+          "y": 199
+        },
+        {
+          "x": 146,
+          "y": 163
+        },
+        {
+          "x": 470,
+          "y": 163
+        }
+      ]
+    },
+    "d:allocation:n3:n7": {
+      "points": [
+        {
+          "x": 146,
+          "y": 299
+        },
+        {
+          "x": 146,
+          "y": 335
+        },
+        {
+          "x": 470,
+          "y": 335
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Shell own?",
+    "title": "Code ownership: Shell"
+  }
+}

@@ -1,0 +1,548 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowDiagramAuthoring::BuildDiagramListFlow",
+  "sources": [
+    "logical/flows/diagram-authoring.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow",
+      "x": 20,
+      "y": 20,
+      "w": 2204,
+      "h": 1342
+    },
+    {
+      "id": "n10",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::host::showSummary",
+      "x": 503,
+      "y": 1150,
+      "w": 260,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::mcp::routeCall",
+      "x": 881,
+      "y": 152,
+      "w": 257,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::server::takeBuild",
+      "x": 1228,
+      "y": 348,
+      "w": 241,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::server::sendPlan",
+      "x": 1230,
+      "y": 536,
+      "w": 237,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::core::planFiles",
+      "x": 1568,
+      "y": 340,
+      "w": 253,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::page::layOut",
+      "x": 1900,
+      "y": 716,
+      "w": 254,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::BuildDiagramListFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 216,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n17",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::BuildDiagramListFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1211,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::diagramHasUnsavedEdits",
+      "x": 613,
+      "y": 770,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::moreDiagrams",
+      "x": 613,
+      "y": 1070,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::modeler::runCommand",
+      "x": 128,
+      "y": 176,
+      "w": 245,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::modeler::seeSummary",
+      "x": 128,
+      "y": 1182,
+      "w": 245,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::host::startBuild",
+      "x": 509,
+      "y": 152,
+      "w": 249,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::host::sendToolCall",
+      "x": 504,
+      "y": 340,
+      "w": 259,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::host::writeFiles",
+      "x": 504,
+      "y": 528,
+      "w": 258,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::host::writeLayout",
+      "x": 497,
+      "y": 904,
+      "w": 272,
+      "h": 126,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::BuildDiagramListFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.runCommand"
+        ]
+      },
+      "source": "n16",
+      "target": "n4",
+      "points": [
+        {
+          "x": 63,
+          "y": 246
+        },
+        {
+          "x": 148,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::BuildDiagramListFlow",
+        "kind": "succession",
+        "ends": [
+          "moreDiagrams"
+        ]
+      },
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 633,
+          "y": 810
+        },
+        {
+          "x": 614,
+          "y": 810
+        },
+        {
+          "x": 614,
+          "y": 904
+        },
+        {
+          "x": 804,
+          "y": 904
+        },
+        {
+          "x": 804,
+          "y": 1110
+        },
+        {
+          "x": 673,
+          "y": 1110
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::BuildDiagramListFlow",
+        "kind": "succession",
+        "ends": [
+          "page.layOut"
+        ]
+      },
+      "source": "n2",
+      "target": "n15",
+      "points": [
+        {
+          "x": 673,
+          "y": 810
+        },
+        {
+          "x": 1920,
+          "y": 810
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::layoutResult",
+      "source": "n15",
+      "target": "n9",
+      "points": [
+        {
+          "x": 2047,
+          "y": 884
+        },
+        {
+          "x": 2047,
+          "y": 987
+        },
+        {
+          "x": 789,
+          "y": 987
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::BuildDiagramListFlow",
+        "kind": "succession",
+        "ends": [
+          "host.writeLayout",
+          "moreDiagrams"
+        ]
+      },
+      "source": "n9",
+      "target": "n3",
+      "points": [
+        {
+          "x": 614,
+          "y": 1050
+        },
+        {
+          "x": 614,
+          "y": 1110
+        },
+        {
+          "x": 633,
+          "y": 1110
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::BuildDiagramListFlow",
+        "kind": "succession",
+        "ends": [
+          "host.writeFiles"
+        ]
+      },
+      "source": "n3",
+      "target": "n8",
+      "points": [
+        {
+          "x": 653,
+          "y": 1090
+        },
+        {
+          "x": 653,
+          "y": 1064
+        },
+        {
+          "x": 494,
+          "y": 1064
+        },
+        {
+          "x": 494,
+          "y": 644
+        },
+        {
+          "x": 524,
+          "y": 644
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::BuildDiagramListFlow",
+        "kind": "succession",
+        "ends": [
+          "host.showSummary"
+        ]
+      },
+      "source": "n3",
+      "target": "n10",
+      "points": [
+        {
+          "x": 653,
+          "y": 1130
+        },
+        {
+          "x": 653,
+          "y": 1170
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::summary",
+      "source": "n10",
+      "target": "n5",
+      "points": [
+        {
+          "x": 523,
+          "y": 1244
+        },
+        {
+          "x": 393,
+          "y": 1244
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::BuildDiagramListFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeSummary",
+          "done"
+        ]
+      },
+      "source": "n5",
+      "target": "n17",
+      "points": [
+        {
+          "x": 148,
+          "y": 1244
+        },
+        {
+          "x": 66,
+          "y": 1244
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::buildCommand",
+      "source": "n4",
+      "target": "n6",
+      "points": [
+        {
+          "x": 393,
+          "y": 246
+        },
+        {
+          "x": 529,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::toolCall",
+      "source": "n6",
+      "target": "n11",
+      "points": [
+        {
+          "x": 778,
+          "y": 246
+        },
+        {
+          "x": 901,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::routedCall",
+      "source": "n11",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1030,
+          "y": 320
+        },
+        {
+          "x": 1030,
+          "y": 376
+        },
+        {
+          "x": 783,
+          "y": 376
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::sysmlTool",
+      "source": "n7",
+      "target": "n12",
+      "points": [
+        {
+          "x": 783,
+          "y": 434
+        },
+        {
+          "x": 1248,
+          "y": 434
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::listRequest",
+      "source": "n12",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1489,
+          "y": 434
+        },
+        {
+          "x": 1588,
+          "y": 434
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::filePlan",
+      "source": "n14",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1715,
+          "y": 508
+        },
+        {
+          "x": 1715,
+          "y": 622
+        },
+        {
+          "x": 1487,
+          "y": 622
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "FlowDiagramAuthoring::BuildDiagramListFlow::buildPlan",
+      "source": "n13",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1250,
+          "y": 622
+        },
+        {
+          "x": 782,
+          "y": 622
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::BuildDiagramListFlow",
+        "kind": "succession",
+        "ends": [
+          "host.writeFiles",
+          "diagramHasUnsavedEdits"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 653,
+          "y": 696
+        },
+        {
+          "x": 653,
+          "y": 790
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "One command builds every diagram of the list diagrams.toml: each file is created or brought up to date, laid out and written, and a summary names the diagrams that miss the bar.  The build goes through the list one diagram after the other.",
+    "title": "Flow: Build diagram list"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

@@ -1,0 +1,529 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowTextEditing::DiagnoseWhileTypingFlow",
+  "sources": [
+    "logical/flows/text-editing.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1717,
+      "h": 1010
+    },
+    {
+      "id": "n10",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::server::announceModel",
+      "x": 945,
+      "y": 673,
+      "w": 260,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::server::publishLater",
+      "x": 945,
+      "y": 853,
+      "w": 260,
+      "h": 94,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::core::updateText",
+      "x": 1372,
+      "y": 152,
+      "w": 241,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::core::findProblems",
+      "x": 1353,
+      "y": 340,
+      "w": 279,
+      "h": 116,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::core::checkDependents",
+      "x": 1340,
+      "y": 662,
+      "w": 305,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowTextEditing::DiagnoseWhileTypingFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 216,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "locator": {
+        "owner": "FlowTextEditing::DiagnoseWhileTypingFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 715,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::problemsChanged",
+      "x": 1472,
+      "y": 539,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::modeler::typeText",
+      "x": 128,
+      "y": 184,
+      "w": 259,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::modeler::seeProblems",
+      "x": 128,
+      "y": 850,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::host::relayText",
+      "x": 524,
+      "y": 171,
+      "w": 253,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::host::copyModel",
+      "x": 521,
+      "y": 665,
+      "w": 259,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::host::showProblems",
+      "x": 524,
+      "y": 834,
+      "w": 253,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::server::takeEdit",
+      "x": 947,
+      "y": 163,
+      "w": 255,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::server::publishProblems",
+      "x": 952,
+      "y": 496,
+      "w": 246,
+      "h": 126,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowTextEditing::DiagnoseWhileTypingFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.typeText"
+        ]
+      },
+      "source": "n15",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 246
+        },
+        {
+          "x": 148,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowTextEditing::DiagnoseWhileTypingFlow",
+        "kind": "succession",
+        "ends": [
+          "server.publishProblems",
+          "server.announceModel"
+        ]
+      },
+      "source": "n9",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1094.5,
+          "y": 642
+        },
+        {
+          "x": 1094.5,
+          "y": 693
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::publishedProblems",
+      "source": "n9",
+      "target": "n7",
+      "points": [
+        {
+          "x": 972,
+          "y": 620
+        },
+        {
+          "x": 820,
+          "y": 620
+        },
+        {
+          "x": 820,
+          "y": 876
+        },
+        {
+          "x": 797,
+          "y": 876
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::modelChanged",
+      "source": "n10",
+      "target": "n6",
+      "points": [
+        {
+          "x": 965,
+          "y": 748
+        },
+        {
+          "x": 800,
+          "y": 748
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::dependentFiles",
+      "source": "n10",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1225,
+          "y": 740
+        },
+        {
+          "x": 1360,
+          "y": 740
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::laterProblems",
+      "source": "n14",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1513,
+          "y": 814
+        },
+        {
+          "x": 1513,
+          "y": 920
+        },
+        {
+          "x": 1225,
+          "y": 920
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::publishedLater",
+      "source": "n11",
+      "target": "n7",
+      "points": [
+        {
+          "x": 965,
+          "y": 920
+        },
+        {
+          "x": 797,
+          "y": 920
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::squiggles",
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 544,
+          "y": 920
+        },
+        {
+          "x": 407,
+          "y": 920
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "FlowTextEditing::DiagnoseWhileTypingFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeProblems",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n16",
+      "points": [
+        {
+          "x": 148,
+          "y": 892
+        },
+        {
+          "x": 53,
+          "y": 892
+        },
+        {
+          "x": 53,
+          "y": 761
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "FlowTextEditing::DiagnoseWhileTypingFlow",
+        "kind": "succession",
+        "ends": [
+          "host.copyModel",
+          "done"
+        ]
+      },
+      "source": "n6",
+      "target": "n16",
+      "points": [
+        {
+          "x": 541,
+          "y": 748
+        },
+        {
+          "x": 66,
+          "y": 748
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::keystrokes",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 407,
+          "y": 246
+        },
+        {
+          "x": 544,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::typedText",
+      "source": "n5",
+      "target": "n8",
+      "points": [
+        {
+          "x": 797,
+          "y": 246
+        },
+        {
+          "x": 967,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "FlowTextEditing::DiagnoseWhileTypingFlow::newText",
+      "source": "n8",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1222,
+          "y": 246
+        },
+        {
+          "x": 1392,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowTextEditing::DiagnoseWhileTypingFlow",
+        "kind": "succession",
+        "ends": [
+          "core.updateText",
+          "core.findProblems"
+        ]
+      },
+      "source": "n12",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1512,
+          "y": 320
+        },
+        {
+          "x": 1512,
+          "y": 360
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowTextEditing::DiagnoseWhileTypingFlow",
+        "kind": "succession",
+        "ends": [
+          "core.findProblems",
+          "problemsChanged"
+        ]
+      },
+      "source": "n13",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1512,
+          "y": 476
+        },
+        {
+          "x": 1512,
+          "y": 559
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowTextEditing::DiagnoseWhileTypingFlow",
+        "kind": "succession",
+        "ends": [
+          "server.publishProblems"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1492,
+          "y": 579
+        },
+        {
+          "x": 1218,
+          "y": 579
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowTextEditing::DiagnoseWhileTypingFlow",
+        "kind": "succession",
+        "ends": [
+          "server.announceModel"
+        ]
+      },
+      "source": "n2",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1532,
+          "y": 579
+        },
+        {
+          "x": 1548,
+          "y": 579
+        },
+        {
+          "x": 1548,
+          "y": 668
+        },
+        {
+          "x": 1244,
+          "y": 668
+        },
+        {
+          "x": 1244,
+          "y": 716
+        },
+        {
+          "x": 1225,
+          "y": 716
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler types SysML text and sees problems in the editor and the Problems view at once, without saving.",
+    "title": "Flow: Diagnose while typing"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

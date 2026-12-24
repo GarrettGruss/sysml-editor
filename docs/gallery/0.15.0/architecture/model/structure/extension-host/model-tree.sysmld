@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "ExtensionHostStructure::ModelTree",
+  "sources": [
+    "logical/structure/extension-host.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ExtensionHostStructure::ModelTree",
+      "x": 20,
+      "y": 20,
+      "w": 529,
+      "h": 256
+    },
+    {
+      "id": "n2",
+      "ref": "ExtensionHostStructure::ModelTree::modelTreeView",
+      "x": 45,
+      "y": 200,
+      "w": 205,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "ExtensionHostStructure::ModelTree::treeActions",
+      "x": 30,
+      "y": 106,
+      "w": 166,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "ExtensionHostStructure::ModelTree::sidebarViews",
+      "x": 236,
+      "y": 106,
+      "w": 185,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "ExtensionHostStructure::ModelTree::treeNodeResolutionSidebarViews",
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 349,
+          "y": 172
+        },
+        {
+          "x": 349,
+          "y": 243
+        },
+        {
+          "x": 270,
+          "y": 243
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "ExtensionHostStructure::ModelTree::treeNodeResolutionTreeActions",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 133,
+          "y": 172
+        },
+        {
+          "x": 133,
+          "y": 220
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do the parts of Model tree work together?\nThe code of the leaves is in: Code ownership: Model tree.",
+    "title": "Model tree: structure"
+  }
+}

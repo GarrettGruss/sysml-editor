@@ -1,0 +1,220 @@
+{
+ "context": {
+  "id": "n1",
+  "keyword": "«part def»",
+  "label": "BuildDiagramListSequence",
+  "props": {
+   "documentation": "The messages of Build Diagrams, in order: the call is routed to the server, the core plans the files, and for each diagram the extension writes the file and the page lays it out.",
+   "isUsage": false,
+   "kind": "part def",
+   "name": "BuildDiagramListSequence",
+   "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence"
+  },
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence"
+ },
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e1",
+   "label": "toolCall : ToolCall",
+   "order": 0,
+   "resolved": true,
+   "source": "n2",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e2",
+   "label": "routedCall : ToolCall",
+   "order": 1,
+   "reply": true,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n2",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e3",
+   "label": "sysmlTool : LspMessage",
+   "order": 2,
+   "resolved": true,
+   "source": "n2",
+   "style": "message",
+   "target": "n4",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e4",
+   "label": "listRequest : CoreRequest",
+   "order": 3,
+   "resolved": true,
+   "source": "n4",
+   "style": "message",
+   "target": "n5",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e5",
+   "label": "filePlan : CoreResult",
+   "order": 4,
+   "reply": true,
+   "resolved": true,
+   "source": "n5",
+   "style": "message",
+   "target": "n4",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e6",
+   "label": "buildPlan : LspReply",
+   "order": 5,
+   "reply": true,
+   "resolved": true,
+   "source": "n4",
+   "style": "message",
+   "target": "n2",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e7",
+   "label": "viewModel : DiagramToDraw",
+   "order": 6,
+   "resolved": true,
+   "source": "n2",
+   "style": "message",
+   "target": "n6",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e8",
+   "label": "layoutResult : DiagramIntent",
+   "order": 7,
+   "reply": true,
+   "resolved": true,
+   "source": "n6",
+   "style": "message",
+   "target": "n2",
+   "unordered": true
+  }
+ ],
+ "frame": {
+  "kind": "sd",
+  "legend": "One command builds every diagram of the list diagrams.toml: each file is created or brought up to date, laid out and written, and a summary names the diagrams that miss the bar.  The build goes through the list one diagram after the other.",
+  "title": "Sequence: Build diagram list"
+ },
+ "kind": "sequence",
+ "nodes": [
+  {
+   "id": "n2",
+   "label": "host : ExtensionHost",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "host",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence::host",
+    "type": "ExtensionHostStructure::ExtensionHost"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n3",
+   "label": "mcp : McpServer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "mcp",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence::mcp",
+    "type": "McpServerStructure::McpServer"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n4",
+   "label": "server : LanguageServer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "server",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence::server",
+    "type": "LanguageServerStructure::LanguageServer"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n5",
+   "label": "core : RustCore",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "core",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence::core",
+    "type": "RustCoreStructure::RustCore"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n6",
+   "label": "page : DiagramWebview",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "page",
+    "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence::page",
+    "type": "DiagramWebviewStructure::DiagramWebview"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  }
+ ],
+ "root": "FlowDiagramAuthoring::BuildDiagramListSequence"
+}

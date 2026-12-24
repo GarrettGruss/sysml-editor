@@ -1,0 +1,140 @@
+{
+ "e1": {
+  "kind": "message",
+  "name": "renameRequest : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "host : ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "server : LanguageServer"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "message",
+  "name": "namePosition : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "core : RustCore"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "message",
+  "name": "renameEdits : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "server : LanguageServer"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "message",
+  "name": "workspaceEdit : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "host : ExtensionHost"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The messages of a text rename, in order: the rename request with the new name, the check and the edits (or the refusal), and the saving of the files.",
+  "kind": "part def",
+  "name": "RenameInTextEditorSequence",
+  "owner": "FlowTextEditing",
+  "qualifiedName": "FlowTextEditing::RenameInTextEditorSequence"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "host",
+  "owner": "FlowTextEditing::RenameInTextEditorSequence",
+  "qualifiedName": "FlowTextEditing::RenameInTextEditorSequence::host",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   }
+  ],
+  "type": "ExtensionHostStructure::ExtensionHost"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "server",
+  "owner": "FlowTextEditing::RenameInTextEditorSequence",
+  "qualifiedName": "FlowTextEditing::RenameInTextEditorSequence::server",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "host : ExtensionHost"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "host : ExtensionHost"
+   }
+  ],
+  "type": "LanguageServerStructure::LanguageServer"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "core",
+  "owner": "FlowTextEditing::RenameInTextEditorSequence",
+  "qualifiedName": "FlowTextEditing::RenameInTextEditorSequence::core",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   }
+  ],
+  "type": "RustCoreStructure::RustCore"
+ }
+}

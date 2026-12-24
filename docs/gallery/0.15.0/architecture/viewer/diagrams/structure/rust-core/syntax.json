@@ -1,0 +1,193 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "formatterLexerCalls",
+   "points": [
+    {
+     "x": 149,
+     "y": 172
+    },
+    {
+     "x": 149,
+     "y": 188
+    },
+    {
+     "x": 165,
+     "y": 188
+    },
+    {
+     "x": 165,
+     "y": 276
+    },
+    {
+     "x": 133,
+     "y": 276
+    },
+    {
+     "x": 133,
+     "y": 314
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "parserLexerCalls",
+   "points": [
+    {
+     "x": 103,
+     "y": 266
+    },
+    {
+     "x": 103,
+     "y": 314
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "formatterParserCalls",
+   "points": [
+    {
+     "x": 103,
+     "y": 172
+    },
+    {
+     "x": 103,
+     "y": 220
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the parts of Syntax work together?\nThe code of the leaves is in: Code ownership: Syntax.",
+  "title": "Syntax: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Turns SysML and KerML text into a lossless syntax tree and lays text out again in one style.",
+   "geometry": {
+    "h": 350,
+    "w": 254,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "Syntax",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Turns SysML and KerML text into a lossless syntax tree and lays text out again in one style.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Syntax",
+    "qualifiedName": "RustCoreStructure::Syntax"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 91,
+    "x": 52,
+    "y": 294
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "lexer : Lexer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "lexer",
+    "qualifiedName": "RustCoreStructure::Syntax::lexer",
+    "type": "Lexer"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 105,
+    "x": 30,
+    "y": 200
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "parser : Parser",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "parser",
+    "qualifiedName": "RustCoreStructure::Syntax::parser",
+    "type": "Parser"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 140,
+    "x": 36,
+    "y": 106
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "formatter : Formatter",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "formatter",
+    "qualifiedName": "RustCoreStructure::Syntax::formatter",
+    "type": "Formatter"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "RustCoreStructure::Syntax"
+}

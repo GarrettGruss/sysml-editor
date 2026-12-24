@@ -1,0 +1,876 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 246
+    },
+    {
+     "x": 153,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "newTransition : ScreenUpdate",
+   "points": [
+    {
+     "x": 535,
+     "y": 571
+    },
+    {
+     "x": 405,
+     "y": 571
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e11",
+   "points": [
+    {
+     "x": 148,
+     "y": 571
+    },
+    {
+     "x": 66,
+     "y": 571
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "drag : UserAction",
+   "points": [
+    {
+     "x": 400,
+     "y": 246
+    },
+    {
+     "x": 546,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "transitionIntent : DiagramIntent",
+   "points": [
+    {
+     "x": 779,
+     "y": 246
+    },
+    {
+     "x": 942,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e4",
+   "label": "editIntent : LspMessage",
+   "points": [
+    {
+     "x": 1200,
+     "y": 246
+    },
+    {
+     "x": 1342,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e5",
+   "label": "operation : CoreRequest",
+   "points": [
+    {
+     "x": 1551,
+     "y": 236
+    },
+    {
+     "x": 1669,
+     "y": 236
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e6",
+   "label": "plan : CoreResult",
+   "points": [
+    {
+     "x": 1793,
+     "y": 320
+    },
+    {
+     "x": 1793,
+     "y": 418
+    },
+    {
+     "x": 1551,
+     "y": 418
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e7",
+   "label": "planAnswer : LspReply",
+   "points": [
+    {
+     "x": 1342,
+     "y": 418
+    },
+    {
+     "x": 1194,
+     "y": 418
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "points": [
+    {
+     "x": 1071,
+     "y": 460
+    },
+    {
+     "x": 1071,
+     "y": 516
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "viewModel : DiagramToDraw",
+   "points": [
+    {
+     "x": 948,
+     "y": 571
+    },
+    {
+     "x": 789,
+     "y": 571
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler draws a transition between two states in a state diagram; a bare transition is written into the state machine text.  Trigger, guard and effect are set afterwards by changing the transition.  What differs from any model edit is the transition itself and the loops.",
+  "title": "Flow: Edit state machine from diagram"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page connects the states, the core writes the bare transition, the extension saves it as for any model edit (see Edit Model From Diagram), and the page draws it, a transition from a state to itself as a loop outside the node.",
+   "geometry": {
+    "h": 650,
+    "w": 1966,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "EditStateMachineFromDiagramFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page connects the states, the core writes the bare transition, the extension saves it as for any model edit (see Edit Model From Diagram), and the page draws it, a transition from a state to itself as a loop outside the node.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "EditStateMachineFromDiagramFlow",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server answers with the plan.",
+   "geometry": {
+    "h": 116,
+    "w": 209,
+    "x": 1322,
+    "y": 340
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "sendPlan : PlanEditIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server answers with the plan.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendPlan",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::server::sendPlan",
+    "type": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core writes the transition with its parts, so that trigger, guard and effect can be added later.",
+   "geometry": {
+    "h": 148,
+    "w": 248,
+    "x": 1649,
+    "y": 152
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "planTransition : PlanTransition",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core writes the transition with its parts, so that trigger, guard and effect can be added later.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "planTransition",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::core::planTransition",
+    "type": "FnRustCoreEdit::Behaviour::PlanTransition"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 216
+   },
+   "id": "n12",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 538
+   },
+   "id": "n13",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler drags a line from one state to another, or from a state to itself.",
+   "geometry": {
+    "h": 84,
+    "w": 247,
+    "x": 133,
+    "y": 184
+   },
+   "id": "n2",
+   "keyword": "«perform»",
+   "label": "dragTransition",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler drags a line from one state to another, or from a state to itself.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "dragTransition",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::modeler::dragTransition"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the transition between the states, or a loop on one state.",
+   "geometry": {
+    "h": 84,
+    "w": 257,
+    "x": 128,
+    "y": 509
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "seeStates",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the transition between the states, or a loop on one state.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeStates",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::modeler::seeStates"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page draws the ghost line and says which states the tool may connect.",
+   "geometry": {
+    "h": 132,
+    "w": 233,
+    "x": 526,
+    "y": 160
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "connectStates : ConnectNodes",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page draws the ghost line and says which states the tool may connect.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "connectStates",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::page::connectStates",
+    "type": "FnDiagramWebview::PointerGestures::ConnectNodes"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page gives each self-transition its own loop outside the node and stacks the labels.",
+   "geometry": {
+    "h": 84,
+    "w": 254,
+    "x": 515,
+    "y": 509
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "placeLoops : PlaceSelfLoops",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page gives each self-transition its own loop outside the node and stacks the labels.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "placeLoops",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::page::placeLoops",
+    "type": "FnDiagramWebview::LineRouting::PlaceSelfLoops"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension turns the gesture into the edit of a transition without trigger, guard or effect, and asks the server for the plan.",
+   "geometry": {
+    "h": 148,
+    "w": 258,
+    "x": 922,
+    "y": 152
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "makeTransition : EditBehaviour",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension turns the gesture into the edit of a transition without trigger, guard or effect, and asks the server for the plan.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "makeTransition",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::host::makeTransition",
+    "type": "FnExtensionHost::Editing::EditBehaviour"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension saves the text, brings the diagram along and records one undo step.",
+   "geometry": {
+    "h": 84,
+    "w": 246,
+    "x": 928,
+    "y": 356
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "saveText : SaveEditAndFollowDetail",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension saves the text, brings the diagram along and records one undo step.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "saveText",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::host::saveText",
+    "type": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension reads the states, transitions and actions from the text of the machine.",
+   "geometry": {
+    "h": 110,
+    "w": 246,
+    "x": 928,
+    "y": 496
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "readBehaviour : AnalyseBehaviour",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension reads the states, transitions and actions from the text of the machine.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readBehaviour",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::host::readBehaviour",
+    "type": "FnExtensionHost::Reader::AnalyseBehaviour"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server takes the edit intent.",
+   "geometry": {
+    "h": 116,
+    "w": 209,
+    "x": 1322,
+    "y": 168
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "takeIntent : PlanEditIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server takes the edit intent.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takeIntent",
+    "qualifiedName": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow::server::takeIntent",
+    "type": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:serverPlanRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlanRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlanRequest",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverPlanRequest : ServerPlanRequest (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:serverPlan",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlan",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverPlan : ServerPlanAnswer (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:operation",
+   "inherited": {
+    "from": "FnRustCoreEdit::Behaviour::PlanTransition"
+   },
+   "label": "operation",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCoreEdit::Behaviour::PlanTransition::operation",
+    "type": "EditOperation"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "operation",
+    "qualifiedName": "FnRustCoreEdit::Behaviour::PlanTransition::operation",
+    "type": "EditOperation"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in operation : EditOperation (inherited from PlanTransition)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:plan",
+   "inherited": {
+    "from": "FnRustCoreEdit::Behaviour::PlanTransition"
+   },
+   "label": "plan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCoreEdit::Behaviour::PlanTransition::plan",
+    "type": "EditPlan"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "plan",
+    "qualifiedName": "FnRustCoreEdit::Behaviour::PlanTransition::plan",
+    "type": "EditPlan"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out plan : EditPlan (inherited from PlanTransition)"
+  },
+  {
+   "attachedTo": "n4",
+   "id": "pin:n4:pointerInput",
+   "inherited": {
+    "from": "FnDiagramWebview::PointerGestures::ConnectNodes"
+   },
+   "label": "pointerInput",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::PointerGestures::ConnectNodes::pointerInput",
+    "type": "PointerInput"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "pointerInput",
+    "qualifiedName": "FnDiagramWebview::PointerGestures::ConnectNodes::pointerInput",
+    "type": "PointerInput"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in pointerInput : PointerInput (inherited from ConnectNodes)"
+  },
+  {
+   "attachedTo": "n4",
+   "id": "pin:n4:gesturePlan",
+   "inherited": {
+    "from": "FnDiagramWebview::PointerGestures::ConnectNodes"
+   },
+   "label": "gesturePlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::PointerGestures::ConnectNodes::gesturePlan",
+    "type": "GesturePlan"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "gesturePlan",
+    "qualifiedName": "FnDiagramWebview::PointerGestures::ConnectNodes::gesturePlan",
+    "type": "GesturePlan"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out gesturePlan : GesturePlan (inherited from ConnectNodes)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:modelEditRequest",
+   "inherited": {
+    "from": "FnExtensionHost::Editing::EditBehaviour"
+   },
+   "label": "modelEditRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Editing::EditBehaviour::modelEditRequest",
+    "type": "ModelEditRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelEditRequest",
+    "qualifiedName": "FnExtensionHost::Editing::EditBehaviour::modelEditRequest",
+    "type": "ModelEditRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in modelEditRequest : ModelEditRequest (inherited from EditBehaviour)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:editOutcome",
+   "inherited": {
+    "from": "FnExtensionHost::Editing::EditBehaviour"
+   },
+   "label": "editOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Editing::EditBehaviour::editOutcome",
+    "type": "EditOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "editOutcome",
+    "qualifiedName": "FnExtensionHost::Editing::EditBehaviour::editOutcome",
+    "type": "EditOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out editOutcome : EditOutcome (inherited from EditBehaviour)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:elementFacts",
+   "inherited": {
+    "from": "FnExtensionHost::Reader::AnalyseBehaviour"
+   },
+   "label": "elementFacts",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Reader::AnalyseBehaviour::elementFacts",
+    "type": "ElementFacts"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "elementFacts",
+    "qualifiedName": "FnExtensionHost::Reader::AnalyseBehaviour::elementFacts",
+    "type": "ElementFacts"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out elementFacts : ElementFacts (inherited from AnalyseBehaviour)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:serverPlanRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlanRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlanRequest",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverPlanRequest : ServerPlanRequest (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:serverPlan",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlan",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverPlan : ServerPlanAnswer (inherited from PlanEditIntent)"
+  }
+ ],
+ "root": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow",
+ "swimlanes": true
+}

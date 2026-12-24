@@ -1,0 +1,221 @@
+{
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-04> FindAndReplaceWithPreview"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-04> FindAndReplaceWithPreview"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-05> DuplicateAnElement"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-05> DuplicateAnElement"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-10> ExportAPackage"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "TreeActions"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED-10> ExportAPackage"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Find and replace over names and documentation SHALL first list every planned edit. Name replacement SHALL reuse the rename planner and update references. Documentation replacement SHALL edit only documentation text. All edits SHALL be applied as one edit, saved at once and undone in one step. A replace that would create a name clash SHALL be refused.",
+  "kind": "requirement",
+  "name": "FindAndReplaceWithPreview",
+  "owner": "ReqModelEditing::ModelEditingCapability",
+  "qualifiedName": "ReqModelEditing::ModelEditingCapability::FindAndReplaceWithPreview",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RenameMove"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The editor SHALL duplicate an element into a chosen owner with a unique name, copying owned members and keeping its own outgoing references (type, redefinitions, targets) but not connections to outside elements, and SHALL refuse a duplicate that breaks a rule. Duplicating SHALL NOT copy connections to elements outside the copy.",
+  "kind": "requirement",
+  "name": "DuplicateAnElement",
+  "owner": "ReqModelEditing::ModelEditingCapability",
+  "qualifiedName": "ReqModelEditing::ModelEditingCapability::DuplicateAnElement",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelService"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RenameMove"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The editor SHALL move or copy a package to its own file with references valid, and create a file from a template.",
+  "kind": "requirement",
+  "name": "ExportAPackage",
+  "owner": "ReqModelEditing::ModelEditingCapability",
+  "qualifiedName": "ReqModelEditing::ModelEditingCapability::ExportAPackage",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "TreeActions"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+  "kind": "part def",
+  "name": "ModelEditHost",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelEditHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-04> FindAndReplaceWithPreview"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+  "kind": "part def",
+  "name": "ModelService",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-05> DuplicateAnElement"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "New file and folder typed in place in the tree, bundled file templates, create relationship from a tree item, add library folder and the helper of workspace symbol search.",
+  "kind": "part def",
+  "name": "TreeActions",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::TreeActions",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-10> ExportAPackage"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+  "kind": "part def",
+  "name": "RenameMove",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RenameMove",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-04> FindAndReplaceWithPreview"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-05> DuplicateAnElement"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED-10> ExportAPackage"
+   }
+  ]
+ }
+}

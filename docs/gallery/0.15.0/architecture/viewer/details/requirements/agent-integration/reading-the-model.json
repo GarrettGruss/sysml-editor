@@ -1,0 +1,256 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-03> ReadModelStructure"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-49> MetadataAndAttributeValuesInElementDetails"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-49> MetadataAndAttributeValuesInElementDetails"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-38> ElementReadReportsRelationshipsAndInheritedFeatures"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ToolDispatch"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-19> FeatureDirectionInReadTools"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-15> ReadRequirementsDocument"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI-20> ReadVerificationMatrixTool"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Agent tools SHALL include tools to list SysML files, browse the element hierarchy, and get an element's details (kind, qualified name, type, multiplicity, documentation, owned members, relationships, source location) as structured JSON.",
+  "kind": "requirement",
+  "name": "ReadModelStructure",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ToolDispatch"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "`sysml_get_element` SHALL report the relationships of an element and, for a usage, its inherited features with their declaring definition.",
+  "kind": "requirement",
+  "name": "ElementReadReportsRelationshipsAndInheritedFeatures",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ElementReadReportsRelationshipsAndInheritedFeatures",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ToolDispatch"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "Agent read tools SHALL report the direction (`in`, `out`, `inout`) of features.",
+  "kind": "requirement",
+  "name": "FeatureDirectionInReadTools",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::FeatureDirectionInReadTools",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ToolDispatch"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "Agent tools SHALL include a tool that returns the document view of a package as Markdown (headings with generated numbers, table of contents, paragraphs, requirement items, appendices), with each heading and requirement annotated by its qualified name.",
+  "kind": "requirement",
+  "name": "ReadRequirementsDocument",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ReadRequirementsDocument",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsTools"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The agent tool `sysml_read_verification_matrix` SHALL return the matrix for a scope with the same rows, columns, and status as the editor.",
+  "kind": "requirement",
+  "name": "ReadVerificationMatrixTool",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ReadVerificationMatrixTool",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsTools"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "`sysml_get_element` SHALL return, for each annotation of the element, its name and its values, and for each attribute that the element gives a value, the name and the value. Text values SHALL be returned without quotation marks and escapes.",
+  "kind": "requirement",
+  "name": "MetadataAndAttributeValuesInElementDetails",
+  "owner": "ReqAgentIntegration::AgentIntegrationCapability",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::MetadataAndAttributeValuesInElementDetails",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ToolDispatch"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The requirements tools and the requirements model they read: a package as a specification document, creating a requirement, the verification matrix and the Markdown export of a requirements package.",
+  "kind": "part def",
+  "name": "RequirementsTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RequirementsTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-15> ReadRequirementsDocument"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-20> ReadVerificationMatrixTool"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-49> MetadataAndAttributeValuesInElementDetails"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+  "kind": "part def",
+  "name": "ToolDispatch",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::ToolDispatch",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-03> ReadModelStructure"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-19> FeatureDirectionInReadTools"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-38> ElementReadReportsRelationshipsAndInheritedFeatures"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI-49> MetadataAndAttributeValuesInElementDetails"
+   }
+  ]
+ }
+}

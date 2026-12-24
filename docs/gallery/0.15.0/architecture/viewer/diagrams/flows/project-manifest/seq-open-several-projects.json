@@ -1,0 +1,132 @@
+{
+ "context": {
+  "id": "n1",
+  "keyword": "«part def»",
+  "label": "OpenSeveralProjectsSequence",
+  "props": {
+   "documentation": "The order of the messages when a window opens on several projects.",
+   "isUsage": false,
+   "kind": "part def",
+   "name": "OpenSeveralProjectsSequence",
+   "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsSequence"
+  },
+  "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsSequence"
+ },
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e1",
+   "label": "sendOptions : LspMessage",
+   "order": 0,
+   "resolved": true,
+   "source": "n2",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e2",
+   "label": "askRoot : CoreRequest",
+   "order": 1,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n4",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e3",
+   "label": "projectModels : CoreResult",
+   "order": 2,
+   "reply": true,
+   "resolved": true,
+   "source": "n4",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e4",
+   "label": "projectList : LspReply",
+   "order": 3,
+   "reply": true,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n2",
+   "unordered": true
+  }
+ ],
+ "frame": {
+  "kind": "sd",
+  "legend": "The modeler opens a window on two folders that each have a sysml.toml and sees one model for each project instead of one merged model.",
+  "title": "Sequence: Open several projects"
+ },
+ "kind": "sequence",
+ "nodes": [
+  {
+   "id": "n2",
+   "label": "extensionHost : ExtensionHost",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "extensionHost",
+    "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsSequence::extensionHost",
+    "type": "ExtensionHost"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n3",
+   "label": "languageServer : LanguageServer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "languageServer",
+    "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsSequence::languageServer",
+    "type": "LanguageServer"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n4",
+   "label": "rustCore : RustCore",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "rustCore",
+    "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsSequence::rustCore",
+    "type": "RustCore"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  }
+ ],
+ "root": "FlowProjectManifest::OpenSeveralProjectsSequence"
+}

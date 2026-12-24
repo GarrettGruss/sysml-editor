@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "LanguageServerStructure::LanguageServer",
+  "sources": [
+    "logical/structure/language-server.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::crates__sysml_ls__documents",
+      "x": 477,
+      "y": 143,
+      "w": 197,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::crates__sysml_ls__follow",
+      "x": 477,
+      "y": 495,
+      "w": 168,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "PhysicalModel::crates__sysml_ls__format",
+      "x": 471,
+      "y": 39,
+      "w": 171,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "PhysicalModel::crates__sysml_ls__hub",
+      "x": 469,
+      "y": 880,
+      "w": 155,
+      "h": 46
+    },
+    {
+      "id": "n14",
+      "ref": "PhysicalModel::crates__sysml_ls__plan",
+      "x": 477,
+      "y": 375,
+      "w": 158,
+      "h": 46
+    },
+    {
+      "id": "n15",
+      "ref": "PhysicalModel::crates__sysml_ls__projects",
+      "x": 472,
+      "y": 615,
+      "w": 180,
+      "h": 46
+    },
+    {
+      "id": "n16",
+      "ref": "PhysicalModel::crates__sysml_ls__socket",
+      "x": 469,
+      "y": 708,
+      "w": 171,
+      "h": 46
+    },
+    {
+      "id": "n17",
+      "ref": "PhysicalModel::crates__sysml_ls__winpipe",
+      "x": 469,
+      "y": 794,
+      "w": 178,
+      "h": 46
+    },
+    {
+      "id": "n2",
+      "ref": "LanguageServerStructure::DocumentsSnapshot",
+      "x": 20,
+      "y": 124,
+      "w": 259,
+      "h": 84,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "LanguageServerStructure::FollowService",
+      "x": 20,
+      "y": 468,
+      "w": 259,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "LanguageServerStructure::FormatService",
+      "x": 20,
+      "y": 20,
+      "w": 253,
+      "h": 84,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "LanguageServerStructure::PlanService",
+      "x": 20,
+      "y": 348,
+      "w": 259,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n6",
+      "ref": "LanguageServerStructure::ProjectState",
+      "x": 20,
+      "y": 588,
+      "w": 254,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n7",
+      "ref": "LanguageServerStructure::ServerLoop",
+      "x": 20,
+      "y": 228,
+      "w": 258,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n8",
+      "ref": "LanguageServerStructure::SocketHub",
+      "x": 20,
+      "y": 767,
+      "w": 251,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n9",
+      "ref": "PhysicalModel::crates__sysml_ls",
+      "x": 476,
+      "y": 255,
+      "w": 120,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n2:n10": {
+      "points": [
+        {
+          "x": 279,
+          "y": 145
+        },
+        {
+          "x": 477,
+          "y": 145
+        }
+      ]
+    },
+    "d:allocation:n3:n11": {
+      "points": [
+        {
+          "x": 279,
+          "y": 518
+        },
+        {
+          "x": 477,
+          "y": 518
+        }
+      ]
+    },
+    "d:allocation:n4:n12": {
+      "points": [
+        {
+          "x": 273,
+          "y": 41
+        },
+        {
+          "x": 471,
+          "y": 41
+        }
+      ]
+    },
+    "d:allocation:n5:n14": {
+      "points": [
+        {
+          "x": 279,
+          "y": 398
+        },
+        {
+          "x": 477,
+          "y": 398
+        }
+      ]
+    },
+    "d:allocation:n6:n15": {
+      "points": [
+        {
+          "x": 274,
+          "y": 638
+        },
+        {
+          "x": 472,
+          "y": 638
+        }
+      ]
+    },
+    "d:allocation:n7:n9": {
+      "points": [
+        {
+          "x": 278,
+          "y": 278
+        },
+        {
+          "x": 476,
+          "y": 278
+        }
+      ]
+    },
+    "d:allocation:n8:n13": {
+      "points": [
+        {
+          "x": 146,
+          "y": 867
+        },
+        {
+          "x": 146,
+          "y": 903
+        },
+        {
+          "x": 469,
+          "y": 903
+        }
+      ]
+    },
+    "d:allocation:n8:n16": {
+      "points": [
+        {
+          "x": 146,
+          "y": 767
+        },
+        {
+          "x": 146,
+          "y": 731
+        },
+        {
+          "x": 469,
+          "y": 731
+        }
+      ]
+    },
+    "d:allocation:n8:n17": {
+      "points": [
+        {
+          "x": 271,
+          "y": 817
+        },
+        {
+          "x": 469,
+          "y": 817
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Language server own?",
+    "title": "Code ownership: Language server"
+  }
+}

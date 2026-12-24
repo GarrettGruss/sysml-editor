@@ -11,7 +11,7 @@
       "id": "n10",
       "ref": "PhysicalModel::scripts_check_vsix",
       "x": 475,
-      "y": 388,
+      "y": 551,
       "w": 131,
       "h": 46
     },
@@ -19,7 +19,7 @@
       "id": "n11",
       "ref": "PhysicalModel::scripts_gallery_viewer",
       "x": 475,
-      "y": 474,
+      "y": 637,
       "w": 149,
       "h": 46
     },
@@ -48,10 +48,40 @@
       "h": 46
     },
     {
+      "id": "n15",
+      "ref": "BuildReleaseStructure::PlanningScript",
+      "x": 20,
+      "y": 302,
+      "w": 258,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n16",
+      "ref": "PhysicalModel::architecture_planning_library_sysml",
+      "x": 476,
+      "y": 313,
+      "w": 230,
+      "h": 46
+    },
+    {
+      "id": "n17",
+      "ref": "PhysicalModel::architecture_tools_plan_py",
+      "x": 476,
+      "y": 399,
+      "w": 177,
+      "h": 46
+    },
+    {
       "id": "n2",
       "ref": "BuildReleaseStructure::Bundling",
       "x": 20,
-      "y": 361,
+      "y": 524,
       "w": 257,
       "h": 100,
       "style": {
@@ -93,7 +123,7 @@
       "id": "n5",
       "ref": "BuildReleaseStructure::Workflows",
       "x": 20,
-      "y": 599,
+      "y": 762,
       "w": 253,
       "h": 100,
       "style": {
@@ -107,7 +137,7 @@
       "id": "n6",
       "ref": "PhysicalModel::_github_workflows_ci_yml",
       "x": 471,
-      "y": 712,
+      "y": 703,
       "w": 173,
       "h": 46
     },
@@ -115,7 +145,7 @@
       "id": "n7",
       "ref": "PhysicalModel::_github_workflows_deploy_branch_only_yml",
       "x": 471,
-      "y": 626,
+      "y": 789,
       "w": 280,
       "h": 46
     },
@@ -123,7 +153,7 @@
       "id": "n8",
       "ref": "PhysicalModel::_github_workflows_release_yml",
       "x": 471,
-      "y": 540,
+      "y": 875,
       "w": 205,
       "h": 46
     },
@@ -131,22 +161,50 @@
       "id": "n9",
       "ref": "PhysicalModel::esbuild_mjs",
       "x": 475,
-      "y": 302,
+      "y": 465,
       "w": 90,
       "h": 46
     }
   ],
   "edges": [],
   "derivedEdges": {
+    "d:allocation:n15:n16": {
+      "points": [
+        {
+          "x": 278,
+          "y": 336
+        },
+        {
+          "x": 476,
+          "y": 336
+        }
+      ]
+    },
+    "d:allocation:n15:n17": {
+      "points": [
+        {
+          "x": 149,
+          "y": 402
+        },
+        {
+          "x": 149,
+          "y": 422
+        },
+        {
+          "x": 476,
+          "y": 422
+        }
+      ]
+    },
     "d:allocation:n2:n10": {
       "points": [
         {
           "x": 277,
-          "y": 411
+          "y": 574
         },
         {
           "x": 475,
-          "y": 411
+          "y": 574
         }
       ]
     },
@@ -154,15 +212,15 @@
       "points": [
         {
           "x": 149,
-          "y": 461
+          "y": 624
         },
         {
           "x": 149,
-          "y": 497
+          "y": 660
         },
         {
           "x": 475,
-          "y": 497
+          "y": 660
         }
       ]
     },
@@ -170,15 +228,15 @@
       "points": [
         {
           "x": 149,
-          "y": 361
+          "y": 524
         },
         {
           "x": 149,
-          "y": 325
+          "y": 488
         },
         {
           "x": 475,
-          "y": 325
+          "y": 488
         }
       ]
     },
@@ -226,15 +284,15 @@
       "points": [
         {
           "x": 147,
-          "y": 699
+          "y": 762
         },
         {
           "x": 147,
-          "y": 735
+          "y": 726
         },
         {
           "x": 471,
-          "y": 735
+          "y": 726
         }
       ]
     },
@@ -242,11 +300,11 @@
       "points": [
         {
           "x": 273,
-          "y": 649
+          "y": 812
         },
         {
           "x": 471,
-          "y": 649
+          "y": 812
         }
       ]
     },
@@ -254,15 +312,15 @@
       "points": [
         {
           "x": 147,
-          "y": 599
+          "y": 862
         },
         {
           "x": 147,
-          "y": 563
+          "y": 898
         },
         {
           "x": 471,
-          "y": 563
+          "y": 898
         }
       ]
     }

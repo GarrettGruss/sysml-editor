@@ -1,0 +1,483 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 356,
+     "y": 180
+    },
+    {
+     "x": 300,
+     "y": 180
+    },
+    {
+     "x": 300,
+     "y": 108
+    },
+    {
+     "x": 273,
+     "y": 108
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 694,
+     "y": 350
+    },
+    {
+     "x": 615,
+     "y": 350
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 360,
+     "y": 78
+    },
+    {
+     "x": 273,
+     "y": 78
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 611,
+     "y": 70
+    },
+    {
+     "x": 691,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 615,
+     "y": 180
+    },
+    {
+     "x": 668,
+     "y": 180
+    },
+    {
+     "x": 668,
+     "y": 100
+    },
+    {
+     "x": 691,
+     "y": 100
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 356,
+     "y": 218
+    },
+    {
+     "x": 280,
+     "y": 218
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 486,
+     "y": 120
+    },
+    {
+     "x": 486,
+     "y": 144
+    },
+    {
+     "x": 150,
+     "y": 144
+    },
+    {
+     "x": 150,
+     "y": 168
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 615,
+     "y": 210
+    },
+    {
+     "x": 697,
+     "y": 210
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 595,
+     "y": 120
+    },
+    {
+     "x": 595,
+     "y": 140
+    },
+    {
+     "x": 824,
+     "y": 140
+    },
+    {
+     "x": 824,
+     "y": 160
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 267,
+     "y": 329
+    },
+    {
+     "x": 356,
+     "y": 329
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about dodaf document, and which parts do it?\nDDC: Generation of the DoDAF 2.02 architecture description document from the model.",
+  "title": "DoDAF document"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The DoDAF tool: the library copy, the plan with its checks and the generation of views, tables and the document.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 360,
+    "y": 20
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "DodafTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The DoDAF tool: the library copy, the plan with its checks and the generation of views, tables and the document.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DodafTools",
+    "qualifiedName": "RustCoreEditStructure::DodafTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command `SysML: Generate DoDAF Document` and the tool `sysml_dodaf_generate` SHALL take an architecture root package and an output folder (default `docs/dodaf/`) and produce `<folder>/<Name>.md` plus `<folder>/images/`. The document has one section per view in the scope, in DoDAF order, each with a title, the model number and an SVG or PNG image or a Markdown table. The tool SHALL accept `views` to narrow the set, `format` (`svg` or `png`) and `plan` to report without writing.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 27,
+    "y": 28
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<DDC-01> GenerateADocument",
+   "props": {
+    "documentation": "The command `SysML: Generate DoDAF Document` and the tool `sysml_dodaf_generate` SHALL take an architecture root package and an output folder (default `docs/dodaf/`) and produce `<folder>/<Name>.md` plus `<folder>/images/`. The document has one section per view in the scope, in DoDAF order, each with a title, the model number and an SVG or PNG image or a Markdown table. The tool SHALL accept `views` to narrow the set, `format` (`svg` or `png`) and `plan` to report without writing.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "GenerateADocument",
+    "qualifiedName": "ReqDodafDocument::DodafDocumentCapability::GenerateADocument",
+    "shortName": "DDC-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "For each diagram view whose `.sysmld` file is missing the generator SHALL create it through the diagram tools; an existing diagram SHALL be reused and not overwritten, so the user's layout is kept, unless `refresh` is given. New diagrams are auto-laid-out. Images come from the diagram view; with no diagram editor available the generator SHALL write the table views, list the diagram views as skipped and say why.",
+   "geometry": {
+    "h": 100,
+    "w": 265,
+    "x": 691,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<DDC-02> DiagramsAreCreatedOnDemand",
+   "props": {
+    "documentation": "For each diagram view whose `.sysmld` file is missing the generator SHALL create it through the diagram tools; an existing diagram SHALL be reused and not overwritten, so the user's layout is kept, unless `refresh` is given. New diagrams are auto-laid-out. Images come from the diagram view; with no diagram editor available the generator SHALL write the table views, list the diagram views as skipped and say why.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramsAreCreatedOnDemand",
+    "qualifiedName": "ReqDodafDocument::DodafDocumentCapability::DiagramsAreCreatedOnDemand",
+    "shortName": "DDC-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "With `refresh`, the generator SHALL make the planned diagram files again from the current model. It SHALL keep a diagram that is open with unsaved changes and report it as a gap.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 168
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<DDC-03> RefreshOfExistingDiagrams",
+   "props": {
+    "documentation": "With `refresh`, the generator SHALL make the planned diagram files again from the current model. It SHALL keep a diagram that is open with unsaved changes and report it as a gap.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RefreshOfExistingDiagrams",
+    "qualifiedName": "ReqDodafDocument::DodafDocumentCapability::RefreshOfExistingDiagrams",
+    "shortName": "DDC-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Generation SHALL write only `.sysmld` files and the output folder. With `addLibrary` the tool SHALL only copy `DoDAF.sysml` into the workspace. A view with no matching elements SHALL be written as a section stating that no elements are tagged, not omitted.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 697,
+    "y": 160
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<DDC-04> NeverWritesTheModel",
+   "props": {
+    "documentation": "Generation SHALL write only `.sysmld` files and the output folder. With `addLibrary` the tool SHALL only copy `DoDAF.sysml` into the workspace. A view with no matching elements SHALL be written as a section stating that no elements are tagged, not omitted.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NeverWritesTheModel",
+    "qualifiedName": "ReqDodafDocument::DodafDocumentCapability::NeverWritesTheModel",
+    "shortName": "DDC-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension SHALL ship the `sysml-dodaf` skill, installed like the other skills, describing the workflow: tag, plan, fix gaps, generate, review.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 356,
+    "y": 300
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<DDC-05> AgentSkill",
+   "props": {
+    "documentation": "The extension SHALL ship the `sysml-dodaf` skill, installed like the other skills, describing the workflow: tag, plan, fix gaps, generate, review.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AgentSkill",
+    "qualifiedName": "ReqDodafDocument::DodafDocumentCapability::AgentSkill",
+    "shortName": "DDC-05"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Installs the agent skills embedded in the binary into the user or project skills folder (sysml skills), and plans the write of the skill sysml-planning to the repository of the project, which is the init of the extension planning (crate sysml-planning).",
+   "geometry": {
+    "h": 84,
+    "w": 233,
+    "x": 34,
+    "y": 308
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "SkillsInstall",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Installs the agent skills embedded in the binary into the user or project skills folder (sysml skills), and plans the write of the skill sysml-planning to the repository of the project, which is the init of the extension planning (crate sysml-planning).",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SkillsInstall",
+    "qualifiedName": "CliStructure::SkillsInstall"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Generates the document: diagrams and their images, tables as Markdown and CSV, the document file and the library copies, and runs the commands and the agent tool that start it.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 356,
+    "y": 160
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "DodafGenerate",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Generates the document: diagrams and their images, tables as Markdown and CSV, the document file and the library copies, and runs the commands and the agent tool that start it.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DodafGenerate",
+    "qualifiedName": "ExtensionHostStructure::DodafGenerate"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing, and planning, which holds the rules for proposing, building, finishing and dropping a change of a requirement), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 694,
+    "y": 300
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "AgentGuides",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing, and planning, which holds the rules for proposing, building, finishing and dropping a change of a requirement), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AgentGuides",
+    "qualifiedName": "McpServerStructure::AgentGuides"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqDodafDocument::DodafDocumentCapability"
+}

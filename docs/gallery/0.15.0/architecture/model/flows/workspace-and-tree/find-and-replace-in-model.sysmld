@@ -1,0 +1,431 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow",
+  "sources": [
+    "logical/flows/workspace-and-tree.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1649,
+      "h": 908
+    },
+    {
+      "id": "n10",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::server::takePreview",
+      "x": 952,
+      "y": 152,
+      "w": 245,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::server::takePlan",
+      "x": 970,
+      "y": 544,
+      "w": 209,
+      "h": 116,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::server::followDependents",
+      "x": 943,
+      "y": 716,
+      "w": 263,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::core::planReplace",
+      "x": 1328,
+      "y": 528,
+      "w": 252,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 216,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 589,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::confirmed",
+      "x": 242,
+      "y": 582,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::modeler::typeFindReplace",
+      "x": 149,
+      "y": 176,
+      "w": 225,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::modeler::answerConfirm",
+      "x": 165,
+      "y": 380,
+      "w": 193,
+      "h": 68,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::modeler::seeResult",
+      "x": 136,
+      "y": 740,
+      "w": 252,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host::askTexts",
+      "x": 530,
+      "y": 163,
+      "w": 258,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host::askConfirm",
+      "x": 530,
+      "y": 340,
+      "w": 258,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host::applyReplace",
+      "x": 534,
+      "y": 536,
+      "w": 249,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host::saveText",
+      "x": 548,
+      "y": 724,
+      "w": 221,
+      "h": 132,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.typeFindReplace"
+        ]
+      },
+      "source": "n14",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 246
+        },
+        {
+          "x": 169,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::editIntent",
+      "source": "n8",
+      "target": "n11",
+      "points": [
+        {
+          "x": 803,
+          "y": 622
+        },
+        {
+          "x": 990,
+          "y": 622
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::operation",
+      "source": "n11",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1199,
+          "y": 612
+        },
+        {
+          "x": 1348,
+          "y": 612
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::plan",
+      "source": "n13",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1474,
+          "y": 696
+        },
+        {
+          "x": 1474,
+          "y": 810
+        },
+        {
+          "x": 1226,
+          "y": 810
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::planAnswer",
+      "source": "n12",
+      "target": "n9",
+      "points": [
+        {
+          "x": 963,
+          "y": 810
+        },
+        {
+          "x": 789,
+          "y": 810
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::replaced",
+      "source": "n9",
+      "target": "n5",
+      "points": [
+        {
+          "x": 568,
+          "y": 810
+        },
+        {
+          "x": 408,
+          "y": 810
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeResult",
+          "done"
+        ]
+      },
+      "source": "n5",
+      "target": "n15",
+      "points": [
+        {
+          "x": 156,
+          "y": 780
+        },
+        {
+          "x": 53,
+          "y": 780
+        },
+        {
+          "x": 53,
+          "y": 635
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::findReplace",
+      "source": "n3",
+      "target": "n6",
+      "points": [
+        {
+          "x": 394,
+          "y": 246
+        },
+        {
+          "x": 550,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::previewRequest",
+      "source": "n6",
+      "target": "n10",
+      "points": [
+        {
+          "x": 808,
+          "y": 236
+        },
+        {
+          "x": 972,
+          "y": 236
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::matches",
+      "source": "n10",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1095,
+          "y": 320
+        },
+        {
+          "x": 1095,
+          "y": 434
+        },
+        {
+          "x": 808,
+          "y": 434
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::matchList",
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 550,
+          "y": 434
+        },
+        {
+          "x": 378,
+          "y": 434
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.answerConfirm",
+          "confirmed"
+        ]
+      },
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 281.5,
+          "y": 468
+        },
+        {
+          "x": 281.5,
+          "y": 602
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow",
+        "kind": "succession",
+        "ends": [
+          "host.applyReplace"
+        ]
+      },
+      "source": "n2",
+      "target": "n8",
+      "points": [
+        {
+          "x": 302,
+          "y": 622
+        },
+        {
+          "x": 554,
+          "y": 622
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow",
+        "kind": "succession",
+        "ends": [
+          "done"
+        ]
+      },
+      "source": "n2",
+      "target": "n15",
+      "points": [
+        {
+          "x": 262,
+          "y": 622
+        },
+        {
+          "x": 66,
+          "y": 622
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler replaces a name or a text of documentation in the whole model (SysML: Find and Replace in Model): every match is listed first, and nothing changes until the modeler agrees.  A rename is carried into the open projects that depend on this one.",
+    "title": "Flow: Find and replace in model"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

@@ -1,0 +1,1128 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 235
+    },
+    {
+     "x": 152,
+     "y": 235
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "operation : CoreRequest",
+   "points": [
+    {
+     "x": 1563,
+     "y": 658
+    },
+    {
+     "x": 1692,
+     "y": 658
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession-flow",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "plan : CoreResult",
+   "points": [
+    {
+     "x": 1817,
+     "y": 732
+    },
+    {
+     "x": 1817,
+     "y": 838
+    },
+    {
+     "x": 1574,
+     "y": 838
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession-flow",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e12",
+   "label": "planAnswer : LspReply",
+   "points": [
+    {
+     "x": 1320,
+     "y": 838
+    },
+    {
+     "x": 1173,
+     "y": 838
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession-flow",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e13",
+   "label": "viewModel : DiagramToDraw",
+   "points": [
+    {
+     "x": 930,
+     "y": 838
+    },
+    {
+     "x": 772,
+     "y": 838
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e14",
+   "label": "newElement : ScreenUpdate",
+   "points": [
+    {
+     "x": 529,
+     "y": 838
+    },
+    {
+     "x": 274,
+     "y": 838
+    },
+    {
+     "x": 274,
+     "y": 949
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e15",
+   "points": [
+    {
+     "x": 148,
+     "y": 999
+    },
+    {
+     "x": 66,
+     "y": 999
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "gesture : UserAction",
+   "points": [
+    {
+     "x": 396,
+     "y": 235
+    },
+    {
+     "x": 536,
+     "y": 235
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "modelIntent : DiagramIntent",
+   "points": [
+    {
+     "x": 765,
+     "y": 235
+    },
+    {
+     "x": 925,
+     "y": 235
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 1051,
+     "y": 298
+    },
+    {
+     "x": 1051,
+     "y": 338
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "points": [
+    {
+     "x": 1051,
+     "y": 464
+    },
+    {
+     "x": 1051,
+     "y": 504
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "label": "[editIsAllowed]",
+   "points": [
+    {
+     "x": 1031,
+     "y": 524
+    },
+    {
+     "x": 1012,
+     "y": 524
+    },
+    {
+     "x": 1012,
+     "y": 592
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 1071,
+     "y": 524
+    },
+    {
+     "x": 1188,
+     "y": 524
+    },
+    {
+     "x": 1188,
+     "y": 964
+    },
+    {
+     "x": 1164,
+     "y": 964
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e8",
+   "label": "refusal : ScreenUpdate",
+   "points": [
+    {
+     "x": 939,
+     "y": 999
+    },
+    {
+     "x": 399,
+     "y": 999
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "editIntent : LspMessage",
+   "points": [
+    {
+     "x": 1173,
+     "y": 658
+    },
+    {
+     "x": 1332,
+     "y": 658
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n12"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler adds, connects, renames or deletes an element on a diagram.  The element is changed in the model and the text is saved at once; the diagram shows the result.  A refused edit changes nothing and says why.",
+  "title": "Flow: Edit model from diagram"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page sends the gesture, the extension checks it, refuses what is not allowed, and otherwise asks the server for a plan; the core plans the text edits, and the extension saves them and draws again.",
+   "geometry": {
+    "h": 1078,
+    "w": 1991,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "EditModelFromDiagramFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page sends the gesture, the extension checks it, refuses what is not allowed, and otherwise asks the server for a plan; the core plans the text edits, and the extension saves them and draws again.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "EditModelFromDiagramFlow",
+    "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension asks the server for the plan and checks it against the current text.",
+   "geometry": {
+    "h": 132,
+    "w": 244,
+    "x": 909,
+    "y": 572
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "askPlan : ApplyModelEdit",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension asks the server for the plan and checks it against the current text.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askPlan",
+    "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host::askPlan",
+    "type": "FnExtensionHost::Editing::ApplyModelEdit"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension writes and saves the text, brings the diagram along, also when its file was moved or deleted meanwhile, and records one undo step.",
+   "geometry": {
+    "h": 100,
+    "w": 243,
+    "x": 910,
+    "y": 768
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "saveText : SaveEditAndFollowDetail",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension writes and saves the text, brings the diagram along, also when its file was moved or deleted meanwhile, and records one undo step.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "saveText",
+    "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host::saveText",
+    "type": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server takes the edit intent with the versions of the text it must plan against.",
+   "geometry": {
+    "h": 132,
+    "w": 231,
+    "x": 1312,
+    "y": 572
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "takeIntent : PlanEditIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditModelFromDiagramFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server takes the edit intent with the versions of the text it must plan against.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takeIntent",
+    "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::server::takeIntent",
+    "type": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server answers with the plan, which the client applies.",
+   "geometry": {
+    "h": 132,
+    "w": 254,
+    "x": 1300,
+    "y": 752
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "sendPlan : PlanEditIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditModelFromDiagramFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server answers with the plan, which the client applies.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendPlan",
+    "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::server::sendPlan",
+    "type": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core turns the operation, addressed by element ID, into text edits per file and the diagram files that follow.",
+   "geometry": {
+    "h": 148,
+    "w": 250,
+    "x": 1672,
+    "y": 564
+   },
+   "id": "n14",
+   "keyword": "«perform»",
+   "label": "planEdit : PlanEdit",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditModelFromDiagramFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core turns the operation, addressed by element ID, into text edits per file and the diagram files that follow.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "planEdit",
+    "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::core::planEdit",
+    "type": "FnRustCoreEdit::Planning::PlanEdit"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 205
+   },
+   "id": "n15",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 966
+   },
+   "id": "n16",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1011,
+    "y": 484
+   },
+   "id": "n2",
+   "label": "editAllowed",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "editAllowed",
+    "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::editAllowed"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler drags a kind from the palette onto the diagram, draws a line between two nodes, or types a new name in the name field of a node.",
+   "geometry": {
+    "h": 100,
+    "w": 244,
+    "x": 132,
+    "y": 165
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "dragFromPalette",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditModelFromDiagramFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler drags a kind from the palette onto the diagram, draws a line between two nodes, or types a new name in the name field of a node.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "dragFromPalette",
+    "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::modeler::dragFromPalette"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the element or line in the diagram, and the text of the file already saved, or the reason why nothing was changed.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 128,
+    "y": 929
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "seeResult",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditModelFromDiagramFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the element or line in the diagram, and the text of the file already saved, or the reason why nothing was changed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeResult",
+    "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::modeler::seeResult"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page sends the model intent, for example add, connect, rename or nest.",
+   "geometry": {
+    "h": 110,
+    "w": 229,
+    "x": 516,
+    "y": 160
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "sendGesture : PostIntentToHost",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditModelFromDiagramFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page sends the model intent, for example add, connect, rename or nest.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendGesture",
+    "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::page::sendGesture",
+    "type": "FnDiagramWebview::Page::PostIntentToHost"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page draws the diagram with the new element or line.",
+   "geometry": {
+    "h": 132,
+    "w": 243,
+    "x": 509,
+    "y": 752
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "drawDiagram : DrawDiagram",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditModelFromDiagramFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page draws the diagram with the new element or line.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "drawDiagram",
+    "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::page::drawDiagram",
+    "type": "FnDiagramWebview::Drawing::DrawDiagram"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension checks the shape of the intent, which is untrusted input, finds the element it is for and turns the gesture into a model edit. A name field that is still open when its tab closes is saved the same way.",
+   "geometry": {
+    "h": 126,
+    "w": 253,
+    "x": 905,
+    "y": 152
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "makeEdit : EditModelFromDiagram",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension checks the shape of the intent, which is untrusted input, finds the element it is for and turns the gesture into a model edit. A name field that is still open when its tab closes is saved the same way.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "makeEdit",
+    "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host::makeEdit",
+    "type": "FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension refuses library content, a file that is not on disk, an untrusted workspace and a feature a usage only inherits.",
+   "geometry": {
+    "h": 126,
+    "w": 249,
+    "x": 907,
+    "y": 318
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "checkAllowed : CheckEditAllowed",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension refuses library content, a file that is not on disk, an untrusted workspace and a feature a usage only inherits.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkAllowed",
+    "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host::checkAllowed",
+    "type": "FnExtensionHost::Editing::CheckEditAllowed"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension shows why nothing was changed, with the actions it offers; a delete of an item that the model does not know says so and deletes nothing.",
+   "geometry": {
+    "h": 110,
+    "w": 225,
+    "x": 919,
+    "y": 924
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "tellRefusal : ReportEditOutcome",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension shows why nothing was changed, with the actions it offers; a delete of an item that the model does not know says so and deletes nothing.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "tellRefusal",
+    "qualifiedName": "FlowDiagramAuthoring::EditModelFromDiagramFlow::host::tellRefusal",
+    "type": "FnExtensionHost::Applying::ReportEditOutcome"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:modelEditRequest",
+   "inherited": {
+    "from": "FnExtensionHost::Editing::ApplyModelEdit"
+   },
+   "label": "modelEditRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Editing::ApplyModelEdit::modelEditRequest",
+    "type": "ModelEditRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelEditRequest",
+    "qualifiedName": "FnExtensionHost::Editing::ApplyModelEdit::modelEditRequest",
+    "type": "ModelEditRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in modelEditRequest : ModelEditRequest (inherited from ApplyModelEdit)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:editOutcome",
+   "inherited": {
+    "from": "FnExtensionHost::Editing::ApplyModelEdit"
+   },
+   "label": "editOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Editing::ApplyModelEdit::editOutcome",
+    "type": "EditOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "editOutcome",
+    "qualifiedName": "FnExtensionHost::Editing::ApplyModelEdit::editOutcome",
+    "type": "EditOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out editOutcome : EditOutcome (inherited from ApplyModelEdit)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:serverPlanRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlanRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlanRequest",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverPlanRequest : ServerPlanRequest (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:serverPlan",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlan",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverPlan : ServerPlanAnswer (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:serverPlanRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlanRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlanRequest",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverPlanRequest : ServerPlanRequest (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:serverPlan",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlan",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverPlan : ServerPlanAnswer (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:operation",
+   "inherited": {
+    "from": "FnRustCoreEdit::Planning::PlanEdit"
+   },
+   "label": "operation",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCoreEdit::Planning::PlanEdit::operation",
+    "type": "EditOperation"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "operation",
+    "qualifiedName": "FnRustCoreEdit::Planning::PlanEdit::operation",
+    "type": "EditOperation"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in operation : EditOperation (inherited from PlanEdit)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:plan",
+   "inherited": {
+    "from": "FnRustCoreEdit::Planning::PlanEdit"
+   },
+   "label": "plan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCoreEdit::Planning::PlanEdit::plan",
+    "type": "EditPlan"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "plan",
+    "qualifiedName": "FnRustCoreEdit::Planning::PlanEdit::plan",
+    "type": "EditPlan"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out plan : EditPlan (inherited from PlanEdit)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:diagramIntent",
+   "inherited": {
+    "from": "FnDiagramWebview::Page::PostIntentToHost"
+   },
+   "label": "diagramIntent",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+    "shownType": "DiagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramIntent",
+    "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramIntent : InterfacesL1::DiagramIntent (inherited from PostIntentToHost)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:renderRequest",
+   "inherited": {
+    "from": "FnDiagramWebview::Drawing::DrawDiagram"
+   },
+   "label": "renderRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::renderRequest",
+    "type": "RenderRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "renderRequest",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::renderRequest",
+    "type": "RenderRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in renderRequest : RenderRequest (inherited from DrawDiagram)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:drawnDiagram",
+   "inherited": {
+    "from": "FnDiagramWebview::Drawing::DrawDiagram"
+   },
+   "label": "drawnDiagram",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::drawnDiagram",
+    "shownType": "DrawnDiagram",
+    "type": "InterfacesL1::DrawnDiagram"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "drawnDiagram",
+    "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::drawnDiagram",
+    "type": "InterfacesL1::DrawnDiagram"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out drawnDiagram : InterfacesL1::DrawnDiagram (inherited from DrawDiagram)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:diagramIntent",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram"
+   },
+   "label": "diagramIntent",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram::diagramIntent",
+    "shownType": "DiagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramIntent",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram::diagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in diagramIntent : InterfacesL1::DiagramIntent (inherited from EditModelFromDiagram)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:editOutcome",
+   "inherited": {
+    "from": "FnExtensionHost::Editing::CheckEditAllowed"
+   },
+   "label": "editOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Editing::CheckEditAllowed::editOutcome",
+    "type": "EditOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "editOutcome",
+    "qualifiedName": "FnExtensionHost::Editing::CheckEditAllowed::editOutcome",
+    "type": "EditOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out editOutcome : EditOutcome (inherited from CheckEditAllowed)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:editOutcome",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::ReportEditOutcome"
+   },
+   "label": "editOutcome",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Applying::ReportEditOutcome::editOutcome",
+    "type": "EditOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "editOutcome",
+    "qualifiedName": "FnExtensionHost::Applying::ReportEditOutcome::editOutcome",
+    "type": "EditOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in editOutcome : EditOutcome (inherited from ReportEditOutcome)"
+  }
+ ],
+ "root": "FlowDiagramAuthoring::EditModelFromDiagramFlow",
+ "swimlanes": true
+}

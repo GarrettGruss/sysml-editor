@@ -1,0 +1,480 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowProjectManifest::RenameAcrossProjectsFlow",
+  "sources": [
+    "logical/flows/project-manifest.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1838,
+      "h": 1080
+    },
+    {
+      "id": "n10",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer::followIntoDependents",
+      "x": 1010,
+      "y": 528,
+      "w": 285,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer::answerWithOneEdit",
+      "x": 1027,
+      "y": 904,
+      "w": 250,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer::refuseRename",
+      "x": 1025,
+      "y": 724,
+      "w": 254,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::rustCore::planRename",
+      "x": 1479,
+      "y": 340,
+      "w": 259,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::rustCore::planInDependents",
+      "x": 1475,
+      "y": 528,
+      "w": 267,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowProjectManifest::RenameAcrossProjectsFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 216,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "locator": {
+        "owner": "FlowProjectManifest::RenameAcrossProjectsFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 957,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::dependentsCheck",
+      "x": 1588,
+      "y": 770,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::modeler::pressF2",
+      "x": 140,
+      "y": 184,
+      "w": 256,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::modeler::seeResult",
+      "x": 142,
+      "y": 920,
+      "w": 251,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::extensionHost::sendRename",
+      "x": 562,
+      "y": 152,
+      "w": 242,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::extensionHost::saveChangedFiles",
+      "x": 556,
+      "y": 920,
+      "w": 253,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::extensionHost::showRefusal",
+      "x": 561,
+      "y": 716,
+      "w": 243,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer::renameSymbol",
+      "x": 1032,
+      "y": 160,
+      "w": 241,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::languageServer::chooseDeclaringProject",
+      "x": 1013,
+      "y": 340,
+      "w": 278,
+      "h": 148,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowProjectManifest::RenameAcrossProjectsFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.pressF2"
+        ]
+      },
+      "source": "n15",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 246
+        },
+        {
+          "x": 160,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowProjectManifest::RenameAcrossProjectsFlow",
+        "kind": "succession",
+        "ends": [
+          "dependentsCheck",
+          "languageServer.refuseRename"
+        ]
+      },
+      "source": "n2",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1608,
+          "y": 810
+        },
+        {
+          "x": 1299,
+          "y": 810
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::workspaceEdit",
+      "source": "n11",
+      "target": "n6",
+      "points": [
+        {
+          "x": 1047,
+          "y": 990
+        },
+        {
+          "x": 829,
+          "y": 990
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::refusalNamesProject",
+      "source": "n12",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1045,
+          "y": 810
+        },
+        {
+          "x": 824,
+          "y": 810
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::renamedEverywhere",
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 576,
+          "y": 990
+        },
+        {
+          "x": 413,
+          "y": 990
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::messageShown",
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 581,
+          "y": 810
+        },
+        {
+          "x": 288,
+          "y": 810
+        },
+        {
+          "x": 288,
+          "y": 940
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "FlowProjectManifest::RenameAcrossProjectsFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeResult",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n16",
+      "points": [
+        {
+          "x": 162,
+          "y": 990
+        },
+        {
+          "x": 66,
+          "y": 990
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::typedName",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 416,
+          "y": 246
+        },
+        {
+          "x": 582,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::askRename",
+      "source": "n5",
+      "target": "n8",
+      "points": [
+        {
+          "x": 824,
+          "y": 246
+        },
+        {
+          "x": 1052,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowProjectManifest::RenameAcrossProjectsFlow",
+        "kind": "succession",
+        "ends": [
+          "languageServer.renameSymbol",
+          "languageServer.chooseDeclaringProject"
+        ]
+      },
+      "source": "n8",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1172,
+          "y": 312
+        },
+        {
+          "x": 1172,
+          "y": 360
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::askPlan",
+      "source": "n9",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1311,
+          "y": 434
+        },
+        {
+          "x": 1499,
+          "y": 434
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowProjectManifest::RenameAcrossProjectsFlow",
+        "kind": "succession",
+        "ends": [
+          "rustCore.planRename",
+          "languageServer.followIntoDependents"
+        ]
+      },
+      "source": "n13",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1499,
+          "y": 460
+        },
+        {
+          "x": 1332,
+          "y": 460
+        },
+        {
+          "x": 1332,
+          "y": 564
+        },
+        {
+          "x": 1315,
+          "y": 564
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "FlowProjectManifest::RenameAcrossProjectsFlow::askFollow",
+      "source": "n10",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1315,
+          "y": 622
+        },
+        {
+          "x": 1495,
+          "y": 622
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowProjectManifest::RenameAcrossProjectsFlow",
+        "kind": "succession",
+        "ends": [
+          "rustCore.planInDependents",
+          "dependentsCheck"
+        ]
+      },
+      "source": "n14",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1628,
+          "y": 696
+        },
+        {
+          "x": 1628,
+          "y": 790
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowProjectManifest::RenameAcrossProjectsFlow",
+        "kind": "succession",
+        "ends": [
+          "dependentsCheck",
+          "languageServer.answerWithOneEdit"
+        ]
+      },
+      "source": "n2",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1648,
+          "y": 810
+        },
+        {
+          "x": 1668,
+          "y": 810
+        },
+        {
+          "x": 1668,
+          "y": 940
+        },
+        {
+          "x": 1297,
+          "y": 940
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler renames an element in a project that other open projects depend on, and the references in the dependent projects change with it, saved at once.",
+    "title": "Flow: Rename across projects"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

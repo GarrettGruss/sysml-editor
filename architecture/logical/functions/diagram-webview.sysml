@@ -50,7 +50,7 @@ package FnDiagramWebview {
             in item layoutRequest : LayoutRequest;
         }
         #SystemFunction action def ChooseBestLayout {
-            doc /* Try the layouts that the strategies and directions offer, count the crossings each would draw, and keep the one that meets the readability bar with the fewest problems, changing the known look only for a clearly better one. */
+            doc /* Try the layouts that the strategies and directions offer, count the crossings each would draw, and keep the one that is better by this order: fewer problems other than crossings, then meeting the readability bar, then crossings weighed against turns (one crossing for four turns), then size; the known look changes only for a clearly better one. */
             @Code { glob = "src/webview/diagram/{auto-layout,layout-score}.ts"; }
             in item layoutRequest : LayoutRequest;
             out item layoutResult : LayoutResult;
@@ -329,7 +329,7 @@ package FnDiagramWebview {
             in item lineMeasures : LineMeasures;
         }
         #SystemFunction action def LayOutOnRequest {
-            doc /* Lay out the whole diagram or only the selection when the user or the host asks, and when layout groups or the strategy change, and send the result as one edit. */
+            doc /* Lay out the whole diagram or only the selection when the user or the host asks, and when layout groups or the strategy change, take turns out of the automatic lines, put back the routes the user drew by hand and send the result as one edit. */
             @Code { glob = "src/webview/diagram/main.ts"; place = "async function autoLayout("; }
             @Code { glob = "src/webview/diagram/main.ts"; place = "async function layoutGroups("; }
             in item layoutRequest : LayoutRequest;

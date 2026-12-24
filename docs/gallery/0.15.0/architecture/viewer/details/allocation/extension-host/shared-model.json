@@ -1,0 +1,335 @@
+{
+ "d:allocation:n2:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditSupport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_shared_edit_behavior"
+   }
+  ]
+ },
+ "d:allocation:n2:n8": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditSupport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_shared_edit_hash"
+   }
+  ]
+ },
+ "d:allocation:n2:n9": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditSupport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_shared_edit_variability"
+   }
+  ]
+ },
+ "d:allocation:n3:n10": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelReader"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_shared_model_behavior"
+   }
+  ]
+ },
+ "d:allocation:n3:n11": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelReader"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_shared_model_inherited"
+   }
+  ]
+ },
+ "d:allocation:n3:n12": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelReader"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_shared_model_reader"
+   }
+  ]
+ },
+ "d:allocation:n4:n13": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SharedFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_shared_reference_key"
+   }
+  ]
+ },
+ "d:allocation:n4:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SharedFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_shared_diagram_format"
+   }
+  ]
+ },
+ "d:allocation:n4:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SharedFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_shared_diagram_groups"
+   }
+  ]
+ },
+ "n10": {
+  "kind": "part",
+  "name": "src_shared_model_behavior",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_shared_model_behavior",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ModelReader"
+   }
+  ]
+ },
+ "n11": {
+  "kind": "part",
+  "name": "src_shared_model_inherited",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_shared_model_inherited",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ModelReader"
+   }
+  ]
+ },
+ "n12": {
+  "kind": "part",
+  "name": "src_shared_model_reader",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_shared_model_reader",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ModelReader"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "part",
+  "name": "src_shared_reference_key",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_shared_reference_key",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "SharedFormat"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Plan data and small checks that the edit commands, the Properties panel and the tree share: the shape of a plan, detection of a plan that is out of date, application of text edits and the checks that refuse a redefinition, specialisation, name clash or kind change before the server is asked. The planners themselves run in the Rust core; this is not a copy of them.",
+  "kind": "part def",
+  "name": "EditSupport",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::EditSupport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_shared_edit_behavior"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_shared_edit_hash"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_shared_edit_variability"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The read side of the element model in TypeScript: the element types, the reader that the client's copy of the model implements, and facts derived from it: inherited features, behaviour (successions, transitions, messages), variability, names and tokens.",
+  "kind": "part def",
+  "name": "ModelReader",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelReader",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_shared_model_behavior"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_shared_model_inherited"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_shared_model_reader"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The diagram file format in TypeScript: types, a validating parser, a canonical writer, layout groups, stable keys of element references, the shorthand label grammar and small helpers that the host and the pages share.",
+  "kind": "part def",
+  "name": "SharedFormat",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::SharedFormat",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_shared_diagram_format"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_shared_diagram_groups"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_shared_reference_key"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "src_shared_diagram_format",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_shared_diagram_format",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "SharedFormat"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "src_shared_diagram_groups",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_shared_diagram_groups",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "SharedFormat"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "src_shared_edit_behavior",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_shared_edit_behavior",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "EditSupport"
+   }
+  ]
+ },
+ "n8": {
+  "kind": "part",
+  "name": "src_shared_edit_hash",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_shared_edit_hash",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "EditSupport"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "part",
+  "name": "src_shared_edit_variability",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_shared_edit_variability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "EditSupport"
+   }
+  ]
+ }
+}

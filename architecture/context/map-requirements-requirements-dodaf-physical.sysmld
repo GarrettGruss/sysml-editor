@@ -8,6 +8,7 @@
     "logical/requirements/dodaf-library.sysml",
     "logical/requirements/dodaf-tables.sysml",
     "logical/requirements/physical-model.sysml",
+    "logical/requirements/planning.sysml",
     "logical/requirements/requirements-editor.sysml"
   ],
   "nodes": [
@@ -50,6 +51,14 @@
       "y": 284,
       "w": 255,
       "h": 84
+    },
+    {
+      "id": "n7",
+      "ref": "ReqPlanning::PlanningCapability",
+      "x": 315,
+      "y": 284,
+      "w": 257,
+      "h": 100
     }
   ],
   "edges": [],

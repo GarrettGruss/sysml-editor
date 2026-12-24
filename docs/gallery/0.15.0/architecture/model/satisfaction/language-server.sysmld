@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "LanguageServerStructure::LanguageServer",
+  "sources": [
+    "logical/requirements/architecture-constraints.sysml",
+    "logical/requirements/formatter.sysml",
+    "logical/requirements/language-server.sysml",
+    "logical/requirements/project-servers.sysml",
+    "logical/structure/language-server.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "LanguageServerStructure::LanguageServer",
+      "x": 20,
+      "y": 50,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+      "x": 471,
+      "y": 300,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqFormatter::FormatterCapability",
+      "x": 471,
+      "y": 440,
+      "w": 241,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqLanguageServer::LanguageServerCapability",
+      "x": 471,
+      "y": 20,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqProjectServers::ProjectServersCapability",
+      "x": 471,
+      "y": 160,
+      "w": 258,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::RustCoreServerAndCLI",
+          "LanguageServerStructure::LanguageServer"
+        ]
+      },
+      "source": "n1",
+      "target": "n2",
+      "points": [
+        {
+          "x": 263,
+          "y": 150
+        },
+        {
+          "x": 263,
+          "y": 384
+        },
+        {
+          "x": 471,
+          "y": 384
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::ExtensionIsTheOnlyInterface",
+          "LanguageServerStructure::LanguageServer"
+        ]
+      },
+      "source": "n1",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 134
+        },
+        {
+          "x": 303,
+          "y": 134
+        },
+        {
+          "x": 303,
+          "y": 372
+        },
+        {
+          "x": 471,
+          "y": 372
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability",
+          "LanguageServerStructure::LanguageServer"
+        ]
+      },
+      "source": "n1",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 114
+        },
+        {
+          "x": 319,
+          "y": 114
+        },
+        {
+          "x": 319,
+          "y": 322
+        },
+        {
+          "x": 471,
+          "y": 322
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability",
+          "LanguageServerStructure::LanguageServer"
+        ]
+      },
+      "source": "n1",
+      "target": "n3",
+      "points": [
+        {
+          "x": 150,
+          "y": 150
+        },
+        {
+          "x": 150,
+          "y": 490
+        },
+        {
+          "x": 471,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqLanguageServer",
+        "kind": "satisfy",
+        "ends": [
+          "LanguageServerCapability",
+          "LanguageServerStructure::LanguageServer"
+        ]
+      },
+      "source": "n1",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 67.33
+        },
+        {
+          "x": 471,
+          "y": 67.33
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqProjectServers",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectServersCapability",
+          "LanguageServerStructure::LanguageServer"
+        ]
+      },
+      "source": "n1",
+      "target": "n5",
+      "points": [
+        {
+          "x": 279,
+          "y": 94
+        },
+        {
+          "x": 327,
+          "y": 94
+        },
+        {
+          "x": 327,
+          "y": 210
+        },
+        {
+          "x": 471,
+          "y": 210
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "Which capabilities does Language server serve?\nLanguage server also helps to satisfy Agent integration, CLI, Model synchronization, Project manifest through its leaves (see their requirement views).",
+    "title": "Language server: the capabilities it serves"
+  }
+}

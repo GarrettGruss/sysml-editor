@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "SurfaceFormats",
+  "sources": [
+    "logical/surfaces/formats.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "SurfaceFormats::FormatSourceFiles",
+      "x": 20,
+      "y": 20,
+      "w": 257,
+      "h": 170
+    },
+    {
+      "id": "n3",
+      "ref": "SurfaceFormats::FormatDiagramFiles",
+      "x": 317,
+      "y": 20,
+      "w": 283,
+      "h": 202
+    },
+    {
+      "id": "n4",
+      "ref": "SurfaceFormats::FormatProjectFiles",
+      "x": 640,
+      "y": 20,
+      "w": 252,
+      "h": 234
+    },
+    {
+      "id": "n5",
+      "ref": "SurfaceFormats::FormatRecords",
+      "x": 20,
+      "y": 294,
+      "w": 339,
+      "h": 170
+    },
+    {
+      "id": "n6",
+      "ref": "SurfaceFormats::FormatPublishedFiles",
+      "x": 399,
+      "y": 294,
+      "w": 258,
+      "h": 234
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "What does the File formats interface offer?\nEach box is a group of entries; the entries are in the documents.",
+    "title": "File formats: groups of the interface"
+  }
+}

@@ -1,0 +1,471 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowActivation::DiscoverMcpBridgeFlow",
+  "sources": [
+    "logical/flows/activation.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowActivation::DiscoverMcpBridgeFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1612,
+      "h": 1438
+    },
+    {
+      "id": "n10",
+      "ref": "FlowActivation::DiscoverMcpBridgeFlow::nodeBridge::forwardMessages",
+      "x": 1282,
+      "y": 1106,
+      "w": 259,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowActivation::DiscoverMcpBridgeFlow::nodeBridge::lookForServer",
+      "x": 1285,
+      "y": 694,
+      "w": 252,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowActivation::DiscoverMcpBridgeFlow::nodeBridge::sayNoEditorIsOpen",
+      "x": 1291,
+      "y": 940,
+      "w": 240,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "locator": {
+        "owner": "FlowActivation::DiscoverMcpBridgeFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 232,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "locator": {
+        "owner": "FlowActivation::DiscoverMcpBridgeFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 990,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowActivation::DiscoverMcpBridgeFlow::recordCheck",
+      "x": 1391,
+      "y": 860,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowActivation::DiscoverMcpBridgeFlow::aiAgent::startBridge",
+      "x": 928,
+      "y": 549,
+      "w": 251,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowActivation::DiscoverMcpBridgeFlow::integration::startHostedServer",
+      "x": 133,
+      "y": 168,
+      "w": 285,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowActivation::DiscoverMcpBridgeFlow::httpServer::orderStartAndStop",
+      "x": 532,
+      "y": 168,
+      "w": 287,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowActivation::DiscoverMcpBridgeFlow::httpServer::listenOnLoopback",
+      "x": 551,
+      "y": 356,
+      "w": 249,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowActivation::DiscoverMcpBridgeFlow::httpServer::writeRecord",
+      "x": 548,
+      "y": 528,
+      "w": 255,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowActivation::DiscoverMcpBridgeFlow::httpServer::acceptConnection",
+      "x": 551,
+      "y": 1106,
+      "w": 249,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowActivation::DiscoverMcpBridgeFlow::httpServer::sendGuides",
+      "x": 549,
+      "y": 1294,
+      "w": 254,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowActivation::DiscoverMcpBridgeFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "integration.startHostedServer"
+        ]
+      },
+      "source": "n13",
+      "target": "n4",
+      "points": [
+        {
+          "x": 63,
+          "y": 262
+        },
+        {
+          "x": 153,
+          "y": 262
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowActivation::DiscoverMcpBridgeFlow",
+        "kind": "succession",
+        "ends": [
+          "recordCheck",
+          "nodeBridge.sayNoEditorIsOpen"
+        ]
+      },
+      "source": "n2",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1411,
+          "y": 900
+        },
+        {
+          "x": 1388,
+          "y": 900
+        },
+        {
+          "x": 1388,
+          "y": 960
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowActivation::DiscoverMcpBridgeFlow::openConnection",
+      "source": "n10",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1302,
+          "y": 1200
+        },
+        {
+          "x": 820,
+          "y": 1200
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowActivation::DiscoverMcpBridgeFlow",
+        "kind": "succession",
+        "ends": [
+          "httpServer.acceptConnection",
+          "httpServer.sendGuides"
+        ]
+      },
+      "source": "n8",
+      "target": "n9",
+      "points": [
+        {
+          "x": 695.5,
+          "y": 1274
+        },
+        {
+          "x": 695.5,
+          "y": 1314
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "FlowActivation::DiscoverMcpBridgeFlow",
+        "kind": "succession",
+        "ends": [
+          "httpServer.sendGuides",
+          "done"
+        ]
+      },
+      "source": "n9",
+      "target": "n14",
+      "points": [
+        {
+          "x": 569,
+          "y": 1332
+        },
+        {
+          "x": 53,
+          "y": 1332
+        },
+        {
+          "x": 53,
+          "y": 1036
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "FlowActivation::DiscoverMcpBridgeFlow",
+        "kind": "succession",
+        "ends": [
+          "nodeBridge.sayNoEditorIsOpen",
+          "done"
+        ]
+      },
+      "source": "n12",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1311,
+          "y": 1023
+        },
+        {
+          "x": 66,
+          "y": 1023
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowActivation::DiscoverMcpBridgeFlow::hostOptions",
+      "source": "n4",
+      "target": "n5",
+      "points": [
+        {
+          "x": 438,
+          "y": 262
+        },
+        {
+          "x": 552,
+          "y": 262
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowActivation::DiscoverMcpBridgeFlow",
+        "kind": "succession",
+        "ends": [
+          "httpServer.orderStartAndStop",
+          "httpServer.listenOnLoopback"
+        ]
+      },
+      "source": "n5",
+      "target": "n6",
+      "points": [
+        {
+          "x": 695.5,
+          "y": 336
+        },
+        {
+          "x": 695.5,
+          "y": 376
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowActivation::DiscoverMcpBridgeFlow",
+        "kind": "succession",
+        "ends": [
+          "httpServer.listenOnLoopback",
+          "httpServer.writeRecord"
+        ]
+      },
+      "source": "n6",
+      "target": "n7",
+      "points": [
+        {
+          "x": 695.5,
+          "y": 508
+        },
+        {
+          "x": 695.5,
+          "y": 548
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowActivation::DiscoverMcpBridgeFlow",
+        "kind": "succession",
+        "ends": [
+          "httpServer.writeRecord",
+          "aiAgent.startBridge"
+        ]
+      },
+      "source": "n7",
+      "target": "n3",
+      "points": [
+        {
+          "x": 823,
+          "y": 611
+        },
+        {
+          "x": 948,
+          "y": 611
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "FlowActivation::DiscoverMcpBridgeFlow::startedByAgent",
+      "source": "n3",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1199,
+          "y": 611
+        },
+        {
+          "x": 1431,
+          "y": 611
+        },
+        {
+          "x": 1431,
+          "y": 714
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "FlowActivation::DiscoverMcpBridgeFlow::discoveryRecord",
+      "source": "n7",
+      "target": "n11",
+      "points": [
+        {
+          "x": 696,
+          "y": 674
+        },
+        {
+          "x": 696,
+          "y": 777
+        },
+        {
+          "x": 1305,
+          "y": 777
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowActivation::DiscoverMcpBridgeFlow",
+        "kind": "succession",
+        "ends": [
+          "nodeBridge.lookForServer",
+          "recordCheck"
+        ]
+      },
+      "source": "n11",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1431,
+          "y": 840
+        },
+        {
+          "x": 1431,
+          "y": 880
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowActivation::DiscoverMcpBridgeFlow",
+        "kind": "succession",
+        "ends": [
+          "recordCheck",
+          "nodeBridge.forwardMessages"
+        ]
+      },
+      "source": "n2",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1451,
+          "y": 900
+        },
+        {
+          "x": 1580,
+          "y": 900
+        },
+        {
+          "x": 1580,
+          "y": 1148
+        },
+        {
+          "x": 1561,
+          "y": 1148
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "An AI agent starts the Node bridge and it finds the MCP server that the open editor hosts for the workspace.",
+    "title": "Flow: Discover MCP bridge"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

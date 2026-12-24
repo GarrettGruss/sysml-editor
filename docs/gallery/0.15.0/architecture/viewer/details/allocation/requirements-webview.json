@@ -1,0 +1,301 @@
+{
+ "d:allocation:n10:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "MatrixTables"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_requirements_configurations_view"
+   }
+  ]
+ },
+ "d:allocation:n10:n9": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "MatrixTables"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_requirements_matrix_view"
+   }
+  ]
+ },
+ "d:allocation:n11:n3": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_requirements_gaps"
+   }
+  ]
+ },
+ "d:allocation:n11:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_requirements_doc_menu"
+   }
+  ]
+ },
+ "d:allocation:n11:n8": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_requirements_focus"
+   }
+  ]
+ },
+ "d:allocation:n12:n2": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsProtocol"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_requirements_configurations_shape"
+   }
+  ]
+ },
+ "d:allocation:n12:n4": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsProtocol"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_requirements_matrix_shape"
+   }
+  ]
+ },
+ "d:allocation:n12:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsProtocol"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_requirements_protocol"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The verification matrix and the configurations table: the code that draws their rows and cells in the page.",
+  "kind": "part def",
+  "name": "MatrixTables",
+  "owner": "RequirementsWebviewStructure",
+  "qualifiedName": "RequirementsWebviewStructure::MatrixTables",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_requirements_configurations_view"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_requirements_matrix_view"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+  "kind": "part def",
+  "name": "RequirementsPage",
+  "owner": "RequirementsWebviewStructure",
+  "qualifiedName": "RequirementsWebviewStructure::RequirementsPage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_requirements_gaps"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_requirements_doc_menu"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_requirements_focus"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The messages between the host and the requirements page, and the shapes of the view models they carry, including those of the matrix and the configurations table. The host and the agent UI driver depend on this leaf.",
+  "kind": "part def",
+  "name": "RequirementsProtocol",
+  "owner": "RequirementsWebviewStructure",
+  "qualifiedName": "RequirementsWebviewStructure::RequirementsProtocol",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_requirements_configurations_shape"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_requirements_matrix_shape"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_requirements_protocol"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "part",
+  "name": "src_requirements_configurations_shape",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_requirements_configurations_shape",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "RequirementsProtocol"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "part",
+  "name": "src_requirements_gaps",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_requirements_gaps",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "RequirementsPage"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "part",
+  "name": "src_requirements_matrix_shape",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_requirements_matrix_shape",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "RequirementsProtocol"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "src_requirements_protocol",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_requirements_protocol",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "RequirementsProtocol"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "src_webview_requirements_configurations_view",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_requirements_configurations_view",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "MatrixTables"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "src_webview_requirements_doc_menu",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_requirements_doc_menu",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "RequirementsPage"
+   }
+  ]
+ },
+ "n8": {
+  "kind": "part",
+  "name": "src_webview_requirements_focus",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_requirements_focus",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "RequirementsPage"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "part",
+  "name": "src_webview_requirements_matrix_view",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_requirements_matrix_view",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "MatrixTables"
+   }
+  ]
+ }
+}

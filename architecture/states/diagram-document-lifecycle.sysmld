@@ -11,8 +11,8 @@
       "ref": "StateDiagramDocument::DiagramDocumentLifecycle",
       "x": 20,
       "y": 20,
-      "w": 1203,
-      "h": 1506,
+      "w": 1142,
+      "h": 1846,
       "style": {
         "hiddenCompartments": [
           "transitions"
@@ -22,7 +22,7 @@
     {
       "id": "n2",
       "ref": "StateDiagramDocument::DiagramDocumentLifecycle::opening",
-      "x": 270,
+      "x": 413,
       "y": 196,
       "w": 253,
       "h": 122,
@@ -31,56 +31,65 @@
     {
       "id": "n3",
       "ref": "StateDiagramDocument::DiagramDocumentLifecycle::newDiagram",
-      "x": 602,
-      "y": 475,
+      "x": 721,
+      "y": 645,
       "w": 260,
       "h": 122,
       "parent": "n1"
     },
     {
       "id": "n4",
-      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::clean",
-      "x": 105,
-      "y": 492,
-      "w": 257,
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::unreadable",
+      "x": 359,
+      "y": 475,
+      "w": 254,
       "h": 100,
       "parent": "n1"
     },
     {
       "id": "n5",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::clean",
+      "x": 260,
+      "y": 837,
+      "w": 257,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
       "ref": "StateDiagramDocument::DiagramDocumentLifecycle::dirty",
-      "x": 846,
-      "y": 788,
+      "x": 119,
+      "y": 1128,
       "w": 256,
       "h": 138,
       "parent": "n1"
     },
     {
-      "id": "n6",
+      "id": "n7",
       "ref": "StateDiagramDocument::DiagramDocumentLifecycle::saved",
-      "x": 660,
-      "y": 1117,
+      "x": 467,
+      "y": 1457,
       "w": 259,
       "h": 122,
       "parent": "n1"
     },
     {
-      "id": "n7",
+      "id": "n8",
       "ref": "StateDiagramDocument::DiagramDocumentLifecycle::changedOnDisk",
-      "x": 632,
-      "y": 1396,
+      "x": 439,
+      "y": 1736,
       "w": 259,
       "h": 100,
       "parent": "n1"
     },
     {
-      "id": "n8",
+      "id": "n9",
       "locator": {
         "owner": "StateDiagramDocument::DiagramDocumentLifecycle",
         "kind": "start",
         "ends": []
       },
-      "x": 387,
+      "x": 530,
       "y": 106,
       "w": 20,
       "h": 20,
@@ -98,228 +107,204 @@
           "opening"
         ]
       },
-      "source": "n8",
+      "source": "n9",
       "target": "n2",
       "points": [
         {
-          "x": 417,
+          "x": 560,
           "y": 146
         },
         {
-          "x": 417,
+          "x": 560,
           "y": 216
         }
       ]
     },
     {
       "id": "e10",
-      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::undoToSave",
-      "source": "n5",
-      "target": "n4",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::firstSave",
+      "source": "n3",
+      "target": "n7",
       "points": [
         {
-          "x": 866,
-          "y": 888
+          "x": 871,
+          "y": 787
         },
         {
-          "x": 353,
-          "y": 888
+          "x": 871,
+          "y": 1493
         },
         {
-          "x": 353,
-          "y": 612
+          "x": 746,
+          "y": 1493
         }
       ]
     },
     {
       "id": "e11",
-      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::revertDirty",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::firstEdit",
       "source": "n5",
-      "target": "n4",
+      "target": "n6",
       "points": [
         {
-          "x": 866,
-          "y": 824
+          "x": 347,
+          "y": 957
         },
         {
-          "x": 366,
-          "y": 824
-        },
-        {
-          "x": 366,
-          "y": 612
+          "x": 347,
+          "y": 1148
         }
       ]
     },
     {
       "id": "e12",
-      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::save",
-      "source": "n5",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::editAfterSave",
+      "source": "n7",
       "target": "n6",
       "points": [
         {
-          "x": 907,
-          "y": 946
+          "x": 487,
+          "y": 1554
         },
         {
-          "x": 907,
-          "y": 1137
+          "x": 315,
+          "y": 1554
+        },
+        {
+          "x": 315,
+          "y": 1286
         }
       ]
     },
     {
       "id": "e13",
-      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::reloadClean",
-      "source": "n4",
-      "target": "n4",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::undoAfterSave",
+      "source": "n7",
+      "target": "n6",
       "points": [
         {
-          "x": 382,
-          "y": 518
+          "x": 487,
+          "y": 1493
         },
         {
-          "x": 406,
-          "y": 518
+          "x": 379,
+          "y": 1493
         },
         {
-          "x": 406,
-          "y": 606
-        },
-        {
-          "x": 382,
-          "y": 606
+          "x": 379,
+          "y": 1286
         }
       ]
     },
     {
       "id": "e14",
-      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::reloadSaved",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::undoToSave",
       "source": "n6",
-      "target": "n4",
+      "target": "n5",
       "points": [
         {
-          "x": 680,
-          "y": 1185
+          "x": 379,
+          "y": 1148
         },
         {
-          "x": 270,
-          "y": 1185
-        },
-        {
-          "x": 270,
-          "y": 612
+          "x": 379,
+          "y": 957
         }
       ]
     },
     {
       "id": "e15",
-      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::outsideChange",
-      "source": "n5",
-      "target": "n7",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::revertDirty",
+      "source": "n6",
+      "target": "n5",
       "points": [
         {
-          "x": 950.5,
-          "y": 946
+          "x": 315,
+          "y": 1148
         },
         {
-          "x": 950.5,
-          "y": 1356
-        },
-        {
-          "x": 907,
-          "y": 1356
-        },
-        {
-          "x": 907,
-          "y": 1416
+          "x": 315,
+          "y": 957
         }
       ]
     },
     {
       "id": "e16",
-      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::keepEditing",
-      "source": "n7",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::save",
+      "source": "n6",
       "target": "n7",
       "points": [
         {
-          "x": 911,
-          "y": 1425
+          "x": 347,
+          "y": 1286
         },
         {
-          "x": 935,
-          "y": 1425
+          "x": 347,
+          "y": 1523.5
         },
         {
-          "x": 935,
-          "y": 1463
-        },
-        {
-          "x": 911,
-          "y": 1463
+          "x": 487,
+          "y": 1523.5
         }
       ]
     },
     {
       "id": "e17",
-      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::undoBackToSaved",
-      "source": "n7",
-      "target": "n4",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::reloadClean",
+      "source": "n5",
+      "target": "n5",
       "points": [
         {
-          "x": 668,
-          "y": 1416
+          "x": 537,
+          "y": 863
         },
         {
-          "x": 668,
-          "y": 1373
+          "x": 561,
+          "y": 863
         },
         {
-          "x": 238,
-          "y": 1373
+          "x": 561,
+          "y": 951
         },
         {
-          "x": 238,
-          "y": 612
+          "x": 537,
+          "y": 951
         }
       ]
     },
     {
       "id": "e18",
-      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::overwrite",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::reloadSaved",
       "source": "n7",
-      "target": "n6",
+      "target": "n5",
       "points": [
         {
-          "x": 809,
-          "y": 1416
+          "x": 489,
+          "y": 1477
         },
         {
-          "x": 809,
-          "y": 1259
+          "x": 489,
+          "y": 957
         }
       ]
     },
     {
       "id": "e19",
-      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::revert",
-      "source": "n7",
-      "target": "n4",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::outsideChange",
+      "source": "n6",
+      "target": "n8",
       "points": [
         {
-          "x": 700,
-          "y": 1416
+          "x": 395,
+          "y": 1236
         },
         {
-          "x": 700,
-          "y": 1357
+          "x": 463,
+          "y": 1236
         },
         {
-          "x": 302,
-          "y": 1357
-        },
-        {
-          "x": 302,
-          "y": 612
+          "x": 463,
+          "y": 1756
         }
       ]
     },
@@ -327,63 +312,175 @@
       "id": "e2",
       "ref": "StateDiagramDocument::DiagramDocumentLifecycle::fileOpened",
       "source": "n2",
-      "target": "n4",
+      "target": "n5",
       "points": [
         {
-          "x": 353,
+          "x": 449,
           "y": 338
         },
         {
-          "x": 353,
-          "y": 512
+          "x": 449,
+          "y": 354
+        },
+        {
+          "x": 344,
+          "y": 354
+        },
+        {
+          "x": 344,
+          "y": 857
         }
       ]
     },
     {
       "id": "e20",
-      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::dismissSave",
-      "source": "n7",
-      "target": "n7",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::keepEditing",
+      "source": "n8",
+      "target": "n8",
       "points": [
         {
-          "x": 652,
-          "y": 1422
+          "x": 718,
+          "y": 1765
         },
         {
-          "x": 628,
-          "y": 1422
+          "x": 742,
+          "y": 1765
         },
         {
-          "x": 628,
-          "y": 1510
+          "x": 742,
+          "y": 1803
         },
         {
-          "x": 652,
-          "y": 1510
+          "x": 718,
+          "y": 1803
         }
       ]
     },
     {
       "id": "e21",
-      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::askOnSave",
-      "source": "n7",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::undoBackToSaved",
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 533,
+          "y": 1756
+        },
+        {
+          "x": 533,
+          "y": 1696
+        },
+        {
+          "x": 947,
+          "y": 1696
+        },
+        {
+          "x": 947,
+          "y": 973
+        },
+        {
+          "x": 457,
+          "y": 973
+        },
+        {
+          "x": 457,
+          "y": 957
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::overwrite",
+      "source": "n8",
       "target": "n7",
       "points": [
         {
-          "x": 911,
-          "y": 1469
+          "x": 617,
+          "y": 1756
         },
         {
-          "x": 935,
-          "y": 1469
+          "x": 617,
+          "y": 1599
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::revert",
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 565,
+          "y": 1756
         },
         {
-          "x": 935,
-          "y": 1507
+          "x": 565,
+          "y": 1712
         },
         {
-          "x": 911,
-          "y": 1507
+          "x": 963,
+          "y": 1712
+        },
+        {
+          "x": 963,
+          "y": 989
+        },
+        {
+          "x": 521,
+          "y": 989
+        },
+        {
+          "x": 521,
+          "y": 957
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::dismissSave",
+      "source": "n8",
+      "target": "n8",
+      "points": [
+        {
+          "x": 459,
+          "y": 1762
+        },
+        {
+          "x": 435,
+          "y": 1762
+        },
+        {
+          "x": 435,
+          "y": 1850
+        },
+        {
+          "x": 459,
+          "y": 1850
+        }
+      ]
+    },
+    {
+      "id": "e25",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::askOnSave",
+      "source": "n8",
+      "target": "n8",
+      "points": [
+        {
+          "x": 718,
+          "y": 1809
+        },
+        {
+          "x": 742,
+          "y": 1809
+        },
+        {
+          "x": 742,
+          "y": 1847
+        },
+        {
+          "x": 718,
+          "y": 1847
         }
       ]
     },
@@ -391,19 +488,19 @@
       "id": "e3",
       "ref": "StateDiagramDocument::DiagramDocumentLifecycle::backupOpened",
       "source": "n2",
-      "target": "n5",
+      "target": "n6",
       "points": [
         {
-          "x": 543,
-          "y": 264
+          "x": 433,
+          "y": 304
         },
         {
-          "x": 1026,
-          "y": 264
+          "x": 267,
+          "y": 304
         },
         {
-          "x": 1026,
-          "y": 808
+          "x": 267,
+          "y": 1148
         }
       ]
     },
@@ -414,112 +511,120 @@
       "target": "n3",
       "points": [
         {
-          "x": 417,
-          "y": 338
+          "x": 686,
+          "y": 304
         },
         {
-          "x": 417,
-          "y": 543
+          "x": 871,
+          "y": 304
         },
         {
-          "x": 622,
-          "y": 543
+          "x": 871,
+          "y": 665
         }
       ]
     },
     {
       "id": "e5",
-      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::editNew",
-      "source": "n3",
-      "target": "n3",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::damagedOpened",
+      "source": "n2",
+      "target": "n4",
       "points": [
         {
-          "x": 882,
-          "y": 501
+          "x": 585,
+          "y": 338
         },
         {
-          "x": 906,
-          "y": 501
-        },
-        {
-          "x": 906,
-          "y": 611
-        },
-        {
-          "x": 882,
-          "y": 611
+          "x": 585,
+          "y": 495
         }
       ]
     },
     {
       "id": "e6",
-      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::firstSave",
-      "source": "n3",
-      "target": "n6",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::saveRefused",
+      "source": "n4",
+      "target": "n4",
       "points": [
         {
-          "x": 809,
-          "y": 617
+          "x": 633,
+          "y": 501
         },
         {
-          "x": 809,
-          "y": 1137
+          "x": 657,
+          "y": 501
+        },
+        {
+          "x": 657,
+          "y": 589
+        },
+        {
+          "x": 633,
+          "y": 589
         }
       ]
     },
     {
       "id": "e7",
-      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::firstEdit",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::repaired",
       "source": "n4",
       "target": "n5",
       "points": [
         {
-          "x": 334,
-          "y": 612
+          "x": 432,
+          "y": 595
         },
         {
-          "x": 334,
-          "y": 856
-        },
-        {
-          "x": 866,
-          "y": 856
+          "x": 432,
+          "y": 857
         }
       ]
     },
     {
       "id": "e8",
-      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::editAfterSave",
-      "source": "n6",
-      "target": "n5",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::revertNew",
+      "source": "n3",
+      "target": "n3",
       "points": [
         {
-          "x": 939,
-          "y": 1185
+          "x": 1001,
+          "y": 671
         },
         {
-          "x": 994,
-          "y": 1185
+          "x": 1025,
+          "y": 671
         },
         {
-          "x": 994,
-          "y": 946
+          "x": 1025,
+          "y": 781
+        },
+        {
+          "x": 1001,
+          "y": 781
         }
       ]
     },
     {
       "id": "e9",
-      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::undoAfterSave",
-      "source": "n6",
-      "target": "n5",
+      "ref": "StateDiagramDocument::DiagramDocumentLifecycle::editNew",
+      "source": "n3",
+      "target": "n3",
       "points": [
         {
-          "x": 884,
-          "y": 1137
+          "x": 741,
+          "y": 671
         },
         {
-          "x": 884,
-          "y": 946
+          "x": 717,
+          "y": 671
+        },
+        {
+          "x": 717,
+          "y": 781
+        },
+        {
+          "x": 741,
+          "y": 781
         }
       ]
     }

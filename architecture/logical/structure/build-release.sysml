@@ -70,9 +70,10 @@ package BuildReleaseStructure {
     }
 
     #Component part def Release {
-        doc /* Installing and releasing: the workflows that run on GitHub and the script that installs a release. */
+        doc /* Installing and releasing: the workflows that run on GitHub, the script that installs a release, and the planning script that the workflows run to check planned work. */
         part installer : Installer;
         part workflows : Workflows;
+        part planningScript : PlanningScript;
         port binaryBuild : BinaryBuildPort;
         port galleryPublishing : GalleryPublishingPort;
         port commandLineInvocation : CommandLineInvocationPort;
@@ -92,6 +93,7 @@ package BuildReleaseStructure {
         bind pipelineBuildSteps = workflows.pipelineBuildSteps;
         bind pipelineParityRuns = workflows.pipelineParityRuns;
         interface pipelineInstallerChecks : PipelineInstallerChecks connect workflows.pipelineInstallerChecks to installer.pipelineInstallerChecks;
+        interface pipelinePlanningRuns : PipelinePlanningRuns connect workflows.pipelinePlanningRuns to planningScript.pipelinePlanningRuns;
     }
 
     #Leaf part def Installer {
@@ -115,8 +117,10 @@ package BuildReleaseStructure {
         port pipelineBuildSteps : PipelineBuildStepsPort;
         port pipelineParityRuns : PipelineParityRunsPort;
         port pipelineInstallerChecks : PipelineInstallerChecksPort;
+        port pipelinePlanningRuns : PipelinePlanningRunsPort;
         perform action runContinuousIntegration : Pipelines::RunContinuousIntegration;
         perform action checkArchitectureInCi : Pipelines::CheckArchitectureInCi;
+        perform action runPlanningCheckInCi : Pipelines::RunPlanningCheckInCi;
         perform action gateParserParityInCi : Pipelines::GateParserParityInCi;
         perform action buildChangeForTests : Pipelines::BuildChangeForTests;
         perform action rejectRemovedCoreReferences : Pipelines::RejectRemovedCoreReferences;
@@ -129,6 +133,15 @@ package BuildReleaseStructure {
         perform action publishRelease : Pipelines::PublishRelease;
         perform action publishGalleryPages : Pipelines::PublishGalleryPages;
         perform action enforceDeployBranchOnly : Pipelines::EnforceDeployBranchOnly;
+    }
+
+    #Leaf part def PlanningScript {
+        doc /* The planning script plan.py and the library of planned work. The script lists the open requirements and scenarios by issue and the decision records that are proposed, and checks the rules of planned work on a temporary copy of the model with the released sysml. CI runs the check; a person or an agent runs the list. */
+        @Owns { glob = "architecture/tools/plan.py"; }
+        @Owns { glob = "architecture/planning/library.sysml"; }
+        port pipelinePlanningRuns : ~PipelinePlanningRunsPort;
+        perform action listOpenWork : Planning::ListOpenWork;
+        perform action checkPlannedWork : Planning::CheckPlannedWork;
     }
 
     #Leaf part def ParserGate {

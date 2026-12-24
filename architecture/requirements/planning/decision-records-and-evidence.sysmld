@@ -4,59 +4,117 @@
   "root": "ReqPlanning::PlanningCapability",
   "sources": [
     "logical/requirements/planning.sysml",
-    "logical/structure/build-release.sysml"
+    "logical/structure/build-release.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/mcp-server.sysml",
+    "logical/structure/rust-core-edit.sysml"
   ],
   "nodes": [
     {
+      "id": "n10",
+      "ref": "McpServerStructure::AgentGuides",
+      "x": 20,
+      "y": 280,
+      "w": 259,
+      "h": 100
+    },
+    {
       "id": "n2",
       "ref": "ReqPlanning::PlanningCapability::ArchitectureDecisionRecords",
-      "x": 20,
-      "y": 20,
+      "x": 471,
+      "y": 297,
       "w": 251,
       "h": 100
     },
     {
       "id": "n3",
       "ref": "ReqPlanning::PlanningCapability::ErrorsInDecisionRecords",
-      "x": 465,
-      "y": 280,
+      "x": 471,
+      "y": 437,
       "w": 257,
       "h": 100
     },
     {
       "id": "n4",
       "ref": "ReqPlanning::PlanningCapability::ScenariosAreVerificationCases",
-      "x": 291,
-      "y": 20,
+      "x": 472,
+      "y": 37,
       "w": 257,
       "h": 100
     },
     {
       "id": "n5",
       "ref": "ReqPlanning::PlanningCapability::EvidenceForDone",
-      "x": 465,
-      "y": 420,
+      "x": 471,
+      "y": 577,
       "w": 257,
       "h": 100
     },
     {
       "id": "n6",
       "ref": "ReqPlanning::PlanningCapability::ErrorsInTheWordsOfPlanning",
-      "x": 465,
-      "y": 140,
+      "x": 471,
+      "y": 717,
       "w": 258,
       "h": 100
     },
     {
       "id": "n7",
-      "ref": "BuildReleaseStructure::Workflows",
+      "ref": "BuildReleaseStructure::PlanningScript",
+      "x": 21,
+      "y": 420,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ExtensionHostStructure::RequirementsModel",
+      "x": 23,
+      "y": 160,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "RustCoreEditStructure::RequirementsTools",
       "x": 20,
-      "y": 165,
-      "w": 253,
+      "y": 20,
+      "w": 260,
       "h": 100
     }
   ],
   "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::ArchitectureDecisionRecords",
+          "BuildReleaseStructure::PlanningScript"
+        ]
+      },
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 446
+        },
+        {
+          "x": 417,
+          "y": 446
+        },
+        {
+          "x": 417,
+          "y": 363
+        },
+        {
+          "x": 471,
+          "y": 363
+        }
+      ]
+    },
     {
       "id": "e2",
       "locator": {
@@ -64,23 +122,19 @@
         "kind": "satisfy",
         "ends": [
           "PlanningCapability::ErrorsInDecisionRecords",
-          "BuildReleaseStructure::Workflows"
+          "BuildReleaseStructure::PlanningScript"
         ]
       },
       "source": "n7",
       "target": "n3",
       "points": [
         {
-          "x": 257,
-          "y": 265
+          "x": 279,
+          "y": 470
         },
         {
-          "x": 257,
-          "y": 330
-        },
-        {
-          "x": 465,
-          "y": 330
+          "x": 471,
+          "y": 470
         }
       ]
     },
@@ -90,24 +144,24 @@
         "owner": "ReqPlanning",
         "kind": "satisfy",
         "ends": [
-          "PlanningCapability::EvidenceForDone",
-          "BuildReleaseStructure::Workflows"
+          "PlanningCapability::ScenariosAreVerificationCases",
+          "ExtensionHostStructure::RequirementsModel"
         ]
       },
-      "source": "n7",
-      "target": "n5",
+      "source": "n8",
+      "target": "n4",
       "points": [
         {
-          "x": 147,
-          "y": 265
+          "x": 280,
+          "y": 210
         },
         {
-          "x": 147,
-          "y": 470
+          "x": 601,
+          "y": 210
         },
         {
-          "x": 465,
-          "y": 470
+          "x": 601,
+          "y": 137
         }
       ]
     },
@@ -117,27 +171,104 @@
         "owner": "ReqPlanning",
         "kind": "satisfy",
         "ends": [
+          "PlanningCapability::ScenariosAreVerificationCases",
+          "RustCoreEditStructure::RequirementsTools"
+        ]
+      },
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 70
+        },
+        {
+          "x": 472,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::EvidenceForDone",
+          "BuildReleaseStructure::PlanningScript"
+        ]
+      },
+      "source": "n7",
+      "target": "n5",
+      "points": [
+        {
+          "x": 263,
+          "y": 520
+        },
+        {
+          "x": 263,
+          "y": 627
+        },
+        {
+          "x": 471,
+          "y": 627
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
           "PlanningCapability::ErrorsInTheWordsOfPlanning",
-          "BuildReleaseStructure::Workflows"
+          "BuildReleaseStructure::PlanningScript"
         ]
       },
       "source": "n7",
       "target": "n6",
       "points": [
         {
-          "x": 273,
-          "y": 190
+          "x": 150,
+          "y": 520
         },
         {
-          "x": 465,
-          "y": 190
+          "x": 150,
+          "y": 767
+        },
+        {
+          "x": 471,
+          "y": 767
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::ArchitectureDecisionRecords",
+          "McpServerStructure::AgentGuides"
+        ]
+      },
+      "source": "n10",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 330
+        },
+        {
+          "x": 471,
+          "y": 330
         }
       ]
     }
   ],
   "frame": {
     "kind": "req",
-    "legend": "What is required about decision records and evidence (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-07 Architecture decision records: not satisfied by a part (proposed: add-sysml-planning).\nPLN-09 Scenarios are verification cases: not satisfied by a part (proposed: add-sysml-planning).",
+    "legend": "What is required about decision records and evidence (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.",
     "title": "Planning: decision records and evidence"
   }
 }

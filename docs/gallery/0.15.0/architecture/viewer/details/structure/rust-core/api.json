@@ -1,0 +1,30 @@
+{
+ "n1": {
+  "documentation": "The thin faces of the crate that other programs call.",
+  "kind": "part def",
+  "name": "Api",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::Api"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "modelApi",
+  "owner": "RustCoreEditStructure::Api",
+  "qualifiedName": "RustCoreEditStructure::Api::modelApi",
+  "type": "ModelApi"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "batchApply",
+  "owner": "RustCoreEditStructure::Api",
+  "qualifiedName": "RustCoreEditStructure::Api::batchApply",
+  "type": "BatchApply"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "facade",
+  "owner": "RustCoreEditStructure::Api",
+  "qualifiedName": "RustCoreEditStructure::Api::facade",
+  "type": "Facade"
+ }
+}

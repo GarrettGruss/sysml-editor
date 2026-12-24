@@ -1,0 +1,523 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which flows are there for workspace and tree?\nHow a modeler opens a folder and gets the Model tree, and how the model is changed from the tree and the Properties panel: delete with impact, change a property, find and replace.",
+  "title": "Workspace and tree: flows"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "host : ExtensionHost",
+      "server : LanguageServer",
+      "core : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::host"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "server",
+        "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::server",
+        "type": "LanguageServerStructure::LanguageServer"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::server"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "core",
+        "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::core",
+        "type": "RustCoreStructure::RustCore"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow::core"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The extension starts the server and, without waiting for it, asks for the documents until the server answers; the server answers when the core has indexed the files, and the extension builds the tree from its copy.",
+   "geometry": {
+    "h": 186,
+    "w": 253,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«action def»",
+   "label": "BrowseModelTreeFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension starts the server and, without waiting for it, asks for the documents until the server answers; the server answers when the core has indexed the files, and the extension builds the tree from its copy.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "BrowseModelTreeFlow",
+    "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "host : ExtensionHost",
+      "server : LanguageServer",
+      "core : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeSequence::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeSequence::host"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "server",
+        "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeSequence::server",
+        "type": "LanguageServerStructure::LanguageServer"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeSequence::server"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "core",
+        "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeSequence::core",
+        "type": "RustCoreStructure::RustCore"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeSequence::core"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "The messages of opening a workspace, in order: the extension starts the server and asks for the documents; the server indexes the files through the core and answers when it has them.",
+   "geometry": {
+    "h": 170,
+    "w": 255,
+    "x": 313,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "BrowseModelTreeSequence",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The messages of opening a workspace, in order: the extension starts the server and asks for the documents; the server indexes the files through the core and answers when it has them.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "BrowseModelTreeSequence",
+    "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeSequence"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "attributes",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "host : ExtensionHost",
+      "server : LanguageServer",
+      "core : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::host"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "server",
+        "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::server",
+        "type": "LanguageServerStructure::LanguageServer"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::server"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "core",
+        "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::core",
+        "type": "RustCoreStructure::RustCore"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::core"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "deleteConfirmed : Boolean"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "deleteConfirmed",
+        "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::deleteConfirmed",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::deleteConfirmed"
+      }
+     },
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "confirmed"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "confirmed",
+        "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::confirmed"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::confirmed"
+      }
+     },
+     "title": "decides"
+    }
+   ],
+   "doc": "The extension asks the server what a delete would remove or break, shows it and asks; only after the modeler agrees it asks for the plan, and the text is saved at once and the diagrams that show the element follow.",
+   "geometry": {
+    "h": 262,
+    "w": 257,
+    "x": 608,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«action def»",
+   "label": "DeleteElementWithImpactFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension asks the server what a delete would remove or break, shows it and asks; only after the modeler agrees it asks for the plan, and the text is saved at once and the diagrams that show the element follow.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "DeleteElementWithImpactFlow",
+    "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "attributes",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "host : ExtensionHost",
+      "server : LanguageServer",
+      "core : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::host"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "server",
+        "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::server",
+        "type": "LanguageServerStructure::LanguageServer"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::server"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "core",
+        "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::core",
+        "type": "RustCoreStructure::RustCore"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::core"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "editIsAllowed : Boolean"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "editIsAllowed",
+        "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::editIsAllowed",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::editIsAllowed"
+      }
+     },
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "editAllowed"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "editAllowed",
+        "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::editAllowed"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow::editAllowed"
+      }
+     },
+     "title": "decides"
+    }
+   ],
+   "doc": "The panel posts the edit, the extension checks it is for the element still shown and lets the model service change it; a refusal is told, otherwise the server and the core plan the text edit, which is saved at once with the diagrams that show the element.",
+   "geometry": {
+    "h": 262,
+    "w": 259,
+    "x": 20,
+    "y": 322
+   },
+   "id": "n5",
+   "keyword": "«action def»",
+   "label": "ChangeElementInPropertiesPanelFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The panel posts the edit, the extension checks it is for the element still shown and lets the model service change it; a refusal is told, otherwise the server and the core plan the text edit, which is saved at once with the diagrams that show the element.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "ChangeElementInPropertiesPanelFlow",
+    "qualifiedName": "FlowWorkspaceAndTree::ChangeElementInPropertiesPanelFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "attributes",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "modeler : Modeler",
+      "host : ExtensionHost",
+      "server : LanguageServer",
+      "core : RustCore"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "host",
+        "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host",
+        "type": "ExtensionHostStructure::ExtensionHost"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "server",
+        "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::server",
+        "type": "LanguageServerStructure::LanguageServer"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::server"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "core",
+        "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::core",
+        "type": "RustCoreStructure::RustCore"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::core"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "replaceConfirmed : Boolean"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "replaceConfirmed",
+        "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::replaceConfirmed",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::replaceConfirmed"
+      }
+     },
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "confirmed"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "confirmed",
+        "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::confirmed"
+       },
+       "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::confirmed"
+      }
+     },
+     "title": "decides"
+    }
+   ],
+   "doc": "The extension asks the server what would change, shows the list and asks; after the answer the server plans the change through the rename planner of the core, follows it into the dependent projects, and the extension saves all files at once; a name clash refuses the whole replace.",
+   "geometry": {
+    "h": 262,
+    "w": 260,
+    "x": 319,
+    "y": 322
+   },
+   "id": "n6",
+   "keyword": "«action def»",
+   "label": "FindAndReplaceInModelFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension asks the server what would change, shows the list and asks; after the answer the server plans the change through the rename planner of the core, follows it into the dependent projects, and the extension saves all files at once; a name clash refuses the whole replace.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "FindAndReplaceInModelFlow",
+    "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "FlowWorkspaceAndTree"
+}

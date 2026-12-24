@@ -1,0 +1,378 @@
+{
+ "d:allocation:n2:n15": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Activation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_extension"
+   }
+  ]
+ },
+ "d:allocation:n3:n11": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_client_plan_requests"
+   }
+  ]
+ },
+ "d:allocation:n3:n14": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_client_rename_save"
+   }
+  ]
+ },
+ "d:allocation:n3:n8": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_client_format_commands"
+   }
+  ]
+ },
+ "d:allocation:n4:n10": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelMirror"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_client_model_requests"
+   }
+  ]
+ },
+ "d:allocation:n4:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelMirror"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_client_documents_index"
+   }
+  ]
+ },
+ "d:allocation:n4:n9": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelMirror"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_client_model_readers"
+   }
+  ]
+ },
+ "d:allocation:n5:n12": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ServerLink"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_client_project_gate"
+   }
+  ]
+ },
+ "d:allocation:n5:n13": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ServerLink"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_client_project_options"
+   }
+  ]
+ },
+ "d:allocation:n5:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ServerLink"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_client_core_setting"
+   }
+  ]
+ },
+ "n10": {
+  "kind": "part",
+  "name": "src_client_model_requests",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_client_model_requests",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ModelMirror"
+   }
+  ]
+ },
+ "n11": {
+  "kind": "part",
+  "name": "src_client_plan_requests",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_client_plan_requests",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "EditRequests"
+   }
+  ]
+ },
+ "n12": {
+  "kind": "part",
+  "name": "src_client_project_gate",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_client_project_gate",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ServerLink"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "part",
+  "name": "src_client_project_options",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_client_project_options",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ServerLink"
+   }
+  ]
+ },
+ "n14": {
+  "kind": "part",
+  "name": "src_client_rename_save",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_client_rename_save",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "EditRequests"
+   }
+  ]
+ },
+ "n15": {
+  "kind": "part",
+  "name": "src_extension",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_extension",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Activation"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+  "kind": "part def",
+  "name": "Activation",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::Activation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_extension"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Sends edit intents to the server as plan requests, saves renamed files, formats the project, brings open documents up to date with disk, tells the user about changes on disk and says which workspace files belong to the model.",
+  "kind": "part def",
+  "name": "EditRequests",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::EditRequests",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_client_format_commands"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_client_plan_requests"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_client_rename_save"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The client's copy of the server's element model, one index per project, read by the tree, the Properties panel and the diagram, requirements and DoDAF code. It also holds the request adapters for model/tree, model/element and model/validate, which only tests use.",
+  "kind": "part def",
+  "name": "ModelMirror",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelMirror",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_client_documents_index"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_client_model_readers"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_client_model_requests"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Finds and starts the sysml server binary, runs the language client over it, supervises it with a restart policy, passes the project settings, answers the server's requests for the editor and decides which project a tool call acts on.",
+  "kind": "part def",
+  "name": "ServerLink",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ServerLink",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_client_core_setting"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_client_project_gate"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_client_project_options"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "src_client_core_setting",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_client_core_setting",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ServerLink"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "src_client_documents_index",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_client_documents_index",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ModelMirror"
+   }
+  ]
+ },
+ "n8": {
+  "kind": "part",
+  "name": "src_client_format_commands",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_client_format_commands",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "EditRequests"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "part",
+  "name": "src_client_model_readers",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_client_model_readers",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ModelMirror"
+   }
+  ]
+ }
+}

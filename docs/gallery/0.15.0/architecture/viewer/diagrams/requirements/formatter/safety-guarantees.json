@@ -1,0 +1,452 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 280
+    },
+    {
+     "x": 590,
+     "y": 280
+    },
+    {
+     "x": 590,
+     "y": 249
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 169
+    },
+    {
+     "x": 470,
+     "y": 169
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 149,
+     "y": 504
+    },
+    {
+     "x": 149,
+     "y": 738
+    },
+    {
+     "x": 470,
+     "y": 738
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 149,
+     "y": 404
+    },
+    {
+     "x": 149,
+     "y": 381
+    },
+    {
+     "x": 470,
+     "y": 381
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 331
+    },
+    {
+     "x": 470,
+     "y": 331
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 272,
+     "y": 70
+    },
+    {
+     "x": 464,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 262,
+     "y": 504
+    },
+    {
+     "x": 262,
+     "y": 627
+    },
+    {
+     "x": 470,
+     "y": 627
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 454
+    },
+    {
+     "x": 470,
+     "y": 454
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about safety guarantees (formatter), and which parts do it?\nFMT: The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning.",
+  "title": "Formatter: safety guarantees"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "PlanCore",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PlanCore",
+    "qualifiedName": "RustCoreEditStructure::PlanCore"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Lays out whole SysML or KerML texts in one style (spacing, indent, one member per line) while keeping every token, comment and quoted name; it refuses a text with syntax errors.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 20,
+    "y": 404
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "Formatter",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Lays out whole SysML or KerML texts in one style (spacing, indent, one member per line) while keeping every token, comment and quoted name; it refuses a text with syntax errors.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Formatter",
+    "qualifiedName": "RustCoreStructure::Formatter"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Text that the edit planner composes for a new element SHALL already be in the formatter's layout.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 464,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<FMT-07> SameLayoutAsTheEditPlanner",
+   "props": {
+    "documentation": "Text that the edit planner composes for a new element SHALL already be in the formatter's layout.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SameLayoutAsTheEditPlanner",
+    "qualifiedName": "ReqFormatter::FormatterCapability::SameLayoutAsTheEditPlanner",
+    "shortName": "FMT-07"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The formatter SHALL keep block comments, `doc` and `comment` bodies, textual representation bodies, strings and quoted names character for character, and `//` comments except for whitespace at their end. A comment SHALL stay after the same code token, and a comment that shares a line with code SHALL stay on that line.",
+   "geometry": {
+    "h": 100,
+    "w": 263,
+    "x": 470,
+    "y": 577
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<FMT-08> CommentsAndBodiesPreserved",
+   "props": {
+    "documentation": "The formatter SHALL keep block comments, `doc` and `comment` bodies, textual representation bodies, strings and quoted names character for character, and `//` comments except for whitespace at their end. A comment SHALL stay after the same code token, and a comment that shares a line with code SHALL stay on that line.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CommentsAndBodiesPreserved",
+    "qualifiedName": "ReqFormatter::FormatterCapability::CommentsAndBodiesPreserved",
+    "shortName": "FMT-08"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The formatted text SHALL have the same sequence of tokens other than whitespace, comments included, and the same element tree as the input. Otherwise the formatter SHALL return the input unchanged and report an internal error.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 470,
+    "y": 437
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<FMT-09> SameModel",
+   "props": {
+    "documentation": "The formatted text SHALL have the same sequence of tokens other than whitespace, comments included, and the same element tree as the input. Otherwise the formatter SHALL return the input unchanged and report an internal error.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SameModel",
+    "qualifiedName": "ReqFormatter::FormatterCapability::SameModel",
+    "shortName": "FMT-09"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Formatting SHALL keep the ID of every element, also of an element whose name was changed in the text since `.sysml/ids.json` was last written.",
+   "geometry": {
+    "h": 100,
+    "w": 239,
+    "x": 470,
+    "y": 149
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<FMT-10> SameElementIDs",
+   "props": {
+    "documentation": "Formatting SHALL keep the ID of every element, also of an element whose name was changed in the text since `.sysml/ids.json` was last written.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SameElementIDs",
+    "qualifiedName": "ReqFormatter::FormatterCapability::SameElementIDs",
+    "shortName": "FMT-10"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Formatting formatted text SHALL change nothing.",
+   "geometry": {
+    "h": 84,
+    "w": 239,
+    "x": 470,
+    "y": 717
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<FMT-11> Idempotent",
+   "props": {
+    "documentation": "Formatting formatted text SHALL change nothing.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "Idempotent",
+    "qualifiedName": "ReqFormatter::FormatterCapability::Idempotent",
+    "shortName": "FMT-11"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The formatter SHALL NOT change a file that has a syntax error, and SHALL report it as skipped with its first error. Other files SHALL still be formatted.",
+   "geometry": {
+    "h": 100,
+    "w": 306,
+    "x": 470,
+    "y": 297
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<FMT-12> FilesWithSyntaxErrorsAreNotFormatted",
+   "props": {
+    "documentation": "The formatter SHALL NOT change a file that has a syntax error, and SHALL report it as skipped with its first error. Other files SHALL still be formatted.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FilesWithSyntaxErrorsAreNotFormatted",
+    "qualifiedName": "ReqFormatter::FormatterCapability::FilesWithSyntaxErrorsAreNotFormatted",
+    "shortName": "FMT-12"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "check, the problem list after writing text, and fmt, which formats the project's own files. Its error helpers are shared by the other command groups.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 23,
+    "y": 264
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "CheckAndFormat",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "check, the problem list after writing text, and fmt, which formats the project's own files. Its error helpers are shared by the other command groups.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "CheckAndFormat",
+    "qualifiedName": "CliStructure::CheckAndFormat"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Answers the formatting requests: whole file, range and project.",
+   "geometry": {
+    "h": 84,
+    "w": 253,
+    "x": 25,
+    "y": 140
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "FormatService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Answers the formatting requests: whole file, range and project.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "FormatService",
+    "qualifiedName": "LanguageServerStructure::FormatService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqFormatter::FormatterCapability"
+}

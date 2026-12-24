@@ -21,7 +21,7 @@ package FlowActivation {
         perform action steps : StartAndSuperviseLanguageServerFlow;
     }
     #UserFlow action def StartAndSuperviseLanguageServerFlow {
-        doc /* The extension finds the sysml program and checks that it reports the version of the extension; a missing or foreign program is not started and the user gets a message. Otherwise it starts sysml server --stdio with the settings the server reads once; the server loads the workspace and opens its local socket, the command publishes the discovery record, and the extension watches the server: when it stops by itself the extension starts it again with growing delays (see LanguageServerLifecycle). */
+        doc /* The extension finds the sysml program and checks that it reports the version of the extension; a missing or foreign program is not started and the user gets a message. Otherwise it starts sysml server --stdio with the settings the server reads once; the server answers initialize, opens its local socket at once and the command publishes the discovery record, and only then loads the workspace, so that a command that comes in meanwhile finds the server and waits for it; the extension watches the server: when it stops by itself the extension starts it again with growing delays (see LanguageServerLifecycle). */
         attribute programIsUsable : Boolean;
         attribute serverStaysUp : Boolean;
         part modeler : Context::Modeler {
@@ -54,7 +54,7 @@ package FlowActivation {
                 doc /* The command sysml server runs the language server inside its own process on standard input and output. */
             }
             perform action publishRecord : FnCli::Access::WriteServerRecord {
-                doc /* Once the socket listens the command writes the discovery record of the workspace: process, socket, version; it removes it when the server leaves. */
+                doc /* Once the socket listens the command writes the discovery record of the workspace: process, socket, version. A second server at the same moment keeps a record of its own name, and no server removes the record of another; each removes its own when it leaves. */
             }
         }
         part languageServer : LanguageServer {
@@ -62,10 +62,10 @@ package FlowActivation {
                 doc /* The server takes the options of the client and answers initialize at once, before any file is loaded; the client may ask for the model and is answered when the files are there. */
             }
             perform action loadWorkspace : FnLanguageServer::Serving::RunLanguageServer {
-                doc /* After the answer the server loads the files of the workspace folders and indexes them. */
+                doc /* After the socket and its record are there, the server loads the files of the workspace folders and indexes them; this can take seconds for a large workspace, and the record is written again with the projects it found. */
             }
             perform action openSocket : FnLanguageServer::Sockets::ListenOnLocalSocket {
-                doc /* The server opens a socket for the user only, on which sysml mcp and the command line reach it. */
+                doc /* Before it loads any file, the server opens a socket for the user only (a named pipe on Windows), on which sysml mcp and the command line reach it and wait for the model. */
             }
         }
         first start then modeler.openWindow;
@@ -82,8 +82,7 @@ package FlowActivation {
         succession flow runServer of ServerStartRequest from cli.runServerCommand to languageServer.answerInitialize {
             @Via { interfaceName = "cliServerCalls"; }
         }
-        first languageServer.answerInitialize then languageServer.loadWorkspace;
-        first languageServer.loadWorkspace then languageServer.openSocket;
+        first languageServer.answerInitialize then languageServer.openSocket;
         succession flow socketListens of ServerListening from languageServer.openSocket to cli.publishRecord {
             @Via { interfaceName = "cliServerCalls"; }
         }
@@ -100,12 +99,13 @@ package FlowActivation {
         succession flow messageShown of ContextInterfaces::ScreenUpdate from extensionHost.refuseProgram to modeler.seeStatus {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        first cli.publishRecord then done;
+        first cli.publishRecord then languageServer.loadWorkspace;
+        first languageServer.loadWorkspace then done;
         first extensionHost.restartWithDelay then done;
         first modeler.seeStatus then done;
     }
     part def StartAndSuperviseLanguageServerSequence {
-        doc /* The order of the messages from the start of the extension to a server that answers: initialize is answered before the files are loaded; the socket opens after the load. */
+        doc /* The order of the messages from the start of the extension to a server that answers: initialize is answered first; the socket opens and its record is published before the files are loaded. */
         part extensionHost : ExtensionHost;
         part cli : Cli;
         part languageServer : LanguageServer;

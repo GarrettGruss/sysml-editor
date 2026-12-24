@@ -1,0 +1,161 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "pipelineInstallerChecks",
+   "points": [
+    {
+     "x": 112,
+     "y": 172
+    },
+    {
+     "x": 112,
+     "y": 220
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "pipelinePlanningRuns",
+   "points": [
+    {
+     "x": 212,
+     "y": 149
+    },
+    {
+     "x": 313,
+     "y": 149
+    },
+    {
+     "x": 313,
+     "y": 220
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the parts of Release work together?\nThe code of the leaves is in: Code ownership: Build release.",
+  "title": "Release: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Installing and releasing: the workflows that run on GitHub, the script that installs a release, and the planning script that the workflows run to check planned work.",
+   "geometry": {
+    "h": 256,
+    "w": 423,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "Release",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Installing and releasing: the workflows that run on GitHub, the script that installs a release, and the planning script that the workflows run to check planned work.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Release",
+    "qualifiedName": "BuildReleaseStructure::Release"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 123,
+    "x": 30,
+    "y": 200
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "installer : Installer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "installer",
+    "qualifiedName": "BuildReleaseStructure::Release::installer",
+    "type": "Installer"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 150,
+    "x": 42,
+    "y": 106
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "workflows : Workflows",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "workflows",
+    "qualifiedName": "BuildReleaseStructure::Release::workflows",
+    "type": "Workflows"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 200,
+    "x": 193,
+    "y": 200
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "planningScript : PlanningScript",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "planningScript",
+    "qualifiedName": "BuildReleaseStructure::Release::planningScript",
+    "type": "PlanningScript"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "BuildReleaseStructure::Release"
+}

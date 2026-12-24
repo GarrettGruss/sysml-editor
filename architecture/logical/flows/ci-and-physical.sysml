@@ -9,7 +9,7 @@ package FlowCiAndPhysical {
     private import RustCoreStructure::RustCore;
     private import SysmlPhysicalStructure::SysmlPhysical;
     private import BuildReleaseStructure::BuildRelease;
-    doc /* The flows of the build pipeline and of the physical model: the check that runs without an editor, the update of the physical model, the record of an allocation, and the drift check that fails a change. */
+    doc /* The flows of the build pipeline and of the physical model: the check that runs without an editor, the update of the physical model, the record of an allocation, and the checks of this repository that fail a change: drift first, then diagrams, requirement texts and planned work. */
 
     #OperationalActivity use case def CheckModelInCi {
         doc /* Any build pipeline checks a model project without an editor and fails the change when the model has problems. */
@@ -53,7 +53,7 @@ package FlowCiAndPhysical {
                 doc /* The core lists the files whose layout differs from what the formatter would write. */
             }
             perform action keepIdFileInStep : FnRustCore::Identity::WriteIdFile {
-                doc /* The core writes .sysml/ids.json when it changed, so that new elements get their IDs; the entries of a file with syntax errors stay as they are, and the report names that file. */
+                doc /* The core writes .sysml/ids.json when it changed, so that new elements get their IDs, with one line for each element and none for a deleted one; the content hashes go to the local, ignored ids.local.json. The entries of a file with syntax errors stay as they are, and the report names that file. */
             }
         }
         first start then ciPipeline.runCheckJob;
@@ -235,12 +235,11 @@ package FlowCiAndPhysical {
         perform action steps : CheckArchitectureDriftInCiFlow;
     }
     #UserFlow action def CheckArchitectureDriftInCiFlow {
-        doc /* One job runs five commands in a row and each of them can fail the change by itself: the structural comparison with the committed physical model, the strict check of the logical model, the test that this check changed no file, the physical drift check, and the check of the listed diagrams. */
+        doc /* One job runs four checks in a row, and the first that fails ends the job and fails the change: the structural comparison with the committed physical model, the strict check of the logical model, the test that this check changed no file, and the physical drift check. When all pass, the same job goes on with the diagrams, the requirement texts and the planned work (CheckDiagramsAndPlansInCi). */
         attribute structureIsCurrent : Boolean;
         attribute modelIsClean : Boolean;
         attribute checkChangedNoFile : Boolean;
         attribute noDriftFound : Boolean;
-        attribute diagramsAreFine : Boolean;
         part buildRelease : BuildRelease {
             perform action startArchitectureJob : FnBuildRelease::Pipelines::CheckArchitectureInCi {
                 doc /* The job of the continuous integration workflow starts after the build of the command line program. */
@@ -249,7 +248,7 @@ package FlowCiAndPhysical {
                 doc /* The job asks git whether the check changed a file of the model, which happens when an element was added without running sysml check. */
             }
             perform action failTheChange : FnBuildRelease::Pipelines::CheckArchitectureInCi {
-                doc /* The job stops, prints what to run to bring the model in step, and fails the change. */
+                doc /* The job stops, prints what is wrong or what to run to bring the model in step, and fails the change. */
             }
         }
         part cli : Cli {
@@ -257,13 +256,10 @@ package FlowCiAndPhysical {
                 doc /* sysml physical extract --check regenerates the physical model in memory and compares it with the committed one. */
             }
             perform action checkLogicalModel : FnCli::Checking::RunCheckCommand {
-                doc /* sysml check --strict reads the model files of the architecture project. */
+                doc /* sysml check --strict reads the model files of the architecture project and has the core list the problems of the logical model. */
             }
             perform action checkDrift : FnCli::Physical::CheckPhysicalCommand {
                 doc /* sysml physical check compares the logical model, the allocations and the physical model. */
-            }
-            perform action checkDiagrams : FnCli::Diagrams::CheckDiagramListCommand {
-                doc /* sysml diagrams check tests the listed diagrams against the model and the layout bar, and its exit code is the last verdict of the job. */
             }
         }
         part sysmlPhysical : SysmlPhysical {
@@ -271,12 +267,7 @@ package FlowCiAndPhysical {
                 doc /* The tool extracts the code again and reports only structural differences; it writes nothing. */
             }
             perform action findDrift : FnCompositeCiAndPhysical::CheckDriftDetail {
-                doc /* The tool reads the files of the project folder, lists functions without allocation, code that traces to no function and allocations to symbols that are gone, and lists code dependencies that no interface covers and interfaces that no dependency realises. */
-            }
-        }
-        part rustCore : RustCore {
-            perform action listLogicalProblems : FnRustCore::Problems::CheckProject {
-                doc /* The core lists the problems of the logical model. */
+                doc /* The tool reads the files of the project folder, lists functions without allocation (planned ones, status open, need none; a built one that is still open gets a warning), code that traces to no function and allocations to symbols that are gone, and lists code dependencies that no interface covers and interfaces that no dependency realises. */
             }
         }
         first start then buildRelease.startArchitectureJob;
@@ -290,43 +281,21 @@ package FlowCiAndPhysical {
         first sysmlPhysical.regenerateInMemory then structureVerdict;
         first structureVerdict if not structureIsCurrent then buildRelease.failTheChange;
         first structureVerdict if structureIsCurrent then cli.checkLogicalModel;
-        flow structureReport of PhysicalReport from sysmlPhysical.regenerateInMemory to cli.checkLogicalModel {
-            @Via { interfaceName = "cliPhysicalCalls"; }
-        }
-        succession flow askLogicalProblems of CoreRequest from cli.checkLogicalModel to rustCore.listLogicalProblems {
-            @Via { interfaceName = "cliCoreCalls"; }
-        }
         decide modelVerdict;
-        first rustCore.listLogicalProblems then modelVerdict;
+        first cli.checkLogicalModel then modelVerdict;
         first modelVerdict if not modelIsClean then buildRelease.failTheChange;
         first modelVerdict if modelIsClean then buildRelease.testNoFileChanged;
-        flow modelChecked of Envelope from cli.checkLogicalModel to buildRelease.testNoFileChanged {
-            @Via { interfaceName = "buildCommandLineInvocation"; }
-        }
         decide fileVerdict;
         first buildRelease.testNoFileChanged then fileVerdict;
         first fileVerdict if not checkChangedNoFile then buildRelease.failTheChange;
         first fileVerdict if checkChangedNoFile then cli.checkDrift;
-        flow runDriftCheck of CommandArguments from buildRelease.testNoFileChanged to cli.checkDrift {
-            @Via { interfaceName = "buildCommandLineInvocation"; }
-        }
         succession flow askDriftCheck of PhysicalRequest from cli.checkDrift to sysmlPhysical.findDrift {
             @Via { interfaceName = "cliPhysicalCalls"; }
         }
         decide driftVerdict;
         first sysmlPhysical.findDrift then driftVerdict;
         first driftVerdict if not noDriftFound then buildRelease.failTheChange;
-        first driftVerdict if noDriftFound then cli.checkDiagrams;
-        flow driftReport of PhysicalReport from sysmlPhysical.findDrift to cli.checkDiagrams {
-            @Via { interfaceName = "cliPhysicalCalls"; }
-        }
-        decide diagramVerdict;
-        first cli.checkDiagrams then diagramVerdict;
-        first diagramVerdict if not diagramsAreFine then buildRelease.failTheChange;
-        first diagramVerdict if diagramsAreFine then done;
-        flow exitCodeOne of Envelope from cli.checkDiagrams to buildRelease.failTheChange {
-            @Via { interfaceName = "buildCommandLineInvocation"; }
-        }
+        first driftVerdict if noDriftFound then done;
         first buildRelease.failTheChange then done;
     }
     part def CheckArchitectureDriftInCiSequence {
@@ -345,6 +314,59 @@ package FlowCiAndPhysical {
         message driftReport of PhysicalReport from sysmlPhysical to cli;
         message exitCodeOne of Envelope from cli to buildRelease;
     }
+
+    #OperationalActivity use case def CheckDiagramsAndPlansInCi {
+        doc /* After the drift checks the build pipeline of this repository fails a change whose listed diagrams, requirement texts or planned work are not in order. */
+        subject editor : SysMLEditor;
+        actor ciPipeline : CiPipeline;
+        perform action steps : CheckDiagramsAndPlansInCiFlow;
+    }
+    #UserFlow action def CheckDiagramsAndPlansInCiFlow {
+        doc /* The job that found no drift goes on with three checks, and the first that fails ends it and fails the change: the listed diagrams, the word-for-word comparison of the requirement texts with OpenSpec (h_verify), and, in a step of its own with the released sysml, the rules of planned work. */
+        attribute diagramsAreFine : Boolean;
+        attribute requirementsMatch : Boolean;
+        attribute plansAreInOrder : Boolean;
+        part buildRelease : BuildRelease {
+            perform action goOnAfterDriftCheck : FnBuildRelease::Pipelines::CheckArchitectureInCi {
+                doc /* The job found no drift between the model and the code and goes on (CheckArchitectureDriftInCi). */
+            }
+            perform action compareRequirementTexts : FnBuildRelease::Pipelines::CheckArchitectureInCi {
+                doc /* The job runs h_verify, which reads the requirements of the model with sysml and compares their texts word for word with the OpenSpec specifications. */
+            }
+            perform action runPlanningCheckInCi : FnBuildRelease::Pipelines::RunPlanningCheckInCi {
+                doc /* The next step of the job installs the release of sysml named in SYSML_VERSION, tests the planning script and starts it against the base of the change. */
+            }
+            perform action checkPlannedWork : FnBuildRelease::Planning::CheckPlannedWork {
+                doc /* plan.py check reports each error of the rules of planned work with the line to correct. */
+            }
+            perform action failTheChange : FnBuildRelease::Pipelines::CheckArchitectureInCi {
+                doc /* The job stops, prints what is wrong, and fails the change. */
+            }
+        }
+        part cli : Cli {
+            perform action checkDiagrams : FnCli::Diagrams::CheckDiagramListCommand {
+                doc /* sysml diagrams check tests the listed diagrams against the model and the layout bar. */
+            }
+        }
+        first start then buildRelease.goOnAfterDriftCheck;
+        succession flow runDiagramCheck of CommandArguments from buildRelease.goOnAfterDriftCheck to cli.checkDiagrams {
+            @Via { interfaceName = "buildCommandLineInvocation"; }
+        }
+        decide diagramVerdict;
+        first cli.checkDiagrams then diagramVerdict;
+        first diagramVerdict if not diagramsAreFine then buildRelease.failTheChange;
+        first diagramVerdict if diagramsAreFine then buildRelease.compareRequirementTexts;
+        decide requirementVerdict;
+        first buildRelease.compareRequirementTexts then requirementVerdict;
+        first requirementVerdict if not requirementsMatch then buildRelease.failTheChange;
+        first requirementVerdict if requirementsMatch then buildRelease.runPlanningCheckInCi;
+        first buildRelease.runPlanningCheckInCi then buildRelease.checkPlannedWork;
+        decide planVerdict;
+        first buildRelease.checkPlannedWork then planVerdict;
+        first planVerdict if not plansAreInOrder then buildRelease.failTheChange;
+        first planVerdict if plansAreInOrder then done;
+        first buildRelease.failTheChange then done;
+    }
 }
 package FnCompositeCiAndPhysical {
     private import Arch::*;
@@ -359,7 +381,7 @@ package FnCompositeCiAndPhysical {
         }
         part driftCheck : SysmlPhysicalStructure::DriftCheck {
             perform action findUnallocatedAndUntraced : FnSysmlPhysical::Drift::CheckPhysicalDrift {
-                doc /* The tool lists functions without allocation, code that traces to no function and allocations to symbols that are gone. */
+                doc /* The tool lists functions without allocation, except planned ones (status open), warns about a planned function that already has code, and lists code that traces to no function and allocations to symbols that are gone. */
             }
             perform action findInterfaceGaps : FnSysmlPhysical::Drift::CheckArchitectureInterfaces {
                 doc /* The tool lists code dependencies that no interface covers and interfaces that no dependency realises. */

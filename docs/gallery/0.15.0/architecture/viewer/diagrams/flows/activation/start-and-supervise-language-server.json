@@ -1,0 +1,1077 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 238
+    },
+    {
+     "x": 160,
+     "y": 238
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "socketListens : ServerListening",
+   "points": [
+    {
+     "x": 1442,
+     "y": 646
+    },
+    {
+     "x": 1263,
+     "y": 646
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "succession-flow",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "serverReady : LspReply",
+   "points": [
+    {
+     "x": 1450,
+     "y": 556
+    },
+    {
+     "x": 1450,
+     "y": 580
+    },
+    {
+     "x": 682,
+     "y": 580
+    },
+    {
+     "x": 682,
+     "y": 604
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e12",
+   "points": [
+    {
+     "x": 681,
+     "y": 688
+    },
+    {
+     "x": 681,
+     "y": 790
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e13",
+   "label": "[serverStaysUp]",
+   "points": [
+    {
+     "x": 661,
+     "y": 810
+    },
+    {
+     "x": 279,
+     "y": 810
+    },
+    {
+     "x": 279,
+     "y": 1064
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e14",
+   "label": "[not serverStaysUp]",
+   "points": [
+    {
+     "x": 701,
+     "y": 810
+    },
+    {
+     "x": 724,
+     "y": 810
+    },
+    {
+     "x": 724,
+     "y": 924
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e16",
+   "label": "messageShown : ScreenUpdate",
+   "points": [
+    {
+     "x": 552,
+     "y": 1114
+    },
+    {
+     "x": 408,
+     "y": 1114
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e18",
+   "points": [
+    {
+     "x": 554,
+     "y": 974
+    },
+    {
+     "x": 84,
+     "y": 974
+    },
+    {
+     "x": 84,
+     "y": 810
+    },
+    {
+     "x": 66,
+     "y": 810
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession",
+   "target": "n17"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e19",
+   "points": [
+    {
+     "x": 149,
+     "y": 1084
+    },
+    {
+     "x": 53,
+     "y": 1084
+    },
+    {
+     "x": 53,
+     "y": 823
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n17"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "openedFolder : UserAction",
+   "points": [
+    {
+     "x": 397,
+     "y": 238
+    },
+    {
+     "x": 556,
+     "y": 238
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e20",
+   "points": [
+    {
+     "x": 1564,
+     "y": 556
+    },
+    {
+     "x": 1564,
+     "y": 596
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e21",
+   "points": [
+    {
+     "x": 1136,
+     "y": 696
+    },
+    {
+     "x": 1136,
+     "y": 752
+    },
+    {
+     "x": 1437,
+     "y": 752
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e22",
+   "points": [
+    {
+     "x": 1437,
+     "y": 772
+    },
+    {
+     "x": 852,
+     "y": 772
+    },
+    {
+     "x": 852,
+     "y": 756
+    },
+    {
+     "x": 53,
+     "y": 756
+    },
+    {
+     "x": 53,
+     "y": 797
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession",
+   "target": "n17"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 681,
+     "y": 288
+    },
+    {
+     "x": 681,
+     "y": 328
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "label": "[programIsUsable]",
+   "points": [
+    {
+     "x": 701,
+     "y": 348
+    },
+    {
+     "x": 724,
+     "y": 348
+    },
+    {
+     "x": 724,
+     "y": 408
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "label": "[not programIsUsable]",
+   "points": [
+    {
+     "x": 661,
+     "y": 348
+    },
+    {
+     "x": 532,
+     "y": 348
+    },
+    {
+     "x": 532,
+     "y": 772
+    },
+    {
+     "x": 836,
+     "y": 772
+    },
+    {
+     "x": 836,
+     "y": 1084
+    },
+    {
+     "x": 810,
+     "y": 1084
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e6",
+   "label": "spawnServer : CommandArguments",
+   "points": [
+    {
+     "x": 811,
+     "y": 482
+    },
+    {
+     "x": 1003,
+     "y": 482
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e7",
+   "label": "runServer : ServerStartRequest",
+   "points": [
+    {
+     "x": 1269,
+     "y": 482
+    },
+    {
+     "x": 1434,
+     "y": 482
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n13"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler opens a window on a workspace and the editor starts its language server, shows its state, and starts it again if it stops.",
+  "title": "Flow: Start and supervise language server"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension finds the sysml program and checks that it reports the version of the extension; a missing or foreign program is not started and the user gets a message. Otherwise it starts sysml server --stdio with the settings the server reads once; the server answers initialize, opens its local socket at once and the command publishes the discovery record, and only then loads the workspace, so that a command that comes in meanwhile finds the server and waits for it; the extension watches the server: when it stops by itself the extension starts it again with growing delays (see LanguageServerLifecycle).",
+   "geometry": {
+    "h": 1188,
+    "w": 1758,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "StartAndSuperviseLanguageServerFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension finds the sysml program and checks that it reports the version of the extension; a missing or foreign program is not started and the user gets a message. Otherwise it starts sysml server --stdio with the settings the server reads once; the server answers initialize, opens its local socket at once and the command publishes the discovery record, and only then loads the workspace, so that a command that comes in meanwhile finds the server and waits for it; the extension watches the server: when it stops by itself the extension starts it again with growing delays (see LanguageServerLifecycle).",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "StartAndSuperviseLanguageServerFlow",
+    "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server stopped by itself: the extension waits 0.5, 1 or 2 seconds and starts it again, up to three times in 60 seconds.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 534,
+    "y": 904
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "restartWithDelay : SuperviseServer",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost",
+    "path": "extensionHost",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The server stopped by itself: the extension waits 0.5, 1 or 2 seconds and starts it again, up to three times in 60 seconds.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "restartWithDelay",
+    "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost::restartWithDelay",
+    "type": "FnExtensionHost::Server::SuperviseServer"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command sysml server runs the language server inside its own process on standard input and output.",
+   "geometry": {
+    "h": 126,
+    "w": 266,
+    "x": 983,
+    "y": 399
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "runServerCommand : RunServerCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::StartAndSuperviseLanguageServerFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command sysml server runs the language server inside its own process on standard input and output.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "runServerCommand",
+    "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::cli::runServerCommand",
+    "type": "FnCli::Servers::RunServerCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Once the socket listens the command writes the discovery record of the workspace: process, socket, version. A second server at the same moment keeps a record of its own name, and no server removes the record of another; each removes its own when it leaves.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 988,
+    "y": 576
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "publishRecord : WriteServerRecord",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::StartAndSuperviseLanguageServerFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "Once the socket listens the command writes the discovery record of the workspace: process, socket, version. A second server at the same moment keeps a record of its own name, and no server removes the record of another; each removes its own when it leaves.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "publishRecord",
+    "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::cli::publishRecord",
+    "type": "FnCli::Access::WriteServerRecord"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server takes the options of the client and answers initialize at once, before any file is loaded; the client may ask for the model and is answered when the files are there.",
+   "geometry": {
+    "h": 148,
+    "w": 260,
+    "x": 1414,
+    "y": 388
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "answerInitialize : RunLanguageServer",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::StartAndSuperviseLanguageServerFlow::languageServer",
+    "path": "languageServer",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server takes the options of the client and answers initialize at once, before any file is loaded; the client may ask for the model and is answered when the files are there.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "answerInitialize",
+    "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::languageServer::answerInitialize",
+    "type": "FnLanguageServer::Serving::RunLanguageServer"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "After the socket and its record are there, the server loads the files of the workspace folders and indexes them; this can take seconds for a large workspace, and the record is written again with the projects it found.",
+   "geometry": {
+    "h": 148,
+    "w": 255,
+    "x": 1417,
+    "y": 716
+   },
+   "id": "n14",
+   "keyword": "«perform»",
+   "label": "loadWorkspace : RunLanguageServer",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::StartAndSuperviseLanguageServerFlow::languageServer",
+    "path": "languageServer",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "After the socket and its record are there, the server loads the files of the workspace folders and indexes them; this can take seconds for a large workspace, and the record is written again with the projects it found.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "loadWorkspace",
+    "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::languageServer::loadWorkspace",
+    "type": "FnLanguageServer::Serving::RunLanguageServer"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Before it loads any file, the server opens a socket for the user only (a named pipe on Windows), on which sysml mcp and the command line reach it and wait for the model.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 1422,
+    "y": 576
+   },
+   "id": "n15",
+   "keyword": "«perform»",
+   "label": "openSocket : ListenOnLocalSocket",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::StartAndSuperviseLanguageServerFlow::languageServer",
+    "path": "languageServer",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "Before it loads any file, the server opens a socket for the user only (a named pipe on Windows), on which sysml mcp and the command line reach it and wait for the model.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "openSocket",
+    "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::languageServer::openSocket",
+    "type": "FnLanguageServer::Sockets::ListenOnLocalSocket"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 208
+   },
+   "id": "n16",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 777
+   },
+   "id": "n17",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 641,
+    "y": 308
+   },
+   "id": "n2",
+   "label": "programCheck",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "programCheck",
+    "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::programCheck"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 641,
+    "y": 770
+   },
+   "id": "n3",
+   "label": "serverCheck",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "serverCheck",
+    "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::serverCheck"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler opens a window on a folder with SysML files.",
+   "geometry": {
+    "h": 84,
+    "w": 237,
+    "x": 140,
+    "y": 176
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "openWindow",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::StartAndSuperviseLanguageServerFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler opens a window on a folder with SysML files.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "openWindow",
+    "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::modeler::openWindow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees SysML running in the status bar and gets the language features, or sees the message.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 129,
+    "y": 1044
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "seeStatus",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::StartAndSuperviseLanguageServerFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees SysML running in the status bar and gets the language features, or sees the message.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeStatus",
+    "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::modeler::seeStatus"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension looks for the sysml program (the setting sysml.server.path, the platform build in the package, or in a development window the cargo build), runs it with --version and compares the answer with its own version.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 536,
+    "y": 168
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "checkVersion : CheckServerVersion",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost",
+    "path": "extensionHost",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension looks for the sysml program (the setting sysml.server.path, the platform build in the package, or in a development window the cargo build), runs it with --version and compares the answer with its own version.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkVersion",
+    "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost::checkVersion",
+    "type": "FnExtensionHost::Server::CheckServerVersion"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "No program, or one of another version: the server is not started, the status bar says so, and the user gets the install link or Open log.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 532,
+    "y": 1044
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "refuseProgram : CheckServerVersion",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost",
+    "path": "extensionHost",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "No program, or one of another version: the server is not started, the status bar says so, and the user gets the install link or Open log.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "refuseProgram",
+    "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost::refuseProgram",
+    "type": "FnExtensionHost::Server::CheckServerVersion"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension passes the settings the server reads once, spawns sysml server --stdio and opens the language client on it.",
+   "geometry": {
+    "h": 148,
+    "w": 259,
+    "x": 532,
+    "y": 388
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "startClient : StartLanguageClient",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost",
+    "path": "extensionHost",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension passes the settings the server reads once, spawns sysml server --stdio and opens the language client on it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "startClient",
+    "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost::startClient",
+    "type": "FnExtensionHost::Server::StartLanguageClient"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension watches the server process and its state.",
+   "geometry": {
+    "h": 84,
+    "w": 245,
+    "x": 539,
+    "y": 584
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "watchServer : SuperviseServer",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost",
+    "path": "extensionHost",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension watches the server process and its state.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "watchServer",
+    "qualifiedName": "FlowActivation::StartAndSuperviseLanguageServerFlow::extensionHost::watchServer",
+    "type": "FnExtensionHost::Server::SuperviseServer"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:serverStartRequest",
+   "inherited": {
+    "from": "FnCli::Servers::RunServerCommand"
+   },
+   "label": "serverStartRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Servers::RunServerCommand::serverStartRequest",
+    "type": "ServerStartRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverStartRequest",
+    "qualifiedName": "FnCli::Servers::RunServerCommand::serverStartRequest",
+    "type": "ServerStartRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverStartRequest : ServerStartRequest (inherited from RunServerCommand)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:lspMessage",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RunLanguageServer"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::RunLanguageServer::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnLanguageServer::Serving::RunLanguageServer::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspMessage : LspMessage (inherited from RunLanguageServer)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:lspReply",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RunLanguageServer"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::RunLanguageServer::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnLanguageServer::Serving::RunLanguageServer::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspReply : LspReply (inherited from RunLanguageServer)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:lspMessage",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RunLanguageServer"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::RunLanguageServer::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnLanguageServer::Serving::RunLanguageServer::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspMessage : LspMessage (inherited from RunLanguageServer)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:lspReply",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::RunLanguageServer"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::RunLanguageServer::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnLanguageServer::Serving::RunLanguageServer::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspReply : LspReply (inherited from RunLanguageServer)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:lspMessage",
+   "inherited": {
+    "from": "FnExtensionHost::Server::StartLanguageClient"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Server::StartLanguageClient::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnExtensionHost::Server::StartLanguageClient::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspMessage : LspMessage (inherited from StartLanguageClient)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:lspReply",
+   "inherited": {
+    "from": "FnExtensionHost::Server::StartLanguageClient"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Server::StartLanguageClient::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnExtensionHost::Server::StartLanguageClient::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspReply : LspReply (inherited from StartLanguageClient)"
+  }
+ ],
+ "root": "FlowActivation::StartAndSuperviseLanguageServerFlow",
+ "swimlanes": true
+}

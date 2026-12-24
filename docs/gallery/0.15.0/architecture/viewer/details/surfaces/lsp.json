@@ -1,0 +1,37 @@
+{
+ "n2": {
+  "documentation": "The messages that start and stop a language server session.",
+  "kind": "item def",
+  "name": "LspLifecycleMessages",
+  "owner": "SurfaceLsp",
+  "qualifiedName": "SurfaceLsp::LspLifecycleMessages"
+ },
+ "n3": {
+  "documentation": "The messages by which the editor tells the server about open text, files and trust.",
+  "kind": "item def",
+  "name": "LspDocumentSyncMessages",
+  "owner": "SurfaceLsp",
+  "qualifiedName": "SurfaceLsp::LspDocumentSyncMessages"
+ },
+ "n4": {
+  "documentation": "The standard requests that give the editor hover, completion, navigation, rename, formatting, hints and colours.",
+  "kind": "item def",
+  "name": "LspLanguageFeatureRequests",
+  "owner": "SurfaceLsp",
+  "qualifiedName": "SurfaceLsp::LspLanguageFeatureRequests"
+ },
+ "n5": {
+  "documentation": "The requests of this product that read, plan and change the model: sysml/* and model/*.",
+  "kind": "item def",
+  "name": "LspModelRequests",
+  "owner": "SurfaceLsp",
+  "qualifiedName": "SurfaceLsp::LspModelRequests"
+ },
+ "n6": {
+  "documentation": "The messages the server sends to the editor.",
+  "kind": "item def",
+  "name": "LspServerMessages",
+  "owner": "SurfaceLsp",
+  "qualifiedName": "SurfaceLsp::LspServerMessages"
+ }
+}

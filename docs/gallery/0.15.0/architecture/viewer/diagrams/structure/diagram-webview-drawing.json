@@ -1,0 +1,298 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "layoutCalls",
+   "points": [
+    {
+     "x": 161,
+     "y": 149
+    },
+    {
+     "x": 391,
+     "y": 149
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "layoutRenderCalls",
+   "points": [
+    {
+     "x": 167,
+     "y": 232
+    },
+    {
+     "x": 167,
+     "y": 203
+    },
+    {
+     "x": 472,
+     "y": 203
+    },
+    {
+     "x": 472,
+     "y": 172
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "layoutRoutingCalls",
+   "points": [
+    {
+     "x": 512.5,
+     "y": 172
+    },
+    {
+     "x": 512.5,
+     "y": 232
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e4",
+   "label": "rendererRoutingCalls",
+   "points": [
+    {
+     "x": 183,
+     "y": 255
+    },
+    {
+     "x": 383,
+     "y": 255
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e5",
+   "label": "pageMeasureCalls",
+   "points": [
+    {
+     "x": 145,
+     "y": 172
+    },
+    {
+     "x": 145,
+     "y": 195
+    },
+    {
+     "x": 427.75,
+     "y": 195
+    },
+    {
+     "x": 427.75,
+     "y": 232
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e6",
+   "label": "rendererAnnouncementCalls",
+   "points": [
+    {
+     "x": 93.5,
+     "y": 232
+    },
+    {
+     "x": 93.5,
+     "y": 172
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e7",
+   "label": "pageRenderCalls",
+   "points": [
+    {
+     "x": 122.5,
+     "y": 172
+    },
+    {
+     "x": 122.5,
+     "y": 232
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How does the page lay out, route and draw a diagram?\nThe code of the leaves is in: Code ownership: Diagram webview: Auto layout, Edge routing, Renderer and Palette and properties.",
+  "title": "Diagram webview: Drawing a diagram"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The browser page of a diagram: it lays out nodes, routes lines, draws the SysML notation as SVG and turns pointer and keyboard input into intents for the extension host. It never reads the model itself and runs in a sandbox that talks to the host only by messages.",
+   "geometry": {
+    "h": 268,
+    "w": 587,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "DiagramWebview",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The browser page of a diagram: it lays out nodes, routes lines, draws the SysML notation as SVG and turns pointer and keyboard input into intents for the extension host. It never reads the model itself and runs in a sandbox that talks to the host only by messages.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramWebview",
+    "qualifiedName": "DiagramWebviewStructure::DiagramWebview"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 162,
+    "x": 371,
+    "y": 106
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "autoLayout : AutoLayout",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "autoLayout",
+    "qualifiedName": "DiagramWebviewStructure::DiagramWebview::autoLayout",
+    "type": "AutoLayout"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 179,
+    "x": 363,
+    "y": 212
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "edgeRouting : EdgeRouting",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "edgeRouting",
+    "qualifiedName": "DiagramWebviewStructure::DiagramWebview::edgeRouting",
+    "type": "EdgeRouting"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 133,
+    "x": 30,
+    "y": 212
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "renderer : Renderer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "renderer",
+    "qualifiedName": "DiagramWebviewStructure::DiagramWebview::renderer",
+    "type": "Renderer"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 90,
+    "x": 51,
+    "y": 106
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "shell : Shell",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "shell",
+    "qualifiedName": "DiagramWebviewStructure::DiagramWebview::shell",
+    "type": "Shell"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "DiagramWebviewStructure::DiagramWebview"
+}

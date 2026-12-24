@@ -1,0 +1,1180 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 262
+    },
+    {
+     "x": 151,
+     "y": 262
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e13",
+   "label": "layoutResult : LayoutResult",
+   "points": [
+    {
+     "x": 953,
+     "y": 807
+    },
+    {
+     "x": 793,
+     "y": 807
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e14",
+   "label": "layoutEdit : DiagramIntent",
+   "points": [
+    {
+     "x": 793,
+     "y": 828
+    },
+    {
+     "x": 908,
+     "y": 828
+    },
+    {
+     "x": 908,
+     "y": 1060
+    },
+    {
+     "x": 1644,
+     "y": 1060
+    },
+    {
+     "x": 1644,
+     "y": 996
+    },
+    {
+     "x": 1688,
+     "y": 996
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e15",
+   "label": "arranged : ScreenUpdate",
+   "points": [
+    {
+     "x": 535,
+     "y": 807
+    },
+    {
+     "x": 406,
+     "y": 807
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e16",
+   "points": [
+    {
+     "x": 148,
+     "y": 828
+    },
+    {
+     "x": 53,
+     "y": 828
+    },
+    {
+     "x": 53,
+     "y": 963
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e17",
+   "points": [
+    {
+     "x": 1708,
+     "y": 1050
+    },
+    {
+     "x": 1708,
+     "y": 1084
+    },
+    {
+     "x": 892,
+     "y": 1084
+    },
+    {
+     "x": 892,
+     "y": 976
+    },
+    {
+     "x": 66,
+     "y": 976
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e18",
+   "points": [
+    {
+     "x": 952,
+     "y": 932
+    },
+    {
+     "x": 924,
+     "y": 932
+    },
+    {
+     "x": 924,
+     "y": 284
+    },
+    {
+     "x": 949,
+     "y": 284
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e19",
+   "points": [
+    {
+     "x": 1472.5,
+     "y": 524
+    },
+    {
+     "x": 1472.5,
+     "y": 618
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "autoLayout : UserAction",
+   "points": [
+    {
+     "x": 404,
+     "y": 262
+    },
+    {
+     "x": 534,
+     "y": 262
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e20",
+   "label": "[searchIsOver]",
+   "points": [
+    {
+     "x": 1453,
+     "y": 638
+    },
+    {
+     "x": 1208,
+     "y": 638
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e21",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 1493,
+     "y": 638
+    },
+    {
+     "x": 1516,
+     "y": 638
+    },
+    {
+     "x": 1516,
+     "y": 932
+    },
+    {
+     "x": 1205,
+     "y": 932
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e22",
+   "label": "routedLines : LineRoutes",
+   "points": [
+    {
+     "x": 1343,
+     "y": 284
+    },
+    {
+     "x": 1228,
+     "y": 284
+    },
+    {
+     "x": 1228,
+     "y": 420
+    },
+    {
+     "x": 1201,
+     "y": 420
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n17"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e23",
+   "label": "simplerLines : LineRoutes",
+   "points": [
+    {
+     "x": 1201,
+     "y": 450
+    },
+    {
+     "x": 1346,
+     "y": 450
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "succession-flow",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e24",
+   "points": [
+    {
+     "x": 1078,
+     "y": 712
+    },
+    {
+     "x": 1078,
+     "y": 757
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession",
+   "target": "n18"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "layoutRequest : LayoutRequest",
+   "points": [
+    {
+     "x": 794,
+     "y": 262
+    },
+    {
+     "x": 949,
+     "y": 262
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e6",
+   "label": "routingRequest : RoutingRequest",
+   "points": [
+    {
+     "x": 1207,
+     "y": 252
+    },
+    {
+     "x": 1343,
+     "y": 252
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n11"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler presses Auto-layout, or an agent asks for it, and the nodes and lines are arranged so that the diagram meets the readability bar.",
+  "title": "Flow: Arrange automatically"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page places groups and nodes, routes the lines, takes turns out of them and measures the result. When that is not good enough it chooses another arrangement from the lines between the units of a level and does the same again; the best layout is kept. The lines that the user routed by hand are then carried along to the new places, and the result goes to the host as one edit that stays in memory. When only selected nodes are laid out, they are arranged once, where they stand, and no other arrangement is tried.",
+   "geometry": {
+    "h": 1074,
+    "w": 1961,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "ArrangeAutomaticallyFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page places groups and nodes, routes the lines, takes turns out of them and measures the result. When that is not good enough it chooses another arrangement from the lines between the units of a level and does the same again; the best layout is kept. The lines that the user routed by hand are then carried along to the new places, and the result goes to the host as one edit that stays in memory. When only selected nodes are laid out, they are arranged once, where they stand, and no other arrangement is tried.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "ArrangeAutomaticallyFlow",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The layout keeps the best of the layouts it tried, which is the first when that was good enough, and searches the lines of that one again, more thoroughly, for fewer turns.",
+   "geometry": {
+    "h": 148,
+    "w": 259,
+    "x": 929,
+    "y": 544
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "pickLayout : ChooseBestLayout",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout",
+    "path": "layout",
+    "type": "AutoLayout"
+   },
+   "props": {
+    "documentation": "The layout keeps the best of the layouts it tried, which is the first when that was good enough, and searches the lines of that one again, more thoroughly, for fewer turns.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "pickLayout",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::pickLayout",
+    "type": "FnDiagramWebview::Placement::ChooseBestLayout"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The routing computes orthogonal routes for the lines that have none, keeps an automatic line off the border of a box, and names the goals a route fails.",
+   "geometry": {
+    "h": 148,
+    "w": 259,
+    "x": 1323,
+    "y": 168
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "routeTheLines : RouteLines",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::routing",
+    "path": "routing",
+    "type": "EdgeRouting"
+   },
+   "props": {
+    "documentation": "The routing computes orthogonal routes for the lines that have none, keeps an automatic line off the border of a box, and names the goals a route fails.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "routeTheLines",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::routing::routeTheLines",
+    "type": "FnDiagramWebview::LineRouting::RouteLines"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The routing counts crossings, lines through nodes, overlaps and labels over nodes, with the rules of the command line grader.",
+   "geometry": {
+    "h": 148,
+    "w": 254,
+    "x": 1326,
+    "y": 356
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "measureBar : MeasureReadabilityBar",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::routing",
+    "path": "routing",
+    "type": "EdgeRouting"
+   },
+   "props": {
+    "documentation": "The routing counts crossings, lines through nodes, overlaps and labels over nodes, with the rules of the command line grader.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "measureBar",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::routing::measureBar",
+    "type": "FnDiagramWebview::LineRouting::MeasureReadabilityBar"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The host keeps the layout in memory until the diagram is saved; the model is not touched.",
+   "geometry": {
+    "h": 148,
+    "w": 243,
+    "x": 1668,
+    "y": 882
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "keepLayout : EditDiagramLayout",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::diagramState",
+    "path": "diagramState",
+    "type": "DiagramState"
+   },
+   "props": {
+    "documentation": "The host keeps the layout in memory until the diagram is saved; the model is not touched.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "keepLayout",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::diagramState::keepLayout",
+    "type": "FnExtensionHostDiagram::State::EditDiagramLayout"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 232
+   },
+   "id": "n14",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 943
+   },
+   "id": "n15",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1433,
+    "y": 598
+   },
+   "id": "n16",
+   "label": "isItGoodEnough",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "isItGoodEnough",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::isItGoodEnough"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "For each line the user has not routed the layout compares routes of fewer turns and takes the simpler one when it breaks no routing goal, adds no crossing and leaves room for the label.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 936,
+    "y": 380
+   },
+   "id": "n17",
+   "keyword": "«perform»",
+   "label": "takeTurns : TakeTurnsOutOfLines",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout",
+    "path": "layout",
+    "type": "AutoLayout"
+   },
+   "props": {
+    "documentation": "For each line the user has not routed the layout compares routes of fewer turns and takes the simpler one when it breaks no routing goal, adds no crossing and leaves room for the label.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takeTurns",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::takeTurns",
+    "type": "FnDiagramWebview::Placement::TakeTurnsOutOfLines"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A line the user routed by hand is carried along with its two nodes in the shape the user gave it, and drawn again without the mark where that shape cannot be kept; Reset Route is what removes the mark from a line.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 933,
+    "y": 737
+   },
+   "id": "n18",
+   "keyword": "«perform»",
+   "label": "carryHandRoutes : KeepHandRoutes",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout",
+    "path": "layout",
+    "type": "AutoLayout"
+   },
+   "props": {
+    "documentation": "A line the user routed by hand is carried along with its two nodes in the shape the user gave it, and drawn again without the mark where that shape cannot be kept; Reset Route is what removes the mark from a line.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "carryHandRoutes",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::carryHandRoutes",
+    "type": "FnDiagramWebview::Placement::KeepHandRoutes"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler presses Auto-layout in the toolbar; an agent asks for the same with the layout tool.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 131,
+    "y": 192
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "pressAutoLayout",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler presses Auto-layout in the toolbar; an agent asks for the same with the layout tool.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "pressAutoLayout",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::modeler::pressAutoLayout"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the diagram arranged; the tab is marked as changed.",
+   "geometry": {
+    "h": 84,
+    "w": 258,
+    "x": 128,
+    "y": 745
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "seeDiagram",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the diagram arranged; the tab is marked as changed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeDiagram",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::modeler::seeDiagram"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page lays out the whole diagram, or only the selection, when the user or the host asks.",
+   "geometry": {
+    "h": 148,
+    "w": 260,
+    "x": 514,
+    "y": 168
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "askLayout : LayOutOnRequest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::shell",
+    "path": "shell",
+    "type": "PageEntry"
+   },
+   "props": {
+    "documentation": "The page lays out the whole diagram, or only the selection, when the user or the host asks.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askLayout",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::shell::askLayout",
+    "type": "FnDiagramWebview::Page::LayOutOnRequest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page sends the result to the host as one edit.",
+   "geometry": {
+    "h": 110,
+    "w": 258,
+    "x": 515,
+    "y": 732
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "sendResult : PostIntentToHost",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::shell",
+    "path": "shell",
+    "type": "PageEntry"
+   },
+   "props": {
+    "documentation": "The page sends the result to the host as one edit.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendResult",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::shell::sendResult",
+    "type": "FnDiagramWebview::Page::PostIntentToHost"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The layout decides from the lines between the units of a level which arrangement to try next: hub, two sides, columns and others, and the other direction when nothing meets the bar. With nodes that keep their place, or an arrangement set for the diagram, no other one is tried.",
+   "geometry": {
+    "h": 126,
+    "w": 253,
+    "x": 932,
+    "y": 893
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "chooseStrategy : ChooseLayoutStrategy",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout",
+    "path": "layout",
+    "type": "AutoLayout"
+   },
+   "props": {
+    "documentation": "The layout decides from the lines between the units of a level which arrangement to try next: hub, two sides, columns and others, and the other direction when nothing meets the bar. With nodes that keep their place, or an arrangement set for the diagram, no other one is tried.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "chooseStrategy",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::chooseStrategy",
+    "type": "FnDiagramWebview::Placement::ChooseLayoutStrategy"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The layout places the nodes one level of nesting at a time, the first time in the usual layered way or in the arrangement set for the diagram; each layout group is one more level with its own algorithm. A pinned node stays, and for an agent also one that was placed by hand.",
+   "geometry": {
+    "h": 148,
+    "w": 258,
+    "x": 929,
+    "y": 168
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "placeNodes : LayoutDiagramNodes",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout",
+    "path": "layout",
+    "type": "AutoLayout"
+   },
+   "props": {
+    "documentation": "The layout places the nodes one level of nesting at a time, the first time in the usual layered way or in the arrangement set for the diagram; each layout group is one more level with its own algorithm. A pinned node stays, and for an agent also one that was placed by hand.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "placeNodes",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::placeNodes",
+    "type": "FnDiagramWebview::Placement::LayoutDiagramNodes"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:layoutRequest",
+   "inherited": {
+    "from": "FnDiagramWebview::Placement::ChooseBestLayout"
+   },
+   "label": "layoutRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::Placement::ChooseBestLayout::layoutRequest",
+    "type": "LayoutRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutRequest",
+    "qualifiedName": "FnDiagramWebview::Placement::ChooseBestLayout::layoutRequest",
+    "type": "LayoutRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in layoutRequest : LayoutRequest (inherited from ChooseBestLayout)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:layoutResult",
+   "inherited": {
+    "from": "FnDiagramWebview::Placement::ChooseBestLayout"
+   },
+   "label": "layoutResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Placement::ChooseBestLayout::layoutResult",
+    "type": "LayoutResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutResult",
+    "qualifiedName": "FnDiagramWebview::Placement::ChooseBestLayout::layoutResult",
+    "type": "LayoutResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out layoutResult : LayoutResult (inherited from ChooseBestLayout)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:routingRequest",
+   "inherited": {
+    "from": "FnDiagramWebview::LineRouting::RouteLines"
+   },
+   "label": "routingRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::LineRouting::RouteLines::routingRequest",
+    "type": "RoutingRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "routingRequest",
+    "qualifiedName": "FnDiagramWebview::LineRouting::RouteLines::routingRequest",
+    "type": "RoutingRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in routingRequest : RoutingRequest (inherited from RouteLines)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:lineRoutes",
+   "inherited": {
+    "from": "FnDiagramWebview::LineRouting::RouteLines"
+   },
+   "label": "lineRoutes",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::LineRouting::RouteLines::lineRoutes",
+    "type": "LineRoutes"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lineRoutes",
+    "qualifiedName": "FnDiagramWebview::LineRouting::RouteLines::lineRoutes",
+    "type": "LineRoutes"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lineRoutes : LineRoutes (inherited from RouteLines)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:drawnLines",
+   "inherited": {
+    "from": "FnDiagramWebview::LineRouting::MeasureReadabilityBar"
+   },
+   "label": "drawnLines",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::LineRouting::MeasureReadabilityBar::drawnLines",
+    "type": "DrawnLines"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "drawnLines",
+    "qualifiedName": "FnDiagramWebview::LineRouting::MeasureReadabilityBar::drawnLines",
+    "type": "DrawnLines"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in drawnLines : DrawnLines (inherited from MeasureReadabilityBar)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:lineMeasures",
+   "inherited": {
+    "from": "FnDiagramWebview::LineRouting::MeasureReadabilityBar"
+   },
+   "label": "lineMeasures",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::LineRouting::MeasureReadabilityBar::lineMeasures",
+    "type": "LineMeasures"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lineMeasures",
+    "qualifiedName": "FnDiagramWebview::LineRouting::MeasureReadabilityBar::lineMeasures",
+    "type": "LineMeasures"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lineMeasures : LineMeasures (inherited from MeasureReadabilityBar)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:layoutEdit",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::EditDiagramLayout"
+   },
+   "label": "layoutEdit",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::layoutEdit",
+    "type": "LayoutEdit"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutEdit",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::layoutEdit",
+    "type": "LayoutEdit"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in layoutEdit : LayoutEdit (inherited from EditDiagramLayout)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:diagramSnapshot",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::EditDiagramLayout"
+   },
+   "label": "diagramSnapshot",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramSnapshot",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramSnapshot : DiagramSnapshot (inherited from EditDiagramLayout)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:layoutRequest",
+   "inherited": {
+    "from": "FnDiagramWebview::Page::LayOutOnRequest"
+   },
+   "label": "layoutRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::Page::LayOutOnRequest::layoutRequest",
+    "type": "LayoutRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutRequest",
+    "qualifiedName": "FnDiagramWebview::Page::LayOutOnRequest::layoutRequest",
+    "type": "LayoutRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in layoutRequest : LayoutRequest (inherited from LayOutOnRequest)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:layoutResult",
+   "inherited": {
+    "from": "FnDiagramWebview::Page::LayOutOnRequest"
+   },
+   "label": "layoutResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Page::LayOutOnRequest::layoutResult",
+    "type": "LayoutResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutResult",
+    "qualifiedName": "FnDiagramWebview::Page::LayOutOnRequest::layoutResult",
+    "type": "LayoutResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out layoutResult : LayoutResult (inherited from LayOutOnRequest)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:diagramIntent",
+   "inherited": {
+    "from": "FnDiagramWebview::Page::PostIntentToHost"
+   },
+   "label": "diagramIntent",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+    "shownType": "DiagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramIntent",
+    "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramIntent : InterfacesL1::DiagramIntent (inherited from PostIntentToHost)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:layoutRequest",
+   "inherited": {
+    "from": "FnDiagramWebview::Placement::ChooseLayoutStrategy"
+   },
+   "label": "layoutRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::Placement::ChooseLayoutStrategy::layoutRequest",
+    "type": "LayoutRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutRequest",
+    "qualifiedName": "FnDiagramWebview::Placement::ChooseLayoutStrategy::layoutRequest",
+    "type": "LayoutRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in layoutRequest : LayoutRequest (inherited from ChooseLayoutStrategy)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:layoutRequest",
+   "inherited": {
+    "from": "FnDiagramWebview::Placement::LayoutDiagramNodes"
+   },
+   "label": "layoutRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::Placement::LayoutDiagramNodes::layoutRequest",
+    "type": "LayoutRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutRequest",
+    "qualifiedName": "FnDiagramWebview::Placement::LayoutDiagramNodes::layoutRequest",
+    "type": "LayoutRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in layoutRequest : LayoutRequest (inherited from LayoutDiagramNodes)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:layoutResult",
+   "inherited": {
+    "from": "FnDiagramWebview::Placement::LayoutDiagramNodes"
+   },
+   "label": "layoutResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Placement::LayoutDiagramNodes::layoutResult",
+    "type": "LayoutResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutResult",
+    "qualifiedName": "FnDiagramWebview::Placement::LayoutDiagramNodes::layoutResult",
+    "type": "LayoutResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out layoutResult : LayoutResult (inherited from LayoutDiagramNodes)"
+  }
+ ],
+ "root": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
+ "swimlanes": true
+}

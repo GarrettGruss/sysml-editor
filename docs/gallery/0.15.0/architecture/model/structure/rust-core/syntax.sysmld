@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "RustCoreStructure::Syntax",
+  "sources": [
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "RustCoreStructure::Syntax",
+      "x": 20,
+      "y": 20,
+      "w": 254,
+      "h": 350
+    },
+    {
+      "id": "n2",
+      "ref": "RustCoreStructure::Syntax::lexer",
+      "x": 52,
+      "y": 294,
+      "w": 91,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "RustCoreStructure::Syntax::parser",
+      "x": 30,
+      "y": 200,
+      "w": 105,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "RustCoreStructure::Syntax::formatter",
+      "x": 36,
+      "y": 106,
+      "w": 140,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "RustCoreStructure::Syntax::formatterLexerCalls",
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 149,
+          "y": 172
+        },
+        {
+          "x": 149,
+          "y": 188
+        },
+        {
+          "x": 165,
+          "y": 188
+        },
+        {
+          "x": 165,
+          "y": 276
+        },
+        {
+          "x": 133,
+          "y": 276
+        },
+        {
+          "x": 133,
+          "y": 314
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "RustCoreStructure::Syntax::parserLexerCalls",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 103,
+          "y": 266
+        },
+        {
+          "x": 103,
+          "y": 314
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "RustCoreStructure::Syntax::formatterParserCalls",
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 103,
+          "y": 172
+        },
+        {
+          "x": 103,
+          "y": 220
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do the parts of Syntax work together?\nThe code of the leaves is in: Code ownership: Syntax.",
+    "title": "Syntax: structure"
+  }
+}

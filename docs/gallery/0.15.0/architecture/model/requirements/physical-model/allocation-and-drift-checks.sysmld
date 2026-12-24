@@ -1,0 +1,276 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqPhysicalModel::PhysicalModelCapability",
+  "sources": [
+    "logical/requirements/physical-model.sysml",
+    "logical/structure/cli.sysml",
+    "logical/structure/physical.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "SysmlPhysicalStructure::PhysicalConfig",
+      "x": 32,
+      "y": 368,
+      "w": 248,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "SysmlPhysicalStructure::PhysicalRun",
+      "x": 20,
+      "y": 264,
+      "w": 251,
+      "h": 84
+    },
+    {
+      "id": "n2",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability::StructuralDriftCheck",
+      "x": 463,
+      "y": 149,
+      "w": 229,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability::AllocationLink",
+      "x": 457,
+      "y": 20,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability::DriftChecks",
+      "x": 472,
+      "y": 508,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqPhysicalModel::PhysicalModelCapability::PlannedFunctions",
+      "x": 472,
+      "y": 665,
+      "w": 243,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "CliStructure::Dispatch",
+      "x": 20,
+      "y": 508,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "CliStructure::PhysicalCommands",
+      "x": 25,
+      "y": 140,
+      "w": 246,
+      "h": 84
+    },
+    {
+      "id": "n8",
+      "ref": "SysmlPhysicalStructure::AllocationRecords",
+      "x": 20,
+      "y": 20,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "SysmlPhysicalStructure::DriftCheck",
+      "x": 30,
+      "y": 648,
+      "w": 250,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::PlannedFunctions",
+          "SysmlPhysicalStructure::DriftCheck"
+        ]
+      },
+      "source": "n9",
+      "target": "n5",
+      "points": [
+        {
+          "x": 280,
+          "y": 715
+        },
+        {
+          "x": 472,
+          "y": 715
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::StructuralDriftCheck",
+          "SysmlPhysicalStructure::PhysicalRun"
+        ]
+      },
+      "source": "n11",
+      "target": "n2",
+      "points": [
+        {
+          "x": 271,
+          "y": 285
+        },
+        {
+          "x": 578,
+          "y": 285
+        },
+        {
+          "x": 578,
+          "y": 249
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::StructuralDriftCheck",
+          "CliStructure::PhysicalCommands"
+        ]
+      },
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 271,
+          "y": 169
+        },
+        {
+          "x": 463,
+          "y": 169
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::AllocationLink",
+          "SysmlPhysicalStructure::AllocationRecords"
+        ]
+      },
+      "source": "n8",
+      "target": "n3",
+      "points": [
+        {
+          "x": 265,
+          "y": 70
+        },
+        {
+          "x": 457,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::DriftChecks",
+          "SysmlPhysicalStructure::DriftCheck"
+        ]
+      },
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 681
+        },
+        {
+          "x": 412,
+          "y": 681
+        },
+        {
+          "x": 412,
+          "y": 583
+        },
+        {
+          "x": 472,
+          "y": 583
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::DriftChecks",
+          "CliStructure::Dispatch"
+        ]
+      },
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 558
+        },
+        {
+          "x": 472,
+          "y": 558
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqPhysicalModel",
+        "kind": "satisfy",
+        "ends": [
+          "PhysicalModelCapability::DriftChecks",
+          "SysmlPhysicalStructure::PhysicalConfig"
+        ]
+      },
+      "source": "n10",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 418
+        },
+        {
+          "x": 600,
+          "y": 418
+        },
+        {
+          "x": 600,
+          "y": 508
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about allocation and drift checks (physical model), and which parts do it?\nPHM: The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model.",
+    "title": "Physical model: allocation and drift checks"
+  }
+}

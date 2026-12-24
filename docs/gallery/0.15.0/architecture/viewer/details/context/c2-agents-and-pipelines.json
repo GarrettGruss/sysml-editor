@@ -1,0 +1,279 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "agentToolBridge",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "aiAgent : AiAgent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editor : SysMLEditor"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "agentToolHttp",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "aiAgent : AiAgent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editor : SysMLEditor"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "agentToolRegistration",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "vsCode : VsCode"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "interface",
+  "name": "agentCommandLine",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "aiAgent : AiAgent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editor : SysMLEditor"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "interface",
+  "name": "ciCommandLine",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ciPipeline : CiPipeline"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editor : SysMLEditor"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "interface",
+  "name": "ciReleaseInstallation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ciPipeline : CiPipeline"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editor : SysMLEditor"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "interface",
+  "name": "vsCodeExtensionApi",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "vsCode : VsCode"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "interface",
+  "name": "markdownPreviewApi",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "vsCode : VsCode"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "interface",
+  "name": "extensionInstallation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "vsCode : VsCode"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The context of the SysML Editor: the system of interest, its actors, the external systems and the interfaces between them.",
+  "kind": "part def",
+  "name": "EditorContext",
+  "owner": "Context",
+  "qualifiedName": "Context::EditorContext"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "editor",
+  "owner": "Context::EditorContext",
+  "qualifiedName": "Context::EditorContext::editor",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "aiAgent : AiAgent"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "aiAgent : AiAgent"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "aiAgent : AiAgent"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "ciPipeline : CiPipeline"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "ciPipeline : CiPipeline"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "vsCode : VsCode"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "vsCode : VsCode"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "vsCode : VsCode"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "vsCode : VsCode"
+   }
+  ],
+  "type": "SysMLEditor"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "aiAgent",
+  "owner": "Context::EditorContext",
+  "qualifiedName": "Context::EditorContext::aiAgent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   }
+  ],
+  "type": "AiAgent"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "ciPipeline",
+  "owner": "Context::EditorContext",
+  "qualifiedName": "Context::EditorContext::ciPipeline",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   }
+  ],
+  "type": "CiPipeline"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "vsCode",
+  "owner": "Context::EditorContext",
+  "qualifiedName": "Context::EditorContext::vsCode",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "editor : SysMLEditor"
+   }
+  ],
+  "type": "VsCode"
+ }
+}

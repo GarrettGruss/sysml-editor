@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "FlowDodafAndPreview",
+  "sources": [
+    "logical/flows/dodaf-and-preview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "FlowDodafAndPreview::AddDodafLibraryFlow",
+      "x": 20,
+      "y": 20,
+      "w": 259,
+      "h": 262
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDodafAndPreview::TagElementForDodafFlow",
+      "x": 319,
+      "y": 20,
+      "w": 259,
+      "h": 186
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDodafAndPreview::PlanDodafViewsFlow",
+      "x": 618,
+      "y": 20,
+      "w": 260,
+      "h": 186
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDodafAndPreview::GenerateDodafDocumentFlow",
+      "x": 20,
+      "y": 322,
+      "w": 253,
+      "h": 310
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow",
+      "x": 313,
+      "y": 322,
+      "w": 251,
+      "h": 262
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which flows are there for dodaf and preview?\nThe flows of DoDAF (add the library, tag, plan, generate) and of the Markdown preview of a diagram.",
+    "title": "DoDAF and preview: flows"
+  }
+}

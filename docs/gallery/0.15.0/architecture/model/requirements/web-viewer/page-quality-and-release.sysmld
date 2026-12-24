@@ -1,0 +1,393 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqWebViewer::WebViewerCapability",
+  "sources": [
+    "logical/requirements/web-viewer.sysml",
+    "logical/structure/build-release.sysml",
+    "logical/structure/web-viewer.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "ReqWebViewer::WebViewerCapability::NoOtherSites",
+      "x": 470,
+      "y": 701,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "BuildReleaseStructure::Bundling",
+      "x": 731,
+      "y": 160,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "BuildReleaseStructure::Workflows",
+      "x": 735,
+      "y": 20,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "WebViewerStructure::GalleryBuild",
+      "x": 20,
+      "y": 37,
+      "w": 246,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "WebViewerStructure::ViewerPage",
+      "x": 20,
+      "y": 330,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqWebViewer::WebViewerCapability::DataPreparedInAdvance",
+      "x": 458,
+      "y": 160,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqWebViewer::WebViewerCapability::OutlineAsTextVersion",
+      "x": 470,
+      "y": 841,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqWebViewer::WebViewerCapability::Colours",
+      "x": 470,
+      "y": 297,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqWebViewer::WebViewerCapability::TouchTargets",
+      "x": 470,
+      "y": 437,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqWebViewer::WebViewerCapability::BlockedStorage",
+      "x": 470,
+      "y": 577,
+      "w": 255,
+      "h": 84
+    },
+    {
+      "id": "n7",
+      "ref": "ReqWebViewer::WebViewerCapability::ViewerKeptWithItsRelease",
+      "x": 1180,
+      "y": 37,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqWebViewer::WebViewerCapability::GalleriesWithoutViewerData",
+      "x": 458,
+      "y": 20,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqWebViewer::WebViewerCapability::SizeLimit",
+      "x": 1180,
+      "y": 177,
+      "w": 255,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::OutlineAsTextVersion",
+          "WebViewerStructure::ViewerPage"
+        ]
+      },
+      "source": "n14",
+      "target": "n3",
+      "points": [
+        {
+          "x": 149,
+          "y": 430
+        },
+        {
+          "x": 149,
+          "y": 891
+        },
+        {
+          "x": 470,
+          "y": 891
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::Colours",
+          "WebViewerStructure::ViewerPage"
+        ]
+      },
+      "source": "n14",
+      "target": "n4",
+      "points": [
+        {
+          "x": 278,
+          "y": 347
+        },
+        {
+          "x": 470,
+          "y": 347
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::TouchTargets",
+          "WebViewerStructure::ViewerPage"
+        ]
+      },
+      "source": "n14",
+      "target": "n5",
+      "points": [
+        {
+          "x": 278,
+          "y": 374
+        },
+        {
+          "x": 324,
+          "y": 374
+        },
+        {
+          "x": 324,
+          "y": 487
+        },
+        {
+          "x": 470,
+          "y": 487
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::BlockedStorage",
+          "WebViewerStructure::ViewerPage"
+        ]
+      },
+      "source": "n14",
+      "target": "n6",
+      "points": [
+        {
+          "x": 278,
+          "y": 394
+        },
+        {
+          "x": 314,
+          "y": 394
+        },
+        {
+          "x": 314,
+          "y": 598
+        },
+        {
+          "x": 470,
+          "y": 598
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::ViewerKeptWithItsRelease",
+          "BuildReleaseStructure::Bundling"
+        ]
+      },
+      "source": "n11",
+      "target": "n7",
+      "points": [
+        {
+          "x": 988,
+          "y": 193
+        },
+        {
+          "x": 1004,
+          "y": 193
+        },
+        {
+          "x": 1004,
+          "y": 103
+        },
+        {
+          "x": 1180,
+          "y": 103
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::ViewerKeptWithItsRelease",
+          "BuildReleaseStructure::Workflows"
+        ]
+      },
+      "source": "n12",
+      "target": "n7",
+      "points": [
+        {
+          "x": 988,
+          "y": 70
+        },
+        {
+          "x": 1180,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::GalleriesWithoutViewerData",
+          "WebViewerStructure::GalleryBuild"
+        ]
+      },
+      "source": "n13",
+      "target": "n8",
+      "points": [
+        {
+          "x": 266,
+          "y": 70
+        },
+        {
+          "x": 458,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::SizeLimit",
+          "BuildReleaseStructure::Bundling"
+        ]
+      },
+      "source": "n11",
+      "target": "n9",
+      "points": [
+        {
+          "x": 988,
+          "y": 227
+        },
+        {
+          "x": 1180,
+          "y": 227
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::NoOtherSites",
+          "WebViewerStructure::ViewerPage"
+        ]
+      },
+      "source": "n14",
+      "target": "n10",
+      "points": [
+        {
+          "x": 278,
+          "y": 414
+        },
+        {
+          "x": 304,
+          "y": 414
+        },
+        {
+          "x": 304,
+          "y": 751
+        },
+        {
+          "x": 470,
+          "y": 751
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqWebViewer",
+        "kind": "satisfy",
+        "ends": [
+          "WebViewerCapability::DataPreparedInAdvance",
+          "WebViewerStructure::GalleryBuild"
+        ]
+      },
+      "source": "n13",
+      "target": "n2",
+      "points": [
+        {
+          "x": 143,
+          "y": 137
+        },
+        {
+          "x": 143,
+          "y": 210
+        },
+        {
+          "x": 458,
+          "y": 210
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about page quality and release (web viewer), and which parts do it?\nWVW: A read-only web page in the gallery that draws a release's diagrams in a browser, without VS Code or a language server.",
+    "title": "Web viewer: page quality and release"
+  }
+}

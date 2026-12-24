@@ -71,7 +71,7 @@ package FnRustCoreEdit {
             out item planningAnswer : PlanningAnswer;
         }
         #SystemFunction action def PlanSetDocumentation {
-            doc /* Change the documentation or the body of a comment of an element in the style of the existing comment. */
+            doc /* Change the documentation or the body of a comment of an element in the style of the existing comment; the comment is written in front of a prefix keyword (then, return, entry, first, do, exit, subject, objective) that starts the first member. */
             @Code { glob = "crates/sysml-core/src/edit/comment.rs"; }
             in item operation : EditOperation;
             out item plan : EditPlan;

@@ -1,0 +1,647 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "typeExportCommand"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readArchive : ImportKparArchive"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "archiveCheck"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "name": "[archiveIsValid]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "archiveCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "printImported : WrapInEnvelope"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "name": "[not archiveIsValid]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "archiveCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "refuseArchive : WrapInEnvelope"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession flow",
+  "name": "importOutput : Envelope",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "printImported : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readOutcome"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "succession flow",
+  "name": "refusalOutput : Envelope",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "refuseArchive : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readOutcome"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readOutcome"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "typedExport : CommandArguments",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "typeExportCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "packArchive : ExportKparCommand"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "askManifest : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "packArchive : ExportKparCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readManifest : ParseManifest"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readManifest : ParseManifest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "selectFiles : SelectProjectFiles"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "selectFiles : SelectProjectFiles"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "writeArchive : ExportKparArchive"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession flow",
+  "name": "archiveBytes : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "writeArchive : ExportKparArchive"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "saveArchive : ExportKparCommand"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "saveArchive : ExportKparCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "typeImportCommand"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "typedImport : CommandArguments",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "typeImportCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "unpackArchive : ImportKparCommand"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "askArchive : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "unpackArchive : ImportKparCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readArchive : ImportKparArchive"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "sysml export --kpar collects the model files of the project into an archive with checksums; sysml import checks every entry and checksum and writes the project into an empty folder, all or nothing.",
+  "kind": "action def",
+  "name": "ShareProjectAsArchiveFlow",
+  "owner": "FlowProjectManifest",
+  "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow"
+ },
+ "n10": {
+  "documentation": "The command prints each problem of the archive, says that nothing was written, and exits with 1.",
+  "kind": "perform",
+  "name": "refuseArchive",
+  "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli",
+  "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli::refuseArchive",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "archiveCheck"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readOutcome"
+   }
+  ],
+  "type": "FnCli::Commands::WrapInEnvelope"
+ },
+ "n11": {
+  "documentation": "The core reads and checks the manifest of the project.",
+  "kind": "perform",
+  "name": "readManifest",
+  "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore",
+  "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore::readManifest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "selectFiles : SelectProjectFiles"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "packArchive : ExportKparCommand"
+   }
+  ],
+  "type": "FnRustCore::Manifests::ParseManifest"
+ },
+ "n12": {
+  "documentation": "The core lists the model files that the scope of the project selects.",
+  "kind": "perform",
+  "name": "selectFiles",
+  "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore",
+  "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore::selectFiles",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readManifest : ParseManifest"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "writeArchive : ExportKparArchive"
+   }
+  ],
+  "type": "FnRustCore::Scoping::SelectProjectFiles"
+ },
+ "n13": {
+  "documentation": "The core packs the files with a project record and the checksum of each file, the same bytes for the same input.",
+  "kind": "perform",
+  "name": "writeArchive",
+  "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore",
+  "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore::writeArchive",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "selectFiles : SelectProjectFiles"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "saveArchive : ExportKparCommand"
+   }
+  ],
+  "type": "FnRustCore::Archive::ExportKparArchive"
+ },
+ "n14": {
+  "documentation": "The core checks every entry, path and checksum of the archive and returns the files to write.",
+  "kind": "perform",
+  "name": "readArchive",
+  "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore",
+  "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::rustCore::readArchive",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "archiveCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "unpackArchive : ImportKparCommand"
+   }
+  ],
+  "type": "FnRustCore::Archive::ImportKparArchive"
+ },
+ "n15": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "typeExportCommand"
+   }
+  ]
+ },
+ "n16": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readOutcome"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "archiveCheck",
+  "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow",
+  "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::archiveCheck",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "printImported : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readArchive : ImportKparArchive"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "refuseArchive : WrapInEnvelope"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler types sysml export --kpar in the project folder.",
+  "kind": "perform",
+  "name": "typeExportCommand",
+  "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow::modeler",
+  "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::modeler::typeExportCommand",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "packArchive : ExportKparCommand"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler, or the person who received the file, types sysml import with the archive.",
+  "kind": "perform",
+  "name": "typeImportCommand",
+  "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow::modeler",
+  "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::modeler::typeImportCommand",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "saveArchive : ExportKparCommand"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "unpackArchive : ImportKparCommand"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The modeler reads what the import printed.",
+  "kind": "perform",
+  "name": "readOutcome",
+  "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow::modeler",
+  "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::modeler::readOutcome",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "printImported : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "refuseArchive : WrapInEnvelope"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "sysml export --kpar reads the manifest and asks the core for the archive.",
+  "kind": "perform",
+  "name": "packArchive",
+  "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli",
+  "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli::packArchive",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readManifest : ParseManifest"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "typeExportCommand"
+   }
+  ],
+  "type": "FnCli::Manifests::ExportKparCommand"
+ },
+ "n7": {
+  "documentation": "The command writes the archive file next to the project, named after the project and its version.",
+  "kind": "perform",
+  "name": "saveArchive",
+  "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli",
+  "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli::saveArchive",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "typeImportCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "writeArchive : ExportKparArchive"
+   }
+  ],
+  "type": "FnCli::Manifests::ExportKparCommand"
+ },
+ "n8": {
+  "documentation": "sysml import reads the archive file and asks the core to check it.",
+  "kind": "perform",
+  "name": "unpackArchive",
+  "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli",
+  "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli::unpackArchive",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readArchive : ImportKparArchive"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "typeImportCommand"
+   }
+  ],
+  "type": "FnCli::Manifests::ImportKparCommand"
+ },
+ "n9": {
+  "documentation": "The command writes the project into a new or empty folder through a staging folder, so that a failure leaves nothing behind, and prints what it imported.",
+  "kind": "perform",
+  "name": "printImported",
+  "owner": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli",
+  "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow::cli::printImported",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "archiveCheck"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readOutcome"
+   }
+  ],
+  "type": "FnCli::Commands::WrapInEnvelope"
+ },
+ "pin:n10:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n10:envelope": {
+  "kind": "item",
+  "name": "envelope",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+  "type": "Envelope"
+ },
+ "pin:n11:projectManifest": {
+  "kind": "item",
+  "name": "projectManifest",
+  "owner": "FnRustCore::Manifests::ParseManifest",
+  "qualifiedName": "FnRustCore::Manifests::ParseManifest::projectManifest",
+  "type": "ProjectManifest"
+ },
+ "pin:n12:projectFileList": {
+  "kind": "item",
+  "name": "projectFileList",
+  "owner": "FnRustCore::Scoping::SelectProjectFiles",
+  "qualifiedName": "FnRustCore::Scoping::SelectProjectFiles::projectFileList",
+  "type": "ProjectFileList"
+ },
+ "pin:n12:projectManifest": {
+  "kind": "item",
+  "name": "projectManifest",
+  "owner": "FnRustCore::Scoping::SelectProjectFiles",
+  "qualifiedName": "FnRustCore::Scoping::SelectProjectFiles::projectManifest",
+  "type": "ProjectManifest"
+ },
+ "pin:n13:kparArchive": {
+  "kind": "item",
+  "name": "kparArchive",
+  "owner": "FnRustCore::Archive::ExportKparArchive",
+  "qualifiedName": "FnRustCore::Archive::ExportKparArchive::kparArchive",
+  "type": "KparArchive"
+ },
+ "pin:n13:projectFileList": {
+  "kind": "item",
+  "name": "projectFileList",
+  "owner": "FnRustCore::Archive::ExportKparArchive",
+  "qualifiedName": "FnRustCore::Archive::ExportKparArchive::projectFileList",
+  "type": "ProjectFileList"
+ },
+ "pin:n14:kparArchive": {
+  "kind": "item",
+  "name": "kparArchive",
+  "owner": "FnRustCore::Archive::ImportKparArchive",
+  "qualifiedName": "FnRustCore::Archive::ImportKparArchive::kparArchive",
+  "type": "KparArchive"
+ },
+ "pin:n14:projectFileList": {
+  "kind": "item",
+  "name": "projectFileList",
+  "owner": "FnRustCore::Archive::ImportKparArchive",
+  "qualifiedName": "FnRustCore::Archive::ImportKparArchive::projectFileList",
+  "type": "ProjectFileList"
+ },
+ "pin:n6:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Manifests::ExportKparCommand",
+  "qualifiedName": "FnCli::Manifests::ExportKparCommand::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n6:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnCli::Manifests::ExportKparCommand",
+  "qualifiedName": "FnCli::Manifests::ExportKparCommand::commandArguments",
+  "type": "CommandArguments"
+ },
+ "pin:n7:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Manifests::ExportKparCommand",
+  "qualifiedName": "FnCli::Manifests::ExportKparCommand::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n7:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnCli::Manifests::ExportKparCommand",
+  "qualifiedName": "FnCli::Manifests::ExportKparCommand::commandArguments",
+  "type": "CommandArguments"
+ },
+ "pin:n8:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Manifests::ImportKparCommand",
+  "qualifiedName": "FnCli::Manifests::ImportKparCommand::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n8:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnCli::Manifests::ImportKparCommand",
+  "qualifiedName": "FnCli::Manifests::ImportKparCommand::commandArguments",
+  "type": "CommandArguments"
+ },
+ "pin:n9:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n9:envelope": {
+  "kind": "item",
+  "name": "envelope",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+  "type": "Envelope"
+ }
+}

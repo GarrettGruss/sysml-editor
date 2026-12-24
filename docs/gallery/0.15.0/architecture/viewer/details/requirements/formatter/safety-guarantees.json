@@ -1,0 +1,300 @@
+{
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "CheckAndFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-10> SameElementIDs"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "FormatService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-10> SameElementIDs"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Formatter"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-11> Idempotent"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Formatter"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-12> FilesWithSyntaxErrorsAreNotFormatted"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "CheckAndFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-12> FilesWithSyntaxErrorsAreNotFormatted"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-07> SameLayoutAsTheEditPlanner"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Formatter"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-08> CommentsAndBodiesPreserved"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Formatter"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT-09> SameModel"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+  "kind": "part def",
+  "name": "PlanCore",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::PlanCore",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-07> SameLayoutAsTheEditPlanner"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "Lays out whole SysML or KerML texts in one style (spacing, indent, one member per line) while keeping every token, comment and quoted name; it refuses a text with syntax errors.",
+  "kind": "part def",
+  "name": "Formatter",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Formatter",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-08> CommentsAndBodiesPreserved"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-09> SameModel"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-11> Idempotent"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-12> FilesWithSyntaxErrorsAreNotFormatted"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Text that the edit planner composes for a new element SHALL already be in the formatter's layout.",
+  "kind": "requirement",
+  "name": "SameLayoutAsTheEditPlanner",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::SameLayoutAsTheEditPlanner",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanCore"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The formatter SHALL keep block comments, `doc` and `comment` bodies, textual representation bodies, strings and quoted names character for character, and `//` comments except for whitespace at their end. A comment SHALL stay after the same code token, and a comment that shares a line with code SHALL stay on that line.",
+  "kind": "requirement",
+  "name": "CommentsAndBodiesPreserved",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::CommentsAndBodiesPreserved",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Formatter"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The formatted text SHALL have the same sequence of tokens other than whitespace, comments included, and the same element tree as the input. Otherwise the formatter SHALL return the input unchanged and report an internal error.",
+  "kind": "requirement",
+  "name": "SameModel",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::SameModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Formatter"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Formatting SHALL keep the ID of every element, also of an element whose name was changed in the text since `.sysml/ids.json` was last written.",
+  "kind": "requirement",
+  "name": "SameElementIDs",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::SameElementIDs",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "CheckAndFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "FormatService"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Formatting formatted text SHALL change nothing.",
+  "kind": "requirement",
+  "name": "Idempotent",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::Idempotent",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Formatter"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The formatter SHALL NOT change a file that has a syntax error, and SHALL report it as skipped with its first error. Other files SHALL still be formatted.",
+  "kind": "requirement",
+  "name": "FilesWithSyntaxErrorsAreNotFormatted",
+  "owner": "ReqFormatter::FormatterCapability",
+  "qualifiedName": "ReqFormatter::FormatterCapability::FilesWithSyntaxErrorsAreNotFormatted",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "CheckAndFormat"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Formatter"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "check, the problem list after writing text, and fmt, which formats the project's own files. Its error helpers are shared by the other command groups.",
+  "kind": "part def",
+  "name": "CheckAndFormat",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::CheckAndFormat",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-10> SameElementIDs"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-12> FilesWithSyntaxErrorsAreNotFormatted"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Answers the formatting requests: whole file, range and project.",
+  "kind": "part def",
+  "name": "FormatService",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::FormatService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT-10> SameElementIDs"
+   }
+  ]
+ }
+}

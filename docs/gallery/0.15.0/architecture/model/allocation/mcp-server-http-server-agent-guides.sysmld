@@ -1,0 +1,357 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "McpServerStructure::McpServer",
+  "sources": [
+    "logical/structure/mcp-server.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::src_agent_tools_ui_support",
+      "x": 478,
+      "y": 864,
+      "w": 181,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::src_mcp_bridge",
+      "x": 471,
+      "y": 474,
+      "w": 113,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "PhysicalModel::src_mcp_bridge_core",
+      "x": 471,
+      "y": 302,
+      "w": 145,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "PhysicalModel::src_mcp_bridge_main",
+      "x": 471,
+      "y": 388,
+      "w": 148,
+      "h": 46
+    },
+    {
+      "id": "n14",
+      "ref": "PhysicalModel::src_mcp_discovery",
+      "x": 476,
+      "y": 540,
+      "w": 133,
+      "h": 46
+    },
+    {
+      "id": "n15",
+      "ref": "PhysicalModel::src_mcp_server",
+      "x": 476,
+      "y": 626,
+      "w": 113,
+      "h": 46
+    },
+    {
+      "id": "n16",
+      "ref": "PhysicalModel::src_mcp_tool_contract",
+      "x": 476,
+      "y": 712,
+      "w": 153,
+      "h": 46
+    },
+    {
+      "id": "n17",
+      "ref": "PhysicalModel::src_skills_bundle_generated",
+      "x": 477,
+      "y": 236,
+      "w": 185,
+      "h": 46
+    },
+    {
+      "id": "n18",
+      "ref": "PhysicalModel::src_skills_instructions",
+      "x": 477,
+      "y": 150,
+      "w": 151,
+      "h": 46
+    },
+    {
+      "id": "n2",
+      "ref": "McpServerStructure::AgentGuides",
+      "x": 20,
+      "y": 140,
+      "w": 259,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "McpServerStructure::AgentTools",
+      "x": 20,
+      "y": 837,
+      "w": 260,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "McpServerStructure::HttpServer",
+      "x": 20,
+      "y": 599,
+      "w": 258,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "McpServerStructure::NodeBridge",
+      "x": 20,
+      "y": 361,
+      "w": 253,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n6",
+      "ref": "McpServerStructure::SysmlMcpCommand",
+      "x": 20,
+      "y": 20,
+      "w": 253,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::crates__sysml_cli__mcp",
+      "x": 471,
+      "y": 47,
+      "w": 161,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "PhysicalModel::src_agent_tools",
+      "x": 478,
+      "y": 950,
+      "w": 113,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "PhysicalModel::src_agent_tools_test_support",
+      "x": 478,
+      "y": 778,
+      "w": 192,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n2:n17": {
+      "points": [
+        {
+          "x": 150,
+          "y": 240
+        },
+        {
+          "x": 150,
+          "y": 259
+        },
+        {
+          "x": 477,
+          "y": 259
+        }
+      ]
+    },
+    "d:allocation:n2:n18": {
+      "points": [
+        {
+          "x": 279,
+          "y": 173
+        },
+        {
+          "x": 477,
+          "y": 173
+        }
+      ]
+    },
+    "d:allocation:n3:n10": {
+      "points": [
+        {
+          "x": 280,
+          "y": 887
+        },
+        {
+          "x": 478,
+          "y": 887
+        }
+      ]
+    },
+    "d:allocation:n3:n8": {
+      "points": [
+        {
+          "x": 150,
+          "y": 937
+        },
+        {
+          "x": 150,
+          "y": 973
+        },
+        {
+          "x": 478,
+          "y": 973
+        }
+      ]
+    },
+    "d:allocation:n3:n9": {
+      "points": [
+        {
+          "x": 150,
+          "y": 837
+        },
+        {
+          "x": 150,
+          "y": 801
+        },
+        {
+          "x": 478,
+          "y": 801
+        }
+      ]
+    },
+    "d:allocation:n4:n14": {
+      "points": [
+        {
+          "x": 149,
+          "y": 599
+        },
+        {
+          "x": 149,
+          "y": 563
+        },
+        {
+          "x": 476,
+          "y": 563
+        }
+      ]
+    },
+    "d:allocation:n4:n15": {
+      "points": [
+        {
+          "x": 278,
+          "y": 649
+        },
+        {
+          "x": 476,
+          "y": 649
+        }
+      ]
+    },
+    "d:allocation:n4:n16": {
+      "points": [
+        {
+          "x": 149,
+          "y": 699
+        },
+        {
+          "x": 149,
+          "y": 735
+        },
+        {
+          "x": 476,
+          "y": 735
+        }
+      ]
+    },
+    "d:allocation:n5:n11": {
+      "points": [
+        {
+          "x": 147,
+          "y": 461
+        },
+        {
+          "x": 147,
+          "y": 497
+        },
+        {
+          "x": 471,
+          "y": 497
+        }
+      ]
+    },
+    "d:allocation:n5:n12": {
+      "points": [
+        {
+          "x": 147,
+          "y": 361
+        },
+        {
+          "x": 147,
+          "y": 325
+        },
+        {
+          "x": 471,
+          "y": 325
+        }
+      ]
+    },
+    "d:allocation:n5:n13": {
+      "points": [
+        {
+          "x": 273,
+          "y": 411
+        },
+        {
+          "x": 471,
+          "y": 411
+        }
+      ]
+    },
+    "d:allocation:n6:n7": {
+      "points": [
+        {
+          "x": 273,
+          "y": 70
+        },
+        {
+          "x": 471,
+          "y": 70
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of MCP server own?\nHTTP server owns 4 modules; the 3 with most entry points are shown, 1 more are in src/mcp (1).\nAgent tools owns 10 modules; the 3 with most entry points are shown, 7 more are in src/agent-tools (7).",
+    "title": "Code ownership: MCP server: HTTP server, Node bridge, SysML MCP command, Agent tools and Agent guides"
+  }
+}

@@ -1,0 +1,528 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "pressGoUp"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "parentDiagram : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "showPath : ShowDrillDownPath"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeResult"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "name": "[oneParent]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "hasParent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "openParent : NavigateDrillDown"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession",
+  "name": "[parentPicked]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "pickedParent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "openParent : NavigateDrillDown"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "pickedParent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e16": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "chooseParent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "pickedParent"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "succession",
+  "name": "[severalParents]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "hasParent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askWhichParent : NavigateDrillDown"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "succession flow",
+  "name": "parentList : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askWhichParent : NavigateDrillDown"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "chooseParent"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "goUp : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "pressGoUp"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendGoUp : PostIntentToHost"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "goUpIntent : DiagramIntent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendGoUp : PostIntentToHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "findParent : RememberDrillDownOrigin"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "findParent : RememberDrillDownOrigin"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "hasParent"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "hasParent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "openParent : NavigateDrillDown"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendPath : SendDrillDownState"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "pathAndMarks : DiagramToDraw",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendPath : SendDrillDownState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "showPath : ShowDrillDownPath"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The page sends Go Up, the extension finds where the tab came from (or the diagrams that show the owner of the root element, and asks which when there are several) and opens it with the node selected; the page shows the path again.",
+  "kind": "action def",
+  "name": "GoUpFromInsideFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow"
+ },
+ "n10": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "pressGoUp"
+   }
+  ]
+ },
+ "n11": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "pickedParent"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "n12": {
+  "kind": "decide",
+  "name": "pickedParent",
+  "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+  "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::pickedParent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "chooseParent"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "openParent : NavigateDrillDown"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The modeler picks one of the diagrams, or dismisses the list.",
+  "kind": "perform",
+  "name": "chooseParent",
+  "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::modeler::chooseParent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "pickedParent"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askWhichParent : NavigateDrillDown"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "With several parents the extension shows a list of them.",
+  "kind": "perform",
+  "name": "askWhichParent",
+  "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::host::askWhichParent",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "hasParent"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "chooseParent"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::NavigateDrillDown"
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "hasParent",
+  "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+  "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::hasParent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "askWhichParent : NavigateDrillDown"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "findParent : RememberDrillDownOrigin"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "openParent : NavigateDrillDown"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler presses Go Up in the path strip, or runs Go Up.",
+  "kind": "perform",
+  "name": "pressGoUp",
+  "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::modeler::pressGoUp",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendGoUp : PostIntentToHost"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler sees the parent diagram with the node selected, or the message that this diagram has no parent.",
+  "kind": "perform",
+  "name": "seeResult",
+  "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::modeler::seeResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "hasParent"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "showPath : ShowDrillDownPath"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The page sends Go Up.",
+  "kind": "perform",
+  "name": "sendGoUp",
+  "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow::page",
+  "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::page::sendGoUp",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "findParent : RememberDrillDownOrigin"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "pressGoUp"
+   }
+  ],
+  "type": "FnDiagramWebview::Page::PostIntentToHost"
+ },
+ "n6": {
+  "documentation": "The page shows the path of the parent.",
+  "kind": "perform",
+  "name": "showPath",
+  "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow::page",
+  "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::page::showPath",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeResult"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendPath : SendDrillDownState"
+   }
+  ],
+  "type": "FnDiagramWebview::PanelContent::ShowDrillDownPath"
+ },
+ "n7": {
+  "documentation": "The extension looks up the origin remembered for this tab: the diagram and the node it was opened from; without one it looks for the diagrams above this one.",
+  "kind": "perform",
+  "name": "findParent",
+  "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::host::findParent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "hasParent"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendGoUp : PostIntentToHost"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::RememberDrillDownOrigin"
+ },
+ "n8": {
+  "documentation": "The extension shows the parent diagram, with the node selected, or opens it first.",
+  "kind": "perform",
+  "name": "openParent",
+  "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::host::openParent",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "hasParent"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "pickedParent"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "sendPath : SendDrillDownState"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::NavigateDrillDown"
+ },
+ "n9": {
+  "documentation": "The extension tells the page the path of the parent diagram.",
+  "kind": "perform",
+  "name": "sendPath",
+  "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow::host",
+  "qualifiedName": "FlowDiagramAuthoring::GoUpFromInsideFlow::host::sendPath",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "openParent : NavigateDrillDown"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "showPath : ShowDrillDownPath"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::DiagramEditing::SendDrillDownState"
+ },
+ "pin:n5:diagramIntent": {
+  "kind": "item",
+  "name": "diagramIntent",
+  "owner": "FnDiagramWebview::Page::PostIntentToHost",
+  "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+  "type": "InterfacesL1::DiagramIntent"
+ },
+ "pin:n6:panelState": {
+  "kind": "item",
+  "name": "panelState",
+  "owner": "FnDiagramWebview::PanelContent::ShowDrillDownPath",
+  "qualifiedName": "FnDiagramWebview::PanelContent::ShowDrillDownPath::panelState",
+  "type": "PanelState"
+ },
+ "pin:n9:diagramViewModel": {
+  "kind": "item",
+  "name": "diagramViewModel",
+  "owner": "FnExtensionHostDiagram::DiagramEditing::SendDrillDownState",
+  "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::SendDrillDownState::diagramViewModel",
+  "type": "InterfacesL1::DiagramToDraw"
+ }
+}

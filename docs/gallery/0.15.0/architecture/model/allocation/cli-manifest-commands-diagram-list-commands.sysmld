@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "CliStructure::Cli",
+  "sources": [
+    "logical/structure/cli.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "CliStructure::DiagramListCommands",
+      "x": 20,
+      "y": 182,
+      "w": 258,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "CliStructure::ManifestCommands",
+      "x": 20,
+      "y": 20,
+      "w": 248,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "PhysicalModel::crates__sysml_cli__diagram_check_cmd",
+      "x": 476,
+      "y": 193,
+      "w": 255,
+      "h": 46
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::crates__sysml_cli__diagrams_cmd",
+      "x": 476,
+      "y": 279,
+      "w": 221,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::crates__sysml_cli__project_cmd",
+      "x": 466,
+      "y": 30,
+      "w": 208,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::crates__sysml_cli__extension_init",
+      "x": 466,
+      "y": 116,
+      "w": 217,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n2:n4": {
+      "points": [
+        {
+          "x": 278,
+          "y": 216
+        },
+        {
+          "x": 476,
+          "y": 216
+        }
+      ]
+    },
+    "d:allocation:n2:n5": {
+      "points": [
+        {
+          "x": 149,
+          "y": 282
+        },
+        {
+          "x": 149,
+          "y": 302
+        },
+        {
+          "x": 476,
+          "y": 302
+        }
+      ]
+    },
+    "d:allocation:n3:n6": {
+      "points": [
+        {
+          "x": 268,
+          "y": 53
+        },
+        {
+          "x": 466,
+          "y": 53
+        }
+      ]
+    },
+    "d:allocation:n3:n7": {
+      "points": [
+        {
+          "x": 144,
+          "y": 120
+        },
+        {
+          "x": 144,
+          "y": 139
+        },
+        {
+          "x": 466,
+          "y": 139
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of CLI own?",
+    "title": "Code ownership: CLI: Manifest commands and Diagram list commands"
+  }
+}

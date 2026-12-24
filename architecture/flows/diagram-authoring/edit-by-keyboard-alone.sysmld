@@ -107,7 +107,7 @@
       "id": "n6",
       "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page::enterMode",
       "x": 521,
-      "y": 356,
+      "y": 522,
       "w": 258,
       "h": 132,
       "parent": "n1"
@@ -116,7 +116,7 @@
       "id": "n7",
       "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page::sayFocus",
       "x": 523,
-      "y": 528,
+      "y": 356,
       "w": 253,
       "h": 126,
       "parent": "n1"
@@ -263,33 +263,17 @@
       ]
     },
     {
-      "id": "e2",
-      "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::key",
-      "source": "n3",
-      "target": "n5",
-      "points": [
-        {
-          "x": 396,
-          "y": 262
-        },
-        {
-          "x": 544,
-          "y": 262
-        }
-      ]
-    },
-    {
-      "id": "e3",
+      "id": "e16",
       "locator": {
         "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow",
         "kind": "succession",
         "ends": [
           "page.resolveKey",
-          "page.enterMode"
+          "page.sayFocus"
         ]
       },
       "source": "n5",
-      "target": "n6",
+      "target": "n7",
       "points": [
         {
           "x": 669.5,
@@ -302,39 +286,39 @@
       ]
     },
     {
-      "id": "e4",
-      "locator": {
-        "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow",
-        "kind": "succession",
-        "ends": [
-          "page.enterMode",
-          "page.sayFocus"
-        ]
-      },
-      "source": "n6",
-      "target": "n7",
-      "points": [
-        {
-          "x": 669.5,
-          "y": 508
-        },
-        {
-          "x": 669.5,
-          "y": 548
-        }
-      ]
-    },
-    {
-      "id": "e5",
+      "id": "e17",
       "locator": {
         "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow",
         "kind": "succession",
         "ends": [
           "page.sayFocus",
-          "page.sendEdit"
+          "page.enterMode"
         ]
       },
       "source": "n7",
+      "target": "n6",
+      "points": [
+        {
+          "x": 669.5,
+          "y": 502
+        },
+        {
+          "x": 669.5,
+          "y": 542
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow",
+        "kind": "succession",
+        "ends": [
+          "page.enterMode",
+          "page.sendEdit"
+        ]
+      },
+      "source": "n6",
       "target": "n8",
       "points": [
         {
@@ -344,6 +328,22 @@
         {
           "x": 669.5,
           "y": 714
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::key",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 396,
+          "y": 262
+        },
+        {
+          "x": 544,
+          "y": 262
         }
       ]
     },

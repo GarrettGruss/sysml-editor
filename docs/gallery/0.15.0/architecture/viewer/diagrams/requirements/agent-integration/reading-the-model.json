@@ -1,0 +1,380 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 152,
+     "y": 447
+    },
+    {
+     "x": 152,
+     "y": 738
+    },
+    {
+     "x": 472,
+     "y": 738
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 150,
+     "y": 145
+    },
+    {
+     "x": 150,
+     "y": 316
+    },
+    {
+     "x": 472,
+     "y": 316
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n17"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 367
+    },
+    {
+     "x": 472,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n17"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 264,
+     "y": 447
+    },
+    {
+     "x": 264,
+     "y": 585
+    },
+    {
+     "x": 472,
+     "y": 585
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 422
+    },
+    {
+     "x": 599,
+     "y": 422
+    },
+    {
+     "x": 599,
+     "y": 440
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 264,
+     "y": 145
+    },
+    {
+     "x": 264,
+     "y": 210
+    },
+    {
+     "x": 472,
+     "y": 210
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 70
+    },
+    {
+     "x": 472,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n13"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about reading the model (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+  "title": "Agent integration: reading the model"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Agent tools SHALL include tools to list SysML files, browse the element hierarchy, and get an element's details (kind, qualified name, type, multiplicity, documentation, owned members, relationships, source location) as structured JSON.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 472,
+    "y": 688
+   },
+   "id": "n1",
+   "keyword": "«requirement»",
+   "label": "<AGI-03> ReadModelStructure",
+   "props": {
+    "documentation": "Agent tools SHALL include tools to list SysML files, browse the element hierarchy, and get an element's details (kind, qualified name, type, multiplicity, documentation, owned members, relationships, source location) as structured JSON.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ReadModelStructure",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure",
+    "shortName": "AGI-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml_get_element` SHALL report the relationships of an element and, for a usage, its inherited features with their declaring definition.",
+   "geometry": {
+    "h": 84,
+    "w": 401,
+    "x": 472,
+    "y": 564
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<AGI-38> ElementReadReportsRelationshipsAndInheritedFeatures",
+   "props": {
+    "documentation": "`sysml_get_element` SHALL report the relationships of an element and, for a usage, its inherited features with their declaring definition.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ElementReadReportsRelationshipsAndInheritedFeatures",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ElementReadReportsRelationshipsAndInheritedFeatures",
+    "shortName": "AGI-38"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Agent read tools SHALL report the direction (`in`, `out`, `inout`) of features.",
+   "geometry": {
+    "h": 84,
+    "w": 253,
+    "x": 472,
+    "y": 440
+   },
+   "id": "n11",
+   "keyword": "«requirement»",
+   "label": "<AGI-19> FeatureDirectionInReadTools",
+   "props": {
+    "documentation": "Agent read tools SHALL report the direction (`in`, `out`, `inout`) of features.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FeatureDirectionInReadTools",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::FeatureDirectionInReadTools",
+    "shortName": "AGI-19"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Agent tools SHALL include a tool that returns the document view of a package as Markdown (headings with generated numbers, table of contents, paragraphs, requirement items, appendices), with each heading and requirement annotated by its qualified name.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 472,
+    "y": 160
+   },
+   "id": "n12",
+   "keyword": "«requirement»",
+   "label": "<AGI-15> ReadRequirementsDocument",
+   "props": {
+    "documentation": "Agent tools SHALL include a tool that returns the document view of a package as Markdown (headings with generated numbers, table of contents, paragraphs, requirement items, appendices), with each heading and requirement annotated by its qualified name.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ReadRequirementsDocument",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ReadRequirementsDocument",
+    "shortName": "AGI-15"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent tool `sysml_read_verification_matrix` SHALL return the matrix for a scope with the same rows, columns, and status as the editor.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 472,
+    "y": 20
+   },
+   "id": "n13",
+   "keyword": "«requirement»",
+   "label": "<AGI-20> ReadVerificationMatrixTool",
+   "props": {
+    "documentation": "The agent tool `sysml_read_verification_matrix` SHALL return the matrix for a scope with the same rows, columns, and status as the editor.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ReadVerificationMatrixTool",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::ReadVerificationMatrixTool",
+    "shortName": "AGI-20"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml_get_element` SHALL return, for each annotation of the element, its name and its values, and for each attribute that the element gives a value, the name and the value. Text values SHALL be returned without quotation marks and escapes.",
+   "geometry": {
+    "h": 100,
+    "w": 337,
+    "x": 472,
+    "y": 300
+   },
+   "id": "n17",
+   "keyword": "«requirement»",
+   "label": "<AGI-49> MetadataAndAttributeValuesInElementDetails",
+   "props": {
+    "documentation": "`sysml_get_element` SHALL return, for each annotation of the element, its name and its values, and for each attribute that the element gives a value, the name and the value. Text values SHALL be returned without quotation marks and escapes.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "MetadataAndAttributeValuesInElementDetails",
+    "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability::MetadataAndAttributeValuesInElementDetails",
+    "shortName": "AGI-49"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The requirements tools and the requirements model they read: a package as a specification document, creating a requirement, the verification matrix and the Markdown export of a requirements package.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 45
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "RequirementsTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The requirements tools and the requirements model they read: a package as a specification document, creating a requirement, the verification matrix and the Markdown export of a requirements package.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsTools",
+    "qualifiedName": "RustCoreEditStructure::RequirementsTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 23,
+    "y": 347
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "ToolDispatch",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ToolDispatch",
+    "qualifiedName": "RustCoreEditStructure::ToolDispatch"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure"
+}

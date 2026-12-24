@@ -1,0 +1,97 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "assistNavigationCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "assist : Assist"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "navigation : Navigation"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "checkReportValidatorCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkReport : CheckReport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "validator : Validator"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Answers questions about the model: problems, definitions, references, hover text and completions.",
+  "kind": "part def",
+  "name": "Analysis",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Analysis"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "validator",
+  "owner": "RustCoreStructure::Analysis",
+  "qualifiedName": "RustCoreStructure::Analysis::validator",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "checkReport : CheckReport"
+   }
+  ],
+  "type": "Validator"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "checkReport",
+  "owner": "RustCoreStructure::Analysis",
+  "qualifiedName": "RustCoreStructure::Analysis::checkReport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "validator : Validator"
+   }
+  ],
+  "type": "CheckReport"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "navigation",
+  "owner": "RustCoreStructure::Analysis",
+  "qualifiedName": "RustCoreStructure::Analysis::navigation",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "assist : Assist"
+   }
+  ],
+  "type": "Navigation"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "assist",
+  "owner": "RustCoreStructure::Analysis",
+  "qualifiedName": "RustCoreStructure::Analysis::assist",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "navigation : Navigation"
+   }
+  ],
+  "type": "Assist"
+ }
+}

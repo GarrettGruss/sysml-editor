@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowTextEditing::RenameInTextEditorSequence",
+  "sources": [
+    "logical/flows/text-editing.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowTextEditing::RenameInTextEditorSequence"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowTextEditing::RenameInTextEditorSequence::host"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowTextEditing::RenameInTextEditorSequence::server"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowTextEditing::RenameInTextEditorSequence::core"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowTextEditing::RenameInTextEditorSequence::renameRequest",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowTextEditing::RenameInTextEditorSequence::namePosition",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowTextEditing::RenameInTextEditorSequence::renameEdits",
+      "source": "n4",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowTextEditing::RenameInTextEditorSequence::workspaceEdit",
+      "source": "n3",
+      "target": "n2"
+    }
+  ],
+  "frame": {
+    "kind": "sd",
+    "legend": "The modeler presses F2 on a name in the text, types the new name, and the element and every reference to it are renamed in all files, which are saved.  A rename that would change what a reference means is refused with a message.",
+    "title": "Sequence: Rename in text editor"
+  }
+}

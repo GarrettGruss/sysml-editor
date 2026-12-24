@@ -1,0 +1,794 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1032,
+     "y": 160
+    },
+    {
+     "x": 1048,
+     "y": 160
+    },
+    {
+     "x": 1048,
+     "y": 1454
+    },
+    {
+     "x": 1264,
+     "y": 1454
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 210
+    },
+    {
+     "x": 613,
+     "y": 210
+    },
+    {
+     "x": 613,
+     "y": 137
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1032,
+     "y": 117.33
+    },
+    {
+     "x": 1088,
+     "y": 117.33
+    },
+    {
+     "x": 1088,
+     "y": 894
+    },
+    {
+     "x": 1264,
+     "y": 894
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1032,
+     "y": 96
+    },
+    {
+     "x": 1108,
+     "y": 96
+    },
+    {
+     "x": 1108,
+     "y": 614
+    },
+    {
+     "x": 1264,
+     "y": 614
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1032,
+     "y": 85.33
+    },
+    {
+     "x": 1118,
+     "y": 85.33
+    },
+    {
+     "x": 1118,
+     "y": 474
+    },
+    {
+     "x": 1264,
+     "y": 474
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e17",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1032,
+     "y": 138.67
+    },
+    {
+     "x": 1068,
+     "y": 138.67
+    },
+    {
+     "x": 1068,
+     "y": 1174
+    },
+    {
+     "x": 1264,
+     "y": 1174
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e18",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 70
+    },
+    {
+     "x": 470,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1032,
+     "y": 106.67
+    },
+    {
+     "x": 1098,
+     "y": 106.67
+    },
+    {
+     "x": 1098,
+     "y": 754
+    },
+    {
+     "x": 1264,
+     "y": 754
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1032,
+     "y": 74.67
+    },
+    {
+     "x": 1128,
+     "y": 74.67
+    },
+    {
+     "x": 1128,
+     "y": 334
+    },
+    {
+     "x": 1264,
+     "y": 334
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1032,
+     "y": 64
+    },
+    {
+     "x": 1138,
+     "y": 64
+    },
+    {
+     "x": 1138,
+     "y": 181
+    },
+    {
+     "x": 1264,
+     "y": 181
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1032,
+     "y": 149.33
+    },
+    {
+     "x": 1058,
+     "y": 149.33
+    },
+    {
+     "x": 1058,
+     "y": 1297
+    },
+    {
+     "x": 1264,
+     "y": 1297
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1032,
+     "y": 1331
+    },
+    {
+     "x": 1264,
+     "y": 1331
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1032,
+     "y": 128
+    },
+    {
+     "x": 1078,
+     "y": 128
+    },
+    {
+     "x": 1078,
+     "y": 1034
+    },
+    {
+     "x": 1264,
+     "y": 1034
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 905,
+     "y": 62
+    },
+    {
+     "x": 905,
+     "y": 45
+    },
+    {
+     "x": 1264,
+     "y": 45
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n8"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about the tree and what it shows (model tree view), and which parts do it?\nMTV: The Model tree view of the workspace: browsing, selecting, and acting on elements and files.",
+  "title": "Model tree view: the tree and what it shows"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The `sysml.tree.*` settings SHALL turn on and off in the tree the standard libraries, user libraries, root namespaces, memberships and expression internals, and the tree SHALL have a Libraries category whose elements are read-only.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 1264,
+    "y": 844
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<MTV-22> TreeFiltersAndLibraries",
+   "props": {
+    "documentation": "The `sysml.tree.*` settings SHALL turn on and off in the tree the standard libraries, user libraries, root namespaces, memberships and expression internals, and the tree SHALL have a Libraries category whose elements are read-only.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TreeFiltersAndLibraries",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::TreeFiltersAndLibraries",
+    "shortName": "MTV-22"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "With `sysml.tree.structure` on (off by default), the tree SHALL show branches for a definition's specializations and usages, a usage's type chain and inherited features, and a \"Related elements\" branch. Selecting an entry SHALL open its text.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 1264,
+    "y": 564
+   },
+   "id": "n11",
+   "keyword": "«requirement»",
+   "label": "<MTV-24> InheritanceAndStructureTrees",
+   "props": {
+    "documentation": "With `sysml.tree.structure` on (off by default), the tree SHALL show branches for a definition's specializations and usages, a usage's type chain and inherited features, and a \"Related elements\" branch. Selecting an entry SHALL open its text.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "InheritanceAndStructureTrees",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::InheritanceAndStructureTrees",
+    "shortName": "MTV-24"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tree SHALL offer sort order, qualified names and a relations branch as persisted settings that refresh the tree at once.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 1264,
+    "y": 424
+   },
+   "id": "n12",
+   "keyword": "«requirement»",
+   "label": "<MTV-25> TreeOptions",
+   "props": {
+    "documentation": "The tree SHALL offer sort order, qualified names and a relations branch as persisted settings that refresh the tree at once.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TreeOptions",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::TreeOptions",
+    "shortName": "MTV-25"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tree SHALL show expression text on attributes, constraints, successions and transitions, and hide expression internals by default.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 1264,
+    "y": 1124
+   },
+   "id": "n13",
+   "keyword": "«requirement»",
+   "label": "<MTV-26> ExpressionsInTheTree",
+   "props": {
+    "documentation": "The tree SHALL show expression text on attributes, constraints, successions and transitions, and hide expression internals by default.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ExpressionsInTheTree",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::ExpressionsInTheTree",
+    "shortName": "MTV-26"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 24,
+    "y": 160
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "Activation",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Activation",
+    "qualifiedName": "ExtensionHostStructure::Activation"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The client's copy of the server's element model, one index per project, read by the tree, the Properties panel and the diagram, requirements and DoDAF code. It also holds the request adapters for model/tree, model/element and model/validate, which only tests use.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 775,
+    "y": 1281
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "ModelMirror",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The client's copy of the server's element model, one index per project, read by the tree, the Properties panel and the diagram, requirements and DoDAF code. It also holds the request adapters for model/tree, model/element and model/validate, which only tests use.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelMirror",
+    "qualifiedName": "ExtensionHostStructure::ModelMirror"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Model view: maps the model to tree nodes, filters and sorts them, shows inheritance, structure and related branches and project roots, searches, moves by drop, offers dragged elements to diagrams and keeps the selection across refreshes.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 777,
+    "y": 62
+   },
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "ModelTreeView",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Model view: maps the model to tree nodes, filters and sorts them, shows inheritance, structure and related branches and project roots, searches, moves by drop, offers dragged elements to diagrams and keeps the selection across refreshes.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelTreeView",
+    "qualifiedName": "ExtensionHostStructure::ModelTreeView"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Where the user goes between diagrams: the back and forward history, the origin of each drill-down tab, the index of the diagram files of the workspace and the following of selections between the tree and the open diagrams.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n17",
+   "keyword": "«part def»",
+   "label": "DiagramNavigation",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Where the user goes between diagrams: the back and forward history, the origin of each drill-down tab, the index of the diagram files of the workspace and the following of selections between the tree and the open diagrams.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramNavigation",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramNavigation"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension SHALL contribute a VS Code native tree view (not a webview) rooted at the workspace folders, showing folders, then files, then their contents. A filter in the view's title bar, remembered per workspace, SHALL switch between three views that all keep the folder structure: Elements (the default), which shows `.sysml` files and the ownership hierarchy of their elements; Diagrams, which shows `.sysmld` diagram files; and All, which shows both.",
+   "geometry": {
+    "h": 100,
+    "w": 271,
+    "x": 1264,
+    "y": 1404
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<MTV-01> NativeTreeViewOfModelHierarchy",
+   "props": {
+    "documentation": "The extension SHALL contribute a VS Code native tree view (not a webview) rooted at the workspace folders, showing folders, then files, then their contents. A filter in the view's title bar, remembered per workspace, SHALL switch between three views that all keep the folder structure: Elements (the default), which shows `.sysml` files and the ownership hierarchy of their elements; Diagrams, which shows `.sysmld` diagram files; and All, which shows both.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NativeTreeViewOfModelHierarchy",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::NativeTreeViewOfModelHierarchy",
+    "shortName": "MTV-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "In every view the tree SHALL show each workspace folder that is not hidden (dot folder) and not excluded by `files.exclude` or `sysml.exclude`, also one with no file of the kind the view shows. Such a folder SHALL have a dimmed icon and the description \"no SysML files\", \"no diagrams\" (Diagrams view) or \"no SysML files or diagrams\" (All view); expanding it SHALL show only its subfolders, marked the same way. Folders appear before files, each sorted by name.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 1264,
+    "y": 704
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<MTV-02> FoldersWithoutSysMLFiles",
+   "props": {
+    "documentation": "In every view the tree SHALL show each workspace folder that is not hidden (dot folder) and not excluded by `files.exclude` or `sysml.exclude`, also one with no file of the kind the view shows. Such a folder SHALL have a dimmed icon and the description \"no SysML files\", \"no diagrams\" (Diagrams view) or \"no SysML files or diagrams\" (All view); expanding it SHALL show only its subfolders, marked the same way. Folders appear before files, each sorted by name.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FoldersWithoutSysMLFiles",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::FoldersWithoutSysMLFiles",
+    "shortName": "MTV-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Each tree item SHALL show the element's declared name (or short name / `<unnamed>` when absent), an icon distinguishing its kind (e.g. package, part def, part, port, action, requirement, connection), and a description showing its type (e.g. `: Engine`) when it is a typed usage.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 1264,
+    "y": 284
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<MTV-03> ElementPresentation",
+   "props": {
+    "documentation": "Each tree item SHALL show the element's declared name (or short name / `<unnamed>` when absent), an icon distinguishing its kind (e.g. package, part def, part, port, action, requirement, connection), and a description showing its type (e.g. `: Engine`) when it is a typed usage.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ElementPresentation",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::ElementPresentation",
+    "shortName": "MTV-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Selecting a tree item SHALL offer navigation to the element's declaration in the text editor.",
+   "geometry": {
+    "h": 84,
+    "w": 258,
+    "x": 1264,
+    "y": 160
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<MTV-04> NavigationFromTree",
+   "props": {
+    "documentation": "Selecting a tree item SHALL offer navigation to the element's declaration in the text editor.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NavigationFromTree",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::NavigationFromTree",
+    "shortName": "MTV-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tree SHALL refresh affected nodes when any `.sysml` file changes (from text edits, diagram edits, or file system changes) without collapsing unaffected expanded nodes.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 1264,
+    "y": 1264
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<MTV-05> TreeReflectsModelChanges",
+   "props": {
+    "documentation": "The tree SHALL refresh affected nodes when any `.sysml` file changes (from text edits, diagram edits, or file system changes) without collapsing unaffected expanded nodes.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TreeReflectsModelChanges",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::TreeReflectsModelChanges",
+    "shortName": "MTV-05"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "While `sysml.tree.followCursor` is on (the default), moving the cursor onto a declaration in the text editor SHALL reveal and select the corresponding tree node.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 1264,
+    "y": 984
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<MTV-06> TreeAndTextSelectionSync",
+   "props": {
+    "documentation": "While `sysml.tree.followCursor` is on (the default), moving the cursor onto a declaration in the text editor SHALL reveal and select the corresponding tree node.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TreeAndTextSelectionSync",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::TreeAndTextSelectionSync",
+    "shortName": "MTV-06"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Diagrams view SHALL keep its list of `.sysmld` files current from file-system events, and SHALL NOT periodically search the whole workspace. Because file watchers can miss changes inside a folder created moments earlier, the extension SHALL re-read only a newly created folder a small number of times over the following seconds, then stop.",
+   "geometry": {
+    "h": 100,
+    "w": 389,
+    "x": 1264,
+    "y": 20
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<MTV-07> DiagramListKeptCurrentWithoutPollingTheWorkspace",
+   "props": {
+    "documentation": "The Diagrams view SHALL keep its list of `.sysmld` files current from file-system events, and SHALL NOT periodically search the whole workspace. Because file watchers can miss changes inside a folder created moments earlier, the extension SHALL re-read only a newly created folder a small number of times over the following seconds, then stop.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramListKeptCurrentWithoutPollingTheWorkspace",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::DiagramListKeptCurrentWithoutPollingTheWorkspace",
+    "shortName": "MTV-07"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Selecting a tree item SHALL select its node in each open diagram that shows it, without saving layout, while `sysml.tree.selectInDiagrams` is on (the default). A selection that the tree restores after a refresh, or that a slow reveal makes, SHALL NOT replace a newer selection of the user in a diagram or in the tree.",
+   "geometry": {
+    "h": 100,
+    "w": 285,
+    "x": 470,
+    "y": 37
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<MTV-21> SelectionFollowsIntoOpenDiagrams",
+   "props": {
+    "documentation": "Selecting a tree item SHALL select its node in each open diagram that shows it, without saving layout, while `sysml.tree.selectInDiagrams` is on (the default). A selection that the tree restores after a refresh, or that a slow reveal makes, SHALL NOT replace a newer selection of the user in a diagram or in the tree.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SelectionFollowsIntoOpenDiagrams",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::SelectionFollowsIntoOpenDiagrams",
+    "shortName": "MTV-21"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqModelTreeView::ModelTreeViewCapability"
+}

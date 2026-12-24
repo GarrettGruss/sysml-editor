@@ -1,0 +1,783 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 866,
+     "y": 317
+    },
+    {
+     "x": 866,
+     "y": 261
+    },
+    {
+     "x": 1186,
+     "y": 261
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 994,
+     "y": 210
+    },
+    {
+     "x": 1186,
+     "y": 210
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 994,
+     "y": 383
+    },
+    {
+     "x": 1186,
+     "y": 383
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 994,
+     "y": 231
+    },
+    {
+     "x": 1024,
+     "y": 231
+    },
+    {
+     "x": 1024,
+     "y": 350
+    },
+    {
+     "x": 1186,
+     "y": 350
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 923
+    },
+    {
+     "x": 469,
+     "y": 923
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e17",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 150,
+     "y": 817
+    },
+    {
+     "x": 150,
+     "y": 873
+    },
+    {
+     "x": 469,
+     "y": 873
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e18",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 1080
+    },
+    {
+     "x": 469,
+     "y": 1080
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e19",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 974
+    },
+    {
+     "x": 595,
+     "y": 974
+    },
+    {
+     "x": 595,
+     "y": 1005
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e20",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 261,
+     "y": 817
+    },
+    {
+     "x": 261,
+     "y": 833
+    },
+    {
+     "x": 737,
+     "y": 833
+    },
+    {
+     "x": 737,
+     "y": 1055
+    },
+    {
+     "x": 721,
+     "y": 1055
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 261,
+     "y": 717
+    },
+    {
+     "x": 261,
+     "y": 627
+    },
+    {
+     "x": 469,
+     "y": 627
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 767
+    },
+    {
+     "x": 469,
+     "y": 767
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 150,
+     "y": 717
+    },
+    {
+     "x": 150,
+     "y": 487
+    },
+    {
+     "x": 469,
+     "y": 487
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 70
+    },
+    {
+     "x": 472,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 994,
+     "y": 184
+    },
+    {
+     "x": 1010,
+     "y": 184
+    },
+    {
+     "x": 1010,
+     "y": 103
+    },
+    {
+     "x": 1186,
+     "y": 103
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 994,
+     "y": 70
+    },
+    {
+     "x": 1186,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about command and editor (formatter), and which parts do it?\nFMT: The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning.",
+  "title": "Formatter: command and editor"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A project SHALL be able to set `[format] check` in `sysml.toml` to `\"off\"`, `\"hint\"`, `\"warn\"` or `\"error\"`, and drift SHALL then be left out or counted at that level.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 469,
+    "y": 1005
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<FMT-22> DriftLevel",
+   "props": {
+    "documentation": "A project SHALL be able to set `[format] check` in `sysml.toml` to `\"off\"`, `\"hint\"`, `\"warn\"` or `\"error\"`, and drift SHALL then be left out or counted at that level.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DriftLevel",
+    "qualifiedName": "ReqFormatter::FormatterCapability::DriftLevel",
+    "shortName": "FMT-22"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "check, the problem list after writing text, and fmt, which formats the project's own files. Its error helpers are shared by the other command groups.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 22,
+    "y": 717
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "CheckAndFormat",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "check, the problem list after writing text, and fmt, which formats the project's own files. Its error helpers are shared by the other command groups.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "CheckAndFormat",
+    "qualifiedName": "CliStructure::CheckAndFormat"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "Dispatch",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Dispatch",
+    "qualifiedName": "CliStructure::Dispatch"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 740,
+    "y": 20
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "Activation",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Activation",
+    "qualifiedName": "ExtensionHostStructure::Activation"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Sends edit intents to the server as plan requests, saves renamed files, formats the project, brings open documents up to date with disk, tells the user about changes on disk and says which workspace files belong to the model.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 737,
+    "y": 317
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "EditRequests",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Sends edit intents to the server as plan requests, saves renamed files, formats the project, brings open documents up to date with disk, tells the user about changes on disk and says which workspace files belong to the model.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EditRequests",
+    "qualifiedName": "ExtensionHostStructure::EditRequests"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Answers the formatting requests: whole file, range and project.",
+   "geometry": {
+    "h": 84,
+    "w": 253,
+    "x": 741,
+    "y": 168
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "FormatService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Answers the formatting requests: whole file, range and project.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "FormatService",
+    "qualifiedName": "LanguageServerStructure::FormatService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Builds the one problem list an author reads after writing text: validation, the rule that a usage must not change an inherited feature, duplicate and shadowed names across files, DoDAF plan gaps, rename hints and layout drift, each problem with a fix hint.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 890
+   },
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "CheckReport",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Builds the one problem list an author reads after writing text: validation, the rule that a usage must not change an inherited feature, duplicate and shadowed names across files, DoDAF plan gaps, rename hints and layout drift, each problem with a fix hint.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "CheckReport",
+    "qualifiedName": "RustCoreStructure::CheckReport"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Parses and checks sysml.toml, reads and writes sysml.lock with content hashes, and checks and writes what the init of an extension plans.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 30,
+    "y": 1030
+   },
+   "id": "n17",
+   "keyword": "«part def»",
+   "label": "Manifest",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Parses and checks sysml.toml, reads and writes sysml.lock with content hashes, and checks and writes what the init of an extension plans.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Manifest",
+    "qualifiedName": "RustCoreStructure::Manifest"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The CLI SHALL provide `sysml fmt [PATHS]`, which rewrites the project's own files that differ and reports the counts of checked, changed and skipped files. It SHALL exit with 1 when a file was skipped. Dependencies, the standard library and files outside the project's scope SHALL NOT be written.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 469,
+    "y": 577
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<FMT-13> FormatCommand",
+   "props": {
+    "documentation": "The CLI SHALL provide `sysml fmt [PATHS]`, which rewrites the project's own files that differ and reports the counts of checked, changed and skipped files. It SHALL exit with 1 when a file was skipped. Dependencies, the standard library and files outside the project's scope SHALL NOT be written.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FormatCommand",
+    "qualifiedName": "ReqFormatter::FormatterCapability::FormatCommand",
+    "shortName": "FMT-13"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml fmt --check` SHALL write nothing, list the files that would change, and exit with 1 when any would change or was skipped.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 469,
+    "y": 717
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<FMT-14> CheckMode",
+   "props": {
+    "documentation": "`sysml fmt --check` SHALL write nothing, list the files that would change, and exit with 1 when any would change or was skipped.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CheckMode",
+    "qualifiedName": "ReqFormatter::FormatterCapability::CheckMode",
+    "shortName": "FMT-14"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml fmt --stdin` SHALL read one text from standard input and write the formatted text to standard output, writing no file.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 469,
+    "y": 437
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<FMT-15> StandardInput",
+   "props": {
+    "documentation": "`sysml fmt --stdin` SHALL read one text from standard input and write the formatted text to standard output, writing no file.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "StandardInput",
+    "qualifiedName": "ReqFormatter::FormatterCapability::StandardInput",
+    "shortName": "FMT-15"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml format`, with or without `--check` or `--write`, SHALL keep working as another name of `sysml fmt`.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 472,
+    "y": 20
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<FMT-16> ExistingCommandName",
+   "props": {
+    "documentation": "`sysml format`, with or without `--check` or `--write`, SHALL keep working as another name of `sysml fmt`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ExistingCommandName",
+    "qualifiedName": "ReqFormatter::FormatterCapability::ExistingCommandName",
+    "shortName": "FMT-16"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Format Document, Format Selection and `editor.formatOnSave` SHALL work for the project's own `.sysml` and `.kerml` files. Files of dependencies and libraries SHALL NOT be changed. The extension SHALL NOT turn format on save on by default.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 1186,
+    "y": 37
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<FMT-17> EditorFormatting",
+   "props": {
+    "documentation": "Format Document, Format Selection and `editor.formatOnSave` SHALL work for the project's own `.sysml` and `.kerml` files. Files of dependencies and libraries SHALL NOT be changed. The extension SHALL NOT turn format on save on by default.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "EditorFormatting",
+    "qualifiedName": "ReqFormatter::FormatterCapability::EditorFormatting",
+    "shortName": "FMT-17"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension SHALL offer a command that formats every file of the current project that differs, as one edit that can be undone, saves them, and reports how many files changed and how many were skipped for syntax errors.",
+   "geometry": {
+    "h": 100,
+    "w": 271,
+    "x": 1186,
+    "y": 177
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<FMT-18> FormatAWholeProjectInTheEditor",
+   "props": {
+    "documentation": "The extension SHALL offer a command that formats every file of the current project that differs, as one edit that can be undone, saves them, and reports how many files changed and how many were skipped for syntax errors.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FormatAWholeProjectInTheEditor",
+    "qualifiedName": "ReqFormatter::FormatterCapability::FormatAWholeProjectInTheEditor",
+    "shortName": "FMT-18"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension SHALL offer a command that lists the files of the current project that formatting would change, and the files skipped for syntax errors, and changes nothing.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 1186,
+    "y": 317
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<FMT-19> ListFilesToFormatInTheEditor",
+   "props": {
+    "documentation": "The extension SHALL offer a command that lists the files of the current project that formatting would change, and the files skipped for syntax errors, and changes nothing.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ListFilesToFormatInTheEditor",
+    "qualifiedName": "ReqFormatter::FormatterCapability::ListFilesToFormatInTheEditor",
+    "shortName": "FMT-19"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml check` SHALL report each file that `sysml fmt` would change as a hint `format-drift` that names the command to run. A hint SHALL NOT change the exit code of `sysml check`, with or without `--strict`.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 469,
+    "y": 857
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<FMT-21> FormattingDriftReport",
+   "props": {
+    "documentation": "`sysml check` SHALL report each file that `sysml fmt` would change as a hint `format-drift` that names the command to run. A hint SHALL NOT change the exit code of `sysml check`, with or without `--strict`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FormattingDriftReport",
+    "qualifiedName": "ReqFormatter::FormatterCapability::FormattingDriftReport",
+    "shortName": "FMT-21"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqFormatter::FormatterCapability"
+}

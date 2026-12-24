@@ -1,0 +1,138 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which capabilities does the editor need to have in the area diagram editor?\nOpen a capability to see its requirements and the parts that satisfy them.",
+  "title": "Map: what is required, diagram editor"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<ACC> AccessibilityCapability",
+   "props": {
+    "documentation": "The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AccessibilityCapability",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability",
+    "shortName": "ACC"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 20,
+    "y": 160
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<DED> DiagramEditorCapability",
+   "props": {
+    "documentation": "The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramEditorCapability",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability",
+    "shortName": "DED"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The .sysmld diagram file format and how diagram files are stored, loaded, and saved.",
+   "geometry": {
+    "h": 84,
+    "w": 254,
+    "x": 315,
+    "y": 160
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<DFI> DiagramFilesCapability",
+   "props": {
+    "documentation": "The .sysmld diagram file format and how diagram files are stored, loaded, and saved.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramFilesCapability",
+    "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability",
+    "shortName": "DFI"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The goal is 80% less agent effort on layout. The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 20,
+    "y": 300
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<DLY> DiagramLayoutCapability",
+   "props": {
+    "documentation": "The goal is 80% less agent effort on layout. The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramLayoutCapability",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability",
+    "shortName": "DLY"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Swimlanes in action diagrams: how actions are grouped into lanes by the part that performs them, and how lanes are drawn, edited and stored.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 310,
+    "y": 300
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<DSW> DiagramSwimlanesCapability",
+   "props": {
+    "documentation": "Swimlanes in action diagrams: how actions are grouped into lanes by the part that performs them, and how lanes are drawn, edited and stored.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramSwimlanesCapability",
+    "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+    "shortName": "DSW"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "Context::EditorContext"
+}

@@ -1,0 +1,510 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-01> NativeTreeViewOfModelHierarchy"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Activation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-21> SelectionFollowsIntoOpenDiagrams"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-22> TreeFiltersAndLibraries"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-24> InheritanceAndStructureTrees"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-25> TreeOptions"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-26> ExpressionsInTheTree"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramNavigation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-21> SelectionFollowsIntoOpenDiagrams"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-02> FoldersWithoutSysMLFiles"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-03> ElementPresentation"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-04> NavigationFromTree"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-05> TreeReflectsModelChanges"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelMirror"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-05> TreeReflectsModelChanges"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-06> TreeAndTextSelectionSync"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-07> DiagramListKeptCurrentWithoutPollingTheWorkspace"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The `sysml.tree.*` settings SHALL turn on and off in the tree the standard libraries, user libraries, root namespaces, memberships and expression internals, and the tree SHALL have a Libraries category whose elements are read-only.",
+  "kind": "requirement",
+  "name": "TreeFiltersAndLibraries",
+  "owner": "ReqModelTreeView::ModelTreeViewCapability",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::TreeFiltersAndLibraries",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelTreeView"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "With `sysml.tree.structure` on (off by default), the tree SHALL show branches for a definition's specializations and usages, a usage's type chain and inherited features, and a \"Related elements\" branch. Selecting an entry SHALL open its text.",
+  "kind": "requirement",
+  "name": "InheritanceAndStructureTrees",
+  "owner": "ReqModelTreeView::ModelTreeViewCapability",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::InheritanceAndStructureTrees",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelTreeView"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The tree SHALL offer sort order, qualified names and a relations branch as persisted settings that refresh the tree at once.",
+  "kind": "requirement",
+  "name": "TreeOptions",
+  "owner": "ReqModelTreeView::ModelTreeViewCapability",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::TreeOptions",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelTreeView"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The tree SHALL show expression text on attributes, constraints, successions and transitions, and hide expression internals by default.",
+  "kind": "requirement",
+  "name": "ExpressionsInTheTree",
+  "owner": "ReqModelTreeView::ModelTreeViewCapability",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::ExpressionsInTheTree",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelTreeView"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+  "kind": "part def",
+  "name": "Activation",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::Activation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-21> SelectionFollowsIntoOpenDiagrams"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "The client's copy of the server's element model, one index per project, read by the tree, the Properties panel and the diagram, requirements and DoDAF code. It also holds the request adapters for model/tree, model/element and model/validate, which only tests use.",
+  "kind": "part def",
+  "name": "ModelMirror",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelMirror",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-05> TreeReflectsModelChanges"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "The Model view: maps the model to tree nodes, filters and sorts them, shows inheritance, structure and related branches and project roots, searches, moves by drop, offers dragged elements to diagrams and keeps the selection across refreshes.",
+  "kind": "part def",
+  "name": "ModelTreeView",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelTreeView",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-01> NativeTreeViewOfModelHierarchy"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-02> FoldersWithoutSysMLFiles"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-03> ElementPresentation"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-04> NavigationFromTree"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-05> TreeReflectsModelChanges"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-06> TreeAndTextSelectionSync"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-07> DiagramListKeptCurrentWithoutPollingTheWorkspace"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-22> TreeFiltersAndLibraries"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-24> InheritanceAndStructureTrees"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-25> TreeOptions"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-26> ExpressionsInTheTree"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "Where the user goes between diagrams: the back and forward history, the origin of each drill-down tab, the index of the diagram files of the workspace and the following of selections between the tree and the open diagrams.",
+  "kind": "part def",
+  "name": "DiagramNavigation",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramNavigation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-21> SelectionFollowsIntoOpenDiagrams"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The extension SHALL contribute a VS Code native tree view (not a webview) rooted at the workspace folders, showing folders, then files, then their contents. A filter in the view's title bar, remembered per workspace, SHALL switch between three views that all keep the folder structure: Elements (the default), which shows `.sysml` files and the ownership hierarchy of their elements; Diagrams, which shows `.sysmld` diagram files; and All, which shows both.",
+  "kind": "requirement",
+  "name": "NativeTreeViewOfModelHierarchy",
+  "owner": "ReqModelTreeView::ModelTreeViewCapability",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::NativeTreeViewOfModelHierarchy",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelTreeView"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "In every view the tree SHALL show each workspace folder that is not hidden (dot folder) and not excluded by `files.exclude` or `sysml.exclude`, also one with no file of the kind the view shows. Such a folder SHALL have a dimmed icon and the description \"no SysML files\", \"no diagrams\" (Diagrams view) or \"no SysML files or diagrams\" (All view); expanding it SHALL show only its subfolders, marked the same way. Folders appear before files, each sorted by name.",
+  "kind": "requirement",
+  "name": "FoldersWithoutSysMLFiles",
+  "owner": "ReqModelTreeView::ModelTreeViewCapability",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::FoldersWithoutSysMLFiles",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelTreeView"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Each tree item SHALL show the element's declared name (or short name / `<unnamed>` when absent), an icon distinguishing its kind (e.g. package, part def, part, port, action, requirement, connection), and a description showing its type (e.g. `: Engine`) when it is a typed usage.",
+  "kind": "requirement",
+  "name": "ElementPresentation",
+  "owner": "ReqModelTreeView::ModelTreeViewCapability",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::ElementPresentation",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelTreeView"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Selecting a tree item SHALL offer navigation to the element's declaration in the text editor.",
+  "kind": "requirement",
+  "name": "NavigationFromTree",
+  "owner": "ReqModelTreeView::ModelTreeViewCapability",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::NavigationFromTree",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelTreeView"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The tree SHALL refresh affected nodes when any `.sysml` file changes (from text edits, diagram edits, or file system changes) without collapsing unaffected expanded nodes.",
+  "kind": "requirement",
+  "name": "TreeReflectsModelChanges",
+  "owner": "ReqModelTreeView::ModelTreeViewCapability",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::TreeReflectsModelChanges",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelMirror"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelTreeView"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "While `sysml.tree.followCursor` is on (the default), moving the cursor onto a declaration in the text editor SHALL reveal and select the corresponding tree node.",
+  "kind": "requirement",
+  "name": "TreeAndTextSelectionSync",
+  "owner": "ReqModelTreeView::ModelTreeViewCapability",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::TreeAndTextSelectionSync",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelTreeView"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The Diagrams view SHALL keep its list of `.sysmld` files current from file-system events, and SHALL NOT periodically search the whole workspace. Because file watchers can miss changes inside a folder created moments earlier, the extension SHALL re-read only a newly created folder a small number of times over the following seconds, then stop.",
+  "kind": "requirement",
+  "name": "DiagramListKeptCurrentWithoutPollingTheWorkspace",
+  "owner": "ReqModelTreeView::ModelTreeViewCapability",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::DiagramListKeptCurrentWithoutPollingTheWorkspace",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelTreeView"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Selecting a tree item SHALL select its node in each open diagram that shows it, without saving layout, while `sysml.tree.selectInDiagrams` is on (the default). A selection that the tree restores after a refresh, or that a slow reveal makes, SHALL NOT replace a newer selection of the user in a diagram or in the tree.",
+  "kind": "requirement",
+  "name": "SelectionFollowsIntoOpenDiagrams",
+  "owner": "ReqModelTreeView::ModelTreeViewCapability",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::SelectionFollowsIntoOpenDiagrams",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Activation"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramNavigation"
+   }
+  ]
+ }
+}

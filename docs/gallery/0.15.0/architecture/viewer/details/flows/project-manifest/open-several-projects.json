@@ -1,0 +1,496 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "openWindow"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "keepIndexPerProject : DivideModelByProject"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "drawTree : BuildModelTree"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "treeShown : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "drawTree : BuildModelTree"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeTree"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeTree"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "openedFolders : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "openWindow"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askForSeparateModels : PassServerOptions"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "sendOptions : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askForSeparateModels : PassServerOptions"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "startOneModelPerProject : RunLanguageServer"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession flow",
+  "name": "askRoot : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "startOneModelPerProject : RunLanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "findProjectRoot : FindProjectRoot"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "findProjectRoot : FindProjectRoot"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "resolveDependencies : ResolveDependencies"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "resolveDependencies : ResolveDependencies"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "indexProject : IndexWorkspace"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession flow",
+  "name": "projectModels : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "indexProject : IndexWorkspace"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "listProjects : ListProjects"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "projectList : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "listProjects : ListProjects"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readProjects : ReadServerProjects"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readProjects : ReadServerProjects"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "keepIndexPerProject : DivideModelByProject"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The extension asks the server for one model per project, the server finds each project root and its dependencies, and the extension keeps one index for each project and draws one tree.",
+  "kind": "action def",
+  "name": "OpenSeveralProjectsFlow",
+  "owner": "FlowProjectManifest",
+  "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow"
+ },
+ "n10": {
+  "documentation": "The core finds the nearest folder with a sysml.toml above each workspace folder.",
+  "kind": "perform",
+  "name": "findProjectRoot",
+  "owner": "FlowProjectManifest::OpenSeveralProjectsFlow::rustCore",
+  "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow::rustCore::findProjectRoot",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "resolveDependencies : ResolveDependencies"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "startOneModelPerProject : RunLanguageServer"
+   }
+  ],
+  "type": "FnRustCore::Scoping::FindProjectRoot"
+ },
+ "n11": {
+  "documentation": "The core resolves the dependencies of each project, so that its model sees the files of the projects it depends on.",
+  "kind": "perform",
+  "name": "resolveDependencies",
+  "owner": "FlowProjectManifest::OpenSeveralProjectsFlow::rustCore",
+  "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow::rustCore::resolveDependencies",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "findProjectRoot : FindProjectRoot"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "indexProject : IndexWorkspace"
+   }
+  ],
+  "type": "FnRustCore::Scoping::ResolveDependencies"
+ },
+ "n12": {
+  "documentation": "The core loads and indexes the files of each project.",
+  "kind": "perform",
+  "name": "indexProject",
+  "owner": "FlowProjectManifest::OpenSeveralProjectsFlow::rustCore",
+  "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow::rustCore::indexProject",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "resolveDependencies : ResolveDependencies"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "listProjects : ListProjects"
+   }
+  ],
+  "type": "FnRustCore::Indexing::IndexWorkspace"
+ },
+ "n13": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "openWindow"
+   }
+  ]
+ },
+ "n14": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeTree"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The modeler opens a window on two folders that each have a sysml.toml.",
+  "kind": "perform",
+  "name": "openWindow",
+  "owner": "FlowProjectManifest::OpenSeveralProjectsFlow::modeler",
+  "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow::modeler::openWindow",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "askForSeparateModels : PassServerOptions"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler sees one root in the Model view for each project.",
+  "kind": "perform",
+  "name": "seeTree",
+  "owner": "FlowProjectManifest::OpenSeveralProjectsFlow::modeler",
+  "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow::modeler::seeTree",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "drawTree : BuildModelTree"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The extension looks for at least two projects (workspace folders with a sysml.toml, or nested ones below a folder without one) and then tells the server at its start to keep one model for each, unless the setting sysml.project.separateModels is off or sysml.project.ignoreManifest is on.",
+  "kind": "perform",
+  "name": "askForSeparateModels",
+  "owner": "FlowProjectManifest::OpenSeveralProjectsFlow::extensionHost",
+  "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow::extensionHost::askForSeparateModels",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "openWindow"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "startOneModelPerProject : RunLanguageServer"
+   }
+  ],
+  "type": "FnExtensionHost::Server::PassServerOptions"
+ },
+ "n5": {
+  "documentation": "The extension, which has asked the server for its projects, takes the list and keeps the folders of their dependencies as read-only library content.",
+  "kind": "perform",
+  "name": "readProjects",
+  "owner": "FlowProjectManifest::OpenSeveralProjectsFlow::extensionHost",
+  "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow::extensionHost::readProjects",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "keepIndexPerProject : DivideModelByProject"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "listProjects : ListProjects"
+   }
+  ],
+  "type": "FnExtensionHost::Server::ReadServerProjects"
+ },
+ "n6": {
+  "documentation": "With several projects the extension keeps one index for each project over one set of library documents.",
+  "kind": "perform",
+  "name": "keepIndexPerProject",
+  "owner": "FlowProjectManifest::OpenSeveralProjectsFlow::extensionHost",
+  "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow::extensionHost::keepIndexPerProject",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "drawTree : BuildModelTree"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readProjects : ReadServerProjects"
+   }
+  ],
+  "type": "FnExtensionHost::Mirror::DivideModelByProject"
+ },
+ "n7": {
+  "documentation": "The Model view shows one root for each project.",
+  "kind": "perform",
+  "name": "drawTree",
+  "owner": "FlowProjectManifest::OpenSeveralProjectsFlow::extensionHost",
+  "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow::extensionHost::drawTree",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "keepIndexPerProject : DivideModelByProject"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeTree"
+   }
+  ],
+  "type": "FnExtensionHost::Tree::BuildModelTree"
+ },
+ "n8": {
+  "documentation": "The server takes the options, turns each folder into the project that holds it and builds one model for each.",
+  "kind": "perform",
+  "name": "startOneModelPerProject",
+  "owner": "FlowProjectManifest::OpenSeveralProjectsFlow::languageServer",
+  "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow::languageServer::startOneModelPerProject",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askForSeparateModels : PassServerOptions"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "findProjectRoot : FindProjectRoot"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::RunLanguageServer"
+ },
+ "n9": {
+  "documentation": "When the models are there the server answers the question of the extension with the list of projects and the folders of their dependencies.",
+  "kind": "perform",
+  "name": "listProjects",
+  "owner": "FlowProjectManifest::OpenSeveralProjectsFlow::languageServer",
+  "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow::languageServer::listProjects",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "indexProject : IndexWorkspace"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readProjects : ReadServerProjects"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::ListProjects"
+ },
+ "pin:n10:projectManifest": {
+  "kind": "item",
+  "name": "projectManifest",
+  "owner": "FnRustCore::Scoping::FindProjectRoot",
+  "qualifiedName": "FnRustCore::Scoping::FindProjectRoot::projectManifest",
+  "type": "ProjectManifest"
+ },
+ "pin:n11:dependencyResolution": {
+  "kind": "item",
+  "name": "dependencyResolution",
+  "owner": "FnRustCore::Scoping::ResolveDependencies",
+  "qualifiedName": "FnRustCore::Scoping::ResolveDependencies::dependencyResolution",
+  "type": "DependencyResolution"
+ },
+ "pin:n11:projectManifest": {
+  "kind": "item",
+  "name": "projectManifest",
+  "owner": "FnRustCore::Scoping::ResolveDependencies",
+  "qualifiedName": "FnRustCore::Scoping::ResolveDependencies::projectManifest",
+  "type": "ProjectManifest"
+ },
+ "pin:n12:projectFileList": {
+  "kind": "item",
+  "name": "projectFileList",
+  "owner": "FnRustCore::Indexing::IndexWorkspace",
+  "qualifiedName": "FnRustCore::Indexing::IndexWorkspace::projectFileList",
+  "type": "ProjectFileList"
+ },
+ "pin:n7:elementFacts": {
+  "kind": "item",
+  "name": "elementFacts",
+  "owner": "FnExtensionHost::Tree::BuildModelTree",
+  "qualifiedName": "FnExtensionHost::Tree::BuildModelTree::elementFacts",
+  "type": "ElementFacts"
+ },
+ "pin:n8:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::RunLanguageServer",
+  "qualifiedName": "FnLanguageServer::Serving::RunLanguageServer::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n8:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::RunLanguageServer",
+  "qualifiedName": "FnLanguageServer::Serving::RunLanguageServer::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n9:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::ListProjects",
+  "qualifiedName": "FnLanguageServer::Serving::ListProjects::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n9:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::ListProjects",
+  "qualifiedName": "FnLanguageServer::Serving::ListProjects::lspReply",
+  "type": "LspReply"
+ }
+}

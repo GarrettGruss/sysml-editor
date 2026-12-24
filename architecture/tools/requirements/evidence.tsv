@@ -343,6 +343,8 @@ DED-59	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_m
 DED-60	ExtensionHostDiagramStructure::DiagramState	src/diagram/style.ts	showsContainment	showsContainment
 DED-60	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	EdgeStyle	derived composition edges for containment
 DED-61	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout-lines.ts	routedTogether	edges between the same ends routed apart
+DED-61	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/channel-router.ts	labelSpots	the places on a line where its label lies clear of the other lines
+DED-61	DiagramWebviewStructure::EdgeRouting	src/webview/diagram/channel-router.ts	routeChannels	lines between the same two nodes are one bundle drawn side by side, and a line makes way for another one
 DED-61	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	twin	edges between the same two ends fanned 16 px apart
 DED-61	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/view-model.ts	isReferenceUsage	interface usage drawn as a connection
 DED-62	DiagramWebviewStructure::AutoLayout	src/webview/diagram/sequence-layout.ts	SEQ_GUARD	frames with guards and dashed separators
@@ -752,13 +754,27 @@ PHM-08	CliStructure::ManifestCommands	crates/sysml-cli/src/extension_init.rs	run
 PHM-08	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/init.rs	find	the languages and source folders of the repository
 PHM-09	SysmlPhysicalStructure::PhysicalConfig	crates/sysml-physical/src/config.rs	CODE_PHYSICAL_NO_LANGUAGE	the hint of sysml check
 PHM-09	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/init.rs	table_text	the table with comments when there is no source code
-PLN-06	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	plan.py check: an open requirement or scenario without @Issue, or with one that is no issue number
-PLN-08	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	plan.py check: ADR without status or issue in its name, a decision number twice, a Rationale that names an unknown decision
-PLN-10	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	plan.py check: done needs a satisfy, a scenario with a method, and an existing test; --since: no status on a new or changed text
-PLN-11	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	plan.py check: status, method and role words and attributes that the libraries do not define
-PLN-12	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	plan.py list: open work by issue and proposed ADRs, text and --format md
-PLN-13	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	plan.py runs the sysml of SYSML_VERSION on a temporary copy and writes nothing
-PLN-17	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	plan.py	plan.py check: Artifact files, folders, JSON contracts; --since: an approved design that changed
+PLN-01	BuildReleaseStructure::PlanningScript	architecture/planning/library.sysml	Artifact	the library Planning with the item type Artifact; status, reason and issue are the standard ones
+PLN-02	BuildReleaseStructure::PlanningScript	architecture/tools/plan.py	STATUS_WORDS	plan.py check knows the words open and done, and takes the status of a nested requirement from its owner
+PLN-03	BuildReleaseStructure::PlanningScript	architecture/tools/plan.py	--since	plan.py check --since: new or changed text without the status open or done is an error
+PLN-03	McpServerStructure::AgentGuides	src/skills/sysml-planning/SKILL.md	The proposal is the edited SysML in a pull request	the skill sysml-planning, which this repository follows: edit the SysML at its final place, open for what is not true yet, git keeps the versions
+PLN-04	McpServerStructure::AgentGuides	src/skills/sysml-planning/SKILL.md	One pull request (usual) or several?	the skill sysml-planning, sections 1 and 4 to 6: a draft pull request with only the proposal, no code before the approval, then code and tests in it, status done
+PLN-05	McpServerStructure::AgentGuides	src/skills/sysml-planning/SKILL.md	the first holds only the proposal, its merge accepts it	the skill sysml-planning, section 1: the first pull request holds only the proposal, its merge accepts it, the issue lists the steps, each with its test
+PLN-06	BuildReleaseStructure::PlanningScript	architecture/tools/plan.py	ISSUE	plan.py check: an open requirement or scenario without @Issue, or with one that is no issue number
+PLN-07	BuildReleaseStructure::PlanningScript	architecture/tools/plan.py	adrs	plan.py list prints the decision records that are proposed; docs/adr holds the records
+PLN-07	McpServerStructure::AgentGuides	src/skills/sysml-planning/SKILL.md	Decision record	the skill sysml-planning: a decision record only for a real choice, written as docs/adr/<issue or branch>-<name>.md and proposed until the user confirms it
+PLN-08	BuildReleaseStructure::PlanningScript	architecture/tools/plan.py	adrs	plan.py check: ADR without status or issue in its name, a decision number twice, a Rationale that names an unknown decision
+PLN-09	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	scenariosOf	the document reads the verification cases inside a requirement with method and test
+PLN-09	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	noMethod	the matrix counts a case without a method as no method
+PLN-10	BuildReleaseStructure::PlanningScript	architecture/tools/plan.py	has_test	plan.py check: done needs a satisfy, a scenario with a method, and an existing test; --since: no status on a new or changed text
+PLN-11	BuildReleaseStructure::PlanningScript	architecture/tools/plan.py	STATUS_WORDS	plan.py check: status, method and role words and attributes that the libraries do not define
+PLN-12	BuildReleaseStructure::PlanningScript	architecture/tools/plan.py	cmd_list	plan.py list: open work by issue and proposed ADRs, text and --format md
+PLN-13	BuildReleaseStructure::PlanningScript	architecture/tools/plan.py	find_sysml	plan.py runs the sysml of SYSML_VERSION on a temporary copy and writes nothing
+PLN-13	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	SYSML_VERSION	CI installs the release of sysml that SYSML_VERSION names and runs plan.py with it
+PLN-15	BuildReleaseStructure::PlanningScript	architecture/planning/library.sysml	Artifact	the item type with path, role and format; plan.py check reports an Artifact whose file is missing
+PLN-15	ExtensionHostStructure::RequirementsModel	src/requirements/planning.ts	planned	the requirements page lists the artifacts of a requirement
+PLN-16	BuildReleaseStructure::PlanningScript	architecture/tools/plan.py	schema_problem	plan.py check reports a file in the folder of a SysML file that no Artifact names, and an invalid contract
+PLN-17	BuildReleaseStructure::PlanningScript	architecture/tools/plan.py	schema_problem	plan.py check: Artifact files, folders, JSON contracts; --since: an approved design that changed
 PLN-18	CliStructure::ManifestCommands	crates/sysml-cli/src/extension_init.rs	registry	one line in the registry gives sysml planning init and the part of sysml init
 PLN-18	CliStructure::SkillsInstall	crates/sysml-planning/src/init.rs	PlanningInit	writes the skill to .claude/skills/ at the git root, or in the project folder
 PMF-01	RustCoreStructure::Manifest	crates/sysml-core/src/manifest.rs	CODE_MANIFEST_PARSE	parse_manifest: [project] name and version

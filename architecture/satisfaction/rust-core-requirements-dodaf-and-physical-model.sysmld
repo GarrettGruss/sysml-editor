@@ -159,7 +159,7 @@
   ],
   "frame": {
     "kind": "req",
-    "legend": "Which capabilities does Rust core serve in the area requirements, dodaf and physical model?\nRust core also helps to satisfy Accessibility, CLI through its leaves (see their requirement views).",
+    "legend": "Which capabilities does Rust core serve in the area requirements, dodaf and physical model?\nRust core also helps to satisfy Accessibility, CLI, Planning through its leaves (see their requirement views).",
     "title": "Rust core: the capabilities it serves (requirements, dodaf and physical model)"
   }
 }

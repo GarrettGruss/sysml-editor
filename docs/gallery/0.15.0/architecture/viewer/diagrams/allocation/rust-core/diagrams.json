@@ -1,0 +1,334 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n8:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 150,
+     "y": 419
+    },
+    {
+     "x": 150,
+     "y": 455
+    },
+    {
+     "x": 478,
+     "y": 455
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "allocation",
+   "target": "n4"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n8:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 150,
+     "y": 319
+    },
+    {
+     "x": 150,
+     "y": 283
+    },
+    {
+     "x": 478,
+     "y": 283
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n8:n2",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 280,
+     "y": 369
+    },
+    {
+     "x": 478,
+     "y": 369
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "allocation",
+   "target": "n2"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n7:n3",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 251,
+     "y": 190
+    },
+    {
+     "x": 449,
+     "y": 190
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "allocation",
+   "target": "n3"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n9:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 269,
+     "y": 70
+    },
+    {
+     "x": 467,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "allocation",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Diagrams own?\nDiagram file owns 4 modules; the 3 with most entry points are shown, 1 more are in crates/sysml-core/src/diagram (1).",
+  "title": "Code ownership: Diagrams"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 220,
+    "x": 478,
+    "y": 346
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__alloc_record",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__alloc_record",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__alloc_record"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 243,
+    "x": 449,
+    "y": 167
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__diagram__check",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__diagram__check",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__diagram__check"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 249,
+    "x": 478,
+    "y": 432
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__diagram__groups",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__diagram__groups",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__diagram__groups"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 252,
+    "x": 478,
+    "y": 260
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__diagram__migrate",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__diagram__migrate",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__diagram__migrate"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 219,
+    "x": 467,
+    "y": 47
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "crates__sysml_core__diagram_list",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_core__diagram_list",
+    "qualifiedName": "PhysicalModel::crates__sysml_core__diagram_list"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "Measures saved diagram files for stale references, stale routes, crossings and overlaps, and against the bar that the diagram list sets for each diagram.",
+   "geometry": {
+    "h": 100,
+    "w": 231,
+    "x": 20,
+    "y": 140
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "DiagramCheck",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Measures saved diagram files for stale references, stale routes, crossings and overlaps, and against the bar that the diagram list sets for each diagram.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramCheck",
+    "qualifiedName": "RustCoreStructure::DiagramCheck"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The .sysmld format in versions 1 and 2, layout groups, migration, recovery of stale references and the allocation record shape that diagrams draw.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 319
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "DiagramFile",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The .sysmld format in versions 1 and 2, layout groups, migration, recovery of stale references and the allocation record shape that diagrams draw.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramFile",
+    "qualifiedName": "RustCoreStructure::DiagramFile"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "performs",
+    "ports"
+   ],
+   "doc": "Reads, validates and writes diagrams.toml, the committed list of a project's diagrams and the bar each must meet.",
+   "geometry": {
+    "h": 100,
+    "w": 249,
+    "x": 20,
+    "y": 20
+   },
+   "hiddenCompartments": [
+    "performs",
+    "ports"
+   ],
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "DiagramList",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reads, validates and writes diagrams.toml, the committed list of a project's diagrams and the bar each must meet.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramList",
+    "qualifiedName": "RustCoreStructure::DiagramList"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "RustCoreStructure::Diagrams"
+}

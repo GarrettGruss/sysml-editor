@@ -1,0 +1,453 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "selectElement"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "answerToAgent : ToolResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "replyToAgent : ServeMcpTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readContext"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readContext"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "selectionMade : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "selectElement"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "noteSelection : TrackEditorSelection"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "selectionNoted : EditorContext",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "noteSelection : TrackEditorSelection"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "keepSelection : ReadEditorContext"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "keepSelection : ReadEditorContext"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askContext"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession flow",
+  "name": "contextCall : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askContext"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "acceptCall : ServeMcpTools"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "acceptCall : ServeMcpTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "routeCall : RouteToolCall"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "routeCall : RouteToolCall"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkInput : CheckToolInput"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "askContext : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkInput : CheckToolInput"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "joinWithOpenDiagram : ReadEditorContextTool"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "contextAnswer : EditorContext",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "joinWithOpenDiagram : ReadEditorContextTool"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "replyToAgent : ServeMcpTools"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The editor notes each selection of the user; when the agent calls sysml_get_editor_context the hosted server checks who calls, the router sends the tool to the extension, the input is checked against the schema, and the extension joins the noted selection with the open diagram.",
+  "kind": "action def",
+  "name": "AgentReadsEditorContextFlow",
+  "owner": "FlowAgentSessions",
+  "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow"
+ },
+ "n10": {
+  "documentation": "The tool layer checks the input against the schema of the tool before the handler sees it.",
+  "kind": "perform",
+  "name": "checkInput",
+  "owner": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer",
+  "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer::checkInput",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "routeCall : RouteToolCall"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "joinWithOpenDiagram : ReadEditorContextTool"
+   }
+  ],
+  "type": "FnMcpServer::UiTools::CheckToolInput"
+ },
+ "n11": {
+  "documentation": "The hosted server returns the answer to the agent.",
+  "kind": "perform",
+  "name": "replyToAgent",
+  "owner": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer",
+  "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer::replyToAgent",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "joinWithOpenDiagram : ReadEditorContextTool"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readContext"
+   }
+  ],
+  "type": "FnMcpServer::Hosting::ServeMcpTools"
+ },
+ "n12": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "selectElement"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readContext"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The modeler selects an element in the Model view, a diagram or the requirements editor.",
+  "kind": "perform",
+  "name": "selectElement",
+  "owner": "FlowAgentSessions::AgentReadsEditorContextFlow::modeler",
+  "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::modeler::selectElement",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "noteSelection : TrackEditorSelection"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The agent calls sysml_get_editor_context over HTTP.",
+  "kind": "perform",
+  "name": "askContext",
+  "owner": "FlowAgentSessions::AgentReadsEditorContextFlow::aiAgent",
+  "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::aiAgent::askContext",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "keepSelection : ReadEditorContext"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "acceptCall : ServeMcpTools"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The agent reads the surface, the selection and the open diagram.",
+  "kind": "perform",
+  "name": "readContext",
+  "owner": "FlowAgentSessions::AgentReadsEditorContextFlow::aiAgent",
+  "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::aiAgent::readContext",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "replyToAgent : ServeMcpTools"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The extension remembers which tree nodes, text range, diagram items and requirements are selected; the newest selection stays, and the late echo of an older one never replaces it.",
+  "kind": "perform",
+  "name": "noteSelection",
+  "owner": "FlowAgentSessions::AgentReadsEditorContextFlow::extensionHost",
+  "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::extensionHost::noteSelection",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "keepSelection : ReadEditorContext"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "selectElement"
+   }
+  ],
+  "type": "FnExtensionHost::Lifecycle::TrackEditorSelection"
+ },
+ "n6": {
+  "documentation": "The extension joins the noted selection with the diagram that is open and answers.",
+  "kind": "perform",
+  "name": "joinWithOpenDiagram",
+  "owner": "FlowAgentSessions::AgentReadsEditorContextFlow::extensionHost",
+  "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::extensionHost::joinWithOpenDiagram",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "checkInput : CheckToolInput"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "replyToAgent : ServeMcpTools"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::Agent::ReadEditorContextTool"
+ },
+ "n7": {
+  "documentation": "The tool layer keeps which surface the user used last and what is selected in it.",
+  "kind": "perform",
+  "name": "keepSelection",
+  "owner": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer",
+  "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer::keepSelection",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "askContext"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "noteSelection : TrackEditorSelection"
+   }
+  ],
+  "type": "FnMcpServer::UiTools::ReadEditorContext"
+ },
+ "n8": {
+  "documentation": "The hosted server accepts the call only from the loopback address, with the right host name and the secret token, and not from a browser.",
+  "kind": "perform",
+  "name": "acceptCall",
+  "owner": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer",
+  "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer::acceptCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "routeCall : RouteToolCall"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askContext"
+   }
+  ],
+  "type": "FnMcpServer::Hosting::ServeMcpTools"
+ },
+ "n9": {
+  "documentation": "The router keeps this tool in the extension, because only the extension knows the open diagram.",
+  "kind": "perform",
+  "name": "routeCall",
+  "owner": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer",
+  "qualifiedName": "FlowAgentSessions::AgentReadsEditorContextFlow::mcpServer::routeCall",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "acceptCall : ServeMcpTools"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "checkInput : CheckToolInput"
+   }
+  ],
+  "type": "FnMcpServer::AgentHosting::RouteToolCall"
+ },
+ "pin:n10:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::UiTools::CheckToolInput",
+  "qualifiedName": "FnMcpServer::UiTools::CheckToolInput::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n10:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::UiTools::CheckToolInput",
+  "qualifiedName": "FnMcpServer::UiTools::CheckToolInput::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n11:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::Hosting::ServeMcpTools",
+  "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n11:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::Hosting::ServeMcpTools",
+  "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n8:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::Hosting::ServeMcpTools",
+  "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n8:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::Hosting::ServeMcpTools",
+  "qualifiedName": "FnMcpServer::Hosting::ServeMcpTools::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n9:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::AgentHosting::RouteToolCall",
+  "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n9:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::AgentHosting::RouteToolCall",
+  "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolResult",
+  "type": "ToolResult"
+ }
+}

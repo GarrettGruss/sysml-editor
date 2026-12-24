@@ -1,0 +1,510 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDiagramEditor::DiagramEditorCapability::LayoutEditing",
+  "sources": [
+    "logical/requirements/diagram-editor.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/extension-host.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::LayoutEditing",
+      "x": 472,
+      "y": 420,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "ExtensionHostDiagramStructure::DiagramViewModel",
+      "x": 24,
+      "y": 1120,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ExtensionHostStructure::ModelEditHost",
+      "x": 743,
+      "y": 20,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ExtensionHostStructure::ModelService",
+      "x": 35,
+      "y": 980,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::AddElementsFromPalette",
+      "x": 472,
+      "y": 980,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::AddExistingElements",
+      "x": 469,
+      "y": 37,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::DeleteFromModel",
+      "x": 1192,
+      "y": 37,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::PaletteGhostAndInlineNaming",
+      "x": 472,
+      "y": 733,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::RemoveFromDiagram",
+      "x": 472,
+      "y": 593,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "DiagramWebviewStructure::AutoLayout",
+      "x": 51,
+      "y": 280,
+      "w": 229,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "DiagramWebviewStructure::Gestures",
+      "x": 26,
+      "y": 420,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "DiagramWebviewStructure::Keyboard",
+      "x": 21,
+      "y": 700,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "DiagramWebviewStructure::PaletteAndProperties",
+      "x": 23,
+      "y": 840,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 27,
+      "y": 20,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ExtensionHostDiagramStructure::DiagramCommands",
+      "x": 20,
+      "y": 160,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditorPanel",
+      "x": 740,
+      "y": 160,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ExtensionHostDiagramStructure::DiagramState",
+      "x": 20,
+      "y": 560,
+      "w": 260,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::LayoutEditing",
+          "DiagramWebviewStructure::Gestures"
+        ]
+      },
+      "source": "n3",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 470
+        },
+        {
+          "x": 472,
+          "y": 470
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DeleteFromModel",
+          "ExtensionHostStructure::ModelEditHost"
+        ]
+      },
+      "source": "n11",
+      "target": "n15",
+      "points": [
+        {
+          "x": 1000,
+          "y": 70
+        },
+        {
+          "x": 1192,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::PaletteGhostAndInlineNaming",
+          "DiagramWebviewStructure::PaletteAndProperties"
+        ]
+      },
+      "source": "n5",
+      "target": "n16",
+      "points": [
+        {
+          "x": 152,
+          "y": 840
+        },
+        {
+          "x": 152,
+          "y": 817
+        },
+        {
+          "x": 472,
+          "y": 817
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::PaletteGhostAndInlineNaming",
+          "DiagramWebviewStructure::Keyboard"
+        ]
+      },
+      "source": "n4",
+      "target": "n16",
+      "points": [
+        {
+          "x": 280,
+          "y": 767
+        },
+        {
+          "x": 472,
+          "y": 767
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::RemoveFromDiagram",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n9",
+      "target": "n17",
+      "points": [
+        {
+          "x": 280,
+          "y": 627
+        },
+        {
+          "x": 472,
+          "y": 627
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::RemoveFromDiagram",
+          "DiagramWebviewStructure::Keyboard"
+        ]
+      },
+      "source": "n4",
+      "target": "n17",
+      "points": [
+        {
+          "x": 151,
+          "y": 700
+        },
+        {
+          "x": 151,
+          "y": 677
+        },
+        {
+          "x": 472,
+          "y": 677
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::LayoutEditing",
+          "DiagramWebviewStructure::AutoLayout"
+        ]
+      },
+      "source": "n2",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 330
+        },
+        {
+          "x": 595,
+          "y": 330
+        },
+        {
+          "x": 595,
+          "y": 420
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::LayoutEditing",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n9",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 576
+        },
+        {
+          "x": 595,
+          "y": 576
+        },
+        {
+          "x": 595,
+          "y": 520
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::AddElementsFromPalette",
+          "DiagramWebviewStructure::PaletteAndProperties"
+        ]
+      },
+      "source": "n5",
+      "target": "n13",
+      "points": [
+        {
+          "x": 280,
+          "y": 890
+        },
+        {
+          "x": 601,
+          "y": 890
+        },
+        {
+          "x": 601,
+          "y": 980
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::AddElementsFromPalette",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n10",
+      "target": "n13",
+      "points": [
+        {
+          "x": 280,
+          "y": 1170
+        },
+        {
+          "x": 601,
+          "y": 1170
+        },
+        {
+          "x": 601,
+          "y": 1080
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::AddElementsFromPalette",
+          "ExtensionHostStructure::ModelService"
+        ]
+      },
+      "source": "n12",
+      "target": "n13",
+      "points": [
+        {
+          "x": 280,
+          "y": 1030
+        },
+        {
+          "x": 472,
+          "y": 1030
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::AddExistingElements",
+          "ExtensionHostDiagramStructure::DiagramCommands"
+        ]
+      },
+      "source": "n7",
+      "target": "n14",
+      "points": [
+        {
+          "x": 277,
+          "y": 210
+        },
+        {
+          "x": 595,
+          "y": 210
+        },
+        {
+          "x": 595,
+          "y": 137
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::AddExistingElements",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n6",
+      "target": "n14",
+      "points": [
+        {
+          "x": 277,
+          "y": 70
+        },
+        {
+          "x": 469,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DeleteFromModel",
+          "ExtensionHostDiagramStructure::DiagramEditorPanel"
+        ]
+      },
+      "source": "n8",
+      "target": "n15",
+      "points": [
+        {
+          "x": 1000,
+          "y": 210
+        },
+        {
+          "x": 1321,
+          "y": 210
+        },
+        {
+          "x": 1321,
+          "y": 137
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about adding and removing elements (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+    "title": "Diagram editor: adding and removing elements"
+  }
+}

@@ -28,7 +28,7 @@ package FlowAgentSessions {
                 doc /* The agent calls sysml_rename_element with the qualified name and the new name. */
             }
             perform action readAnswer {
-                doc /* The agent reads what was changed, or the reason why nothing was. */
+                doc /* The agent reads what was changed, or the reason why nothing was (also that a server did not answer), and the note about a server on the other side. */
             }
         }
         part mcpServer : McpServer {
@@ -36,10 +36,10 @@ package FlowAgentSessions {
                 doc /* The command sysml mcp takes the tools/call message from the agent on standard input. */
             }
             perform action sendToLiveServer : FnMcpServer::Bridging::CallLiveServerOnce {
-                doc /* The command finds the live server of the workspace from its discovery record and sends the call over the local socket. */
+                doc /* The command finds the live server from the discovery records of the workspace folder and of the folders above it, waits up to 5 seconds for a server that answers late, and sends the call over the local socket. If a server runs and still does not answer, or has no socket, the call fails with what to do and nothing is written to the files. */
             }
             perform action runOnFiles : FnMcpServer::Bridging::RunToolHeadless {
-                doc /* No live server (the usual case without VS Code): the command runs the tool on the files of the workspace itself, applies the plan to the files and refuses the tools that need the editor. */
+                doc /* No live server (the usual case without VS Code): the command runs the tool on the files of the workspace itself, applies the plan to the files and refuses the tools that need the editor. When a server on the other side of WSL or in a container left a record, the answer says so once. */
             }
             perform action replyToAgent : FnMcpServer::Bridging::ServeMcpOnStdio {
                 doc /* The command writes the answer to the agent on standard output. */
@@ -221,7 +221,7 @@ package FlowAgentSessions {
         }
         part extensionHost : ExtensionHost {
             perform action noteSelection : FnExtensionHost::Lifecycle::TrackEditorSelection {
-                doc /* The extension remembers which tree nodes, text range, diagram items and requirements are selected. */
+                doc /* The extension remembers which tree nodes, text range, diagram items and requirements are selected; the newest selection stays, and the late echo of an older one never replaces it. */
             }
             perform action joinWithOpenDiagram : FnExtensionHostDiagram::Agent::ReadEditorContextTool {
                 doc /* The extension joins the noted selection with the diagram that is open and answers. */
@@ -276,7 +276,7 @@ package FlowAgentSessions {
         perform action steps : QueryWithUnsavedEditorTextFlow;
     }
     #UserFlow action def QueryWithUnsavedEditorTextFlow {
-        doc /* sysml query and sysml validate look for the live server of the folder. When one answers they ask it which open documents have unsaved edits and read those texts over the files; without a server they read the files alone. Several servers and no choice (--pid), or a server that does not answer within 10 seconds, end with exit code 4. (sysml check does not do this: it reads only the disk.) */
+        doc /* sysml query and sysml validate look for the live server of the folder. When one answers they ask it which open documents have unsaved edits and read those texts over the files; without a server they read the files alone. Several servers and no choice (--pid), a server that runs but does not answer within 5 seconds of waiting, or one that does not answer the question within 10 seconds, end with exit code 4. (sysml check does not do this: it reads only the disk.) */
         attribute serverChoiceIsClear : Boolean;
         attribute serverIsLive : Boolean;
         part aiAgent : Context::AiAgent {
@@ -284,7 +284,7 @@ package FlowAgentSessions {
                 doc /* The agent types sysml query with a name pattern or a kind. */
             }
             perform action readMatches {
-                doc /* The agent reads the matching elements, and a note that says which files were read from the editor. */
+                doc /* The agent reads the matching elements with their SysML kind (for example part def) and their lines counted from 1, and a note that says which files were read from the editor. */
             }
         }
         part cli : Cli {
@@ -292,7 +292,7 @@ package FlowAgentSessions {
                 doc /* The command takes the options and the folder. */
             }
             perform action findLiveServer : FnCli::Access::RouteToLiveServer {
-                doc /* The command reads the discovery records of the folder, drops the dead ones and chooses the server. */
+                doc /* The command reads the discovery records of the folder and of the folders above it, drops the dead ones, waits up to 5 seconds for a server that answers late, and chooses the server. */
             }
             perform action askForUnsavedText : FnCli::Verbs::ReadUnsavedEditorText {
                 doc /* The command asks the server which open documents have unsaved edits. */
@@ -301,10 +301,10 @@ package FlowAgentSessions {
                 doc /* The command reads the files and lays the unsaved texts over them; nothing is written. */
             }
             perform action printMatches : FnCli::Commands::WrapInEnvelope {
-                doc /* The command prints the matches and the note, as text or JSON. */
+                doc /* The command prints the matches with kind and lines, and the note (once, also about a server on the other side), as text or JSON. */
             }
             perform action printServerProblem : FnCli::Commands::WrapInEnvelope {
-                doc /* The command says which servers match, or that the server did not answer, and exits with 4. */
+                doc /* The command says which servers match, or that the server runs but did not answer, and exits with 4; no file is read instead. */
             }
         }
         part mcpServer : McpServer {

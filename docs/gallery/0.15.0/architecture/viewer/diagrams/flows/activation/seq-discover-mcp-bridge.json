@@ -1,0 +1,118 @@
+{
+ "context": {
+  "id": "n1",
+  "keyword": "«part def»",
+  "label": "DiscoverMcpBridgeSequence",
+  "props": {
+   "documentation": "The order of the steps: the editor publishes the record before the bridge looks for it, and the bridge connects only to a record that is alive.",
+   "isUsage": false,
+   "kind": "part def",
+   "name": "DiscoverMcpBridgeSequence",
+   "qualifiedName": "FlowActivation::DiscoverMcpBridgeSequence"
+  },
+  "qualifiedName": "FlowActivation::DiscoverMcpBridgeSequence"
+ },
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e1",
+   "label": "hostOptions : McpHostOptions",
+   "order": 0,
+   "resolved": true,
+   "source": "n2",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e2",
+   "label": "discoveryRecord : McpDiscoveryRecord",
+   "order": 1,
+   "resolved": true,
+   "source": "n3",
+   "style": "message",
+   "target": "n4",
+   "unordered": true
+  },
+  {
+   "derived": false,
+   "elementKind": "message",
+   "fixed": true,
+   "id": "e3",
+   "label": "openConnection : ToolCall",
+   "order": 2,
+   "reply": true,
+   "resolved": true,
+   "source": "n4",
+   "style": "message",
+   "target": "n3",
+   "unordered": true
+  }
+ ],
+ "frame": {
+  "kind": "sd",
+  "legend": "An AI agent starts the Node bridge and it finds the MCP server that the open editor hosts for the workspace.",
+  "title": "Sequence: Discover MCP bridge"
+ },
+ "kind": "sequence",
+ "nodes": [
+  {
+   "id": "n2",
+   "label": "integration : Integration",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "integration",
+    "qualifiedName": "FlowActivation::DiscoverMcpBridgeSequence::integration",
+    "type": "Integration"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n3",
+   "label": "httpServer : HttpServer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "httpServer",
+    "qualifiedName": "FlowActivation::DiscoverMcpBridgeSequence::httpServer",
+    "type": "HttpServer"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  },
+  {
+   "id": "n4",
+   "label": "nodeBridge : NodeBridge",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "nodeBridge",
+    "qualifiedName": "FlowActivation::DiscoverMcpBridgeSequence::nodeBridge",
+    "type": "NodeBridge"
+   },
+   "resolved": true,
+   "shape": "lifeline"
+  }
+ ],
+ "root": "FlowActivation::DiscoverMcpBridgeSequence"
+}

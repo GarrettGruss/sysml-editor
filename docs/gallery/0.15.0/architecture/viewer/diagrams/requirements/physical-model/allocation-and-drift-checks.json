@@ -1,0 +1,438 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 715
+    },
+    {
+     "x": 472,
+     "y": 715
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 271,
+     "y": 285
+    },
+    {
+     "x": 578,
+     "y": 285
+    },
+    {
+     "x": 578,
+     "y": 249
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 271,
+     "y": 169
+    },
+    {
+     "x": 463,
+     "y": 169
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 265,
+     "y": 70
+    },
+    {
+     "x": 457,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 681
+    },
+    {
+     "x": 412,
+     "y": 681
+    },
+    {
+     "x": 412,
+     "y": 583
+    },
+    {
+     "x": 472,
+     "y": 583
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 558
+    },
+    {
+     "x": 472,
+     "y": 558
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 418
+    },
+    {
+     "x": 600,
+     "y": 418
+    },
+    {
+     "x": 600,
+     "y": 508
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about allocation and drift checks (physical model), and which parts do it?\nPHM: The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model.",
+  "title": "Physical model: allocation and drift checks"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The [physical] table of sysml.toml, the embedded metadata library and the crate's module list.",
+   "geometry": {
+    "h": 100,
+    "w": 248,
+    "x": 32,
+    "y": 368
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "PhysicalConfig",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The [physical] table of sysml.toml, the embedded metadata library and the crate's module list.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PhysicalConfig",
+    "qualifiedName": "SysmlPhysicalStructure::PhysicalConfig"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The operations behind extract, allocate and check and the matching agent tools.",
+   "geometry": {
+    "h": 84,
+    "w": 251,
+    "x": 20,
+    "y": 264
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "PhysicalRun",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The operations behind extract, allocate and check and the matching agent tools.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PhysicalRun",
+    "qualifiedName": "SysmlPhysicalStructure::PhysicalRun"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml physical extract --check` SHALL regenerate the model in memory, write nothing, and exit 1 only on structural differences (elements added, removed, renamed or moved, `@CodeRef` changes, call edges, IDs of existing elements), listing them. Differences in symbol hashes alone SHALL pass, with one summary line giving their count. CI SHALL use this command instead of a diff of the regenerated files.",
+   "geometry": {
+    "h": 100,
+    "w": 229,
+    "x": 463,
+    "y": 149
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<PHM-03> StructuralDriftCheck",
+   "props": {
+    "documentation": "`sysml physical extract --check` SHALL regenerate the model in memory, write nothing, and exit 1 only on structural differences (elements added, removed, renamed or moved, `@CodeRef` changes, call edges, IDs of existing elements), listing them. Differences in symbol hashes alone SHALL pass, with one summary line giving their count. CI SHALL use this command instead of a diff of the regenerated files.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "StructuralDriftCheck",
+    "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::StructuralDriftCheck",
+    "shortName": "PHM-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Logical functions and components SHALL be linked to physical elements by SysML `allocate` in a separate reviewed file, referencing elements by ID.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 457,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<PHM-04> AllocationLink",
+   "props": {
+    "documentation": "Logical functions and components SHALL be linked to physical elements by SysML `allocate` in a separate reviewed file, referencing elements by ID.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AllocationLink",
+    "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::AllocationLink",
+    "shortName": "PHM-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml validate` and `sysml physical check` SHALL report logical functions with no allocation, significant physical elements that trace to no logical element and are not marked infrastructure, and allocations to removed symbols, naming the symbol.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 472,
+    "y": 508
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<PHM-05> DriftChecks",
+   "props": {
+    "documentation": "`sysml validate` and `sysml physical check` SHALL report logical functions with no allocation, significant physical elements that trace to no logical element and are not marked infrastructure, and allocations to removed symbols, naming the symbol.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DriftChecks",
+    "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::DriftChecks",
+    "shortName": "PHM-05"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A logical function whose `StatusInfo` says `open` SHALL NOT be reported as unallocated. When such a function is allocated to code, `sysml physical check` and `sysml validate` SHALL report a warning that the function is built and its status is out of date.",
+   "geometry": {
+    "h": 100,
+    "w": 243,
+    "x": 472,
+    "y": 665
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<PHM-07> PlannedFunctions",
+   "props": {
+    "documentation": "A logical function whose `StatusInfo` says `open` SHALL NOT be reported as unallocated. When such a function is allocated to code, `sysml physical check` and `sysml validate` SHALL report a warning that the function is built and its status is out of date.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "PlannedFunctions",
+    "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::PlannedFunctions",
+    "shortName": "PHM-07"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 508
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "Dispatch",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Dispatch",
+    "qualifiedName": "CliStructure::Dispatch"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "physical extract, allocate and check on the command line.",
+   "geometry": {
+    "h": 84,
+    "w": 246,
+    "x": 25,
+    "y": 140
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "PhysicalCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "physical extract, allocate and check on the command line.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PhysicalCommands",
+    "qualifiedName": "CliStructure::PhysicalCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The allocation file: add and remove allocations of logical elements to modules, entry points or globs, by ID.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "AllocationRecords",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The allocation file: add and remove allocations of logical elements to modules, entry points or globs, by ID.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AllocationRecords",
+    "qualifiedName": "SysmlPhysicalStructure::AllocationRecords"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Reports logical functions without allocation, code that traces to no logical element, allocations to removed symbols and, optionally, code dependencies between components that have no interface.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 30,
+    "y": 648
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "DriftCheck",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reports logical functions without allocation, code that traces to no logical element, allocations to removed symbols and, optionally, code dependencies between components that have no interface.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DriftCheck",
+    "qualifiedName": "SysmlPhysicalStructure::DriftCheck"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqPhysicalModel::PhysicalModelCapability"
+}

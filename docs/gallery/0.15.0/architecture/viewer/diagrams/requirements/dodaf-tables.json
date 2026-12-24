@@ -1,0 +1,289 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 243
+    },
+    {
+     "x": 471,
+     "y": 243
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 78
+    },
+    {
+     "x": 319,
+     "y": 78
+    },
+    {
+     "x": 319,
+     "y": 224
+    },
+    {
+     "x": 471,
+     "y": 224
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 150,
+     "y": 268
+    },
+    {
+     "x": 150,
+     "y": 394
+    },
+    {
+     "x": 471,
+     "y": 394
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 103
+    },
+    {
+     "x": 309,
+     "y": 103
+    },
+    {
+     "x": 309,
+     "y": 364
+    },
+    {
+     "x": 471,
+     "y": 364
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 184
+    },
+    {
+     "x": 598,
+     "y": 184
+    },
+    {
+     "x": 598,
+     "y": 120
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 53
+    },
+    {
+     "x": 471,
+     "y": 53
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about dodaf tables, and which parts do it?\nDTB: The tabular DoDAF views derived from the tagged model.",
+  "title": "DoDAF tables"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tool layer SHALL build the rows of AV-1, AV-2, CV-1, OV-4, OV-5a, SV-5a, StdV-1 and DIV-2 from the model index alone, deterministically, and return them as JSON, Markdown or CSV. Builders SHALL NOT import `vscode`.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 471,
+    "y": 191
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<DTB-01> TableBuilders",
+   "props": {
+    "documentation": "The tool layer SHALL build the rows of AV-1, AV-2, CV-1, OV-4, OV-5a, SV-5a, StdV-1 and DIV-2 from the model index alone, deterministically, and return them as JSON, Markdown or CSV. Builders SHALL NOT import `vscode`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TableBuilders",
+    "qualifiedName": "ReqDodafTables::DodafTablesCapability::TableBuilders",
+    "shortName": "DTB-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "AV-2 SHALL list every DoDAF-annotated element, and the untagged elements named in the `dodaf-library` capability, sorted by the name shown (name, kind, definition from documentation, attributes of a data item). StdV-1 SHALL list each `@Standard` element with its identifier, title and the elements that cite it.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 471,
+    "y": 331
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<DTB-02> DictionaryAndStandards",
+   "props": {
+    "documentation": "AV-2 SHALL list every DoDAF-annotated element, and the untagged elements named in the `dodaf-library` capability, sorted by the name shown (name, kind, definition from documentation, attributes of a data item). StdV-1 SHALL list each `@Standard` element with its identifier, title and the elements that cite it.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DictionaryAndStandards",
+    "qualifiedName": "ReqDodafTables::DodafTablesCapability::DictionaryAndStandards",
+    "shortName": "DTB-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "OV-5a SHALL be an indented tree of operational activities by containment. SV-5a SHALL be a matrix of system functions against operational activities, one mark per `allocate` or `satisfy` relationship; rows or columns with no mark SHALL be reported.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 471,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<DTB-03> DecompositionAndAllocation",
+   "props": {
+    "documentation": "OV-5a SHALL be an indented tree of operational activities by containment. SV-5a SHALL be a matrix of system functions against operational activities, one mark per `allocate` or `satisfy` relationship; rows or columns with no mark SHALL be reported.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DecompositionAndAllocation",
+    "qualifiedName": "ReqDodafTables::DodafTablesCapability::DecompositionAndAllocation",
+    "shortName": "DTB-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Generates the document: diagrams and their images, tables as Markdown and CSV, the document file and the library copies, and runs the commands and the agent tool that start it.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 168
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "DodafGenerate",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Generates the document: diagrams and their images, tables as Markdown and CSV, the document file and the library copies, and runs the commands and the agent tool that start it.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DodafGenerate",
+    "qualifiedName": "ExtensionHostStructure::DodafGenerate"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The DoDAF tool: the library copy, the plan with its checks and the generation of views, tables and the document.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 28,
+    "y": 28
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "DodafTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The DoDAF tool: the library copy, the plan with its checks and the generation of views, tables and the document.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DodafTools",
+    "qualifiedName": "RustCoreEditStructure::DodafTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqDodafTables::DodafTablesCapability"
+}

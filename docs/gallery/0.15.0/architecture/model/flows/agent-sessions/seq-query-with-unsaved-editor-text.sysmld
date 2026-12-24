@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence",
+  "sources": [
+    "logical/flows/agent-sessions.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::cli"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::mcpServer"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::languageServer"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::rustCore"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::askUnsaved",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::unsavedQuestion",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::unsavedTexts",
+      "source": "n4",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::textsBackToCommand",
+      "source": "n3",
+      "target": "n2"
+    },
+    {
+      "id": "e5",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::askIndex",
+      "source": "n2",
+      "target": "n5"
+    },
+    {
+      "id": "e6",
+      "ref": "FlowAgentSessions::QueryWithUnsavedEditorTextSequence::elements",
+      "source": "n5",
+      "target": "n2"
+    }
+  ],
+  "frame": {
+    "kind": "sd",
+    "legend": "An AI agent or a script queries or validates the model from the command line and sees the text the editor holds, not only the saved files.",
+    "title": "Sequence: Query with unsaved editor text"
+  }
+}

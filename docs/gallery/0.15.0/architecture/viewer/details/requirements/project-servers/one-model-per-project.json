@@ -1,0 +1,501 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-01> OneModelPerProject"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ServerLink"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-19> AddingAndRemovingFolders"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-19> AddingAndRemovingFolders"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-02> FoldersWithoutAManifest"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ServerLink"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-27> FromOneProjectToSeveralAndBack"
+   }
+  ]
+ },
+ "e21": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-20> ManifestsCreatedAndDeleted"
+   }
+  ]
+ },
+ "e22": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ServerLink"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-20> ManifestsCreatedAndDeleted"
+   }
+  ]
+ },
+ "e23": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-21> ModelViewWithSeveralProjects"
+   }
+  ]
+ },
+ "e24": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-22> OneProjectUnchanged"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-03> ProjectOfAFile"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Scope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-03> ProjectOfAFile"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-04> DocumentsOutsideEveryProject"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-05> DiagramsOfAProject"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV-05> DiagramsOfAProject"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "With two or more projects the Model view SHALL show one top-level node per project that contains that project's tree, and search results SHALL name their project.",
+  "kind": "requirement",
+  "name": "ModelViewWithSeveralProjects",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::ModelViewWithSeveralProjects",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelTreeView"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "In a workspace with one project the requests, replies, Model view and diagnostics SHALL be the same as before this change.",
+  "kind": "requirement",
+  "name": "OneProjectUnchanged",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::OneProjectUnchanged",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ProjectState"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The Model view: maps the model to tree nodes, filters and sorts them, shows inheritance, structure and related branches and project roots, searches, moves by drop, offers dragged elements to diagrams and keeps the selection across refreshes.",
+  "kind": "part def",
+  "name": "ModelTreeView",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelTreeView",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-21> ModelViewWithSeveralProjects"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "Finds and starts the sysml server binary, runs the language client over it, supervises it with a restart policy, passes the project settings, answers the server's requests for the editor and decides which project a tool call acts on.",
+  "kind": "part def",
+  "name": "ServerLink",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ServerLink",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-19> AddingAndRemovingFolders"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-20> ManifestsCreatedAndDeleted"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-27> FromOneProjectToSeveralAndBack"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "The state of one project: its engine, element IDs and bookkeeping, and the mapping of files to projects when a workspace holds several. It also decides which project answers a request and runs listing tools across all projects.",
+  "kind": "part def",
+  "name": "ProjectState",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::ProjectState",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-01> OneModelPerProject"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-02> FoldersWithoutAManifest"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-03> ProjectOfAFile"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-04> DocumentsOutsideEveryProject"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-05> DiagramsOfAProject"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-19> AddingAndRemovingFolders"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-20> ManifestsCreatedAndDeleted"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-22> OneProjectUnchanged"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "The .sysmld format in versions 1 and 2, layout groups, migration, recovery of stale references and the allocation record shape that diagrams draw.",
+  "kind": "part def",
+  "name": "DiagramFile",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::DiagramFile",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-05> DiagramsOfAProject"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "Finds the nearest project, selects the files in its scope, resolves dependencies from paths, library folders and bundled projects, and matches globs.",
+  "kind": "part def",
+  "name": "Scope",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Scope",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV-03> ProjectOfAFile"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The language server SHALL keep a separate model for each project of the workspace in one server process. Names, references, renames, completion and diagnostics of a project SHALL use only that project's files, its declared dependencies and the standard library.",
+  "kind": "requirement",
+  "name": "OneModelPerProject",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::OneModelPerProject",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ProjectState"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Workspace folders that have no `sysml.toml` at or above them SHALL share one model, in which names resolve between the folders.",
+  "kind": "requirement",
+  "name": "FoldersWithoutAManifest",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::FoldersWithoutAManifest",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ProjectState"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "A file SHALL belong to the project with the nearest root above it.",
+  "kind": "requirement",
+  "name": "ProjectOfAFile",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::ProjectOfAFile",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Scope"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "An open document that belongs to no project and to no dependency of one SHALL belong to the model of the folders without a manifest, and SHALL NOT appear in any project.",
+  "kind": "requirement",
+  "name": "DocumentsOutsideEveryProject",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::DocumentsOutsideEveryProject",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ProjectState"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "A diagram SHALL resolve in the project that contains its file. It SHALL show elements of another project only when that project is a declared dependency.",
+  "kind": "requirement",
+  "name": "DiagramsOfAProject",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::DiagramsOfAProject",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramFile"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ProjectState"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "While several projects are open before and after the change, adding or removing a workspace folder SHALL add or remove its project without a restart of the server and without a change to other projects.",
+  "kind": "requirement",
+  "name": "AddingAndRemovingFolders",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::AddingAndRemovingFolders",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ServerLink"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "When a workspace folder, a `sysml.toml` or a setting changes a window from one project to several, or back, the editor SHALL ask once to reload the window, and SHALL keep the model layout it started with until then. It SHALL NOT ask at start.",
+  "kind": "requirement",
+  "name": "FromOneProjectToSeveralAndBack",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::FromOneProjectToSeveralAndBack",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ServerLink"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "While several projects are open before and after the change, creating or deleting a `sysml.toml` SHALL move the files below it to the project they now belong to without a restart, keeping their element IDs and open buffers.",
+  "kind": "requirement",
+  "name": "ManifestsCreatedAndDeleted",
+  "owner": "ReqProjectServers::ProjectServersCapability",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability::ManifestsCreatedAndDeleted",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ServerLink"
+   }
+  ]
+ }
+}

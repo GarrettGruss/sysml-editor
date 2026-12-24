@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "CliStructure::Frame",
+  "sources": [
+    "logical/structure/cli.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "CliStructure::Dispatch",
+      "x": 20,
+      "y": 241,
+      "w": 260,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "CliStructure::HeadlessAccess",
+      "x": 20,
+      "y": 20,
+      "w": 246,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "PhysicalModel::crates__sysml_cli__commands",
+      "x": 478,
+      "y": 268,
+      "w": 200,
+      "h": 46
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::crates__sysml_cli__discovery",
+      "x": 464,
+      "y": 30,
+      "w": 193,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::crates__sysml_cli__headless",
+      "x": 464,
+      "y": 116,
+      "w": 188,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "PhysicalModel::crates__sysml_cli__help",
+      "x": 478,
+      "y": 354,
+      "w": 161,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "PhysicalModel::crates__sysml_cli__args",
+      "x": 478,
+      "y": 182,
+      "w": 162,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n2:n4": {
+      "points": [
+        {
+          "x": 280,
+          "y": 291
+        },
+        {
+          "x": 478,
+          "y": 291
+        }
+      ]
+    },
+    "d:allocation:n2:n8": {
+      "points": [
+        {
+          "x": 150,
+          "y": 341
+        },
+        {
+          "x": 150,
+          "y": 377
+        },
+        {
+          "x": 478,
+          "y": 377
+        }
+      ]
+    },
+    "d:allocation:n2:n9": {
+      "points": [
+        {
+          "x": 150,
+          "y": 241
+        },
+        {
+          "x": 150,
+          "y": 205
+        },
+        {
+          "x": 478,
+          "y": 205
+        }
+      ]
+    },
+    "d:allocation:n3:n5": {
+      "points": [
+        {
+          "x": 266,
+          "y": 53
+        },
+        {
+          "x": 464,
+          "y": 53
+        }
+      ]
+    },
+    "d:allocation:n3:n7": {
+      "points": [
+        {
+          "x": 143,
+          "y": 120
+        },
+        {
+          "x": 143,
+          "y": 139
+        },
+        {
+          "x": 464,
+          "y": 139
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Frame own?\nDispatch owns 5 modules; the 3 with most entry points are shown, 2 more are in crates/sysml-cli/src (2).",
+    "title": "Code ownership: Frame"
+  }
+}

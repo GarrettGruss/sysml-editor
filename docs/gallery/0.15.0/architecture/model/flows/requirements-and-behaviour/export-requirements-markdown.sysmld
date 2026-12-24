@@ -1,0 +1,434 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow",
+  "sources": [
+    "logical/flows/behaviour-and-requirements.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow",
+      "x": 20,
+      "y": 20,
+      "w": 2060,
+      "h": 774
+    },
+    {
+      "id": "n10",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host::saveFile",
+      "x": 899,
+      "y": 638,
+      "w": 256,
+      "h": 68,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::server::takeTool",
+      "x": 1324,
+      "y": 434,
+      "w": 254,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::server::sendDocument",
+      "x": 1345,
+      "y": 614,
+      "w": 213,
+      "h": 116,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::core::readDocument",
+      "x": 1704,
+      "y": 426,
+      "w": 283,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 197,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 487,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::fileChosen",
+      "x": 224,
+      "y": 480,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::modeler::pressExport",
+      "x": 122,
+      "y": 165,
+      "w": 245,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::modeler::pickFile",
+      "x": 125,
+      "y": 302,
+      "w": 239,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::modeler::seeFile",
+      "x": 121,
+      "y": 622,
+      "w": 247,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::page::sendExport",
+      "x": 490,
+      "y": 152,
+      "w": 233,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host::guardMessage",
+      "x": 886,
+      "y": 160,
+      "w": 281,
+      "h": 94,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host::askFile",
+      "x": 902,
+      "y": 302,
+      "w": 249,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::host::askDocument",
+      "x": 883,
+      "y": 450,
+      "w": 287,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.pressExport"
+        ]
+      },
+      "source": "n14",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 227
+        },
+        {
+          "x": 142,
+          "y": 227
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::toolCall",
+      "source": "n9",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1190,
+          "y": 520
+        },
+        {
+          "x": 1344,
+          "y": 520
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::packageToRead",
+      "source": "n11",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1598,
+          "y": 516
+        },
+        {
+          "x": 1724,
+          "y": 516
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::documentText",
+      "source": "n13",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1866,
+          "y": 594
+        },
+        {
+          "x": 1866,
+          "y": 692
+        },
+        {
+          "x": 1578,
+          "y": 692
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::toolResult",
+      "source": "n12",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1365,
+          "y": 692
+        },
+        {
+          "x": 1175,
+          "y": 692
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::savedFile",
+      "source": "n10",
+      "target": "n5",
+      "points": [
+        {
+          "x": 919,
+          "y": 692
+        },
+        {
+          "x": 388,
+          "y": 692
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeFile",
+          "done"
+        ]
+      },
+      "source": "n5",
+      "target": "n15",
+      "points": [
+        {
+          "x": 141,
+          "y": 660
+        },
+        {
+          "x": 53,
+          "y": 660
+        },
+        {
+          "x": 53,
+          "y": 533
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::export",
+      "source": "n3",
+      "target": "n6",
+      "points": [
+        {
+          "x": 387,
+          "y": 227
+        },
+        {
+          "x": 510,
+          "y": 227
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::exportIntent",
+      "source": "n6",
+      "target": "n7",
+      "points": [
+        {
+          "x": 743,
+          "y": 227
+        },
+        {
+          "x": 906,
+          "y": 227
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow",
+        "kind": "succession",
+        "ends": [
+          "host.guardMessage",
+          "host.askFile"
+        ]
+      },
+      "source": "n7",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1046.5,
+          "y": 274
+        },
+        {
+          "x": 1046.5,
+          "y": 322
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow::saveDialog",
+      "source": "n8",
+      "target": "n4",
+      "points": [
+        {
+          "x": 922,
+          "y": 364
+        },
+        {
+          "x": 384,
+          "y": 364
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.pickFile",
+          "fileChosen"
+        ]
+      },
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 264,
+          "y": 406
+        },
+        {
+          "x": 264,
+          "y": 500
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow",
+        "kind": "succession",
+        "ends": [
+          "host.askDocument"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 284,
+          "y": 520
+        },
+        {
+          "x": 903,
+          "y": 520
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow",
+        "kind": "succession",
+        "ends": [
+          "done"
+        ]
+      },
+      "source": "n2",
+      "target": "n15",
+      "points": [
+        {
+          "x": 244,
+          "y": 520
+        },
+        {
+          "x": 66,
+          "y": 520
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler exports the requirements of a package as one Markdown document with numbers and a table of contents, for people who do not use the editor, and picks the file.  Cancelling the file dialog asks for nothing and writes nothing.",
+    "title": "Flow: Export requirements markdown"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

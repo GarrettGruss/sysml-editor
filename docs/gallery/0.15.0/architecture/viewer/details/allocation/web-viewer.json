@@ -1,0 +1,335 @@
+{
+ "d:allocation:n11:n2": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "GalleryBuild"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "scripts_gallery_build"
+   }
+  ]
+ },
+ "d:allocation:n11:n3": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "GalleryBuild"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "scripts_gallery_lib"
+   }
+  ]
+ },
+ "d:allocation:n11:n4": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "GalleryBuild"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "scripts_viewer_data"
+   }
+  ]
+ },
+ "d:allocation:n12:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerData"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_viewer_levels"
+   }
+  ]
+ },
+ "d:allocation:n12:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerData"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_viewer_load"
+   }
+  ]
+ },
+ "d:allocation:n12:n8": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerData"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_viewer_router"
+   }
+  ]
+ },
+ "d:allocation:n13:n10": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_viewer_view"
+   }
+  ]
+ },
+ "d:allocation:n13:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_viewer_details"
+   }
+  ]
+ },
+ "d:allocation:n13:n9": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_viewer_select"
+   }
+  ]
+ },
+ "n10": {
+  "kind": "part",
+  "name": "src_webview_viewer_view",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_viewer_view",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ViewerPage"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The scripts that export a model's diagrams and details as viewer data and build and extend the gallery.",
+  "kind": "part def",
+  "name": "GalleryBuild",
+  "owner": "WebViewerStructure",
+  "qualifiedName": "WebViewerStructure::GalleryBuild",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "scripts_gallery_build"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "scripts_gallery_lib"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "scripts_viewer_data"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The data the page reads and where it lives, the addresses and history, what Open Inside, Go Up and the path do, and the format of the data files.",
+  "kind": "part def",
+  "name": "ViewerData",
+  "owner": "WebViewerStructure",
+  "qualifiedName": "WebViewerStructure::ViewerData",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_viewer_levels"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_viewer_load"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_viewer_router"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The page: the drawing with pan and zoom, the details panel, the outline beside the drawing, the list of diagrams, search, and the choice of a level to open.",
+  "kind": "part def",
+  "name": "ViewerPage",
+  "owner": "WebViewerStructure",
+  "qualifiedName": "WebViewerStructure::ViewerPage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_viewer_details"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_viewer_select"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_viewer_view"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "part",
+  "name": "scripts_gallery_build",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::scripts_gallery_build",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "GalleryBuild"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "part",
+  "name": "scripts_gallery_lib",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::scripts_gallery_lib",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "GalleryBuild"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "part",
+  "name": "scripts_viewer_data",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::scripts_viewer_data",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "GalleryBuild"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "src_webview_viewer_details",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_viewer_details",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ViewerPage"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "src_webview_viewer_levels",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_viewer_levels",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ViewerData"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "src_webview_viewer_load",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_viewer_load",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ViewerData"
+   }
+  ]
+ },
+ "n8": {
+  "kind": "part",
+  "name": "src_webview_viewer_router",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_viewer_router",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ViewerData"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "part",
+  "name": "src_webview_viewer_select",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_viewer_select",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ViewerPage"
+   }
+  ]
+ }
+}

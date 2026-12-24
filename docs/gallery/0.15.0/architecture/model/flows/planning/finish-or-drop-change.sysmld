@@ -1,0 +1,421 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowPlanning::FinishOrDropChangeFlow",
+  "sources": [
+    "logical/flows/planning.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowPlanning::FinishOrDropChangeFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1531,
+      "h": 828
+    },
+    {
+      "id": "n10",
+      "ref": "FlowPlanning::FinishOrDropChangeFlow::gitHub::mergeRevert",
+      "x": 1225,
+      "y": 684,
+      "w": 256,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "locator": {
+        "owner": "FlowPlanning::FinishOrDropChangeFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 208,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "locator": {
+        "owner": "FlowPlanning::FinishOrDropChangeFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 557,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowPlanning::FinishOrDropChangeFlow::dropVerdict",
+      "x": 1333,
+      "y": 550,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowPlanning::FinishOrDropChangeFlow::aiAgent::buildWithTests",
+      "x": 148,
+      "y": 168,
+      "w": 251,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowPlanning::FinishOrDropChangeFlow::aiAgent::markDone",
+      "x": 144,
+      "y": 332,
+      "w": 258,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowPlanning::FinishOrDropChangeFlow::aiAgent::revertWork",
+      "x": 144,
+      "y": 520,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowPlanning::FinishOrDropChangeFlow::cli::checkPhysical",
+      "x": 538,
+      "y": 308,
+      "w": 257,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowPlanning::FinishOrDropChangeFlow::buildRelease::checkEvidenceInCi",
+      "x": 892,
+      "y": 308,
+      "w": 273,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowPlanning::FinishOrDropChangeFlow::buildRelease::checkRevertInCi",
+      "x": 899,
+      "y": 496,
+      "w": 260,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowPlanning::FinishOrDropChangeFlow::gitHub::mergeChange",
+      "x": 1231,
+      "y": 332,
+      "w": 244,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowPlanning::FinishOrDropChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "aiAgent.buildWithTests"
+        ]
+      },
+      "source": "n11",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 238
+        },
+        {
+          "x": 168,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowPlanning::FinishOrDropChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "buildRelease.checkRevertInCi",
+          "gitHub.mergeRevert"
+        ]
+      },
+      "source": "n8",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1179,
+          "y": 648
+        },
+        {
+          "x": 1373,
+          "y": 648
+        },
+        {
+          "x": 1373,
+          "y": 704
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowPlanning::FinishOrDropChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "gitHub.mergeRevert",
+          "done"
+        ]
+      },
+      "source": "n10",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1245,
+          "y": 740
+        },
+        {
+          "x": 53,
+          "y": 740
+        },
+        {
+          "x": 53,
+          "y": 603
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "FlowPlanning::FinishOrDropChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "aiAgent.buildWithTests",
+          "aiAgent.markDone"
+        ]
+      },
+      "source": "n3",
+      "target": "n4",
+      "points": [
+        {
+          "x": 293,
+          "y": 288
+        },
+        {
+          "x": 293,
+          "y": 352
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowPlanning::FinishOrDropChangeFlow::runPhysicalCheck",
+      "source": "n4",
+      "target": "n6",
+      "points": [
+        {
+          "x": 422,
+          "y": 402
+        },
+        {
+          "x": 558,
+          "y": 402
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowPlanning::FinishOrDropChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "cli.checkPhysical",
+          "buildRelease.checkEvidenceInCi"
+        ]
+      },
+      "source": "n6",
+      "target": "n7",
+      "points": [
+        {
+          "x": 815,
+          "y": 402
+        },
+        {
+          "x": 912,
+          "y": 402
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowPlanning::FinishOrDropChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "buildRelease.checkEvidenceInCi",
+          "gitHub.mergeChange"
+        ]
+      },
+      "source": "n7",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1185,
+          "y": 402
+        },
+        {
+          "x": 1251,
+          "y": 402
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowPlanning::FinishOrDropChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "gitHub.mergeChange",
+          "dropVerdict"
+        ]
+      },
+      "source": "n9",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1373,
+          "y": 452
+        },
+        {
+          "x": 1373,
+          "y": 570
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowPlanning::FinishOrDropChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "dropVerdict",
+          "aiAgent.revertWork"
+        ]
+      },
+      "source": "n2",
+      "target": "n5",
+      "points": [
+        {
+          "x": 1393,
+          "y": 590
+        },
+        {
+          "x": 1412,
+          "y": 590
+        },
+        {
+          "x": 1412,
+          "y": 500
+        },
+        {
+          "x": 444,
+          "y": 500
+        },
+        {
+          "x": 444,
+          "y": 556
+        },
+        {
+          "x": 423,
+          "y": 556
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowPlanning::FinishOrDropChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "dropVerdict",
+          "done"
+        ]
+      },
+      "source": "n2",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1353,
+          "y": 590
+        },
+        {
+          "x": 1252,
+          "y": 590
+        },
+        {
+          "x": 1252,
+          "y": 684
+        },
+        {
+          "x": 84,
+          "y": 684
+        },
+        {
+          "x": 84,
+          "y": 590
+        },
+        {
+          "x": 66,
+          "y": 590
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowPlanning::FinishOrDropChangeFlow",
+        "kind": "succession",
+        "ends": [
+          "aiAgent.revertWork",
+          "buildRelease.checkRevertInCi"
+        ]
+      },
+      "source": "n5",
+      "target": "n8",
+      "points": [
+        {
+          "x": 423,
+          "y": 590
+        },
+        {
+          "x": 919,
+          "y": 590
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "After the approval the agent builds the change with its tests in the same or in later pull requests, and finishes it: status done, a satisfying part, a method for each scenario.  Work that is dropped is undone with git and the model gets its earlier text back.",
+    "title": "Flow: Finish or drop change"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

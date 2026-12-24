@@ -7,7 +7,7 @@ package ReqPlanning {
         requirement <'PLN-01'> PlanningLibrary {
             doc /* The library package `Planning` SHALL define the item type `Artifact`. Status, reason and issue SHALL be the standard `StatusInfo`, `Rationale` and `Issue`. A requirement SHALL need no type of this library. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Planning library"; }
-            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-01.1'> OwnRequirementType {
                 doc /* WHEN a requirement has a type of the project and the status `open` THEN `sysml check --strict` reports nothing and the planning script lists it as open */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Planning library: Own requirement type"; }
@@ -16,7 +16,7 @@ package ReqPlanning {
         requirement <'PLN-02'> StatusOfTheWorkOnAnElement {
             doc /* The status `open` SHALL say that a requirement, new or with a new text, is not true yet. The status `done` on a requirement SHALL say that it is built and that its evidence is named. A requirement without a status SHALL be in force. A nested requirement without its own status SHALL have that of its owner. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Status of the work on an element"; }
-            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-02.1'> PlannedRequirement {
                 doc /* WHEN a new requirement is planned THEN it stands at its final place in the model with the status `open`, and its scenarios need neither a status nor a method */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Status of the work on an element: Planned requirement"; }
@@ -33,7 +33,7 @@ package ReqPlanning {
         requirement <'PLN-03'> AProposalEditsTheModelItself {
             doc /* A proposal SHALL be a pull request that changes the SysML in place: a new requirement at its final place, a new text in `doc`, a removed requirement deleted. What is not true yet SHALL have the status `open`. The model SHALL NOT hold an earlier or a later text beside the present one; earlier texts, differences and undoing SHALL come from git. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "A proposal edits the model itself"; }
-            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-03.1'> ChangedText {
                 doc /* WHEN a proposal changes a requirement in force THEN its `doc` holds the new text, its status is `open`, its number, links and ID stay, and the diff of the pull request shows the old and the new text */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "A proposal edits the model itself: Changed text"; }
@@ -54,7 +54,7 @@ package ReqPlanning {
         requirement <'PLN-04'> ChangeInOnePullRequest {
             doc /* A change that fits one pull request SHALL have text, code and test in the same pull request, and its requirements are `done` when it is merged. When it needs approval first, the pull request SHALL start with only the SysML and its artifacts, and code SHALL follow after the approval. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Change in one pull request"; }
-            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-04.1'> SmallChange {
                 doc /* WHEN a pull request changes the behaviour behind one requirement THEN its diff holds the old and the new text of the requirement, the code and the test */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Change in one pull request: Small change"; }
@@ -67,7 +67,7 @@ package ReqPlanning {
         requirement <'PLN-05'> ChangeInSeveralPullRequests {
             doc /* Work that needs more than one pull request SHALL start with one that contains only the proposal: the changed SysML, its artifacts and the ADR if there is one. The maintainer SHALL approve it, and its merge accepts it. The issue SHALL hold the plan: the need, what is not part of it, and the steps as a checklist, each with the way it is verified. The repository SHALL NOT hold a list of steps. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Change in several pull requests"; }
-            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-05.1'> AcceptedProposal {
                 doc /* WHEN the maintainer has approved the proposal and it is merged THEN the changed SysML and its ADR, if there is one, are in the deploy branch, and everything that is not true yet has the status `open` */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Change in several pull requests: Accepted proposal"; }
@@ -105,7 +105,7 @@ package ReqPlanning {
         requirement <'PLN-07'> ArchitectureDecisionRecords {
             doc /* A change in which an alternative was rejected SHALL have an ADR: one Markdown file in `docs/adr`, named by its issue, with status, context, decisions with their number, reason and what was rejected, and consequences. After the merge only its status SHALL change, except for corrections while the work of the same issue runs. A requirement that follows from a decision SHALL name its number in its `Rationale`. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Architecture decision records"; }
-            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-07.1'> OriginalIntentOfAChange {
                 doc /* WHEN an agent looks for the reason of a behaviour THEN the `Rationale` of the requirement names the decision, and a text search in `docs/adr` and in the archive of OpenSpec finds it with what was rejected */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Architecture decision records: Original intent of a change"; }
@@ -139,7 +139,7 @@ package ReqPlanning {
         requirement <'PLN-09'> ScenariosAreVerificationCases {
             doc /* Each scenario of a requirement SHALL be a verification case inside the requirement, with a number, the text WHEN ... THEN ... in `doc` and an objective that verifies the requirement. When it is built it SHALL name its method in `VerificationMethod`, and with the method `test` also the file and the test in `CodeRef`. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Scenarios are verification cases"; }
-            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            @Status { value = "implemented with deviation"; reason = "only the scenarios of cli are verification cases with a method and a test (39); the scenarios of the other capabilities are generated as plain nested requirements without a method"; change = "add-sysml-planning"; }
             requirement <'PLN-09.1'> PlannedScenario {
                 doc /* WHEN a requirement is planned THEN its scenarios can be read below it, and none names a method or a test */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Scenarios are verification cases: Planned scenario"; }
@@ -209,7 +209,7 @@ package ReqPlanning {
         requirement <'PLN-15'> ArtifactsThatAreNotSysML {
             doc /* A file that is not SysML and that a requirement or item definition relies on SHALL have one element of the type `Artifact` with its path, its role (`contract` or `design`) and, while it is planned or waits for approval, its status. The elements that rely on it SHALL be linked to it by a `dependency`. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Artifacts that are not SysML"; }
-            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-15.1'> JSONSchemaOfAnAnswer {
                 doc /* WHEN a planned command answers with JSON THEN its schema is a file with an `Artifact` of the role `contract`, and the requirement of the command and the item definition of the answer are linked to it */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Artifacts that are not SysML: JSON schema of an answer"; }
@@ -234,7 +234,7 @@ package ReqPlanning {
         requirement <'PLN-16'> ArtifactsStandBesideTheSysMLThatUsesThem {
             doc /* The `Artifact` element SHALL stand in the SysML file of an element that relies on it, and its file in a folder beside that SysML file with the same name. Only a file that a tool or a published address needs elsewhere SHALL stand elsewhere, with the reason in the text of its element. A contract SHALL exist once, and code SHALL read that file. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Artifacts stand beside the SysML that uses them"; }
-            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-16.1'> PlaceOfAFile {
                 doc /* WHEN a requirement in `requirements/cli.sysml` relies on a mockup THEN the `Artifact` stands in `requirements/cli.sysml`, the mockup in `requirements/cli/`, and its path is given from the folder of the SysML file */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Artifacts stand beside the SysML that uses them: Place of a file"; }
@@ -283,15 +283,31 @@ package ReqPlanning {
             }
         }
     }
-    satisfy PlanningCapability::OpenRequirementsNameTheirIssue by BuildReleaseStructure::Workflows;
-    satisfy PlanningCapability::ErrorsInDecisionRecords by BuildReleaseStructure::Workflows;
-    satisfy PlanningCapability::EvidenceForDone by BuildReleaseStructure::Workflows;
-    satisfy PlanningCapability::ErrorsInTheWordsOfPlanning by BuildReleaseStructure::Workflows;
-    satisfy PlanningCapability::OpenWork by BuildReleaseStructure::Workflows;
+    satisfy PlanningCapability::PlanningLibrary by BuildReleaseStructure::PlanningScript;
+    satisfy PlanningCapability::StatusOfTheWorkOnAnElement by BuildReleaseStructure::PlanningScript;
+    satisfy PlanningCapability::AProposalEditsTheModelItself by McpServerStructure::AgentGuides;
+    satisfy PlanningCapability::AProposalEditsTheModelItself by BuildReleaseStructure::PlanningScript;
+    satisfy PlanningCapability::ChangeInOnePullRequest by McpServerStructure::AgentGuides;
+    satisfy PlanningCapability::ChangeInSeveralPullRequests by McpServerStructure::AgentGuides;
+    satisfy PlanningCapability::OpenRequirementsNameTheirIssue by BuildReleaseStructure::PlanningScript;
+    satisfy PlanningCapability::ArchitectureDecisionRecords by McpServerStructure::AgentGuides;
+    satisfy PlanningCapability::ArchitectureDecisionRecords by BuildReleaseStructure::PlanningScript;
+    satisfy PlanningCapability::ErrorsInDecisionRecords by BuildReleaseStructure::PlanningScript;
+    satisfy PlanningCapability::ScenariosAreVerificationCases by ExtensionHostStructure::RequirementsModel;
+    satisfy PlanningCapability::ScenariosAreVerificationCases by RustCoreEditStructure::RequirementsTools;
+    satisfy PlanningCapability::EvidenceForDone by BuildReleaseStructure::PlanningScript;
+    satisfy PlanningCapability::ErrorsInTheWordsOfPlanning by BuildReleaseStructure::PlanningScript;
+    satisfy PlanningCapability::OpenWork by BuildReleaseStructure::PlanningScript;
+    satisfy PlanningCapability::ReleasedToolForPlanning by BuildReleaseStructure::PlanningScript;
     satisfy PlanningCapability::ReleasedToolForPlanning by BuildReleaseStructure::Workflows;
-    satisfy PlanningCapability::ErrorsInArtifacts by BuildReleaseStructure::Workflows;
+    satisfy PlanningCapability::ArtifactsThatAreNotSysML by BuildReleaseStructure::PlanningScript;
+    satisfy PlanningCapability::ArtifactsThatAreNotSysML by ExtensionHostStructure::RequirementsModel;
+    satisfy PlanningCapability::ArtifactsStandBesideTheSysMLThatUsesThem by BuildReleaseStructure::PlanningScript;
+    satisfy PlanningCapability::ErrorsInArtifacts by BuildReleaseStructure::PlanningScript;
     satisfy PlanningCapability::PlanningInitInstallsTheSkill by CliStructure::SkillsInstall;
     satisfy PlanningCapability::PlanningInitInstallsTheSkill by CliStructure::ManifestCommands;
-    // derived from 7 of 8 requirements (leaves of BuildRelease satisfy them); not a judgement of its own
+    // derived from 13 of 17 requirements (leaves of BuildRelease satisfy them); not a judgement of its own
     satisfy PlanningCapability by BuildReleaseStructure::BuildRelease;
+    // derived from 4 of 17 requirements (leaves of McpServer satisfy them); not a judgement of its own
+    satisfy PlanningCapability by McpServerStructure::McpServer;
 }

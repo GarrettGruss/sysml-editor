@@ -1,0 +1,350 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": true,
+   "id": "d:allocation:n8:n2",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 268,
+     "y": 367
+    },
+    {
+     "x": 466,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "allocation",
+   "target": "n2"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n8:n3",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 144,
+     "y": 417
+    },
+    {
+     "x": 144,
+     "y": 453
+    },
+    {
+     "x": 466,
+     "y": 453
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "allocation",
+   "target": "n3"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n8:n5",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 144,
+     "y": 317
+    },
+    {
+     "x": 144,
+     "y": 281
+    },
+    {
+     "x": 466,
+     "y": 281
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "allocation",
+   "target": "n5"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n9:n4",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 271,
+     "y": 43
+    },
+    {
+     "x": 469,
+     "y": 43
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "allocation",
+   "target": "n4"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n9:n6",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 255,
+     "y": 106
+    },
+    {
+     "x": 255,
+     "y": 129
+    },
+    {
+     "x": 469,
+     "y": 129
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "allocation",
+   "target": "n6"
+  },
+  {
+   "derived": true,
+   "id": "d:allocation:n9:n7",
+   "label": "«allocate»",
+   "points": [
+    {
+     "x": 146,
+     "y": 106
+    },
+    {
+     "x": 146,
+     "y": 215
+    },
+    {
+     "x": 469,
+     "y": 215
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "allocation",
+   "target": "n7"
+  }
+ ],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Operations own?",
+  "title": "Code ownership: Operations"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "geometry": {
+    "h": 46,
+    "w": 158,
+    "x": 466,
+    "y": 344
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "crates__sysml_physical",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_physical",
+    "qualifiedName": "PhysicalModel::crates__sysml_physical"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 207,
+    "x": 466,
+    "y": 430
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "crates__sysml_physical__config",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_physical__config",
+    "qualifiedName": "PhysicalModel::crates__sysml_physical__config"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 189,
+    "x": 469,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "crates__sysml_physical__init",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_physical__init",
+    "qualifiedName": "PhysicalModel::crates__sysml_physical__init"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 208,
+    "x": 466,
+    "y": 258
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "crates__sysml_physical__library",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_physical__library",
+    "qualifiedName": "PhysicalModel::crates__sysml_physical__library"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 191,
+    "x": 469,
+    "y": 106
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "crates__sysml_physical__run",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_physical__run",
+    "qualifiedName": "PhysicalModel::crates__sysml_physical__run"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 200,
+    "x": 469,
+    "y": 192
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "crates__sysml_physical__tools",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "crates__sysml_physical__tools",
+    "qualifiedName": "PhysicalModel::crates__sysml_physical__tools"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The [physical] table of sysml.toml, the embedded metadata library and the crate's module list.",
+   "geometry": {
+    "h": 100,
+    "w": 248,
+    "x": 20,
+    "y": 317
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "PhysicalConfig",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The [physical] table of sysml.toml, the embedded metadata library and the crate's module list.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PhysicalConfig",
+    "qualifiedName": "SysmlPhysicalStructure::PhysicalConfig"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The operations behind extract, allocate and check and the matching agent tools.",
+   "geometry": {
+    "h": 84,
+    "w": 251,
+    "x": 20,
+    "y": 22
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "PhysicalRun",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The operations behind extract, allocate and check and the matching agent tools.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PhysicalRun",
+    "qualifiedName": "SysmlPhysicalStructure::PhysicalRun"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "SysmlPhysicalStructure::Operations"
+}

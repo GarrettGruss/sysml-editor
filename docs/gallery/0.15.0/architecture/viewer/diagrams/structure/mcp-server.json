@@ -1,0 +1,352 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "hostedServerLink",
+   "points": [
+    {
+     "x": 266,
+     "y": 255
+    },
+    {
+     "x": 367,
+     "y": 255
+    },
+    {
+     "x": 367,
+     "y": 154
+    },
+    {
+     "x": 484,
+     "y": 154
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "mcpServerHosting",
+   "points": [
+    {
+     "x": 261,
+     "y": 361
+    },
+    {
+     "x": 375,
+     "y": 361
+    },
+    {
+     "x": 375,
+     "y": 170
+    },
+    {
+     "x": 484,
+     "y": 170
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "mcpToolCalls",
+   "points": [
+    {
+     "x": 560.5,
+     "y": 172
+    },
+    {
+     "x": 560.5,
+     "y": 232
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e4",
+   "label": "mcpToolRouting",
+   "points": [
+    {
+     "x": 213,
+     "y": 338
+    },
+    {
+     "x": 213,
+     "y": 306
+    },
+    {
+     "x": 497,
+     "y": 306
+    },
+    {
+     "x": 497,
+     "y": 278
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "interface",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e5",
+   "label": "mcpUiDriving",
+   "points": [
+    {
+     "x": 529,
+     "y": 278
+    },
+    {
+     "x": 529,
+     "y": 322
+    },
+    {
+     "x": 245,
+     "y": 322
+    },
+    {
+     "x": 245,
+     "y": 338
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e6",
+   "label": "mcpGuideReading",
+   "points": [
+    {
+     "x": 637,
+     "y": 149
+    },
+    {
+     "x": 666,
+     "y": 149
+    },
+    {
+     "x": 666,
+     "y": 361
+    },
+    {
+     "x": 650,
+     "y": 361
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the parts of MCP server work together?\nSysML MCP command has no interface with the other parts shown here.\nThe code of the leaves is in: Code ownership: MCP server: HTTP server, Node bridge, SysML MCP command, Agent tools and Agent guides.",
+  "title": "MCP server: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Gives AI agents and other clients the model tools: the MCP server hosted in the extension, the Node bridge and the sysml mcp command an agent starts, the TypeScript tool layer for the editor's UI, the guides agents read and the integration with VS Code's agent features.",
+   "geometry": {
+    "h": 374,
+    "w": 674,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "McpServer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Gives AI agents and other clients the model tools: the MCP server hosted in the extension, the Node bridge and the sysml mcp command an agent starts, the TypeScript tool layer for the editor's UI, the guides agents read and the integration with VS Code's agent features.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "McpServer",
+    "qualifiedName": "McpServerStructure::McpServer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 153,
+    "x": 464,
+    "y": 106
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "httpServer : HttpServer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "httpServer",
+    "qualifiedName": "McpServerStructure::McpServer::httpServer",
+    "type": "HttpServer"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 166,
+    "x": 80,
+    "y": 212
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "nodeBridge : NodeBridge",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "nodeBridge",
+    "qualifiedName": "McpServerStructure::McpServer::nodeBridge",
+    "type": "NodeBridge"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 266,
+    "x": 30,
+    "y": 106
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "sysmlMcpCommand : SysmlMcpCommand",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "sysmlMcpCommand",
+    "qualifiedName": "McpServerStructure::McpServer::sysmlMcpCommand",
+    "type": "SysmlMcpCommand"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 159,
+    "x": 461,
+    "y": 212
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "agentTools : AgentTools",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "agentTools",
+    "qualifiedName": "McpServerStructure::McpServer::agentTools",
+    "type": "AgentTools"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 179,
+    "x": 451,
+    "y": 318
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "agentGuides : AgentGuides",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "agentGuides",
+    "qualifiedName": "McpServerStructure::McpServer::agentGuides",
+    "type": "AgentGuides"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 155,
+    "x": 86,
+    "y": 318
+   },
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "integration : Integration",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "integration",
+    "qualifiedName": "McpServerStructure::McpServer::integration",
+    "type": "Integration"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "McpServerStructure::McpServer"
+}

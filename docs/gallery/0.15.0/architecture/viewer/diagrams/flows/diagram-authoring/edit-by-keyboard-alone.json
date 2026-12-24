@@ -1,0 +1,949 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 262
+    },
+    {
+     "x": 148,
+     "y": 262
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e11",
+   "points": [
+    {
+     "x": 1088.5,
+     "y": 990
+    },
+    {
+     "x": 1088.5,
+     "y": 1030
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e12",
+   "label": "announcement : DiagramToDraw",
+   "points": [
+    {
+     "x": 965,
+     "y": 1085
+    },
+    {
+     "x": 670,
+     "y": 1085
+    },
+    {
+     "x": 670,
+     "y": 1183
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e13",
+   "label": "editApplied : DiagramToDraw",
+   "points": [
+    {
+     "x": 962,
+     "y": 1246
+    },
+    {
+     "x": 797,
+     "y": 1246
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e14",
+   "label": "spokenResult : ScreenUpdate",
+   "points": [
+    {
+     "x": 543,
+     "y": 1246
+    },
+    {
+     "x": 396,
+     "y": 1246
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e15",
+   "points": [
+    {
+     "x": 148,
+     "y": 1246
+    },
+    {
+     "x": 66,
+     "y": 1246
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e16",
+   "points": [
+    {
+     "x": 669.5,
+     "y": 336
+    },
+    {
+     "x": 669.5,
+     "y": 376
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e17",
+   "points": [
+    {
+     "x": 669.5,
+     "y": 502
+    },
+    {
+     "x": 669.5,
+     "y": 542
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e18",
+   "points": [
+    {
+     "x": 669.5,
+     "y": 674
+    },
+    {
+     "x": 669.5,
+     "y": 714
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "key : UserAction",
+   "points": [
+    {
+     "x": 396,
+     "y": 262
+    },
+    {
+     "x": 544,
+     "y": 262
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "points": [
+    {
+     "x": 669.5,
+     "y": 824
+    },
+    {
+     "x": 669.5,
+     "y": 907
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "label": "[editChangesTheModel]",
+   "points": [
+    {
+     "x": 690,
+     "y": 927
+    },
+    {
+     "x": 964,
+     "y": 927
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 650,
+     "y": 927
+    },
+    {
+     "x": 634,
+     "y": 927
+    },
+    {
+     "x": 634,
+     "y": 1164
+    },
+    {
+     "x": 1089,
+     "y": 1164
+    },
+    {
+     "x": 1089,
+     "y": 1180
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n12"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "A modeler who cannot or does not want to use the pointer moves, resizes, connects and nests nodes with keys alone, and hears what each step did.",
+  "title": "Flow: Edit by keyboard alone"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page turns keys into actions through one key map and says what Tab reached; a letter then enters a mode that replaces dragging, and the edit it ends in is the same one a drag sends. A model edit is put in words by the host, a layout edit by the page itself.",
+   "geometry": {
+    "h": 1336,
+    "w": 1285,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "EditByKeyboardAloneFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page turns keys into actions through one key map and says what Tab reached; a letter then enters a mode that replaces dragging, and the edit it ends in is the same one a drag sends. A model edit is put in words by the host, a layout edit by the page itself.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "EditByKeyboardAloneFlow",
+    "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A connection or a nesting is a model edit: it goes the way of Edit Model From Diagram and is saved at once.",
+   "geometry": {
+    "h": 126,
+    "w": 249,
+    "x": 944,
+    "y": 844
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "editModel : EditModelFromDiagram",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "A connection or a nesting is a model edit: it goes the way of Edit Model From Diagram and is saved at once.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "editModel",
+    "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::host::editModel",
+    "type": "FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension tells the page in words what the model edit did.",
+   "geometry": {
+    "h": 110,
+    "w": 247,
+    "x": 945,
+    "y": 1010
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "sayResult : AnnounceEditResult",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension tells the page in words what the model edit did.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sayResult",
+    "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::host::sayResult",
+    "type": "FnExtensionHostDiagram::DiagramEditing::AnnounceEditResult"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A move or a resize changes only the layout; the host answers that the edit was applied.",
+   "geometry": {
+    "h": 132,
+    "w": 253,
+    "x": 942,
+    "y": 1160
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "editLayout : EditDiagramLayout",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "A move or a resize changes only the layout; the host answers that the edit was applied.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "editLayout",
+    "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::host::editLayout",
+    "type": "FnExtensionHostDiagram::State::EditDiagramLayout"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 232
+   },
+   "id": "n13",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 1213
+   },
+   "id": "n14",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 630,
+    "y": 887
+   },
+   "id": "n2",
+   "label": "changesModel",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "changesModel",
+    "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::changesModel"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler presses a key: Tab to reach a node, a letter for a mode, the arrow keys, Enter to finish.",
+   "geometry": {
+    "h": 100,
+    "w": 248,
+    "x": 128,
+    "y": 192
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "pressKey",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler presses a key: Tab to reach a node, a letter for a mode, the arrow keys, Enter to finish.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "pressKey",
+    "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::modeler::pressKey"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler hears the result with a screen reader and sees the diagram change.",
+   "geometry": {
+    "h": 84,
+    "w": 248,
+    "x": 128,
+    "y": 1184
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "hear",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler hears the result with a screen reader and sees the diagram change.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "hear",
+    "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::modeler::hear"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page turns the key press into an action through the one key map from which the shortcut list is also made.",
+   "geometry": {
+    "h": 148,
+    "w": 251,
+    "x": 524,
+    "y": 168
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "resolveKey : ResolveKeyAction",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page turns the key press into an action through the one key map from which the shortcut list is also made.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "resolveKey",
+    "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page::resolveKey",
+    "type": "FnDiagramWebview::Keys::ResolveKeyAction"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A mode (move, resize, connect, nest or pick) replaces dragging and says what it does.",
+   "geometry": {
+    "h": 132,
+    "w": 258,
+    "x": 521,
+    "y": 522
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "enterMode : EditByKeyboardMode",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "A mode (move, resize, connect, nest or pick) replaces dragging and says what it does.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "enterMode",
+    "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page::enterMode",
+    "type": "FnDiagramWebview::Keys::EditByKeyboardMode"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page says the item reached: its name, lane, place in the Tab order, number of lines and layout group.",
+   "geometry": {
+    "h": 126,
+    "w": 253,
+    "x": 523,
+    "y": 356
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "sayFocus : AnnounceSelection",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page says the item reached: its name, lane, place in the Tab order, number of lines and layout group.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sayFocus",
+    "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page::sayFocus",
+    "type": "FnDiagramWebview::Keys::AnnounceSelection"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The mode ends in the same intent that a drag sends.",
+   "geometry": {
+    "h": 110,
+    "w": 235,
+    "x": 532,
+    "y": 694
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "sendEdit : PostIntentToHost",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The mode ends in the same intent that a drag sends.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendEdit",
+    "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page::sendEdit",
+    "type": "FnDiagramWebview::Page::PostIntentToHost"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page says it in a hidden live region without moving focus: the words of the host, or its own prepared text for a layout edit.",
+   "geometry": {
+    "h": 126,
+    "w": 254,
+    "x": 523,
+    "y": 1163
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "speak : AnnounceToScreenReader",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page says it in a hidden live region without moving focus: the words of the host, or its own prepared text for a layout edit.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "speak",
+    "qualifiedName": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page::speak",
+    "type": "FnDiagramWebview::Support::AnnounceToScreenReader"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:diagramIntent",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram"
+   },
+   "label": "diagramIntent",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram::diagramIntent",
+    "shownType": "DiagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramIntent",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram::diagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in diagramIntent : InterfacesL1::DiagramIntent (inherited from EditModelFromDiagram)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:announcementText",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::AnnounceEditResult"
+   },
+   "label": "announcementText",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::AnnounceEditResult::announcementText",
+    "shownType": "AnnouncementText",
+    "type": "InterfacesL1::AnnouncementText"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "announcementText",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::AnnounceEditResult::announcementText",
+    "type": "InterfacesL1::AnnouncementText"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out announcementText : InterfacesL1::AnnouncementText (inherited from AnnounceEditResult)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:layoutEdit",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::EditDiagramLayout"
+   },
+   "label": "layoutEdit",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::layoutEdit",
+    "type": "LayoutEdit"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutEdit",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::layoutEdit",
+    "type": "LayoutEdit"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in layoutEdit : LayoutEdit (inherited from EditDiagramLayout)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:diagramSnapshot",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::EditDiagramLayout"
+   },
+   "label": "diagramSnapshot",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramSnapshot",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramSnapshot : DiagramSnapshot (inherited from EditDiagramLayout)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:keyInput",
+   "inherited": {
+    "from": "FnDiagramWebview::Keys::ResolveKeyAction"
+   },
+   "label": "keyInput",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::Keys::ResolveKeyAction::keyInput",
+    "type": "KeyInput"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "keyInput",
+    "qualifiedName": "FnDiagramWebview::Keys::ResolveKeyAction::keyInput",
+    "type": "KeyInput"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in keyInput : KeyInput (inherited from ResolveKeyAction)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:keyAction",
+   "inherited": {
+    "from": "FnDiagramWebview::Keys::ResolveKeyAction"
+   },
+   "label": "keyAction",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Keys::ResolveKeyAction::keyAction",
+    "type": "KeyAction"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "keyAction",
+    "qualifiedName": "FnDiagramWebview::Keys::ResolveKeyAction::keyAction",
+    "type": "KeyAction"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out keyAction : KeyAction (inherited from ResolveKeyAction)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:keyInput",
+   "inherited": {
+    "from": "FnDiagramWebview::Keys::EditByKeyboardMode"
+   },
+   "label": "keyInput",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::Keys::EditByKeyboardMode::keyInput",
+    "type": "KeyInput"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "keyInput",
+    "qualifiedName": "FnDiagramWebview::Keys::EditByKeyboardMode::keyInput",
+    "type": "KeyInput"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in keyInput : KeyInput (inherited from EditByKeyboardMode)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:keyAction",
+   "inherited": {
+    "from": "FnDiagramWebview::Keys::EditByKeyboardMode"
+   },
+   "label": "keyAction",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Keys::EditByKeyboardMode::keyAction",
+    "type": "KeyAction"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "keyAction",
+    "qualifiedName": "FnDiagramWebview::Keys::EditByKeyboardMode::keyAction",
+    "type": "KeyAction"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out keyAction : KeyAction (inherited from EditByKeyboardMode)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:announcementText",
+   "inherited": {
+    "from": "FnDiagramWebview::Keys::AnnounceSelection"
+   },
+   "label": "announcementText",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Keys::AnnounceSelection::announcementText",
+    "shownType": "AnnouncementText",
+    "type": "InterfacesL1::AnnouncementText"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "announcementText",
+    "qualifiedName": "FnDiagramWebview::Keys::AnnounceSelection::announcementText",
+    "type": "InterfacesL1::AnnouncementText"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out announcementText : InterfacesL1::AnnouncementText (inherited from AnnounceSelection)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:diagramIntent",
+   "inherited": {
+    "from": "FnDiagramWebview::Page::PostIntentToHost"
+   },
+   "label": "diagramIntent",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+    "shownType": "DiagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramIntent",
+    "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramIntent : InterfacesL1::DiagramIntent (inherited from PostIntentToHost)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:announcementText",
+   "inherited": {
+    "from": "FnDiagramWebview::Support::AnnounceToScreenReader"
+   },
+   "label": "announcementText",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::Support::AnnounceToScreenReader::announcementText",
+    "shownType": "AnnouncementText",
+    "type": "InterfacesL1::AnnouncementText"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "announcementText",
+    "qualifiedName": "FnDiagramWebview::Support::AnnounceToScreenReader::announcementText",
+    "type": "InterfacesL1::AnnouncementText"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in announcementText : InterfacesL1::AnnouncementText (inherited from AnnounceToScreenReader)"
+  }
+ ],
+ "root": "FlowDiagramAuthoring::EditByKeyboardAloneFlow",
+ "swimlanes": true
+}

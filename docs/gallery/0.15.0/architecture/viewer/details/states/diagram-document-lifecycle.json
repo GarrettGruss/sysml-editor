@@ -1,0 +1,726 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "opening"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "transition",
+  "name": "firstSave: SaveRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "newDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "saved"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "transition",
+  "name": "firstEdit: UserEdit",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "clean"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "dirty"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "transition",
+  "name": "editAfterSave: UserEdit",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "saved"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "dirty"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "transition",
+  "name": "undoAfterSave: UndoEdit",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "saved"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "dirty"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "transition",
+  "name": "undoToSave: UndoToSavedPoint",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dirty"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "clean"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "transition",
+  "name": "revertDirty: RevertFile",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dirty"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "clean"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "transition",
+  "name": "save: SaveRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dirty"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "saved"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "transition",
+  "name": "reloadClean: DiskChangeWhileClean",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "clean"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "clean"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "transition",
+  "name": "reloadSaved: DiskChangeWhileClean",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "saved"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "clean"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "transition",
+  "name": "outsideChange: DiskChangeWhileDirty / action warning : ReloadDiagramOnDiskChange",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dirty"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "changedOnDisk"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "transition",
+  "name": "fileOpened: FileOpened",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "opening"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "clean"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "transition",
+  "name": "keepEditing: UserEdit",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "changedOnDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "changedOnDisk"
+   }
+  ]
+ },
+ "e21": {
+  "kind": "transition",
+  "name": "undoBackToSaved: UndoToSavedPoint",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "changedOnDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "clean"
+   }
+  ]
+ },
+ "e22": {
+  "kind": "transition",
+  "name": "overwrite: OverwriteChoice",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "changedOnDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "saved"
+   }
+  ]
+ },
+ "e23": {
+  "kind": "transition",
+  "name": "revert: RevertChoice",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "changedOnDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "clean"
+   }
+  ]
+ },
+ "e24": {
+  "kind": "transition",
+  "name": "dismissSave: DismissChoice",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "changedOnDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "changedOnDisk"
+   }
+  ]
+ },
+ "e25": {
+  "kind": "transition",
+  "name": "askOnSave: SaveRequest / action asking : ChooseOnSaveConflict",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "changedOnDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "changedOnDisk"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "transition",
+  "name": "backupOpened: BackupOpened",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "opening"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "dirty"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "transition",
+  "name": "newOpened: NewDiagramRequested",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "opening"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "newDiagram"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "transition",
+  "name": "damagedOpened: FileOpenedNotValid",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "opening"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "unreadable"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "transition",
+  "name": "saveRefused: SaveRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "unreadable"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "unreadable"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "transition",
+  "name": "repaired: DiskChangeWhileClean",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "unreadable"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "clean"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "transition",
+  "name": "revertNew: RevertFile",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "newDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "newDiagram"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "transition",
+  "name": "editNew: UserEdit",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "newDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "newDiagram"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The life of one open diagram document. Layout and style changes are held in memory and reach the file only on a save; a model edit made from the diagram never saves them. A model edit never makes a deleted diagram file again: it waits in memory and is written when the file comes back as it was. A change of the file on disk never overwrites unsaved changes: the document then waits in the state changedOnDisk (the stale state of the case; in the code it is the flag conflicted of a dirty document) until the user decides.",
+  "kind": "state def",
+  "name": "DiagramDocumentLifecycle",
+  "owner": "StateDiagramDocument",
+  "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle"
+ },
+ "n2": {
+  "documentation": "The document is being made: read from the file, restored from a backup, or built by New Diagram.",
+  "kind": "state",
+  "name": "opening",
+  "owner": "StateDiagramDocument::DiagramDocumentLifecycle",
+  "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::opening",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "clean"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "dirty"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "newDiagram"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "unreadable"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "A diagram from New Diagram, with no file yet. It is not marked unsaved until it is edited, or a model edit forces a node into it; VS Code keeps a backup of it. Revert puts back the text that New Diagram made, and the diagram stays new; it does not look for a file.",
+  "kind": "state",
+  "name": "newDiagram",
+  "owner": "StateDiagramDocument::DiagramDocumentLifecycle",
+  "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::newDiagram",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "newDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "newDiagram"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "newDiagram"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "newDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "opening"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "saved"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The file is not a valid diagram file: damaged JSON, an unsupported version, or a version 2 file that the editor cannot open yet. The document opens with its problems and no drawing; a save is refused with the message to open the file as text, and nothing is written. When the file on disk is valid again, the document reads it and is clean.",
+  "kind": "state",
+  "name": "unreadable",
+  "owner": "StateDiagramDocument::DiagramDocumentLifecycle",
+  "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::unreadable",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "clean"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "opening"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "unreadable"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "unreadable"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The diagram equals its file: just opened, reloaded from disk or reverted. A diagram undone back to the edit count of its last save is shown here too: it is unmarked, even when the file on disk has other text since.",
+  "kind": "state",
+  "name": "clean",
+  "owner": "StateDiagramDocument::DiagramDocumentLifecycle",
+  "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::clean",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "changedOnDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "changedOnDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "clean"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "clean"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "dirty"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "dirty"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "dirty"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "opening"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "saved"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "unreadable"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The diagram has changes that are not in the file. VS Code keeps a backup of them, so that a closed window restores them.",
+  "kind": "state",
+  "name": "dirty",
+  "owner": "StateDiagramDocument::DiagramDocumentLifecycle",
+  "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::dirty",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "changedOnDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "clean"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "clean"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "clean"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "opening"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "saved"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "saved"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "saved"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The diagram was just written in one piece. It is as clean as a clean diagram and says that this session saved it; an undo or a new edit makes it dirty again.",
+  "kind": "state",
+  "name": "saved",
+  "owner": "StateDiagramDocument::DiagramDocumentLifecycle",
+  "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::saved",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "changedOnDisk"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "clean"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "dirty"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "dirty"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "dirty"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "newDiagram"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The file on disk changed while the diagram had unsaved changes (the stale state). The editor keeps both and warns the user once, on the change itself (not again at each edit); at the next save it asks: Overwrite, Revert, or dismiss, which cancels the save and keeps this state.",
+  "kind": "state",
+  "name": "changedOnDisk",
+  "owner": "StateDiagramDocument::DiagramDocumentLifecycle",
+  "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle::changedOnDisk",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "changedOnDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "changedOnDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "changedOnDisk"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "changedOnDisk"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "changedOnDisk"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "changedOnDisk"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "clean"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "clean"
+   },
+   {
+    "direction": "in",
+    "kind": "transition",
+    "other": "dirty"
+   },
+   {
+    "direction": "out",
+    "kind": "transition",
+    "other": "saved"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "opening"
+   }
+  ]
+ }
+}
