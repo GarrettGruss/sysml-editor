@@ -66,9 +66,7 @@ export type IdResolver = (id: string) => Element | undefined;
 export function idResolverFromSidecar(sidecarText: string, index: ModelReader): IdResolver {
   let entries: Record<string, { path: string[] }> = {};
   try {
-    const all = (JSON.parse(sidecarText) as { elements?: Record<string, { path: string[]; deletedAt?: number }> }).elements ?? {};
-    // A deleted element keeps its line, with `deletedAt` (#1055); its ID names nothing now, and its name may belong to a new element.
-    entries = Object.fromEntries(Object.entries(all).filter(([, e]) => e.deletedAt === undefined));
+    entries = (JSON.parse(sidecarText) as { elements?: typeof entries }).elements ?? {};
   } catch {
     return () => undefined;
   }

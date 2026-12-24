@@ -65,18 +65,30 @@ if SYSML_TARGET=plan9-x64 run 2>/dev/null; then echo "unknown target accepted" >
 # A server that accepts and never answers (a stalled connection): the installer gives up with a
 # message that names the URL, and does not hang (#1057).
 if command -v python3 >/dev/null 2>&1 && command -v curl >/dev/null 2>&1; then
-  python3 - "$tmp/port" <<'PY' &
-import socket, sys, time
+  # /slow/ is answered, at about 4 KB/s; everything else never is.
+  python3 - "$tmp/port" "$tmp/slow" <<'PY' &
+import os, socket, sys, threading, time
 s = socket.socket(); s.bind(("127.0.0.1", 0)); s.listen(8)
-open(sys.argv[1], "w").write(str(s.getsockname()[1]))
+with open(sys.argv[1] + ".new", "w") as f: f.write(str(s.getsockname()[1]))
+os.rename(sys.argv[1] + ".new", sys.argv[1])
+def answer(c):
+    path = c.recv(4096).split(b" ")[1].decode()
+    if not path.startswith("/slow/"): return
+    data = open(os.path.join(sys.argv[2], os.path.basename(path)), "rb").read()
+    c.sendall(b"HTTP/1.0 200 OK\r\nContent-Length: %d\r\n\r\n" % len(data))
+    for i in range(0, len(data), 1000):
+        c.sendall(data[i:i + 1000]); time.sleep(0.25)
+    c.close()
 held = []
 while True:
     held.append(s.accept()[0])
+    threading.Thread(target=answer, args=(held[-1],), daemon=True).start()
 PY
   server=$!
   trap 'kill $server 2>/dev/null; rm -rf "$tmp"' EXIT
   n=0; while [ ! -s "$tmp/port" ] && [ $n -lt 50 ]; do sleep 0.1; n=$((n + 1)); done
   port=$(cat "$tmp/port")
+  export no_proxy=127.0.0.1 NO_PROXY=127.0.0.1
   start=$(date +%s)
   if HOME="$tmp/home" SYSML_NO_EXTENSION=1 SYSML_INSTALL_DIR="$tmp/stall-bin" SYSML_TARGET=linux-x64 SYSML_VERSION=9.9.9 \
      SYSML_STALL_SECS=1 SYSML_DOWNLOAD_BASE="http://127.0.0.1:$port" timeout 60 sh scripts/install.sh 2>"$tmp/stall.err"; then
@@ -85,6 +97,13 @@ PY
   [ $(($(date +%s) - start)) -lt 40 ] || { echo "stalled download took too long" >&2; exit 1; }
   grep -q "no answer from http://127.0.0.1:$port/v9.9.9/SHA256SUMS" "$tmp/stall.err" || { cat "$tmp/stall.err" >&2; echo "missing stall message" >&2; exit 1; }
   [ ! -e "$tmp/stall-bin/sysml" ] || { echo "binary installed after stall" >&2; exit 1; }
+  # A slow download that goes on is not given up, however long it takes (here about 5 s, limit 2 s).
+  mkdir "$tmp/slow"
+  { printf '#!/bin/sh\necho "sysml 9.9.9"\nexit 0\n'; head -c 20000 /dev/zero | tr '\0' '#'; echo; } > "$tmp/slow/sysml-linux-x64"
+  (cd "$tmp/slow" && sha256sum sysml-linux-x64 > SHA256SUMS)
+  HOME="$tmp/home" SYSML_NO_EXTENSION=1 SYSML_INSTALL_DIR="$tmp/slow-bin" SYSML_TARGET=linux-x64 SYSML_VERSION=9.9.9 \
+    SYSML_STALL_SECS=2 SYSML_DOWNLOAD_BASE="http://127.0.0.1:$port/slow" timeout 60 sh scripts/install.sh >/dev/null
+  cmp -s "$tmp/slow/sysml-linux-x64" "$tmp/slow-bin/sysml" || { echo "slow download not installed" >&2; exit 1; }
   kill $server 2>/dev/null || true
 else
   echo "skipping the stalled-download test (python3 or curl missing)"

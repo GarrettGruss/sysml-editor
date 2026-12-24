@@ -17,7 +17,8 @@ die() { echo "install.sh: $*" >&2; exit 1; }
 
 stall=${SYSML_STALL_SECS:-30}
 # Downloads end: connecting takes at most 20 s, a transfer that stands still (under 1 KB/s) for
-# $stall s is dropped, and each is tried 3 times. Then the message names the URL.
+# $stall s is dropped, and each is tried 3 times. Then the message names the URL. There is no limit
+# for the whole transfer: a slow one that goes on may take as long as it needs.
 fetch() { # fetch <url> <output file or "-" for the effective URL> <hint>
   rc=0
   if [ "$2" = - ]; then
@@ -29,7 +30,7 @@ fetch() { # fetch <url> <output file or "-" for the effective URL> <hint>
   case $rc in
     0) return 0 ;;
     28) die "no answer from $1 (no data for ${stall}s or no connection within 20s, tried 3 times); check your network or proxy and run the installer again" ;;
-    6 | 7) die "cannot connect to $1 (tried 3 times); check your network or proxy and run the installer again" ;;
+    6 | 7) die "cannot connect to $1; check your network or proxy and run the installer again" ;;
     *) die "cannot download $1$3" ;;
   esac
 }

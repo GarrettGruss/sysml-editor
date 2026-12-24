@@ -273,6 +273,39 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(self.check()[0], 0)
         self.expect('approved design cli/page.html changed since HEAD', since='HEAD')
 
+    def approval_history(self, last_page):
+        """base; then a commit with the design changed and the Artifact `tbc`; then one with `done` and `last_page`."""
+        base = sh(self.repo, 'rev-parse', 'HEAD').strip()
+        self.write({'architecture/requirements/cli/page.html': '<p>other</p>'})
+        self.edit(REQ, "@StatusInfo { status = StatusKind::done; }\n        attribute :>> path = \"cli/page.html\"", "@StatusInfo { status = StatusKind::tbc; }\n        attribute :>> path = \"cli/page.html\"")
+        self.commit('design changed, tbc')
+        self.write({'architecture/requirements/cli/page.html': last_page})
+        self.edit(REQ, 'StatusKind::tbc', 'StatusKind::done')
+        self.commit('approved')
+        return base
+
+    def test_approved_design_changed_through_tbc(self):
+        base = self.approval_history('<p>other</p>')
+        self.assertEqual(self.check('--since', base)[0], 0)
+
+    def test_approved_design_changed_after_tbc(self):
+        base = self.approval_history('<p>again</p>')      # changed once more after the approval was asked for
+        self.expect('approved design cli/page.html changed since', 'Commit the status `tbc`', since=base)
+
+    def test_approved_design_changed_in_a_shallow_clone(self):
+        base = self.approval_history('<p>other</p>')
+        clone = os.path.join(self.repo, 'clone')
+        sh(self.repo, 'clone', '-q', '--depth=1', 'file://' + self.repo, clone)
+        sh(clone, 'fetch', '-q', '--depth=1', 'origin', base)       # the base is there, the commit with `tbc` is not
+        def run_check():
+            return subprocess.run([sys.executable, os.path.join(HERE, 'plan.py'), '--project', os.path.join(clone, 'architecture'), 'check', '--since', base], capture_output=True, text=True)
+        r = run_check()
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertIn('This clone is shallow', r.stdout)
+        sh(clone, 'fetch', '-q', '--unshallow')
+        r = run_check()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
     def test_wrong_role(self):
         self.edit(REQ, 'ArtifactRole::design', 'ArtifactRole::sketch')
         self.expect('is not an ArtifactRole')

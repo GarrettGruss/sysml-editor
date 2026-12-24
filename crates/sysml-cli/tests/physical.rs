@@ -82,8 +82,7 @@ fn id_of(dir: &Path, file: &str, kind: &str, name: &str) -> String {
     let v: Value =
         serde_json::from_str(&fs::read_to_string(dir.join(".sysml/ids.json")).unwrap()).unwrap();
     let found = v["elements"].as_object().unwrap().iter().find(|(_, e)| {
-        e.get("deletedAt").is_none()
-            && e["file"] == file
+        e["file"] == file
             && e["kind"] == kind
             && e["path"].as_array().unwrap().last().unwrap() == name
     });
@@ -173,7 +172,7 @@ fn check_reports_each_rule_with_codes_and_exit_codes() {
     let run_id = id_of(&t.0, "physical/model.sysml", "action", "run");
     let helper_id = id_of(&t.0, "physical/model.sysml", "action", "helper");
     let alloc = format!(
-        "package Allocations {{\n    allocation a1 {{\n        @Allocation {{ source = \"{}\"; target = \"{run_id}\"; }}\n    }}\n    allocation a2 {{\n        @Allocation {{ source = \"{}\"; target = \"{helper_id}\"; }}\n    }}\n}}\n",
+        "package Allocations {{\n    allocation a1 {{\n        @Allocation {{ source = \"{}\"; target = \"{run_id}\"; }}\n    }}\n    allocation a2 {{\n        @Allocation {{ source = \"{}\"; target = \"{helper_id}\"; targetPath = \"src/util.rs\"; targetSymbol = \"crate::util::helper\"; }}\n    }}\n}}\n",
         id_of(&t.0, "logical.sysml", "action", "compute"),
         id_of(&t.0, "logical.sysml", "action", "keep"),
     );
@@ -370,7 +369,7 @@ fn model_ids(dir: &Path) -> String {
         .as_object()
         .unwrap()
         .iter()
-        .filter(|(_, e)| e["file"] == "physical/model.sysml" && e.get("deletedAt").is_none())
+        .filter(|(_, e)| e["file"] == "physical/model.sysml")
         .map(|(k, _)| k.clone())
         .collect();
     ids.sort();

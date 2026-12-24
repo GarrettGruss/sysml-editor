@@ -868,7 +868,7 @@ impl Server {
         parts.join("/")
     }
 
-    /// Whether the entries of `file` in the ID file of model `mi` may be turned into tombstones
+    /// Whether the entries of `file` in the ID file of model `mi` may be dropped
     /// because the file is gone: not when it belongs to another open project, and not when it
     /// lies in a folder that is not open (D245).
     pub(crate) fn stale_is_ours(&self, mi: usize, file: &str) -> bool {
@@ -912,8 +912,6 @@ impl Server {
         };
         disk.elements
             .retain(|_, e| !self.stale_is_ours(mi, &e.file));
-        disk.tombstones
-            .retain(|_, t| !self.stale_is_ours(mi, &t.entry.file));
         self.models[mi].ids.keep(disk);
     }
 
@@ -999,7 +997,6 @@ impl Server {
                     if all.elements.contains_key(id) {
                         duplicates += 1;
                     } else {
-                        all.tombstones.remove(id);
                         all.elements.insert(id.clone(), e.clone());
                         found = true;
                     }

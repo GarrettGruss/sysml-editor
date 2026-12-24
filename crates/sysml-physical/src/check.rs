@@ -341,27 +341,25 @@ pub fn check(files: &[(String, String)], sidecar: &Sidecar, cfg: &PhysicalConfig
                 });
             }
         } else if !all_ids.contains_key(&a.target) {
-            let old = rec
-                .sidecar
-                .tombstones
-                .get(&a.target)
-                .or_else(|| sidecar.tombstones.get(&a.target))
-                .map(|t| &t.entry)
-                .or_else(|| sidecar.elements.get(&a.target));
+            // Removed since the ID file was written; after that only the allocation names it.
+            let old = sidecar.elements.get(&a.target);
             let symbol = a
                 .target_symbol
                 .clone()
-                .or_else(|| old.map(|e| e.name().to_string()))
-                .unwrap_or_else(|| "(unknown)".into());
+                .or_else(|| old.map(|e| e.name().to_string()));
             let path = a
                 .target_path
                 .clone()
-                .or_else(|| old.map(|e| e.file.clone()))
-                .unwrap_or_else(|| "(unknown)".into());
+                .or_else(|| old.map(|e| e.file.clone()));
+            let what = match (symbol, path) {
+                (Some(s), Some(p)) => format!("removed symbol `{s}` in `{p}` ({})", a.target),
+                (Some(n), None) | (None, Some(n)) => format!("removed symbol `{n}` ({})", a.target),
+                (None, None) => format!("{}, which no longer exists", a.target),
+            };
             out.push(at(
                 format!(
-                    "Allocation targets removed symbol `{symbol}` in `{path}` ({}); remove or retarget the allocation (`sysml physical allocate --remove {} {}` removes it).",
-                    a.target, a.source, a.target
+                    "Allocation targets {what}; remove or retarget the allocation (`sysml physical allocate --remove {} {}` removes it).",
+                    a.source, a.target
                 ),
                 CODE_REMOVED,
             ));

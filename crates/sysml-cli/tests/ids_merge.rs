@@ -144,8 +144,8 @@ fn branch_without(d: &Path, name: &str, gone: &[&str]) {
     git_ok(d, &["commit", "-q", "-m", name]);
 }
 
-/// #1055: a deleted element keeps its line in `ids.json` (with `deletedAt`), so two branches that
-/// each delete an element merge without a conflict there (before: both added to `tombstones`).
+/// #1055: the line of a deleted element leaves `ids.json`, so two branches that each delete an
+/// element merge without a conflict there (before: both added to a list of deleted elements).
 #[test]
 fn a_deletion_on_each_branch_merges() {
     merge_both_orders(
@@ -153,7 +153,7 @@ fn a_deletion_on_each_branch_merges() {
         |d| branch_without(d, "one", &["First"]),
         |d| branch_without(d, "two", &["Fifth"]),
     );
-    // Both gone, the lines are tombstones, and the IDs of the other requirements are the same.
+    // Both gone, and the IDs of the other requirements are the same.
     let d = repo("delete-after");
     let before = std::fs::read_to_string(d.join(".sysml/ids.json")).unwrap();
     branch_without(&d, "one", &["First"]);
@@ -161,18 +161,34 @@ fn a_deletion_on_each_branch_merges() {
     branch_without(&d, "two", &["Fifth"]);
     git_ok(&d, &["merge", "--no-edit", "one"]);
     let after = std::fs::read_to_string(d.join(".sysml/ids.json")).unwrap();
-    assert_eq!(after.matches("deletedAt").count(), 4, "{after}");
+    assert!(!after.contains("deletedAt"), "{after}");
     assert!(after.contains("\"tombstones\": {}"), "{after}");
     let ids = |t: &str| -> Vec<String> {
         t.lines()
-            .filter(|l| l.starts_with("    \"e_") && !l.contains("deletedAt"))
+            .filter(|l| l.starts_with("    \"e_"))
             .map(|l| l[5..l.find("\":").unwrap()].to_string())
             .collect()
     };
     let (b, a) = (ids(&before), ids(&after));
     assert_eq!(a.len(), b.len() - 4);
     assert!(a.iter().all(|i| b.contains(i)));
+    // A check after the merge has nothing to repair.
+    check(&d);
+    assert_eq!(
+        std::fs::read_to_string(d.join(".sysml/ids.json")).unwrap(),
+        after
+    );
     std::fs::remove_dir_all(&d).unwrap();
+}
+
+/// A deletion on one branch and an addition on the other merge too.
+#[test]
+fn a_deletion_and_a_new_requirement_merge() {
+    merge_both_orders(
+        "delete-add",
+        |d| branch_without(d, "one", &["First"]),
+        |d| branch(d, "two", None, Some("Eighth")),
+    );
 }
 
 fn clone(d: &Path, tag: &str) -> PathBuf {
