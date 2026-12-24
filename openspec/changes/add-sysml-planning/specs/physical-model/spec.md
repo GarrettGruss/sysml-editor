@@ -18,7 +18,7 @@ A logical function whose `StatusInfo` says `open` SHALL NOT be reported as unall
 - **THEN** the error is the same as before
 
 ### Requirement: Physical init
-`sysml physical init` SHALL write `[physical]` with the languages (Rust, TypeScript, Python) and the source folders found in the git repository of the project, leaving out what `.gitignore` ignores, tests, `node_modules`, `target`, hidden folders and virtual environments. When the project folder is below the repository root, `source` SHALL point to the root. `sysml physical extract` SHALL then work without editing the table.
+`sysml physical init` SHALL write `[physical]` with the languages (Rust, TypeScript, Python) and the source folders found in the git repository of the project, leaving out what `.gitignore` ignores, tests, `node_modules`, `target`, hidden folders and virtual environments. When the project folder is below the repository root, `source` SHALL point to the root. It SHALL also write the library `physical/Physical.sysml`, so that `CodeRef` can be used before the first `sysml physical extract` and with languages that it does not read. `sysml physical extract` SHALL then work without editing the table.
 
 #### Scenario: Project in a subfolder
 - **WHEN** `sysml physical init` runs in `architecture/` of a repository with Rust code in `crates/`
@@ -26,7 +26,7 @@ A logical function whose `StatusInfo` says `open` SHALL NOT be reported as unall
 
 #### Scenario: No code
 - **WHEN** the repository has no Rust, TypeScript or Python source
-- **THEN** the exit code is 0 and the answer says that no source code was found
+- **THEN** the exit code is 0, the answer says that no source code was found, and `physical/Physical.sysml` exists
 
 ### Requirement: Physical table to complete
 Where no source code is found, `sysml physical init` and `sysml init --with physical` SHALL write a valid `[physical]` table with `languages = []` and comments that say so, what the settings mean and how to fill them in later. The home folder, and a folder without git that has more than 50,000 entries (TBR), SHALL NOT be searched. With such a table `sysml check` SHALL give a hint, and `sysml physical extract` SHALL exit 2 and name `languages`.

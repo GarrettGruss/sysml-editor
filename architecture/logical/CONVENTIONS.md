@@ -250,3 +250,10 @@ dependency from PlanningList to cliListAnswerSchema;
 - Two proposals for one requirement conflict in the file; the second author writes one text for both.
 
 **Numbers.** Requirements keep their numbers; a retired number is not used again. Decisions `D<n>` follow the shared sequence and stand in the ADR (`docs/adr/README.md`). The plan, which is the need and the steps, is the GitHub issue; a decision that rejected something gets an ADR.
+
+**The skill `sysml-planning` and what it leaves to this repository.** The skill (`src/skills/sysml-planning/SKILL.md`, copied to `.claude/skills/sysml-planning/` by `sysml planning init`; a test keeps the two equal) is general and names nothing of this project. Here:
+- **Choose:** the maintainer approves first when the change is in several pull requests, a design is new, or an ADR is needed; agents merge proposals into a deploy branch only after that approval. For one pull request the maintainer or the agent may ask for it. Issue tracker: GitHub, `@Issue { text = "#1042"; }`.
+- **Read:** `python3 architecture/tools/plan.py list` for open work and unconfirmed ADRs; search `docs/adr/` and `openspec/changes/archive/` for the intent of earlier changes. Capabilities that are not moved yet are planned in `openspec/` (`CLAUDE.md`).
+- **Write:** requirement numbers `CLI-13`, scenarios `CLI-13.1`; text with SHALL, scenarios WHEN/THEN, at most 500 characters; the `Rationale` names the decision (`D264`). Decisions are `D<n>` of the shared sequence, in `docs/adr/<issue>-<name>.md` (`docs/adr/README.md`). The libraries `Planning` (`architecture/planning/library.sysml`) and `Physical` exist here; do not add a copy.
+- **Check:** `python3 architecture/tools/plan.py check --since origin/<deploy branch>` after `sysml check --strict`; CI runs the same.
+- **Finish:** a test is named with `@CodeRef` (path and symbol of the test, language); `sysml physical check --project architecture` proves that the satisfying part has code.

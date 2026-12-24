@@ -273,8 +273,10 @@ package CliStructure {
     #Leaf part def SkillsInstall {
         doc /* Installs the agent skills embedded in the binary. */
         @Owns { glob = "crates/sysml-cli/src/skills_cmd.rs"; }
+        @Owns { glob = "crates/sysml-planning/{Cargo.toml,src/*.rs}"; }
         port agentGuideEmbedding : AgentGuideEmbeddingPort;
         port commandRuns : ~CliCommandRunsPort;
         perform action installSkillsCommand : Skills::InstallSkillsCommand;
+        perform action planPlanningInit : Skills::PlanPlanningInit;
     }
 }

@@ -1,7 +1,9 @@
 //! `sysml physical init` and the part of `sysml init` for physical models (D275): finds Rust,
-//! TypeScript and Python source in the repository of the project and plans the `[physical]` table.
+//! TypeScript and Python source in the repository of the project and plans the `[physical]` table
+//! and the library file `physical/Physical.sysml` (`@CodeRef`).
 
 use crate::config::PhysicalConfig;
+use crate::library::library_file;
 use crate::model::git_visible;
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -226,17 +228,26 @@ impl ProjectInit for PhysicalInit {
         "physical"
     }
     fn summary(&self) -> &'static str {
-        "Write [physical] with the languages and source folders found in the repository"
+        "Write [physical] with the languages and source folders found, and the library physical/Physical.sysml"
     }
     fn fits(&self, project: &ProjectContext) -> bool {
         !self.find(project).languages.is_empty()
     }
     fn plan(&self, project: &ProjectContext) -> Result<Vec<InitStep>, InitError> {
         let found = self.find(project);
-        let mut steps = vec![InitStep::AddTable {
-            name: "physical".into(),
-            text: table_text(project, &found),
-        }];
+        let (lib_name, lib_text) = library_file();
+        let mut steps = vec![
+            InitStep::AddTable {
+                name: "physical".into(),
+                text: table_text(project, &found),
+            },
+            // The library does not depend on the code: with it `@CodeRef` works before the first
+            // `extract`, and in a language that `extract` cannot read.
+            InitStep::WriteFile {
+                path: format!("physical/{lib_name}"),
+                text: lib_text.to_string(),
+            },
+        ];
         if found.languages.is_empty() {
             steps.push(InitStep::Note(format!(
                 "no source code found{}; the comments in [physical] of sysml.toml say how to fill it in",
@@ -323,7 +334,10 @@ mod tests {
         for word in ["No source code", "languages", "roots", "--force"] {
             assert!(text.contains(word), "{text}");
         }
-        assert!(matches!(steps[1], InitStep::Note(_)));
+        assert!(
+            matches!(&steps[1], InitStep::WriteFile { path, .. } if path == "physical/Physical.sysml")
+        );
+        assert!(matches!(steps[2], InitStep::Note(_)));
     }
 
     #[test]

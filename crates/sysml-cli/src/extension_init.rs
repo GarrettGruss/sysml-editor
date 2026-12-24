@@ -14,7 +14,10 @@ use sysml_core::manifest::MANIFEST_FILE;
 
 /// One line for each extension, in the order they run.
 pub fn registry() -> Vec<Box<dyn ProjectInit>> {
-    vec![Box::<sysml_physical::init::PhysicalInit>::default()]
+    vec![
+        Box::<sysml_physical::init::PhysicalInit>::default(),
+        Box::<sysml_planning::init::PlanningInit>::default(),
+    ]
 }
 
 pub fn names(reg: &[Box<dyn ProjectInit>]) -> String {
@@ -276,7 +279,13 @@ mod tests {
             std::fs::read_to_string(d.join(".second/note.txt")).unwrap(),
             "hi\n"
         );
-        assert_eq!(o.data["extensions"][0]["name"], "second");
+        let names: Vec<_> = o.data["extensions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|e| e["name"].as_str().unwrap())
+            .collect();
+        assert_eq!(names, ["planning", "second"]);
         // `sysml second init` in the project that exists: nothing left to do.
         let o = run_extension(&reg(vec![Box::new(Second)]), &d, "second", false, false);
         assert_eq!(o.data["extensions"][0]["steps"][0]["action"], "unchanged");
