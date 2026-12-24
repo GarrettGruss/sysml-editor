@@ -418,10 +418,10 @@ package PhysicalModel {
         }
     }
     part crates__sysml_cli__query_cmd {
-        // hash: bd1c7a696732d989
+        // hash: 9676202ba90a6d5d
         @CodeRef { path = "crates/sysml-cli/src/query_cmd.rs"; symbol = "crates::sysml-cli::query_cmd"; 'language' = "rust"; }
         action run {
-            // hash: 905fb530aa9e2667
+            // hash: 402c29f6b23b312b
             @CodeRef { path = "crates/sysml-cli/src/query_cmd.rs"; symbol = "crates::sysml-cli::query_cmd::run"; 'language' = "rust"; }
         }
     }
@@ -2795,7 +2795,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools {
-        // hash: 8fbf93a11998a956
+        // hash: e303e85505ff48a4
         @CodeRef { path = "crates/sysml-core/src/tools/mod.rs"; symbol = "crates::sysml-core::tools"; 'language' = "rust"; }
         action call {
             // hash: d8a4c291087a9976
@@ -2883,7 +2883,7 @@ package PhysicalModel {
         }
     }
     part crates__sysml_core__tools__read {
-        // hash: 3073b9d7e0691582
+        // hash: 152910400753cfe8
         @CodeRef { path = "crates/sysml-core/src/tools/read.rs"; symbol = "crates::sysml-core::tools::read"; 'language' = "rust"; }
         action call {
             // hash: 76a5646280bcbaa4
@@ -2892,6 +2892,10 @@ package PhysicalModel {
         action find_one {
             // hash: 3f7b9e6f1e2ac5f9
             @CodeRef { path = "crates/sysml-core/src/tools/read.rs"; symbol = "crates::sysml-core::tools::read::find_one"; 'language' = "rust"; }
+        }
+        action lines {
+            // hash: 27b5c33fbf418116
+            @CodeRef { path = "crates/sysml-core/src/tools/read.rs"; symbol = "crates::sysml-core::tools::read::lines"; 'language' = "rust"; }
         }
         action rel_path_eid {
             // hash: 53df4537807b5f86
@@ -7107,7 +7111,7 @@ package PhysicalModel {
         }
     }
     part src_skills_bundle_generated {
-        // hash: c839295bf2deff20
+        // hash: 2f90cdbe044ca8c8
         @CodeRef { path = "src/skills/bundle.generated.ts"; symbol = "src/skills/bundle.generated"; 'language' = "typescript"; }
     }
     part src_skills_instructions {
@@ -9888,6 +9892,10 @@ package PhysicalModel {
     dependency import_crates__sysml_cli__query_cmd_to_crates__sysml_cli__envelope from crates__sysml_cli__query_cmd to crates__sysml_cli__envelope;
     /* import edge */
     dependency import_crates__sysml_cli__query_cmd_to_crates__sysml_cli__headless from crates__sysml_cli__query_cmd to crates__sysml_cli__headless;
+    /* import edge */
+    dependency import_crates__sysml_cli__query_cmd_to_crates__sysml_core__model from crates__sysml_cli__query_cmd to crates__sysml_core__model;
+    /* import edge */
+    dependency import_crates__sysml_cli__query_cmd_to_crates__sysml_core__tools from crates__sysml_cli__query_cmd to crates__sysml_core__tools;
     /* import edge */
     dependency import_crates__sysml_cli__server_cmd_to_crates__sysml_cli__commands from crates__sysml_cli__server_cmd to crates__sysml_cli__commands;
     /* import edge */

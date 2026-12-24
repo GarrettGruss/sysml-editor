@@ -126,9 +126,7 @@ package ReqCli {
         }
         requirement <'CLI-07'> CLIOutputEqualsMCPOutput {
             doc /* With `--format json`, `data` of `rename`, `delete`, `set`, `relate` and `tool` SHALL equal the matching MCP tool's output. `query`, `create` and `validate` SHALL return the CLI-defined result objects in the CLI schema, reporting the same elements, edits and diagnostics as the tools they compose. The CLI SHALL apply the same validation and refusal rules as the tool. */
-            @StatusInfo { status = StatusKind::open; }
-            @Issue { text = "#1066"; }
-            @Rationale { text = "An agent that uses `sysml query` and the MCP get-element tool gets two names for the kind and a line that is off by one."; }
+            @StatusInfo { status = StatusKind::done; }
             verification <'CLI-07.1'> EqualData {
                 doc /* WHEN `sysml rename --format json` and the MCP rename tool run on the same model THEN `data` equals the tool output */
                 @VerificationMethod { kind = VerificationMethodKind::test; }
@@ -138,9 +136,17 @@ package ReqCli {
                 }
             }
             verification <'CLI-07.2'> SameFacts {
-                doc /* WHEN `sysml query --qualified-name Vehicle::engine --format json` and the MCP get-element tool run on the same model THEN the element, kind and range they report are identical */
-                @StatusInfo { status = StatusKind::open; }
-                @Issue { text = "#1066"; }
+                doc /* WHEN `sysml query --qualified-name Vehicle::engine --format json` and the MCP get-element tool run on the same model THEN `qualifiedName`, `file`, `startLine` and `endLine` (counted from 1) are equal, and `keyword` of `query` equals `kind` of the tool (`part`, or `part def` for a definition) */
+                @VerificationMethod { kind = VerificationMethodKind::test; }
+                @CodeRef { path = "crates/sysml-cli/tests/parity.rs"; symbol = "query_and_get_element_agree_on_every_kind_of_element"; 'language' = "rust"; }
+                objective {
+                    verify CLIOutputEqualsMCPOutput;
+                }
+            }
+            verification <'CLI-07.3'> CreateAndValidate {
+                doc /* WHEN `sysml create` and `sysml validate` run beside the MCP create and validate tools on the same model THEN they report the same created element, the same files edited, and the same diagnostics (message, severity, file, line) */
+                @VerificationMethod { kind = VerificationMethodKind::test; }
+                @CodeRef { path = "crates/sysml-cli/tests/parity.rs"; symbol = "create_and_validate_report_what_the_tools_report"; 'language' = "rust"; }
                 objective {
                     verify CLIOutputEqualsMCPOutput;
                 }

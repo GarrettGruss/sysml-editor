@@ -100,6 +100,13 @@ fn query_by_name_kind_qn_and_id() {
     let (c, _, text) = ws.run(&["query", "--name", "V*"]);
     assert_eq!(c, 0);
     assert!(text.contains("P::Vehicle") && text.contains("1 match"));
+    // The kind as written in SysML and the lines counted from 1 (CLI-07.2).
+    assert!(text.contains("(part def)"), "{text}");
+    let first = text.lines().next().unwrap();
+    let (a, b) = first.rsplit_once(':').unwrap().1.split_once('-').unwrap();
+    assert!(
+        a.parse::<u32>().unwrap() >= 1 && b.parse::<u32>().unwrap() >= a.parse::<u32>().unwrap()
+    );
 }
 
 #[test]

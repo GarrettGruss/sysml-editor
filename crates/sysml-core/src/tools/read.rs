@@ -39,8 +39,8 @@ fn str_arg<'a>(a: &'a Value, k: &str) -> Option<&'a str> {
     a.get(k).and_then(Value::as_str)
 }
 
-/// 1-based inclusive line range of an element's declaration.
-fn lines(e: &Element) -> (u32, u32) {
+/// 1-based inclusive line range of an element's declaration (also `startLine`/`endLine` of `sysml query`).
+pub fn lines(e: &Element) -> (u32, u32) {
     let (s, en) = (e.span.start_pos, e.span.end_pos);
     let end = if en.column == 0 && en.line > s.line {
         en.line
