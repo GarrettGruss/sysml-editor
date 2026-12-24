@@ -35,7 +35,7 @@ sysml -h              # help; also: sysml skills -h, man sysml
 
 ### Projects: `sysml.toml` and `sysml.lock`
 
-A folder with a `sysml.toml` is a project. The editor, language server and CLI find the nearest `sysml.toml` at or above the opened folder (or the CLI's current directory) and load the `.sysml` and `.kerml` files under it, filtered by `[scope]`, plus the files of its dependencies. With no manifest nothing changes. The command **SysML: Initialise Project** (or `sysml init`) creates one.
+A folder with a `sysml.toml` is a project. The editor, language server and CLI find the nearest `sysml.toml` at or above the opened folder (or the CLI's current directory) and load the `.sysml` and `.kerml` files under it, filtered by `[scope]`, plus the files of its dependencies. With no manifest nothing changes. The command **SysML: Initialise Project** (or `sysml init`) creates one, and then runs the `init` of each extension that fits the project: `physical` when the repository has Rust, TypeScript or Python code writes the `[physical]` table. The editor command shows what they added. `sysml init --dry-run` shows it without writing; `--without NAME` leaves one out and `--with NAME` takes one that does not fit by itself (`--with physical` before there is code writes a table with comments that say how to complete it); `sysml <extension> init` does the same alone in a project that exists.
 
 ```toml
 [project]
@@ -56,7 +56,10 @@ vehicle-lib = { path = "../vehicle-lib" }        # path dependency
 A dependency is resolved from its `path`, then from library folders (`--library-path DIR` or the `sysml.libraryPaths` setting; each subfolder with a `sysml.toml` is a library), then from the bundled projects `dodaf` and `nasa-se`. The standard library is implicit and never listed. One version per name; dependency elements are read-only. Git, URL and registry sources are not supported; share models with git. `sysml.lock` records the resolved packages with SHA-256 hashes (commit it).
 
 ```bash
-sysml init [DIR] [--name N] [--lib] [--from-folder]   # create sysml.toml (and a starter model.sysml)
+sysml init [DIR] [--name N] [--lib] [--from-folder] [--with X] [--without X] [--dry-run]
+                                      # create sysml.toml (and a starter model.sysml), then the init of every extension that fits
+sysml physical init [--force] [--dry-run]   # write [physical] (languages, source folders) in a project that exists;
+                                      # without source code: a table to complete. --force keeps a table you edited
 sysml add dodaf                                       # add a dependency, update sysml.lock
 sysml add vehicle-lib --path ../vehicle-lib [--version '^1']
 sysml remove dodaf

@@ -459,7 +459,10 @@ impl CheckReport {
     }
 
     pub fn warnings(&self) -> usize {
-        self.findings.len() - self.errors()
+        self.findings
+            .iter()
+            .filter(|f| !matches!(f.severity, Severity::Error | Severity::Hint))
+            .count()
     }
 
     pub fn to_json(&self) -> Value {

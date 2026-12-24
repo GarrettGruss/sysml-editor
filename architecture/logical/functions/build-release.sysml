@@ -73,7 +73,7 @@ package FnBuildRelease {
             @Code { glob = ".github/workflows/ci.yml"; }
         }
         #SystemFunction action def CheckArchitectureInCi {
-            doc /* Fail a change when the architecture model is not current: compare its physical part with the code, check it strictly, require that checking changes no file, run the physical check and check its listed diagrams. */
+            doc /* Fail a change when the architecture model is not current: compare its physical part with the code, check it strictly, require that checking changes no file, run the physical check and check its listed diagrams. It also installs the release of `sysml` named in architecture/planning/SYSML_VERSION into a folder of its own, runs the unit tests of the planning script and fails the change when `plan.py check` reports an error against the base of the pull request. */
             @Code { glob = ".github/workflows/ci.yml"; }
         }
         #SystemFunction action def GateParserParityInCi {

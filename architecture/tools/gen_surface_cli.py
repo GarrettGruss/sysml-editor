@@ -35,7 +35,7 @@ EXITS={
  'server':'1 the editor closed the connection, or sent exit without a shutdown; 3 the server could not start (after a clean shutdown it exits 0)',
  'server status':'always 0 (no live server is not an error)',
  'skills':'1 a skill is already installed and differs, and --force is not given; 3 the folder cannot be written',
- 'init':'2 sysml.toml exists or the name is not valid; 3 the folder cannot be written',
+ 'init':'2 sysml.toml exists, the name or an extension is not valid, or the plan of an extension fails (nothing written); 3 a file cannot be written (the message names those written before)',
  'add':'1 the dependency cannot be resolved (sysml.toml not changed); 2 not a valid name or range, or no sysml.toml; 3 sysml.toml or sysml.lock cannot be written',
  'remove':'1 the manifest would not resolve (sysml.toml not changed); 2 the name is not a dependency, or no sysml.toml; 3 files cannot be written',
  'lock':'1 the dependencies do not resolve, or with --locked or --frozen sysml.lock is out of date; 2 no sysml.toml; 3 sysml.lock cannot be written',
@@ -44,9 +44,10 @@ EXITS={
  'export':'1 with requirements, the package cannot be exported; 2 no format given, or requirements without --format md; 3 the archive or document cannot be written',
  'import':'1 the archive fails its checks (nothing written); 2 the target folder is a file or is not empty; 3 the archive cannot be read or written',
  'project check':'1 the manifest, dependencies or lock file have an error; 2 no sysml.toml',
+ 'physical init':'2 no sysml.toml or it has an error (nothing written); 3 a file cannot be written',
  'physical extract':'1 with --check, the model file differs structurally; 2 not valid input; 3 source or model files cannot be read or written',
  'physical allocate':'2 not valid input (unknown element or target); 3 the allocation file cannot be read or written',
- 'physical check':'1 an error, or with --strict any finding; 3 files cannot be read',
+ 'physical check':'1 an error, or with --strict a warning; 3 files cannot be read',
  'model documents':'1 a named path is missing from the model; 3 the model cannot be built',
  'mcp':'4 several servers match or the chosen one is gone (the bridge ends with 0 when the agent closes standard input)',
  'mcp install':'3 .mcp.json cannot be written (running it twice leaves it as it is)',
@@ -77,17 +78,18 @@ TRACE={
  'tool':['RunToolCommand'],'server':['RunServerCommand'],'server status':['ListLiveServers'],'skills':['InstallSkillsCommand'],
  'init':['InitProjectCommand'],'add':['ChangeDependencyCommand'],'remove':['ChangeDependencyCommand'],'lock':['LockDependenciesCommand'],'sync':['LockDependenciesCommand'],
  'tree':['PrintDependencyTree'],'export':['ExportKparCommand','ExportRequirementsCommand'],'import':['ImportKparCommand'],'project':['ParseCommandLine'],'project check':['CheckProjectCommand'],
- 'physical':['Physical::RunPhysicalCommand'],'physical extract':['ExtractPhysicalCommand'],'physical allocate':['AllocatePhysicalCommand'],'physical check':['CheckPhysicalCommand'],
+ 'physical':['Physical::RunPhysicalCommand'],'physical init':['InitExtensionCommand'],'physical extract':['ExtractPhysicalCommand'],'physical allocate':['AllocatePhysicalCommand'],'physical check':['CheckPhysicalCommand'],
  'model':['ParseCommandLine'],'model documents':['PrintModelDocuments','ServeModelDocuments'],'mcp':['ServeMcpOnStdio'],'mcp install':['RegisterMcpWithAgent'],'mcp status':['ShowMcpStatus'],
 }
 S='crates/sysml-cli/src/'
 FILE={'parse':'commands','validate':'commands','model documents':'commands','diagram migrate':'commands','diagram':'args','model':'args','project':'args','check':'check_cmd','apply':'apply_cmd','fmt':'fmt_cmd','create':'verbs','rename':'verbs','delete':'verbs','set':'verbs','relate':'verbs','tool':'verbs','index':'index_cmd','query':'query_cmd','diagram check':'diagram_check_cmd','diagrams':'diagrams_cmd','diagrams init':'diagrams_cmd','diagrams check':'diagrams_cmd','diagrams build':'diagrams_cmd','server':'server_cmd','server status':'server_cmd','skills':'skills_cmd','mcp':'mcp','mcp install':'mcp','mcp status':'mcp','physical':'physical_cmd','physical extract':'physical_cmd','physical allocate':'physical_cmd','physical check':'physical_cmd'}
 for k in ('init','add','remove','lock','sync','tree','export','import','project check'): FILE[k]='project_cmd'
+FILE['physical init']='extension_init'
 CATS=[('CliReadCommands','The commands that read, check, format and query a model without changing its meaning.',['parse','validate','check','fmt','index','query','model','model documents']),
  ('CliEditCommands','The commands that change the model: the edit verbs, operation lists and model tools.',['apply','create','rename','delete','set','relate','tool']),
  ('CliProjectCommands','The commands that manage the project manifest, its dependencies and archives.',['init','add','remove','lock','sync','tree','export','import','project','project check']),
  ('CliDiagramCommands','The commands that check, migrate and build diagram files.',['diagram','diagram migrate','diagram check','diagrams','diagrams init','diagrams check','diagrams build']),
- ('CliServiceCommands','The commands that run servers, install skills and agent registration, and check the physical model.',['server','server status','mcp','mcp install','mcp status','skills','physical','physical extract','physical allocate','physical check'])]
+ ('CliServiceCommands','The commands that run servers, install skills and agent registration, and check the physical model.',['server','server status','mcp','mcp install','mcp status','skills','physical','physical init','physical extract','physical allocate','physical check'])]
 by={d['path']:d for d in data}
 PROBLEMS=[]
 def entry(d):

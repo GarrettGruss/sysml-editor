@@ -207,23 +207,7 @@ pub fn canon(p: &Path) -> std::io::Result<PathBuf> {
     Ok(PathBuf::from(plain_path(&c.to_string_lossy())))
 }
 
-/// `\\?\c:\x` becomes `C:\x` (drive letter upper-cased, so VS Code's `c%3A` compares equal) and
-/// `\\?\UNC\srv\share\x` becomes `\\srv\share\x`; other paths are unchanged.
-pub fn plain_path(s: &str) -> String {
-    let rest = if let Some(u) = s.strip_prefix(r"\\?\UNC\") {
-        return format!(r"\\{u}");
-    } else if let Some(r) = s.strip_prefix(r"\\?\") {
-        r
-    } else {
-        s
-    };
-    let b = rest.as_bytes();
-    if b.len() >= 2 && b[0].is_ascii_alphabetic() && b[1] == b':' {
-        format!("{}{}", rest[..1].to_ascii_uppercase(), &rest[1..])
-    } else {
-        rest.to_string()
-    }
-}
+pub use sysml_core::project::plain_path;
 
 pub fn rel(root: &Path, p: &Path) -> String {
     p.strip_prefix(root)

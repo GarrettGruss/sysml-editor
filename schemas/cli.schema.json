@@ -102,7 +102,7 @@
         "server": { "const": "sysml server [--stdio | status]" },
         "mcp": { "const": "sysml mcp [install | status] [--pid PID | --prefer-dev]" },
         "skills": { "const": "sysml skills [-p | -d DIR] [-f] [-n]" },
-        "init": { "const": "sysml init [DIR] [--name NAME] [--lib] [--from-folder]" },
+        "init": { "const": "sysml init [DIR] [--name NAME] [--lib] [--from-folder] [--with NAME]... [--without NAME]... [--dry-run]" },
         "add": { "const": "sysml add DEP [--path DIR] [--version RANGE]" },
         "remove": { "const": "sysml remove DEP" },
         "lock": { "const": "sysml lock [--locked] [--frozen]" },
@@ -112,7 +112,7 @@
         "import": { "const": "sysml import FILE.kpar [-d DIR]" },
         "project": { "const": "sysml project check" },
         "model": { "const": "sysml model documents ([PATH...] [--library] | --serve)" },
-        "physical": { "const": "sysml physical (extract [SRC] [--lang LANG]... [--out FILE] [--package NAME] [--check] | allocate (LOGICAL PHYSICAL... | --batch FILE) [--glob GLOB]... [--remove] [--file FILE] | check [--strict])" }
+        "physical": { "const": "sysml physical (init [--force] [--dry-run] | extract [SRC] [--lang LANG]... [--out FILE] [--package NAME] [--check] | allocate (LOGICAL PHYSICAL... | --batch FILE) [--glob GLOB]... [--remove] [--file FILE] | check [--strict])" }
       }
     },
     "HelpExample": {
@@ -123,7 +123,7 @@
       "properties": { "description": { "type": "string", "minLength": 1 }, "command": { "type": "string", "pattern": "^sysml " } }
     },
     "HelpExamples": {
-      "description": "The Examples section that ends `-h`/`--help` of every command and subcommand (two or three each, Azure CLI style), keyed by command path. Agents read this instead of running the CLI. Every command that returns data has at least one --format json example. A test parses each command against the flags in `Commands`.",
+      "description": "The Examples section that ends `-h`/`--help` of every command and subcommand (two or three each, Azure CLI style), keyed by command path; those of `sysml NAME init` of an extension are made from the list of extensions (D275). Agents read this instead of running the CLI. Every command that returns data has at least one --format json example. A test parses each command against the flags in `Commands`.",
       "type": "object",
       "additionalProperties": false,
       "properties": {

@@ -14,6 +14,7 @@ pub mod engine;
 pub mod format;
 pub mod glob;
 pub mod ids;
+pub mod init;
 pub mod inlay;
 pub mod kpar;
 pub mod lexer;

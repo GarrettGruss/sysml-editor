@@ -185,6 +185,67 @@ package ReqProjectManifest {
                 @SpecRef { spec = "openspec/specs/project-manifest/spec.md"; title = "KerML project interchange import: Unsupported model format"; }
             }
         }
+        requirement <'PMF-16'> ExtensionsSetUpAProjectAtInit {
+            doc /* After `sysml init` writes `sysml.toml` and the starter model, it SHALL run the init of every registered extension that fits the project and list in its answer what each one added. `--without NAME` leaves one out, `--with NAME` takes one that does not fit by itself, and `--dry-run` writes nothing. With no extension that fits, the files are the same as without extensions. */
+            @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/project-manifest/spec.md"; title = "Extensions set up a project at init"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
+            requirement <'PMF-16.1'> RepositoryWithCode {
+                doc /* WHEN `sysml init` runs in a git repository that holds Rust source THEN `sysml.toml` has a `[physical]` table and the answer lists it under `physical` */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/project-manifest/spec.md"; title = "Extensions set up a project at init: Repository with code"; }
+            }
+            requirement <'PMF-16.2'> UnknownExtension {
+                doc /* WHEN `sysml init --with nope` runs THEN the exit code is 2, the message names the extensions that exist, and nothing is written */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/project-manifest/spec.md"; title = "Extensions set up a project at init: Unknown extension"; }
+            }
+        }
+        requirement <'PMF-17'> AnInitWritesNothingUntilEveryPlanIsMade {
+            doc /* `sysml init` SHALL plan and check every extension before it writes any file. An error in one plan, or a path that leaves the git repository of the project (the project folder when there is none), symbolic links included, SHALL exit 2 with nothing written, not even `sysml.toml`. A write that fails halfway SHALL exit 3 and name the files written before it; `sysml.toml` is written last, so that the command can be run again. */
+            @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/project-manifest/spec.md"; title = "An init writes nothing until every plan is made"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
+            requirement <'PMF-17.1'> ErrorInOnePlan {
+                doc /* WHEN an extension needs a folder where a file is THEN the exit code is 2, the message says nothing was written, and `sysml.toml` does not exist */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/project-manifest/spec.md"; title = "An init writes nothing until every plan is made: Error in one plan"; }
+            }
+            requirement <'PMF-17.2'> WriteFailsHalfway {
+                doc /* WHEN a file of an extension cannot be written after `model.sysml` was written THEN the exit code is 3, the message lists `model.sysml` as written, and `sysml.toml` does not exist */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/project-manifest/spec.md"; title = "An init writes nothing until every plan is made: Write fails halfway"; }
+            }
+        }
+        requirement <'PMF-18'> AnExtensionIsSetUpInAProjectThatExists {
+            doc /* `sysml NAME init` SHALL run the init of one extension in a project that has a `sysml.toml`. A step that is already done is skipped, a file that differs from what the init writes is kept and reported unless `--force` is given, and the comments and order of `sysml.toml` stay. `sysml init` where a `sysml.toml` exists SHALL exit 2 and name these commands. */
+            @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/project-manifest/spec.md"; title = "An extension is set up in a project that exists"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
+            requirement <'PMF-18.1'> RunAgain {
+                doc /* WHEN `sysml physical init` runs twice in a project with Rust source THEN the second answer reports the table as already done and the file is unchanged */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/project-manifest/spec.md"; title = "An extension is set up in a project that exists: Run again"; }
+            }
+            requirement <'PMF-18.2'> ManifestExists {
+                doc /* WHEN `sysml init` runs where `sysml.toml` exists THEN the exit code is 2 and the message names `sysml physical init` */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/project-manifest/spec.md"; title = "An extension is set up in a project that exists: Manifest exists"; }
+            }
+        }
+        requirement <'PMF-19'> ForcedInitKeepsWhatAPersonWrote {
+            doc /* `sysml NAME init --force` SHALL replace a file that differs from what the init writes, and a table of `sysml.toml` only when an earlier init wrote it and nobody edited it since. A table that a person wrote or edited SHALL stay, and the answer says so. The rest of `sysml.toml` SHALL stay byte for byte, its line ends (LF or CRLF) included. */
+            @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/project-manifest/spec.md"; title = "Forced init keeps what a person wrote"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
+            requirement <'PMF-19.1'> EditedTable {
+                doc /* WHEN a person adds `depth = "all"` to the table that `sysml physical init` wrote, and `sysml physical init --force` runs THEN the exit code is 0, `sysml.toml` is unchanged, and the answer reports the table as `kept` */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/project-manifest/spec.md"; title = "Forced init keeps what a person wrote: Edited table"; }
+            }
+            requirement <'PMF-19.2'> TableNobodyEdited {
+                doc /* WHEN the source folders changed since `sysml physical init` wrote the table, and `sysml physical init --force` runs THEN the table names the folders of now and the rest of `sysml.toml` is unchanged */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/project-manifest/spec.md"; title = "Forced init keeps what a person wrote: Table nobody edited"; }
+            }
+        }
+        requirement <'PMF-20'> CommandsOfTheExtensionsComeFromTheRegistry {
+            doc /* The command `sysml NAME init` of each extension, its help and examples, the names that `--with` and `--without` take and the message of `sysml init` where a `sysml.toml` exists SHALL come from the one list of registered extensions, so that a new extension adds one line to it and no command of its own. */
+            @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/project-manifest/spec.md"; title = "Commands of the extensions come from the registry"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
+            requirement <'PMF-20.1'> SecondExtension {
+                doc /* WHEN an extension `second` is added to the list and nothing else changes THEN `sysml second init` runs its init and `sysml second init -h` shows its help */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/project-manifest/spec.md"; title = "Commands of the extensions come from the registry: Second extension"; }
+            }
+        }
     }
     satisfy ProjectManifestCapability::ProjectManifestAndDiscovery by RustCoreStructure::Scope;
     satisfy ProjectManifestCapability::ProjectManifestAndDiscovery by RustCoreStructure::Manifest;
@@ -213,8 +274,15 @@ package ReqProjectManifest {
     satisfy ProjectManifestCapability::KerMLProjectInterchangeExport by CliStructure::ManifestCommands;
     satisfy ProjectManifestCapability::KerMLProjectInterchangeImport by RustCoreStructure::Kpar;
     satisfy ProjectManifestCapability::KerMLProjectInterchangeImport by CliStructure::ManifestCommands;
-    // derived from 10 of 15 requirements (leaves of Cli satisfy them); not a judgement of its own
+    satisfy ProjectManifestCapability::ExtensionsSetUpAProjectAtInit by CliStructure::ManifestCommands;
+    satisfy ProjectManifestCapability::AnInitWritesNothingUntilEveryPlanIsMade by RustCoreStructure::Manifest;
+    satisfy ProjectManifestCapability::AnExtensionIsSetUpInAProjectThatExists by CliStructure::ManifestCommands;
+    satisfy ProjectManifestCapability::AnExtensionIsSetUpInAProjectThatExists by RustCoreStructure::Manifest;
+    satisfy ProjectManifestCapability::ForcedInitKeepsWhatAPersonWrote by RustCoreStructure::Manifest;
+    satisfy ProjectManifestCapability::CommandsOfTheExtensionsComeFromTheRegistry by CliStructure::Dispatch;
+    satisfy ProjectManifestCapability::CommandsOfTheExtensionsComeFromTheRegistry by CliStructure::ManifestCommands;
+    // derived from 13 of 20 requirements (leaves of Cli satisfy them); not a judgement of its own
     satisfy ProjectManifestCapability by CliStructure::Cli;
-    // derived from 9 of 15 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    // derived from 12 of 20 requirements (leaves of RustCore satisfy them); not a judgement of its own
     satisfy ProjectManifestCapability by RustCoreStructure::RustCore;
 }

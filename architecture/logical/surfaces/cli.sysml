@@ -184,9 +184,9 @@ package SurfaceCli {
             doc /* Create a sysml.toml project manifest. */
             :>> summary = "Create a sysml.toml project manifest";
             :>> arguments = "[DIR]: Folder to initialise (default: the project folder or the current directory)";
-            :>> flags = "--name <NAME>: Project name (default: the folder name); --lib: Mark the project as a library meant to be depended on; --from-folder: Infer [scope].include globs from the existing .sysml and .kerml files";
+            :>> flags = "--name <NAME>: Project name (default: the folder name); --lib: Mark the project as a library meant to be depended on; --from-folder: Infer [scope].include globs from the existing .sysml and .kerml files; --with <NAME>: Also run the init of this extension, although it does not fit by itself (repeatable); --without <NAME>: Leave out the init of this extension (repeatable); -n, --dry-run: Show what would be written without writing";
             :>> output = "text lines; with --format json one envelope (the schema has no data definition for this command)";
-            :>> exitCodes = "0 ok; 2 usage error (every command); 2 sysml.toml exists or the name is not valid; 3 the folder cannot be written";
+            :>> exitCodes = "0 ok; 2 usage error (every command); 2 sysml.toml exists, the name or an extension is not valid, or the plan of an extension fails (nothing written); 3 a file cannot be written (the message names those written before)";
         }
         item 'add' : CliCommand {
             doc /* Add a dependency to sysml.toml and update sysml.lock. */
@@ -398,10 +398,18 @@ package SurfaceCli {
         item 'physical' : CliCommand {
             doc /* Extract and check the physical model generated from source code. */
             :>> summary = "Extract and check the physical model generated from source code";
-            :>> arguments = "one of: extract, allocate, check";
+            :>> arguments = "one of: extract, allocate, check, init";
             :>> flags = "none";
             :>> output = "prints the help of its subcommands";
             :>> exitCodes = "0 ok; 2 usage error (every command)";
+        }
+        item 'physical init' : CliCommand {
+            doc /* Write [physical] with the languages and source folders found in the repository. */
+            :>> summary = "Write [physical] with the languages and source folders found in the repository";
+            :>> arguments = "none";
+            :>> flags = "-f, --force: Replace what an earlier init wrote: a file that differs, or a table of sysml.toml that nobody edited since; -n, --dry-run: Show what would be written without writing";
+            :>> output = "text lines; with --format json one envelope (the schema has no data definition for this command)";
+            :>> exitCodes = "0 ok; 2 usage error (every command); 2 no sysml.toml or it has an error (nothing written); 3 a file cannot be written";
         }
         item 'physical extract' : CliCommand {
             doc /* Generate the physical SysML model from source code (python, typescript, rust). */
@@ -425,7 +433,7 @@ package SurfaceCli {
             :>> arguments = "none";
             :>> flags = "--strict: Also exit 1 when there are warnings (default: only errors fail), for CI";
             :>> output = "text lines; with --format json one envelope (the schema has no data definition for this command)";
-            :>> exitCodes = "0 ok; 2 usage error (every command); 1 an error, or with --strict any finding; 3 files cannot be read";
+            :>> exitCodes = "0 ok; 2 usage error (every command); 1 an error, or with --strict a warning; 3 files cannot be read";
         }
         dependency from 'server' to FnCli::Servers::RunServerCommand;
         dependency from 'server status' to FnCli::Servers::ListLiveServers;
@@ -434,6 +442,7 @@ package SurfaceCli {
         dependency from 'mcp status' to FnMcpServer::Bridging::ShowMcpStatus;
         dependency from 'skills' to FnCli::Skills::InstallSkillsCommand;
         dependency from 'physical' to FnCli::Physical::RunPhysicalCommand;
+        dependency from 'physical init' to FnCli::Manifests::InitExtensionCommand;
         dependency from 'physical extract' to FnCli::Physical::ExtractPhysicalCommand;
         dependency from 'physical allocate' to FnCli::Physical::AllocatePhysicalCommand;
         dependency from 'physical check' to FnCli::Physical::CheckPhysicalCommand;

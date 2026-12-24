@@ -44,7 +44,14 @@ sysml check --strict --project architecture               # 0 errors, 0 warnings
 sysml physical check --project architecture               # 0 errors, 0 warnings: allocations, interfaces, untraced code
 sysml diagrams check --project architecture               # the saved diagrams match the model and meet the layout bar
 python3 architecture/tools/requirements/h_verify.py       # the requirement tree equals the OpenSpec text word for word, and each status the map (`sysml` on the path)
+python3 -m unittest architecture/tools/test_plan.py        # the tests of the planning script (the released `sysml`, see below)
+python3 architecture/tools/plan.py check --since BASE      # the rules of planned work (section 14 of the conventions); BASE is the base of the pull request
 ```
+The last two run on the `sysml` named in `planning/SYSML_VERSION`, not on the one built above (D269): CI installs it with
+`scripts/install.sh` into a folder of its own and sets `SYSML_BIN`. Locally the script takes `sysml` from `SYSML_BIN` or the PATH and tells you what to
+install when it is absent or of another version. It works on a temporary copy, writes nothing in the repository, and takes about 10 s on `architecture/`.
+`plan.py list [--format md]` prints the open requirements by issue and the ADRs that are `proposed`. `check` without `--since` needs no base revision;
+with it the script also reports a requirement that is new or has a new text without the status `open` or `done`, and an approved design whose file changed.
 CI also fails when `git status -- architecture` shows a change after `check`: commit `.sysml/ids.json` with the model.
 These scripts, not run by CI, add the checks that `sysml` cannot do (they find the project themselves; `--project DIR` chooses another):
 ```

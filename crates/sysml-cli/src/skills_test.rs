@@ -2,7 +2,6 @@
 //! parse against the real CLI, so the skills cannot drift from the flags (D136).
 
 use clap::error::ErrorKind::{DisplayHelp, DisplayVersion};
-use clap::Parser;
 use std::path::Path;
 
 /// Split a command line into words, honouring single and double quotes.
@@ -73,7 +72,9 @@ fn every_skill_command_parses() {
             continue;
         };
         for line in command_lines(&text) {
-            if let Err(e) = crate::args::Cli::try_parse_from(words(&line)) {
+            if let Err(e) =
+                crate::args::parse_from(&crate::extension_init::registry(), words(&line))
+            {
                 if !matches!(e.kind(), DisplayHelp | DisplayVersion) {
                     panic!("{}: `{line}` does not parse: {e}", skill.display());
                 }
