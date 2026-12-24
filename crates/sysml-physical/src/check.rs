@@ -4,6 +4,8 @@
 //!
 //! Rules (diagnostic codes):
 //! 1. `physical-unallocated-function` (error): a logical function has no allocation.
+//!    A function with `StatusInfo` `status = StatusKind::open` needs no allocation; when allocated,
+//!    `physical-planned-function-built` (warning) says its status is out of date.
 //! 2. `physical-untraced-element` (warning, error with `untraced = "error"`): a physical part or
 //!    action is the target of no allocation (directly or through its module) and is not
 //!    infrastructure.
@@ -32,6 +34,7 @@ use sysml_core::workspace::{Eid, Workspace};
 use sysml_core::Severity;
 
 pub const CODE_UNALLOCATED: &str = "physical-unallocated-function";
+pub const CODE_PLANNED_BUILT: &str = "physical-planned-function-built";
 pub const CODE_UNTRACED: &str = "physical-untraced-element";
 pub const CODE_REMOVED: &str = "physical-allocation-removed";
 pub const CODE_SOURCE_MISSING: &str = "physical-allocation-source-missing";
@@ -107,6 +110,27 @@ struct Logical {
     qn: String,
     file: usize,
     span: Span,
+    /// `StatusInfo` metadata says `status = StatusKind::open` (a planned function, D267).
+    open: bool,
+}
+
+/// Whether a metadata annotation text is `StatusInfo` with `status = StatusKind::open` (or `open`).
+fn is_open_status(text: &str) -> bool {
+    if !text.contains("StatusInfo") {
+        return false;
+    }
+    let Some(i) = text.find("status") else {
+        return false;
+    };
+    let Some(rest) = text[i + 6..].trim_start().strip_prefix('=') else {
+        return false;
+    };
+    let v: String = rest
+        .trim_start()
+        .chars()
+        .take_while(|c| c.is_alphanumeric() || *c == '_' || *c == ':')
+        .collect();
+    v == "open" || v.ends_with("::open")
 }
 
 pub(crate) fn field(text: &str, key: &str) -> String {
@@ -253,7 +277,16 @@ pub fn check(files: &[(String, String)], sidecar: &Sidecar, cfg: &PhysicalConfig
             } else if !alloc_file[fi] && is_action(&e.kind) {
                 let nested = e.owner.is_some_and(|o| is_action(&tree.get(o).kind));
                 if let (false, Some(qn)) = (nested, &e.qualified_name) {
+                    let open = e.children.iter().any(|c| {
+                        let ch = tree.get(*c);
+                        ch.kind == "metadata"
+                            && files[fi]
+                                .1
+                                .get(ch.span.start..ch.span.end)
+                                .is_some_and(is_open_status)
+                    });
                     logical.push(Logical {
+                        open,
                         id: ids[fi][ei].clone(),
                         qn: qn.clone(),
                         file: fi,
@@ -273,7 +306,21 @@ pub fn check(files: &[(String, String)], sidecar: &Sidecar, cfg: &PhysicalConfig
 
     // Rule 1.
     for l in &logical {
-        if !sources.contains(l.id.as_str()) {
+        let allocated = sources.contains(l.id.as_str());
+        if l.open && allocated {
+            out.push(mk(
+                files,
+                l.file,
+                l.span,
+                Severity::Warning,
+                CODE_PLANNED_BUILT,
+                format!(
+                    "Logical function `{}` ({}) is built (allocated to code) and its status is out of date: it is still `open`.",
+                    l.qn, l.id
+                ),
+            ));
+        }
+        if !allocated && !l.open {
             out.push(mk(
                 files,
                 l.file,

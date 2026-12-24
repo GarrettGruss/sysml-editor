@@ -3091,14 +3091,14 @@ package PhysicalModel {
         }
     }
     part crates__sysml_physical__check {
-        // hash: c3fc621dbc16ad0a
+        // hash: f952fbff640a1fba
         @CodeRef { path = "crates/sysml-physical/src/check.rs"; symbol = "crates::sysml-physical::check"; 'language' = "rust"; }
         action applies {
             // hash: 3cca284dcc672680
             @CodeRef { path = "crates/sysml-physical/src/check.rs"; symbol = "crates::sysml-physical::check::applies"; 'language' = "rust"; }
         }
         action check {
-            // hash: 48e123e36ac7d7f9
+            // hash: 8bd6be8d551e067a
             @CodeRef { path = "crates/sysml-physical/src/check.rs"; symbol = "crates::sysml-physical::check::check"; 'language' = "rust"; }
         }
         action dialect {

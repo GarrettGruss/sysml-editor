@@ -150,7 +150,8 @@ package Allocations {
 
 | Code | Severity | Meaning |
 |---|---|---|
-| `physical-unallocated-function` | error | a logical function has no allocation |
+| `physical-unallocated-function` | error | a logical function has no allocation (none for a function whose `StatusInfo` is `open`) |
+| `physical-planned-function-built` | warning | a function whose `StatusInfo` is `open` has an allocation: it is built and its status is out of date |
 | `physical-untraced-element` | warning (error with `untraced = "error"`) | a physical part or action is allocated to by nothing and is not infrastructure; a module counts as traced when it or one of its entry points is allocated |
 | `physical-allocation-removed` | error | an allocation targets a symbol that no longer exists (names the symbol and path) |
 | `physical-allocation-source-missing` | error | an allocation's source element no longer exists |

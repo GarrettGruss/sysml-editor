@@ -762,3 +762,47 @@ fn gitignored_files_are_not_extracted() {
         "{m}"
     );
 }
+
+const PLANNED: &str = "package Logical {\n    part engine { action compute; }\n    action def Plan { @StatusInfo { status = StatusKind::open; } }\n    action def Keep;\n}\n";
+
+#[test]
+fn planned_function_without_code_is_not_reported() {
+    let p = Project::new("", PLANNED);
+    let r = p.check();
+    let un: Vec<_> = r
+        .findings
+        .iter()
+        .filter(|f| f.code == CODE_UNALLOCATED)
+        .collect();
+    // `compute` and `Keep` are reported; `Plan` is not.
+    assert_eq!(un.len(), 2, "{:?}", r.findings);
+    assert!(!un.iter().any(|f| f.message.contains("Plan")));
+}
+
+#[test]
+fn planned_function_with_code_is_a_warning() {
+    let p = Project::new("", PLANNED);
+    let run = p.id("physical/model.sysml", "action", "run");
+    p.allocate(&[(&p.id("logical.sysml", "action def", "Plan"), &run)]);
+    let r = p.check();
+    let w: Vec<_> = r
+        .findings
+        .iter()
+        .filter(|f| f.code == sysml_physical::check::CODE_PLANNED_BUILT)
+        .collect();
+    assert_eq!(w.len(), 1, "{:?}", r.findings);
+    assert_eq!(w[0].severity, Severity::Warning);
+    assert!(w[0].message.contains("Logical::Plan"), "{}", w[0].message);
+}
+
+#[test]
+fn function_without_status_stays_an_error() {
+    let p = Project::new("", PLANNED);
+    let r = p.check();
+    let f = r
+        .findings
+        .iter()
+        .find(|f| f.code == CODE_UNALLOCATED && f.message.contains("Logical::Keep"))
+        .unwrap();
+    assert_eq!(f.severity, Severity::Error);
+}
