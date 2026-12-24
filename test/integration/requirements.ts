@@ -349,9 +349,9 @@ export function requirementsTests(c: Ctx): Test[] {
       assert.ok(!(vscode.window.activeTextEditor?.document.uri.fsPath ?? "").endsWith("list.html"), "the page is not shown in an editor");
       const before = api.requirements.navigation().length;
       await gesture(scope, { kind: "click", selector: `[data-testid=artifact-open][data-qn="${stray}"]` });
-      await eventually(async () => assert.match(String((await api.requirements.metrics(scope)).notice), /leaves the workspace/), "the path outside is refused with the reason");
+      await eventually(async () => assert.match(JSON.stringify((await api.requirements.metrics(scope)).notice ?? null), /leaves the workspace/), "the path outside is refused with the reason");
       await gesture(scope, { kind: "click", selector: `[data-testid=artifact-open][data-qn="${gone}"]` });
-      await eventually(async () => assert.match(String((await api.requirements.metrics(scope)).notice), /does not exist/), "a missing file is refused with the reason");
+      await eventually(async () => assert.match(JSON.stringify((await api.requirements.metrics(scope)).notice ?? null), /does not exist/), "a missing file is refused with the reason");
       assert.strictEqual(api.requirements.navigation().length, before, "nothing was opened");
     }, {
       view: "document",
