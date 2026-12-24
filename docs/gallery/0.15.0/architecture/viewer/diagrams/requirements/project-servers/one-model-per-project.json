@@ -436,8 +436,6 @@
   "title": "Project servers: one model per project"
  },
  "kind": "requirements",
- "layoutDirection": "right",
- "layoutStrategy": "two-sided",
  "nodes": [
   {
    "compartmentTitles": [

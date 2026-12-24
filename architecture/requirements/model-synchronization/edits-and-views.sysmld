@@ -636,8 +636,5 @@
     "kind": "req",
     "legend": "What is required about edits and views (model synchronization), and which parts do it?\nMSY: Parsing the workspace and keeping the model index and edits in sync with the SysML text.\nLeft out because they only share the work: Diagram state",
     "title": "Model synchronization: edits and views"
-  },
-  "style": {
-    "layoutStrategy": "two-sided"
   }
 }
