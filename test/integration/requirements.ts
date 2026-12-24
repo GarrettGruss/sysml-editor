@@ -787,7 +787,7 @@ export function requirementsTests(c: Ctx): Test[] {
       assert.strictEqual((await row("S2")).status, "not satisfied");
       assert.strictEqual((await row("MFRQ03")).status, "no verification");
       // summary and filters
-      assert.match(x.matrix.summary, /9 requirements: 4 covered \(44%\), 4 with no verification, 0 partly satisfied, 1 not satisfied/);
+      assert.match(x.matrix.summary, /9 requirements: 4 covered \(44%\), 4 with no verification, 0 with no method, 0 partly satisfied, 1 not satisfied/);
       await gesture(scope, { kind: "click", selector: "[data-testid=filter-no-verification]" });
       await eventually(async () => {
         const f = await m();
@@ -967,6 +967,19 @@ export function requirementsTests(c: Ctx): Test[] {
       await eventually(async () => assert.ok((await m()).matrix.rows.some((r) => r.qn === qn("Standalone::lonely::childReq"))), "the nested row is drawn", 60000);
       assert.strictEqual(api.model.index.findByQualifiedName(qn("Standalone::lonely::childReq")).length, 1, "owned by the row requirement");
     }, { text: readFileSync(MATRIX_FIXTURE, "utf8").replace(/MiningSpec/g, "ReqM4"), probe: "::Standalone", view: "matrix" })],
+
+    ["Document: the text of a scenario is edited, saved at once and undone (D274)", scenario("ReqSc", async ({ file, scope, qn, before }) => {
+      const field = `[data-key="${qn("r::v")}|text"]`;
+      await eventually(async () => assert.strictEqual((await api.requirements.metrics(scope)).document.items.length, 1), "the document is drawn", 60000);
+      await gesture(scope, { kind: "input", selector: field, value: 'WHEN "a" THEN c' });
+      await waitFor(() => onDisk(file).includes('doc /* WHEN "a" THEN c */'), 90000, "the text of the scenario is saved");
+      await clean(file);
+      await parses(file);
+      assert.strictEqual(onDisk(file), before.replace("WHEN a THEN b", 'WHEN "a" THEN c'), "nothing else changed");
+      await vscode.window.showTextDocument(textDoc(file)!);
+      await vscode.commands.executeCommand("undo");
+      await waitFor(() => textDoc(file)?.getText() === before, 60000, "one undo restores the text");
+    }, { text: `package ReqSc {\n    requirement <'R1'> r {\n        doc /* Shall. */\n        verification <'R1.1'> v {\n            doc /* WHEN a THEN b */\n            objective { verify r; }\n        }\n    }\n}\n`, probe: "::r::v", view: "document" })],
   ];
   return tests;
 }
