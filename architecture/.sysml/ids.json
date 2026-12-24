@@ -28963,6 +28963,8 @@
     "e_cev97v4evky8": {"contentHash":"","file":"physical/model.sysml","kind":"metadata","ordinal":0,"path":["e_2jv1k4zxmn2s","e_51td8mzkbcvr",""]},
     "e_401pk7tw8vzb": {"contentHash":"","file":"physical/model.sysml","kind":"action","ordinal":0,"path":["e_2jv1k4zxmn2s","e_51td8mzkbcvr","leavesByLink"]},
     "e_hcq2ac1v922r": {"contentHash":"","file":"physical/model.sysml","kind":"metadata","ordinal":0,"path":["e_2jv1k4zxmn2s","e_51td8mzkbcvr","e_401pk7tw8vzb",""]},
+    "e_c0ybybw7w40f": {"contentHash":"","file":"physical/model.sysml","kind":"action","ordinal":0,"path":["e_2jv1k4zxmn2s","e_51td8mzkbcvr","readInside"]},
+    "e_dfb5ma3q9ns3": {"contentHash":"","file":"physical/model.sysml","kind":"metadata","ordinal":0,"path":["e_2jv1k4zxmn2s","e_51td8mzkbcvr","e_c0ybybw7w40f",""]},
     "e_ax8kq8e8r8k3": {"contentHash":"","file":"physical/model.sysml","kind":"action","ordinal":0,"path":["e_2jv1k4zxmn2s","e_51td8mzkbcvr","resolveArtifactPath"]},
     "e_7jbe224c4dth": {"contentHash":"","file":"physical/model.sysml","kind":"metadata","ordinal":0,"path":["e_2jv1k4zxmn2s","e_51td8mzkbcvr","e_ax8kq8e8r8k3",""]},
     "e_1t8pvg50prev": {"contentHash":"","file":"physical/model.sysml","kind":"part","ordinal":0,"path":["e_2jv1k4zxmn2s","src_requirements_artifact_server"]},

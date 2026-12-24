@@ -2,7 +2,8 @@
  * Where an artifact is (D273): its `path` starts at the folder of the SysML file that declares it. A path is refused when it is
  * not relative, or when it leaves the workspace folders, also through a link. No `vscode`; URIs are strings.
  */
-import { realpath } from "node:fs/promises";
+import { constants } from "node:fs";
+import { open, realpath } from "node:fs/promises";
 import { relative, isAbsolute, sep } from "node:path";
 
 export type ArtifactTarget = { uri: string; html: boolean } | { error: string };
@@ -31,7 +32,22 @@ const names = (pathname: string): string[] =>
  * file system; a folder that is itself reached through a link counts with what it holds.
  */
 export async function leavesByLink(file: string, folders: readonly string[]): Promise<boolean> {
+  return outside(await realpath(file), folders);
+}
+
+/** The bytes of a file, read from the very path that was checked: a link that changes in between is not followed. Nothing when it is outside. */
+export async function readInside(file: string, folders: readonly string[]): Promise<Uint8Array | undefined> {
   const real = await realpath(file);
+  if (await outside(real, folders)) return undefined;
+  const h = await open(real, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
+  try {
+    return await h.readFile();
+  } finally {
+    await h.close();
+  }
+}
+
+async function outside(real: string, folders: readonly string[]): Promise<boolean> {
   for (const f of folders) {
     const r = relative(await realpath(f).catch(() => f), real);
     if (r !== ".." && !r.startsWith(".." + sep) && !isAbsolute(r)) return false;

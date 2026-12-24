@@ -6067,11 +6067,15 @@ package PhysicalModel {
         }
     }
     part src_requirements_artifact_path {
-        // hash: f1fc9586b498a575
+        // hash: 196bf27e4852acb5
         @CodeRef { path = "src/requirements/artifact-path.ts"; symbol = "src/requirements/artifact-path"; 'language' = "typescript"; }
         action leavesByLink {
-            // hash: 482df1f0563aa6a1
+            // hash: 0139664814cf9bf2
             @CodeRef { path = "src/requirements/artifact-path.ts"; symbol = "src/requirements/artifact-path#leavesByLink"; 'language' = "typescript"; }
+        }
+        action readInside {
+            // hash: ef7aee8811a57b31
+            @CodeRef { path = "src/requirements/artifact-path.ts"; symbol = "src/requirements/artifact-path#readInside"; 'language' = "typescript"; }
         }
         action resolveArtifactPath {
             // hash: 96b2e59482aae757
@@ -6079,7 +6083,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_artifact_server {
-        // hash: 20fdba749ba2934d
+        // hash: 8308e951d22a638f
         @CodeRef { path = "src/requirements/artifact-server.ts"; symbol = "src/requirements/artifact-server"; 'language' = "typescript"; }
     }
     part src_requirements_commands {
@@ -6155,7 +6159,7 @@ package PhysicalModel {
         }
     }
     part src_requirements_editor {
-        // hash: 26e0cebc38079049
+        // hash: 9356654c4b220186
         @CodeRef { path = "src/requirements/editor.ts"; symbol = "src/requirements/editor"; 'language' = "typescript"; }
         action scopeKey {
             // hash: 6e09f52dd5338e88
