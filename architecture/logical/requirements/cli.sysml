@@ -284,6 +284,48 @@ package ReqCli {
                 }
             }
         }
+        requirement <'CLI-15'> OtherSideNoted {
+            doc /* WHEN only the record of a server on the other side of WSL or in a container lies in the project, a command or `sysml mcp` SHALL work on the files, and the answer SHALL carry a note that an edit may land behind an open editor: `note` of the JSON envelope, `Note:` in the text of a tool answer. */
+            @StatusInfo { status = StatusKind::done; }
+            @Rationale { text = "A refusal would lock out a user in a container with an old record of another machine; a note only on stderr is not seen through MCP (#1079)."; }
+            verification <'CLI-15.1'> CommandAnswer {
+                doc /* WHEN `sysml create --format json` runs beside such a record THEN the exit code is 0, the file is written and `note` of the envelope names the record */
+                @VerificationMethod { kind = VerificationMethodKind::test; }
+                @CodeRef { path = "crates/sysml-cli/tests/mcp_server.rs"; symbol = "the_answer_says_that_a_server_on_the_other_side_was_not_asked"; 'language' = "rust"; }
+                objective {
+                    verify OtherSideNoted;
+                }
+            }
+            verification <'CLI-15.2'> ToolAnswer {
+                doc /* WHEN `sysml_create_element` is called through `sysml mcp` beside such a record THEN the text of the answer ends with the note */
+                @VerificationMethod { kind = VerificationMethodKind::test; }
+                @CodeRef { path = "crates/sysml-cli/tests/mcp_server.rs"; symbol = "the_answer_says_that_a_server_on_the_other_side_was_not_asked"; 'language' = "rust"; }
+                objective {
+                    verify OtherSideNoted;
+                }
+            }
+        }
+        requirement <'CLI-16'> RecordsDoNotCollide {
+            doc /* A server SHALL write its record without overwriting that of another live server: when `server.json` is taken it keeps its own file `server.<pid>.json`, and two servers that start at the same moment SHALL both be found. */
+            @StatusInfo { status = StatusKind::done; }
+            @Rationale { text = "Two servers that start together could overwrite each other's record, and one editor was then worked behind (#1079)."; }
+            verification <'CLI-16.1'> LiveRecordKept {
+                doc /* WHEN `server.json` holds the record of a live process THEN a new server writes `server.<pid>.json`, `server.json` is unchanged and both servers are found */
+                @VerificationMethod { kind = VerificationMethodKind::test; }
+                @CodeRef { path = "crates/sysml-cli/src/discovery.rs"; symbol = "a_second_server_never_overwrites_the_record_of_a_live_one"; 'language' = "rust"; }
+                objective {
+                    verify RecordsDoNotCollide;
+                }
+            }
+            verification <'CLI-16.2'> DeadRecordReplaced {
+                doc /* WHEN `server.json` holds the record of a dead process THEN a new server takes `server.json` and leaves no file of its own beside it */
+                @VerificationMethod { kind = VerificationMethodKind::test; }
+                @CodeRef { path = "crates/sysml-cli/src/discovery.rs"; symbol = "a_second_server_never_overwrites_the_record_of_a_live_one"; 'language' = "rust"; }
+                objective {
+                    verify RecordsDoNotCollide;
+                }
+            }
+        }
     }
     item cliSchema : Artifact {
         doc /* The exact form of what `sysml` prints with `--format json`: the envelope, the diagnostic, the result of each command and the usage and examples of each command. */
@@ -321,6 +363,8 @@ package ReqCli {
     satisfy CliCapability::ExplicitServerSelection by CliStructure::HeadlessAccess;
     satisfy CliCapability::ServerAnswersLate by CliStructure::HeadlessAccess;
     satisfy CliCapability::SameServerForMcp by CliStructure::HeadlessAccess;
+    satisfy CliCapability::OtherSideNoted by CliStructure::HeadlessAccess;
+    satisfy CliCapability::RecordsDoNotCollide by CliStructure::HeadlessAccess;
     // evidence when moved: crates/sysml-cli/src/args.rs `ServerSel` (--pid with SYSML_SERVER_PID, --prefer-dev)
     satisfy CliCapability::ExplicitServerSelection by CliStructure::Dispatch;
     // evidence when moved: crates/sysml-cli/src/server_cmd.rs `status` (status)

@@ -224,15 +224,19 @@ pub fn run(cli: &Cli) -> i32 {
         }),
     };
     let name = cli.command.name();
+    let note = crate::verbs::headless_note();
     match cli.format {
         Format::Json => {
-            let env = envelope::build(
+            let mut env = envelope::build(
                 name,
                 out.exit,
                 out.data,
                 out.diagnostics,
                 out.error.as_deref(),
             );
+            if let Some(n) = note {
+                env["note"] = json!(n);
+            }
             println!("{env}");
         }
         Format::Text | Format::Md => {
@@ -254,6 +258,7 @@ pub fn run(cli: &Cli) -> i32 {
             if let Some(e) = &out.error {
                 eprintln!("error: {e}");
             }
+            // The same note went to stderr when the server was looked for.
         }
     }
     out.exit

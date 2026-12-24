@@ -472,7 +472,11 @@ impl Bridge {
             Selection::One(rec) => self.call_server(&rec, &root, name, args),
             Selection::None => {
                 self.link = None;
-                headless_call(&self.ws, self.trust, name, &args)
+                let mut reply = headless_call(&self.ws, self.trust, name, &args);
+                if let Some(n) = discovery::elsewhere_note(&root) {
+                    reply.text.push_str(&format!("\n\nNote: {n}"));
+                }
+                reply
             }
         }
     }

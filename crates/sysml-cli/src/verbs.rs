@@ -96,6 +96,15 @@ fn changes_of_plan(root: &Path, plan: &Value) -> Vec<Value> {
     out
 }
 
+/// Set when a command that writes worked on the files although the record of a server on the
+/// other side of WSL or in a container lies in the project (#1079); the answer carries it.
+static HEADLESS_NOTE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+
+/// The note for the answer of this command, if any.
+pub(crate) fn headless_note() -> Option<&'static str> {
+    HEADLESS_NOTE.get().map(String::as_str)
+}
+
 /// #508: when a live workspace server exists the call goes to it (`sysml/tool`), so the edit sees
 /// unsaved buffers and lands in the editor; `None` means no server, run headless on disk.
 /// Several servers and no choice (`--pid`, `--prefer-dev`, `SYSML_SERVER_PID`), a server the CLI
@@ -108,7 +117,12 @@ pub(crate) fn pick_server(
 ) -> Result<Option<(discovery::Record, PathBuf)>, Outcome> {
     let root = server_root(ws);
     match discovery::find(&root, sel.pid, sel.prefer_dev) {
-        Selection::None => Ok(None),
+        Selection::None => {
+            if let Some(n) = discovery::elsewhere_note(&root) {
+                let _ = HEADLESS_NOTE.set(n);
+            }
+            Ok(None)
+        }
         Selection::One(r) if r.socket.is_none() => Err(fail(EXIT_SERVER, discovery::no_socket(&r))),
         Selection::One(r) => Ok(Some((r, root))),
         Selection::Unavailable(msg) | Selection::NotAnswering(msg) => Err(fail(EXIT_SERVER, msg)),

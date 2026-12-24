@@ -289,17 +289,44 @@ pub fn write_record(
         v["host"] = json!(h);
     }
     let primary = record_path(workspace);
-    let taken = fs::read_to_string(&primary)
-        .ok()
-        .and_then(|t| parse(&t))
-        .is_some_and(|r| r.pid != pid && is_live(&r));
-    let path = if taken {
-        pid_path(workspace, pid)
-    } else {
-        primary
-    };
-    write_atomic(&path, &v.to_string())?;
-    Ok(path)
+    // The record is written under a name of this process and then linked as `server.json`: a
+    // link fails when the file is there, so two servers that start at the same moment cannot
+    // overwrite each other. The loser keeps the file with its own pid, which every reader
+    // (also 0.14.0) lists with `server.json`.
+    let own = pid_path(workspace, pid);
+    write_atomic(&own, &v.to_string())?;
+    for _ in 0..3 {
+        match fs::hard_link(&own, &primary) {
+            Ok(()) => {
+                let _ = fs::remove_file(&own);
+                return Ok(primary);
+            }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
+                let taken = fs::read_to_string(&primary)
+                    .ok()
+                    .and_then(|t| parse(&t))
+                    .is_some_and(|r| r.pid != pid && is_live(&r));
+                if taken {
+                    return Ok(own);
+                }
+                // A stale or own record: remove it and try again (another server may win).
+                let _ = fs::remove_file(&primary);
+            }
+            // No hard links on this file system: the plain way.
+            Err(_) => {
+                let taken = fs::read_to_string(&primary)
+                    .ok()
+                    .and_then(|t| parse(&t))
+                    .is_some_and(|r| r.pid != pid && is_live(&r));
+                if taken {
+                    return Ok(own);
+                }
+                fs::rename(&own, &primary)?;
+                return Ok(primary);
+            }
+        }
+    }
+    Ok(own)
 }
 
 /// What the socket of a record of a running process says.
@@ -514,6 +541,7 @@ pub fn scan(workspace: &Path) -> Scan {
         }
     }
     out.live.sort_by_key(|r| r.pid);
+    out.live.dedup_by_key(|r| r.pid);
     out
 }
 
@@ -566,11 +594,8 @@ pub fn find_with(
             .filter(|p| p.pid.is_none() || pid.is_none() || p.pid == pid)
             .collect();
         if found || late.is_empty() {
-            if s.live.is_empty() && !s.elsewhere.is_empty() {
-                eprintln!(
-                    "note: a SysML server in a container or on the other side of WSL wrote {}; it cannot be reached from here, so the files on disk are used. If its editor is open, run the command there; if not, delete that file.",
-                    s.elsewhere.join(", ")
-                );
+            if let Some(note) = elsewhere_text(&s) {
+                eprintln!("note: {note}");
             }
             return select(s.live, pid, prefer_dev);
         }
@@ -581,6 +606,24 @@ pub fn find_with(
         done += 1;
         pause();
     }
+}
+
+fn elsewhere_text(s: &Scan) -> Option<String> {
+    (s.live.is_empty() && !s.elsewhere.is_empty()).then(|| {
+        format!(
+            "a SysML server in a container or on the other side of WSL wrote {}; it cannot be reached from here, so the files on disk are used. If its editor is open on this workspace, an edit made now lands behind it: tell the user, or run the command there. If that server is gone, delete the file.",
+            s.elsewhere.join(", ")
+        )
+    })
+}
+
+/// The note for the answer of a command or tool that worked on the files although a record of
+/// a server on the other side of WSL or in a container lies in the project (#1079). Such a
+/// record is not refused: its server may long be gone (a container of an earlier session), and
+/// then a refusal would lock out the user with nothing to run the command against. The answer
+/// carries the note, so an agent reads it in the CLI output and through MCP alike.
+pub fn elsewhere_note(workspace: &Path) -> Option<String> {
+    elsewhere_text(&scan(workspace))
 }
 
 /// A server that runs but has no socket: its editor may be open, so nothing is done on disk.
@@ -900,6 +943,39 @@ mod late_server_tests {
             assert!(rec.exists());
             assert_eq!(scan(&d).elsewhere.len(), 1);
         }
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn the_answer_carries_the_note_about_a_server_on_the_other_side() {
+        let d = dir("note");
+        record(&d, u32::MAX, now_ms(), Some(&d.join("no.sock")));
+        patch(&d, json!({ "host": "a-container", "processStart": 1 }));
+        let n = elsewhere_note(&d).expect("a note");
+        assert!(n.contains("server.json") && n.contains("behind it"), "{n}");
+        // A server that answers makes the note unnecessary.
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_second_server_never_overwrites_the_record_of_a_live_one() {
+        let d = dir("two");
+        let primary = d.join(".sysml/server.json");
+        // The record of a live process (the parent of this test) lies there.
+        let parent = std::os::unix::process::parent_id();
+        record(&d, parent, now_ms(), None);
+        let before = fs::read_to_string(&primary).unwrap();
+        let path = write_record(&d, "stdio", None).unwrap();
+        assert_eq!(path, pid_path(&d, std::process::id()));
+        assert_eq!(fs::read_to_string(&primary).unwrap(), before);
+        // Both are found.
+        assert_eq!(scan(&d).live.len(), 2);
+        // A dead record is replaced, and no file of this process stays beside it.
+        record(&d, u32::MAX, now_ms(), None);
+        let path = write_record(&d, "stdio", None).unwrap();
+        assert_eq!(path, primary);
+        assert!(!pid_path(&d, std::process::id()).exists());
         let _ = fs::remove_dir_all(&d);
     }
 
