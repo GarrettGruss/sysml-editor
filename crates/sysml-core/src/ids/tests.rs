@@ -776,7 +776,7 @@ fn tombstone_hash_goes_to_the_local_file_too() {
 /// #1055: a deleted element keeps its line where it stood (between its neighbours), with
 /// `deletedAt`; and nothing else about it changes.
 #[test]
-fn a_deleted_element_keeps_its_line_and_comes_back_with_its_id() {
+fn a_deleted_element_keeps_its_line_between_its_neighbours() {
     let (r, _) = run(
         &Sidecar::default(),
         &[(
