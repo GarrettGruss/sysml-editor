@@ -45,6 +45,9 @@ pub(crate) struct Reply {
     pub(crate) structured: Option<Value>,
     /// An image the editor returned (`{data: base64, mimeType}`).
     image: Option<Value>,
+    /// Something to know beside the answer. A content item of its own: the text of the answer may
+    /// be JSON that the agent parses.
+    note: Option<String>,
 }
 
 impl Reply {
@@ -54,6 +57,7 @@ impl Reply {
             is_error: true,
             structured: None,
             image: None,
+            note: None,
         }
     }
 }
@@ -133,8 +137,12 @@ fn read_frame(r: &mut dyn BufRead) -> std::io::Result<Value> {
 
 /// How long a server that took the connection may leave the first message unanswered (30 s, TBR: it
 /// may be reading a large workspace; a process that was stopped never answers).
-#[cfg(unix)]
+#[cfg(any(unix, windows))]
 const HELLO_WAIT: std::time::Duration = std::time::Duration::from_secs(30);
+
+/// How long a server that answered the first message may take for a tool (30 min, TBR).
+#[cfg(any(unix, windows))]
+const CALL_WAIT: std::time::Duration = std::time::Duration::from_secs(1800);
 
 /// A connection with a separate writer half.
 struct Link {
@@ -162,10 +170,11 @@ impl Link {
         let (s, w) = {
             let s = sysml_ls::winpipe::connect(sock, Some(rec.pid))
                 .map_err(|e| format!("cannot connect to {sock}: {e}"))?;
+            s.set_timeout(Some(HELLO_WAIT));
             let w = s.clone();
-            (s, w)
+            let timeout = s.clone();
+            (s, (w, timeout))
         };
-        #[cfg(unix)]
         let (w, timeout) = w;
         let mut link = Link {
             conn: Conn {
@@ -189,7 +198,9 @@ impl Link {
         })?;
         // The server is there; a tool may take long.
         #[cfg(unix)]
-        let _ = timeout.set_read_timeout(Some(std::time::Duration::from_secs(1800)));
+        let _ = timeout.set_read_timeout(Some(CALL_WAIT));
+        #[cfg(windows)]
+        timeout.set_timeout(Some(CALL_WAIT));
         write_frame(
             &mut link.writer,
             &json!({ "jsonrpc": "2.0", "method": "initialized", "params": {} }),
@@ -316,6 +327,7 @@ pub(crate) fn call_once(
         is_error: r["isError"].as_bool().unwrap_or(false),
         structured: r.get("structured").filter(|s| !s.is_null()).cloned(),
         image: None,
+        note: None,
     };
     Ok((reply, plan))
 }
@@ -423,6 +435,7 @@ pub(crate) fn apply_ops_once(
         is_error: r["isError"].as_bool().unwrap_or(false),
         structured: r.get("structured").filter(|s| !s.is_null()).cloned(),
         image: None,
+        note: None,
     })
 }
 
@@ -434,6 +447,8 @@ struct Bridge {
     prefer_dev: bool,
     trust: bool,
     link: Option<Link>,
+    /// The note about a server on the other side that the agent has been given (#1079).
+    said: Option<String>,
 }
 
 impl Bridge {
@@ -460,6 +475,7 @@ impl Bridge {
                     is_error: false,
                     structured: Some(r.structured),
                     image: None,
+                    note: None,
                 },
                 Err(e) => Reply::error(e),
             };
@@ -472,7 +488,14 @@ impl Bridge {
             Selection::One(rec) => self.call_server(&rec, &root, name, args),
             Selection::None => {
                 self.link = None;
-                headless_call(&self.ws, self.trust, name, &args)
+                let mut reply = headless_call(&self.ws, self.trust, name, &args);
+                // Said once, and again when the records change: a note with each call is noise.
+                let note = discovery::elsewhere_note(&root);
+                if note != self.said {
+                    reply.note.clone_from(&note);
+                    self.said = note;
+                }
+                reply
             }
         }
     }
@@ -506,6 +529,7 @@ impl Bridge {
                 is_error: r["isError"].as_bool().unwrap_or(false),
                 structured: r.get("structured").filter(|s| !s.is_null()).cloned(),
                 image: r.get("image").filter(|s| !s.is_null()).cloned(),
+                note: None,
             },
             Err(e) => {
                 self.link = None;
@@ -680,6 +704,7 @@ fn headless_call(ws: &Path, trusted: bool, name: &str, args: &Value) -> Reply {
         is_error: out.result.is_error,
         structured: out.result.structured(),
         image: None,
+        note: None,
     };
     if let (false, Some(plan)) = (out.result.is_error, &out.plan) {
         if let Err(e) = apply_plan(ws, &project, plan) {
@@ -781,6 +806,12 @@ fn handle(bridge: &mut Bridge, method: &str, params: &Value) -> Result<Value, (i
             let args = params.get("arguments").cloned().unwrap_or(json!({}));
             let r = bridge.call(name, args);
             let mut v = json!({ "content": [{ "type": "text", "text": r.text }] });
+            if let Some(n) = r.note {
+                v["content"]
+                    .as_array_mut()
+                    .expect("content array")
+                    .push(json!({ "type": "text", "text": format!("Note: {n}") }));
+            }
             if let Some(img) = r.image {
                 v["content"]
                     .as_array_mut()
@@ -811,6 +842,7 @@ pub fn serve(ws: &Path, sel: &ServerSel, trust: bool) -> i32 {
         prefer_dev: sel.prefer_dev,
         trust,
         link: None,
+        said: None,
     };
     // A server that does not answer yet is no reason to leave: each call looks again.
     if let Selection::Unavailable(msg) = bridge.selection_now() {

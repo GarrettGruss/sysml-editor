@@ -1119,3 +1119,120 @@ fn a_server_without_a_socket_is_not_worked_around() {
     assert!(text(&r).contains("has no socket"), "{r}");
     assert_eq!(std::fs::read_to_string(ws.0.join("a.sysml")).unwrap(), SRC);
 }
+
+/// CLI-15.1 and CLI-15.2: a record of a server on the other side of a border does not lock the
+/// files, and the answer of the command and of the tool says so.
+#[test]
+fn the_answer_says_that_a_server_on_the_other_side_was_not_asked() {
+    let ws = Ws::new("other-side");
+    let ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as u64;
+    let rec = json!({
+        "pid": 4_000_000, "extension": "t", "serverVersion": "0", "startedAt": "x",
+        "startedMs": ms, "devHost": false, "workspace": ws.path(), "transport": "stdio",
+        "host": "another-machine", "processStart": 1,
+    });
+    std::fs::create_dir_all(ws.0.join(".sysml")).unwrap();
+    std::fs::write(ws.0.join(".sysml/server.json"), rec.to_string()).unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_sysml"))
+        .args(["create", "part", "wheel", "--in", "P", "--format", "json"])
+        .args(["--workspace", ws.path()])
+        .env_remove("SYSML_SERVER_PID")
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    let v: Value = serde_json::from_slice(&out.stdout).unwrap();
+    let note = v["note"].as_str().unwrap_or_default();
+    assert!(
+        note.contains("server.json") && note.contains("behind it"),
+        "{v}"
+    );
+    assert!(std::fs::read_to_string(ws.0.join("a.sysml"))
+        .unwrap()
+        .contains("wheel"));
+    // Also from a folder below the one with the record.
+    std::fs::create_dir_all(ws.0.join("sub")).unwrap();
+    std::fs::write(ws.0.join("sub/b.sysml"), "package Q {\n}\n").unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_sysml"))
+        .args(["create", "part", "hub", "--in", "Q", "--format", "json"])
+        .args(["--workspace", ws.0.join("sub").to_str().unwrap()])
+        .env_remove("SYSML_SERVER_PID")
+        .output()
+        .unwrap();
+    let v: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert!(v["note"].is_string(), "{v}");
+    let mut m = Mcp::start(&ws);
+    let mut add = |name: &str| {
+        m.tool(
+            "sysml_create_element",
+            json!({ "owner": "P", "kind": "part def", "name": name }),
+        )
+    };
+    let r = add("Wheel");
+    let items = r["content"].as_array().unwrap();
+    assert!(
+        !text(&r).contains("Note:"),
+        "the answer stays as it is: {r}"
+    );
+    assert_eq!(items.len(), 2, "{r}");
+    let note = items[1]["text"].as_str().unwrap();
+    assert!(
+        note.starts_with("Note: a SysML server in a container"),
+        "{r}"
+    );
+    // Once, not with each call.
+    let r = add("Tyre");
+    assert_eq!(r["content"].as_array().unwrap().len(), 1, "{r}");
+}
+
+/// CLI-16.3: servers that start at the same moment are all found, also when a record of a dead
+/// server lies there, and none leaves a file behind.
+#[test]
+fn servers_that_start_together_are_all_found_and_leave_nothing() {
+    let ws = Ws::new("together");
+    std::fs::create_dir_all(ws.0.join(".sysml")).unwrap();
+    let dead = json!({
+        "pid": 4_000_000, "extension": "t", "serverVersion": "0", "startedAt": "x",
+        "startedMs": 1, "devHost": false, "workspace": ws.path(), "transport": "stdio",
+    });
+    std::fs::write(ws.0.join(".sysml/server.json"), dead.to_string()).unwrap();
+    let editors: Vec<Editor> = std::thread::scope(|s| {
+        let all: Vec<_> = (0..4)
+            .map(|_| s.spawn(|| Editor::start(&ws, true, None)))
+            .collect();
+        all.into_iter().map(|t| t.join().unwrap()).collect()
+    });
+    for e in &editors {
+        wait_record(&ws.0, e.pid());
+    }
+    let out = Command::new(env!("CARGO_BIN_EXE_sysml"))
+        .args(["server", "status", "--format", "json", "--workspace"])
+        .arg(ws.path())
+        .output()
+        .unwrap();
+    let v: Value = serde_json::from_slice(&out.stdout).unwrap();
+    let mut found: Vec<u64> = v["data"]["servers"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| s["pid"].as_u64().unwrap())
+        .collect();
+    let mut started: Vec<u64> = editors.iter().map(|e| u64::from(e.pid())).collect();
+    found.sort_unstable();
+    started.sort_unstable();
+    assert_eq!(found, started, "{v}");
+    std::thread::scope(|s| {
+        for e in editors {
+            s.spawn(|| e.stop());
+        }
+    });
+    let left: Vec<String> = std::fs::read_dir(ws.0.join(".sysml"))
+        .unwrap()
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().to_string())
+        .filter(|n| n.starts_with("server"))
+        .collect();
+    assert!(left.is_empty(), "{left:?}");
+}
