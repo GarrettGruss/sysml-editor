@@ -735,6 +735,7 @@ package ReqAgentIntegration {
     satisfy AgentIntegrationCapability::TextFirstServerInstructions by McpServerStructure::AgentGuides;
     satisfy AgentIntegrationCapability::ADeletedDiagramFileIsNotReportedAsExisting by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy AgentIntegrationCapability::ADeletedDiagramFileIsNotReportedAsExisting by McpServerStructure::ToolCallRouter;
+    satisfy AgentIntegrationCapability::MetadataAndAttributeValuesInElementDetails by RustCoreEditStructure::RequirementsTools;
     satisfy AgentIntegrationCapability::MetadataAndAttributeValuesInElementDetails by RustCoreEditStructure::ToolDispatch;
     // derived from 26 of 49 requirements (leaves of RustCore satisfy them); not a judgement of its own
     satisfy AgentIntegrationCapability by RustCoreStructure::RustCore;

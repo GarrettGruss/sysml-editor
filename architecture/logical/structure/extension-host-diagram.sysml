@@ -266,7 +266,7 @@ package ExtensionHostDiagramStructure {
 
     #Leaf part def DiagramViewModel {
         doc /* Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette. */
-        @Owns { glob = "src/diagram/{view-model,type-names,protocol,selection-turns,lane-plan,spoken,palette,outline,route-fit,authoring}.ts"; }
+        @Owns { glob = "src/diagram/{view-model,type-names,protocol,selection-turns,lane-plan,spoken,palette,outline,route-fit,authoring,row-address}.ts"; }
         port sharedModelUse : SharedModelUsePort;
         port modelEditCalls : ModelEditCallsPort;
         port treeDiagramExchange : ~TreeDiagramExchangePort;
