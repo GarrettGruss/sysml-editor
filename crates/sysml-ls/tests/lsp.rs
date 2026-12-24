@@ -2281,7 +2281,7 @@ fn discovery_records_are_written_for_each_project_root() {
     let s2 = seen.clone();
     let handle = std::thread::spawn(move || {
         let on: sysml_ls::OnListen = Box::new(move |roots, _| {
-            *s2.lock().unwrap() = roots.to_vec();
+            s2.lock().unwrap().push(roots.to_vec());
             Vec::new()
         });
         sysml_ls::run_with(&server, Some(on)).unwrap();
@@ -2298,7 +2298,10 @@ fn discovery_records_are_written_for_each_project_root() {
     );
     c.notify("initialized", json!({}));
     c.stop();
-    let roots = seen.lock().unwrap().clone();
+    let calls = seen.lock().unwrap().clone();
+    // The first record is there before the model is read (#1071), so without the projects.
+    assert_eq!(calls[0], [a.parent().unwrap().to_path_buf()]);
+    let roots = calls.last().unwrap();
     assert!(
         roots.iter().any(|r| r.ends_with("a")) && roots.iter().any(|r| r.ends_with("b")),
         "{roots:?}"

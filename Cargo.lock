@@ -1436,6 +1436,7 @@ dependencies = [
  "assert_cmd",
  "clap",
  "jsonschema",
+ "libc",
  "semver",
  "serde_json",
  "sysml-core",

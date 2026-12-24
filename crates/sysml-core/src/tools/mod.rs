@@ -28,6 +28,7 @@ pub(crate) use planning_values::about_names;
 mod read;
 mod requirements_model;
 mod requirements_tools;
+pub use read::lines as element_lines;
 pub use requirements_tools::export_requirements;
 mod schema;
 pub mod service;

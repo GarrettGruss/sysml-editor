@@ -42,7 +42,7 @@ Touches: `architecture/logical/requirements/cli.sysml`, `openspec/specs/cli/` (d
 
 ## 4. Pilot on `cli`
 No pull request of its own. Every change of a `cli` requirement goes through the skill, at least two in several pull requests with an ADR, three small changes and one drop (OQ5). At least one changes the text of a requirement in force, one change has a JSON schema and one a mockup (D273).
-- [ ] 4.1 For each change, a line in `docs/adr/1042-sysml-planning/pilot.md`: way (one pull request or several), what `plan.py check` found, what was done by hand and went wrong, what the maintainer missed in the review. Verify: the file has a line for every merged change of `cli`
+- [ ] 4.1 For each change, a file in `docs/adr/1042-sysml-planning/pilot/` (`<issue or pull request>-<name>.md`): way (one pull request or several), what `plan.py check` found, what was done by hand and went wrong, what the maintainer missed in the review. Verify: the folder has a file for every merged change of `cli`
 - [ ] 4.2 Two proposals at the same time that touch `cli`. Verify: the note says what conflicted and how it was solved
 
 ## 5. Status, reason and values in document, matrix and tools (Rust)
