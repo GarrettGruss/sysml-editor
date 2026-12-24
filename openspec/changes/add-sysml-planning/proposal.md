@@ -4,17 +4,18 @@
 
 Every requirement of this project exists twice: in `openspec/specs` and, word for word, in the SysML model of `architecture/`. The model says more (which part satisfies a requirement), OpenSpec says what is planned and why. CI compares the two since v0.14.0, so every change of a requirement is written in one and generated into the other. The maintainer decided on 2026-12-23 (#1042) that the model becomes the only place, with an extension of our own; OpenSpec is not changed or forked.
 
-The model cannot take over today. It has no agreed way to say that a requirement is planned, that a requirement in force will change, or why it exists, and a planned function fails CI.
+The model cannot take over today. It has no agreed way to say that a requirement is planned or why it exists, and a planned function fails CI.
 
 ## What Changes
 
-- Conventions for planned work in the model: status with the standard `StatusInfo`, a change of a requirement in force as `proposedText` beside the text that is still true, decisions with a reason, tasks linked to what they deliver, one plan file for each piece of planned work.
-- A small library `Planning` with the words that SysML v2 lacks: `ManagedRequirement`, `Decision`, `Task`, `Artifact`.
+- Conventions for planned work in the model: a proposal is a pull request that edits the SysML itself; what is not true yet has the standard status `open`; decisions with a reason; a plan file with tasks only for work that needs several pull requests.
+- Git holds the earlier texts, shows the differences and undoes a proposal. The model has no second text, there is no delta, no sync and no archive.
+- A small library `Planning` with the words that SysML v2 lacks: `Decision`, `Task`, `Artifact`.
 - A place and rules for files that are not SysML, such as JSON schemas, HTML mockups and analysis: each has an element with its path, role and status, and stands beside the SysML that points to it.
-- A script that lists what is open, checks the conventions and compares two states of the model. It runs the last released `sysml`.
+- A script that lists what is open and checks the conventions. It runs the last released `sysml`.
 - One skill in place of the six OpenSpec skills for work that is planned in the model.
 - A pilot on the capability `cli` (12 requirements). Its file in `openspec/specs` goes, and the generator leaves it alone.
-- The product shows status, reason and proposed text in documents, matrix and tool answers, and `sysml physical check` accepts a planned function. This is useful to every project, with or without planning.
+- The product shows status and reason in documents, matrix and tool answers, and `sysml physical check` accepts a planned function. This is useful to every project, with or without planning.
 
 ### Decided later, after the pilot
 
@@ -31,7 +32,7 @@ The ID file without hashes (#1039) is its own issue. It has to be released befor
 - `planning`: how planned work, changes, decisions and tasks are written in the model, checked and listed.
 
 ### Modified Capabilities
-- `requirements-editor`: status, reason and proposed text in the document; open requirements in the matrix.
+- `requirements-editor`: status and reason in the document; open requirements in the matrix.
 - `physical-model`: planned functions.
 - `agent-integration`: values of metadata and attributes in the element details.
 

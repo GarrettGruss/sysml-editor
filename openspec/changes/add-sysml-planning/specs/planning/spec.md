@@ -7,14 +7,14 @@ How a project plans and records changes of its requirements in its SysML model: 
 ## ADDED Requirements
 
 ### Requirement: Planning library
-The words for planned work SHALL be defined in a library package `Planning`: the requirement type `ManagedRequirement` with the optional attributes `proposedText` and `proposedRemoval`, the requirement type `Decision`, and the item types `Task` and `Artifact`. Status, reason and open point SHALL be the standard `StatusInfo`, `Rationale` and `Issue`.
+The words for planned work SHALL be defined in a library package `Planning`: the requirement type `Decision` and the item types `Task` and `Artifact`. A requirement SHALL need no type of this library. Status, reason and open point SHALL be the standard `StatusInfo`, `Rationale` and `Issue`.
 
 #### Scenario: Own requirement type
-- **WHEN** a requirement is typed by a type of the project and by `ManagedRequirement`
-- **THEN** `sysml check --strict` reports nothing and the requirement can have a `proposedText`
+- **WHEN** a requirement has a type of the project and the status `open`
+- **THEN** `sysml check --strict` reports nothing and the planning script lists it as open
 
 ### Requirement: Status of the work on an element
-The status `open` SHALL say that the text of a requirement is not true yet, or that a task is not done. The status `done` on a requirement SHALL say that it is built and that its evidence is named. A requirement without a status SHALL be in force. A nested requirement without its own status SHALL have that of its owner.
+The status `open` SHALL say that a requirement, new or with a new text, is not true yet, or that a task is not done. The status `done` on a requirement SHALL say that it is built and that its evidence is named. A requirement without a status SHALL be in force. A nested requirement without its own status SHALL have that of its owner.
 
 #### Scenario: Planned requirement
 - **WHEN** a new requirement is planned
@@ -28,34 +28,42 @@ The status `open` SHALL say that the text of a requirement is not true yet, or t
 - **WHEN** a requirement was in force before this change
 - **THEN** it needs no status
 
-### Requirement: Planned change of a requirement in force
-A planned change SHALL leave the `doc` of a requirement in force as it is and SHALL give the text to come in `proposedText`, or `proposedRemoval = true` when the requirement goes. The pull request that makes the change true SHALL move the text to `doc`, remove the attribute and set the status `done`, or delete the requirement.
+### Requirement: A proposal edits the model itself
+A proposal SHALL be a pull request that changes the SysML in place: a new requirement at its final place, a new text in `doc`, a removed requirement deleted. What is not true yet SHALL have the status `open`. The model SHALL NOT hold an earlier or a later text beside the present one; earlier texts, differences and undoing SHALL come from git.
 
-#### Scenario: While the work runs
-- **WHEN** a plan changes a requirement and the first of two tasks is finished
-- **THEN** `doc` still holds the text that is true, and the requirement keeps its number, its links and its status
+#### Scenario: Changed text
+- **WHEN** a proposal changes a requirement in force
+- **THEN** its `doc` holds the new text, its status is `open`, its number, links and ID stay, and the diff of the pull request shows the old and the new text
 
-#### Scenario: End of the work
-- **WHEN** the pull request that makes the changed text true is merged
-- **THEN** `doc` holds the new text, no `proposedText` is left and the status is `done`
+#### Scenario: It becomes true
+- **WHEN** the code of the changed requirement is merged
+- **THEN** only its status changes, to `done`, and no text is moved
 
-#### Scenario: Replaced by another requirement
-- **WHEN** a requirement in force is to be replaced by two new ones
-- **THEN** the new ones have the status `open` and follow from a decision, and the old one has `proposedRemoval = true` and a `dependency` to the same decision
+#### Scenario: Removed requirement
+- **WHEN** a proposal removes a requirement
+- **THEN** it is deleted with its links, and the decision or the pull request says why
+
+#### Scenario: What changed in a version
+- **WHEN** someone asks what changed between two versions
+- **THEN** `git diff` between their tags on the requirement files answers it, and nobody had to write a change log
 
 ### Requirement: Change in one pull request
-A change that fits one pull request and needs no approval before the work SHALL be made in place: text, code and test in the same pull request, with the status `done`, without `proposedText` and without a plan.
+A change that fits one pull request SHALL have no plan: text, code and test are in the same pull request, and its requirements are `done` when it is merged. When it needs approval first, the pull request SHALL start with only the SysML and its artifacts, and code SHALL follow after the approval.
 
 #### Scenario: Small change
 - **WHEN** a pull request changes the behaviour behind one requirement
 - **THEN** its diff holds the old and the new text of the requirement, the code and the test
 
+#### Scenario: Approval first
+- **WHEN** the maintainer has approved a pull request that holds only a proposal
+- **THEN** the code is added to it, and after the merge the deploy branch never had an open requirement of this change
+
 ### Requirement: Plan
-Work that needs approval first or more than one pull request SHALL have a plan: one file with one package that holds the need, the issue, what is left out and the tasks. A pull request that contains only the plan SHALL be approved by the maintainer; its merge accepts the plan.
+Work that needs more than one pull request SHALL have a plan: one file with one package that holds the need, the issue, the pull request of the proposal, what is left out and the tasks. The first pull request SHALL contain only the proposal and the plan, and SHALL be approved by the maintainer; its merge accepts the plan.
 
 #### Scenario: Accepted plan
 - **WHEN** the maintainer has approved the pull request of a plan and it is merged
-- **THEN** the planned requirements, proposed texts, decisions and tasks are in the deploy branch, and every text in force is unchanged
+- **THEN** the changed SysML, the decisions and the tasks are in the deploy branch, and everything that is not true yet has the status `open`
 
 #### Scenario: Plan not wanted
 - **WHEN** the maintainer declines a plan
@@ -63,10 +71,10 @@ Work that needs approval first or more than one pull request SHALL have a plan: 
 
 #### Scenario: Plan dropped after acceptance
 - **WHEN** an accepted plan is dropped
-- **THEN** one pull request deletes its open requirements, its proposed texts and its file, no text in force changes, and the reason stands in a decision with the status `closed`
+- **THEN** one pull request gives every open requirement of the plan its earlier text back from git or deletes it if it was new, deletes the plan file, and gives the reason in a decision with the status `closed`
 
 ### Requirement: End of a plan
-A pull request that finishes a task SHALL delete the task from the plan. A plan SHALL end when none of its tasks is linked to an open requirement or a proposed change: that pull request SHALL delete the file, and tasks that are left SHALL become issues. The planning check SHALL report a plan that has ended and still has a file. The deploy pull request of a version SHALL list the plans that are left with their open requirements.
+A pull request that finishes a task SHALL delete the task from the plan. A plan SHALL end when none of its tasks is linked to an open requirement: that pull request SHALL delete the file, and tasks that are left SHALL become issues. The planning check SHALL report a plan that has ended and still has a file. The deploy pull request of a version SHALL list the plans that are left with their open requirements.
 
 #### Scenario: One task is left
 - **WHEN** every requirement of a plan is `done` and a task to clean up code is left
@@ -85,11 +93,11 @@ A pull request that finishes a task SHALL delete the task from the plan. A plan 
 - **THEN** the deploy pull request names them, and the maintainer decides whether the plan goes on or its open requirements leave the model for an issue
 
 ### Requirement: Tasks deliver requirements
-Each task SHALL fit one pull request, say how it is verified, and be linked by a `dependency` to each requirement that it delivers. Every open requirement and every proposed change SHALL be linked from at least one task, directly or through its owner.
+Each task SHALL fit one pull request, say how it is verified, and be linked by a `dependency` to each requirement that it delivers. Every open requirement in a deploy branch SHALL be linked from at least one task, directly or through its owner. A task that only removes code SHALL be linked to the decision that asks for it.
 
 #### Scenario: What is not built yet
 - **WHEN** someone asks for the open work
-- **THEN** each open requirement and each proposed change is listed with its tasks
+- **THEN** each open requirement is listed with its tasks
 
 #### Scenario: Nobody delivers it
 - **WHEN** an open requirement has no task
@@ -129,31 +137,19 @@ The planning check SHALL report an error for a requirement with the status `done
 - **WHEN** a pull request adds a requirement without a status
 - **THEN** the check against the base branch reports an error
 
-### Requirement: Errors in proposed changes
-The planning check SHALL report as errors: a `proposedText` that is empty, equal to the current text, given twice, or on an open requirement; a proposal that no task delivers any more; an attribute or status word that the libraries do not define; and, with a base revision, a requirement whose `doc` changed while its older `proposedText` stayed the same.
+### Requirement: Errors in the words of planning
+The planning check SHALL report as an error a status word, a role or an attribute that the libraries do not define.
 
-#### Scenario: Forgotten proposal
-- **WHEN** the last task that delivers a change is deleted and the `proposedText` is still there
-- **THEN** the check reports that the text has to move to `doc`
-
-#### Scenario: Proposal out of date
-- **WHEN** a small change edits the `doc` of a requirement that also has a proposed text, and leaves the proposed text alone
-- **THEN** the check reports that the proposal would undo the edit
-
-#### Scenario: Misspelled attribute
-- **WHEN** a requirement has `attribute :>> proposdText = "..."`
+#### Scenario: Misspelled word
+- **WHEN** a requirement has `@StatusInfo { status = StatusKind::opn; }`
 - **THEN** the check reports an error at that line
 
-### Requirement: Open work and changes since a version
-The planning script SHALL list the open work with its tasks, and SHALL list what changed between a git revision and the present model: requirements that are new, changed, built or removed, with the words that changed and the decisions they follow from. Both SHALL be computed from the model and be available as Markdown.
-
-#### Scenario: What changed in a version
-- **WHEN** the script compares the model with the tag of the previous version
-- **THEN** each requirement whose text or status differs is listed once, and nobody had to write a change log
+### Requirement: Open work
+The planning script SHALL list the open requirements with their tasks and the decisions they follow from, by plan. The list SHALL be computed from the model and be available as Markdown.
 
 #### Scenario: Review of a plan
 - **WHEN** the pull request of a plan is opened
-- **THEN** its description holds the list of its open work, with the changed words of each proposed text marked
+- **THEN** its description holds the list of its open work, and its diff shows each changed text
 
 ### Requirement: Released tool for planning
 Planning SHALL run on a released version of `sysml` that is named in the repository, not on the one being built. The planning script SHALL work on a temporary copy of the model and SHALL NOT write to `architecture/`.
@@ -189,8 +185,8 @@ A file that is not SysML and that a requirement, decision, task or item definiti
 - **THEN** the requirement holds
 
 #### Scenario: Schema in force changes
-- **WHEN** a plan changes a schema that code reads
-- **THEN** the file in force stays as it is, `proposedPath` names the complete new file beside it, and the pull request that changes the code puts the new file in its place
+- **WHEN** a change needs a new version of a schema that code reads
+- **THEN** the file itself is changed in the pull request that changes the code, and no second version stands beside it
 
 #### Scenario: End of a plan
 - **WHEN** a plan file is deleted

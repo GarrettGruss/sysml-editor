@@ -29,14 +29,3 @@ The document view and its Markdown export SHALL show, for each requirement that 
 #### Scenario: Reason of a decision
 - **WHEN** the document shows a decision with a rationale
 - **THEN** the choice and the reason can both be read, and the requirements that follow from it are named
-
-### Requirement: Proposed text beside the current text
-For a requirement with a `proposedText` of the library `Planning`, the requirements editor SHALL show the current text first and the proposed text beside or below it, with the words that differ marked. The Markdown export SHALL give both texts, each with its label. Edits of either text SHALL change only that text.
-
-#### Scenario: Read a planned change
-- **WHEN** a requirement in force has a proposed text and is derived from a decision
-- **THEN** the page shows the text that is true now, the text to come with its new words marked, and the name of the decision
-
-#### Scenario: Quotation marks
-- **WHEN** the user types a quotation mark into the proposed text
-- **THEN** the saved file is valid and the page shows the character as typed
