@@ -291,45 +291,6 @@ ARC-20	architecture-constraints	Inherited features are not changed
 ARC-21	architecture-constraints	Merge only through deploy branches	
 ARC-22	architecture-constraints	Cheapest agents	
 ARC-23	architecture-constraints	Order of changes	
-CLI-01	cli	CLI commands	
-CLI-01.1	cli	CLI commands :: Validate in CI	
-CLI-01.2	cli	CLI commands :: Create	
-CLI-02	cli	Machine-readable output	
-CLI-02.1	cli	Machine-readable output :: Envelope	
-CLI-02.2	cli	Machine-readable output :: CI schema check	
-CLI-03	cli	Diagnostic object	
-CLI-03.1	cli	Diagnostic object :: Syntax error	
-CLI-04	cli	Exit codes	
-CLI-04.1	cli	Exit codes :: Usage error	
-CLI-04.2	cli	Exit codes :: Warnings only	
-CLI-05	cli	MCP and skills commands	
-CLI-05.1	cli	MCP and skills commands :: Skills install	
-CLI-06	cli	CLI as the agent interface for model work	
-CLI-06.1	cli	CLI as the agent interface for model work :: Same result as MCP	
-CLI-06.2	cli	CLI as the agent interface for model work :: Unsaved buffer	
-CLI-06.3	cli	CLI as the agent interface for model work :: Nothing unsaved	
-CLI-06.4	cli	CLI as the agent interface for model work :: Server does not answer	
-CLI-06.5	cli	CLI as the agent interface for model work :: No server	
-CLI-06.6	cli	CLI as the agent interface for model work :: Refusal	
-CLI-06.7	cli	CLI as the agent interface for model work :: Generic verb	
-CLI-06.8	cli	CLI as the agent interface for model work :: Contract test	
-CLI-07	cli	CLI output equals MCP output	
-CLI-07.1	cli	CLI output equals MCP output :: Equal data	
-CLI-07.2	cli	CLI output equals MCP output :: Same facts	
-CLI-08	cli	Explicit server selection	
-CLI-08.1	cli	Explicit server selection :: Ambiguous	
-CLI-08.2	cli	Explicit server selection :: Chosen by pid	
-CLI-08.3	cli	Explicit server selection :: Prefer dev	
-CLI-09	cli	Server status listing	
-CLI-09.1	cli	Server status listing :: Status	
-CLI-10	cli	Help with examples	
-CLI-10.1	cli	Help with examples :: Help shows examples	
-CLI-10.2	cli	Help with examples :: Examples stay valid	
-CLI-11	cli	Check command	
-CLI-11.1	cli	Check command :: Inherited feature changed	
-CLI-11.2	cli	Check command :: DoDAF gaps	
-CLI-12	cli	Apply command	
-CLI-12.1	cli	Apply command :: Stdin	
 DED-01	diagram-editor	Diagram editor opens diagram files	
 DED-01.1	diagram-editor	Diagram editor opens diagram files :: Open diagram	
 DED-02	diagram-editor	Supported diagram kinds	
