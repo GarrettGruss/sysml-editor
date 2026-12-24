@@ -1195,6 +1195,8 @@ PLN-17.2	planning	Errors in artifacts :: Approved design changed
 PLN-18	planning	Planning init installs the skill	
 PLN-18.1	planning	Planning init installs the skill :: Empty repository	
 PLN-18.2	planning	Planning init installs the skill :: Skill edited by hand	
+PLN-18.3	planning	Planning init installs the skill :: Project in a folder of a repository	
+PLN-18.4	planning	Planning init installs the skill :: Personal copy of the skill	
 PMF-01	project-manifest	Project manifest and discovery	
 PMF-01.1	project-manifest	Project manifest and discovery :: Opened subfolder	
 PMF-01.2	project-manifest	Project manifest and discovery :: Nested project	

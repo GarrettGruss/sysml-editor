@@ -236,3 +236,10 @@ The planning check SHALL report as errors: an `Artifact` whose file does not exi
 - **WHEN** the skill file differs and `sysml planning init` runs without `--force`
 - **THEN** the file is unchanged and the answer says it differs
 
+#### Scenario: Project in a folder of a repository
+- **WHEN** `sysml init` runs in a folder below the root of a git repository
+- **THEN** the skill is written at the root of that repository and nothing is written below the project folder
+
+#### Scenario: Personal copy of the skill
+- **WHEN** `~/.claude/skills/sysml-planning/SKILL.md` differs from the skill of this version
+- **THEN** the skill of the project is written, the personal copy is not changed, and the answer says that the personal copy is read first

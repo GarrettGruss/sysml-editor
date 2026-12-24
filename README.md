@@ -60,6 +60,8 @@ sysml init [DIR] [--name N] [--lib] [--from-folder] [--with X] [--without X] [--
                                       # create sysml.toml (and a starter model.sysml), then the init of every extension that fits
 sysml physical init [--force] [--dry-run]   # write [physical] (languages, source folders) in a project that exists;
                                       # without source code: a table to complete. --force keeps a table you edited
+sysml planning init [--force] [--dry-run]   # write the skill sysml-planning to .claude/skills/ at the root of the git repository
+                                      # (the project folder without one); `sysml init` does it for every project. --force replaces a skill that differs
 sysml add dodaf                                       # add a dependency, update sysml.lock
 sysml add vehicle-lib --path ../vehicle-lib [--version '^1']
 sysml remove dodaf

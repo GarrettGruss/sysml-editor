@@ -3,7 +3,7 @@ package ReqPlanning {
     requirement <'PLN'> PlanningCapability {
         doc /* How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it. */
         @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Purpose"; }
-        @Status { value = "proposed"; change = "add-sysml-planning"; }
+        @Status { value = "implemented"; change = "add-sysml-planning"; }
         requirement <'PLN-01'> PlanningLibrary {
             doc /* The library package `Planning` SHALL define the item type `Artifact`. Status, reason and issue SHALL be the standard `StatusInfo`, `Rationale` and `Issue`. A requirement SHALL need no type of this library. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Planning library"; }
@@ -260,7 +260,7 @@ package ReqPlanning {
         requirement <'PLN-18'> PlanningInitInstallsTheSkill {
             doc /* `sysml planning init` SHALL write the skill `sysml-planning` to `.claude/skills/` at the root of the git repository that holds the project, or in the project folder when there is none, and `sysml init` SHALL run it for every project. A skill file that differs is kept and reported unless `--force` is given. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Planning init installs the skill"; }
-            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-18.1'> EmptyRepository {
                 doc /* WHEN `sysml init` runs in an empty git repository THEN `.claude/skills/sysml-planning/SKILL.md` exists at its root */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Planning init installs the skill: Empty repository"; }
@@ -269,6 +269,18 @@ package ReqPlanning {
                 doc /* WHEN the skill file differs and `sysml planning init` runs without `--force` THEN the file is unchanged and the answer says it differs */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Planning init installs the skill: Skill edited by hand"; }
             }
+            requirement <'PLN-18.3'> ProjectInAFolderOfARepository {
+                doc /* WHEN `sysml init` runs in a folder below the root of a git repository THEN the skill is written at the root of that repository and nothing is written below the project folder */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Planning init installs the skill: Project in a folder of a repository"; }
+            }
+            requirement <'PLN-18.4'> PersonalCopyOfTheSkill {
+                doc /* WHEN `~/.claude/skills/sysml-planning/SKILL.md` differs from the skill of this version THEN the skill of the project is written, the personal copy is not changed, and the answer says that the personal copy is read first */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Planning init installs the skill: Personal copy of the skill"; }
+            }
         }
     }
+    satisfy PlanningCapability::PlanningInitInstallsTheSkill by CliStructure::SkillsInstall;
+    satisfy PlanningCapability::PlanningInitInstallsTheSkill by CliStructure::ManifestCommands;
+    // derived from 1 of 1 requirements (leaves of Cli satisfy them); not a judgement of its own
+    satisfy PlanningCapability by CliStructure::Cli;
 }

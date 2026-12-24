@@ -760,10 +760,12 @@ PHM-05	SysmlPhysicalStructure::DriftCheck	crates/sysml-physical/src/check.rs	COD
 PHM-05	SysmlPhysicalStructure::PhysicalConfig	crates/sysml-physical/src/config.rs	infrastructure	22	the infrastructure list that exempts code
 PHM-06	CliStructure::PhysicalCommands	crates/sysml-cli/src/physical_cmd.rs	run	17	exposed through the sysml CLI
 PHM-06	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/tools.rs	is_physical_tool	13	agent tools of the physical crate
-PHM-08	CliStructure::ManifestCommands	crates/sysml-cli/src/extension_init.rs	run_extension	132	sysml physical init
+PHM-08	CliStructure::ManifestCommands	crates/sysml-cli/src/extension_init.rs	run_extension	135	sysml physical init
 PHM-08	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/init.rs	find	97	the languages and source folders of the repository
 PHM-09	SysmlPhysicalStructure::PhysicalConfig	crates/sysml-physical/src/config.rs	CODE_PHYSICAL_NO_LANGUAGE	10	the hint of sysml check
 PHM-09	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/init.rs	table_text	155	the table with comments when there is no source code
+PLN-18	CliStructure::ManifestCommands	crates/sysml-cli/src/extension_init.rs	registry	16	one line in the registry gives sysml planning init and the part of sysml init
+PLN-18	CliStructure::SkillsInstall	crates/sysml-planning/src/init.rs	PlanningInit	19	writes the skill to .claude/skills/ at the git root, or in the project folder
 PMF-01	RustCoreStructure::Manifest	crates/sysml-core/src/manifest.rs	CODE_MANIFEST_PARSE	45	parse_manifest: [project] name and version
 PMF-01	RustCoreStructure::Scope	crates/sysml-core/src/project.rs	find_project_root	11	nearest project root, files selected by scope
 PMF-02	RustCoreStructure::Manifest	crates/sysml-core/src/manifest.rs	Scope	122	[scope] include and exclude with defaults
@@ -796,7 +798,7 @@ PMF-16	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	init	2
 PMF-17	RustCoreStructure::Manifest	crates/sysml-core/src/init.rs	confine	199	a path stays inside the git repository, no symbolic link
 PMF-17	RustCoreStructure::Manifest	crates/sysml-core/src/init.rs	resolve	314	every plan is checked before anything is written
 PMF-17	RustCoreStructure::Manifest	crates/sysml-core/src/init.rs	write_files	526	the one writer names what was written when a write fails
-PMF-18	CliStructure::ManifestCommands	crates/sysml-cli/src/extension_init.rs	run_extension	132	sysml NAME init in a project that exists
+PMF-18	CliStructure::ManifestCommands	crates/sysml-cli/src/extension_init.rs	run_extension	135	sysml NAME init in a project that exists
 PMF-18	RustCoreStructure::Manifest	crates/sysml-core/src/init.rs	resolve	314	steps already done are skipped, a file that differs is kept
 PMF-19	RustCoreStructure::Manifest	crates/sysml-core/src/init.rs	untouched_table	285	a table is replaced only while its fingerprint is right
 PMF-20	CliStructure::Dispatch	crates/sysml-cli/src/args.rs	parse_from	638	the commands NAME init are added to the command line and handled before the derived parser

@@ -669,7 +669,7 @@ fn git_repo(tag: &str, files: &[(&str, &str)]) -> Tmp {
 }
 
 #[test]
-fn init_without_code_has_no_extensions_and_the_same_files() {
+fn init_without_code_runs_only_planning_and_has_the_same_files() {
     let t = Tmp::new("init-nocode");
     let (code, v, _) = run(&t.0, &["init"]);
     assert_eq!(code, 0, "{v}");
@@ -677,7 +677,13 @@ fn init_without_code_has_no_extensions_and_the_same_files() {
         v["data"]["created"],
         serde_json::json!(["sysml.toml", "model.sysml"])
     );
-    assert_eq!(v["data"]["extensions"], serde_json::json!([]));
+    let names: Vec<_> = v["data"]["extensions"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|e| e["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(names, ["planning"]);
     assert!(!fs::read_to_string(t.join("sysml.toml"))
         .unwrap()
         .contains("[physical]"));
@@ -736,8 +742,9 @@ fn init_with_and_without_and_dry_run() {
     let t = git_repo("init-with", &[("src/lib.rs", "pub fn run() {}\n")]);
     let (code, v, _) = run(&t.0, &["init", "--without", "physical", "--dry-run"]);
     assert_eq!(code, 0, "{v}");
-    assert_eq!(v["data"]["extensions"], serde_json::json!([]));
+    assert_eq!(v["data"]["extensions"][0]["name"], "planning");
     assert!(!t.join("sysml.toml").exists(), "dry run writes nothing");
+    assert!(!t.join(".claude").exists(), "dry run writes nothing");
     let (code, v, _) = run(&t.0, &["init", "--without", "physical"]);
     assert_eq!(code, 0, "{v}");
     assert!(!fs::read_to_string(t.join("sysml.toml"))
@@ -857,4 +864,54 @@ fn an_error_leaves_no_new_folder_behind() {
     let (code, _, _) = run(&t.0, &["init", "new", "--with", "nope"]);
     assert_eq!(code, 2);
     assert!(!t.join("new").exists());
+}
+
+const SKILL: &str = include_str!("../../../src/skills/sysml-planning/SKILL.md");
+
+#[test]
+fn init_in_an_empty_git_repository_writes_the_skill_at_its_root() {
+    let t = git_repo("skill-root", &[]);
+    let (code, v, _) = run(&t.0, &["init"]);
+    assert_eq!(code, 0, "{v}");
+    assert_eq!(
+        fs::read_to_string(t.join(".claude/skills/sysml-planning/SKILL.md")).unwrap(),
+        SKILL
+    );
+    // From a subfolder of the repository the skill still goes to the root.
+    let d = t.join("model");
+    let (code, v, _) = run(&t.0, &["init", d.to_str().unwrap()]);
+    assert_eq!(code, 0, "{v}");
+    assert!(!d.join(".claude").exists());
+    let step = &v["data"]["extensions"][0]["steps"][0];
+    assert_eq!(step["action"], "unchanged", "{v}");
+}
+
+#[test]
+fn planning_init_keeps_a_skill_that_differs_and_force_replaces_it() {
+    let t = app("skill-differs", COMMENTED);
+    let f = t.join(".claude/skills/sysml-planning/SKILL.md");
+    let (code, _, _) = run(&t.0, &["planning", "init"]);
+    assert_eq!(code, 0);
+    assert_eq!(fs::read_to_string(&f).unwrap(), SKILL);
+    fs::write(&f, "an older version\n").unwrap();
+    let (code, v, _) = run(&t.0, &["planning", "init"]);
+    assert_eq!(code, 0, "{v}");
+    assert_eq!(v["data"]["extensions"][0]["steps"][0]["action"], "differs");
+    assert_eq!(fs::read_to_string(&f).unwrap(), "an older version\n");
+    let (code, v, _) = run(&t.0, &["planning", "init", "--dry-run", "--force"]);
+    assert_eq!(code, 0, "{v}");
+    assert_eq!(fs::read_to_string(&f).unwrap(), "an older version\n");
+    let (code, _, _) = run(&t.0, &["planning", "init", "--force"]);
+    assert_eq!(code, 0);
+    assert_eq!(fs::read_to_string(&f).unwrap(), SKILL);
+    // sysml.toml is not touched by this init.
+    assert_eq!(fs::read_to_string(t.join("sysml.toml")).unwrap(), COMMENTED);
+}
+
+#[test]
+fn init_without_planning_writes_no_skill() {
+    let t = git_repo("skill-without", &[]);
+    let (code, v, _) = run(&t.0, &["init", "--without", "planning"]);
+    assert_eq!(code, 0, "{v}");
+    assert!(!t.join(".claude").exists());
 }

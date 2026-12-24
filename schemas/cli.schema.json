@@ -69,7 +69,7 @@
       "properties": {
         "schemaVersion": { "$ref": "#/$defs/SchemaVersion" },
         "cliVersion": { "type": "string" },
-        "command": { "enum": ["parse", "validate", "check", "apply", "create", "fmt", "index", "query", "rename", "delete", "set", "relate", "tool", "diagram", "diagrams", "server", "mcp", "skills", "init", "add", "remove", "lock", "sync", "tree", "export", "import", "project", "physical", "model"] },
+        "command": { "enum": ["parse", "validate", "check", "apply", "create", "fmt", "index", "query", "rename", "delete", "set", "relate", "tool", "diagram", "diagrams", "server", "mcp", "skills", "init", "add", "remove", "lock", "sync", "tree", "export", "import", "project", "physical", "planning", "model"] },
         "ok": { "type": "boolean" },
         "exitCode": { "$ref": "#/$defs/ExitCodes" },
         "data": { "type": "object" },
@@ -112,6 +112,7 @@
         "import": { "const": "sysml import FILE.kpar [-d DIR]" },
         "project": { "const": "sysml project check" },
         "model": { "const": "sysml model documents ([PATH...] [--library] | --serve)" },
+        "planning": { "const": "sysml planning init [--force] [--dry-run]" },
         "physical": { "const": "sysml physical (init [--force] [--dry-run] | extract [SRC] [--lang LANG]... [--out FILE] [--package NAME] [--check] | allocate (LOGICAL PHYSICAL... | --batch FILE) [--glob GLOB]... [--remove] [--file FILE] | check [--strict])" }
       }
     },

@@ -6,7 +6,7 @@ use serde_json::json;
 use std::path::{Path, PathBuf};
 
 /// The bundled skills: (name, SKILL.md text), embedded from `src/skills`.
-pub const SKILLS: [(&str, &str); 5] = [
+pub const SKILLS: [(&str, &str); 6] = [
     (
         "sysml-dodaf",
         include_str!("../../../src/skills/sysml-dodaf/SKILL.md"),
@@ -18,6 +18,10 @@ pub const SKILLS: [(&str, &str); 5] = [
     (
         "sysml-modeling",
         include_str!("../../../src/skills/sysml-modeling/SKILL.md"),
+    ),
+    (
+        "sysml-planning",
+        include_str!("../../../src/skills/sysml-planning/SKILL.md"),
     ),
     (
         "sysml-tutor",
@@ -148,7 +152,7 @@ mod tests {
         assert_eq!(forced.data["installed"], json!(["sysml-tutor"]));
         assert_eq!(
             std::fs::read_to_string(t.join("sysml-tutor/SKILL.md")).unwrap(),
-            SKILLS[3].1
+            SKILLS[4].1
         );
         let _ = std::fs::remove_dir_all(&t);
     }

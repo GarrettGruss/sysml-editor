@@ -22,3 +22,13 @@ describe("agent skills", () => {
     });
   }
 });
+
+describe("skill sysml-planning in this repository", () => {
+  it("has the copy that `sysml planning init` writes, equal to the source", () => {
+    const copy = join(root, "..", "..", ".claude", "skills", "sysml-planning", "SKILL.md");
+    expect(readFileSync(copy, "utf8")).toBe(readFileSync(join(root, "sysml-planning", "SKILL.md"), "utf8"));
+  });
+  it("has at most 900 words", () => {
+    expect(readFileSync(join(root, "sysml-planning", "SKILL.md"), "utf8").split(/\s+/).filter(Boolean).length).toBeLessThanOrEqual(900);
+  });
+});

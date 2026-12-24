@@ -5,17 +5,19 @@ use super::{Handled, Out, ToolContext};
 use serde_json::Value;
 
 /// The skill files in name order (the generator sorts by directory name).
-const SKILLS: [&str; 5] = [
+const SKILLS: [&str; 6] = [
     include_str!("../../../../src/skills/sysml-dodaf/SKILL.md"),
     include_str!("../../../../src/skills/sysml-dodaf-reference/SKILL.md"),
     include_str!("../../../../src/skills/sysml-modeling/SKILL.md"),
+    include_str!("../../../../src/skills/sysml-planning/SKILL.md"),
     include_str!("../../../../src/skills/sysml-tutor/SKILL.md"),
     include_str!("../../../../src/skills/sysml-ui-testing/SKILL.md"),
 ];
-const NAMES: [&str; 5] = [
+const NAMES: [&str; 6] = [
     "sysml-dodaf",
     "sysml-dodaf-reference",
     "sysml-modeling",
+    "sysml-planning",
     "sysml-tutor",
     "sysml-ui-testing",
 ];
