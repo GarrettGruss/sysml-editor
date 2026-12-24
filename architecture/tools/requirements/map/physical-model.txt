@@ -9,3 +9,4 @@ L PHM-06 | PhysicalCommands | crates/sysml-cli/src/physical_cmd.rs | run | expos
 L PHM-05 | Dispatch | crates/sysml-cli/src/commands.rs | validate | sysml validate reports the same drift @@ Drift checks
 L PHM-01 | PhysicalRun | crates/sysml-physical/src/run.rs | extract_to_disk | writes the generated file @@ Generated physical model
 L PHM-05 | PhysicalConfig | crates/sysml-physical/src/config.rs | infrastructure | the infrastructure list that exempts code @@ Drift checks
+S PHM-07 | proposed | add-sysml-planning @@ Planned functions

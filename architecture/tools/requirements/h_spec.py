@@ -1,7 +1,7 @@
 """h: read openspec main specs + deltas into one structure (apply ADDED/MODIFIED/REMOVED/RENAMED)."""
 import re,os,glob
 W=os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))   # the repository root (this folder is architecture/tools/requirements)
-PREFIX={'accessibility':'ACC','agent-acceptance':'AAC','agent-integration':'AGI','cli':'CLI','diagram-editor':'DED','diagram-files':'DFI','diagram-swimlanes':'DSW','dodaf-document':'DDC','dodaf-library':'DLB','dodaf-tables':'DTB','formatter':'FMT','language-server':'LSP','markdown-preview':'MDP','model-editing':'MED','model-synchronization':'MSY','model-tree-view':'MTV','physical-model':'PHM','project-manifest':'PMF','project-servers':'PSV','requirements-editor':'RQE','text-first-authoring':'TFA','web-viewer':'WVW','diagram-layout':'DLY'}
+PREFIX={'accessibility':'ACC','agent-acceptance':'AAC','agent-integration':'AGI','cli':'CLI','diagram-editor':'DED','diagram-files':'DFI','diagram-swimlanes':'DSW','dodaf-document':'DDC','dodaf-library':'DLB','dodaf-tables':'DTB','formatter':'FMT','language-server':'LSP','markdown-preview':'MDP','model-editing':'MED','model-synchronization':'MSY','model-tree-view':'MTV','physical-model':'PHM','project-manifest':'PMF','project-servers':'PSV','requirements-editor':'RQE','text-first-authoring':'TFA','web-viewer':'WVW','diagram-layout':'DLY','planning':'PLN'}
 def norm(s): return re.sub(r'\s+',' ',s).strip()
 def parse_reqs(text):
     """text after the header: list of (title, statement, [(scen title, scen text)])"""
@@ -37,7 +37,9 @@ def load_all():
         t=open(d).read()
         parts=re.split(r'^## (ADDED|MODIFIED|REMOVED|RENAMED) Requirements\n',t,flags=re.M)
         if cap not in caps:
-            caps[cap]=dict(purpose='The goal is 80% less agent effort on layout. The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.',purpose_spec=f'openspec/changes/{change}/proposal.md',purpose_title='Why and New Capabilities',reqs=[],spec=f'openspec/changes/{change}/specs/{cap}/spec.md',delta=True)
+            pm=re.search(r'## Purpose\n(.*?)\n## ',t,re.S)
+            if not pm: raise SystemExit(f'{d}: a new capability needs a Purpose')
+            caps[cap]=dict(purpose=norm(pm.group(1)),purpose_spec=f'openspec/changes/{change}/specs/{cap}/spec.md',purpose_title='Purpose',reqs=[],spec=f'openspec/changes/{change}/specs/{cap}/spec.md',delta=True)
         for kind,body in zip(parts[1::2],parts[2::2]):
             if kind=='RENAMED' or kind=='REMOVED': raise SystemExit('delta kind not handled: '+kind)
             for a,b,c in parse_reqs(body):

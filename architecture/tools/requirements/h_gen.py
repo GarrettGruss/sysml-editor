@@ -201,6 +201,8 @@ def gen(cap,v,idx,evid):
     stat=[st.get(rid_of[t],('implemented',''))[0] for t,_,_,_ in v['reqs']]
     if stat and all(x=='out of scope' for x in stat):
         L.append(f'        @Status {{ value = "out of scope"; reason = "{qstr(st[rid_of[v["reqs"][0][0]]][1])}"; }}')
+    elif stat and all(x=='proposed' for x in stat):   # also after the change is archived: nothing of it is built
+        L.append(f'        @Status {{ value = "proposed"; change = "{qstr(st[rid_of[v["reqs"][0][0]]][1])}"; }}')
     elif v.get('delta'):
         ch=[c for _,_,_,c in v['reqs'] if c][0]
         L.append(f'        @Status {{ value = "implemented"; change = "{ch}"; }}')

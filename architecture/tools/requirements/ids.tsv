@@ -265,6 +265,9 @@ AGI-47.1	agent-integration	Text-first server instructions :: Instructions read
 AGI-48	agent-integration	A deleted diagram file is not reported as existing	
 AGI-48.1	agent-integration	A deleted diagram file is not reported as existing :: Deleted while open	
 AGI-48.2	agent-integration	A deleted diagram file is not reported as existing :: Deleted while open with changes	
+AGI-49	agent-integration	Metadata and attribute values in element details	
+AGI-49.1	agent-integration	Metadata and attribute values in element details :: Why is this required	
+AGI-49.2	agent-integration	Metadata and attribute values in element details :: Annotation without values	
 ARC-01	architecture-constraints	Node toolchain	
 ARC-02	architecture-constraints	No Bun	
 ARC-03	architecture-constraints	Package manager	
@@ -1120,6 +1123,69 @@ PHM-05.3	physical-model	Drift checks :: Infrastructure element
 PHM-05.4	physical-model	Drift checks :: Hierarchical architecture check	
 PHM-06	physical-model	Rust implementation only	
 PHM-06.1	physical-model	Rust implementation only :: Agent tool	
+PHM-07	physical-model	Planned functions	
+PHM-07.1	physical-model	Planned functions :: Function before its code	
+PHM-07.2	physical-model	Planned functions :: Forgotten status	
+PHM-07.3	physical-model	Planned functions :: No status	
+PLN-01	planning	Planning library	
+PLN-01.1	planning	Planning library :: Own requirement type	
+PLN-02	planning	Status of the work on an element	
+PLN-02.1	planning	Status of the work on an element :: Planned requirement	
+PLN-02.2	planning	Status of the work on an element :: New scenario of a requirement in force	
+PLN-02.3	planning	Status of the work on an element :: Requirement from before	
+PLN-03	planning	A proposal edits the model itself	
+PLN-03.1	planning	A proposal edits the model itself :: Changed text	
+PLN-03.2	planning	A proposal edits the model itself :: It becomes true	
+PLN-03.3	planning	A proposal edits the model itself :: Removed requirement	
+PLN-03.4	planning	A proposal edits the model itself :: What changed in a version	
+PLN-04	planning	Change in one pull request	
+PLN-04.1	planning	Change in one pull request :: Small change	
+PLN-04.2	planning	Change in one pull request :: Approval first	
+PLN-05	planning	Change in several pull requests	
+PLN-05.1	planning	Change in several pull requests :: Accepted proposal	
+PLN-05.2	planning	Change in several pull requests :: Not wanted	
+PLN-05.3	planning	Change in several pull requests :: Dropped after acceptance	
+PLN-06	planning	Open requirements name their issue	
+PLN-06.1	planning	Open requirements name their issue :: Nobody delivers it	
+PLN-06.2	planning	Open requirements name their issue :: One step is left	
+PLN-06.3	planning	Open requirements name their issue :: One requirement lacks its test	
+PLN-06.4	planning	Open requirements name their issue :: Release with open work	
+PLN-07	planning	Architecture decision records	
+PLN-07.1	planning	Architecture decision records :: Original intent of a change	
+PLN-07.2	planning	Architecture decision records :: Decision replaced	
+PLN-07.3	planning	Architecture decision records :: Small change	
+PLN-07.4	planning	Architecture decision records :: Decided by an agent	
+PLN-08	planning	Errors in decision records	
+PLN-08.1	planning	Errors in decision records :: Two branches take the same number	
+PLN-08.2	planning	Errors in decision records :: Wrong number	
+PLN-09	planning	Scenarios are verification cases	
+PLN-09.1	planning	Scenarios are verification cases :: Planned scenario	
+PLN-09.2	planning	Scenarios are verification cases :: Not an automatic test	
+PLN-10	planning	Evidence for done	
+PLN-10.1	planning	Evidence for done :: Done without a test	
+PLN-10.2	planning	Evidence for done :: Test does not exist	
+PLN-10.3	planning	Evidence for done :: Status left out	
+PLN-11	planning	Errors in the words of planning	
+PLN-11.1	planning	Errors in the words of planning :: Misspelled word	
+PLN-12	planning	Open work	
+PLN-12.1	planning	Open work :: What is not built yet	
+PLN-13	planning	Released tool for planning	
+PLN-13.1	planning	Released tool for planning :: Bug in the version being built	
+PLN-13.2	planning	Released tool for planning :: Nothing written	
+PLN-14	planning	One skill for changes in the model	
+PLN-14.1	planning	One skill for changes in the model :: Agent plans a change	
+PLN-15	planning	Artifacts that are not SysML	
+PLN-15.1	planning	Artifacts that are not SysML :: JSON schema of an answer	
+PLN-15.2	planning	Artifacts that are not SysML :: Mockup for approval	
+PLN-15.3	planning	Artifacts that are not SysML :: Mockup and requirement differ	
+PLN-15.4	planning	Artifacts that are not SysML :: Schema in force changes	
+PLN-15.5	planning	Artifacts that are not SysML :: Nothing points to it any more	
+PLN-16	planning	Artifacts stand beside the SysML that uses them	
+PLN-16.1	planning	Artifacts stand beside the SysML that uses them :: Place of a file	
+PLN-16.2	planning	Artifacts stand beside the SysML that uses them :: Schema that code reads	
+PLN-17	planning	Errors in artifacts	
+PLN-17.1	planning	Errors in artifacts :: Renamed file	
+PLN-17.2	planning	Errors in artifacts :: Approved design changed	
 PMF-01	project-manifest	Project manifest and discovery	
 PMF-01.1	project-manifest	Project manifest and discovery :: Opened subfolder	
 PMF-01.2	project-manifest	Project manifest and discovery :: Nested project	
@@ -1286,6 +1352,8 @@ RQE-23.2	requirements-editor	Matrix cells :: Add satisfy from a row
 RQE-24	requirements-editor	Matrix status and coverage	
 RQE-24.1	requirements-editor	Matrix status and coverage :: Inherited satisfy	
 RQE-24.2	requirements-editor	Matrix status and coverage :: Filter gaps	
+RQE-24.3	requirements-editor	Matrix status and coverage :: Case without a method	
+RQE-24.4	requirements-editor	Matrix status and coverage :: Open requirement	
 RQE-25	requirements-editor	Matrix export	
 RQE-25.1	requirements-editor	Matrix export :: Export CSV	
 RQE-26	requirements-editor	Trace line	
@@ -1310,6 +1378,12 @@ RQE-33.1	requirements-editor	Tree lines and spacing :: Nested requirements
 RQE-34	requirements-editor	Status tint and legend	
 RQE-34.1	requirements-editor	Status tint and legend :: Not satisfied	
 RQE-34.2	requirements-editor	Status tint and legend :: Covered	
+RQE-35	requirements-editor	Scenarios in the document	
+RQE-35.1	requirements-editor	Scenarios in the document :: Read a scenario	
+RQE-35.2	requirements-editor	Scenarios in the document :: Case in another package	
+RQE-36	requirements-editor	Status and reason in the document	
+RQE-36.1	requirements-editor	Status and reason in the document :: Planned requirement	
+RQE-36.2	requirements-editor	Status and reason in the document :: Reason of a decision	
 TFA-01	text-first-authoring	Text first for new content	
 TFA-01.1	text-first-authoring	Text first for new content :: New package	
 TFA-02	text-first-authoring	Transactional apply	

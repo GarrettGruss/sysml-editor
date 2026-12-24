@@ -1,6 +1,6 @@
 """usage: python3 mapedit.py < patch ; patch lines: '+ ID | Leaf | path | symbol | note' adds, '- ID | Leaf' removes links of ID to Leaf, '= ID | status | reason' sets status, '# C ID | comment' comment."""
 import sys,re,glob
-PREFIX={'ACC':'accessibility','AAC':'agent-acceptance','AGI':'agent-integration','CLI':'cli','DED':'diagram-editor','DFI':'diagram-files','DSW':'diagram-swimlanes','DDC':'dodaf-document','DLB':'dodaf-library','DTB':'dodaf-tables','FMT':'formatter','LSP':'language-server','MDP':'markdown-preview','MED':'model-editing','MSY':'model-synchronization','MTV':'model-tree-view','PHM':'physical-model','PMF':'project-manifest','PSV':'project-servers','RQE':'requirements-editor','TFA':'text-first-authoring','WVW':'web-viewer','DLY':'diagram-layout','ARC':'architecture-constraints'}
+PREFIX={'ACC':'accessibility','AAC':'agent-acceptance','AGI':'agent-integration','CLI':'cli','DED':'diagram-editor','DFI':'diagram-files','DSW':'diagram-swimlanes','DDC':'dodaf-document','DLB':'dodaf-library','DTB':'dodaf-tables','FMT':'formatter','LSP':'language-server','MDP':'markdown-preview','MED':'model-editing','MSY':'model-synchronization','MTV':'model-tree-view','PHM':'physical-model','PMF':'project-manifest','PSV':'project-servers','RQE':'requirements-editor','TFA':'text-first-authoring','WVW':'web-viewer','DLY':'diagram-layout','PLN':'planning','ARC':'architecture-constraints'}
 import os
 MAP=os.path.join(os.path.dirname(os.path.abspath(__file__)),'map')+'/'
 def cap_of(i):

@@ -82,6 +82,23 @@ package ReqPhysicalModel {
                 @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Rust implementation only: Agent tool"; }
             }
         }
+        requirement <'PHM-07'> PlannedFunctions {
+            doc /* A logical function whose `StatusInfo` says `open` SHALL NOT be reported as unallocated. When such a function is allocated to code, `sysml physical check` and `sysml validate` SHALL report a warning that the function is built and its status is out of date. */
+            @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Planned functions"; }
+            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            requirement <'PHM-07.1'> FunctionBeforeItsCode {
+                doc /* WHEN an `action def` has the status `open` and no allocation THEN `sysml physical check` reports nothing for it */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Planned functions: Function before its code"; }
+            }
+            requirement <'PHM-07.2'> ForgottenStatus {
+                doc /* WHEN an `action def` has the status `open` and an allocation to an existing entry point THEN `sysml physical check` reports a warning that names the function */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Planned functions: Forgotten status"; }
+            }
+            requirement <'PHM-07.3'> NoStatus {
+                doc /* WHEN an `action def` without a status has no allocation THEN the error is the same as before */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Planned functions: No status"; }
+            }
+        }
     }
     satisfy PhysicalModelCapability::GeneratedPhysicalModel by SysmlPhysicalStructure::SourceExtraction;
     satisfy PhysicalModelCapability::GeneratedPhysicalModel by SysmlPhysicalStructure::PhysicalRun;

@@ -2,7 +2,7 @@
 Independent of h_spec.py: parses the spec files again with its own code, and reads the model back from `sysml model documents`."""
 import json,re,subprocess,sys,glob,os
 W=os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))   # the repository root (this folder is architecture/tools/requirements)
-PRE={'accessibility':'ACC','agent-acceptance':'AAC','agent-integration':'AGI','cli':'CLI','diagram-editor':'DED','diagram-files':'DFI','diagram-swimlanes':'DSW','dodaf-document':'DDC','dodaf-library':'DLB','dodaf-tables':'DTB','formatter':'FMT','language-server':'LSP','markdown-preview':'MDP','model-editing':'MED','model-synchronization':'MSY','model-tree-view':'MTV','physical-model':'PHM','project-manifest':'PMF','project-servers':'PSV','requirements-editor':'RQE','text-first-authoring':'TFA','web-viewer':'WVW','diagram-layout':'DLY'}
+PRE={'accessibility':'ACC','agent-acceptance':'AAC','agent-integration':'AGI','cli':'CLI','diagram-editor':'DED','diagram-files':'DFI','diagram-swimlanes':'DSW','dodaf-document':'DDC','dodaf-library':'DLB','dodaf-tables':'DTB','formatter':'FMT','language-server':'LSP','markdown-preview':'MDP','model-editing':'MED','model-synchronization':'MSY','model-tree-view':'MTV','physical-model':'PHM','project-manifest':'PMF','project-servers':'PSV','requirements-editor':'RQE','text-first-authoring':'TFA','web-viewer':'WVW','diagram-layout':'DLY','planning':'PLN'}
 def w(s): return ' '.join(s.split())
 def blocks(path,text=None):
     """split a spec file at '### Requirement:' headers, then at '#### Scenario:' headers"""
@@ -22,16 +22,23 @@ spec={}   # capability -> (purpose, {requirement title: (statement, {scenario ti
 def add(cap,reqs,purpose):
     spec[cap]=(w(purpose),{h:(st,{sh:sx for sh,sx in sc}) for h,st,sc in reqs})
     if len({h for h,_,_ in reqs})!=len(reqs): print('DUPLICATE requirement title in',cap)
+dpurpose={}   # capability that has no main spec yet -> its Purpose, from the change
 deltas={}   # capability -> requirements of changes that are not archived yet: (kind, blocks)
 for path in sorted(glob.glob(f'{W}/openspec/changes/*/specs/*/spec.md')):
-    parts=re.split(r'(?m)^## (ADDED|MODIFIED|REMOVED|RENAMED) Requirements\n',open(path).read())
+    dtext=open(path).read(); pm=re.search(r'(?s)## Purpose\n(.*?)\n## ',dtext)
+    if pm: dpurpose[path.split('/')[-2]]=pm.group(1)
+    parts=re.split(r'(?m)^## (ADDED|MODIFIED|REMOVED|RENAMED) Requirements\n',dtext)
     for kind,body in zip(parts[1::2],parts[2::2]):
         if kind in ('REMOVED','RENAMED'): raise SystemExit(f'{path}: {kind} is not handled')
         deltas.setdefault(path.split('/')[-2],[]).append((kind,blocks(None,body)))
 for cap in PRE:
     path=f'{W}/openspec/specs/{cap}/spec.md'
-    t=open(path).read(); pur=re.search(r'(?s)## Purpose\n(.*?)\n## Requirements',t).group(1)
-    reqs=blocks(path)
+    if not os.path.exists(path):   # a capability that only an open change has
+        assert cap in dpurpose, cap+' has no main spec and no Purpose in a change'
+        pur=dpurpose[cap]; reqs=[]
+    else:
+        t=open(path).read(); pur=re.search(r'(?s)## Purpose\n(.*?)\n## Requirements',t).group(1)
+        reqs=blocks(path)
     for kind,more in deltas.get(cap,[]):
         for x in more:
             at=[k for k,y in enumerate(reqs) if y[0]==x[0]]
@@ -104,6 +111,16 @@ for f in glob.glob(HERE+'/map/*.txt'):
         t=ln.rsplit(' @@ ',1)[1].strip()
         if t!=tid.get(m.group(2),[0,0,None])[2]: print(f'MAP {os.path.basename(f)}:{n} {m.group(2)} is "{tid.get(m.group(2),[0,0,None])[2]}" in ids.tsv, the line says "{t}"');mapbad+=1
 bad+=mapbad
+# the status in the model is the one of the map, and nothing satisfies a requirement that is only proposed
+mstat={}
+for f in glob.glob(HERE+'/map/*.txt'):
+    for m in re.finditer(r'(?m)^S ([A-Z]+-\d+) \| ([^|@]+?) *(?:\||@@)',open(f).read()): mstat[m.group(1)]=m.group(2)
+for f in glob.glob(W+'/architecture/logical/requirements/*.sysml'):
+    t=open(f).read()
+    for rid,name,val in re.findall(r"requirement <'([A-Z]+-\d+)'> (\w+) \{.*?@Status \{ value = \"([^\"]+)\"",t,re.S):
+        if rid.startswith('ARC'): continue   # its map lines name the requirement by title
+        if val!=mstat.get(rid,'implemented'): print(f'STATUS of {rid} is "{val}" in the model and "{mstat.get(rid,"implemented")}" in the map');bad+=1
+        if val=='proposed' and re.search(r'(?m)^\s*satisfy \w+::'+name+r' by ',t): print(f'SATISFY on {rid}, which is only proposed');bad+=1
 nreq=sum(1 for k in exp if re.fullmatch(r'[A-Z]+-\d+',k) and not k.startswith('ARC')); nsc=sum(1 for k in exp if '.' in k); ncap=sum(1 for k in exp if '-' not in k and k!='ARC')
 got={k:x for k,x in got.items() if not k.startswith('ARC')}
 mreq=sum(1 for k in got if re.fullmatch(r'[A-Z]+-\d+',k)); msc=sum(1 for k in got if '.' in k); mcap=sum(1 for k in got if '-' not in k)

@@ -17,9 +17,9 @@ drift without a failing build. The other scripts under `tools/` are run by hand.
    the subsystem.
 4. `logical/flows/` and `logical/states/`: user flows with swimlanes and the state machines.
 5. `logical/surfaces/`: every command, tool, setting, message and file format by its real name, each traced to a function.
-6. `logical/requirements/`: every OpenSpec requirement with the leaves that satisfy it.
-7. `logical/CONVENTIONS.md`: names, stereotypes, ports, size limits, the views of the top level and how to add a tool, command,
-   CLI command or diagram message.
+6. `logical/requirements/`: every OpenSpec requirement with the leaves that satisfy it; one that is not built yet has the status `proposed` and no leaves.
+7. `logical/CONVENTIONS.md`: names, stereotypes, ports, size limits, the views of the top level, how to add a tool, command,
+   CLI command or diagram message, and (section 14) how planned work is written.
 
 ## Files
 | Path | Content | Written by |
@@ -27,6 +27,7 @@ drift without a failing build. The other scripts under `tools/` are run by hand.
 | `logical/context.sysml`, `structure/`, `functions/`, `interfaces/`, `flows/`, `states/`, `library.sysml` | the logical model | hand |
 | `logical/surfaces/*.sysml` | the inventories (CLI, MCP tools, VS Code, LSP, webview messages, formats) | `tools/gen_surface_*.py` from the code |
 | `logical/requirements/*.sysml` | the requirement trees and `satisfy` links | `tools/requirements/h_gen.py` from `openspec/specs` and `tools/requirements/map/*.txt` (the judgement: status and satisfying leaves) |
+| `planning/library.sysml`, `planning/SYSML_VERSION` | the library for planned work (the type `Artifact`) and the `sysml` release that planning runs on | hand |
 | `allocations.sysml` | logical elements allocated to code | `tools/alloc.py --apply`; never by hand |
 | `physical/model.sysml` | the code as modules and entry points | `sysml physical extract`; never by hand |
 | `.sysml/ids.json` | stable element IDs | `sysml check`; commit it |
@@ -42,7 +43,7 @@ sysml physical extract --check --project architecture     # the physical model m
 sysml check --strict --project architecture               # 0 errors, 0 warnings; assigns IDs to new elements
 sysml physical check --project architecture               # 0 errors, 0 warnings: allocations, interfaces, untraced code
 sysml diagrams check --project architecture               # the saved diagrams match the model and meet the layout bar
-python3 architecture/tools/requirements/h_verify.py       # the requirement tree equals the OpenSpec text word for word (`sysml` on the path)
+python3 architecture/tools/requirements/h_verify.py       # the requirement tree equals the OpenSpec text word for word, and each status the map (`sysml` on the path)
 ```
 CI also fails when `git status -- architecture` shows a change after `check`: commit `.sysml/ids.json` with the model.
 These scripts, not run by CI, add the checks that `sysml` cannot do (they find the project themselves; `--project DIR` chooses another):
