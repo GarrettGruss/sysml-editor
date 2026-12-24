@@ -32,11 +32,12 @@ export const FILTERS: readonly { id: MatrixFilter; label: string }[] = [
   { id: "no verification", label: "No verification" },
   { id: "no method", label: "No method" },
   { id: "covered", label: "Covered" },
+  { id: "open", label: "Open" },
 ];
 
 export const summaryText = (m: MatrixVM): string => {
   const s = m.summary;
-  return s.total === 0 ? "No requirements" : `${s.total} requirement${s.total === 1 ? "" : "s"}: ${s.covered} covered (${s.percentCovered}%), ${s.noVerification} with no verification, ${s.noMethod} with no method, ${s.partlySatisfied} partly satisfied, ${s.notSatisfied} not satisfied`;
+  return s.total === 0 ? "No requirements" : `${s.total} requirement${s.total === 1 ? "" : "s"}: ${s.covered} covered (${s.percentCovered}%), ${s.noVerification} with no verification, ${s.noMethod} with no method, ${s.partlySatisfied} partly satisfied, ${s.notSatisfied} not satisfied${s.open ? `, ${s.open} open (not counted)` : ""}`;
 };
 
 /** What is said when the filter changes (4.1.3): the filter and how many of the requirements it leaves. */

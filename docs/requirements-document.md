@@ -86,6 +86,31 @@ names no `VerificationMethod`, neither on itself nor on its definition, or none 
 method; of the cases that stand elsewhere one with a method is enough. A child that counts the verification of its parent also counts what is missing
 there. It is a gap, has its own filter and legend entry, and is counted as `noMethod` in the summary.
 
+### Planned work in the document and the matrix
+
+A requirement or scenario can say how the work on it stands with the standard metadata `StatusInfo` (`status`), `Rationale` and `Issue` (`text`), written
+inside it or as `metadata Rationale about R { text = "..."; }`. The core reads them as text, without the planning library:
+
+- **Heading:** the status follows the kind, `**CLI-04 ExitCodes** (requirement, open)`, in words: `open`, `waits for approval` (`tbc`), `closed`. A
+  requirement without a status has that of the nearest owner that has one, as in the matrix, so a child of an open requirement says `open` too. `done` is
+  the normal case and is said only below an owner that is not done. A scenario says its status only when it differs from its requirement's. In the editor
+  the word stands beside the kind, and an open requirement has a neutral tint.
+- **Below the text:** one line each for `Rationale:` and `Issue:`, then the values that the requirement itself gives to attributes its types declare (a
+  default of the definition stands only at the definition). In the editor many values are one line that unfolds. An element that has none of them looks
+  as before.
+- **Files:** an item linked from the requirement by `dependency from R to f;` is listed under "Artifacts:" with role, status and path when its type
+  has the attributes `path` (a text) and `role` (the rule needs no library; `Planning::Artifact` is one such type). In the editor the path opens the file: text in
+  the editor, an HTML page in the browser, never inside a page of the extension (in a remote window, such as WSL, the browser cannot read the file, so
+  its text opens). A path that is not relative to the SysML file, leaves the workspace folders (also through a link), names no file, or belongs to an
+  untrusted workspace is refused with the reason.
+- **Filter:** "Show open requirements only" (shown when the document has one) keeps open requirements and the ones that own them.
+- **Matrix:** the status **open** (the requirement's own `StatusInfo`, else the nearest owner's) is counted neither as covered nor as a gap, and its owner and definition
+  are not "partly satisfied" because of it; the summary
+  counts it as `open`, and `percentCovered` leaves it out. It has its own filter and legend entry, and "Gaps" does not include it.
+- **Agents:** `sysml_get_element` returns `annotations` (name and values, `about: true` for the `about` form) and `attributes`; values are text without
+  quotation marks and escapes, an enumeration literal by its last name (`StatusKind::open` is `open`). `inheritedStatus` is the status of the nearest owner, for an element
+  without one, and `artifacts` lists its files.
+
 ### The metadata library
 
 `DocumentRoot` and `Appendix` come from `DocumentAnnotations.sysml`, bundled with the extension next to the standard library and indexed read-only:

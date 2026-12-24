@@ -510,6 +510,67 @@ fn describe_element(ctx: &ToolContext, e: Eid) -> Value {
         json!(p.ws.owner(e).and_then(|o| p.el(o).qualified_name.clone())),
     );
     m.insert("metadata".into(), json!(annotation_names(p, e)));
+    // Values of the annotations and of the attributes the element gives a value (D260).
+    {
+        let cx = super::requirements_model::Cx::new(p);
+        let idx = super::planning_values::PlanIndex::new(&cx);
+        let notes: Vec<Value> = super::planning_values::annotations(&cx, &idx, e)
+            .into_iter()
+            .filter(|a| a.about || !a.values.is_empty())
+            .map(|a| {
+                let mut o = Map::new();
+                o.insert("name".into(), json!(a.name));
+                if a.about {
+                    o.insert("about".into(), json!(true));
+                }
+                if !a.values.is_empty() {
+                    o.insert(
+                        "values".into(),
+                        Value::Object(
+                            a.values
+                                .iter()
+                                .map(|(k, v)| (k.clone(), json!(v)))
+                                .collect(),
+                        ),
+                    );
+                }
+                Value::Object(o)
+            })
+            .collect();
+        if !notes.is_empty() {
+            m.insert("annotations".into(), Value::Array(notes));
+        }
+        // The status of an owner holds for an element without one (D260).
+        if let Some((status, from)) = super::planning_values::status_and_source(&cx, &idx, e) {
+            if from != e {
+                m.insert(
+                    "inheritedStatus".into(),
+                    json!({"status": status, "from": p.el(from).qualified_name}),
+                );
+            }
+        }
+        let files: Vec<Value> = super::planning_values::artifacts_of(&cx, &idx, e)
+            .into_iter()
+            .map(|a| {
+                let mut o =
+                    json!({"qualifiedName": a.qualified_name, "role": a.role, "path": a.path});
+                if let Some(s) = a.status {
+                    o["status"] = json!(s);
+                }
+                o
+            })
+            .collect();
+        if !files.is_empty() {
+            m.insert("artifacts".into(), Value::Array(files));
+        }
+        let attrs = super::planning_values::own_attribute_values(&cx, e);
+        if !attrs.is_empty() {
+            m.insert(
+                "attributes".into(),
+                Value::Object(attrs.into_iter().map(|(k, v)| (k, json!(v))).collect()),
+            );
+        }
+    }
     let member_json = |c: Eid| {
         let ce = p.el(c);
         let mut o = Map::new();
