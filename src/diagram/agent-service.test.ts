@@ -30,7 +30,7 @@ vi.mock("./write-uri.js", async () => {
   const w = await import("./write-file.js");
   return {
     createDiagramFile: async (u: { fsPath: string }, b: Uint8Array) => { await w.createFileExclusive(u.fsPath, b); h.during.write?.(); },
-    writeDiagramFile: (u: { fsPath: string }, b: Uint8Array) => w.writeFileAtomic(u.fsPath, b),
+    writeExistingDiagramFile: (u: { fsPath: string }, b: Uint8Array) => w.writeFileAtomic(u.fsPath, b, { mustExist: true }),
   };
 });
 

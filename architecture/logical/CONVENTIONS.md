@@ -20,6 +20,7 @@ Facts that decide the rules (from `sysml physical check`, `architecture-check = 
 | `logical/flows/<topic>.sysml` | `Flow<Topic>` and `FnComposite<Topic>` |
 | `logical/states/<topic>.sysml` | `State<Topic>` |
 | `logical/requirements/<cap>.sysml` | `Req<Cap>` |
+| `planning/library.sysml` | `Planning` (the type `Artifact`; see 14) |
 `<area>` is one of rust-core, rust-core-edit, language-server, cli, physical, mcp-server, extension-host, extension-host-diagram, diagram-webview, requirements-webview, markdown-preview, web-viewer, build-release. Add `private import` lines for the packages a file uses.
 
 ## 2 Names
@@ -122,8 +123,8 @@ item def CliCommands {
 ```
 
 ## 10 Requirements
-Source: `openspec/specs/*/spec.md` and the delta specs of changes not archived. Requirement numbers come from the table `tools/requirements/ids.tsv`: a number is fixed once given, a new title gets the next free number, and a title that is gone stops `h_gen.py` until it is corrected by hand in the map file or marked as retired. Every line of `tools/requirements/map/*.txt` carries the title of its requirement after `@@`, and `h_verify.py` stops when a number and its title disagree. One file for each capability, package `Req<CapPascal>`. The tree is `requirement <'CAP'>` (text: the Purpose) → `requirement <'CAP-NN'>` for each `### Requirement:` (text: the statement, SHALL kept) → `requirement <'CAP-NN.k'>` for each `#### Scenario:` (text: WHEN/THEN), nested. Names are PascalCase titles, unique inside the owner. Prefix for CAP: ACC accessibility, AAC agent-acceptance, AGI agent-integration, CLI cli, DED diagram-editor, DFI diagram-files, DSW diagram-swimlanes, DDC dodaf-document, DLB dodaf-library, DTB dodaf-tables, FMT formatter, LSP language-server, MDP markdown-preview, MED model-editing, MSY model-synchronization, MTV model-tree-view, PHM physical-model, PMF project-manifest, PSV project-servers, RQE requirements-editor, TFA text-first-authoring, WVW web-viewer, DLY diagram-layout (delta).
-Each capability and requirement has `@SpecRef { spec = "openspec/specs/<cap>/spec.md"; title = "<requirement title>"; }` and `@Status { value = "..."; change = "..."; reason = "..."; }` (value: implemented, implemented with deviation, proposed or out of scope; change for proposed and for requirements of a change that is not archived; reason for out of scope and for implemented with deviation, which says in what the code differs from the sentence; tests and process are out of scope; a requirement that only demands a test is implemented with deviation when its code part exists). Satisfaction: `satisfy <Cap>::<Req> by <Pkg>::<Leaf>;` at the end of the file, by the leaves whose code implements it, or by the subsystem for a cross-cutting requirement (a `//` comment gives the reason). Scenarios are covered through their parent. Use a qualified name for the requirement.
+Source: `openspec/specs/*/spec.md` and the delta specs of changes not archived. Requirement numbers come from the table `tools/requirements/ids.tsv`: a number is fixed once given, a new title gets the next free number, and a title that is gone stops `h_gen.py` until it is corrected by hand in the map file or marked as retired. Every line of `tools/requirements/map/*.txt` carries the title of its requirement after `@@`, and `h_verify.py` stops when a number and its title disagree. One file for each capability, package `Req<CapPascal>`. The tree is `requirement <'CAP'>` (text: the Purpose) → `requirement <'CAP-NN'>` for each `### Requirement:` (text: the statement, SHALL kept) → `requirement <'CAP-NN.k'>` for each `#### Scenario:` (text: WHEN/THEN), nested. Names are PascalCase titles, unique inside the owner. Prefix for CAP: ACC accessibility, AAC agent-acceptance, AGI agent-integration, CLI cli, DED diagram-editor, DFI diagram-files, DSW diagram-swimlanes, DDC dodaf-document, DLB dodaf-library, DTB dodaf-tables, FMT formatter, LSP language-server, MDP markdown-preview, MED model-editing, MSY model-synchronization, MTV model-tree-view, PHM physical-model, PMF project-manifest, PSV project-servers, RQE requirements-editor, TFA text-first-authoring, WVW web-viewer, DLY diagram-layout, PLN planning (not built yet).
+Each capability and requirement has `@SpecRef { spec = "openspec/specs/<cap>/spec.md"; title = "<requirement title>"; }` and `@Status { value = "..."; change = "..."; reason = "..."; }` (value: implemented, implemented with deviation, proposed or out of scope; change for proposed and for requirements of a change that is not archived; reason for out of scope and for implemented with deviation, which says in what the code differs from the sentence; a requirement in force whose text an open change alters is implemented with deviation until the new part is built; tests and process are out of scope; a requirement that only demands a test is implemented with deviation when its code part exists). Satisfaction: `satisfy <Cap>::<Req> by <Pkg>::<Leaf>;` at the end of the file, by the leaves whose code implements it, or by the subsystem for a cross-cutting requirement (a `//` comment gives the reason). Scenarios are covered through their parent. A proposed requirement has no `satisfy` of its own. The matrix still shows it as satisfied through the generated links of its capability, so read `@Status` there; the links go when the capability moves (D272). Use a qualified name for the requirement.
 ```sysml
 requirement <'LSP'> LanguageServerCapability {
     doc /* The language server keeps the model of the open projects and answers the editor. */
@@ -181,3 +182,64 @@ Each recipe names the part that owns the code (find the leaf that owns a file wi
 - **A diagram message.** Define the message type in `src/diagram/protocol.ts` (the host's contract file with the page) and handle it where it arrives: a message from the page in the host's diagram editor (`src/diagram/diagram-editor.ts`, the handler of the page's intents), a message to the page in the `switch` of `src/webview/diagram/main.ts`. The interface `DiagramPageMessages` already joins the two subsystems, so no new interface is needed. The page never reads the model: a message that changes the model carries an intent, and the host asks the server for a plan. A requirements page message is the same with `src/requirements/protocol.ts`, `src/requirements/editor.ts` and `src/webview/requirements/main.ts`. Model: the function that handles the message in the receiving leaf; `tools/gen_surface_webview.py` lists the messages from the protocol files and reports a message that has no `case` in the receiving code; map it to its function in the table `over` of that script and run `bash architecture/tools/gen_surfaces.sh`.
 - **A new duty in an existing part.** When the code gets a behaviour with its own entry point (a function that the user or another part starts), write an `action def` in the `Fn<Sub>` package of the leaf, with a plain `doc` and `@Code` doors at the entry point, add the `perform action` line to the leaf, and, if a user sees the result, use it as a step in the flow that shows it (the flow stays within 12 steps and 6 lanes). A change inside an existing duty is only a corrected `doc` and, where the entry point moved, a corrected `@Code`. Run the checks of section 8; `alloc.py` names a door that does not exist.
 - **A new code dependency between two parts.** `tools/needs.py` lists the pairs with a code edge and no interface; write the interface as in section 6, at the level of the lowest common ancestor, and put its port on the leaves that import the other side.
+
+## 14 Planned work
+Planned work is edited in the model itself; git holds the old texts and the differences (decisions D260 to D275, `docs/adr/1042-sysml-planning.md`). Examples that pass `sysml check --strict` need `private import Planning::*; private import ModelingMetadata::*; private import VerificationCases::*; private import Physical::*;`. `Physical` is known only in a project with a `[physical]` table in `sysml.toml`, as here.
+
+Until a capability is moved into the model, its requirements are generated (section 10): planned ones carry `@Status { value = "proposed"; }` and are changed in `openspec/`. The rules below hold for a capability that is written by hand, first `cli`.
+
+**Status words** are the standard `StatusInfo`. No status: in force. `open`: not true yet, because the requirement is new or its text is. `done`: built, with evidence (a `satisfy` of its own part, and a method named by each scenario, with the test when the method is `test`). `tbc`: a design that waits for approval. `tbd` and `tbr` are not used; unknown values stay `(TBD)` and `(TBR)` in the text.
+
+**Issue and reason.** An open element names its issue with `@Issue` and says why in one sentence with `@Rationale`; when the reason is a decision, the sentence names it (`D264`). The pull request that sets `done` removes the `@Issue`.
+
+**New requirement.** Write it at its final place, status `open`. Take the next free number by hand.
+```sysml
+requirement <'CLI-13'> PlanningList {
+    doc /* `sysml planning list` SHALL print every open requirement with its issue. */
+    @StatusInfo { status = StatusKind::open; }
+    @Issue { text = "#1042"; }
+    @Rationale { text = "What is not built yet must be a question to the tool, not to a person (D264)."; }
+}
+```
+**Changed requirement.** Put the new text in `doc` and the status `open`; the old text stays in git (`git diff --word-diff`, `git log -p`). Name, number, ID and links stay. When the code is there, `open` becomes `done`.
+```sysml
+requirement <'CLI-04'> ExitCodes {
+    doc /* The exit code SHALL tell a script what went wrong: 2 for a wrong option, 3 for a missing file. */
+    @StatusInfo { status = StatusKind::open; }
+    @Issue { text = "#1050"; }
+    @Rationale { text = "A script has to tell a typing error from a missing file."; }
+}
+```
+**Removed requirement.** Delete it with its links (`sysml delete`), and leave a note so that the number is not used again. Code that has to go is a step in the issue.
+```sysml
+comment retired /* CLI-14 PlanningNew: dropped, #1042 */
+```
+**Scenario.** A scenario is a `verification` inside its requirement, with the text WHEN/THEN, usually one for the normal case and one for a failure or a limit. A planned scenario has no method yet; a finished one names its method and, for `test`, the file and the test.
+```sysml
+verification <'CLI-04.1'> UnknownOption {
+    doc /* WHEN an unknown option is given THEN the exit code is 2 */
+    @VerificationMethod { kind = VerificationMethodKind::test; }
+    @CodeRef { path = "crates/sysml-cli/tests/exit.rs"; symbol = "unknown_option_exits_2"; 'language' = "rust"; }
+    objective {
+        verify ExitCodes;
+    }
+}
+```
+**Artifact.** A file that SysML should not hold (a JSON Schema, an HTML mockup) has one element of the type `Artifact`, in the SysML file that needs it; the file stands in a folder beside that file with the same name. Role `contract` is the exact form of data; role `design` shows what is meant and loses against the requirement.
+```sysml
+item cliListAnswerSchema : Artifact {
+    doc /* The answer of `sysml planning list --format json`. */
+    attribute :>> path = "cli/planning-list.schema.json";
+    attribute :>> role = ArtifactRole::contract;
+    attribute :>> format = "json-schema";
+}
+dependency from PlanningList to cliListAnswerSchema;
+```
+**Git, with the commands.**
+- Old and new text of a change: the diff of its pull request, or `git diff --word-diff main -- architecture/logical/requirements`.
+- What changed in a version: `git diff --word-diff v0.14.0 v0.15.0 -- architecture/logical/requirements`.
+- The text before an open change: `git log -p -- architecture/logical/requirements/cli.sysml`.
+- Undo: close the pull request, or `git revert <commit>`.
+- Two proposals for one requirement conflict in the file; the second author writes one text for both.
+
+**Numbers.** Requirements keep their numbers; a retired number is not used again. Decisions `D<n>` follow the shared sequence and stand in the ADR (`docs/adr/README.md`). The plan, which is the need and the steps, is the GitHub issue; a decision that rejected something gets an ADR.

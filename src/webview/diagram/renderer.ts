@@ -576,7 +576,7 @@ export class SvgRenderer implements DiagramRenderer {
     this.repaint();
     if (row) this.tools.setRowSelection(node, row);
     else { this.tools.setSelection(this.vm, [node]); this.tools.revealField("documentation"); }
-    this.say(row ? `${row.props.kind} ${row.props.name ?? row.qualifiedName}` : `Description of ${n.props?.name ?? n.label}`);
+    this.say(row ? spokenRow(row, n) : `Description of ${n.props?.name ?? n.label}`);
     this.cb.onSelection([node], row ? { row: row.qualifiedName } : { doc: true });
   }
 
@@ -3821,8 +3821,21 @@ function renamedRow(before: VmNode | undefined, now: VmNode | undefined, ref: st
   const next = c && now?.compartments?.find((x) => x.title === c.title);
   if (!c?.rows || !next?.rows || next.lines.length !== c.lines.length) return undefined;
   const at = Object.keys(c.rows).map(Number).find((i) => c.rows![i]!.qualifiedName === ref)!, row = next.rows[at];
-  const last = (r: { props: { name?: string } } | undefined) => r?.props.name;
-  return row && row.props.kind === c.rows[at]!.props.kind && c.lines.every((_, i) => i === at || last(c.rows![i]) === last(next.rows![i])) ? row : undefined;
+  // A row is told by the name of its element; a state action or transition without a name by its text (#1041), or an edit of the list would pass for a change of this row.
+  const same = (i: number): boolean => {
+    const a = c.rows![i], b = next.rows![i];
+    return a?.props.name === b?.props.name && (!a || a.props.name !== undefined || c.lines[i] === next.lines[i]);
+  };
+  return row && row.props.kind === c.rows[at]!.props.kind && c.lines.every((_, i) => i === at || same(i)) ? row : undefined;
+}
+
+/** What a screen reader says for a selected row: kind and name, or the text of the line for an element without a name. */
+function spokenRow(row: NonNullable<ReturnType<typeof rowOf>>, n: VmNode): string {
+  if (row.props.name !== undefined) return `${row.props.kind} ${row.props.name}`;
+  const c = n.compartments?.find((x) => Object.values(x.rows ?? {}).includes(row));
+  const at = Object.keys(c?.rows ?? {}).find((i) => c!.rows![Number(i)] === row);
+  const line = at !== undefined ? c!.lines[Number(at)]! : "";
+  return row.props.kind === "transition" ? `transition ${line.replace(" \u2192 ", " to ")}` : line.replace(" / ", " ") || row.props.kind;
 }
 
 function hit(scene: Scene, p: Pt): string | undefined {

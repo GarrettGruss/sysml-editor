@@ -69,7 +69,7 @@ package ReqLanguageServer {
             }
         }
         requirement <'LSP-05'> StableElementIDs {
-            doc /* The server SHALL give every element a stable ID kept in `.sysml/ids.json`, and SHALL keep the ID across rename, move and edits made outside the editor when the match is unambiguous. `.sysml/ids.json` SHALL hold, for each element, the ID, file, kind, ordinal and path and nothing that depends on the element's text, so an edit of text alone does not change it and branches that edit different elements merge without a conflict in it. The hashes of the element texts, used to keep an ID across a rename or move made while no server ran, SHALL be kept in the local file `.sysml/ids.local.json`, which git ignores. A hash SHALL be used only for the entry it was recorded for; a missing, old or damaged local file SHALL cause no error and only a new ID for an element renamed or moved while no server ran. */
+            doc /* The server SHALL give every element a stable ID kept in `.sysml/ids.json`, and SHALL keep the ID across rename, move and edits made outside the editor when the match is unambiguous. `.sysml/ids.json` SHALL hold, for each element, the ID, file, kind, ordinal and path and nothing that depends on the element's text, so an edit of text alone does not change it. Its elements SHALL stand in the order of the files and of the text in each file, so branches that add elements in different places of the text merge without a conflict in it. The hashes of the element texts, used to keep an ID across a rename or move made while no server ran, SHALL be kept in the local file `.sysml/ids.local.json`, which git ignores. A hash SHALL be used only for the entry it was recorded for; a missing, old or damaged local file SHALL cause no error and only a new ID for an element renamed or moved while no server ran. A copy of an element SHALL get a new ID while the original is still in its place. */
             @SpecRef { spec = "openspec/specs/language-server/spec.md"; title = "Stable element IDs"; }
             @Status { value = "implemented"; }
             requirement <'LSP-05.1'> RenameKeepsID {
@@ -85,7 +85,7 @@ package ReqLanguageServer {
                 @SpecRef { spec = "openspec/specs/language-server/spec.md"; title = "Stable element IDs: Missing sidecar"; }
             }
             requirement <'LSP-05.4'> BranchesThatEditOnePackage {
-                doc /* WHEN two branches edit different requirements of one package, or each adds one, and are merged THEN `.sysml/ids.json` merges without a conflict, because a text edit does not change it */
+                doc /* WHEN two branches edit different requirements of one package, or each adds one in a different place of it, and are merged THEN `.sysml/ids.json` merges without a conflict */
                 @SpecRef { spec = "openspec/specs/language-server/spec.md"; title = "Stable element IDs: Branches that edit one package"; }
             }
             requirement <'LSP-05.5'> LocalHashFile {

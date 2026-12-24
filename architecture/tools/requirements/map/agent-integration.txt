@@ -99,3 +99,4 @@ L AGI-48 | DiagramAgentService | src/diagram/agent-service.ts | noFile | a diagr
 L AGI-48 | AgentIntegration | src/client/tool-routing.ts | openFiles | the open diagrams handed to a call, the deleted ones left out of a read @@ A deleted diagram file is not reported as existing
 L AGI-48 | AgentIntegration | src/agent-paths.ts | entryGone | gone only when nothing is at the path @@ A deleted diagram file is not reported as existing
 S AGI-48 | implemented @@ A deleted diagram file is not reported as existing
+S AGI-49 | proposed | add-sysml-planning @@ Metadata and attribute values in element details
