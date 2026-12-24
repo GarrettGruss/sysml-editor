@@ -12,6 +12,12 @@ fn prev_significant(toks: &[Token], off: usize) -> Option<usize> {
     (0..n).rev().find(|&i| !is_ws(&toks[i]))
 }
 
+/// Index of the last code token ending at or before `off` (white space and comments skipped).
+fn prev_code(toks: &[Token], off: usize) -> Option<usize> {
+    let n = toks.partition_point(|t| t.end <= off);
+    (0..n).rev().find(|&i| is_code(&toks[i]))
+}
+
 fn prefix_word(kind: &str) -> Option<&'static str> {
     match kind {
         "require constraint" | "require" => Some("require"),
@@ -41,10 +47,32 @@ fn variant_suffix_len(pre: &str) -> Option<usize> {
     }
 }
 
-/// Start of the declaration including a visibility keyword, a `variant` keyword and the
-/// `require`, `assume` or `frame` keyword the model range leaves out.
+/// Start of the declaration including everything the model range leaves out: a leading `then`, a
+/// visibility keyword, a `variant` keyword, and `require`, `assume`, `frame`, `return` or `objective`.
 pub fn decl_start(doc: &Doc, el: &Element) -> usize {
+    let s = member_start(doc, el);
+    then_start(doc, s).unwrap_or(s)
+}
+
+/// [`decl_start`] without a leading `then`, which belongs to the succession and not to the member:
+/// a visibility keyword stands after it (`then private action a;`).
+pub fn member_start(doc: &Doc, el: &Element) -> usize {
     decl_start_with(doc, el, true)
+}
+
+/// Where a copy of the declaration starts: without a leading `then` (the copy would follow whatever
+/// stands before it) and without `return` (a calculation has one result).
+pub fn copy_start(doc: &Doc, el: &Element) -> usize {
+    match prev_code(&doc.toks, el.span.start) {
+        Some(i) if doc.toks[i].kind == SyntaxKind::ReturnKw => el.span.start,
+        _ => member_start(doc, el),
+    }
+}
+
+/// The `then` in front of a member that starts at `s`, if there is one (`then action a;`).
+pub fn then_start(doc: &Doc, s: usize) -> Option<usize> {
+    let i = prev_code(&doc.toks, s)?;
+    (doc.toks[i].kind == SyntaxKind::ThenKw).then_some(doc.toks[i].start)
 }
 
 /// The `end` keyword (and a cross-feature bracket after it) in front of the element's range, if any.
@@ -89,13 +117,11 @@ pub fn decl_start_with(doc: &Doc, el: &Element, include_end: bool) -> usize {
         }
     }
     let toks = &doc.toks;
-    // The range of an objective begins after its keyword, and its kind does not tell it.
-    if let Some(i) = prev_significant(toks, s).filter(|&i| toks[i].kind == SyntaxKind::ObjectiveKw)
-    {
-        s = toks[i].start;
-    }
-    if el.visibility.is_none() && word.is_none() {
-        return s;
+    // The range of an objective or a return begins after its keyword, and its kind does not tell it.
+    if let Some(i) = prev_code(toks, s) {
+        if toks[i].kind == SyntaxKind::ReturnKw || toks[i].kind == SyntaxKind::ObjectiveKw {
+            s = toks[i].start;
+        }
     }
     if let Some(w) = word {
         if let Some(i) = prev_significant(toks, s) {

@@ -24,10 +24,10 @@ def cmp(surf,src,label,model_names=None,ignore=()):
     for x in extra: print('   in model, not in source:',x)
     for x in dup: print('   twice in model:',x)
     if status!='OK': bad+=1
-# ---- CLI: every command path of `sysml -h`, recursively, and the flags against schemas/cli.schema.json
+# ---- CLI: every command path of `sysml -h`, recursively, and the flags against architecture/logical/requirements/cli/cli.schema.json
 cli=cli_tree()
 cmp('cli',[d['path'] for d in cli]+['sysml'],'CLI commands (sysml -h, recursive)')
-schema=json.load(open(W+'/schemas/cli.schema.json'))['$defs']['Commands']['properties']
+schema=json.load(open(W+'/architecture/logical/requirements/cli/cli.schema.json'))['$defs']['Commands']['properties']
 top={d['path']:d for d in cli}
 diff=[]
 for name,v in schema.items():

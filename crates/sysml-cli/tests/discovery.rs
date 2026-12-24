@@ -1,4 +1,6 @@
 #![cfg(unix)]
+mod schema;
+
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
@@ -54,6 +56,7 @@ fn records_status_and_dead_cleanup() {
     let ra = status(&a);
     let servers = ra["data"]["servers"].as_array().unwrap();
     assert_eq!(servers.len(), 1);
+    schema::assert_answer("server status", &ra, Some("ServerResult"));
     assert_eq!(servers[0]["pid"], sa.id());
     assert_eq!(servers[0]["devHost"], false);
     assert_eq!(status(&b)["data"]["servers"][0]["pid"], sb.id());

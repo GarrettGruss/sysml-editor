@@ -23,6 +23,12 @@ export interface SelfLoop {
   lines: string[];
 }
 
+/** The space between a self loop and its node. It is not a place for the end of another line, nor for a line to run through (issue 1037). */
+export function loopSpace(pts: readonly Pt[]): Box {
+  const x = Math.min(...pts.map((p) => p.x)), y = Math.min(...pts.map((p) => p.y));
+  return { x, y, w: Math.max(...pts.map((p) => p.x)) - x, h: Math.max(...pts.map((p) => p.y)) - y };
+}
+
 export interface LoopExtent { l: number; r: number; t: number; b: number }
 
 /** The lines of an automatically placed label and the box size they need. */
