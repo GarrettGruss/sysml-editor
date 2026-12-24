@@ -51,10 +51,10 @@ def one_line(s): return norm(s).replace('*/', '* /')
 
 def convert(text, evidence=(), retired=()):
     """The converted text. Raises SystemExit for a `proposed` requirement.
-    evidence: rows (requirement, satisfying element, path, symbol, line, note); retired: rows (number, title)."""
+    evidence: rows (requirement, satisfying element, path, symbol, note); retired: rows (number, title)."""
     number = {m.group(3): m.group(2) for m in map(OPEN.match, text.split('\n')) if m and '.' not in m.group(2)}
     where = {}
-    for rid, leaf, path, symbol, _, note in evidence:
+    for rid, leaf, path, symbol, note in evidence:
         where.setdefault((rid, leaf), []).append(f'{path} `{symbol}`' + (f' ({one_line(note)})' if note.strip() else ''))
     used = set()
     clash, req = set(), None       # requirements with a scenario of the same name: inside them the bare name means the scenario
@@ -210,7 +210,7 @@ def prove(cap, old_text, new_text, ids_before, rows):
 
 def table(name):
     rows = [l.split('\t') for l in open(f'{HERE}/{name}').read().split('\n') if l.strip() and not l.startswith('#')]
-    return [(r + [''] * 6)[:6 if name == 'evidence.tsv' else 4] for r in rows]
+    return [(r + [''] * 5)[:5 if name == 'evidence.tsv' else 4] for r in rows]
 
 
 def rows_without(name, gone):

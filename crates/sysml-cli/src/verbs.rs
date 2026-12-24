@@ -651,7 +651,6 @@ fn create(
                 project: e.before.project.with_texts(&texts),
                 sidecar: Default::default(),
                 prev_ids: Default::default(),
-                prev_tombstones: Default::default(),
                 ambiguities: vec![],
                 broken: vec![],
             };

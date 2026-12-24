@@ -59,7 +59,6 @@ pub struct Headless {
     pub sidecar: Sidecar,
     /// IDs of the sidecar as it was on disk before this load.
     pub prev_ids: BTreeSet<String>,
-    pub prev_tombstones: BTreeSet<String>,
     pub ambiguities: Vec<Ambiguity>,
     /// Files with syntax errors: their ID entries were left as they are.
     pub broken: Vec<String>,
@@ -162,7 +161,6 @@ fn ids_from_above(ws: &Path, ids_root: &Path) -> Option<Sidecar> {
         return None;
     }
     let (mut sc, _) = Sidecar::load(&Sidecar::path_for(&above), &above).ok()?;
-    sc.tombstones.clear();
     sc.elements.retain(|_, e| {
         match e
             .file
@@ -384,7 +382,6 @@ fn load_texts(
         root,
         project,
         prev_ids: prev.elements.keys().cloned().collect(),
-        prev_tombstones: prev.tombstones.keys().cloned().collect(),
         sidecar: r.sidecar,
         ambiguities: r.ambiguities,
         broken,

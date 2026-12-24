@@ -297,15 +297,9 @@ pub fn extract_to_disk(root: &Path, o: &ExtractOptions) -> Result<ExtractReport,
     // as they were and replace only this file's.
     let mut merged = prev.clone();
     merged.elements.retain(|_, e| e.file != out_rel);
-    merged.tombstones.retain(|_, t| t.entry.file != out_rel);
     for (id, e) in &a.sidecar.elements {
         if e.file == out_rel {
             merged.elements.insert(id.clone(), e.clone());
-        }
-    }
-    for (id, t) in &a.sidecar.tombstones {
-        if t.entry.file == out_rel {
-            merged.tombstones.insert(id.clone(), t.clone());
         }
     }
     let sc_text = merged.to_text();

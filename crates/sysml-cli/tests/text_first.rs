@@ -479,7 +479,7 @@ fn apply_keeps_the_ids_the_operations_minted_and_kept() {
 }
 
 #[test]
-fn apply_delete_tombstones_the_element() {
+fn apply_delete_takes_the_id_out_of_the_file() {
     let ws = Ws::new("apply-delete");
     ws.json(&["check"]);
     let engine = id_of(&ws, "P::Engine");
@@ -489,11 +489,7 @@ fn apply_delete_tombstones_the_element() {
     assert_eq!(c, 0, "{v}");
     assert_eq!(v["data"]["ids"]["orphaned"], 1);
     let ids = ws.read(".sysml/ids.json");
-    assert!(ids.contains(&engine), "{ids}");
-    assert!(
-        ids.contains("tombstones") || ids.contains("deletedAt"),
-        "{ids}"
-    );
+    assert!(!ids.contains(&engine), "{ids}");
 }
 
 #[test]

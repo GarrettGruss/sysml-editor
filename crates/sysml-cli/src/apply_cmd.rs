@@ -231,16 +231,8 @@ fn headless_run(ws: &Path, list: &[sysml_core::apply::Op]) -> Outcome {
         return after_write(f.message, f.partial, if f.partial { &written } else { &[] });
     }
     // Reconcile against the sidecar the operations ended with, so the IDs they minted (and the
-    // diagrams written with them) are the stored ones. Elements deleted by the operations are
-    // tombstoned now (the in-memory reconcile has no clock).
-    let mut basis = applied.sidecar.clone();
-    let now = sysml_core::ids::live::now_secs();
-    for t in basis.tombstones.values_mut() {
-        if t.deleted_at == 0 {
-            t.deleted_at = now;
-        }
-    }
-    let after = match headless::load_with(ws, false, false, Some(basis)) {
+    // diagrams written with them) are the stored ones.
+    let after = match headless::load_with(ws, false, false, Some(applied.sidecar.clone())) {
         Ok(a) => a,
         Err(e) => return after_write(e, true, &written),
     };

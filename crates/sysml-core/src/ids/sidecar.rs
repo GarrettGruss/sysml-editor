@@ -8,15 +8,14 @@
 //! by file and then as they stand in it. New elements thus get their lines together and where the
 //! text got them, so two branches conflict here only where their model text does or nearly does;
 //! sorted by ID, 20 added elements were 40 scattered lines that met those of the other branch.
-//! The order means nothing to a reader (0.14.0 sorts by ID). Tombstones are sorted by ID.
+//! The order means nothing to a reader (0.14.0 sorts by ID). A deleted element has no line: its ID is
+//! never given to an element again, so nothing would read it, and two branches that delete different
+//! elements merge. `tombstones` of an older file are not read; the empty block stays for 0.14.0.
 //! `path` is the owner-ID chain followed by the element name (`["e_a", "e_b", "name"]`).
 
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, HashMap};
 use std::path::Path;
-
-/// Tombstones are kept this many seconds (30 days).
-pub const TOMBSTONE_TTL_SECS: u64 = 30 * 24 * 3600;
 
 /// Where an element stands in its file, to order the lines of `ids.json`: its index in the element
 /// tree, or its line in the ID file it was read from. No part of an entry's identity: all are equal.
@@ -106,7 +105,8 @@ impl Entry {
     }
 }
 
-/// A deleted element, kept so a diagram node pointing at it shows as unresolved instead of dangling.
+/// An element found deleted since the ID file was read. In memory only (what a command reports, a
+/// move over two revisions), never in the file.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Tombstone {
     pub entry: Entry,
@@ -136,18 +136,7 @@ impl Sidecar {
             .map(|(id, e)| format!("    {}: {}", json!(id), e.to_value()))
             .collect();
         push_block(&mut out, &lines);
-        out.push_str(",\n  \"tombstones\": {");
-        let lines: Vec<String> = self
-            .tombstones
-            .iter()
-            .map(|(id, t)| {
-                let mut v = t.entry.to_value();
-                v["deletedAt"] = json!(t.deleted_at);
-                format!("    {}: {}", json!(id), v)
-            })
-            .collect();
-        push_block(&mut out, &lines);
-        out.push_str("\n}\n");
+        out.push_str(",\n  \"tombstones\": {}\n}\n");
         out
     }
 
@@ -165,18 +154,6 @@ impl Sidecar {
                 let e = Entry::from_value(e, place(id))
                     .ok_or_else(|| format!("ids.json: bad element {id}"))?;
                 sc.elements.insert(id.clone(), e);
-            }
-        }
-        if let Some(m) = v.get("tombstones").and_then(Value::as_object) {
-            for (id, e) in m {
-                let entry = Entry::from_value(e, 0)
-                    .ok_or_else(|| format!("ids.json: bad tombstone {id}"))?;
-                let deleted_at = e
-                    .get("deletedAt")
-                    .and_then(Value::as_u64)
-                    .unwrap_or_else(now_secs);
-                sc.tombstones
-                    .insert(id.clone(), Tombstone { entry, deleted_at });
             }
         }
         Ok(sc)
@@ -205,7 +182,7 @@ impl Sidecar {
             format!(
                 "{}: unreadable or in conflict, salvaged {} entries",
                 path.display(),
-                sc.elements.len() + sc.tombstones.len()
+                sc.elements.len()
             ),
         );
         Ok((sc, warnings))
@@ -233,24 +210,17 @@ impl Sidecar {
                     warnings.push(format!("ids.json line {}: skipped bad entry {id}", n + 1));
                     continue;
                 };
-                match v.get("deletedAt").and_then(Value::as_u64) {
-                    Some(deleted_at) => {
-                        sc.tombstones
-                            .entry(id)
-                            .or_insert(Tombstone { entry, deleted_at });
+                // A deleted element of a file written before 0.15.0.
+                if v.get("deletedAt").is_some() {
+                    continue;
+                }
+                match sc.elements.get(&id) {
+                    Some(old) if file_exists(&old.file) || !file_exists(&entry.file) => {}
+                    _ => {
+                        sc.elements.insert(id, entry);
                     }
-                    None => match sc.elements.get(&id) {
-                        Some(old) if file_exists(&old.file) || !file_exists(&entry.file) => {}
-                        _ => {
-                            sc.elements.insert(id, entry);
-                        }
-                    },
                 }
             }
-        }
-        let ids: Vec<String> = sc.elements.keys().cloned().collect();
-        for id in ids {
-            sc.tombstones.remove(&id);
         }
         (sc, warnings)
     }
@@ -277,15 +247,14 @@ impl Sidecar {
     }
 
     /// Text of the local hash file: `{"version": 1, "hashes": {ID: [fingerprint, hash]}}`, for
-    /// elements and tombstones with a known hash. `None` when there is none.
+    /// the elements with a known hash. `None` when there is none.
     pub fn local_text(&self) -> Option<String> {
         let mut m: BTreeMap<&String, String> = BTreeMap::new();
-        let all = self
-            .tombstones
+        for (id, e) in self
+            .elements
             .iter()
-            .map(|(id, t)| (id, &t.entry))
-            .chain(self.elements.iter());
-        for (id, e) in all.filter(|(_, e)| !e.content_hash.is_empty()) {
+            .filter(|(_, e)| !e.content_hash.is_empty())
+        {
             let line = format!(
                 "    \"{id}\": [\"{}\",\"{}\"]",
                 e.fingerprint(id),
@@ -343,9 +312,6 @@ impl Sidecar {
         for (id, e) in self.elements.iter_mut() {
             fill(id, e);
         }
-        for (id, t) in self.tombstones.iter_mut() {
-            fill(id, &mut t.entry);
-        }
     }
 }
 
@@ -392,13 +358,6 @@ pub(super) fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
     }
     let _ = std::fs::remove_file(&tmp);
     Err(last.unwrap())
-}
-
-fn now_secs() -> u64 {
-    std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map(|d| d.as_secs())
-        .unwrap_or(0)
 }
 
 fn push_block(out: &mut String, lines: &[String]) {
