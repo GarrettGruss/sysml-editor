@@ -770,6 +770,9 @@ DLY-19	diagram-layout	Node size follows its lines
 DLY-19.1	diagram-layout	Node size follows its lines :: Many lines	
 DLY-20	diagram-layout	Layout benchmark	
 DLY-20.1	diagram-layout	Layout benchmark :: Compare two versions	
+DLY-21	diagram-layout	Fewer turns in laid-out lines	
+DLY-21.1	diagram-layout	Fewer turns in laid-out lines :: A line with needless turns	
+DLY-21.2	diagram-layout	Fewer turns in laid-out lines :: The simpler route would cross another line	
 DSW-01	diagram-swimlanes	One lane per performer	
 DSW-01.1	diagram-swimlanes	One lane per performer :: Three performers	
 DSW-01.2	diagram-swimlanes	One lane per performer :: Performer inside a performer	

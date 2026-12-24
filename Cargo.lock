@@ -1435,6 +1435,7 @@ version = "0.15.0"
 dependencies = [
  "assert_cmd",
  "clap",
+ "jsonschema",
  "semver",
  "serde_json",
  "sysml-core",

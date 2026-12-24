@@ -15,6 +15,10 @@ import type { ViewModel } from "../../diagram/view-model.js";
 import { absoluteBoxes, type Measure } from "./geometry.js";
 import { routedCrossings } from "./layout-score.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
+import { arialMeasure } from "./arial-measure.js";
+import { wholeLayout } from "./auto-layout.js";
+import { loopSpace } from "./loops.js";
+import { routeThroughBox } from "./routing.js";
 
 const root = join(__dirname, "../../../architecture");
 const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = join(d, n); return statSync(p).isDirectory() ? (n === ".sysml" || n === "diagrams" ? [] : walk(p)) : [p]; });
@@ -50,4 +54,17 @@ describe("auto layout of the architecture diagrams", () => {
       expect([...b.boxes]).toEqual([...a.boxes]);
     }, 60000);
   }
+
+  it("states/language-server-lifecycle: Auto Layout has few turns, and no line ends in the self loop of `starting` or moves its label (issue 1037)", async () => {
+    const r = parseDiagram(readFileSync(join(root, "states/language-server-lifecycle.sysmld"), "utf8"));
+    if (!r.ok) throw new Error("unreadable");
+    const vm0 = buildViewModel(r.doc, resolveDiagram(r.doc, ix), ix, undefined, ids);
+    const vm: ViewModel = { ...vm0, nodes: vm0.nodes.map(({ geometry: _g, ...n }) => n), edges: vm0.edges.map(({ points: _p, ...e }) => e) };
+    const l = await wholeLayout(vm, new Map(), new Set(), elk, arialMeasure);
+    // 38 turns and 10 crossings with the layout engine's lines.
+    expect(l.bar.turns).toBeLessThanOrEqual(23);
+    expect(l.bar.crossings).toBeLessThanOrEqual(6);
+    const pts = new Map(l.edges.map((e) => [e.id, e.points]));
+    for (const self of vm.edges.filter((e) => e.source === e.target)) for (const e of vm.edges) if (e.source !== e.target) expect(routeThroughBox([...pts.get(e.id)!], loopSpace(pts.get(self.id)!)), e.label).toBe(false);
+  }, 60000);
 });
