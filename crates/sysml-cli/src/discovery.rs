@@ -266,8 +266,10 @@ pub fn write_record(
 ) -> std::io::Result<PathBuf> {
     let dir = workspace.join(".sysml");
     fs::create_dir_all(&dir)?;
-    sysml_core::ids::ignore::ensure_ignored(&dir, "server.json");
     let pid = std::process::id();
+    // Both names: a `.gitignore` written by hand may list only the first.
+    sysml_core::ids::ignore::ensure_ignored(&dir, "server.json");
+    sysml_core::ids::ignore::ensure_ignored(&dir, &format!("server.{pid}.json"));
     let ms = now_ms();
     let mut v = json!({
         "pid": pid,
@@ -289,44 +291,67 @@ pub fn write_record(
         v["host"] = json!(h);
     }
     let primary = record_path(workspace);
-    // The record is written under a name of this process and then linked as `server.json`: a
-    // link fails when the file is there, so two servers that start at the same moment cannot
+    // The record is written under a name of this process and then put at `server.json` in a way
+    // that fails when a file is there, so two servers that start at the same moment cannot
     // overwrite each other. The loser keeps the file with its own pid, which every reader
     // (also 0.14.0) lists with `server.json`.
     let own = pid_path(workspace, pid);
-    write_atomic(&own, &v.to_string())?;
+    let text = v.to_string();
+    write_atomic(&own, &text)?;
     for _ in 0..3 {
-        match fs::hard_link(&own, &primary) {
+        match put_new(&own, &primary, &text) {
             Ok(()) => {
                 let _ = fs::remove_file(&own);
                 return Ok(primary);
             }
-            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {
-                let taken = fs::read_to_string(&primary)
-                    .ok()
-                    .and_then(|t| parse(&t))
-                    .is_some_and(|r| r.pid != pid && is_live(&r));
-                if taken {
-                    return Ok(own);
-                }
-                // A stale or own record: remove it and try again (another server may win).
-                let _ = fs::remove_file(&primary);
-            }
-            // No hard links on this file system: the plain way.
-            Err(_) => {
-                let taken = fs::read_to_string(&primary)
-                    .ok()
-                    .and_then(|t| parse(&t))
-                    .is_some_and(|r| r.pid != pid && is_live(&r));
-                if taken {
-                    return Ok(own);
-                }
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => {}
+            // This process keeps its own file, which is found as well.
+            Err(_) => return Ok(own),
+        }
+        let old = match fs::read_to_string(&primary) {
+            Ok(t) => t,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(_) => return Ok(own),
+        };
+        match parse(&old) {
+            // Our own record of before: replaced in one step, so a reader always finds one.
+            Some(r) if identity(&r) == Identity::Same && r.pid == pid => {
                 fs::rename(&own, &primary)?;
                 return Ok(primary);
             }
+            Some(r) if is_live(&r) && r.pid != pid => return Ok(own),
+            // Another server may be writing it.
+            None if young(&primary) => return Ok(own),
+            // A stale one: removed, unless another server has put its record there meanwhile.
+            _ => remove_file(&primary, &old),
         }
     }
     Ok(own)
+}
+
+/// Put the record `own` (its text is `text`) at `to`; `AlreadyExists` when a file is there.
+fn put_new(own: &Path, to: &Path, text: &str) -> std::io::Result<()> {
+    match fs::hard_link(own, to) {
+        Err(e) if e.kind() != std::io::ErrorKind::AlreadyExists => create_new(to, text),
+        r => r,
+    }
+}
+
+/// For a file system without hard links (some network drives): a new file. A reader may meet it
+/// half written, which it takes for a record that is not complete yet.
+fn create_new(to: &Path, text: &str) -> std::io::Result<()> {
+    use std::io::Write;
+    let mut o = fs::OpenOptions::new();
+    o.write(true).create_new(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        o.mode(0o600);
+    }
+    let mut f = o.open(to)?;
+    f.write_all(text.as_bytes()).inspect_err(|_| {
+        let _ = fs::remove_file(to);
+    })
 }
 
 /// What the socket of a record of a running process says.
@@ -455,17 +480,23 @@ fn young(path: &Path) -> bool {
 }
 
 /// Remove a record file whose text is still `text`. A server that starts at this moment may have
-/// put its own record there: that one is put back.
+/// put its own record there: that one is put back, under the name with its pid when `path` has been
+/// taken again.
 fn remove_file(path: &Path, text: &str) {
     let aside = path.with_extension(format!("{}.old", std::process::id()));
     if fs::rename(path, &aside).is_err() {
         return;
     }
-    if fs::read_to_string(&aside).is_ok_and(|t| t != text) && !path.exists() {
-        let _ = fs::rename(&aside, path);
-    } else {
-        let _ = fs::remove_file(&aside);
+    let other = fs::read_to_string(&aside).ok().filter(|t| t != text);
+    if let Some(t) = other {
+        let own = parse(&t).map(|r| path.with_file_name(format!("server.{}.json", r.pid)));
+        if put_new(&aside, path, &t).is_err() {
+            if let Some(own) = own {
+                let _ = fs::rename(&aside, own);
+            }
+        }
     }
+    let _ = fs::remove_file(&aside);
 }
 
 fn remove_record(path: &Path, text: &str, r: &Record) {
@@ -478,10 +509,23 @@ fn remove_record(path: &Path, text: &str, r: &Record) {
 /// that cannot be read yet, are kept and reported as pending. Records whose `workspace` is
 /// another folder (a copied `.sysml/`) are ignored and left in place.
 pub fn scan(workspace: &Path) -> Scan {
+    // A record that goes while the folder is read may only have changed its name (a server that
+    // takes `server.json`): the folder is read again.
+    for _ in 0..3 {
+        if let Some(s) = scan_once(workspace) {
+            return s;
+        }
+    }
+    scan_once(workspace).unwrap_or_default()
+}
+
+/// [`scan`] once; `None` when nothing was found and a record vanished meanwhile.
+fn scan_once(workspace: &Path) -> Option<Scan> {
     let mut out = Scan::default();
+    let mut vanished = false;
     let here = canon(workspace);
     let Ok(rd) = fs::read_dir(workspace.join(".sysml")) else {
-        return out;
+        return Some(out);
     };
     for e in rd.flatten() {
         let name = e.file_name().to_string_lossy().to_string();
@@ -491,7 +535,10 @@ pub fn scan(workspace: &Path) -> Scan {
         let path = e.path();
         let text = match fs::read_to_string(&path) {
             Ok(t) => t,
-            Err(err) if err.kind() == std::io::ErrorKind::NotFound => continue,
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {
+                vanished = true;
+                continue;
+            }
             // Locked while it is replaced (Windows): not a reason to delete it.
             Err(err) => {
                 out.pending.push(Pending {
@@ -541,8 +588,9 @@ pub fn scan(workspace: &Path) -> Scan {
         }
     }
     out.live.sort_by_key(|r| r.pid);
+    // Both names of one server, while it changes from the one to the other.
     out.live.dedup_by_key(|r| r.pid);
-    out
+    (!vanished || !out.live.is_empty()).then_some(out)
 }
 
 /// The records of servers that answer.
@@ -641,7 +689,7 @@ fn not_answering(why: &str) -> String {
 /// What `sysml server status` and `sysml mcp status` say when no server answers.
 pub fn no_live_note(s: &Scan) -> String {
     if s.pending.is_empty() {
-        return NO_SERVER_NOTE.to_string();
+        return elsewhere_text(s).map_or(NO_SERVER_NOTE.to_string(), |n| format!("Note: {n}"));
     }
     let why: Vec<String> = s.pending.iter().map(Pending::describe).collect();
     not_answering(&why.join("; "))
@@ -953,7 +1001,11 @@ mod late_server_tests {
         patch(&d, json!({ "host": "a-container", "processStart": 1 }));
         let n = elsewhere_note(&d).expect("a note");
         assert!(n.contains("server.json") && n.contains("behind it"), "{n}");
-        // A server that answers makes the note unnecessary.
+        // `sysml server status` says it too.
+        assert!(no_live_note(&scan(&d)).contains("other side of WSL"));
+        // A server of this side that answers makes the note unnecessary.
+        write_record(&d, "stdio", None).unwrap();
+        assert_eq!(elsewhere_note(&d), None);
         let _ = fs::remove_dir_all(&d);
     }
 
@@ -976,6 +1028,32 @@ mod late_server_tests {
         let path = write_record(&d, "stdio", None).unwrap();
         assert_eq!(path, primary);
         assert!(!pid_path(&d, std::process::id()).exists());
+        // Written again (the folders of the window changed): still one file with one record.
+        assert_eq!(write_record(&d, "stdio", Some("x")).unwrap(), primary);
+        assert!(fs::read_to_string(&primary)
+            .unwrap()
+            .contains("\"socket\":\"x\""));
+        assert!(!pid_path(&d, std::process::id()).exists());
+        let _ = fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn a_name_that_is_taken_is_never_overwritten() {
+        let d = dir("swap2");
+        let rec = record(&d, std::process::id(), now_ms(), None);
+        let text = fs::read_to_string(&rec).unwrap();
+        let aside = d.join(".sysml/aside");
+        fs::rename(&rec, &aside).unwrap();
+        fs::write(&rec, "third").unwrap();
+        assert_eq!(
+            put_new(&aside, &rec, &text).unwrap_err().kind(),
+            std::io::ErrorKind::AlreadyExists
+        );
+        assert_eq!(
+            create_new(&rec, &text).unwrap_err().kind(),
+            std::io::ErrorKind::AlreadyExists
+        );
+        assert_eq!(fs::read_to_string(&rec).unwrap(), "third");
         let _ = fs::remove_dir_all(&d);
     }
 

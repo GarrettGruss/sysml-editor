@@ -285,7 +285,7 @@ package ReqCli {
             }
         }
         requirement <'CLI-15'> OtherSideNoted {
-            doc /* WHEN only the record of a server on the other side of WSL or in a container lies in the project, a command or `sysml mcp` SHALL work on the files, and the answer SHALL carry a note that an edit may land behind an open editor: `note` of the JSON envelope, `Note:` in the text of a tool answer. */
+            doc /* WHEN only the record of a server on the other side of WSL or in a container lies in the project or a folder above it, a command that writes and `sysml mcp` SHALL work on the files and SHALL say that an edit may land behind an open editor: in `note` of the JSON envelope, and in a content item of its own in the first tool answer. */
             @StatusInfo { status = StatusKind::done; }
             @Rationale { text = "A refusal would lock out a user in a container with an old record of another machine; a note only on stderr is not seen through MCP (#1079)."; }
             verification <'CLI-15.1'> CommandAnswer {
@@ -297,7 +297,7 @@ package ReqCli {
                 }
             }
             verification <'CLI-15.2'> ToolAnswer {
-                doc /* WHEN `sysml_create_element` is called through `sysml mcp` beside such a record THEN the text of the answer ends with the note */
+                doc /* WHEN `sysml_create_element` is called through `sysml mcp` beside such a record THEN the answer has the note as a second content item, its text is unchanged, and the next answer has no note */
                 @VerificationMethod { kind = VerificationMethodKind::test; }
                 @CodeRef { path = "crates/sysml-cli/tests/mcp_server.rs"; symbol = "the_answer_says_that_a_server_on_the_other_side_was_not_asked"; 'language' = "rust"; }
                 objective {
@@ -306,7 +306,7 @@ package ReqCli {
             }
         }
         requirement <'CLI-16'> RecordsDoNotCollide {
-            doc /* A server SHALL write its record without overwriting that of another live server: when `server.json` is taken it keeps its own file `server.<pid>.json`, and two servers that start at the same moment SHALL both be found. */
+            doc /* A server SHALL write its record without overwriting that of another live server: when `server.json` is taken it keeps its own file `server.<pid>.json`. Servers that start at the same moment SHALL all be found. */
             @StatusInfo { status = StatusKind::done; }
             @Rationale { text = "Two servers that start together could overwrite each other's record, and one editor was then worked behind (#1079)."; }
             verification <'CLI-16.1'> LiveRecordKept {
@@ -321,6 +321,14 @@ package ReqCli {
                 doc /* WHEN `server.json` holds the record of a dead process THEN a new server takes `server.json` and leaves no file of its own beside it */
                 @VerificationMethod { kind = VerificationMethodKind::test; }
                 @CodeRef { path = "crates/sysml-cli/src/discovery.rs"; symbol = "a_second_server_never_overwrites_the_record_of_a_live_one"; 'language' = "rust"; }
+                objective {
+                    verify RecordsDoNotCollide;
+                }
+            }
+            verification <'CLI-16.3'> StartTogether {
+                doc /* WHEN four servers start together beside the record of a dead one THEN `sysml server status` lists all four, and no record is left after they end together */
+                @VerificationMethod { kind = VerificationMethodKind::test; }
+                @CodeRef { path = "crates/sysml-cli/tests/mcp_server.rs"; symbol = "servers_that_start_together_are_all_found_and_leave_nothing"; 'language' = "rust"; }
                 objective {
                     verify RecordsDoNotCollide;
                 }

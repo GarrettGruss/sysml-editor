@@ -78,7 +78,7 @@
         "data": { "type": "object" },
         "diagnostics": { "type": "array", "items": { "$ref": "#/$defs/Diagnostic" } },
         "error": { "type": "string", "description": "Present when exitCode is 2, 3 or 4." },
-        "note": { "type": "string", "description": "Present when a command worked on the files although a record of a SysML server on the other side of WSL or in a container lies in the project: the editor of that server may be open, so the edit may land behind it." }
+        "note": { "type": "string", "description": "Present when a command that writes worked on the files although a record of a SysML server on the other side of WSL or in a container lies in the project: the editor of that server may be open, so the edit may land behind it." }
       },
       "examples": [
         { "schemaVersion": "1.0", "cliVersion": "0.9.0", "command": "validate", "ok": true, "exitCode": 0, "data": { "files": 12, "summary": { "errors": 0, "warnings": 0 } }, "diagnostics": [] }

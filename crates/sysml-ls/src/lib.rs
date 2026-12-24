@@ -99,7 +99,7 @@ impl Records {
         let new = f(roots, self.socket.as_deref());
         for old in &self.files {
             if !new.contains(old) {
-                let _ = std::fs::remove_file(old);
+                remove_own(old);
             }
         }
         self.files = new;
@@ -107,8 +107,19 @@ impl Records {
 
     fn clear(&mut self) {
         for r in self.files.drain(..) {
-            let _ = std::fs::remove_file(r);
+            remove_own(&r);
         }
+    }
+}
+
+/// Remove a record of this process. One that another server has written there stays (#1079).
+fn remove_own(path: &std::path::Path) {
+    let pid = std::fs::read_to_string(path)
+        .ok()
+        .and_then(|t| serde_json::from_str::<serde_json::Value>(&t).ok())
+        .and_then(|v| v["pid"].as_u64());
+    if pid.is_none_or(|p| p == u64::from(std::process::id())) {
+        let _ = std::fs::remove_file(path);
     }
 }
 

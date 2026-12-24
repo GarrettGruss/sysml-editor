@@ -43,9 +43,10 @@ pub(crate) fn refused(reason: String) -> Outcome {
 }
 
 /// The workspace root whose server to use: the nearest ancestor of `ws` (itself included) that
-/// has a live discovery record, so a subfolder of an open workspace reaches its server.
+/// has a live discovery record (else one of a server on the other side of WSL or a container), so a subfolder of an open workspace reaches its server.
 pub(crate) fn server_root(ws: &Path) -> PathBuf {
     let ws = crate::headless::canon(ws).unwrap_or_else(|_| ws.to_path_buf());
+    let mut other_side = None;
     for dir in ws.ancestors() {
         // A server does not read hidden, `node_modules` and `target` folders (a worktree in
         // `.claude/`, say), so it does not serve a folder in one.
@@ -57,8 +58,12 @@ pub(crate) fn server_root(ws: &Path) -> PathBuf {
         if !found.live.is_empty() || !found.pending.is_empty() {
             return dir.to_path_buf();
         }
+        if other_side.is_none() && !found.elsewhere.is_empty() {
+            other_side = Some(dir.to_path_buf());
+        }
     }
-    ws
+    // No server here: the folder of a record of the other side, so that its note is given (#1079).
+    other_side.unwrap_or(ws)
 }
 
 /// Changes of a plan the server returned (its JSON form), in the shape of the headless dry run.

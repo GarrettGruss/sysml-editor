@@ -4,6 +4,7 @@
 
 use std::io::{Error, Read, Result, Write};
 use std::ptr::{null, null_mut};
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Arc;
 use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::Security::Authorization::*;
@@ -26,16 +27,35 @@ impl Drop for Inner {
     }
 }
 
-/// One end of a pipe; clones share the handle.
+/// One end of a pipe; clones share the handle and the time limit (ms, `INFINITE` for none).
 #[derive(Clone)]
-pub struct Pipe(Arc<Inner>);
+pub struct Pipe(Arc<Inner>, Arc<AtomicU32>);
+
+impl Pipe {
+    fn new(h: HANDLE) -> Pipe {
+        Pipe(Arc::new(Inner(h)), Arc::new(AtomicU32::new(INFINITE)))
+    }
+
+    /// How long one read or write may take from now on, in every clone; `None`: no limit. One that
+    /// takes longer is cancelled and fails with `TimedOut`; the pipe can still be used.
+    pub fn set_timeout(&self, limit: Option<std::time::Duration>) {
+        let ms = limit.map_or(INFINITE, |d| {
+            u32::try_from(d.as_millis()).map_or(INFINITE - 1, |n| n.min(INFINITE - 1))
+        });
+        self.1.store(ms, Ordering::Relaxed);
+    }
+
+    fn limit(&self) -> u32 {
+        self.1.load(Ordering::Relaxed)
+    }
+}
 
 fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(Some(0)).collect()
 }
 
-/// Run an overlapped call and wait for it; `Ok(bytes)`.
-fn overlapped(h: HANDLE, call: impl FnOnce(*mut OVERLAPPED) -> BOOL) -> Result<u32> {
+/// Run an overlapped call and wait for it, at most `limit` ms; `Ok(bytes)`.
+fn overlapped(h: HANDLE, limit: u32, call: impl FnOnce(*mut OVERLAPPED) -> BOOL) -> Result<u32> {
     // SAFETY: the OVERLAPPED and its event outlive the wait below.
     unsafe {
         let ev = CreateEventW(null(), 1, 0, null());
@@ -49,8 +69,20 @@ fn overlapped(h: HANDLE, call: impl FnOnce(*mut OVERLAPPED) -> BOOL) -> Result<u
         if call(&mut ov) == 0 {
             let e = GetLastError();
             if e == ERROR_IO_PENDING {
+                let late = limit != INFINITE && WaitForSingleObject(ev, limit) == WAIT_TIMEOUT;
+                if late {
+                    // The wait below ends when the call is cancelled, or was done just before:
+                    // the system does not touch the OVERLAPPED and the buffer after it.
+                    CancelIoEx(h, &ov);
+                }
                 if GetOverlappedResult(h, &ov, &mut n, 1) == 0 {
-                    res = Err(Error::last_os_error());
+                    let e = Error::last_os_error();
+                    let cancelled = e.raw_os_error() == Some(ERROR_OPERATION_ABORTED as i32);
+                    res = Err(if late && cancelled {
+                        std::io::ErrorKind::TimedOut.into()
+                    } else {
+                        e
+                    });
                 }
             } else {
                 res = Err(Error::from_raw_os_error(e as i32));
@@ -69,7 +101,7 @@ impl Read for Pipe {
         let len = buf.len().min(u32::MAX as usize) as u32;
         let p = buf.as_mut_ptr();
         // SAFETY: `buf` stays valid until the read completes.
-        match overlapped(h, |ov| unsafe {
+        match overlapped(h, self.limit(), |ov| unsafe {
             ReadFile(h, p.cast(), len, null_mut(), ov)
         }) {
             Ok(n) => Ok(n as usize),
@@ -85,7 +117,7 @@ impl Write for Pipe {
         let len = buf.len().min(u32::MAX as usize) as u32;
         let p = buf.as_ptr();
         // SAFETY: `buf` stays valid until the write completes.
-        overlapped(h, |ov| unsafe {
+        overlapped(h, self.limit(), |ov| unsafe {
             WriteFile(h, p.cast(), len, null_mut(), ov)
         })
         .map(|n| n as usize)
@@ -113,7 +145,7 @@ pub fn connect(path: &str, server_pid: Option<u32>) -> Result<Pipe> {
             )
         };
         if h != INVALID_HANDLE_VALUE {
-            let pipe = Pipe(Arc::new(Inner(h)));
+            let pipe = Pipe::new(h);
             if let Some(want) = server_pid {
                 let mut got = 0u32;
                 // SAFETY: `h` is a live pipe handle.
@@ -258,7 +290,7 @@ impl Server {
         if h == INVALID_HANDLE_VALUE {
             return Err(Error::last_os_error());
         }
-        Ok(Pipe(Arc::new(Inner(h))))
+        Ok(Pipe::new(h))
     }
 
     /// Wait for the next client. A client that vanishes while connecting (a liveness probe)
@@ -270,7 +302,7 @@ impl Server {
                 None => self.instance(false)?,
             };
             let h = pipe.0 .0;
-            let connected = match overlapped(h, |ov| unsafe { ConnectNamedPipe(h, ov) }) {
+            let connected = match overlapped(h, INFINITE, |ov| unsafe { ConnectNamedPipe(h, ov) }) {
                 Ok(_) => true,
                 Err(e) => e.raw_os_error() == Some(ERROR_PIPE_CONNECTED as i32),
             };
@@ -305,5 +337,39 @@ pub fn process_info(pid: u32) -> Option<(bool, Option<u64>)> {
         let start = (GetProcessTimes(h.0, &mut created, &mut x, &mut y, &mut z) != 0)
             .then(|| (u64::from(created.dwHighDateTime) << 32) | u64::from(created.dwLowDateTime));
         Some((running, start))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::ErrorKind::TimedOut;
+    use std::time::Duration;
+
+    /// #1079: a server that was suspended takes the connection and then neither reads nor answers.
+    #[test]
+    fn a_read_and_a_write_end_at_the_time_limit_and_the_pipe_stays_usable() {
+        let mut server = Server::bind().unwrap();
+        let mut client = connect(&server.path, Some(std::process::id())).unwrap();
+        let mut served = server.accept().unwrap();
+        client.set_timeout(Some(Duration::from_millis(200)));
+        let mut buf = [0u8; 8];
+        assert_eq!(client.read(&mut buf).unwrap_err().kind(), TimedOut);
+        // The cancelled read took nothing: what comes later is read whole.
+        served.write_all(b"late").unwrap();
+        assert_eq!(client.read(&mut buf).unwrap(), 4);
+        assert_eq!(&buf[..4], b"late");
+        // More than the buffers of the pipe hold, and nobody reads.
+        let big = vec![0u8; 4 << 20];
+        assert_eq!(client.clone().write_all(&big).unwrap_err().kind(), TimedOut);
+        // Without a limit a slow answer is waited for.
+        client.set_timeout(None);
+        let t = std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(500));
+            served.write_all(b"slow").unwrap();
+            served
+        });
+        assert_eq!(client.read(&mut buf).unwrap(), 4);
+        drop(t.join().unwrap());
     }
 }
