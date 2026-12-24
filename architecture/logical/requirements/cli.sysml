@@ -21,15 +21,20 @@ package ReqCli {
             }
         }
         requirement <'CLI-02'> MachineReadableOutput {
-            doc /* With `--format json` each command SHALL print exactly one JSON object on stdout that validates against `schemas/cli.schema.json`, and SHALL print logs only to stderr. */
+            doc /* With `--format json` each command SHALL print exactly one JSON object on stdout that validates against the CLI schema, and SHALL print logs only to stderr. */
+            @StatusInfo { status = StatusKind::done; }
             verification <'CLI-02.1'> Envelope {
                 doc /* WHEN any command runs with `--format json` THEN stdout holds an object with `schemaVersion`, `command`, `ok`, `data` and `diagnostics` */
+                @VerificationMethod { kind = VerificationMethodKind::test; }
+                @CodeRef { path = "crates/sysml-cli/tests/cli.rs"; symbol = "every_command_answer_validates_against_the_schema"; 'language' = "rust"; }
                 objective {
                     verify MachineReadableOutput;
                 }
             }
             verification <'CLI-02.2'> CISchemaCheck {
                 doc /* WHEN the CLI test suite runs THEN each command's output is validated against its schema definition and a failure fails the build */
+                @VerificationMethod { kind = VerificationMethodKind::test; }
+                @CodeRef { path = "crates/sysml-cli/tests/cli.rs"; symbol = "every_command_answer_validates_against_the_schema"; 'language' = "rust"; }
                 objective {
                     verify MachineReadableOutput;
                 }
@@ -120,15 +125,22 @@ package ReqCli {
             }
         }
         requirement <'CLI-07'> CLIOutputEqualsMCPOutput {
-            doc /* With `--format json`, `data` of `rename`, `delete`, `set`, `relate` and `tool` SHALL equal the matching MCP tool's output. `query`, `create` and `validate` SHALL return the CLI-defined result objects in `schemas/cli.schema.json`, reporting the same elements, edits and diagnostics as the tools they compose. The CLI SHALL apply the same validation and refusal rules as the tool. */
+            doc /* With `--format json`, `data` of `rename`, `delete`, `set`, `relate` and `tool` SHALL equal the matching MCP tool's output. `query`, `create` and `validate` SHALL return the CLI-defined result objects in the CLI schema, reporting the same elements, edits and diagnostics as the tools they compose. The CLI SHALL apply the same validation and refusal rules as the tool. */
+            @StatusInfo { status = StatusKind::open; }
+            @Issue { text = "#1066"; }
+            @Rationale { text = "An agent that uses `sysml query` and the MCP get-element tool gets two names for the kind and a line that is off by one."; }
             verification <'CLI-07.1'> EqualData {
                 doc /* WHEN `sysml rename --format json` and the MCP rename tool run on the same model THEN `data` equals the tool output */
+                @VerificationMethod { kind = VerificationMethodKind::test; }
+                @CodeRef { path = "crates/sysml-cli/tests/parity.rs"; symbol = "verbs_write_what_the_mcp_tool_writes"; 'language' = "rust"; }
                 objective {
                     verify CLIOutputEqualsMCPOutput;
                 }
             }
             verification <'CLI-07.2'> SameFacts {
                 doc /* WHEN `sysml query --qualified-name Vehicle::engine --format json` and the MCP get-element tool run on the same model THEN the element, kind and range they report are identical */
+                @StatusInfo { status = StatusKind::open; }
+                @Issue { text = "#1066"; }
                 objective {
                     verify CLIOutputEqualsMCPOutput;
                 }
@@ -165,15 +177,20 @@ package ReqCli {
             }
         }
         requirement <'CLI-10'> HelpWithExamples {
-            doc /* Every command and subcommand's `-h`/`--help` output SHALL end with an `Examples` section of two or three runnable examples, in the style of the Azure CLI. Each example has a one-line description followed by the command. Examples SHALL use only the documented flags and SHALL include at least one `--format json` example where the command produces data. The examples SHALL also be published in `schemas/cli.schema.json`, so agents can read them without running the CLI. */
+            doc /* Every command and subcommand's `-h`/`--help` output SHALL end with an `Examples` section of two or three runnable examples, in the style of the Azure CLI. Each example has a one-line description followed by the command. Examples SHALL use only the documented flags and SHALL include at least one `--format json` example where the command produces data. The examples SHALL also be published in the CLI schema, so agents can read them without running the CLI. */
+            @StatusInfo { status = StatusKind::done; }
             verification <'CLI-10.1'> HelpShowsExamples {
                 doc /* WHEN a user runs `sysml query -h` THEN the output ends with an `Examples` section holding two or three described, runnable `sysml query` commands, at least one with `--format json` */
+                @VerificationMethod { kind = VerificationMethodKind::test; }
+                @CodeRef { path = "crates/sysml-cli/tests/cli.rs"; symbol = "help_ends_with_examples"; 'language' = "rust"; }
                 objective {
                     verify HelpWithExamples;
                 }
             }
             verification <'CLI-10.2'> ExamplesStayValid {
                 doc /* WHEN the CLI test suite runs THEN every example in every help text is parsed against the command's flags and fails the build if it uses an unknown command or flag */
+                @VerificationMethod { kind = VerificationMethodKind::test; }
+                @CodeRef { path = "crates/sysml-cli/src/help.rs"; symbol = "every_command_has_parsable_examples_with_json_where_data_is_returned"; 'language' = "rust"; }
                 objective {
                     verify HelpWithExamples;
                 }
@@ -204,12 +221,21 @@ package ReqCli {
             }
         }
     }
+    item cliSchema : Artifact {
+        doc /* The exact form of what `sysml` prints with `--format json`: the envelope, the diagnostic, the result of each command and the usage and examples of each command. */
+        attribute :>> path = "cli/cli.schema.json";
+        attribute :>> role = ArtifactRole::contract;
+        attribute :>> format = "json-schema";
+        @StatusInfo { status = StatusKind::done; }
+    }
+    dependency from CliCapability::MachineReadableOutput to cliSchema;
+    dependency from CliCapability::CLIOutputEqualsMCPOutput to cliSchema;
+    dependency from CliCapability::HelpWithExamples to cliSchema;
     // The requirement lists every command of the program, which are split over eight leaves of the Cli subsystem; the subsystem is the honest unit.
     // evidence when moved: crates/sysml-cli/src/commands.rs `run` (Command enum in args.rs and run() in commands.rs)
     satisfy CliCapability::CLICommands by CliStructure::Cli;
     // evidence when moved: crates/sysml-ls/src/documents.rs `model_documents` (sysml model documents: the snapshot without a running server)
     satisfy CliCapability::CLICommands by LanguageServerStructure::DocumentsSnapshot;
-    // evidence when moved: crates/sysml-cli/src/envelope.rs `build` (envelope / EXIT_* ; schemas/cli.schema.json)
     satisfy CliCapability::MachineReadableOutput by CliStructure::Dispatch;
     // evidence when moved: crates/sysml-cli/src/commands.rs `validate` (diagnostics JSON ("severity", range) in validate)
     satisfy CliCapability::DiagnosticObject by CliStructure::Dispatch;
@@ -225,9 +251,7 @@ package ReqCli {
     satisfy CliCapability::CLIAsTheAgentInterfaceForModelWork by CliStructure::ModelVerbs;
     // evidence when moved: crates/sysml-cli/src/headless.rs `load` (load and apply on disk without a server)
     satisfy CliCapability::CLIAsTheAgentInterfaceForModelWork by CliStructure::HeadlessAccess;
-    // evidence when moved: crates/sysml-cli/src/verbs.rs `tool` (verbs compose the same tool and print its output)
     satisfy CliCapability::CLIOutputEqualsMCPOutput by CliStructure::ModelVerbs;
-    // evidence when moved: crates/sysml-core/src/tools/mod.rs `call` (the tool that the verbs compose)
     satisfy CliCapability::CLIOutputEqualsMCPOutput by RustCoreEditStructure::ToolDispatch;
     // evidence when moved: crates/sysml-cli/src/discovery.rs `live_records` (select (pid, prefer_dev, listing) and live_records)
     satisfy CliCapability::ExplicitServerSelection by CliStructure::HeadlessAccess;
@@ -237,7 +261,6 @@ package ReqCli {
     satisfy CliCapability::ServerStatusListing by CliStructure::ServerCommands;
     // evidence when moved: crates/sysml-cli/src/mcp.rs `install` (mcp status)
     satisfy CliCapability::ServerStatusListing by McpServerStructure::SysmlMcpCommand;
-    // evidence when moved: crates/sysml-cli/src/help.rs `examples` (Examples section from HelpExamples); schemas/cli.schema.json `HelpExamples` ($defs/HelpExamples)
     satisfy CliCapability::HelpWithExamples by CliStructure::Dispatch;
     // evidence when moved: crates/sysml-cli/src/check_cmd.rs `run` (sysml check)
     satisfy CliCapability::CheckCommand by CliStructure::CheckAndFormat;
