@@ -58,7 +58,7 @@ package DiagramWebviewStructure {
 
     #Leaf part def AutoLayout {
         doc /* Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views. */
-        @Owns { glob = "src/webview/diagram/{layout,layout-groups,layout-lines,layout-score,layout-size,layout-strategies,auto-layout,sequence-layout,selection-layout,group-placement}.ts"; }
+        @Owns { glob = "src/webview/diagram/{layout,layout-groups,layout-lines,layout-score,layout-size,layout-strategies,auto-layout,route-simplify,sequence-layout,selection-layout,group-placement}.ts"; }
         port layoutCalls : ~LayoutCallsPort;
         port layoutRenderCalls : ~LayoutRenderCallsPort;
         port layoutRoutingCalls : LayoutRoutingCallsPort;
