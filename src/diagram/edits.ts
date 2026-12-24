@@ -112,14 +112,14 @@ export function applyBoxPatches(doc: DiagramDocument, patches: readonly BoxPatch
   const dropped = new Set(extra?.drop ?? []);
   const edges = doc.edges.map((e) => {
     if (!e.points) return e;
-    if (dropped.has(e.id)) { const { points: _p, snap: _s, ...rest } = e; return rest as typeof e; }
+    if (dropped.has(e.id)) { const { points: _p, snap: _s, byHand: _h, ...rest } = e; return rest as typeof e; }
     const p = sent.get(e.id);
     if (p) return { ...e, points: p.map((q) => ({ x: q.x, y: q.y })) };
     const os = absBox(doc.nodes, e.source, vm), ot = absBox(doc.nodes, e.target, vm), ns = absBox(nodes, e.source, vm), nt = absBox(nodes, e.target, vm);
     if (!os || !ot || !ns || !nt || (sameBox(os, ns) && sameBox(ot, nt))) return e;
     const r = adjustRoute(e.points, os, ot, ns, nt);
     if (r) return r.every((q, i) => q.x === e.points![i]?.x && q.y === e.points![i]?.y) && r.length === e.points.length ? e : { ...e, points: r };
-    const { points: _p, snap: _s, ...rest } = e;
+    const { points: _p, snap: _s, byHand: _h, ...rest } = e;
     return rest as typeof e;
   });
   // Derived edges keep their routes in `derivedEdges` (#675): they follow their ends the same way; the ends come from the view model.
@@ -127,7 +127,7 @@ export function applyBoxPatches(doc: DiagramDocument, patches: readonly BoxPatch
   if (derivedEdges) {
     const out: Record<string, DerivedEdgeLayout> = {};
     for (const [id, l] of Object.entries(derivedEdges)) {
-      const drop = (): void => { const { points: _p, snap: _s, ...rest } = l; if (Object.keys(rest).length) out[id] = rest; };
+      const drop = (): void => { const { points: _p, snap: _s, byHand: _h, ...rest } = l; if (Object.keys(rest).length) out[id] = rest; };
       if (!l.points) { out[id] = l; continue; }
       if (dropped.has(id)) { drop(); continue; }
       const p = sent.get(id);
@@ -146,7 +146,7 @@ export function applyBoxPatches(doc: DiagramDocument, patches: readonly BoxPatch
 }
 
 /** Auto-layout: every node gets a new box and every listed edge a new route; routes of other edges are dropped. The nodes in `replaced` lose the mark of a node placed by hand (D217). */
-export function applyAutoLayout(doc: DiagramDocument, boxes: readonly NodeBox[], routes: readonly EdgePoints[], replaced: readonly string[] = [], direction?: "down" | "right" | "left" | "up"): DiagramDocument | undefined {
+export function applyAutoLayout(doc: DiagramDocument, boxes: readonly NodeBox[], routes: readonly EdgePoints[], replaced: readonly string[] = [], direction?: "down" | "right" | "left" | "up", keptRoutes: readonly string[] = []): DiagramDocument | undefined {
   // The direction the layout runs in is stored with it, so that the toolbar and the next layout start from what is drawn (D216).
   const turned = direction ? applyDiagramStyle(doc, { layoutDirection: direction }) : undefined;
   if (turned) doc = turned;
@@ -168,14 +168,18 @@ export function applyAutoLayout(doc: DiagramDocument, boxes: readonly NodeBox[],
   });
   const edges = doc.edges.map((e) => {
     const p = doc.kind === "sequence" ? undefined : pts.get(e.id);
+    // A route the user drew keeps its mark only when the layout kept it (#1073); a route drawn again loses it.
+    const hand = keptRoutes.includes(e.id);
     if (!p) {
       if (e.points === undefined) return e;
       changed = true;
-      const { points: _p, ...rest } = e;
+      const { points: _p, byHand: _h, ...rest } = e;
       return rest as typeof e;
     }
-    if (JSON.stringify(e.points) !== JSON.stringify(p)) changed = true;
-    return { ...e, points: p.map((q) => ({ x: q.x, y: q.y })) };
+    const lost = e.byHand === true && !hand;
+    if (lost || JSON.stringify(e.points) !== JSON.stringify(p)) changed = true;
+    const { byHand: _h, ...plain } = e;
+    return { ...(lost || !hand ? plain : e), points: p.map((q) => ({ x: q.x, y: q.y })) } as typeof e;
   });
   // Derived edges (#675): listed ones get the new route, the others lose theirs, as stored edges do.
   let derivedEdges: Record<string, DerivedEdgeLayout> | undefined;
@@ -184,11 +188,13 @@ export function applyAutoLayout(doc: DiagramDocument, boxes: readonly NodeBox[],
     for (const [id, l] of Object.entries(doc.derivedEdges)) {
       const p = doc.kind === "sequence" ? undefined : pts.get(id);
       if (p) {
-        if (JSON.stringify(l.points) !== JSON.stringify(p)) changed = true;
-        derivedEdges[id] = { ...l, points: p.map((q) => ({ x: q.x, y: q.y })) };
+        const hand = keptRoutes.includes(id);
+        if ((l.byHand === true && !hand) || JSON.stringify(l.points) !== JSON.stringify(p)) changed = true;
+        const { byHand: _h, ...plain } = l;
+        derivedEdges[id] = { ...(hand ? l : plain), points: p.map((q) => ({ x: q.x, y: q.y })) };
       } else if (l.points !== undefined) {
         changed = true;
-        const { points: _p, ...rest } = l;
+        const { points: _p, byHand: _h, ...rest } = l;
         if (Object.keys(rest).length) derivedEdges[id] = rest;
       } else derivedEdges[id] = l;
     }
@@ -230,15 +236,18 @@ const validSnap = (s: unknown): s is NonNullable<EdgePatch["snap"]> => {
 export function applyEdgeLayout(doc: DiagramDocument, patches: readonly EdgePatch[], vm?: ViewModel): DiagramDocument | undefined {
   const byId = new Map(patches.filter((p) => p && typeof p.id === "string").map((p) => [p.id, p] as const));
   let changed = false;
-  const patchItem = <T extends { points?: Point[]; label?: LabelLayout; snap?: EdgeSnaps }>(e: T, p: EdgePatch): T => {
+  const patchItem = <T extends { points?: Point[]; label?: LabelLayout; snap?: EdgeSnaps; byHand?: boolean }>(e: T, p: EdgePatch): T => {
     let next = e;
     if (p.points === null && next.points !== undefined) { const { points: _p, ...rest } = next; next = rest as typeof e; }
+    // The mark that the route is the user's (#1073): set by a hand edit, removed by Reset and by a patch that says so.
+    if ((p.points === null || p.byHand === false) && next.byHand !== undefined) { const { byHand: _h, ...rest } = next; next = rest as typeof e; }
     if (p.snap === null) { if (next.snap !== undefined) { const { snap: _s, ...rest } = next; next = rest as typeof e; } }
     else if (validSnap(p.snap) && JSON.stringify(p.snap) !== JSON.stringify(next.snap)) next = { ...next, snap: { ...(p.snap.src ? { src: { side: p.snap.src.side, index: p.snap.src.index } } : {}), ...(p.snap.tgt ? { tgt: { side: p.snap.tgt.side, index: p.snap.tgt.index } } : {}) } };
     if (p.points !== undefined && p.points !== null && Array.isArray(p.points) && p.points.length >= 2 && p.points.length <= MAX_POINTS && p.points.every((q) => finite(q?.x) && finite(q?.y))) {
       const pts = p.points.map((q) => ({ x: r2(q.x), y: r2(q.y) }));
       if (JSON.stringify(pts) !== JSON.stringify(e.points?.map((q) => ({ x: r2(q.x), y: r2(q.y) })))) next = { ...next, points: pts };
     }
+    if (p.byHand === true && next.points !== undefined && next.byHand !== true) next = { ...next, byHand: true };
     if (p.label === null) {
       if (next.label !== undefined) { const { label: _l, ...rest } = next; next = rest as typeof e; }
     } else if (validLabel(p.label)) {

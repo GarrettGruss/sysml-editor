@@ -76,6 +76,8 @@ export interface RendererCallbacks {
   /** Rows of the Model tree were dropped (their handles). */
   onDropRows(handles: string[], at: { x: number; y: number }): void;
   onModel(intent: ModelIntent): void;
+  /** The edit an open name or description field would make if it were left now; undefined when there is none. The host makes it when the tab is closed (#1059). */
+  onDraft?(intent: ModelIntent | undefined): void;
   suggest(id: string, query: string): Promise<Suggestion[]>;
   /** Open the inside of node `id` (the marker, Enter, the menu); absent: the single selected node. */
   onOpenInside(id?: string): void;
@@ -215,7 +217,7 @@ export class SvgRenderer implements DiagramRenderer {
     };
     this.ia = new Interaction(ihost);
     this.scene = this.ia.scene;
-    this.tools = new Tools(host, { onModel: (i) => cb.onModel(i), suggest: (id, q) => cb.suggest(id, q), chooseTool: (t) => { const was = this.tool; this.setTool(t); if (t) this.sayTool(); else if (was) this.say(keySays.toolOff(this.toolName(was))); }, toggleDescriptions: (show) => cb.onEdit({ kind: "style", descriptions: show }), toggleLegend: (show) => cb.onEdit({ kind: "style", legend: show }), toggleContainment: (show) => cb.onEdit({ kind: "style", containment: show }), toggleQuickHandles: (show) => cb.onEdit({ kind: "style", quickHandles: show }), toggleSequenceContext: (show) => cb.onEdit({ kind: "style", sequenceContext: show }), toggleSwimlanes: (show) => cb.onEdit({ kind: "style", swimlanes: show }), onFrameText: (part, text) => cb.onEdit({ kind: "frameText", part, text }), onStrategy: (strategy) => cb.onNodeCommand("setLayoutStrategy", undefined, [], { strategy }), onGroup: (command, ids, arg) => cb.onNodeCommand(command, ids[0], [...ids], arg), onRelation: (row) => cb.onRelation(row) });
+    this.tools = new Tools(host, { onModel: (i) => cb.onModel(i), suggest: (id, q) => cb.suggest(id, q), chooseTool: (t) => { const was = this.tool; this.setTool(t); if (t) this.sayTool(); else if (was) this.say(keySays.toolOff(this.toolName(was))); }, toggleDescriptions: (show) => cb.onEdit({ kind: "style", descriptions: show }), toggleLegend: (show) => cb.onEdit({ kind: "style", legend: show }), toggleContainment: (show) => cb.onEdit({ kind: "style", containment: show }), toggleQuickHandles: (show) => cb.onEdit({ kind: "style", quickHandles: show }), toggleSequenceContext: (show) => cb.onEdit({ kind: "style", sequenceContext: show }), toggleSwimlanes: (show) => cb.onEdit({ kind: "style", swimlanes: show }), onFrameText: (part, text) => cb.onEdit({ kind: "frameText", part, text }), onStrategy: (strategy) => cb.onNodeCommand("setLayoutStrategy", undefined, [], { strategy }), onGroup: (command, ids, arg) => cb.onNodeCommand(command, ids[0], [...ids], arg), onRelation: (row) => cb.onRelation(row), onResetRoute: (id) => this.resetRoute(id) });
     this.wire();
   }
 
@@ -263,7 +265,7 @@ export class SvgRenderer implements DiagramRenderer {
     // An input for a new element belongs to the ghost, not to a node: a redraw (the host's layout answer, a file change) leaves it open.
     // One on a node stays while that node does.
     const ed = this.editor;
-    if (ed && (ed.purpose === "add" || ed.purpose === "quick" ? false : !(this.editing !== undefined && viewModel.nodes.some((n) => n.id === this.editing)))) this.closeEditor();
+    if (ed && (ed.purpose === "add" || ed.purpose === "quick" ? false : !(this.editing !== undefined && viewModel.nodes.some((n) => n.id === this.editing)))) this.dropEditor();
     const edge = this.selectedEdge !== undefined ? viewModel.edges.find((e) => e.id === this.selectedEdge) : undefined;
     if (!edge) this.selectedEdge = undefined;
     if (!viewModel.context) this.selectedContext = false;
@@ -286,6 +288,8 @@ export class SvgRenderer implements DiagramRenderer {
     else this.tools.setSelection(viewModel, this.selectedContext && viewModel.context ? [viewModel.context.id] : this.ia.selection);
     this.routeFromHandle(known);
     this.followNewNode(knownNodes);
+    // A name field that stays open follows its node to where the new drawing puts it.
+    if (this.editor && this.editor.purpose !== "add" && this.editor.purpose !== "quick") this.placeEditor();
   }
 
   /** The lane box of each node of an Action Flow view with swimlanes (D225); undefined without lanes. */
@@ -1015,8 +1019,16 @@ export class SvgRenderer implements DiagramRenderer {
     return routes.length || drop.length ? { ...edit, ...(routes.length ? { routes } : {}), ...(drop.length ? { drop } : {}) } : edit;
   }
 
+  /** Reset Route (#1073): the line is routed automatically again and loses its mark (Properties and the line menu). */
+  private resetRoute(id: string): void {
+    this.pendingRoutes.delete(id);
+    this.overrides.delete(id);
+    this.cb.onEdit({ kind: "edgeLayout", label: "Reset", edges: [{ id, points: null, label: null, snap: null, byHand: false }] });
+  }
+
   private emitEdge(label: "Route" | "Label" | "Reset", patch: EdgePatch): void {
-    this.cb.onEdit({ kind: "edgeLayout", label, edges: [patch] });
+    // A route edit is a hand edit: the route is marked as the user's, so Auto Layout keeps it (#1073). A new line's first route is not.
+    this.cb.onEdit({ kind: "edgeLayout", label, edges: [label === "Route" && patch.byHand === undefined ? { ...patch, byHand: true } : patch] });
   }
 
   /** Press on a line, its handles or its label: starts a route or label gesture. Returns whether the press was used. */
@@ -1105,6 +1117,8 @@ export class SvgRenderer implements DiagramRenderer {
     if (g.moved && g.out) {
       if (g.kind === "seg" || g.kind === "bend") {
         const points = g.out.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 }));
+        // A drag that came back to where it began changed nothing: no edit, and no mark of a route drawn by hand (#1073).
+        if (samePoints(points, g.base)) { this.overrides.clear(); this.repaint(); return; }
         this.pendingRoutes.set(g.id, points);
         this.emitEdge("Route", { id: g.id, points, ...this.snapPatch(g) });
       }
@@ -1514,7 +1528,7 @@ export class SvgRenderer implements DiagramRenderer {
     const e = this.editor;
     if (!e) return;
     const a = e.currentAnchor();
-    if (!a) { this.closeEditor(); return; }
+    if (!a) { this.dropEditor(); return; }
     const r = this.svg.getBoundingClientRect();
     e.moveTo(r.left + this.view.x + a.x * this.view.k, r.top + this.view.y + a.y * this.view.k);
   }
@@ -1527,7 +1541,9 @@ export class SvgRenderer implements DiagramRenderer {
     try { this.selectNodes(ids); } finally { this.hostSelecting = false; }
     if (reveal) this.revealIds(ids);
     if (!focus) return;
-    this.svg.focus({ preventScroll: true });
+    // A field the user is typing in keeps the focus, with its text and cursor: a selection that arrives meanwhile would blur the
+    // field and save or close it.
+    if (!document.activeElement?.closest(".inline-wrap")) this.svg.focus({ preventScroll: true });
     // The user is taken here (Open Inside, Go Up, a row of Properties): say where. A selection that only follows another view is not said (D195).
     if (this.vm) announcer().settle(selectionAnnouncement(this.vm, this.itemOrder(), ids));
   }
@@ -2546,7 +2562,7 @@ export class SvgRenderer implements DiagramRenderer {
       ...(this.reconnectable(id) ? [{ label: "Reconnect Source", action: "mode:reconnectSource" as const }, { label: "Reconnect Target", action: "mode:reconnectTarget" as const }] : []),
       ...(this.routeOf(id) ? [{ label: "Bend", action: "mode:bend" as const }, { label: "Add Bend", action: "addBend" as const }] : []),
       ...(label ? [{ label: "Move Label", action: "mode:moveLabel" as const }, { label: "Resize Label", action: "mode:resizeLabel" as const }, ...(label.layout ? [{ label: "Reset Label Position and Size", action: "labelReset" as const }] : []), { label: "Wrap Text", action: "labelWrap" as const, checked: label.layout?.wrap !== false }] : []),
-      ...(placed ? [{ label: "Reset Position", action: "resetPosition" as const }] : []),
+      ...(placed ? [{ label: "Reset Route", action: "resetPosition" as const }] : []),
       ...(e.derived ? [] : [{ label: "Remove from Diagram", action: "remove" as const }]),
       ...(modelEditable ? [{ label: "Delete from Model\u2026", action: "deleteModel" as const }] : []),
     ];
@@ -2576,7 +2592,7 @@ export class SvgRenderer implements DiagramRenderer {
         if (l && action === "labelReset" && l.layout) this.emitEdge("Label", { id, label: null });
         else if (l && action === "labelWrap") this.emitEdge("Label", { id, label: toggleWrap(l.layout, l.box, l.pts) });
       } else if (action === "deleteModel") this.cb.onModel({ kind: "deleteFromModel", ids: [id] });
-      else if (action === "resetPosition") { this.pendingRoutes.delete(id); this.overrides.delete(id); this.cb.onEdit({ kind: "edgeLayout", label: "Reset", edges: [{ id, points: null, label: null, snap: null }] }); }
+      else if (action === "resetPosition") this.resetRoute(id);
       else if (action === "remove") { this.selectedEdge = undefined; this.cb.onEdit({ kind: "remove", ids: [id] }); }
       return;
     }
@@ -2746,8 +2762,10 @@ export class SvgRenderer implements DiagramRenderer {
     const res = moveEndToSnap(r.pts, atStart, { shape: n.shape, box: atStart ? r.src : r.tgt }, atStart ? r.tgt : r.src, p);
     if (!res) { this.tools.notice("That line cannot be drawn as a simple orthogonal route there; it keeps its computed route."); return; }
     const points = res.pts.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 }));
+    // The end was on that snap point already: it is held there, but the route is not the user's for that (#1073).
+    const same = samePoints(points, r.pts);
     this.pendingRoutes.set(id, points);
-    this.emitEdge("Route", { id, points, snap: { ...e.snap, [atStart ? "src" : "tgt"]: res.snap } });
+    this.emitEdge("Route", { id, points, ...(same ? { byHand: e.byHand === true } : {}), snap: { ...e.snap, [atStart ? "src" : "tgt"]: res.snap } });
   }
 
   /** The press of a second click while a line waits for its target. */
@@ -2974,7 +2992,7 @@ export class SvgRenderer implements DiagramRenderer {
     const src = this.scene.get(pend.source)?.abs, tgt = this.scene.get(pend.target)?.abs;
     if (!src || !tgt) return;
     const pts = ghostRoute(src, pend.side, { x: tgt.x + tgt.w / 2, y: tgt.y + tgt.h / 2 }, tgt);
-    this.emitEdge("Route", { id: e.id, points: pts.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 })) });
+    this.emitEdge("Route", { id: e.id, byHand: false, points: pts.map((q) => ({ x: Math.round(q.x * 100) / 100, y: Math.round(q.y * 100) / 100 })) });
   }
 
   /**
@@ -3108,11 +3126,35 @@ export class SvgRenderer implements DiagramRenderer {
     return out + this.ghostNodeSvg(o);
   }
 
+  /** Something else takes the place of the open field: a changed name or description is saved, as by a click elsewhere. */
   private closeEditor(): void {
     const e = this.editor;
     this.editor = undefined;
-    e?.dispose();
+    if (e?.purpose === "rename" || e?.purpose === "doc") e.leave();
+    else e?.dispose();
     if (e?.purpose === "add" && this.pg?.placed) { this.pg = undefined; this.repaintOverlay(); }
+  }
+
+  /** What the field is on has gone: its text cannot be saved, and the user is told. */
+  private dropEditor(): void {
+    const e = this.editor;
+    if (!e) return;
+    const lost = e.changed && (e.purpose === "rename" || e.purpose === "doc") ? e.value : undefined;
+    this.editor = undefined;
+    e.dispose();
+    if (lost !== undefined) this.tools.notice(`The element is no longer on the diagram, so what you typed was not saved: ${lost}`);
+    this.canvasFocus();
+  }
+
+  /** A field has ended: the canvas takes the focus, unless the user has put it elsewhere (Properties, a button). */
+  private canvasFocus(): void {
+    if (document.activeElement === null || document.activeElement === document.body) this.svg.focus({ preventScroll: true });
+  }
+
+  /** The field `e` has been saved or cancelled; another one may be open by now. */
+  private endEditor(e: InlineInput): void {
+    if (this.editor === e) this.editor = undefined;
+    this.canvasFocus();
   }
 
   /** A name for the ghost before the host has been asked: the next free one among the names on the diagram. */
@@ -3197,7 +3239,8 @@ export class SvgRenderer implements DiagramRenderer {
     this.editing = id;
     const r = this.svg.getBoundingClientRect();
     const top = box.y + (n.keyword ? 18 : 3);
-    this.editor = new InlineInput({
+    const edit = (v: string): ModelIntent | undefined => (v.trim() !== "" && v !== original ? { kind: "rename", id, name: v } : undefined);
+    const ed: InlineInput = new InlineInput({
       left: r.left + this.view.x + (box.x + 4) * this.view.k, top: r.top + this.view.y + top * this.view.k, width: Math.max(90, (box.w - 8) * this.view.k), anchor: { x: box.x + 4, y: top },
       anchorNow: () => { const b = this.scene.get(id)?.abs; const nn = this.vm?.nodes.find((x) => x.id === id); return b && nn ? { x: b.x + 4, y: b.y + (nn.keyword ? 18 : 3) } : undefined; },
       value: original, purpose: "rename", label: `Rename ${original}`,
@@ -3211,9 +3254,12 @@ export class SvgRenderer implements DiagramRenderer {
         }
         return (await this.cb.checkName({ name: v, siblingOf: id, rename: true })).problem;
       },
-      onCommit: (v) => { this.editor = undefined; this.svg.focus({ preventScroll: true }); if (v.trim() !== "" && v !== original) this.cb.onModel({ kind: "rename", id, name: v }); },
-      onCancel: () => { this.editor = undefined; this.svg.focus({ preventScroll: true }); },
+      onDraft: (v) => this.cb.onDraft?.(v === undefined ? undefined : edit(v)),
+      onRefused: (v, problem) => this.tools.notice(`${v} was not saved as the new name of ${original}: ${problem}`),
+      onCommit: (v) => { this.endEditor(ed); const i = edit(v); if (i) this.cb.onModel(i); },
+      onCancel: () => this.endEditor(ed),
     });
+    this.editor = ed;
   }
 
   /** The inline description editor (multi-line): Enter or a click elsewhere saves, Shift+Enter adds a line, Escape cancels. An empty text removes the doc. */
@@ -3232,21 +3278,22 @@ export class SvgRenderer implements DiagramRenderer {
     const r = this.svg.getBoundingClientRect();
     const top = c.docArea ? box.y + c.docArea.y - 2 : box.y + c.headerH;
     const k = this.view.k;
-    this.editor = new InlineInput({
+    // Leading whitespace of the first line is kept; only blank lines at the start and trailing whitespace go.
+    const clean = (t: string) => t.replace(/\r\n/g, "\n").replace(/^(?:[ \t]*\n)+/, "").trimEnd();
+    const edit = (v: string): ModelIntent | undefined => {
+      const text = clean(v);
+      return text !== clean(original) ? { kind: "setProperties", id, changes: { documentation: text.trim() === "" ? null : text } } : undefined;
+    };
+    const ed: InlineInput = new InlineInput({
       left: r.left + this.view.x + (box.x + 4) * k, top: r.top + this.view.y + top * k, width: Math.max(180, (box.w - 8) * k), anchor: { x: box.x + 4, y: top },
       anchorNow: () => { const b = this.scene.get(id)?.abs; const nn = this.vm?.nodes.find((x) => x.id === id); if (!b || !nn) return undefined; const cc = describeBox(nn, this.measure, b.w); return { x: b.x + 4, y: cc.docArea ? b.y + cc.docArea.y - 2 : b.y + cc.headerH }; },
       height: Math.max(56, ((c.docArea?.h ?? 0) + 14) * k),
       value: original, multiline: true, purpose: "doc", label: `Description of ${n.props.name ?? n.label}`,
-      onCommit: (v) => {
-        this.editor = undefined;
-        this.svg.focus({ preventScroll: true });
-        // Leading whitespace of the first line is kept; only blank lines at the start and trailing whitespace go.
-        const clean = (t: string) => t.replace(/\r\n/g, "\n").replace(/^(?:[ \t]*\n)+/, "").trimEnd();
-        const text = clean(v);
-        if (text !== clean(original)) this.cb.onModel({ kind: "setProperties", id, changes: { documentation: text.trim() === "" ? null : text } });
-      },
-      onCancel: () => { this.editor = undefined; this.svg.focus({ preventScroll: true }); },
+      onDraft: (v) => this.cb.onDraft?.(v === undefined ? undefined : edit(v)),
+      onCommit: (v) => { this.endEditor(ed); const i = edit(v); if (i) this.cb.onModel(i); },
+      onCancel: () => this.endEditor(ed),
     });
+    this.editor = ed;
   }
 
   // ---- test gestures ---------------------------------------------------------------------
@@ -3259,7 +3306,8 @@ export class SvgRenderer implements DiagramRenderer {
 
   /** End the inline input the way a key or a click elsewhere does, and wait until it has been saved or cancelled. */
   private async endInline(ed: InlineInput, end: "enter" | "shiftEnter" | "escape" | "blur"): Promise<void> {
-    if (end === "blur") ed.field.dispatchEvent(new FocusEvent("blur"));
+    // The page may not have the focus (an agent, a test): then `blur` moves the focus and fires no event.
+    if (end === "blur") { ed.field.blur(); ed.field.dispatchEvent(new FocusEvent("blur")); }
     else ed.field.dispatchEvent(new KeyboardEvent("keydown", { key: end === "escape" ? "Escape" : "Enter", shiftKey: end === "shiftEnter", bubbles: true, cancelable: true }));
     await ed.settle();
   }
@@ -3600,8 +3648,8 @@ export class SvgRenderer implements DiagramRenderer {
         if (this.selectedEdge !== g.id) this.click(this.pointOnEdge(g.id));
         this.svg.dispatchEvent(new MouseEvent("contextmenu", { ...this.toClient(this.pointOnEdge(g.id)), button: 2, bubbles: true, cancelable: true }));
         const items = [...document.querySelectorAll<HTMLButtonElement>(".ctx-menu button")];
-        const item = items.find((b) => b.textContent === g.label);
-        if (!item) throw new Error(`the line menu has no "${g.label}" (it shows: ${items.map((b) => b.textContent).join(", ") || "no menu"}); Reset Position is offered only for a line with a stored route, label layout or snap points`);
+        const item = items.find((b) => b.textContent === (g.label === "Reset Position" ? "Reset Route" : g.label)); // its name before v0.15.0
+        if (!item) throw new Error(`the line menu has no "${g.label}" (it shows: ${items.map((b) => b.textContent).join(", ") || "no menu"}); Reset Route is offered only for a line with a stored route, label layout or snap points`);
         item.click();
         break;
       }
@@ -3797,6 +3845,8 @@ const ALIGN_ITEMS: { label: string; action: AlignCommand }[] = [
 ];
 const isAlign = (a: string): a is AlignCommand => a in ALIGN_BY_COMMAND;
 const FREE_DIAGRAMS = new Set(["general", "interconnection", "requirements"]);
+/** Whether two routes are the same line, to a rounding. */
+const samePoints = (a: readonly Pt[], b: readonly Pt[]): boolean => a.length === b.length && a.every((p, i) => Math.abs(p.x - b[i]!.x) < 0.02 && Math.abs(p.y - b[i]!.y) < 0.02);
 type MenuAction = "resetPosition" | "duplicate" | "redefine" | "addItem" | "setDirection" | "addTransition" | `stateAction:${string}` | "relate" | "remove" | "relink" | "deleteModel" | "rename" | "goto" | "openInside" | "goUp" | "shownIn" | "description" | "addToSelection" | "removeFromSelection" | "addBend" | "labelReset" | "labelWrap" | `mode:${KeyMode["kind"]}` | NodeCommand | `compartment:${string}` | AlignCommand;
 
 /** `light`, `dark` or `hc`, from the classes VS Code puts on the webview body. */

@@ -773,6 +773,10 @@ DLY-20.1	diagram-layout	Layout benchmark :: Compare two versions
 DLY-21	diagram-layout	Fewer turns in laid-out lines	
 DLY-21.1	diagram-layout	Fewer turns in laid-out lines :: A line with needless turns	
 DLY-21.2	diagram-layout	Fewer turns in laid-out lines :: The simpler route would cross another line	
+DLY-22	diagram-layout	Routes drawn by hand stay	
+DLY-22.1	diagram-layout	Routes drawn by hand stay :: A layout keeps a route	
+DLY-22.2	diagram-layout	Routes drawn by hand stay :: A layout draws a route again	
+DLY-22.3	diagram-layout	Routes drawn by hand stay :: Reset Route	
 DSW-01	diagram-swimlanes	One lane per performer	
 DSW-01.1	diagram-swimlanes	One lane per performer :: Three performers	
 DSW-01.2	diagram-swimlanes	One lane per performer :: Performer inside a performer	
@@ -1097,6 +1101,8 @@ PHM-07.3	physical-model	Planned functions :: No status
 PHM-08	physical-model	Physical init	
 PHM-08.1	physical-model	Physical init :: Project in a subfolder	
 PHM-08.2	physical-model	Physical init :: No code	
+PHM-08.3	physical-model	Physical init :: Folders left out	
+PHM-08.4	physical-model	Physical init :: Library before the first extract	
 PHM-09	physical-model	Physical table to complete	
 PHM-09.1	physical-model	Physical table to complete :: Empty folder	
 PHM-09.2	physical-model	Physical table to complete :: Code comes later	
@@ -1159,6 +1165,7 @@ PLN-16.2	planning	Artifacts stand beside the SysML that uses them :: Schema that
 PLN-17	planning	Errors in artifacts	
 PLN-17.1	planning	Errors in artifacts :: Renamed file	
 PLN-17.2	planning	Errors in artifacts :: Approved design changed	
+PLN-17.3	planning	Errors in artifacts :: Approved again	
 PLN-18	planning	Planning init installs the skill	
 PLN-18.1	planning	Planning init installs the skill :: Empty repository	
 PLN-18.2	planning	Planning init installs the skill :: Skill edited by hand	

@@ -2,6 +2,7 @@
  * The `.sysmld` custom editor: the VS Code adapter around `DiagramState`. Layout and drawing
  * happen in the webview (design D7); this file only owns documents, messages and files.
  */
+import { layoutSaid } from "./layout-routes.js";
 import { crossingStore } from "./crossing-store.js";
 import { commandDone, edgeName, elementName, itemsName, propertiesDone, shortNode } from "./spoken.js";
 import { lastNames } from "../shared/model/names.js";
@@ -191,6 +192,8 @@ interface Panel {
   modelReady?: boolean;
   /** Ids selected in this panel, as last reported. */
   selection: string[];
+  /** The edit of a name or description field that is open in this panel; made when the tab is closed (#1059). */
+  draft?: ModelIntent;
   /** Who selected last, the page or the extension. */
   turns: HostTurns;
   /** A row of a compartment (the qualified name of its element) or the description of the selected node, when that is what the user selected (#1034). */
@@ -720,6 +723,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       set?.delete(p);
       if (set && !set.size) this.panels.delete(key);
       this.syncActive();
+      const draft = p.draft;
+      p.draft = undefined;
+      // After the document has closed too: the edit must not take it for an open diagram.
+      if (draft) setTimeout(() => void this.saveDraft(doc, draft).catch((e) => this.fail("Edit", e)), 0);
     });
     // Hover belongs to the pointer: a hidden or inactive panel has none.
     webviewPanel.onDidChangeViewState(() => {
@@ -865,7 +872,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         if (doc.renderOnly) {
           // Only the layout of a closed diagram (D217): kept in the panel's own document, no undo entry; the caller writes the file.
           if (m.edit?.kind !== "autoLayout" || !doc.layoutGate) break;
-          if (this.layoutAccepted(doc, m.edit) && doc.state.doc && Array.isArray(m.edit.boxes)) doc.state.doc = applyAutoLayout(doc.state.doc, m.edit.boxes, Array.isArray(m.edit.edges) ? m.edit.edges : [], strings(m.edit.replaced), m.edit.direction) ?? doc.state.doc;
+          if (this.layoutAccepted(doc, m.edit) && doc.state.doc && Array.isArray(m.edit.boxes)) doc.state.doc = applyAutoLayout(doc.state.doc, m.edit.boxes, Array.isArray(m.edit.edges) ? m.edit.edges : [], strings(m.edit.replaced), m.edit.direction, strings(m.edit.keptRoutes)) ?? doc.state.doc;
           doc.layoutBar = m.edit.bar;
           this.layoutDone(doc);
           break;
@@ -876,8 +883,17 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           this.post(p, { type: "editRejected" });
         } else if (m.edit?.kind === "autoLayout" && doc.layoutGate && !this.layoutAccepted(doc, m.edit)) {
           this.post(p, { type: "editRejected" });
-        } else this.post(p, { type: this.userEdit(doc, m.edit) ? "editApplied" : "editRejected" });
-        if (m.edit?.kind === "autoLayout") { doc.layoutBar = m.edit.bar; this.layoutDone(doc); }
+        } else {
+          const applied = this.userEdit(doc, m.edit);
+          this.post(p, { type: applied ? "editApplied" : "editRejected" });
+          // The user is told what happened to the lines routed by hand (#1073); an agent reads it in the answer of the tool.
+          const said = applied && m.edit && !doc.layoutGate ? layoutSaid(m.edit) : undefined;
+          if (said) this.notice(doc, said);
+        }
+        if (m.edit?.kind === "autoLayout") {
+          doc.layoutBar = m.edit.bar;
+          this.layoutDone(doc);
+        }
         break;
       case "announced":
         if (typeof m.text === "string") p.lastAnnouncement = m.text;
@@ -910,6 +926,9 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           p.lastHash = undefined;
           this.rerender(doc);
         } else void this.onModelIntent(doc, m.intent).then((text) => this.sayDone(doc, text, p)).catch((e) => this.fail("Edit", e));
+        break;
+      case "draft":
+        p.draft = m.intent?.kind === "rename" || m.intent?.kind === "setProperties" ? m.intent : undefined;
         break;
       case "typeSuggestions": {
         const t = this.targetOf(doc, m.id);
@@ -1163,7 +1182,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       }
       case "autoLayout":
-        next = Array.isArray(edit.boxes) ? applyAutoLayout(cur, edit.boxes, Array.isArray(edit.edges) ? edit.edges : [], strings(edit.replaced), edit.direction) : undefined;
+        next = Array.isArray(edit.boxes) ? applyAutoLayout(cur, edit.boxes, Array.isArray(edit.edges) ? edit.edges : [], strings(edit.replaced), edit.direction, strings(edit.keptRoutes)) : undefined;
         label = "Auto-layout";
         break;
       case "style":
@@ -1176,7 +1195,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "edgeLayout":
         next = Array.isArray(edit.edges) ? applyEdgeLayout(cur, edit.edges, doc.state.viewModel) : undefined;
-        label = edit.label === "Label" ? "Edit Label" : edit.label === "Reset" ? "Reset Position" : "Edit Route";
+        label = edit.label === "Label" ? "Edit Label" : edit.label === "Reset" ? "Reset Route" : "Edit Route";
         break;
       case "frameText":
         next = typeof edit.text === "string" && ["frame", "title", "kind", "legend", "banner"].includes(edit.part) ? applyFramePart(cur, edit.part, edit.text) : undefined;
@@ -1184,7 +1203,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "groups": {
         const grouped = Array.isArray(edit.boxes) && Array.isArray(edit.edges) ? applyGroups(cur, edit.groups, edit.strategy) : undefined;
-        next = grouped ? (edit.boxes.length ? applyAutoLayout(grouped, edit.boxes, edit.edges, strings(edit.replaced), edit.direction) : undefined) ?? grouped : undefined;
+        next = grouped ? (edit.boxes.length ? applyAutoLayout(grouped, edit.boxes, edit.edges, strings(edit.replaced), edit.direction, strings(edit.keptRoutes)) : undefined) ?? grouped : undefined;
         label = typeof edit.label === "string" ? edit.label : "Group for Layout";
         break;
       }
@@ -1279,6 +1298,17 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (!owner) return {};
     const problem = nameProblem(m.name, owner, renaming, index);
     return { ...(problem ? { problem } : {}), ...(typeof m.kind === "string" ? { suggested: defaultNameFor(index, owner, m.kind) } : {}) };
+  }
+
+  /** The tab was closed with a changed name or description in an open field: it is saved, as by a click elsewhere, or the user is told why not. */
+  private async saveDraft(doc: SysmlDiagramDocument, intent: ModelIntent): Promise<void> {
+    if (intent.kind !== "rename" && intent.kind !== "setProperties") return;
+    const text = intent.kind === "rename" ? intent.name : intent.changes.documentation;
+    const problem = !this.targetOf(doc, intent.id) ? "the element is no longer on the diagram"
+      : intent.kind === "rename" && !looksLikeShorthand(intent.name) ? this.checkName(doc, { type: "nameCheck", requestId: 0, name: intent.name, siblingOf: intent.id, rename: true }).problem
+      : undefined;
+    if (problem) return void showWarning(`The diagram was closed before "${text ?? ""}" was saved: ${problem}`);
+    await this.onModelIntent(doc, intent);
   }
 
   /** Show a refusal in every view of the diagram; only the active one speaks it when there are several. */
@@ -2765,7 +2795,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   private layoutAccepted(doc: SysmlDiagramDocument, edit: DiagramEdit): boolean {
     const cur = doc.state.doc;
     if (!cur || edit.kind !== "autoLayout" || !Array.isArray(edit.boxes)) return true;
-    const next = applyAutoLayout(cur, edit.boxes, Array.isArray(edit.edges) ? edit.edges : [], strings(edit.replaced), edit.direction);
+    const next = applyAutoLayout(cur, edit.boxes, Array.isArray(edit.edges) ? edit.edges : [], strings(edit.replaced), edit.direction, strings(edit.keptRoutes));
     return !next || doc.layoutGate!(next, edit.bar);
   }
 

@@ -245,7 +245,7 @@ package ReqPlanning {
             }
         }
         requirement <'PLN-17'> ErrorsInArtifacts {
-            doc /* The planning check SHALL report as errors: an `Artifact` whose file does not exist or lies outside the repository, two artifacts for one file, a file in the folder of a SysML file that no `Artifact` names, and a contract that is not valid in the format that it names (JSON and JSON Schema). With a base revision it SHALL also report a design with the status `done` whose file changed since then, unless a commit between the merge base and the head has its `Artifact` as `tbc` with the file as it is now. */
+            doc /* The planning check SHALL report as errors: an `Artifact` whose file does not exist or lies outside the repository, two artifacts for one file, a file in the folder of a SysML file that no `Artifact` names, and a contract that is not valid in the format that it names (JSON and JSON Schema). With a base revision it SHALL also report a design with the status `done` whose file changed since then without a new approval. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Errors in artifacts"; }
             @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-17.1'> RenamedFile {
@@ -253,8 +253,12 @@ package ReqPlanning {
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Errors in artifacts: Renamed file"; }
             }
             requirement <'PLN-17.2'> ApprovedDesignChanged {
-                doc /* WHEN a pull request changes the file of a design whose status is `done` THEN the check against the base branch reports that it needs approval again */
+                doc /* WHEN a pull request changes the file of a design whose status is `done`, and no commit between the merge base and the head has its `Artifact` as `tbc` with the file as it is now THEN the check against the base branch reports that it needs approval again */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Errors in artifacts: Approved design changed"; }
+            }
+            requirement <'PLN-17.3'> ApprovedAgain {
+                doc /* WHEN a pull request changes the file of a design whose status is `done`, and a commit between the merge base and the head has its `Artifact` as `tbc` with the file as it is now THEN the check against the base branch reports nothing for it */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Errors in artifacts: Approved again"; }
             }
         }
         requirement <'PLN-18'> PlanningInitInstallsTheSkill {

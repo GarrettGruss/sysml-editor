@@ -215,15 +215,19 @@ The `Artifact` element SHALL stand in the SysML file of an element that relies o
 - **THEN** its code reads the file beside the SysML file, and the repository holds no second copy
 
 ### Requirement: Errors in artifacts
-The planning check SHALL report as errors: an `Artifact` whose file does not exist or lies outside the repository, two artifacts for one file, a file in the folder of a SysML file that no `Artifact` names, and a contract that is not valid in the format that it names (JSON and JSON Schema). With a base revision it SHALL also report a design with the status `done` whose file changed since then, unless a commit between the merge base and the head has its `Artifact` as `tbc` with the file as it is now.
+The planning check SHALL report as errors: an `Artifact` whose file does not exist or lies outside the repository, two artifacts for one file, a file in the folder of a SysML file that no `Artifact` names, and a contract that is not valid in the format that it names (JSON and JSON Schema). With a base revision it SHALL also report a design with the status `done` whose file changed since then without a new approval.
 
 #### Scenario: Renamed file
 - **WHEN** a mockup is renamed and its `Artifact` still has the old path
 - **THEN** the check reports both the missing file and the file without an `Artifact`
 
 #### Scenario: Approved design changed
-- **WHEN** a pull request changes the file of a design whose status is `done`
+- **WHEN** a pull request changes the file of a design whose status is `done`, and no commit between the merge base and the head has its `Artifact` as `tbc` with the file as it is now
 - **THEN** the check against the base branch reports that it needs approval again
+
+#### Scenario: Approved again
+- **WHEN** a pull request changes the file of a design whose status is `done`, and a commit between the merge base and the head has its `Artifact` as `tbc` with the file as it is now
+- **THEN** the check against the base branch reports nothing for it
 
 ### Requirement: Planning init installs the skill
 `sysml planning init` SHALL write the skill `sysml-planning` to `.claude/skills/` at the root of the git repository that holds the project, or in the project folder when there is none, and `sysml init` SHALL run it for every project. A skill file that differs is kept and reported unless `--force` is given.
