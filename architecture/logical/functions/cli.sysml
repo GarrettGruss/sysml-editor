@@ -158,7 +158,7 @@ package FnCli {
             out item cliCommandOutcome : CliCommandOutcome;
         }
         #SystemFunction action def InitExtensionCommand {
-            doc /* Run the init of one registered extension in a project that has a sysml.toml (sysml NAME init, today sysml physical init). What is done is skipped, and what a person wrote stays. */
+            doc /* Run the init of one registered extension in a project that has a sysml.toml (sysml NAME init: today sysml physical init, which writes the [physical] table, and sysml planning init, which writes the skill sysml-planning). What is done is skipped, and what a person wrote stays. */
             @Code { glob = "crates/sysml-cli/src/extension_init.rs"; symbol = "run_extension"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
@@ -282,7 +282,8 @@ package FnCli {
     package Skills {
         doc /* Functions of SkillsInstall about skills. */
         #SystemFunction action def InstallSkillsCommand {
-            doc /* Copy the agent skills bundled in the binary into the user or project skills folder, keep changed ones unless forced, or only show what would be written (sysml skills). */
+            doc /* Copy the agent skills bundled in the binary into the user or project skills folder, keep changed ones unless forced, or only show what would be written (sysml skills). The skill sysml-planning is written by PlanPlanningInit, not by this command. */
+            @Code { glob = "crates/sysml-cli/src/skills_cmd.rs"; symbol = "run"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }

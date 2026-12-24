@@ -53,7 +53,7 @@ package FlowCiAndPhysical {
                 doc /* The core lists the files whose layout differs from what the formatter would write. */
             }
             perform action keepIdFileInStep : FnRustCore::Identity::WriteIdFile {
-                doc /* The core writes .sysml/ids.json when it changed, so that new elements get their IDs; the entries of a file with syntax errors stay as they are, and the report names that file. */
+                doc /* The core writes .sysml/ids.json when it changed, so that new elements get their IDs, with one line for each element and none for a deleted one; the content hashes go to the local, ignored ids.local.json. The entries of a file with syntax errors stay as they are, and the report names that file. */
             }
         }
         first start then ciPipeline.runCheckJob;
@@ -235,18 +235,22 @@ package FlowCiAndPhysical {
         perform action steps : CheckArchitectureDriftInCiFlow;
     }
     #UserFlow action def CheckArchitectureDriftInCiFlow {
-        doc /* One job runs five commands in a row and each of them can fail the change by itself: the structural comparison with the committed physical model, the strict check of the logical model, the test that this check changed no file, the physical drift check, and the check of the listed diagrams. */
+        doc /* One job runs six checks in a row and each of them can fail the change by itself: the structural comparison with the committed physical model, the strict check of the logical model, the test that this check changed no file, the physical drift check, the check of the listed diagrams, and the word-for-word comparison of the requirement texts with OpenSpec (h_verify). The planning check runs in a step of its own with the released sysml. */
         attribute structureIsCurrent : Boolean;
         attribute modelIsClean : Boolean;
         attribute checkChangedNoFile : Boolean;
         attribute noDriftFound : Boolean;
         attribute diagramsAreFine : Boolean;
+        attribute requirementsMatch : Boolean;
         part buildRelease : BuildRelease {
             perform action startArchitectureJob : FnBuildRelease::Pipelines::CheckArchitectureInCi {
                 doc /* The job of the continuous integration workflow starts after the build of the command line program. */
             }
             perform action testNoFileChanged : FnBuildRelease::Pipelines::CheckArchitectureInCi {
                 doc /* The job asks git whether the check changed a file of the model, which happens when an element was added without running sysml check. */
+            }
+            perform action compareRequirementTexts : FnBuildRelease::Pipelines::CheckArchitectureInCi {
+                doc /* The job runs h_verify, which reads the requirements of the model with sysml and compares their texts word for word with the OpenSpec specifications. */
             }
             perform action failTheChange : FnBuildRelease::Pipelines::CheckArchitectureInCi {
                 doc /* The job stops, prints what to run to bring the model in step, and fails the change. */
@@ -263,7 +267,7 @@ package FlowCiAndPhysical {
                 doc /* sysml physical check compares the logical model, the allocations and the physical model. */
             }
             perform action checkDiagrams : FnCli::Diagrams::CheckDiagramListCommand {
-                doc /* sysml diagrams check tests the listed diagrams against the model and the layout bar, and its exit code is the last verdict of the job. */
+                doc /* sysml diagrams check tests the listed diagrams against the model and the layout bar, and its exit code is the verdict on the diagrams. */
             }
         }
         part sysmlPhysical : SysmlPhysical {
@@ -271,7 +275,7 @@ package FlowCiAndPhysical {
                 doc /* The tool extracts the code again and reports only structural differences; it writes nothing. */
             }
             perform action findDrift : FnCompositeCiAndPhysical::CheckDriftDetail {
-                doc /* The tool reads the files of the project folder, lists functions without allocation, code that traces to no function and allocations to symbols that are gone, and lists code dependencies that no interface covers and interfaces that no dependency realises. */
+                doc /* The tool reads the files of the project folder, lists functions without allocation (planned ones, status open, need none; a built one that is still open gets a warning), code that traces to no function and allocations to symbols that are gone, and lists code dependencies that no interface covers and interfaces that no dependency realises. */
             }
         }
         part rustCore : RustCore {
@@ -323,7 +327,14 @@ package FlowCiAndPhysical {
         decide diagramVerdict;
         first cli.checkDiagrams then diagramVerdict;
         first diagramVerdict if not diagramsAreFine then buildRelease.failTheChange;
-        first diagramVerdict if diagramsAreFine then done;
+        first diagramVerdict if diagramsAreFine then buildRelease.compareRequirementTexts;
+        flow diagramsChecked of Envelope from cli.checkDiagrams to buildRelease.compareRequirementTexts {
+            @Via { interfaceName = "buildCommandLineInvocation"; }
+        }
+        decide requirementVerdict;
+        first buildRelease.compareRequirementTexts then requirementVerdict;
+        first requirementVerdict if not requirementsMatch then buildRelease.failTheChange;
+        first requirementVerdict if requirementsMatch then done;
         flow exitCodeOne of Envelope from cli.checkDiagrams to buildRelease.failTheChange {
             @Via { interfaceName = "buildCommandLineInvocation"; }
         }
@@ -359,7 +370,7 @@ package FnCompositeCiAndPhysical {
         }
         part driftCheck : SysmlPhysicalStructure::DriftCheck {
             perform action findUnallocatedAndUntraced : FnSysmlPhysical::Drift::CheckPhysicalDrift {
-                doc /* The tool lists functions without allocation, code that traces to no function and allocations to symbols that are gone. */
+                doc /* The tool lists functions without allocation, except planned ones (status open), warns about a planned function that already has code, and lists code that traces to no function and allocations to symbols that are gone. */
             }
             perform action findInterfaceGaps : FnSysmlPhysical::Drift::CheckArchitectureInterfaces {
                 doc /* The tool lists code dependencies that no interface covers and interfaces that no dependency realises. */

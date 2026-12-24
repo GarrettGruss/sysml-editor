@@ -85,6 +85,12 @@ root = "BuildReleaseStructure::BuildRelease"
 elements = ["BuildReleaseStructure::BuildRelease::bundling", "BuildReleaseStructure::BuildRelease::release", "BuildReleaseStructure::BuildRelease::parserGate"]
 
 [[diagram]]
+path = "structure/build-release/release.sysmld"
+kind = "interconnection"
+root = "BuildReleaseStructure::Release"
+elements = ["BuildReleaseStructure::Release::installer", "BuildReleaseStructure::Release::workflows", "BuildReleaseStructure::Release::planningScript"]
+
+[[diagram]]
 path = "structure/cli.sysmld"
 kind = "interconnection"
 root = "CliStructure::Cli"
@@ -650,6 +656,24 @@ root = "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow"
 exclude-lines = ["flow"]
 
 [[diagram]]
+path = "flows/init-extensions/init-extensions.sysmld"
+kind = "actionFlow"
+root = "FlowInitExtensions::InitExtensionsFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/planning/propose-change.sysmld"
+kind = "actionFlow"
+root = "FlowPlanning::ProposeChangeFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
+path = "flows/planning/finish-or-drop-change.sysmld"
+kind = "actionFlow"
+root = "FlowPlanning::FinishOrDropChangeFlow"
+exclude-lines = ["flow"]
+
+[[diagram]]
 path = "flows/project-manifest/set-up-project.sysmld"
 kind = "actionFlow"
 root = "FlowProjectManifest::SetUpProjectFlow"
@@ -1141,7 +1165,7 @@ lines = ["allocation"]
 path = "allocation/build-release.sysmld"
 kind = "general"
 root = "BuildReleaseStructure::BuildRelease"
-elements = ["BuildReleaseStructure::Bundling", "PhysicalModel::scripts_gallery_viewer", "PhysicalModel::esbuild_mjs", "PhysicalModel::scripts_check_vsix", "BuildReleaseStructure::Installer", "PhysicalModel::scripts_install_sh", "PhysicalModel::scripts_test_install_sh", "BuildReleaseStructure::Workflows", "PhysicalModel::_github_workflows_ci_yml", "PhysicalModel::_github_workflows_deploy_branch_only_yml", "PhysicalModel::_github_workflows_release_yml", "BuildReleaseStructure::ParserGate", "PhysicalModel::tools_parser_reference_gate"]
+elements = ["BuildReleaseStructure::Bundling", "PhysicalModel::scripts_gallery_viewer", "PhysicalModel::esbuild_mjs", "PhysicalModel::scripts_check_vsix", "BuildReleaseStructure::Installer", "PhysicalModel::scripts_install_sh", "PhysicalModel::scripts_test_install_sh", "BuildReleaseStructure::Workflows", "PhysicalModel::_github_workflows_ci_yml", "PhysicalModel::_github_workflows_deploy_branch_only_yml", "PhysicalModel::_github_workflows_release_yml", "BuildReleaseStructure::PlanningScript", "PhysicalModel::architecture_planning_library_sysml", "PhysicalModel::architecture_tools_plan_py", "BuildReleaseStructure::ParserGate", "PhysicalModel::tools_parser_reference_gate"]
 lines = ["allocation"]
 
 [[diagram]]
@@ -1344,7 +1368,7 @@ lines = ["satisfy"]
 path = "requirements/diagram-editor/what-requirements-actors-and-interfaces-look-like.sysmld"
 kind = "requirements"
 root = "ReqDiagramEditor::DiagramEditorCapability::RequirementRelationshipsOnDiagrams"
-elements = ["ReqDiagramEditor::DiagramEditorCapability::RequirementRelationshipsOnDiagrams", "ReqDiagramEditor::DiagramEditorCapability::ActorDefinitionAssociation", "ReqDiagramEditor::DiagramEditorCapability::RequirementContainmentEdges", "ReqDiagramEditor::DiagramEditorCapability::InterfaceEdges", "DiagramWebviewStructure::AutoLayout", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostDiagramStructure::DiagramViewModel", "RustCoreEditStructure::DiagramTools", "RustCoreEditStructure::RequirementEdits"]
+elements = ["ReqDiagramEditor::DiagramEditorCapability::RequirementRelationshipsOnDiagrams", "ReqDiagramEditor::DiagramEditorCapability::ActorDefinitionAssociation", "ReqDiagramEditor::DiagramEditorCapability::RequirementContainmentEdges", "ReqDiagramEditor::DiagramEditorCapability::InterfaceEdges", "DiagramWebviewStructure::AutoLayout", "DiagramWebviewStructure::EdgeRouting", "DiagramWebviewStructure::Renderer", "ExtensionHostDiagramStructure::DiagramState", "ExtensionHostDiagramStructure::DiagramViewModel", "RustCoreEditStructure::DiagramTools", "RustCoreEditStructure::RequirementEdits"]
 lines = ["satisfy"]
 
 [[diagram]]
@@ -1638,28 +1662,28 @@ lines = ["satisfy"]
 path = "requirements/planning/library-status-and-proposals.sysmld"
 kind = "requirements"
 root = "ReqPlanning::PlanningCapability"
-elements = ["ReqPlanning::PlanningCapability::PlanningLibrary", "ReqPlanning::PlanningCapability::StatusOfTheWorkOnAnElement", "ReqPlanning::PlanningCapability::AProposalEditsTheModelItself", "ReqPlanning::PlanningCapability::OpenWork", "BuildReleaseStructure::Workflows"]
+elements = ["ReqPlanning::PlanningCapability::PlanningLibrary", "ReqPlanning::PlanningCapability::StatusOfTheWorkOnAnElement", "ReqPlanning::PlanningCapability::AProposalEditsTheModelItself", "ReqPlanning::PlanningCapability::OpenWork", "BuildReleaseStructure::PlanningScript"]
 lines = ["satisfy"]
 
 [[diagram]]
 path = "requirements/planning/changes-and-pull-requests.sysmld"
 kind = "requirements"
 root = "ReqPlanning::PlanningCapability"
-elements = ["ReqPlanning::PlanningCapability::ChangeInOnePullRequest", "ReqPlanning::PlanningCapability::ChangeInSeveralPullRequests", "ReqPlanning::PlanningCapability::OpenRequirementsNameTheirIssue", "ReqPlanning::PlanningCapability::ReleasedToolForPlanning", "BuildReleaseStructure::Workflows"]
+elements = ["ReqPlanning::PlanningCapability::ChangeInOnePullRequest", "ReqPlanning::PlanningCapability::ChangeInSeveralPullRequests", "ReqPlanning::PlanningCapability::OpenRequirementsNameTheirIssue", "ReqPlanning::PlanningCapability::ReleasedToolForPlanning", "BuildReleaseStructure::PlanningScript", "BuildReleaseStructure::Workflows"]
 lines = ["satisfy"]
 
 [[diagram]]
 path = "requirements/planning/decision-records-and-evidence.sysmld"
 kind = "requirements"
 root = "ReqPlanning::PlanningCapability"
-elements = ["ReqPlanning::PlanningCapability::ArchitectureDecisionRecords", "ReqPlanning::PlanningCapability::ErrorsInDecisionRecords", "ReqPlanning::PlanningCapability::ScenariosAreVerificationCases", "ReqPlanning::PlanningCapability::EvidenceForDone", "ReqPlanning::PlanningCapability::ErrorsInTheWordsOfPlanning", "BuildReleaseStructure::Workflows"]
+elements = ["ReqPlanning::PlanningCapability::ArchitectureDecisionRecords", "ReqPlanning::PlanningCapability::ErrorsInDecisionRecords", "ReqPlanning::PlanningCapability::ScenariosAreVerificationCases", "ReqPlanning::PlanningCapability::EvidenceForDone", "ReqPlanning::PlanningCapability::ErrorsInTheWordsOfPlanning", "BuildReleaseStructure::PlanningScript", "ExtensionHostStructure::RequirementsModel", "RustCoreEditStructure::RequirementsTools"]
 lines = ["satisfy"]
 
 [[diagram]]
 path = "requirements/planning/artifacts-and-the-skill.sysmld"
 kind = "requirements"
 root = "ReqPlanning::PlanningCapability"
-elements = ["ReqPlanning::PlanningCapability::OneSkillForChangesInTheModel", "ReqPlanning::PlanningCapability::ArtifactsThatAreNotSysML", "ReqPlanning::PlanningCapability::ArtifactsStandBesideTheSysMLThatUsesThem", "ReqPlanning::PlanningCapability::ErrorsInArtifacts", "ReqPlanning::PlanningCapability::PlanningInitInstallsTheSkill", "BuildReleaseStructure::Workflows", "CliStructure::ManifestCommands", "CliStructure::SkillsInstall"]
+elements = ["ReqPlanning::PlanningCapability::OneSkillForChangesInTheModel", "ReqPlanning::PlanningCapability::ArtifactsThatAreNotSysML", "ReqPlanning::PlanningCapability::ArtifactsStandBesideTheSysMLThatUsesThem", "ReqPlanning::PlanningCapability::ErrorsInArtifacts", "ReqPlanning::PlanningCapability::PlanningInitInstallsTheSkill", "BuildReleaseStructure::PlanningScript", "CliStructure::ManifestCommands", "CliStructure::SkillsInstall", "ExtensionHostStructure::RequirementsModel"]
 lines = ["satisfy"]
 
 [[diagram]]
@@ -1925,7 +1949,7 @@ lines = []
 path = "context/map-behaviour.sysmld"
 kind = "general"
 root = "Context::Modeler"
-elements = ["FlowActivation", "FlowAgentSessions", "FlowCiAndPhysical", "FlowDiagramAuthoring", "FlowDodafAndPreview", "FlowProjectManifest", "FlowReleaseAndGallery", "FlowRequirementsAndBehaviour", "FlowTextEditing", "FlowWorkspaceAndTree", "StateDiagramDocument::DiagramDocumentLifecycle", "StateServerAndBridge::LanguageServerLifecycle", "StateServerAndBridge::McpBridgeConnection"]
+elements = ["FlowActivation", "FlowAgentSessions", "FlowCiAndPhysical", "FlowDiagramAuthoring", "FlowDodafAndPreview", "FlowProjectManifest", "FlowReleaseAndGallery", "FlowRequirementsAndBehaviour", "FlowTextEditing", "FlowWorkspaceAndTree", "FlowInitExtensions::InitExtensionsFlow", "FlowPlanning::FinishOrDropChangeFlow", "FlowPlanning::ProposeChangeFlow", "StateDiagramDocument::DiagramDocumentLifecycle", "StateServerAndBridge::LanguageServerLifecycle", "StateServerAndBridge::McpBridgeConnection"]
 lines = []
 
 [[diagram]]
@@ -1946,7 +1970,7 @@ lines = []
 path = "context/map-requirements-requirements-dodaf-physical.sysmld"
 kind = "general"
 root = "Context::EditorContext"
-elements = ["ReqRequirementsEditor::RequirementsEditorCapability", "ReqDodafDocument::DodafDocumentCapability", "ReqDodafLibrary::DodafLibraryCapability", "ReqDodafTables::DodafTablesCapability", "ReqPhysicalModel::PhysicalModelCapability"]
+elements = ["ReqRequirementsEditor::RequirementsEditorCapability", "ReqDodafDocument::DodafDocumentCapability", "ReqDodafLibrary::DodafLibraryCapability", "ReqDodafTables::DodafTablesCapability", "ReqPhysicalModel::PhysicalModelCapability", "ReqPlanning::PlanningCapability"]
 lines = []
 
 [[diagram]]

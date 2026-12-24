@@ -111,7 +111,7 @@ package FnRequirementsWebview {
             out item drawnTable : DrawnTable;
         }
         #SystemFunction action def FilterVerificationMatrix {
-            doc /* Show only the rows that are gaps or have one trace status, and say how many requirements are left. */
+            doc /* Show only the rows that are gaps, are open, have no method or have one trace status, and say how many requirements are left. */
             @Code { glob = "src/webview/requirements/matrix-view.ts"; }
             in item tableViewModel : RequirementsViewModel;
         }

@@ -1777,6 +1777,7 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::RequirementContainmentEdges by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramEditorCapability::RequirementContainmentEdges by ExtensionHostDiagramStructure::DiagramState;
     satisfy DiagramEditorCapability::InterfaceEdges by DiagramWebviewStructure::AutoLayout;
+    satisfy DiagramEditorCapability::InterfaceEdges by DiagramWebviewStructure::EdgeRouting;
     satisfy DiagramEditorCapability::InterfaceEdges by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramEditorCapability::InterfaceEdges by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::AlternativesInTheSequenceView by ExtensionHostDiagramStructure::DiagramViewModel;

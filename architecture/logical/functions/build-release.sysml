@@ -73,8 +73,14 @@ package FnBuildRelease {
             @Code { glob = ".github/workflows/ci.yml"; }
         }
         #SystemFunction action def CheckArchitectureInCi {
-            doc /* Fail a change when the architecture model is not current: compare its physical part with the code, check it strictly, require that checking changes no file, run the physical check and check its listed diagrams. It also installs the release of `sysml` named in architecture/planning/SYSML_VERSION into a folder of its own, runs the unit tests of the planning script and fails the change when `plan.py check` reports an error against the base of the pull request. */
+            doc /* Fail a change when the architecture model is not current: compare its physical part with the code, check it strictly, require that checking changes no file, run the physical check and check its listed diagrams. It also compares the requirement texts of the model with the OpenSpec specifications word for word (`h_verify.py`) and checks the status of each. The planning check is RunPlanningCheckInCi. */
             @Code { glob = ".github/workflows/ci.yml"; }
+        }
+        #SystemFunction action def RunPlanningCheckInCi {
+            doc /* Install the release of sysml named in architecture/planning/SYSML_VERSION into a folder of its own, run the unit tests of the planning script and of the converter, fetch the history and fail the change when plan.py check reports an error. A pull request is compared with its base, a push with the previous head, a push to main without a base. The check itself is CheckPlannedWork. */
+            @Code { glob = ".github/workflows/ci.yml"; place = "Planning check"; }
+            out item planningRun : PlanningRun;
+            in item planningVerdict : PlanningVerdict;
         }
         #SystemFunction action def GateParserParityInCi {
             doc /* Run the parser parity gate on every change and fail the job when the Rust parser disagrees with the reference parser. */
@@ -139,6 +145,22 @@ package FnBuildRelease {
         #SystemFunction action def EnforceDeployBranchOnly {
             doc /* Refuse a pull request to main that does not come from a deploy branch. */
             @Code { glob = ".github/workflows/deploy-branch-only.yml"; }
+        }
+    }
+
+    package Planning {
+        doc /* Functions of PlanningScript: the rules of planned work and the list of what is open. The script is architecture/tools/plan.py. The physical model lists it as a file, not as functions of code, so the doors name the function of the script. */
+        #SystemFunction action def ListOpenWork {
+            doc /* Print the open requirements and scenarios of the model by issue, and the decision records in docs/adr whose status is proposed, as text or as Markdown (plan.py list). It reads a temporary copy of the model, needs no network and writes nothing. */
+            @Code { glob = "architecture/tools/plan.py"; place = "cmd_list"; }
+            in item planningRun : PlanningRun;
+            out item planningVerdict : PlanningVerdict;
+        }
+        #SystemFunction action def CheckPlannedWork {
+            doc /* Report each error of the rules of planned work as one line with file, line, element and what to do, and exit 1 (plan.py check): an open element without an issue, a decision record without status or with a number used twice, done without a satisfying part, a scenario without a method or with a test that is not there, a word or attribute that the libraries do not define, an Artifact without its file or a file without its Artifact, a JSON contract that is not valid; with a base revision also new or changed text without the status open or done and an approved design that changed. It runs the sysml named in architecture/planning/SYSML_VERSION on a temporary copy and writes nothing in the repository. */
+            @Code { glob = "architecture/tools/plan.py"; place = "def check"; }
+            in item planningRun : PlanningRun;
+            out item planningVerdict : PlanningVerdict;
         }
     }
 

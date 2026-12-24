@@ -214,7 +214,7 @@ package FnExtensionHost {
             @Code { glob = "src/client/sync-open-documents.ts"; }
         }
         #SystemFunction action def NotifyDiskChange {
-            doc /* Tell the user once that a file with unsaved edits changed on disk and offer Compare, Keep Mine and Use the File on Disk. */
+            doc /* Tell the user once, without a dialog that blocks, that a file with unsaved edits changed on disk and offer Compare, Keep Mine and Use the File on Disk; for files changed together, such as after a git checkout, one notice names the first three and offers Review One by One, which shows the notice of each file, and Keep Mine. A file that is notified again within 30 seconds waits. */
             @Code { glob = "src/client/disk-change-notice.ts"; }
         }
         #SystemFunction action def SelectModelFiles {
@@ -604,7 +604,7 @@ package FnExtensionHost {
     package Sidebar {
         doc /* Functions of SidebarViews: the small views beside the tree. */
         #SystemFunction action def ShowDiagramOutline {
-            doc /* Show the text version of the open diagram as a tree and select its nodes from the list. */
+            doc /* Show the text version of the open diagram as a tree of its nodes and its lines, and select a node or line in the diagram from its row; a selection made in the diagram selects its row. */
             @Code { glob = "src/tree/outline-view.ts"; }
             in item outlineRows : OutlineRows;
         }

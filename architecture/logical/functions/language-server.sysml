@@ -230,7 +230,7 @@ package FnLanguageServer {
     package Sockets {
         doc /* Functions of SocketHub about sockets. */
         #SystemFunction action def ListenOnLocalSocket {
-            doc /* Open the socket (a Unix socket for the user only, or a named pipe on Windows) and accept local clients, each with a reader that passes its messages to the loop. */
+            doc /* Open the socket (a Unix socket for the user only, or a named pipe on Windows) and accept local clients, each with a reader that passes its messages to the loop. The socket opens right after initialize, before the workspace is loaded, so that a command that comes in meanwhile finds the server and waits; a pipe on Windows has a time limit. */
             @Code { glob = "crates/sysml-ls/src/{socket,winpipe}.rs"; }
         }
         #SystemFunction action def ServeSocketClient {

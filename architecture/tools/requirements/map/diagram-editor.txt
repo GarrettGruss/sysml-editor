@@ -99,6 +99,8 @@ L DED-59 | DiagramViewModel | src/diagram/view-model.ts | USE_CASE_KINDS | assoc
 L DED-60 | DiagramViewModel | src/diagram/view-model.ts | EdgeStyle | derived composition edges for containment @@ Requirement containment edges
 L DED-60 | DiagramState | src/diagram/style.ts | showsContainment | showsContainment @@ Requirement containment edges
 L DED-61 | AutoLayout | src/webview/diagram/layout-lines.ts | routedTogether | edges between the same ends routed apart @@ Interface edges
+L DED-61 | EdgeRouting | src/webview/diagram/channel-router.ts | routeChannels | lines between the same two nodes are one bundle drawn side by side, and a line makes way for another one @@ Interface edges
+L DED-61 | EdgeRouting | src/webview/diagram/channel-router.ts | labelSpots | the places on a line where its label lies clear of the other lines @@ Interface edges
 L DED-61 | DiagramViewModel | src/diagram/view-model.ts | isReferenceUsage | interface usage drawn as a connection @@ Interface edges
 L DED-62 | DiagramViewModel | src/diagram/view-model.ts | SeqFragment | fragments of alternative messages @@ Alternatives in the Sequence View
 L DED-62 | AutoLayout | src/webview/diagram/sequence-layout.ts | SEQ_GUARD | frames with guards and dashed separators @@ Alternatives in the Sequence View

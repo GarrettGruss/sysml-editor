@@ -249,7 +249,7 @@ package FlowWorkspaceAndTree {
         }
         part core : RustCoreStructure::RustCore {
             perform action planProperties : FnRustCoreEdit::PropertyEditing::PlanSetProperties {
-                doc /* The core writes the new short name, multiplicity, visibility, type or direction into the declaration. */
+                doc /* The core writes the new short name, multiplicity, visibility, type or direction into the declaration; a documentation text is written as a doc comment that stands in front of a prefix keyword (then, return, entry) which starts the first member. */
             }
         }
         attribute editIsAllowed : Boolean;

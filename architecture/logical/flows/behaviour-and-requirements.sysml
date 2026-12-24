@@ -151,7 +151,7 @@ package FlowRequirementsAndBehaviour {
                 doc /* The extension applies the plan and saves the file. */
             }
             perform action publishState : FnExtensionHost::Editor::PublishRequirementsState {
-                doc /* The extension reads the trace relations again and sends the view models with the trace status of each requirement; the page draws each requirement coloured by it. */
+                doc /* The extension reads the trace relations again and sends the view models with the trace status of each requirement; the page draws each requirement coloured by it, and an open requirement with a calm mark instead of a gap. */
             }
         }
         part server : LanguageServerStructure::LanguageServer {
@@ -230,7 +230,7 @@ package FlowRequirementsAndBehaviour {
                 doc /* The modeler runs Open Requirements Editor on a package and chooses the Matrix view. */
             }
             perform action chooseFilter {
-                doc /* The modeler shows only the gaps or one trace status. */
+                doc /* The modeler shows only the gaps or one status, for example no method or open. */
             }
             perform action chooseExport {
                 doc /* The modeler asks for CSV or Markdown with the chosen attribute columns and picks the file. */
@@ -244,7 +244,7 @@ package FlowRequirementsAndBehaviour {
                 doc /* The page draws a row for each requirement, with cells that link to the declarations that satisfy and verify it. */
             }
             perform action filterGaps : FnRequirementsWebview::Tables::FilterVerificationMatrix {
-                doc /* The page keeps the matching rows and says how many requirements are left. */
+                doc /* The page keeps the matching rows and says how many requirements are left, with the count of each status in the summary line. */
             }
             perform action sendExport : FnRequirementsWebview::Page::SendRequirementIntent {
                 doc /* The page posts the export request. */
@@ -258,7 +258,7 @@ package FlowRequirementsAndBehaviour {
                 doc /* The extension reads which requirements are satisfied, verified or derived, by what and with which method. */
             }
             perform action buildMatrix : FnExtensionHost::Derivation::BuildVerificationMatrix {
-                doc /* The extension computes a row for each requirement: satisfied by, method, verified by, status and the attribute columns. */
+                doc /* The extension computes a row for each requirement: satisfied by, method, verified by, status and the attribute columns. The status is open (not counted as a gap), not satisfied, partly satisfied, no verification, no method (a case names no method) or covered; a usage counts the verification of its definition unless it claims something of its own. */
             }
             perform action publishState : FnExtensionHost::Editor::PublishRequirementsState {
                 doc /* The extension sends the matrix to the page, and again when the model changes. */
@@ -345,7 +345,7 @@ package FlowRequirementsAndBehaviour {
         }
         part core : RustCoreStructure::RustCore {
             perform action readDocument : FnRustCoreEdit::RequirementToolCalls::ReadRequirementsDocument {
-                doc /* The core writes the package as a Markdown document with numbered sections, requirements and a table of contents. */
+                doc /* The core writes the package as a Markdown document with numbered sections, requirements and a table of contents; each requirement has its status, rationale, issue and attribute lines, its linked files (artifacts) and its scenarios with method and test. */
             }
         }
         attribute filePicked : Boolean;

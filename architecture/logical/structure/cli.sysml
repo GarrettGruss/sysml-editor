@@ -273,7 +273,7 @@ package CliStructure {
     }
 
     #Leaf part def SkillsInstall {
-        doc /* Installs the agent skills embedded in the binary. */
+        doc /* Installs the agent skills embedded in the binary into the user or project skills folder (sysml skills), and plans the write of the skill sysml-planning to the repository of the project, which is the init of the extension planning (crate sysml-planning). */
         @Owns { glob = "crates/sysml-cli/src/skills_cmd.rs"; }
         @Owns { glob = "crates/sysml-planning/{Cargo.toml,src/*.rs}"; }
         port agentGuideEmbedding : AgentGuideEmbeddingPort;

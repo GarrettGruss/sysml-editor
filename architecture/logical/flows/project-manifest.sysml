@@ -18,11 +18,11 @@ package FlowProjectManifest {
         perform action steps : SetUpProjectFlow;
     }
     #UserFlow action def SetUpProjectFlow {
-        doc /* The command SysML: Initialise Project runs sysml init. Later the modeler types sysml add in a terminal (VS Code has no command for it): the dependency is put into the manifest text in memory, resolved, and only when it resolves are sysml.toml and sysml.lock written; otherwise nothing is changed. */
+        doc /* The command SysML: Initialise Project runs sysml init, which sets up the extensions as well (physical when it finds code, planning always). Later the modeler types sysml add in a terminal (VS Code has no command for it): the dependency is put into the manifest text in memory, resolved, and only when it resolves are sysml.toml and sysml.lock written; otherwise nothing is changed. */
         attribute dependenciesResolve : Boolean;
         part modeler : Context::Modeler {
             perform action chooseInitialise {
-                doc /* The modeler picks SysML: Initialise Project, chooses the folder and types the project name. */
+                doc /* The modeler picks SysML: Initialise Project, chooses the folder, types the project name and says whether to include every model file or to infer the scope from the existing files. */
             }
             perform action typeAddCommand {
                 doc /* Later the modeler types sysml add and the name of a library in a terminal. */
@@ -33,12 +33,12 @@ package FlowProjectManifest {
         }
         part extensionHost : ExtensionHost {
             perform action initialiseProject : FnExtensionHost::Server::InitialiseProjectCommand {
-                doc /* The command asks for the folder and the project name and starts sysml init of the bundled program. */
+                doc /* The command asks for the folder, the project name and the scope, starts sysml init of the bundled program, opens sysml.toml and tells which extension files and tables were added. */
             }
         }
         part cli : Cli {
             perform action createManifest : FnCli::Manifests::InitProjectCommand {
-                doc /* sysml init plans the init of every extension that fits, writes the starter model, the files of the extensions and at last sysml.toml, and refuses when a manifest is already there. */
+                doc /* sysml init plans the init of every extension that fits (physical, which adds the [physical] table found from the code and the library file, and planning, which adds the planning skill), as --with and --without allow and --dry-run only shows. When all plans hold it writes the starter model, the extension files and, last, sysml.toml; it writes nothing and refuses when a manifest is already there or a plan fails. */
             }
             perform action addDependency : FnCli::Manifests::ChangeDependencyCommand {
                 doc /* sysml add checks the name and the version range and puts the dependency into the text of sysml.toml in memory, keeping the comments around the key. */

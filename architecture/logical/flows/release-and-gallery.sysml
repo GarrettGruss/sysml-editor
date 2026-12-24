@@ -116,7 +116,7 @@ package FlowReleaseAndGallery {
         }
         part installer : Installer {
             perform action testInstallScript : FnBuildRelease::Installing::TestInstaller {
-                doc /* The installer is run against the staged files in a clean home: it installs, refuses a tampered file and can run again. */
+                doc /* The installer is run against the staged files in a clean home: it installs, refuses a tampered file, can run again, and gives up with a message that names the address when a download stands still. */
             }
         }
         first start then maintainer.pushTag;
@@ -211,7 +211,7 @@ package FlowReleaseAndGallery {
         perform action steps : PublishCaseToGalleryFlow;
     }
     #UserFlow action def PublishCaseToGalleryFlow {
-        doc /* Two scripts run one after the other. gallery-add copies the case into the gallery, and refuses a document without pictures or with links to missing pictures. viewer-data then makes the files the viewer reads: the sysml program lists the model, each diagram is resolved with the editor's own code, and the levels a reader can open are worked out. */
+        doc /* Two scripts run one after the other. gallery-add first checks the run, and stops without copying anything when the document has no pictures or links to missing pictures; only a complete run is copied into the gallery. viewer-data then makes the files the viewer reads: the sysml program lists the model, each diagram is resolved with the editor's own code, and the levels a reader can open are worked out. */
         attribute documentIsComplete : Boolean;
         part maintainer : Context::Maintainer {
             perform action runGalleryAdd {
@@ -222,11 +222,11 @@ package FlowReleaseAndGallery {
             }
         }
         part webViewer : WebViewer {
-            perform action copyCase : FnWebViewer::Build::AddCaseToGallery {
-                doc /* The script copies the report, the model files, the document and its diagrams and pictures into the gallery folder. */
+            perform action checkCase : FnWebViewer::Build::AddCaseToGallery {
+                doc /* The script looks for the generated document, its SVG pictures and the picture links before it writes anything; when a picture or a link is missing it stops with a message that names it, and nothing is copied. */
             }
-            perform action refuseCase : FnWebViewer::Build::AddCaseToGallery {
-                doc /* The script stops with a message that names the missing pictures. */
+            perform action copyCase : FnWebViewer::Build::AddCaseToGallery {
+                doc /* Only when the document is complete, the script copies the report, the model files, the document and its diagrams and pictures into the gallery folder. */
             }
             perform action readModel : FnWebViewer::Build::ExportViewerData {
                 doc /* The script copies the run into a temporary folder and asks the sysml program for the model of its documents. */
@@ -262,13 +262,14 @@ package FlowReleaseAndGallery {
             }
         }
         first start then maintainer.runGalleryAdd;
-        succession flow addCase of ContextInterfaces::AcceptanceRun from maintainer.runGalleryAdd to webViewer.copyCase {
+        succession flow addCase of ContextInterfaces::AcceptanceRun from maintainer.runGalleryAdd to webViewer.checkCase {
             @Via { interfaceName = "galleryAdding"; }
         }
         decide caseCheck;
-        first webViewer.copyCase then caseCheck;
-        first caseCheck if documentIsComplete then maintainer.runViewerData;
-        first caseCheck if not documentIsComplete then webViewer.refuseCase;
+        first webViewer.checkCase then caseCheck;
+        first caseCheck if documentIsComplete then webViewer.copyCase;
+        first caseCheck if not documentIsComplete then done;
+        first webViewer.copyCase then maintainer.runViewerData;
         succession flow makeViewerData of ContextInterfaces::AcceptanceRun from maintainer.runViewerData to webViewer.readModel {
             @Via { interfaceName = "galleryAdding"; }
         }
@@ -297,7 +298,6 @@ package FlowReleaseAndGallery {
             @Via { interfaceName = "viewerModelReading"; }
         }
         first webViewer.writeLevels then done;
-        first webViewer.refuseCase then done;
     }
 
     #OperationalActivity use case def BuildViewerPageForVersion {

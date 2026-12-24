@@ -398,7 +398,7 @@ caps = ["LSP", "FMT", "MED", "MSY", "MTV", "PSV", "PMF", "TFA"]
 [[capability-group]]
 id = "requirements-dodaf-physical"
 name = "Requirements, DoDAF and physical model"
-caps = ["RQE", "DDC", "DLB", "DTB", "PHM"]
+caps = ["RQE", "DDC", "DLB", "DTB", "PHM", "PLN"]
 [[capability-group]]
 id = "agents-cli-viewing"
 name = "Agents, command line and viewing"

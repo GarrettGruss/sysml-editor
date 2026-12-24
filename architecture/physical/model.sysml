@@ -13,6 +13,14 @@ package PhysicalModel {
         // hash: d4cd5027a571492e
         @CodeRef { path = ".github/workflows/release.yml"; symbol = ".github/workflows/release.yml"; 'language' = "file"; }
     }
+    part architecture_planning_library_sysml {
+        // hash: a9b9215ed894c0ba
+        @CodeRef { path = "architecture/planning/library.sysml"; symbol = "architecture/planning/library.sysml"; 'language' = "file"; }
+    }
+    part architecture_tools_plan_py {
+        // hash: 22a386cc7a6db4fb
+        @CodeRef { path = "architecture/tools/plan.py"; symbol = "architecture/tools/plan.py"; 'language' = "file"; }
+    }
     part crates__sysml_cli__apply_cmd {
         // hash: e56a5d63c8004279
         @CodeRef { path = "crates/sysml-cli/src/apply_cmd.rs"; symbol = "crates::sysml-cli::apply_cmd"; 'language' = "rust"; }
