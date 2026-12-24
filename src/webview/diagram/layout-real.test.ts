@@ -80,6 +80,8 @@ describe("auto layout of the architecture diagrams", () => {
       const leaves = vm.nodes.filter((n) => n.shape !== "port" && n.attachedTo === undefined && !parents.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!);
       expect(l.edges.length).toBeGreaterThan(0);
       expect(l.edges.filter((e) => onBorders(e.points, leaves) > 0).map((e) => e.id), file).toEqual([]);
+      // One new route that adds crossings is given up, not the search for fewer turns as a whole (42 turns then).
+      if (file.endsWith("one-model-per-project")) { expect(l.bar.turns).toBeLessThanOrEqual(33); expect(l.bar.crossings).toBeLessThanOrEqual(4); }
     }
   }, 60000);
 });

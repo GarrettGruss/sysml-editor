@@ -4,7 +4,7 @@ import { barProblems, type BarResult } from "./bar.js";
 import { absoluteBoxes, type Box, type Measure, type Pt } from "./geometry.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
 import { buildSvg, mergeCandidates } from "./svg.js";
-import { boxRouteDist } from "./routing.js";
+import { boxRouteDist, crossCount } from "./routing.js";
 import { disturbs, hugging, isByHand, keepRoutes, sameShape } from "./keep-routes.js";
 import { routeTogether } from "./layout-lines.js";
 import { overlapsOf, readAsOne } from "./line-overlap.js";
@@ -52,7 +52,7 @@ const SAME_CROSSINGS = 3, MUCH_SMALLER = 0.65, MANY_TURNS = 4;
 const MOST_LINES = 120;
 /** A crossing less is worth at most this many turns more (issue 1037, TBR): a reader follows a few bends more easily than a crossing, not many. */
 const TURNS_PER_CROSSING = 4;
-/** How often the search for fewer turns is made again without the lines that left a label worse off (issue 1037, TBR). */
+/** How often the search for fewer turns is made again without the lines that left a label worse off or added crossings (issues 1037 and 1085, TBR). */
 const LABEL_ROUNDS = 6, TURNS_PER_LABEL = 4;
 
 const otherProblems = (b: BarResult): number => b.problems.filter((p) => p.code !== "crossings").reduce((t, p) => t + p.count, 0);
@@ -278,6 +278,7 @@ async function layoutOne(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: Rea
   const baseM = measureOf(base);
   // Each line that the layout engine drew is compared with routes of fewer turns (issue 1037); the result stands when it is no worse in anything else.
   const abs2 = absoluteBoxes(base.again, base.drawn.boxes), faults = labelFaults(base.again, abs2, baseM.svg.routes, baseM.svg.labels, merged);
+  const crossingsOf = (id: string, routes: ReadonlyMap<string, readonly Pt[]>): number => crossCount(routes.get(id) ?? [], [...routes].filter(([k]) => k !== id).map(([, r]) => r));
   const straighter = async (quick: boolean, from: Awaited<ReturnType<Finish>>): ReturnType<Finish> => {
     let best = from;
     // The quick search is all there is for a diagram of many lines: only the other way to place labels is left to try.
@@ -305,8 +306,13 @@ async function layoutOne(vm: ViewModel, rel: ReadonlyMap<string, Box>, keep: Rea
       const more = hard(now) > hard(faults), onLine = now.size - faults.size > (baseM.bar.turns - trialM.bar.turns) / TURNS_PER_LABEL;
       const worse = [...now].filter(([id, f]) => f > (faults.get(id) ?? 0) && (loops.has(id) || (more && f >= HARD_FAULT) || onLine)).map(([id]) => id).sort((p, q) => Number(fewer.has(q)) - Number(fewer.has(p)));
       if (worse.length === 0) {
-        if (trialM.bar.crossings <= baseM.bar.crossings && otherProblems(trialM.bar) <= otherProblems(baseM.bar) && (trialM.bar.meetsBar || !baseM.bar.meetsBar)) best = { boxes, edges: trial.edges, bar: trialM.bar };
-        break;
+        if (trialM.bar.crossings <= baseM.bar.crossings && otherProblems(trialM.bar) <= otherProblems(baseM.bar) && (trialM.bar.meetsBar || !baseM.bar.meetsBar)) { best = { boxes, edges: trial.edges, bar: trialM.bar }; break; }
+        // Crossings that the drawing adds are no reason to lose every other line: the new route that gained the most is given up (issue 1085).
+        const gained = (id: string): number => crossingsOf(id, trialM.svg.routes) - crossingsOf(id, baseM.svg.routes);
+        const [most] = trialM.bar.crossings > baseM.bar.crossings ? [...fewer.keys()].filter((id) => !stay.has(id)).map((id) => ({ id, n: gained(id) })).filter((x) => x.n > 0).sort((p, q) => q.n - p.n) : [];
+        if (!most) break;
+        stay.add(most.id);
+        continue;
       }
       const before = stay.size;
       for (const id of worse) {
