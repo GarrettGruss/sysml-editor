@@ -206,8 +206,11 @@ async function automaticLayout(vm: ViewModel, rel: ReadonlyMap<string, Box>, kee
   return { ...quick, ...(finish ? await finish() : {}), candidates: tried.map((t) => ({ strategy: t.direction ? `${t.strategy}:${t.direction}` : t.strategy, crossings: t.bar.crossings, problems: otherProblems(t.bar), width: t.bar.width, height: t.bar.height })) };
 }
 
-/** Lets the page answer the user before the next piece of work. */
-const rest = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
+/**
+ * Lets the page answer the user before the next piece of work. A message and not a timer: the browser lets the timers of a page that is not
+ * visible run once a second, and the layout of a closed diagram, whose panel can be covered, then took 16 s instead of one.
+ */
+const rest = (): Promise<void> => new Promise((r) => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); r(); }; c.port2.postMessage(0); });
 
 type Finish = () => Promise<Pick<WholeLayout, "boxes" | "edges" | "bar">>;
 

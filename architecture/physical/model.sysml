@@ -7782,7 +7782,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_auto_layout {
-        // hash: 3398da80cd0b2eb5
+        // hash: d325305f71b1a840
         @CodeRef { path = "src/webview/diagram/auto-layout.ts"; symbol = "src/webview/diagram/auto-layout"; 'language' = "typescript"; }
         action isBetter {
             // hash: a2aec1c5da08c92d
