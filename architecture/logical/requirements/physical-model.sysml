@@ -85,7 +85,7 @@ package ReqPhysicalModel {
         requirement <'PHM-07'> PlannedFunctions {
             doc /* A logical function whose `StatusInfo` says `open` SHALL NOT be reported as unallocated. When such a function is allocated to code, `sysml physical check` and `sysml validate` SHALL report a warning that the function is built and its status is out of date. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Planned functions"; }
-            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PHM-07.1'> FunctionBeforeItsCode {
                 doc /* WHEN an `action def` has the status `open` and no allocation THEN `sysml physical check` reports nothing for it */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Planned functions: Function before its code"; }
@@ -137,12 +137,13 @@ package ReqPhysicalModel {
     satisfy PhysicalModelCapability::DriftChecks by SysmlPhysicalStructure::PhysicalConfig;
     satisfy PhysicalModelCapability::RustImplementationOnly by SysmlPhysicalStructure::PhysicalRun;
     satisfy PhysicalModelCapability::RustImplementationOnly by CliStructure::PhysicalCommands;
+    satisfy PhysicalModelCapability::PlannedFunctions by SysmlPhysicalStructure::DriftCheck;
     satisfy PhysicalModelCapability::PhysicalInit by SysmlPhysicalStructure::PhysicalRun;
     satisfy PhysicalModelCapability::PhysicalInit by CliStructure::ManifestCommands;
     satisfy PhysicalModelCapability::PhysicalTableToComplete by SysmlPhysicalStructure::PhysicalRun;
     satisfy PhysicalModelCapability::PhysicalTableToComplete by SysmlPhysicalStructure::PhysicalConfig;
-    // derived from 8 of 8 requirements (leaves of SysmlPhysical satisfy them); not a judgement of its own
+    // derived from 9 of 9 requirements (leaves of SysmlPhysical satisfy them); not a judgement of its own
     satisfy PhysicalModelCapability by SysmlPhysicalStructure::SysmlPhysical;
-    // derived from 4 of 8 requirements (leaves of Cli satisfy them); not a judgement of its own
+    // derived from 4 of 9 requirements (leaves of Cli satisfy them); not a judgement of its own
     satisfy PhysicalModelCapability by CliStructure::Cli;
 }

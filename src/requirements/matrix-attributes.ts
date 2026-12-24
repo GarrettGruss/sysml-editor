@@ -35,7 +35,10 @@ function skipComment(s: string, i: number): number {
  * The text of a feature's value (`attribute x : T = 5;`, `attribute :>> x = "a";`): comments dropped, white space outside
  * strings collapsed, a single string literal unquoted. Undefined when the declaration has no value.
  */
-export function featureValueText(decl: string): string | undefined {
+export const featureValueText = (decl: string): string | undefined => featureValue(decl)?.text;
+
+/** `featureValueText`, and whether the value is a single string literal. */
+export function featureValue(decl: string): { text: string; quoted: boolean } | undefined {
   let depth = 0;
   let at = -1;
   for (let i = 0; i < decl.length && at < 0; i++) {
@@ -80,7 +83,7 @@ export function featureValueText(decl: string): string | undefined {
     }
   }
   const lit = /^"((?:[^"\\]|\\.)*)"$/s.exec(out);
-  return lit ? lit[1]!.replace(/\\(.)/gs, (_m, ch: string) => (ch === "n" ? "\n" : ch)) : out;
+  return lit ? { text: lit[1]!.replace(/\\(.)/gs, (_m, ch: string) => (ch === "n" ? "\n" : ch)), quoted: true } : { text: out, quoted: false };
 }
 
 const isAttribute = (m: Element) => m.kind === "attribute" && m.name !== undefined;

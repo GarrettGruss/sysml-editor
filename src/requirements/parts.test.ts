@@ -19,7 +19,7 @@ async function setup(pick?: string, expr: string | null = "mass < 5") {
   const service = new ModelService(host);
   const offered: PickItem[][] = [];
   const ui = { confirm: async () => true, pickOne: async (items: PickItem[]) => { offered.push(items); return pick ?? items[0]?.id; }, pickMany: async () => undefined, pickVerification: async () => undefined, inputName: async () => expr ?? undefined, report: () => {} };
-  const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => {}, goToText: () => {}, showInDiagram: () => {} }, () => "Spec");
+  const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => {}, goToText: () => {}, showInDiagram: () => {}, openArtifact: async () => undefined }, () => "Spec");
   const item = (): ItemVM => buildState(host.index, { kind: "package", qualifiedName: "Spec" }).document!.blocks.find((b): b is ItemVM => b.kind === "item")!;
   return { host, ctl, offered, item };
 }
@@ -57,7 +57,7 @@ describe("requirement parts in the requirements editor", () => {
     const service = new ModelService(host);
     let asked = 0;
     const ui = { confirm: async () => true, pickOne: async () => undefined, pickMany: async () => undefined, pickVerification: async () => undefined, inputName: async () => { asked++; return "x"; }, report: () => {} };
-    const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => {}, goToText: () => {}, showInDiagram: () => {} }, () => "Spec");
+    const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => {}, goToText: () => {}, showInDiagram: () => {}, openArtifact: async () => undefined }, () => "Spec");
     const res = await ctl.handle({ type: "addRequirementMember", qn: "Spec::r", member: "subject" });
     expect(res.ok).toBe(false);
     expect(res.message).toMatch(/inherits a subject/);

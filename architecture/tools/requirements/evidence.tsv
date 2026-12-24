@@ -2,7 +2,7 @@ requirement	leaf	path	symbol	line	note
 ACC-01	DiagramWebviewStructure::DiagramWebview	src/webview/diagram/renderer.ts	DiagramRenderer	52	the diagram page: roles, names, keys, contrast
 ACC-01	ExtensionHostStructure::SidebarViews	src/webview/properties/render.ts	renderProperties	9	the Properties view page
 ACC-01	MarkdownPreviewStructure::MarkdownPreview	src/webview/markdown/preview.ts	summaryOf	24	the preview page
-ACC-01	RequirementsWebviewStructure::RequirementsWebview	src/webview/requirements/main.ts	renderMarkdown	99	the requirements page
+ACC-01	RequirementsWebviewStructure::RequirementsWebview	src/webview/requirements/main.ts	renderMarkdown	102	the requirements page
 ACC-02	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/relations.ts	rowText	15	the relationships as text in the Properties panel
 ACC-02	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/outline.ts	OutlineItem	10	the text outline of every drawn fact
 ACC-03	DiagramWebviewStructure::Keyboard	src/webview/diagram/key-modes.ts	placeSpot	45	keyboard modes in place of dragging
@@ -61,7 +61,7 @@ ACC-28	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/panels.
 ACC-28	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/requirements.css	button.collapse	154	minimum size of the requirements editor's controls
 ACC-29	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/doc-menu.ts	NestContext	83	Nest and Un-nest in the menu with Alt+Shift+Right
 ACC-29	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/move_member.rs	plan_move_member	130	nesting moves the declaration
-ACC-30	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	openItemMenu	718	drag handle in the Tab order, Enter and Space open the menu
+ACC-30	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	openItemMenu	777	drag handle in the Tab order, Enter and Space open the menu
 ACC-31	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/panels.ts	palette	63	toggle buttons of the palette and Properties
 ACC-31	ExtensionHostDiagramStructure::DiagramCommands	src/diagram/commands.ts	togglePalette	470	commands that hide and show the panels
 ACC-32	DiagramWebviewStructure::PaletteAndProperties	src/webview/diagram/panels.ts	dragWidth	49	resize by dragging and by arrow keys on the edge
@@ -76,9 +76,9 @@ ACC-38	ExtensionHostStructure::Activation	media/walkthroughs/palette.md	Keyboard
 ACC-39	DiagramWebviewStructure::Renderer	src/webview/diagram/summary.ts	titleOf	16	title and description of an exported SVG
 ACC-40	DiagramWebviewStructure::Renderer	src/webview/diagram/summary.ts	diagramName	19	accessible name and text summary of a drawn diagram
 ACC-40	MarkdownPreviewStructure::PreviewScript	src/webview/markdown/preview.ts	summaryOf	24	the preview uses the summary
-ACC-41	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	aria-current	133	current row with a state valid for a table row
-ACC-42	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	filterAnnouncement	43	filterAnnouncement
-ACC-42	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	live	37	the announcer that says how many requirements are shown
+ACC-41	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	aria-current	134	current row with a state valid for a table row
+ACC-42	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	filterAnnouncement	44	filterAnnouncement
+ACC-42	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	live	38	the announcer that says how many requirements are shown
 AGI-01	LanguageServerStructure::SocketHub	crates/sysml-ls/src/hub.rs	Hub	63	the server's local socket that the bridge talks to
 AGI-01	McpServerStructure::NodeBridge	src/mcp/bridge-main.ts	runBridge	15	the Node bridge that forwards MCP messages to the live server
 AGI-01	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	mcp_config	809	sysml mcp forwards MCP messages to the workspace server
@@ -86,7 +86,7 @@ AGI-02	McpServerStructure::AgentChannelHost	src/agent-integration.ts	CHANNELS_SE
 AGI-02	McpServerStructure::AgentTools	schemas/mcp-tools.schema.json	tools	3	the contract that both channels share
 AGI-03	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	element_tree	223	list files, element tree and element details as JSON
 AGI-04	LanguageServerStructure::SocketHub	crates/sysml-ls/src/hub.rs	tool_error	73	tools run on the server's unsaved text
-AGI-04	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	validate	619	sysml_validate
+AGI-04	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	validate	680	sysml_validate
 AGI-05	McpServerStructure::AgentTools	schemas/mcp-tools.schema.json	outputSchema	19	the published tool contract with outputSchema
 AGI-05	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/schema.rs	validate_schema	15	validate_schema checks input against the contract
 AGI-06	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	list	1141	sysml_list_diagrams
@@ -100,7 +100,7 @@ AGI-10	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_t
 AGI-11	ExtensionHostDiagramStructure::DiagramState	src/diagram/session.ts	DiagramState	27	open diagrams reconcile with the model
 AGI-11	ExtensionHostStructure::ModelMirror	src/client/server-index.ts	changedOnDisk	112	views refresh from model/changed on either channel
 AGI-11	ExtensionHostStructure::ModelTreeView	src/tree/tree-provider.ts	ModelTreeProvider	80	the tree refreshes
-AGI-11	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	RequirementsEditor	76	the requirements editor follows the model
+AGI-11	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	RequirementsEditor	77	the requirements editor follows the model
 AGI-12	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	getEditorContext	788	active diagram, pointer element and selection
 AGI-12	McpServerStructure::AgentTools	src/agent-tools/editor-surfaces.ts	SurfaceTracker	25	SurfaceTracker: the surface selections for sysml_get_editor_context
 AGI-13	McpServerStructure::ToolCallRouter	src/client/tool-routing.ts	refusePlan	124	applies the plan through the same host as GUI edits
@@ -108,7 +108,7 @@ AGI-13	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/write.rs	
 AGI-14	RustCoreEditStructure::ModelEditTools	crates/sysml-core/src/tools/edit_tools.rs	set_properties	376	create, delete, rename, set properties and relationship tools
 AGI-14	RustCoreEditStructure::RelationEdits	crates/sysml-core/src/edit/connect.rs	plan_connect	95	connections and satisfy
 AGI-14	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/rename.rs	plan_rename	268	the rename tool plans through the rename planner
-AGI-15	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	document_markdown	1067	the package as a requirements document in Markdown
+AGI-15	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	document_markdown	1159	the package as a requirements document in Markdown
 AGI-16	RustCoreEditStructure::RelationEdits	crates/sysml-core/src/edit/connect.rs	plan_satisfy	138	satisfy text like the requirements editor
 AGI-16	RustCoreEditStructure::RequirementEdits	crates/sysml-core/src/edit/requirements.rs	plan_verify	537	satisfy, verify and derivation text like the editor
 AGI-16	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_tools.rs	create_requirement	81	sysml_create_requirement and the relationships
@@ -118,7 +118,7 @@ AGI-17	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_m
 AGI-18	RustCoreEditStructure::BehaviourEdits	crates/sysml-core/src/edit/behavior.rs	same	53	the same text as the behaviour diagrams
 AGI-18	RustCoreEditStructure::ModelEditTools	crates/sysml-core/src/tools/behavior_tools.rs	state_action	108	actions, states, successions, transitions and messages
 AGI-19	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	element_tree	223	direction of features in element reads
-AGI-20	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	build_matrix	1779	the verification matrix
+AGI-20	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	build_matrix	1903	the verification matrix
 AGI-21	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent/diagram-tools.ts	showHideMembers	608	format png or svg, show and hide parts, aspects, refusal when untrusted
 AGI-21	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	aspect	1755	apply or clear an aspect
 AGI-21	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	view	1901	show and hide parts and ports
@@ -148,7 +148,7 @@ AGI-33	DiagramWebviewStructure::WebviewSupport	src/webview/shared/highlight.ts	t
 AGI-34	McpServerStructure::AgentTools	src/agent-tools/ui-tools.ts	sysmlUiWaitForUser	563	sysml_ui_wait_for_user
 AGI-34	McpServerStructure::EditorUiDriver	src/command-events.ts	setCommandSink	8	executed sysml commands as user actions
 AGI-35	RustCoreEditStructure::RelationEdits	crates/sysml-core/src/edit/kinds.rs	relationship_kinds	86	relationship_kinds with reasons
-AGI-35	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	kinds	673	the tool sysml_relationship_kinds
+AGI-35	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	kinds	734	the tool sysml_relationship_kinds
 AGI-36	RustCoreEditStructure::ModelEditTools	crates/sysml-core/src/tools/package_tools.rs	find_replace	105	sysml_find_replace preview and apply
 AGI-36	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/find_replace.rs	plan_find_replace	532	preview, one edit, name clash refused
 AGI-37	RustCoreEditStructure::ModelEditTools	crates/sysml-core/src/tools/edit_tools.rs	redefine_feature	1409	sysml_redefine_feature
@@ -157,8 +157,8 @@ AGI-38	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	e
 AGI-39	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_tools.rs	shown_in	1300	diagram view state and shown-in
 AGI-39	RustCoreEditStructure::ModelEditTools	crates/sysml-core/src/tools/package_tools.rs	export_package	43	duplicate, export package, visibility, variations
 AGI-39	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/delete_impact.rs	DeleteImpactReport	56	delete impact
-AGI-39	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	related	760	sysml_related_elements
-AGI-40	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	validate	619	sysml_validate answer
+AGI-39	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	related	821	sysml_related_elements
+AGI-40	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	validate	680	sysml_validate answer
 AGI-40	RustCoreStructure::Validator	crates/sysml-core/src/validate.rs	spec_rules	925	specification rule diagnostics with element and rule
 AGI-41	RustCoreEditStructure::BehaviourEdits	crates/sysml-core/src/edit/use_case.rs	is_use_case	9	use case def, use case, actor, subject, include
 AGI-41	RustCoreEditStructure::RelationEdits	crates/sysml-core/src/edit/kinds.rs	relationship_kinds	86	include reported for use case targets
@@ -178,6 +178,8 @@ AGI-47	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	handle	72
 AGI-48	ExtensionHostDiagramStructure::DiagramAgentService	src/diagram/agent-service.ts	noFile	112	a diagram whose file is gone is answered as not existing; unsaved changes are named and kept
 AGI-48	McpServerStructure::ToolCallRouter	src/agent-paths.ts	entryGone	81	gone only when nothing is at the path
 AGI-48	McpServerStructure::ToolCallRouter	src/client/tool-routing.ts	openFiles	58	the open diagrams handed to a call, the deleted ones left out of a read
+AGI-49	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/planning_values.rs	annotations	339	annotation values without quotes and escapes, the about form
+AGI-49	RustCoreEditStructure::ToolDispatch	crates/sysml-core/src/tools/read.rs	describe_element	443	annotations and attributes in sysml_get_element
 ARC-01	BuildReleaseStructure::Bundling	rust-toolchain.toml	channel	2	the pinned Rust channel
 ARC-01	BuildReleaseStructure::Bundling	tsconfig.json	ES2023	3	the TypeScript build targets a current Node
 ARC-02	BuildReleaseStructure::Bundling	esbuild.mjs	build	6	the build is plain Node and esbuild
@@ -206,7 +208,7 @@ ARC-12	DiagramWebviewStructure::Renderer	src/webview/diagram/svg.ts	planLanes	50
 ARC-13	DiagramWebviewStructure::PageEntry	src/webview/diagram/main.ts	post	34	the page posts its intents to the host
 ARC-13	ExtensionHostDiagramStructure::DiagramViewModel	src/diagram/protocol.ts	HostToWebview	138	the messages between the host and the diagram page
 ARC-13	ExtensionHostStructure::EditRequests	src/client/plan-requests.ts	ServerIntent	10	the host forwards edit intents to the language server
-ARC-13	RequirementsWebviewStructure::RequirementsProtocol	src/requirements/protocol.ts	WebviewToHost	263	the messages of the requirements page
+ARC-13	RequirementsWebviewStructure::RequirementsProtocol	src/requirements/protocol.ts	WebviewToHost	290	the messages of the requirements page
 ARC-16	BuildReleaseStructure::ParserGate	tools/parser-reference/gate.ts	gate	1	the gate against the vendored ANTLR reference
 ARC-16	RustCoreStructure::Parser	crates/sysml-core/src/parser/mod.rs	parse	135	the full-grammar parser
 ARC-17	ExtensionHostStructure::ModelEditHost	src/model-service/vscode-host.ts	VsCodeModelHost	33	the client applies the plan and saves at once
@@ -678,7 +680,7 @@ MSY-12	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/refs.rs	Import
 MSY-13	ExtensionHostStructure::ModelReader	src/shared/model/names.ts	quoteName	23	TypeScript copy of the quoting
 MSY-13	RustCoreStructure::ElementModel	crates/sysml-core/src/model/names.rs	quote_name	40	quote_name
 MSY-14	DiagramWebviewStructure::Renderer	src/webview/diagram/cull.ts	CULL_MIN_NODES	5	culling of off-screen items for large diagrams
-MSY-14	RustCoreStructure::WorkspaceIndex	crates/sysml-core/src/engine.rs	Engine	34	incremental engine for large workspaces
+MSY-14	RustCoreStructure::WorkspaceIndex	crates/sysml-core/src/engine.rs	Engine	39	incremental engine for large workspaces
 MSY-15	ExtensionHostStructure::EditRequests	src/client/plan-requests.ts	ServerIntent	10	PlanRequests sends the intent
 MSY-15	ExtensionHostStructure::ModelEditHost	src/model-service/vscode-host.ts	planText	42	applies the plan as one undoable step and saves
 MSY-15	LanguageServerStructure::PlanService	crates/sysml-ls/src/plan.rs	ts_plan	15	the server plans the edit as text edits
@@ -733,10 +735,11 @@ PHM-03	CliStructure::PhysicalCommands	crates/sysml-cli/src/physical_cmd.rs	extra
 PHM-03	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/run.rs	structural_diff	99	extract --check with structural differences
 PHM-04	SysmlPhysicalStructure::AllocationRecords	crates/sysml-physical/src/allocate.rs	DEFAULT_FILE	16	allocations by ID in a separate file
 PHM-05	CliStructure::Dispatch	crates/sysml-cli/src/commands.rs	validate	562	sysml validate reports the same drift
-PHM-05	SysmlPhysicalStructure::DriftCheck	crates/sysml-physical/src/check.rs	CODE_UNALLOCATED	34	unallocated functions, untraced code, removed symbols
+PHM-05	SysmlPhysicalStructure::DriftCheck	crates/sysml-physical/src/check.rs	CODE_UNALLOCATED	36	unallocated functions, untraced code, removed symbols
 PHM-05	SysmlPhysicalStructure::PhysicalConfig	crates/sysml-physical/src/config.rs	infrastructure	22	the infrastructure list that exempts code
 PHM-06	CliStructure::PhysicalCommands	crates/sysml-cli/src/physical_cmd.rs	run	17	exposed through the sysml CLI
 PHM-06	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/tools.rs	is_physical_tool	13	agent tools of the physical crate
+PHM-07	SysmlPhysicalStructure::DriftCheck	crates/sysml-physical/src/check.rs	open_status	160	an open function needs no allocation; allocated, a warning
 PHM-08	CliStructure::ManifestCommands	crates/sysml-cli/src/extension_init.rs	run_extension	135	sysml physical init
 PHM-08	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/init.rs	find	99	the languages and source folders of the repository
 PHM-09	SysmlPhysicalStructure::PhysicalConfig	crates/sysml-physical/src/config.rs	CODE_PHYSICAL_NO_LANGUAGE	10	the hint of sysml check
@@ -837,13 +840,13 @@ PSV-26	LanguageServerStructure::ServerLoop	crates/sysml-ls/src/lib.rs	stable_dep
 PSV-26	RustCoreEditStructure::DiagramTools	crates/sysml-core/src/tools/diagram_model.rs	source_file	912	sources of a diagram written with the name of the project
 PSV-27	ExtensionHostStructure::ServerLink	src/client/index.ts	reloadIfChanged	261	the folders, manifest and setting changes that start the check
 PSV-27	ExtensionHostStructure::ServerLink	src/client/project-options.ts	layoutNotice	78	asks once to reload; not at start; keeps the layout until then
-RQE-01	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	REQUIREMENTS_VIEW_TYPE	20	the editor panel with Table and Document views
-RQE-01	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	view	52	tabs between the two views
-RQE-02	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	RequirementsController	58	RequirementsController: id, name and doc edits through the model service
-RQE-02	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	names	66	in-place editing of id, name and text
+RQE-01	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	REQUIREMENTS_VIEW_TYPE	21	the editor panel with Table and Document views
+RQE-01	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	view	53	tabs between the two views
+RQE-02	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	RequirementsController	63	RequirementsController: id, name and doc edits through the model service
+RQE-02	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	names	69	in-place editing of id, name and text
 RQE-03	ExtensionHostStructure::ModelService	src/model-service/service.ts	createRequirement	1802	creates the requirement through a plan
-RQE-03	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	RequirementsController	58	adds the requirement through the model service
-RQE-03	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	RequirementsUi	27	add and delete a requirement
+RQE-03	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	RequirementsController	63	adds the requirement through the model service
+RQE-03	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	RequirementsUi	28	add and delete a requirement
 RQE-03	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/add_element.rs	plan_add_element	14	the planner writes the declaration
 RQE-04	ExtensionHostStructure::RequirementsModel	src/requirements/relations.ts	satisfyParts	26	satisfyParts reads the satisfy statements
 RQE-04	RustCoreEditStructure::RelationEdits	crates/sysml-core/src/edit/connect.rs	plan_satisfy	138	plan_satisfy adds a satisfy statement
@@ -852,65 +855,72 @@ RQE-05	RustCoreEditStructure::RequirementEdits	crates/sysml-core/src/edit/requir
 RQE-06	ExtensionHostStructure::RequirementsModel	src/requirements/relations.ts	DerivationForm	39	derivationOf, allDerivations
 RQE-06	RustCoreEditStructure::RequirementEdits	crates/sysml-core/src/edit/requirements.rs	plan_remove_derivation	910	plan_derivation, plan_remove_derivation, DERIVATION_IMPORT
 RQE-07	ExtensionHostStructure::ModelMirror	src/client/server-index.ts	changedOnDisk	112	edits elsewhere reach the open editor through model/changed
-RQE-07	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	Navigation	38	Navigation: reveal in tree, text and diagrams
-RQE-08	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	DocumentModel	77	the package as a document, a projection of the model
-RQE-09	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	isPackage	17	nested packages as sections, doc and comment as paragraphs
+RQE-07	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	Navigation	41	Navigation: reveal in tree, text and diagrams
+RQE-08	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	DocumentModel	91	the package as a document, a projection of the model
+RQE-09	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	isPackage	19	nested packages as sections, doc and comment as paragraphs
 RQE-10	ExtensionHostStructure::RequirementsHost	src/requirements/DocumentAnnotations.sysml	DocumentRoot	3	DocumentRoot and Appendix metadata library
 RQE-10	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	DocumentRoot	4	title from DocumentRoot or the package name
-RQE-11	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	isAppendix	110	computed numbering and appendix letters
-RQE-11	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	tableView	261	table of contents scrolls to the section
-RQE-12	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	RequirementsController	58	document edits become text edits through the model service
+RQE-11	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	isAppendix	124	computed numbering and appendix letters
+RQE-11	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	tableView	264	table of contents scrolls to the section
+RQE-12	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	RequirementsController	63	document edits become text edits through the model service
 RQE-12	RustCoreEditStructure::RequirementEdits	crates/sysml-core/src/edit/requirement_parts.rs	plan_add_requirement_constraint	148	plan_add_requirement_constraint and the other part declarations
 RQE-13	ExtensionHostStructure::SharedFormat	src/shared/terminator.ts	escapeTerminator	7	*/ stored as *\/ and shown as */
 RQE-13	RustCoreEditStructure::PlanCore	crates/sysml-core/src/edit/comment.rs	escape_terminator	14	escape_terminator and unescape_terminator
-RQE-14	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	beforeSection	337	reorder and confirmed delete of a section
+RQE-14	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	beforeSection	350	reorder and confirmed delete of a section
 RQE-14	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/move_member.rs	plan_move_member	130	moves the package declaration
 RQE-15	RequirementsWebviewStructure::RequirementsPage	src/requirements/markdown.ts	parseMarkdown	78	limited Markdown subset for paragraphs
-RQE-16	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	open	25	opens the document opened for a package or requirement definition
-RQE-16	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	head	429	document layout with sub-headings, tint and trace line
-RQE-17	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	RequirementsController	58	adds the requirement
-RQE-17	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	renderInline	88	inline + requirement control per section
-RQE-18	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	RequirementItem	37	requirement hierarchy with computed numbers
+RQE-16	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	open	26	opens the document opened for a package or requirement definition
+RQE-16	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	head	432	document layout with sub-headings, tint and trace line
+RQE-17	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	RequirementsController	63	adds the requirement
+RQE-17	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	renderInline	91	inline + requirement control per section
+RQE-18	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	RequirementItem	43	requirement hierarchy with computed numbers
 RQE-18	RequirementsWebviewStructure::RequirementsPage	src/requirements/layout.ts	RequirementsLayout	11	requirement headings in the table of contents
 RQE-19	RequirementsWebviewStructure::RequirementsPage	src/requirements/gaps.ts	gapsOf	26	allowed positions and live gaps
 RQE-19	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/doc-menu.ts	menuItems	53	palette with Requirement, Child Requirement and Package
-RQE-20	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	RequirementsUi	27	writes the requirement once confirmed
-RQE-20	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	names	66	click confirms the place; inputs for id and name; Escape cancels
-RQE-21	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	moveGhost	414	drag with ghost, drop to move, nest or un-nest
+RQE-20	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	RequirementsUi	28	writes the requirement once confirmed
+RQE-20	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	names	69	click confirms the place; inputs for id and name; Escape cancels
+RQE-21	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	moveGhost	417	drag with ghost, drop to move, nest or un-nest
 RQE-21	RustCoreEditStructure::RenameMove	crates/sysml-core/src/edit/move_member.rs	plan_move_member	130	move and nest refused when a name would resolve differently
-RQE-22	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	MATRIX_COLUMNS	245	verification matrix rows and columns from the model
+RQE-22	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	MATRIX_COLUMNS	261	verification matrix rows and columns from the model
 RQE-22	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	MatrixContext	6	the matrix page
-RQE-23	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	verificationMethodsOf	53	method from VerificationMethod metadata, cells with links
-RQE-23	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	removed	66	read-only cells with removal and the row action palette
-RQE-24	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	buildMatrix	81	status, inheritance of satisfy and verify, coverage summary
+RQE-23	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	verificationMethodsOf	54	method from VerificationMethod metadata, cells with links
+RQE-23	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	removed	67	read-only cells with removal and the row action palette
+RQE-24	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	buildMatrix	82	status, inheritance of satisfy and verify, coverage summary
+RQE-24	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	effectiveStatus	105	the status "open": own StatusInfo or the nearest owner's, counted neither as covered nor as a gap
 RQE-24	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	FILTERS	27	coverage summary and gap filters
-RQE-24	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	summarize	2129	the status "no method" and its count
-RQE-25	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	exportMatrix	37	matrixToCsv and matrixToMarkdown export
-RQE-25	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	matrixToCsv	261	matrixToCsv, matrixToMarkdown
-RQE-26	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	traceLine	277	traceLine of satisfying elements and verification cases
-RQE-26	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	trace	648	draws the trace line
+RQE-24	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	effective_status	6	the same status "open" in the tool, the summary count and the percentage
+RQE-24	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	summarize	2261	the status "no method" and its count
+RQE-25	ExtensionHostStructure::RequirementsHost	src/requirements/editor.ts	exportMatrix	38	matrixToCsv and matrixToMarkdown export
+RQE-25	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	matrixToCsv	277	matrixToCsv, matrixToMarkdown
+RQE-26	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	traceLine	293	traceLine of satisfying elements and verification cases
+RQE-26	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	trace	656	draws the trace line
 RQE-27	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/doc-menu.ts	MenuAction	3	the four additions in the Add menu
 RQE-27	RustCoreEditStructure::RequirementEdits	crates/sysml-core/src/edit/requirement_parts.rs	plan_add_framed_concern	277	require, assume, stakeholder and frame concern members
-RQE-28	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	matrixView	50	Remove from table, Sub-requirement and the hierarchy toggle as view state
-RQE-28	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	hiddenRows	55	removed rows and the hierarchy toggle kept as view state
-RQE-29	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	setVariant	240	the variant choice is sent as an edit
+RQE-28	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/matrix-view.ts	matrixView	51	Remove from table, Sub-requirement and the hierarchy toggle as view state
+RQE-28	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	hiddenRows	56	removed rows and the hierarchy toggle kept as view state
+RQE-29	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	setVariant	245	the variant choice is sent as an edit
 RQE-29	ExtensionHostStructure::RequirementsModel	src/requirements/configurations.ts	isVariantMember	22	writes the variant choice to the model
 RQE-29	RequirementsWebviewStructure::MatrixTables	src/webview/requirements/configurations-view.ts	ConfigurationsContext	6	configurations table
 RQE-29	RustCoreEditStructure::BehaviourEdits	crates/sysml-core/src/edit/variability.rs	plan_set_variant	593	writes the redefinition for the chosen variant
-RQE-30	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	RequirementsController	58	runs the chosen action
+RQE-30	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	RequirementsController	63	runs the chosen action
 RQE-30	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/doc-menu.ts	MenuAction	3	requirement action palette with disabled items
-RQE-30	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	key	439	context-menu key and Shift+F10 handler
+RQE-30	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	key	442	context-menu key and Shift+F10 handler
 RQE-31	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/doc-menu.ts	MenuItem	10	Add and Trace menus with Remove derivation items
 RQE-31	RustCoreEditStructure::RequirementEdits	crates/sysml-core/src/edit/requirements.rs	plan_derivation	743	the Trace menu items write through the planner
 RQE-32	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/doc-menu.ts	menuItems	53	hide-children and show-children, view only
 RQE-33	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/requirements.css	.req-block > .g	245	tree lines, 16 px per level
-RQE-34	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	buildMatrix	81	trace status of a requirement
+RQE-34	ExtensionHostStructure::RequirementsModel	src/requirements/matrix.ts	buildMatrix	82	trace status of a requirement
 RQE-34	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/requirements.css	.status-not-satisfied	210	status tint, 3 px border and legend
-RQE-35	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	scenario	89	the text of a scenario is saved as documentation
-RQE-35	ExtensionHostStructure::RequirementsHost	src/requirements/document-markdown.ts	documentToMarkdown	56	writes the scenarios below the requirement
-RQE-35	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	scenariosOf	133	reads the verification cases inside a requirement with method and test
-RQE-35	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	scenariosView	865	draws the scenario rows, edits the text, refuses moves with a reason
-RQE-35	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	scenarios_of	685	the same scenarios in the Markdown of the tool and the export
+RQE-35	ExtensionHostStructure::RequirementsHost	src/requirements/controller.ts	scenario	94	the text of a scenario is saved as documentation
+RQE-35	ExtensionHostStructure::RequirementsHost	src/requirements/document-markdown.ts	documentToMarkdown	69	writes the scenarios below the requirement
+RQE-35	ExtensionHostStructure::RequirementsModel	src/requirements/document-model.ts	scenariosOf	147	reads the verification cases inside a requirement with method and test
+RQE-35	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	scenariosView	924	draws the scenario rows, edits the text, refuses moves with a reason
+RQE-35	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/requirements_model.rs	scenarios_of	697	the same scenarios in the Markdown of the tool and the export
+RQE-36	ExtensionHostStructure::RequirementsHost	src/requirements/artifact-path.ts	resolveArtifactPath	43	a file opens in the editor or the browser; paths outside the workspace are refused
+RQE-36	ExtensionHostStructure::RequirementsHost	src/requirements/document-markdown.ts	itemHead	26	status word in the heading, reasons, attributes and artifacts below the text
+RQE-36	ExtensionHostStructure::RequirementsModel	src/requirements/planning.ts	planned	289	reads StatusInfo, Rationale and Issue (also the about form) and the artifacts of a dependency
+RQE-36	RequirementsWebviewStructure::RequirementsPage	src/webview/requirements/main.ts	statusMark	689	the mark "open" in words, reason below the text, filter for open ones, files that open
+RQE-36	RustCoreEditStructure::RequirementsTools	crates/sysml-core/src/tools/planning_values.rs	planned	360	the same values in the Markdown of the tool and the export
 TFA-01	CliStructure::SkillsInstall	crates/sysml-cli/src/skills_cmd.rs	SKILLS	9	sysml skills installs the bundled skills that say it (their text, src/skills, is infrastructure)
 TFA-01	McpServerStructure::AgentGuides	src/skills/instructions.ts	SERVER_INSTRUCTIONS	2	the instructions that tell agents to write text first
 TFA-01	McpServerStructure::AgentGuides	src/skills/sysml-modeling/SKILL.md	sysml check	3	the skill that teaches text first
