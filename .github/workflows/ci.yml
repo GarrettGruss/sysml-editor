@@ -61,6 +61,32 @@ jobs:
             exit 1
           }
 
+      # Planning in the model (#1042, D269): the rules run on the released `sysml` named in
+      # architecture/planning/SYSML_VERSION, not on the one built above. Only the CLI is installed, into a folder
+      # of its own (no extension, no MCP registration). About 30 s.
+      - name: Planning check (released sysml)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ ! -f architecture/planning/SYSML_VERSION ]; then
+            echo "architecture/planning/SYSML_VERSION is absent: skipping the planning check"
+            exit 0
+          fi
+          v=$(cat architecture/planning/SYSML_VERSION)
+          SYSML_VERSION="$v" SYSML_NO_EXTENSION=1 SYSML_INSTALL_DIR="$RUNNER_TEMP/sysml-$v" sh scripts/install.sh
+          export SYSML_BIN="$RUNNER_TEMP/sysml-$v/sysml"
+          python3 -m unittest architecture/tools/test_plan.py
+          # The base commit: the base of a pull request, the previous head of a push. The clone is shallow, so
+          # fetch that one commit. A push that creates a branch has no base (all-zero sha), and a force-pushed
+          # one may be gone: then only the checks that need no base run.
+          since=""
+          if [ -n "$BASE_SHA" ] && [ "${BASE_SHA#*[!0]}" != "$BASE_SHA" ] && git fetch --no-tags --depth=1 origin "$BASE_SHA"; then
+            since="$BASE_SHA"
+          else
+            echo "::notice::no base commit for the planning check: running it without --since"
+          fi
+          python3 architecture/tools/plan.py check ${since:+--since "$since"}
+
   # D128/#546: `sysml server` listens on a named pipe on Windows; the end-to-end tests run there.
   rust-windows:
     runs-on: windows-latest

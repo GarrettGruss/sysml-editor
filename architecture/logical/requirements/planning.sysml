@@ -3,7 +3,7 @@ package ReqPlanning {
     requirement <'PLN'> PlanningCapability {
         doc /* How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it. */
         @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Purpose"; }
-        @Status { value = "proposed"; change = "add-sysml-planning"; }
+        @Status { value = "implemented"; change = "add-sysml-planning"; }
         requirement <'PLN-01'> PlanningLibrary {
             doc /* The library package `Planning` SHALL define the item type `Artifact`. Status, reason and issue SHALL be the standard `StatusInfo`, `Rationale` and `Issue`. A requirement SHALL need no type of this library. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Planning library"; }
@@ -84,7 +84,7 @@ package ReqPlanning {
         requirement <'PLN-06'> OpenRequirementsNameTheirIssue {
             doc /* A requirement with the status `open` in a deploy branch SHALL name its GitHub issue in an `Issue` annotation, itself or through its owner. The pull request that sets it `done` SHALL remove the annotation. The issue SHALL be closed when no open requirement names it; steps that are left SHALL become a new issue. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Open requirements name their issue"; }
-            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-06.1'> NobodyDeliversIt {
                 doc /* WHEN an open requirement names no issue THEN the planning check reports an error that names the requirement */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Open requirements name their issue: Nobody delivers it"; }
@@ -126,7 +126,7 @@ package ReqPlanning {
         requirement <'PLN-08'> ErrorsInDecisionRecords {
             doc /* The planning check SHALL report as errors: an ADR without a status or without the number of an issue in its name, a decision number that is used twice, and a decision number in a `Rationale` that neither an ADR nor an archived design has. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Errors in decision records"; }
-            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-08.1'> TwoBranchesTakeTheSameNumber {
                 doc /* WHEN two merged ADRs both have a decision D274 THEN the check reports both files */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Errors in decision records: Two branches take the same number"; }
@@ -152,7 +152,7 @@ package ReqPlanning {
         requirement <'PLN-10'> EvidenceForDone {
             doc /* The planning check SHALL report an error for a requirement with the status `done` that no element satisfies, that has no scenario, or that has a scenario without a method, or with the method `test` and a file or a test that does not exist. With a base revision it SHALL also report a requirement that is new or whose `doc` changed since then and whose status is neither `open` nor `done`. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Evidence for done"; }
-            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-10.1'> DoneWithoutATest {
                 doc /* WHEN a requirement has the status `done`, a satisfying part and two scenarios of which one names no method THEN the check reports an error that names the requirement and the scenario */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Evidence for done: Done without a test"; }
@@ -169,7 +169,7 @@ package ReqPlanning {
         requirement <'PLN-11'> ErrorsInTheWordsOfPlanning {
             doc /* The planning check SHALL report as an error a status word, a role or an attribute that the libraries do not define. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Errors in the words of planning"; }
-            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-11.1'> MisspelledWord {
                 doc /* WHEN a requirement has `@StatusInfo { status = StatusKind::opn; }` THEN the check reports an error at that line */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Errors in the words of planning: Misspelled word"; }
@@ -178,7 +178,7 @@ package ReqPlanning {
         requirement <'PLN-12'> OpenWork {
             doc /* The planning script SHALL list the open requirements by issue, and the ADRs that are not confirmed. The list SHALL be computed from the repository without a network and be available as Markdown. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Open work"; }
-            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-12.1'> WhatIsNotBuiltYet {
                 doc /* WHEN someone asks for the open work THEN each open requirement is listed once, under its issue */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Open work: What is not built yet"; }
@@ -187,7 +187,7 @@ package ReqPlanning {
         requirement <'PLN-13'> ReleasedToolForPlanning {
             doc /* Planning SHALL run on a released version of `sysml` that is named in the repository, not on the one being built. The planning script SHALL work on a temporary copy of the model and SHALL NOT write to `architecture/`. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Released tool for planning"; }
-            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-13.1'> BugInTheVersionBeingBuilt {
                 doc /* WHEN the `sysml` built from the branch cannot read the model THEN the open work can still be listed and checked */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Released tool for planning: Bug in the version being built"; }
@@ -247,7 +247,7 @@ package ReqPlanning {
         requirement <'PLN-17'> ErrorsInArtifacts {
             doc /* The planning check SHALL report as errors: an `Artifact` whose file does not exist or lies outside the repository, two artifacts for one file, a file in the folder of a SysML file that no `Artifact` names, and a contract that is not valid in the format that it names (JSON and JSON Schema). With a base revision it SHALL also report a design with the status `done` whose file changed since then. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Errors in artifacts"; }
-            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PLN-17.1'> RenamedFile {
                 doc /* WHEN a mockup is renamed and its `Artifact` still has the old path THEN the check reports both the missing file and the file without an `Artifact` */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Errors in artifacts: Renamed file"; }
@@ -258,4 +258,13 @@ package ReqPlanning {
             }
         }
     }
+    satisfy PlanningCapability::OpenRequirementsNameTheirIssue by BuildReleaseStructure::Workflows;
+    satisfy PlanningCapability::ErrorsInDecisionRecords by BuildReleaseStructure::Workflows;
+    satisfy PlanningCapability::EvidenceForDone by BuildReleaseStructure::Workflows;
+    satisfy PlanningCapability::ErrorsInTheWordsOfPlanning by BuildReleaseStructure::Workflows;
+    satisfy PlanningCapability::OpenWork by BuildReleaseStructure::Workflows;
+    satisfy PlanningCapability::ReleasedToolForPlanning by BuildReleaseStructure::Workflows;
+    satisfy PlanningCapability::ErrorsInArtifacts by BuildReleaseStructure::Workflows;
+    // derived from 7 of 7 requirements (leaves of BuildRelease satisfy them); not a judgement of its own
+    satisfy PlanningCapability by BuildReleaseStructure::BuildRelease;
 }
