@@ -412,6 +412,8 @@ export type WebviewToHost =
   /** `id`: the node the command was chosen on (absent: the selection). */
   | { type: "nodeCommand"; command: NodeCommand; id?: string; /** The ids selected, for copy. */ ids?: string[]; /** A value from the Properties view (a change of a group's arrangement or title). */ arg?: unknown }
   | { type: "model"; intent: ModelIntent; generation?: number }
+  /** What an open name or description field would save if it were left now; without `intent`: nothing. The host saves it when the tab is closed (#1059). */
+  | { type: "draft"; intent?: ModelIntent }
   /**
    * Is `name` free? For a new element of `kind` in the element of node `ownerId` (the diagram's root when absent), or, with `siblingOf`,
    * in the owner of that node's element (`rename`: that element itself is renamed). The answer also carries the default name of `kind`.

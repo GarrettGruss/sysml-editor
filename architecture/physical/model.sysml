@@ -4336,7 +4336,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_diagram_editor {
-        // hash: b558132edd7651ef
+        // hash: 69a7af2ae3e93e93
         @CodeRef { path = "src/diagram/diagram-editor.ts"; symbol = "src/diagram/diagram-editor"; 'language' = "typescript"; }
     }
     part src_diagram_diagram_index {
@@ -4734,7 +4734,7 @@ package PhysicalModel {
         }
     }
     part src_diagram_protocol {
-        // hash: 9f9a5243ccc3188b
+        // hash: 7028d617326bc373
         @CodeRef { path = "src/diagram/protocol.ts"; symbol = "src/diagram/protocol"; 'language' = "typescript"; }
         action draggedOf {
             // hash: 5cc9692bc3103e43
@@ -8138,10 +8138,10 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_inline_input {
-        // hash: 69e22f23ff303926
+        // hash: 4ca6af864fcff7b9
         @CodeRef { path = "src/webview/diagram/inline-input.ts"; symbol = "src/webview/diagram/inline-input"; 'language' = "typescript"; }
         action inlineKeyAction {
-            // hash: 3a702735710589ec
+            // hash: 485f473a3cdf4aa0
             @CodeRef { path = "src/webview/diagram/inline-input.ts"; symbol = "src/webview/diagram/inline-input#inlineKeyAction"; 'language' = "typescript"; }
         }
     }
@@ -8558,7 +8558,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_main {
-        // hash: 3734dfc2fc9465ed
+        // hash: b061ada729b60ff8
         @CodeRef { path = "src/webview/diagram/main.ts"; symbol = "src/webview/diagram/main"; 'language' = "typescript"; }
     }
     part src_webview_diagram_marker {
@@ -8722,7 +8722,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_renderer {
-        // hash: b0635a16288f7229
+        // hash: 2ac00ba5c5b7ade7
         @CodeRef { path = "src/webview/diagram/renderer.ts"; symbol = "src/webview/diagram/renderer"; 'language' = "typescript"; }
     }
     part src_webview_diagram_reveal {

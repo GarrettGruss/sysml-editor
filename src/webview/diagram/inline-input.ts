@@ -6,8 +6,9 @@
 
 export type InlineKey = "commit" | "cancel" | "newline" | undefined;
 
-/** What a key does in the input: Enter commits (Shift+Enter adds a line when multi-line), Escape cancels. */
-export function inlineKeyAction(e: { key: string; shiftKey?: boolean }, multiline: boolean): InlineKey {
+/** What a key does in the input: Enter commits (Shift+Enter adds a line when multi-line), Escape cancels. A key of an input method (Japanese, say) chooses its text and does neither. */
+export function inlineKeyAction(e: { key: string; shiftKey?: boolean; isComposing?: boolean }, multiline: boolean): InlineKey {
+  if (e.isComposing) return undefined;
   if (e.key === "Escape") return "cancel";
   if (e.key === "Enter") return multiline && e.shiftKey ? "newline" : "commit";
   return undefined;
@@ -35,6 +36,10 @@ export interface InlineInputOptions {
   init?(input: InlineInput): Promise<void>;
   onCommit(value: string): void;
   onCancel(): void;
+  /** What would be saved if the field were left now, at every change; undefined once the field is saved, cancelled or gone. */
+  onDraft?(value: string | undefined): void;
+  /** `leave` could not save the text: the check refused it. */
+  onRefused?(value: string, problem: string): void;
 }
 
 export class InlineInput {
@@ -77,9 +82,11 @@ export class InlineInput {
       else if (a === "cancel") { e.preventDefault(); this.cancel(); }
       e.stopPropagation();
     });
-    this.field.addEventListener("input", () => { this.touched = true; void this.validate(); });
+    this.field.addEventListener("input", () => { this.touched = true; o.onDraft?.(this.field.value); void this.validate(); });
     // A click elsewhere saves (the field loses focus), unless the check refuses the text: then it stays open with the error.
-    this.field.addEventListener("blur", () => { if (!this.busy) this.op = this.commit(true); });
+    // The page losing the window focus (another tab, VS Code taking the focus) also blurs the field, but the field is still the
+    // active element then: that is no click elsewhere, and the field keeps its text and cursor until the focus is back.
+    this.field.addEventListener("blur", () => { if (!this.busy && this.field.ownerDocument.activeElement !== this.field) this.op = this.commit(true); });
     parent.append(this.el);
     this.field.focus();
     if (this.field instanceof HTMLInputElement) this.field.select();
@@ -130,8 +137,11 @@ export class InlineInput {
   async commit(fromBlur = false): Promise<void> {
     if (this.done || this.busy) return;
     this.busy = true;
+    let v: string;
     try {
-      const problem = await this.validate();
+      // What is typed while the check runs is saved too, and checked as well.
+      let problem: string | undefined;
+      do { v = this.field.value; problem = await this.validate(); } while (!this.done && v !== this.field.value);
       if (problem) {
         this.busy = false;
         if (!fromBlur) this.field.focus();
@@ -141,22 +151,40 @@ export class InlineInput {
       this.busy = false;
     }
     if (this.done) return;
-    this.done = true;
-    const v = this.field.value;
-    this.el.remove();
+    this.close();
     this.o.onCommit(v);
   }
 
   cancel(): void {
     if (this.done) return;
-    this.done = true;
-    this.el.remove();
+    this.close();
     this.o.onCancel();
   }
 
   /** Remove the input without saving or cancelling (the owner redraws or has gone). */
   dispose(): void {
+    if (!this.done) this.close();
+  }
+
+  /** The user typed something that is not saved yet. */
+  get changed(): boolean { return !this.done && this.touched && this.field.value !== this.o.value; }
+
+  /** Take the field away at once and save what was typed, as a click elsewhere does (the owner opens something else in its place). */
+  leave(): void {
+    if (!this.changed) return this.dispose();
+    const v = this.field.value;
     this.done = true;
     this.el.remove();
+    void Promise.resolve(this.o.check?.(v)).then((problem) => {
+      this.o.onDraft?.(undefined);
+      if (problem) this.o.onRefused?.(v, problem);
+      else this.o.onCommit(v);
+    });
+  }
+
+  private close(): void {
+    this.done = true;
+    this.el.remove();
+    this.o.onDraft?.(undefined);
   }
 }

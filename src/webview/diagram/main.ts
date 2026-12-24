@@ -107,6 +107,8 @@ function sendEdit(edit: DiagramEdit, gen = generation, silent = false): void {
   post({ type: "edit", edit, ...(gen !== undefined ? { generation: gen } : {}) });
 }
 const turns = new PageTurns();
+/** The host has the edit of an open field. */
+let drafted = false;
 const renderer = new SvgRenderer(document.body, measure, {
   onView: (view) => vscode.setState({ ...vscode.getState(), view }),
   onEdit: (edit: DiagramEdit) => sendEdit(edit),
@@ -128,6 +130,11 @@ const renderer = new SvgRenderer(document.body, measure, {
   onDrop: (names, at) => post({ type: "dropElements", names, ...(at ? { x: at.x, y: at.y } : {}) }),
   onDropRows: (handles, at) => post({ type: "dropTreeRows", handles, x: at.x, y: at.y }),
   onModel: (intent) => post({ type: "model", intent, ...(generation !== undefined ? { generation } : {}) }),
+  onDraft: (intent) => {
+    if (intent === undefined && !drafted) return;
+    drafted = intent !== undefined;
+    post({ type: "draft", ...(intent ? { intent } : {}) });
+  },
   suggest: (id, query) => new Promise((resolve) => {
     const requestId = ++suggestId;
     suggestions.set(requestId, resolve);

@@ -100,12 +100,20 @@ package ReqPhysicalModel {
             }
         }
         requirement <'PHM-08'> PhysicalInit {
-            doc /* `sysml physical init` SHALL write `[physical]` with the languages (Rust, TypeScript, Python) and the source folders found in the git repository of the project, leaving out what `.gitignore` ignores, tests, `node_modules`, `target`, hidden folders and virtual environments. When the project folder is below the repository root, `source` SHALL point to the root. It SHALL also write the library `physical/Physical.sysml`, so that `CodeRef` can be used before the first `sysml physical extract` and with languages that it does not read. `sysml physical extract` SHALL then work without editing the table. */
+            doc /* `sysml physical init` SHALL write `[physical]` with the languages (Rust, TypeScript, Python) and the source folders found in the git repository of the project, and the library `physical/Physical.sysml`, so that `sysml physical extract` works without editing the table. */
             @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Physical init"; }
             @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'PHM-08.1'> ProjectInASubfolder {
                 doc /* WHEN `sysml physical init` runs in `architecture/` of a repository with Rust code in `crates/` THEN the table has `source = ".."` and `sysml physical extract` exits 0 */
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Physical init: Project in a subfolder"; }
+            }
+            requirement <'PHM-08.3'> FoldersLeftOut {
+                doc /* WHEN the repository has Rust code in `crates/` and also files that `.gitignore` ignores, tests, `node_modules`, `target`, hidden folders and virtual environments THEN the table names only the folders with source code, and none of those that are left out */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Physical init: Folders left out"; }
+            }
+            requirement <'PHM-08.4'> LibraryBeforeTheFirstExtract {
+                doc /* WHEN `sysml physical init` has run and `sysml physical extract` has not THEN `physical/Physical.sysml` exists, so that `CodeRef` can be used, also for languages that `extract` does not read */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Physical init: Library before the first extract"; }
             }
             requirement <'PHM-08.2'> NoCode {
                 doc /* WHEN the repository has no Rust, TypeScript or Python source THEN the exit code is 0, the answer says that no source code was found, and `physical/Physical.sysml` exists */
