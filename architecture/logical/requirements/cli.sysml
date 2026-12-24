@@ -221,7 +221,7 @@ package ReqCli {
             }
         }
         requirement <'CLI-13'> ServerAnswersLate {
-            doc /* A command or `sysml mcp` that looks for a server SHALL wait up to 5 s (TBR) for a record whose process runs but whose socket does not answer yet, and then stop with exit 4 and a message that says what to do, without writing files. It SHALL NOT wait for a record of a dead process or of another program with the same process number, and SHALL NOT delete a record it cannot read yet. */
+            doc /* A command or `sysml mcp` that looks for a server SHALL wait up to 5 s (TBR) for one whose process runs but whose socket takes no connection, and then stop with a message that says what to do, without writing files: a command with exit 4, `sysml mcp` with an error for the call. It SHALL NOT wait for a record of a dead process or of another program with the same process number, and SHALL NOT delete a record that may still be written. */
             @StatusInfo { status = StatusKind::done; }
             @Rationale { text = "A server that answers late is not the same as no server: working on the files then bypasses an open editor (#874)."; }
             verification <'CLI-13.1'> LateServer {
@@ -233,7 +233,7 @@ package ReqCli {
                 }
             }
             verification <'CLI-13.2'> NeverAnswers {
-                doc /* WHEN the socket of a running server takes no connection within the wait THEN `sysml create` exits 4 and `sysml mcp` answers an error, each saying that the server does not answer and to run the command again, and no model file is written */
+                doc /* WHEN the socket of a running server takes no connection within the wait THEN `sysml create` exits 4 and `sysml mcp` answers an error, each saying that the server does not answer and to try again, and no model file is written */
                 @VerificationMethod { kind = VerificationMethodKind::test; }
                 @CodeRef { path = "crates/sysml-cli/tests/mcp_server.rs"; symbol = "a_server_that_does_not_answer_is_not_the_same_as_no_server"; 'language' = "rust"; }
                 objective {
@@ -254,6 +254,27 @@ package ReqCli {
                 @CodeRef { path = "crates/sysml-cli/src/discovery.rs"; symbol = "a_record_that_is_half_written_is_kept_and_waited_for"; 'language' = "rust"; }
                 objective {
                     verify ServerAnswersLate;
+                }
+            }
+        }
+        requirement <'CLI-14'> SameServerForMcp {
+            doc /* `sysml mcp` SHALL use the server that the commands use: the one whose record is in its folder or in the nearest folder above. Neither SHALL write files while such a server runs that it cannot reach. */
+            @StatusInfo { status = StatusKind::done; }
+            @Rationale { text = "The record of a project comes after the one of its workspace; `sysml mcp` in the project then wrote behind the open editor (#1071)."; }
+            verification <'CLI-14.1'> RecordAbove {
+                doc /* WHEN `sysml mcp` runs in a project without a record and a server runs for the folder above THEN the edit goes to that server */
+                @VerificationMethod { kind = VerificationMethodKind::test; }
+                @CodeRef { path = "crates/sysml-cli/tests/mcp_server.rs"; symbol = "mcp_in_a_folder_without_a_record_uses_the_server_above"; 'language' = "rust"; }
+                objective {
+                    verify SameServerForMcp;
+                }
+            }
+            verification <'CLI-14.2'> NoSocket {
+                doc /* WHEN the record of a running server names no socket THEN `sysml create` exits 4, `sysml mcp` answers an error, and no model file is written */
+                @VerificationMethod { kind = VerificationMethodKind::test; }
+                @CodeRef { path = "crates/sysml-cli/tests/mcp_server.rs"; symbol = "a_server_without_a_socket_is_not_worked_around"; 'language' = "rust"; }
+                objective {
+                    verify SameServerForMcp;
                 }
             }
         }
@@ -293,6 +314,7 @@ package ReqCli {
     // evidence when moved: crates/sysml-cli/src/discovery.rs `live_records` (select (pid, prefer_dev, listing) and live_records)
     satisfy CliCapability::ExplicitServerSelection by CliStructure::HeadlessAccess;
     satisfy CliCapability::ServerAnswersLate by CliStructure::HeadlessAccess;
+    satisfy CliCapability::SameServerForMcp by CliStructure::HeadlessAccess;
     // evidence when moved: crates/sysml-cli/src/args.rs `ServerSel` (--pid with SYSML_SERVER_PID, --prefer-dev)
     satisfy CliCapability::ExplicitServerSelection by CliStructure::Dispatch;
     // evidence when moved: crates/sysml-cli/src/server_cmd.rs `status` (status)

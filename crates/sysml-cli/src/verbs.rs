@@ -109,13 +109,7 @@ pub(crate) fn pick_server(
     let root = server_root(ws);
     match discovery::find(&root, sel.pid, sel.prefer_dev) {
         Selection::None => Ok(None),
-        Selection::One(r) if r.socket.is_none() => Err(fail(
-            EXIT_SERVER,
-            format!(
-                "server not reachable from the CLI: pid {} has no socket (transport {})",
-                r.pid, r.transport
-            ),
-        )),
+        Selection::One(r) if r.socket.is_none() => Err(fail(EXIT_SERVER, discovery::no_socket(&r))),
         Selection::One(r) => Ok(Some((r, root))),
         Selection::Unavailable(msg) | Selection::NotAnswering(msg) => Err(fail(EXIT_SERVER, msg)),
     }

@@ -1034,3 +1034,62 @@ fn a_server_that_does_not_answer_is_not_the_same_as_no_server() {
         .contains("wheel"));
     assert!(!ws.0.join(".sysml/server.json").exists());
 }
+
+/// CLI-14.1: `sysml mcp` started in a project whose own record is not there (yet) uses the server
+/// of the folder above, as the commands do; before, it wrote the files behind the open editor.
+#[test]
+fn mcp_in_a_folder_without_a_record_uses_the_server_above() {
+    let (ws, ed, model) = two_projects("mcp-above");
+    let in_a = Ws(ws.0.join("a"));
+    ed_wait_all(&ws, ed.pid());
+    std::fs::remove_dir_all(in_a.0.join(".sysml")).unwrap();
+    let mut m = Mcp::start(&in_a);
+    // Only a server knows the other project.
+    let r = m.tool(
+        "sysml_create_element",
+        json!({ "owner": "Same", "kind": "part def", "name": "ToB", "project": "pb" }),
+    );
+    assert!(text(&r).contains("Project: pb"), "{r}");
+    assert!(model("b").contains("ToB") && !model("a").contains("ToB"));
+    drop(m);
+    ed.stop();
+    std::mem::forget(in_a);
+}
+
+/// The records of the projects `a` and `b` are there too: they come after the one of the folder.
+fn ed_wait_all(ws: &Ws, pid: u32) {
+    for n in ["a", "b"] {
+        wait_record(&ws.0.join(n), pid);
+    }
+}
+
+/// CLI-14.2: a server that could not open a socket still has its editor.
+#[test]
+fn a_server_without_a_socket_is_not_worked_around() {
+    let ws = Ws::new("no-socket");
+    let ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as u64;
+    let rec = json!({
+        "pid": std::process::id(), "extension": "t", "serverVersion": "0", "startedAt": "x",
+        "startedMs": ms, "devHost": false, "workspace": ws.path(), "transport": "stdio",
+    });
+    std::fs::create_dir_all(ws.0.join(".sysml")).unwrap();
+    std::fs::write(ws.0.join(".sysml/server.json"), rec.to_string()).unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_sysml"))
+        .args(["create", "part", "wheel", "--in", "P"])
+        .args(["--workspace", ws.path()])
+        .env_remove("SYSML_SERVER_PID")
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(4));
+    let mut m = Mcp::start(&ws);
+    let r = m.tool(
+        "sysml_create_element",
+        json!({ "owner": "P", "kind": "part def", "name": "Wheel" }),
+    );
+    assert_eq!(r["isError"], true, "{r}");
+    assert!(text(&r).contains("has no socket"), "{r}");
+    assert_eq!(std::fs::read_to_string(ws.0.join("a.sysml")).unwrap(), SRC);
+}
