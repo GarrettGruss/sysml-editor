@@ -99,6 +99,19 @@ package ReqPhysicalModel {
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Planned functions: No status"; }
             }
         }
+        requirement <'PHM-08'> PhysicalInit {
+            doc /* `sysml physical init` SHALL write `[physical]` with the languages (Rust, TypeScript, Python) and the source folders found in the git repository of the project, leaving out what `.gitignore` ignores, tests, `node_modules`, `target` and virtual environments. When the project folder is below the repository root, `source` SHALL point to the root. `sysml physical extract` SHALL then work without editing the table. */
+            @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Physical init"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
+            requirement <'PHM-08.1'> ProjectInASubfolder {
+                doc /* WHEN `sysml physical init` runs in `architecture/` of a repository with Rust code in `crates/` THEN the table has `source = ".."` and `sysml physical extract` exits 0 */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Physical init: Project in a subfolder"; }
+            }
+            requirement <'PHM-08.2'> NoCode {
+                doc /* WHEN the repository has no Rust, TypeScript or Python source THEN the exit code is 2 and `sysml.toml` is unchanged */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Physical init: No code"; }
+            }
+        }
     }
     satisfy PhysicalModelCapability::GeneratedPhysicalModel by SysmlPhysicalStructure::SourceExtraction;
     satisfy PhysicalModelCapability::GeneratedPhysicalModel by SysmlPhysicalStructure::PhysicalRun;
@@ -111,8 +124,10 @@ package ReqPhysicalModel {
     satisfy PhysicalModelCapability::DriftChecks by SysmlPhysicalStructure::PhysicalConfig;
     satisfy PhysicalModelCapability::RustImplementationOnly by SysmlPhysicalStructure::PhysicalRun;
     satisfy PhysicalModelCapability::RustImplementationOnly by CliStructure::PhysicalCommands;
-    // derived from 6 of 6 requirements (leaves of SysmlPhysical satisfy them); not a judgement of its own
+    satisfy PhysicalModelCapability::PhysicalInit by SysmlPhysicalStructure::PhysicalRun;
+    satisfy PhysicalModelCapability::PhysicalInit by CliStructure::PhysicalCommands;
+    // derived from 7 of 7 requirements (leaves of SysmlPhysical satisfy them); not a judgement of its own
     satisfy PhysicalModelCapability by SysmlPhysicalStructure::SysmlPhysical;
-    // derived from 3 of 6 requirements (leaves of Cli satisfy them); not a judgement of its own
+    // derived from 4 of 7 requirements (leaves of Cli satisfy them); not a judgement of its own
     satisfy PhysicalModelCapability by CliStructure::Cli;
 }

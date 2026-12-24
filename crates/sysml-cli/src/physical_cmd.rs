@@ -80,6 +80,13 @@ pub fn run(ws: &Path, base: &Path, action: &PhysicalAction) -> Outcome {
                 },
             )
         }
+        PhysicalAction::Init { force, dry_run } => crate::extension_init::run_extension(
+            &crate::extension_init::registry(),
+            ws,
+            "physical",
+            *force,
+            *dry_run,
+        ),
         PhysicalAction::Check { strict } => check(ws, *strict),
     }
 }

@@ -188,17 +188,17 @@ ARC-05	BuildReleaseStructure::ParserGate	tools/parser-reference/gate.ts	gate	1	t
 ARC-05	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	cargo test --workspace	26	the CI jobs run cargo test and the parser gate
 ARC-06	BuildReleaseStructure::Workflows	.github/workflows/ci.yml	npm run typecheck	148	the typecheck job
 ARC-07	ExtensionHostStructure::ExtensionHost	src/extension.ts	activate	92	the extension host code uses Node built-ins and global fetch
-ARC-08	CliStructure::Cli	crates/sysml-cli/src/main.rs	main	28	the CLI crate
+ARC-08	CliStructure::Cli	crates/sysml-cli/src/main.rs	main	29	the CLI crate
 ARC-08	LanguageServerStructure::LanguageServer	crates/sysml-ls/src/lib.rs	run	137	the language server crate
-ARC-08	RustCoreStructure::RustCore	crates/sysml-core/src/lib.rs	Diagnostic	60	the core crate
-ARC-09	CliStructure::Cli	crates/sysml-cli/src/main.rs	run	41	the CLI prints text and JSON only
+ARC-08	RustCoreStructure::RustCore	crates/sysml-core/src/lib.rs	Diagnostic	61	the core crate
+ARC-09	CliStructure::Cli	crates/sysml-cli/src/main.rs	run	42	the CLI prints text and JSON only
 ARC-09	ExtensionHostStructure::ExtensionHost	src/extension.ts	activate	92	the extension is the one place that registers commands, views and editors
 ARC-09	LanguageServerStructure::LanguageServer	crates/sysml-ls/src/lib.rs	run	137	the server speaks the protocol only
 ARC-10	ExtensionHostStructure::EditSupport	src/shared/edit/rename.ts	LoadedDiagram	4	TypeScript copy of the planners, free of vscode
 ARC-10	ExtensionHostStructure::ModelReader	src/shared/model/reader.ts	ModelReader	17	TypeScript model reader, free of vscode
 ARC-10	ExtensionHostStructure::SharedFormat	src/shared/diagram-format.ts	DiagramDocument	85	TypeScript diagram serialization, free of vscode
 ARC-10	McpServerStructure::AgentTools	src/agent-tools/tools.ts	diagramToolDefinitions	13	agent tool handlers in TypeScript import no vscode
-ARC-10	RustCoreStructure::RustCore	crates/sysml-core/src/lib.rs	Diagnostic	60	the core depends on no LSP or VS Code types
+ARC-10	RustCoreStructure::RustCore	crates/sysml-core/src/lib.rs	Diagnostic	61	the core depends on no LSP or VS Code types
 ARC-11	McpServerStructure::McpServer	src/mcp/server.ts	SERVER_INSTRUCTIONS	55	the hosted MCP server for agents
 ARC-11	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	install	844	the bridge an agent starts and registers
 ARC-12	DiagramWebviewStructure::AutoLayout	src/webview/diagram/layout.ts	layout	20	layout in the page
@@ -221,9 +221,9 @@ ARC-21	BuildReleaseStructure::Workflows	.github/workflows/deploy-branch-only.yml
 CLI-01	CliStructure::Cli	crates/sysml-cli/src/commands.rs	run	19	Command enum in args.rs and run() in commands.rs
 CLI-01	LanguageServerStructure::DocumentsSnapshot	crates/sysml-ls/src/documents.rs	model_documents	36	sysml model documents: the snapshot without a running server
 CLI-02	CliStructure::Dispatch	crates/sysml-cli/src/envelope.rs	build	10	envelope / EXIT_* ; schemas/cli.schema.json
-CLI-03	CliStructure::Dispatch	crates/sysml-cli/src/commands.rs	validate	542	diagnostics JSON ("severity", range) in validate
-CLI-03	RustCoreEditStructure::Facade	crates/sysml-core/src/lib.rs	Diagnostic	60	the diagnostic object shared by all commands
-CLI-04	CliStructure::Dispatch	crates/sysml-cli/src/commands.rs	validate	542	fail_on handling in validate
+CLI-03	CliStructure::Dispatch	crates/sysml-cli/src/commands.rs	validate	551	diagnostics JSON ("severity", range) in validate
+CLI-03	RustCoreEditStructure::Facade	crates/sysml-core/src/lib.rs	Diagnostic	61	the diagnostic object shared by all commands
+CLI-04	CliStructure::Dispatch	crates/sysml-cli/src/commands.rs	validate	551	fail_on handling in validate
 CLI-04	CliStructure::Dispatch	crates/sysml-cli/src/envelope.rs	EXIT_FINDINGS	6	EXIT_OK EXIT_FINDINGS EXIT_IO EXIT_SERVER
 CLI-05	CliStructure::SkillsInstall	crates/sysml-cli/src/skills_cmd.rs	SKILLS	9	sysml skills (-p, -d, -f)
 CLI-05	McpServerStructure::SysmlMcpCommand	crates/sysml-cli/src/mcp.rs	install	844	install and status of sysml mcp
@@ -752,41 +752,50 @@ MTV-27	ExtensionHostStructure::ModelTreeView	src/tree/tree-model.ts	parseSearchQ
 PHM-01	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/run.rs	extract_to_disk	254	writes the generated file
 PHM-01	SysmlPhysicalStructure::SourceExtraction	crates/sysml-physical/src/extract/mod.rs	text	137	modules and entry points as SysML text with @CodeRef
 PHM-02	SysmlPhysicalStructure::PhysicalIds	crates/sysml-physical/src/ids.rs	assign_ids	456	IDs kept by code reference, then symbol hash
-PHM-03	CliStructure::PhysicalCommands	crates/sysml-cli/src/physical_cmd.rs	extract	91	sysml physical extract --check and its exit code
+PHM-03	CliStructure::PhysicalCommands	crates/sysml-cli/src/physical_cmd.rs	extract	98	sysml physical extract --check and its exit code
 PHM-03	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/run.rs	structural_diff	99	extract --check with structural differences
 PHM-04	SysmlPhysicalStructure::AllocationRecords	crates/sysml-physical/src/allocate.rs	DEFAULT_FILE	16	allocations by ID in a separate file
-PHM-05	CliStructure::Dispatch	crates/sysml-cli/src/commands.rs	validate	542	sysml validate reports the same drift
+PHM-05	CliStructure::Dispatch	crates/sysml-cli/src/commands.rs	validate	551	sysml validate reports the same drift
 PHM-05	SysmlPhysicalStructure::DriftCheck	crates/sysml-physical/src/check.rs	CODE_UNALLOCATED	34	unallocated functions, untraced code, removed symbols
 PHM-05	SysmlPhysicalStructure::PhysicalConfig	crates/sysml-physical/src/config.rs	infrastructure	20	the infrastructure list that exempts code
 PHM-06	CliStructure::PhysicalCommands	crates/sysml-cli/src/physical_cmd.rs	run	17	exposed through the sysml CLI
 PHM-06	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/tools.rs	is_physical_tool	13	agent tools of the physical crate
+PHM-08	CliStructure::PhysicalCommands	crates/sysml-cli/src/physical_cmd.rs	run	17	sysml physical init
+PHM-08	SysmlPhysicalStructure::PhysicalRun	crates/sysml-physical/src/init.rs	find	68	the languages and source folders of the repository
 PMF-01	RustCoreStructure::Manifest	crates/sysml-core/src/manifest.rs	CODE_MANIFEST_PARSE	45	parse_manifest: [project] name and version
 PMF-01	RustCoreStructure::Scope	crates/sysml-core/src/project.rs	find_project_root	11	nearest project root, files selected by scope
 PMF-02	RustCoreStructure::Manifest	crates/sysml-core/src/manifest.rs	Scope	122	[scope] include and exclude with defaults
 PMF-02	RustCoreStructure::Scope	crates/sysml-core/src/project.rs	skipped_dir	43	scope globs, extra exclude, hidden folders skipped
 PMF-03	RustCoreStructure::Manifest	crates/sysml-core/src/manifest.rs	CODE_DEPENDENCY_NAME_MISMATCH	46	name = range and name = { path, version }
 PMF-03	RustCoreStructure::Scope	crates/sysml-core/src/resolver.rs	resolve_dependencies	71	dependency resolution: path, library folders, bundled projects
-PMF-04	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	project_root	24	project check exits non-zero on errors
+PMF-04	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	project_root	27	project check exits non-zero on errors
 PMF-04	RustCoreStructure::Manifest	crates/sysml-core/src/manifest.rs	parse_range	10	manifest and dependency diagnostics with key ranges
-PMF-05	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	model_files	162	init (starter model, --from-folder, --lib)
-PMF-06	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	add	361	add and remove edit the manifest in place with toml_edit
-PMF-07	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	lock	340	lock and sync
+PMF-05	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	model_files	165	init (starter model, --from-folder, --lib)
+PMF-06	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	add	397	add and remove edit the manifest in place with toml_edit
+PMF-07	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	lock	376	lock and sync
 PMF-07	RustCoreStructure::Manifest	crates/sysml-core/src/lock.rs	LOCK_FILE	28	lock file with SHA-256 hashes and bundled versions
-PMF-08	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	lock	340	lock with --locked and --frozen
+PMF-08	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	lock	376	lock with --locked and --frozen
 PMF-08	RustCoreStructure::Manifest	crates/sysml-core/src/lock.rs	CODE_LOCK_STALE	29	lock-stale diagnostic
-PMF-09	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	project_root	24	tree and project check
-PMF-10	CliStructure::Dispatch	crates/sysml-cli/src/args.rs	ProjectAction	413	--project, --workspace alias, --no-project
-PMF-10	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	project_root	24	nearest manifest upward from the current directory
+PMF-09	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	project_root	27	tree and project check
+PMF-10	CliStructure::Dispatch	crates/sysml-cli/src/args.rs	ProjectAction	422	--project, --workspace alias, --no-project
+PMF-10	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	project_root	27	nearest manifest upward from the current directory
 PMF-11	ExtensionHostStructure::Activation	src/extension.ts	manifests	120	manifest watcher reloads the projects without reloading the window
 PMF-11	ExtensionHostStructure::ServerLink	src/client/project-commands.ts	registerProjectCommands	10	SysML: Initialise Project runs sysml init
 PMF-12	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	named_files	607	ID file of the project's own files only
 PMF-12	RustCoreStructure::ElementIds	crates/sysml-core/src/ids/sidecar.rs	path_for	75	ID file at the project root with relative paths
-PMF-13	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	export	644	sysml export --kpar
+PMF-13	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	export	680	sysml export --kpar
 PMF-13	RustCoreStructure::Kpar	crates/sysml-core/src/kpar.rs	PROJECT_JSON	18	export: .project.json, .meta.json, checksum, with_diagrams
-PMF-14	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	import	769	sysml import
+PMF-14	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	import	805	sysml import
 PMF-14	RustCoreStructure::Kpar	crates/sysml-core/src/kpar.rs	PROJECT_JSON	18	import: files and sysml.toml from .project.json, unsupported entries reported
 PMF-15	CliStructure::CheckAndFormat	crates/sysml-cli/src/check_cmd.rs	run	156	check reports on the named files and still reads all files
 PMF-15	CliStructure::Dispatch	crates/sysml-cli/src/commands.rs	rebase	26	file names are read against the folder the command was started in
+PMF-16	CliStructure::ManifestCommands	crates/sysml-cli/src/extension_init.rs	registry	15	the one list of extensions with an init
+PMF-16	CliStructure::ManifestCommands	crates/sysml-cli/src/project_cmd.rs	init	214	sysml init runs the extensions that fit, with --with, --without and --dry-run
+PMF-17	RustCoreStructure::Manifest	crates/sysml-core/src/init.rs	confine	145	a path stays inside the git repository, no symbolic link
+PMF-17	RustCoreStructure::Manifest	crates/sysml-core/src/init.rs	resolve	197	every plan is checked before anything is written
+PMF-17	RustCoreStructure::Manifest	crates/sysml-core/src/init.rs	write_files	352	the one writer names what was written when a write fails
+PMF-18	CliStructure::ManifestCommands	crates/sysml-cli/src/extension_init.rs	run_extension	123	sysml NAME init in a project that exists
+PMF-18	RustCoreStructure::Manifest	crates/sysml-core/src/init.rs	resolve	197	steps already done are skipped, a file that differs is kept
 PSV-01	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	ProjectModel	26	one model (engine, IDs) per project
 PSV-02	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	folder_model	440	one shared model for the folders without a manifest
 PSV-03	LanguageServerStructure::ProjectState	crates/sysml-ls/src/projects.rs	ProjectModel	26	mapping of files to projects

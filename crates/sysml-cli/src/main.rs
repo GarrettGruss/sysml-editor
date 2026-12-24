@@ -8,6 +8,7 @@ mod diagram_check_cmd;
 mod diagrams_cmd;
 mod discovery;
 mod envelope;
+mod extension_init;
 mod fmt_cmd;
 mod headless;
 mod help;

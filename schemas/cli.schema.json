@@ -102,7 +102,7 @@
         "server": { "const": "sysml server [--stdio | status]" },
         "mcp": { "const": "sysml mcp [install | status] [--pid PID | --prefer-dev]" },
         "skills": { "const": "sysml skills [-p | -d DIR] [-f] [-n]" },
-        "init": { "const": "sysml init [DIR] [--name NAME] [--lib] [--from-folder]" },
+        "init": { "const": "sysml init [DIR] [--name NAME] [--lib] [--from-folder] [--with NAME]... [--without NAME]... [--dry-run]" },
         "add": { "const": "sysml add DEP [--path DIR] [--version RANGE]" },
         "remove": { "const": "sysml remove DEP" },
         "lock": { "const": "sysml lock [--locked] [--frozen]" },
@@ -112,7 +112,7 @@
         "import": { "const": "sysml import FILE.kpar [-d DIR]" },
         "project": { "const": "sysml project check" },
         "model": { "const": "sysml model documents ([PATH...] [--library] | --serve)" },
-        "physical": { "const": "sysml physical (extract [SRC] [--lang LANG]... [--out FILE] [--package NAME] [--check] | allocate (LOGICAL PHYSICAL... | --batch FILE) [--glob GLOB]... [--remove] [--file FILE] | check [--strict])" }
+        "physical": { "const": "sysml physical (init [--force] [--dry-run] | extract [SRC] [--lang LANG]... [--out FILE] [--package NAME] [--check] | allocate (LOGICAL PHYSICAL... | --batch FILE) [--glob GLOB]... [--remove] [--file FILE] | check [--strict])" }
       }
     },
     "HelpExample": {
@@ -153,6 +153,7 @@
         "model": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Print the element model of every document as JSON", "command": "sysml model documents --format json"}, {"description": "Print one document with the library documents it resolves into", "command": "sysml model documents model/vehicle.sysml --library --format json"}] },
         "model documents": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Print the element model of every document as JSON", "command": "sysml model documents --format json"}, {"description": "Print one document with the library documents it resolves into", "command": "sysml model documents model/vehicle.sysml --library --format json"}] },
         "physical": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Generate the physical model from the source folders of [physical] in sysml.toml", "command": "sysml physical extract"}, {"description": "Check for drift between the logical model, allocations and physical model, as JSON", "command": "sysml physical check --format json"}] },
+        "physical init": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Write [physical] with the languages and source folders found in the repository, in a project that exists", "command": "sysml physical init"}, {"description": "Show the table without writing it, as JSON", "command": "sysml physical init --dry-run --format json"}] },
         "physical extract": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Generate physical/model.sysml from the Rust sources in src", "command": "sysml physical extract src --lang rust"}, {"description": "Fail in CI when regeneration would change the files, without writing", "command": "sysml physical extract --check --format json"}] },
         "physical allocate": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Allocate a logical function to a source module and an entry point (written to allocations.sysml)", "command": "sysml physical allocate Logical::engine::compute src/engine.rs src/engine.rs::src/engine.rs::run --project architecture"}, {"description": "Allocate a component to every module under a folder with one glob entry", "command": "sysml physical allocate Logical::engine 'src/engine/**' --project architecture --format json"}, {"description": "Remove an allocation", "command": "sysml physical allocate Logical::engine::compute src/engine.rs --remove"}] },
         "physical check": { "type": "array", "items": { "$ref": "#/$defs/HelpExample" }, "const": [{"description": "Report unallocated functions, untraced elements and allocations to removed symbols", "command": "sysml physical check"}, {"description": "Fail on warnings too and print JSON, for CI", "command": "sysml physical check --strict --format json"}] },

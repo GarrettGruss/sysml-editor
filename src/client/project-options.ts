@@ -126,7 +126,17 @@ export function namedProjects(r: ProjectsReply | undefined): { root: string; nam
 
 /** Arguments of `sysml init` for the "Initialise SysML Project" command (D159, D161). */
 export function initArgs(dir: string, name: string, fromFolder: boolean): string[] {
-  return ["init", dir, ...(name ? ["--name", name] : []), ...(fromFolder ? ["--from-folder"] : [])];
+  return ["init", dir, ...(name ? ["--name", name] : []), ...(fromFolder ? ["--from-folder"] : []), "--format", "json"];
+}
+
+/** What the extensions added to the project, from the JSON answer of `sysml init` (D275): one line for each step that changed something. */
+export function initExtensionLines(stdout: string): string[] {
+  try {
+    const exts = (JSON.parse(stdout) as { data?: { extensions?: { name: string; steps: { kind: string; target: string; action: string }[] }[] } }).data?.extensions ?? [];
+    return exts.flatMap((e) => e.steps.filter((s) => s.action !== "unchanged").map((s) => `${e.name}: ${s.action === "differs" ? "kept " : s.action === "update" ? "added " : "wrote "}${s.kind === "table" ? `[${s.target}] to sysml.toml` : s.target}${s.action === "differs" ? " (it differs from what init writes)" : ""}`));
+  } catch {
+    return [];
+  }
 }
 
 /**

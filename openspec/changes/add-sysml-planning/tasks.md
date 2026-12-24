@@ -13,10 +13,10 @@ Touches: `architecture/planning/` (new), `architecture/logical/CONVENTIONS.md`, 
 
 ## 2a. Extensions register their `init` (D275)
 Touches: `crates/sysml-core` (interface and writer), `crates/sysml-cli` (registration, commands, help), `crates/sysml-physical`, `src/client/project-commands.ts`, `schemas/cli.schema.json`, `docs/`, README. Does not depend on group 2.
-- [ ] 2a.1 The interface in the core: an extension plans steps, the core writes them, all or none, never over a file that differs. Verify: unit tests with an extension made for the test: new file, same file, file that differs, table that is there, error in one of two plans, dry run
-- [ ] 2a.2 `sysml init` runs the registered extensions that fit, with `--with`, `--without` and `--dry-run`; `sysml <extension> init` runs one in a project that exists. Verify: CLI tests; the JSON answer lists the steps of each extension and agrees with the schema; `sysml init` where a `sysml.toml` is names the init commands
-- [ ] 2a.3 `sysml physical init` writes `[physical]` with the languages and source folders that it found. Verify: tests with a Rust, a TypeScript, a Python project, a mixed one and one without code; `sysml physical extract` then works without editing the table
-- [ ] 2a.4 The requirements for it in the specs of this change (`project-manifest`, `physical-model`, `planning`) and in the model. Verify: `h_verify.py` reports 0 problems
+- [x] 2a.1 The interface in the core: an extension plans steps, the core writes them, all or none, never over a file that differs. Verify: unit tests with an extension made for the test: new file, same file, file that differs, table that is there, error in one of two plans, dry run
+- [x] 2a.2 `sysml init` runs the registered extensions that fit, with `--with`, `--without` and `--dry-run`; `sysml <extension> init` runs one in a project that exists. Verify: CLI tests; the JSON answer lists the steps of each extension and agrees with the schema; `sysml init` where a `sysml.toml` is names the init commands
+- [x] 2a.3 `sysml physical init` writes `[physical]` with the languages and source folders that it found. Verify: tests with a Rust, a TypeScript, a Python project, a mixed one and one without code; `sysml physical extract` then works without editing the table
+- [x] 2a.4 The requirements for it in the specs of this change (`project-manifest`, `physical-model`, `planning`) and in the model. Verify: `h_verify.py` reports 0 problems
 
 ## 2. Planning script and CI
 Touches: `architecture/tools/plan.py` (new) with tests, `.github/workflows/ci.yml`.

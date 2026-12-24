@@ -480,7 +480,7 @@ fn files_matching(root: &Path, pattern: &str) -> Result<Vec<String>, String> {
 
 /// Paths (relative to `root`, `/` separated) that git tracks or that are untracked but not
 /// ignored. `None` when `root` is not in a git work tree or git is unavailable.
-fn git_visible(root: &Path) -> Option<BTreeSet<String>> {
+pub(crate) fn git_visible(root: &Path) -> Option<BTreeSet<String>> {
     let o = std::process::Command::new("git")
         .arg("-C")
         .arg(root)

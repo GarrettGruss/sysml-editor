@@ -296,6 +296,15 @@ pub enum Command {
         /// Infer [scope].include globs from the existing .sysml and .kerml files
         #[arg(long)]
         from_folder: bool,
+        /// Also run the init of this extension, although it does not fit by itself (repeatable)
+        #[arg(long, value_name = "NAME")]
+        with: Vec<String>,
+        /// Leave out the init of this extension (repeatable)
+        #[arg(long, value_name = "NAME")]
+        without: Vec<String>,
+        /// Show what would be written without writing
+        #[arg(short = 'n', long)]
+        dry_run: bool,
     },
     /// Add a dependency to sysml.toml and update sysml.lock
     Add {
@@ -455,6 +464,15 @@ pub enum PhysicalAction {
         /// Allocation file, relative to the project folder
         #[arg(long, value_name = "FILE", default_value = "allocations.sysml")]
         file: String,
+    },
+    /// Write [physical] to sysml.toml with the languages and source folders found in the repository
+    Init {
+        /// Replace a file that differs from what init writes
+        #[arg(short = 'f', long)]
+        force: bool,
+        /// Show what would be written without writing
+        #[arg(short = 'n', long)]
+        dry_run: bool,
     },
     /// Report drift between the logical model, the allocations and the physical model
     Check {

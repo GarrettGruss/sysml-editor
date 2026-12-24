@@ -16,3 +16,15 @@ A logical function whose `StatusInfo` says `open` SHALL NOT be reported as unall
 #### Scenario: No status
 - **WHEN** an `action def` without a status has no allocation
 - **THEN** the error is the same as before
+
+### Requirement: Physical init
+`sysml physical init` SHALL write `[physical]` with the languages (Rust, TypeScript, Python) and the source folders found in the git repository of the project, leaving out what `.gitignore` ignores, tests, `node_modules`, `target` and virtual environments. When the project folder is below the repository root, `source` SHALL point to the root. `sysml physical extract` SHALL then work without editing the table.
+
+#### Scenario: Project in a subfolder
+- **WHEN** `sysml physical init` runs in `architecture/` of a repository with Rust code in `crates/`
+- **THEN** the table has `source = ".."` and `sysml physical extract` exits 0
+
+#### Scenario: No code
+- **WHEN** the repository has no Rust, TypeScript or Python source
+- **THEN** the exit code is 2 and `sysml.toml` is unchanged
+

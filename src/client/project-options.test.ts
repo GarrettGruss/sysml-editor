@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { workspaceUris } from "../tree/tree-model.js";
 import { rootCandidates } from "../dodaf/command-flow.js";
 import { ServerIndex, type ServerDocumentDto } from "./server-index.js";
-import { layoutNotice, namedProjects, isDependencyUri, affectsServerOptions, bundledLibraries, dependencyFolders, initArgs, initializationOptions, resolveLibraryPaths, severalProjects } from "./project-options.js";
+import { layoutNotice, namedProjects, isDependencyUri, affectsServerOptions, bundledLibraries, dependencyFolders, initArgs, initExtensionLines, initializationOptions, resolveLibraryPaths, severalProjects } from "./project-options.js";
 
 describe("project options", () => {
   it("passes exclude, library paths, bundled folders and noProject to the server", () => {
@@ -50,8 +50,8 @@ describe("project options", () => {
     expect(initializationOptions({ ...base, projects: true }, { reverseRequests: true, trusted: true }, "/e", undefined, () => false)).toMatchObject({ projects: true });
   });
   it("builds the init arguments", () => {
-    expect(initArgs("/p", "n", true)).toEqual(["init", "/p", "--name", "n", "--from-folder"]);
-    expect(initArgs("/p", "", false)).toEqual(["init", "/p"]);
+    expect(initArgs("/p", "n", true)).toEqual(["init", "/p", "--name", "n", "--from-folder", "--format", "json"]);
+    expect(initArgs("/p", "", false)).toEqual(["init", "/p", "--format", "json"]);
   });
 });
 
@@ -149,5 +149,15 @@ describe("layoutNotice", () => {
     several = false;
     check();
     expect(asked).toBe(1);
+  });
+});
+
+describe("initExtensionLines", () => {
+  it("lists what the extensions changed and skips what was done", () => {
+    const out = JSON.stringify({ data: { extensions: [{ name: "physical", steps: [{ kind: "table", target: "physical", action: "update" }] }, { name: "x", steps: [{ kind: "file", target: "a.md", action: "unchanged" }, { kind: "file", target: "b.md", action: "differs" }] }] } });
+    expect(initExtensionLines(out)).toEqual(["physical: added [physical] to sysml.toml", "x: kept b.md (it differs from what init writes)"]);
+  });
+  it("is empty for text that is not the answer", () => {
+    expect(initExtensionLines("oops")).toEqual([]);
   });
 });

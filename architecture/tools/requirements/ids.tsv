@@ -1127,6 +1127,9 @@ PHM-07	physical-model	Planned functions
 PHM-07.1	physical-model	Planned functions :: Function before its code	
 PHM-07.2	physical-model	Planned functions :: Forgotten status	
 PHM-07.3	physical-model	Planned functions :: No status	
+PHM-08	physical-model	Physical init	
+PHM-08.1	physical-model	Physical init :: Project in a subfolder	
+PHM-08.2	physical-model	Physical init :: No code	
 PLN-01	planning	Planning library	
 PLN-01.1	planning	Planning library :: Own requirement type	
 PLN-02	planning	Status of the work on an element	
@@ -1186,6 +1189,9 @@ PLN-16.2	planning	Artifacts stand beside the SysML that uses them :: Schema that
 PLN-17	planning	Errors in artifacts	
 PLN-17.1	planning	Errors in artifacts :: Renamed file	
 PLN-17.2	planning	Errors in artifacts :: Approved design changed	
+PLN-18	planning	Planning init installs the skill	
+PLN-18.1	planning	Planning init installs the skill :: Empty repository	
+PLN-18.2	planning	Planning init installs the skill :: Skill edited by hand	
 PMF-01	project-manifest	Project manifest and discovery	
 PMF-01.1	project-manifest	Project manifest and discovery :: Opened subfolder	
 PMF-01.2	project-manifest	Project manifest and discovery :: Nested project	
@@ -1227,6 +1233,15 @@ PMF-14.1	project-manifest	KerML project interchange import :: Import
 PMF-14.2	project-manifest	KerML project interchange import :: Unsupported model format	
 PMF-15	project-manifest	Files named on the command line	
 PMF-15.1	project-manifest	Files named on the command line :: Project in a subfolder	
+PMF-16	project-manifest	Extensions set up a project at init	
+PMF-16.1	project-manifest	Extensions set up a project at init :: Repository with code	
+PMF-16.2	project-manifest	Extensions set up a project at init :: Unknown extension	
+PMF-17	project-manifest	An init writes nothing until every plan is made	
+PMF-17.1	project-manifest	An init writes nothing until every plan is made :: Error in one plan	
+PMF-17.2	project-manifest	An init writes nothing until every plan is made :: Write fails halfway	
+PMF-18	project-manifest	An extension is set up in a project that exists	
+PMF-18.1	project-manifest	An extension is set up in a project that exists :: Run again	
+PMF-18.2	project-manifest	An extension is set up in a project that exists :: Manifest exists	
 PSV-01	project-servers	One model per project	
 PSV-01.1	project-servers	One model per project :: Same package name in two projects	
 PSV-02	project-servers	Folders without a manifest	

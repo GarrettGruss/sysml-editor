@@ -108,11 +108,20 @@ pub fn run(cli: &Cli) -> i32 {
             name,
             lib,
             from_folder,
+            with,
+            without,
+            dry_run,
         } => crate::project_cmd::init(
             dir.as_deref().unwrap_or(&given),
             name.as_deref(),
             *lib,
             *from_folder,
+            &crate::project_cmd::InitExtensions {
+                registry: crate::extension_init::registry(),
+                with,
+                without,
+                dry_run: *dry_run,
+            },
         ),
         Command::Add {
             dep,

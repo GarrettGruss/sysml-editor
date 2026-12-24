@@ -548,6 +548,9 @@ package Allocations {
     allocation a_e_4b471hasdnfe_2962ba5a {
         @Allocation { source = "e_4b471hasdnfe"; targetGlob = "crates/sysml-core/src/{manifest,lock}.rs"; }
     }
+    allocation a_e_4b471hasdnfe_3664e31f {
+        @Allocation { source = "e_4b471hasdnfe"; target = "e_thp2bhyr1w8y"; targetPath = "crates/sysml-core/src/init.rs"; targetSymbol = "crates::sysml-core::init"; }
+    }
     allocation a_e_4c2ec8zmp08f_95a615c6 {
         @Allocation { source = "e_4c2ec8zmp08f"; target = "e_jgdxkm9b4gzf"; targetPath = "src/diagram/diagram-editor.ts"; targetSymbol = "src/diagram/diagram-editor"; }
     }
@@ -3071,6 +3074,9 @@ package Allocations {
     allocation a_e_p231s420pjn2_d531fa14 {
         @Allocation { source = "e_p231s420pjn2"; target = "e_vxyhcz9vq368"; targetPath = "crates/sysml-core/src/tools/dodaf_tables.rs"; targetSymbol = "crates::sysml-core::tools::dodaf_tables::build_sv5a"; }
     }
+    allocation a_e_p7jg3mp6ffdx_0a25addf {
+        @Allocation { source = "e_p7jg3mp6ffdx"; target = "e_e7t9sry4nnbe"; targetPath = "crates/sysml-cli/src/extension_init.rs"; targetSymbol = "crates::sysml-cli::extension_init"; }
+    }
     allocation a_e_p7jg3mp6ffdx_23108e47 {
         @Allocation { source = "e_p7jg3mp6ffdx"; target = "e_ewp4aj6vndwt"; targetPath = "crates/sysml-cli/src/project_cmd.rs"; targetSymbol = "crates::sysml-cli::project_cmd"; }
     }
@@ -3463,6 +3469,9 @@ package Allocations {
     }
     allocation a_e_sbpxb50zdber_fc68adbe {
         @Allocation { source = "e_sbpxb50zdber"; targetGlob = "crates/sysml-physical/src/{run,tools}.rs"; }
+    }
+    allocation a_e_sbpxb50zdber_94922fe7 {
+        @Allocation { source = "e_sbpxb50zdber"; target = "e_pb6d201s5f57"; targetPath = "crates/sysml-physical/src/init.rs"; targetSymbol = "crates::sysml-physical::init"; }
     }
     allocation a_e_sc0kxvr1yyyq_a74eae18 {
         @Allocation { source = "e_sc0kxvr1yyyq"; target = "e_jps28p3b4p0d"; targetPath = "crates/sysml-core/src/tools/diagram_tools.rs"; targetSymbol = "crates::sysml-core::tools::diagram_tools"; }

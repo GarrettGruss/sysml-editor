@@ -8,6 +8,7 @@ pub mod config;
 pub mod extract;
 pub use sysml_core::glob;
 pub mod ids;
+pub mod init;
 pub mod library;
 pub mod model;
 pub mod run;
