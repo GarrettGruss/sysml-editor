@@ -901,6 +901,8 @@ LSP-05	language-server	Stable element IDs
 LSP-05.1	language-server	Stable element IDs :: Rename keeps ID	
 LSP-05.2	language-server	Stable element IDs :: Outside edit	
 LSP-05.3	language-server	Stable element IDs :: Missing sidecar	
+LSP-05.4	language-server	Stable element IDs :: Branches that edit one package	
+LSP-05.5	language-server	Stable element IDs :: Local hash file	
 LSP-06	language-server	Parser conformance	
 LSP-06.1	language-server	Parser conformance :: Gate	
 LSP-07	language-server	Performance budget	

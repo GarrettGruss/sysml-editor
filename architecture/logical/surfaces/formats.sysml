@@ -109,8 +109,14 @@ package SurfaceFormats {
         }
         item '.sysml/ids.json' : FileFormat {
             doc /* The ID file: the stable ID of every element, kept in step with the files and committed to git. */
-            :>> syntax = "JSON, sorted keys, one element on each line: file, path, kind, ordinal, contentHash";
+            :>> syntax = "JSON, one element on each line in the order of the model text: file, path, kind, ordinal (each entry still has \"contentHash\": \"\" for sysml 0.14.0; the real hashes are in the local, git-ignored .sysml/ids.local.json)";
             :>> writtenBy = "WriteIdFile (the server, sysml index, sysml check)";
+            :>> readBy = "ReadIdFile";
+        }
+        item '.sysml/ids.local.json' : FileFormat {
+            doc /* The local hash file: the content hash of each element text, recorded with the entry it belongs to, so an ID survives a rename or move made while no server ran. Git ignores it through .sysml/.gitignore, which the tool writes and which lists itself; a missing, old or damaged file is no error. */
+            :>> syntax = "JSON, sorted keys, one ID on each line: [fingerprint of the entry, content hash]";
+            :>> writtenBy = "WriteIdFile (with the ID file)";
             :>> readBy = "ReadIdFile";
         }
         item '.sysml/ids.json.bak' : FileFormat {
@@ -139,6 +145,8 @@ package SurfaceFormats {
         dependency from 'sysml.lock' to FnRustCore::Manifests::CheckLockFresh;
         dependency from '.sysml/ids.json' to FnRustCore::Identity::WriteIdFile;
         dependency from '.sysml/ids.json' to FnRustCore::Identity::ReadIdFile;
+        dependency from '.sysml/ids.local.json' to FnRustCore::Identity::WriteIdFile;
+        dependency from '.sysml/ids.local.json' to FnRustCore::Identity::ReadIdFile;
         dependency from '.sysml/ids.json.bak' to FnRustCore::Identity::SplitSharedIdFile;
         dependency from '*.kpar' to FnRustCore::Archive::ExportKparArchive;
         dependency from '*.kpar' to FnRustCore::Archive::ImportKparArchive;
