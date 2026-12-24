@@ -7139,7 +7139,7 @@ package PhysicalModel {
         }
     }
     part src_skills_bundle_generated {
-        // hash: 47222c8b41480462
+        // hash: 04d79b4b2f891822
         @CodeRef { path = "src/skills/bundle.generated.ts"; symbol = "src/skills/bundle.generated"; 'language' = "typescript"; }
     }
     part src_skills_instructions {
@@ -7790,7 +7790,7 @@ package PhysicalModel {
         }
     }
     part src_webview_diagram_auto_layout {
-        // hash: d325305f71b1a840
+        // hash: c153030915c92c1d
         @CodeRef { path = "src/webview/diagram/auto-layout.ts"; symbol = "src/webview/diagram/auto-layout"; 'language' = "typescript"; }
         action isBetter {
             // hash: a2aec1c5da08c92d
