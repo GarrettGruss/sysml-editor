@@ -1,0 +1,644 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqProjectManifest::ProjectManifestCapability",
+  "sources": [
+    "logical/requirements/project-manifest.sysml",
+    "logical/structure/cli.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/language-server.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "ReqProjectManifest::ProjectManifestCapability::KerMLProjectInterchangeImport",
+      "x": 492,
+      "y": 560,
+      "w": 264,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "CliStructure::CheckAndFormat",
+      "x": 25,
+      "y": 527,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "CliStructure::Dispatch",
+      "x": 20,
+      "y": 387,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "CliStructure::ManifestCommands",
+      "x": 32,
+      "y": 992,
+      "w": 248,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "ExtensionHostStructure::Activation",
+      "x": 23,
+      "y": 20,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "ExtensionHostStructure::ServerLink",
+      "x": 20,
+      "y": 160,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "LanguageServerStructure::ProjectState",
+      "x": 748,
+      "y": 20,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "RustCoreStructure::ElementIds",
+      "x": 760,
+      "y": 160,
+      "w": 242,
+      "h": 100
+    },
+    {
+      "id": "n18",
+      "ref": "RustCoreStructure::Kpar",
+      "x": 22,
+      "y": 667,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n19",
+      "ref": "RustCoreStructure::Manifest",
+      "x": 33,
+      "y": 1132,
+      "w": 247,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqProjectManifest::ProjectManifestCapability::LockFileAndSync",
+      "x": 492,
+      "y": 980,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqProjectManifest::ProjectManifestCapability::LockedAndFrozenRuns",
+      "x": 492,
+      "y": 1132,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqProjectManifest::ProjectManifestCapability::DependencyTreeAndProjectCheck",
+      "x": 492,
+      "y": 840,
+      "w": 277,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqProjectManifest::ProjectManifestCapability::ProjectSelectionInTheCLI",
+      "x": 492,
+      "y": 420,
+      "w": 248,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqProjectManifest::ProjectManifestCapability::FilesNamedOnTheCommandLine",
+      "x": 492,
+      "y": 280,
+      "w": 269,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqProjectManifest::ProjectManifestCapability::EditorProjectSupport",
+      "x": 469,
+      "y": 37,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqProjectManifest::ProjectManifestCapability::StableIdsAndDiagramsInAProject",
+      "x": 1194,
+      "y": 37,
+      "w": 272,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqProjectManifest::ProjectManifestCapability::KerMLProjectInterchangeExport",
+      "x": 492,
+      "y": 700,
+      "w": 265,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::LockedAndFrozenRuns",
+          "CliStructure::ManifestCommands"
+        ]
+      },
+      "source": "n13",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 1090
+        },
+        {
+          "x": 619,
+          "y": 1090
+        },
+        {
+          "x": 619,
+          "y": 1132
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::LockedAndFrozenRuns",
+          "RustCoreStructure::Manifest"
+        ]
+      },
+      "source": "n19",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 1199
+        },
+        {
+          "x": 492,
+          "y": 1199
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::DependencyTreeAndProjectCheck",
+          "CliStructure::ManifestCommands"
+        ]
+      },
+      "source": "n13",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 1042
+        },
+        {
+          "x": 340,
+          "y": 1042
+        },
+        {
+          "x": 340,
+          "y": 890
+        },
+        {
+          "x": 492,
+          "y": 890
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::ProjectSelectionInTheCLI",
+          "CliStructure::Dispatch"
+        ]
+      },
+      "source": "n12",
+      "target": "n5",
+      "points": [
+        {
+          "x": 280,
+          "y": 453
+        },
+        {
+          "x": 492,
+          "y": 453
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::ProjectSelectionInTheCLI",
+          "CliStructure::ManifestCommands"
+        ]
+      },
+      "source": "n13",
+      "target": "n5",
+      "points": [
+        {
+          "x": 280,
+          "y": 994
+        },
+        {
+          "x": 310,
+          "y": 994
+        },
+        {
+          "x": 310,
+          "y": 487
+        },
+        {
+          "x": 492,
+          "y": 487
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::FilesNamedOnTheCommandLine",
+          "CliStructure::Dispatch"
+        ]
+      },
+      "source": "n12",
+      "target": "n6",
+      "points": [
+        {
+          "x": 150,
+          "y": 387
+        },
+        {
+          "x": 150,
+          "y": 318
+        },
+        {
+          "x": 492,
+          "y": 318
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::FilesNamedOnTheCommandLine",
+          "CliStructure::CheckAndFormat"
+        ]
+      },
+      "source": "n11",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 577
+        },
+        {
+          "x": 300,
+          "y": 577
+        },
+        {
+          "x": 300,
+          "y": 347
+        },
+        {
+          "x": 492,
+          "y": 347
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::EditorProjectSupport",
+          "ExtensionHostStructure::ServerLink"
+        ]
+      },
+      "source": "n15",
+      "target": "n7",
+      "points": [
+        {
+          "x": 277,
+          "y": 210
+        },
+        {
+          "x": 599,
+          "y": 210
+        },
+        {
+          "x": 599,
+          "y": 137
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::EditorProjectSupport",
+          "ExtensionHostStructure::Activation"
+        ]
+      },
+      "source": "n14",
+      "target": "n7",
+      "points": [
+        {
+          "x": 277,
+          "y": 70
+        },
+        {
+          "x": 469,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::StableIdsAndDiagramsInAProject",
+          "RustCoreStructure::ElementIds"
+        ]
+      },
+      "source": "n17",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1002,
+          "y": 210
+        },
+        {
+          "x": 1330,
+          "y": 210
+        },
+        {
+          "x": 1330,
+          "y": 137
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::StableIdsAndDiagramsInAProject",
+          "LanguageServerStructure::ProjectState"
+        ]
+      },
+      "source": "n16",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1002,
+          "y": 70
+        },
+        {
+          "x": 1194,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::KerMLProjectInterchangeExport",
+          "RustCoreStructure::Kpar"
+        ]
+      },
+      "source": "n18",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 733
+        },
+        {
+          "x": 492,
+          "y": 733
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::KerMLProjectInterchangeExport",
+          "CliStructure::ManifestCommands"
+        ]
+      },
+      "source": "n13",
+      "target": "n9",
+      "points": [
+        {
+          "x": 280,
+          "y": 1026
+        },
+        {
+          "x": 330,
+          "y": 1026
+        },
+        {
+          "x": 330,
+          "y": 767
+        },
+        {
+          "x": 492,
+          "y": 767
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::KerMLProjectInterchangeImport",
+          "RustCoreStructure::Kpar"
+        ]
+      },
+      "source": "n18",
+      "target": "n10",
+      "points": [
+        {
+          "x": 280,
+          "y": 700
+        },
+        {
+          "x": 296,
+          "y": 700
+        },
+        {
+          "x": 296,
+          "y": 596
+        },
+        {
+          "x": 432,
+          "y": 596
+        },
+        {
+          "x": 432,
+          "y": 593
+        },
+        {
+          "x": 492,
+          "y": 593
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::KerMLProjectInterchangeImport",
+          "CliStructure::ManifestCommands"
+        ]
+      },
+      "source": "n13",
+      "target": "n10",
+      "points": [
+        {
+          "x": 280,
+          "y": 1010
+        },
+        {
+          "x": 320,
+          "y": 1010
+        },
+        {
+          "x": 320,
+          "y": 627
+        },
+        {
+          "x": 492,
+          "y": 627
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::LockFileAndSync",
+          "RustCoreStructure::Manifest"
+        ]
+      },
+      "source": "n19",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 1165
+        },
+        {
+          "x": 432,
+          "y": 1165
+        },
+        {
+          "x": 432,
+          "y": 1064
+        },
+        {
+          "x": 492,
+          "y": 1064
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqProjectManifest",
+        "kind": "satisfy",
+        "ends": [
+          "ProjectManifestCapability::LockFileAndSync",
+          "CliStructure::ManifestCommands"
+        ]
+      },
+      "source": "n13",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 1058
+        },
+        {
+          "x": 386,
+          "y": 1058
+        },
+        {
+          "x": 386,
+          "y": 1032
+        },
+        {
+          "x": 492,
+          "y": 1032
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about lock file, runs and interchange (project manifest), and which parts do it?\nPMF: The `sysml.toml` project manifest: project root discovery, scope, dependencies and library resolution for the editor, language server and CLI.",
+    "title": "Project manifest: lock file, runs and interchange"
+  }
+}

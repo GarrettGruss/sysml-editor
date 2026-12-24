@@ -1,0 +1,318 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Bundling"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-01> NodeToolchain"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Bundling"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-02> NoBun"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Activation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-03> PackageManager"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Bundling"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-04> BuildWithEsbuild"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Workflows"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-05> TestCommands"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ParserGate"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-05> TestCommands"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Workflows"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-06> TypeCheck"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC-07> NodeBuiltIns"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "Compares the Rust parser with the vendored ANTLR grammar as oracle on a corpus and holds the recorded result and the lists of allowed differences.",
+  "kind": "part def",
+  "name": "ParserGate",
+  "owner": "BuildReleaseStructure",
+  "qualifiedName": "BuildReleaseStructure::ParserGate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-05> TestCommands"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The GitHub workflows: continuous integration on every pull request and push, the release that builds binaries, packages and publishes assets and the gallery, and the rule that only deploy branches go to main.",
+  "kind": "part def",
+  "name": "Workflows",
+  "owner": "BuildReleaseStructure",
+  "qualifiedName": "BuildReleaseStructure::Workflows",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-05> TestCommands"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-06> TypeCheck"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+  "kind": "part def",
+  "name": "Activation",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::Activation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-03> PackageManager"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface.",
+  "kind": "part def",
+  "name": "ExtensionHost",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-07> NodeBuiltIns"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The extension, webviews and tests run on Node 22 LTS; use the Node toolchain, not Bun. Runtime: Node 22 LTS for TypeScript code; Rust stable (pinned in `rust-toolchain.toml`) for `crates/`.",
+  "kind": "requirement",
+  "name": "NodeToolchain",
+  "owner": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::NodeToolchain",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Bundling"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Do not use Bun or any `Bun.*` API anywhere (extension, tests, or scripts).",
+  "kind": "requirement",
+  "name": "NoBun",
+  "owner": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::NoBun",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Bundling"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Package manager: `npm install`, `npm run <script>`, `npx <package>`.",
+  "kind": "requirement",
+  "name": "PackageManager",
+  "owner": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::PackageManager",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Activation"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Build: esbuild via `npm run build` (calls `cargo build --release` for the server; bundles the extension host as CJS with `vscode` external, the MCP bridge script, and the webviews).",
+  "kind": "requirement",
+  "name": "BuildWithEsbuild",
+  "owner": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::BuildWithEsbuild",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Bundling"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Unit tests: Vitest via `npm test`. Integration tests: `@vscode/test-electron` via `npm run test:integration`. `cargo test` for crates; `npm run gate:parser:rust` for parser parity.",
+  "kind": "requirement",
+  "name": "TestCommands",
+  "owner": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::TestCommands",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ParserGate"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Workflows"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Type check: `npm run typecheck` (`tsc --noEmit`).",
+  "kind": "requirement",
+  "name": "TypeCheck",
+  "owner": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::TypeCheck",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Workflows"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Use Node built-ins (`node:fs/promises`, `node:path`, `node:child_process`) and the global `fetch`. Do not use dotenv unless a task requires it.",
+  "kind": "requirement",
+  "name": "NodeBuiltIns",
+  "owner": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::NodeBuiltIns",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ExtensionHost"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The bundler for the extension host, the bridge script and the web pages, the generated skill and manifest files, the viewer page bundler of the gallery, the platform package script and the package check, the development launcher and the workspace-wide build settings.",
+  "kind": "part def",
+  "name": "Bundling",
+  "owner": "BuildReleaseStructure",
+  "qualifiedName": "BuildReleaseStructure::Bundling",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-01> NodeToolchain"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-02> NoBun"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC-04> BuildWithEsbuild"
+   }
+  ]
+ }
+}

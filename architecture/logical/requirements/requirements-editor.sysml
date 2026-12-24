@@ -252,16 +252,32 @@ package ReqRequirementsEditor {
             }
         }
         requirement <'RQE-24'> MatrixStatusAndCoverage {
-            doc /* Status SHALL be one of "not satisfied", "partly satisfied", "no verification", or "covered". A child SHALL count its parent's `satisfy` and `verify`, and a requirement definition (with the requirements it owns) SHALL count as satisfied only when every usage of it is satisfied. A coverage summary and filters for the gaps SHALL be shown. */
-            @SpecRef { spec = "openspec/specs/requirements-editor/spec.md"; title = "Matrix status and coverage"; }
-            @Status { value = "implemented"; }
+            doc /* Status SHALL be one of "open", "not satisfied", "partly satisfied", "no verification", "no method", or "covered". "No method" SHALL be a satisfied and verified requirement that has a verification case inside it which names no `VerificationMethod`, on itself or on its definition, or of whose verification cases none names one; it SHALL count as a gap. A requirement whose `StatusInfo` says `open`, on itself or on the nearest owner with a status, SHALL be "open" and SHALL count neither as covered nor as a gap; so SHALL a requirement definition without a status, its own or an owner's, of which every usage is open, with what it owns (one with some usages open does not count the open ones, and one without usages is unchanged). The document, the export and the tools SHALL give the same status. A child SHALL count its parent's `satisfy` and `verify`, a requirement usage SHALL count the `verify` of its definition unless it redefines or subsets another requirement or adds a constraint, a concern, a nested requirement, an attribute value or text of its own (then it is a different claim), and a requirement definition (with the requirements it owns) SHALL count as satisfied only when every usage of it is satisfied. A coverage summary and filters for the gaps SHALL be shown. */
+            @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Matrix status and coverage"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
             requirement <'RQE-24.1'> InheritedSatisfy {
                 doc /* WHEN a parent requirement is satisfied and its child has no own `satisfy` THEN the child is not shown as "not satisfied" */
-                @SpecRef { spec = "openspec/specs/requirements-editor/spec.md"; title = "Matrix status and coverage: Inherited satisfy"; }
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Matrix status and coverage: Inherited satisfy"; }
+            }
+            requirement <'RQE-24.6'> VerificationOfTheDefinition {
+                doc /* WHEN a verification case verifies requirement definition `D`, usage `u1 : D` has no content of its own and usage `u2 : D` has its own `doc` THEN `u1` is shown as verified by the case, and `u2` as "no verification" */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Matrix status and coverage: Verification of the definition"; }
             }
             requirement <'RQE-24.2'> FilterGaps {
                 doc /* WHEN the user filters for "no verification" THEN only those rows are shown */
-                @SpecRef { spec = "openspec/specs/requirements-editor/spec.md"; title = "Matrix status and coverage: Filter gaps"; }
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Matrix status and coverage: Filter gaps"; }
+            }
+            requirement <'RQE-24.3'> CaseWithoutAMethod {
+                doc /* WHEN a satisfied requirement has one verification case and it names no method THEN the requirement is shown as "no method" and not as "covered" */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Matrix status and coverage: Case without a method"; }
+            }
+            requirement <'RQE-24.4'> OpenRequirement {
+                doc /* WHEN a capability has 12 satisfied requirements and one with the status `open` that nothing satisfies THEN the open one is shown as "open", the capability is not "partly satisfied" because of it, and the summary counts it separately */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Matrix status and coverage: Open requirement"; }
+            }
+            requirement <'RQE-24.5'> OneScenarioWithoutAMethod {
+                doc /* WHEN a satisfied requirement has two verification cases inside it and one of them names no method THEN the requirement is shown as "no method", also when a case in another package names one */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Matrix status and coverage: One scenario without a method"; }
             }
         }
         requirement <'RQE-25'> MatrixExport {
@@ -370,6 +386,32 @@ package ReqRequirementsEditor {
                 @SpecRef { spec = "openspec/specs/requirements-editor/spec.md"; title = "Status tint and legend: Covered"; }
             }
         }
+        requirement <'RQE-35'> ScenariosInTheDocument {
+            doc /* The document view and its Markdown export SHALL show each verification case that stands inside a requirement below that requirement, with its number, name, text, method and the test that it names. In the editor its text SHALL be editable. A verification case that stands elsewhere SHALL be named under "Verified by", as before, and one that is shown as a scenario SHALL NOT be named there again. */
+            @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Scenarios in the document"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
+            requirement <'RQE-35.1'> ReadAScenario {
+                doc /* WHEN a requirement owns a verification case with the text "WHEN an unknown option is given THEN the exit code is 2" THEN the page and the exported file show this text below the requirement, with the method and the name of the test */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Scenarios in the document: Read a scenario"; }
+            }
+            requirement <'RQE-35.2'> CaseInAnotherPackage {
+                doc /* WHEN a verification case in another package verifies the requirement THEN only its name stands under "Verified by" */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Scenarios in the document: Case in another package"; }
+            }
+        }
+        requirement <'RQE-36'> StatusAndReasonInTheDocument {
+            doc /* The document view and its Markdown export SHALL show, for each requirement that has them, the status of its `StatusInfo`, the text of its `Rationale` and `Issue`, and the values of the attributes that its type declares. A requirement that has none of them SHALL look as before. */
+            @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Status and reason in the document"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
+            requirement <'RQE-36.1'> PlannedRequirement {
+                doc /* WHEN a requirement has the status `open` and a rationale THEN its heading says "open" and the reason stands below its text, in the editor and in the exported file */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Status and reason in the document: Planned requirement"; }
+            }
+            requirement <'RQE-36.2'> ReasonOfADecision {
+                doc /* WHEN the document shows a decision with a rationale THEN the choice and the reason can both be read, and the requirements that follow from it are named */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/requirements-editor/spec.md"; title = "Status and reason in the document: Reason of a decision"; }
+            }
+        }
     }
     satisfy RequirementsEditorCapability::RequirementsEditorViews by ExtensionHostStructure::RequirementsHost;
     satisfy RequirementsEditorCapability::RequirementsEditorViews by RequirementsWebviewStructure::RequirementsPage;
@@ -416,6 +458,7 @@ package ReqRequirementsEditor {
     satisfy RequirementsEditorCapability::MatrixCells by RequirementsWebviewStructure::MatrixTables;
     satisfy RequirementsEditorCapability::MatrixStatusAndCoverage by ExtensionHostStructure::RequirementsModel;
     satisfy RequirementsEditorCapability::MatrixStatusAndCoverage by RequirementsWebviewStructure::MatrixTables;
+    satisfy RequirementsEditorCapability::MatrixStatusAndCoverage by RustCoreEditStructure::RequirementsTools;
     satisfy RequirementsEditorCapability::MatrixExport by ExtensionHostStructure::RequirementsHost;
     satisfy RequirementsEditorCapability::MatrixExport by ExtensionHostStructure::RequirementsModel;
     satisfy RequirementsEditorCapability::TraceLine by ExtensionHostStructure::RequirementsModel;
@@ -436,10 +479,18 @@ package ReqRequirementsEditor {
     satisfy RequirementsEditorCapability::TreeLinesAndSpacing by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::StatusTintAndLegend by RequirementsWebviewStructure::RequirementsPage;
     satisfy RequirementsEditorCapability::StatusTintAndLegend by ExtensionHostStructure::RequirementsModel;
-    // derived from 26 of 34 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy RequirementsEditorCapability::ScenariosInTheDocument by ExtensionHostStructure::RequirementsModel;
+    satisfy RequirementsEditorCapability::ScenariosInTheDocument by ExtensionHostStructure::RequirementsHost;
+    satisfy RequirementsEditorCapability::ScenariosInTheDocument by RequirementsWebviewStructure::RequirementsPage;
+    satisfy RequirementsEditorCapability::ScenariosInTheDocument by RustCoreEditStructure::RequirementsTools;
+    satisfy RequirementsEditorCapability::StatusAndReasonInTheDocument by ExtensionHostStructure::RequirementsModel;
+    satisfy RequirementsEditorCapability::StatusAndReasonInTheDocument by ExtensionHostStructure::RequirementsHost;
+    satisfy RequirementsEditorCapability::StatusAndReasonInTheDocument by RustCoreEditStructure::RequirementsTools;
+    satisfy RequirementsEditorCapability::StatusAndReasonInTheDocument by RequirementsWebviewStructure::RequirementsPage;
+    // derived from 28 of 36 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
     satisfy RequirementsEditorCapability by ExtensionHostStructure::ExtensionHost;
-    // derived from 22 of 34 requirements (leaves of RequirementsWebview satisfy them); not a judgement of its own
+    // derived from 24 of 36 requirements (leaves of RequirementsWebview satisfy them); not a judgement of its own
     satisfy RequirementsEditorCapability by RequirementsWebviewStructure::RequirementsWebview;
-    // derived from 11 of 34 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    // derived from 14 of 36 requirements (leaves of RustCore satisfy them); not a judgement of its own
     satisfy RequirementsEditorCapability by RustCoreStructure::RustCore;
 }

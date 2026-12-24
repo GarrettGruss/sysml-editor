@@ -148,6 +148,37 @@ impl Client {
         }
     }
 
+    /// The diagnostics for `uri` that are the answer to the last step: published diagnostics
+    /// are taken until `ok` holds (20 s at most). `diags` gives the next ones, which after a
+    /// change of a file on disk may still be those of the content the server loaded first, when
+    /// it was slow to start.
+    fn diags_until(&self, uri: &str, ok: impl Fn(&[Value]) -> bool) -> Vec<Value> {
+        let deadline = std::time::Instant::now() + Duration::from_secs(20);
+        let mut seen: Vec<Vec<Value>> = Vec::new();
+        loop {
+            let left = deadline.saturating_duration_since(std::time::Instant::now());
+            let m = self
+                .conn
+                .receiver
+                .recv_timeout(left)
+                .unwrap_or_else(|_| panic!("no diagnostics as expected; saw {seen:?}"));
+            if let Message::Notification(n) = m {
+                if n.method == "textDocument/publishDiagnostics" && n.params["uri"] == uri {
+                    let d = n.params["diagnostics"].as_array().unwrap().clone();
+                    if ok(&d) {
+                        return d;
+                    }
+                    seen.push(d);
+                }
+            }
+        }
+    }
+
+    /// Wait for the diagnostics of `uri` to have exactly these codes (see `diags_until`).
+    fn diags_with_codes(&self, uri: &str, want: &[&str]) {
+        self.diags_until(uri, |d| codes(d) == want);
+    }
+
     fn open(&self, uri: &str, text: &str) {
         self.notify(
             "textDocument/didOpen",
@@ -493,9 +524,9 @@ fn native_watcher_picks_up_disk_changes() {
     let c = Client::start(&dir);
     std::thread::sleep(Duration::from_millis(300));
     std::fs::write(&a, BAD).unwrap();
-    assert_eq!(codes(&c.diags(&uri)), ["unresolved-name"]);
+    c.diags_with_codes(&uri, &["unresolved-name"]);
     std::fs::write(&a, GOOD).unwrap();
-    assert!(c.diags(&uri).is_empty());
+    c.diags_with_codes(&uri, &[]);
     c.stop();
 }
 
@@ -1070,7 +1101,7 @@ fn closed_file_replaced_by_rename_is_reloaded() {
     let tmpf = dir.join("m.sysml.tmp-checkout");
     std::fs::write(&tmpf, BAD).unwrap();
     std::fs::rename(&tmpf, &f).unwrap();
-    assert_eq!(codes(&c.diags(&u)), ["unresolved-name"]);
+    c.diags_with_codes(&u, &["unresolved-name"]);
     c.stop();
 }
 
@@ -1112,7 +1143,7 @@ fn closed_file_unlinked_and_rewritten_is_reloaded() {
     std::thread::sleep(Duration::from_millis(300));
     std::fs::remove_file(&f).unwrap();
     std::fs::write(&f, BAD).unwrap();
-    assert_eq!(codes(&c.diags(&u)), ["unresolved-name"]);
+    c.diags_with_codes(&u, &["unresolved-name"]);
     c.stop();
 }
 
@@ -1563,6 +1594,7 @@ fn entries_of_a_folder_that_is_not_open_stay_unchanged() {
         kind: "package".into(),
         ordinal: 0,
         content_hash: "h".into(),
+        place: Default::default(),
     };
     old.elements.insert("e_zzzzzzzzzzzz".into(), closed.clone());
     old.save(&a.join(".sysml/ids.json")).unwrap();
@@ -2249,7 +2281,7 @@ fn discovery_records_are_written_for_each_project_root() {
     let s2 = seen.clone();
     let handle = std::thread::spawn(move || {
         let on: sysml_ls::OnListen = Box::new(move |roots, _| {
-            *s2.lock().unwrap() = roots.to_vec();
+            s2.lock().unwrap().push(roots.to_vec());
             Vec::new()
         });
         sysml_ls::run_with(&server, Some(on)).unwrap();
@@ -2266,7 +2298,10 @@ fn discovery_records_are_written_for_each_project_root() {
     );
     c.notify("initialized", json!({}));
     c.stop();
-    let roots = seen.lock().unwrap().clone();
+    let calls = seen.lock().unwrap().clone();
+    // The first record is there before the model is read (#1071), so without the projects.
+    assert_eq!(calls[0], [a.parent().unwrap().to_path_buf()]);
+    let roots = calls.last().unwrap();
     assert!(
         roots.iter().any(|r| r.ends_with("a")) && roots.iter().any(|r| r.ends_with("b")),
         "{roots:?}"

@@ -1,0 +1,484 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-99> GoUp"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramNavigation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-108> ThePathShowsWhereTheUserCameFrom"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-100> WaysToGoUp"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-100> WaysToGoUp"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-102> WhenEnterAndShiftEnterDoNotMoveBetweenLevels"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramNavigation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-99> GoUp"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-107> Breadcrumb"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-103> DiagramMarker"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-101> FocusAfterMovingBetweenLevels"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-104> MarkerIsRecognisableWithoutSightOrColour"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramEditorPanel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-105> MarkersDoNotSlowDownOpening"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-105> MarkersDoNotSlowDownOpening"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-106> NavigationAidsAreNotPartOfTheDiagram"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Go Up SHALL open the parent diagram with the element the user came from selected and in view. The parent SHALL be the diagram from which Open Inside opened this one, and otherwise the diagram of the nearest owner of the root that has one.",
+  "kind": "requirement",
+  "name": "GoUp",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::GoUp",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramNavigation"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramState"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "After Open Inside or Go Up, the canvas of the diagram that opened SHALL have keyboard focus.",
+  "kind": "requirement",
+  "name": "FocusAfterMovingBetweenLevels",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::FocusAfterMovingBetweenLevels",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The marker SHALL be a shape, not a colour difference. The marker SHALL have the tooltip \"Open Inside\" and the accessible name \"Open Inside <name>\". The accessible name of a node with a marker SHALL say that it has a diagram.",
+  "kind": "requirement",
+  "name": "MarkerIsRecognisableWithoutSightOrColour",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::MarkerIsRecognisableWithoutSightOrColour",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "Markers and the path SHALL NOT delay the first drawing of a diagram.",
+  "kind": "requirement",
+  "name": "MarkersDoNotSlowDownOpening",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::MarkersDoNotSlowDownOpening",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramEditorPanel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The marker, the path, the buttons above the canvas and the unsaved notice SHALL be absent from the diagram file, from saved and copied images and from the images agents read from a diagram.",
+  "kind": "requirement",
+  "name": "NavigationAidsAreNotPartOfTheDiagram",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::NavigationAidsAreNotPartOfTheDiagram",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "When a diagram was opened by Open Inside, its path SHALL be the path of the diagram the user came from followed by the element that was opened. This SHALL be remembered in memory only, until the tab is closed.",
+  "kind": "requirement",
+  "name": "ThePathShowsWhereTheUserCameFrom",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ThePathShowsWhereTheUserCameFrom",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramNavigation"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "Go Up SHALL run from Shift+Enter, an item in the node menu and a button above the canvas. With no parent diagram the item and the button SHALL be disabled and Shift+Enter SHALL do nothing.",
+  "kind": "requirement",
+  "name": "WaysToGoUp",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::WaysToGoUp",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "Enter SHALL NOT open the inside, and Shift+Enter SHALL NOT go up, while an inline editor, the find box, the palette search, a menu or a quick bar has focus, or while a palette or connection tool is active. Enter SHALL NOT open the inside while a line, a frame part, a compartment row or several nodes are selected. Holding either key SHALL move one level only.",
+  "kind": "requirement",
+  "name": "WhenEnterAndShiftEnterDoNotMoveBetweenLevels",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::WhenEnterAndShiftEnterDoNotMoveBetweenLevels",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The palette of element kinds, the Properties panel with the rows of what is inside, connected and shown elsewhere, the strip with the path, Go Up and Open Inside, and the sizes and hiding of the panels.",
+  "kind": "part def",
+  "name": "PaletteAndProperties",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::PaletteAndProperties",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-100> WaysToGoUp"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-107> Breadcrumb"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-100> WaysToGoUp"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-101> FocusAfterMovingBetweenLevels"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-102> WhenEnterAndShiftEnterDoNotMoveBetweenLevels"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-103> DiagramMarker"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-104> MarkerIsRecognisableWithoutSightOrColour"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-106> NavigationAidsAreNotPartOfTheDiagram"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own.",
+  "kind": "part def",
+  "name": "DiagramEditorPanel",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditorPanel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-105> MarkersDoNotSlowDownOpening"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Where the user goes between diagrams: the back and forward history, the origin of each drill-down tab, the index of the diagram files of the workspace and the following of selections between the tree and the open diagrams.",
+  "kind": "part def",
+  "name": "DiagramNavigation",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramNavigation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-108> ThePathShowsWhereTheUserCameFrom"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-99> GoUp"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+  "kind": "part def",
+  "name": "DiagramState",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramState",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-99> GoUp"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+  "kind": "part def",
+  "name": "DiagramViewModel",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-105> MarkersDoNotSlowDownOpening"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The diagram editor SHALL show the path to the open diagram in a navigation landmark above the canvas. A level that has a diagram SHALL be a button that opens it, every other level SHALL be text, and the last level SHALL be marked as the current page. When the element of the open diagram is the root of more than one diagram, the path SHALL end with a level that holds the title of the open diagram (the title of its frame, else its file name without `.sysmld`; the file name when another of those diagrams has the same title), the level of the element SHALL list those diagrams, the open one included, and this SHALL stay so when Open Inside is used from that diagram. An element with one diagram SHALL keep its path. The web viewer SHALL show the same path. When there is not enough room, the title SHALL be shortened before the element in front of it disappears, and the full path is the tooltip.",
+  "kind": "requirement",
+  "name": "Breadcrumb",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::Breadcrumb",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PaletteAndProperties"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "A node SHALL show a marker when its element, or the definition of its usage, is the root of a diagram.",
+  "kind": "requirement",
+  "name": "DiagramMarker",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::DiagramMarker",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ }
+}

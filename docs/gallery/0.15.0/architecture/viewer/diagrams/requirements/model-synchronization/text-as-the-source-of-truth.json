@@ -1,0 +1,781 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 887
+    },
+    {
+     "x": 469,
+     "y": 887
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 1043
+    },
+    {
+     "x": 469,
+     "y": 1043
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 272,
+     "y": 70
+    },
+    {
+     "x": 464,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 470
+    },
+    {
+     "x": 601,
+     "y": 470
+    },
+    {
+     "x": 601,
+     "y": 397
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 330
+    },
+    {
+     "x": 472,
+     "y": 330
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e17",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 730
+    },
+    {
+     "x": 469,
+     "y": 730
+    }
+   ],
+   "resolved": true,
+   "source": "n19",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 151,
+     "y": 797
+    },
+    {
+     "x": 151,
+     "y": 836
+    },
+    {
+     "x": 469,
+     "y": 836
+    }
+   ],
+   "resolved": true,
+   "source": "n19",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1010,
+     "y": 330
+    },
+    {
+     "x": 1324,
+     "y": 330
+    },
+    {
+     "x": 1324,
+     "y": 420
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1010,
+     "y": 610
+    },
+    {
+     "x": 1324,
+     "y": 610
+    },
+    {
+     "x": 1324,
+     "y": 520
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1010,
+     "y": 470
+    },
+    {
+     "x": 1202,
+     "y": 470
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 995,
+     "y": 210
+    },
+    {
+     "x": 1316,
+     "y": 210
+    },
+    {
+     "x": 1316,
+     "y": 137
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 995,
+     "y": 70
+    },
+    {
+     "x": 1187,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 149,
+     "y": 953
+    },
+    {
+     "x": 149,
+     "y": 976
+    },
+    {
+     "x": 469,
+     "y": 976
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about text as the source of truth (model synchronization), and which parts do it?\nMSY: Parsing the workspace and keeping the model index and edits in sync with the SysML text.\nLeft out because they only share the work: Renderer",
+  "title": "Model synchronization: text as the source of truth"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The read side of the element model in TypeScript: the element types, the reader that the client's copy of the model implements, and facts derived from it: inherited features, behaviour (successions, transitions, messages), variability, names and tokens.",
+   "geometry": {
+    "h": 100,
+    "w": 240,
+    "x": 40,
+    "y": 280
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "ModelReader",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The read side of the element model in TypeScript: the element types, the reader that the client's copy of the model implements, and facts derived from it: inherited features, behaviour (successions, transitions, messages), variability, names and tokens.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelReader",
+    "qualifiedName": "ExtensionHostStructure::ModelReader"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Model view: maps the model to tree nodes, filters and sorts them, shows inheritance, structure and related branches and project roots, searches, moves by drop, offers dragged elements to diagrams and keeps the selection across refreshes.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 22,
+    "y": 993
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "ModelTreeView",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Model view: maps the model to tree nodes, filters and sorts them, shows inheritance, structure and related branches and project roots, searches, moves by drop, offers dragged elements to diagrams and keeps the selection across refreshes.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelTreeView",
+    "qualifiedName": "ExtensionHostStructure::ModelTreeView"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "PlanCore",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PlanCore",
+    "qualifiedName": "RustCoreEditStructure::PlanCore"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tree of named elements (kind, names, qualified names, owner, children, unresolved relationship targets) derived from the syntax tree.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 420
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "ElementModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The tree of named elements (kind, names, qualified names, owner, children, unresolved relationship targets) derived from the syntax tree.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ElementModel",
+    "qualifiedName": "RustCoreStructure::ElementModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Splits text into tokens without losing a byte and keeps them in the syntax tree that can rebuild the text exactly.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 763,
+    "y": 420
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "Lexer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Splits text into tokens without losing a byte and keeps them in the syntax tree that can rebuild the text exactly.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Lexer",
+    "qualifiedName": "RustCoreStructure::Lexer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Holds the standard library parsed at build time and a per-file parse cache so that start-up is fast; also owns the crate manifest and build script.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 738,
+    "y": 160
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "LibrarySnapshot",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Holds the standard library parsed at build time and a per-file parse cache so that start-up is fast; also owns the crate manifest and build script.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "LibrarySnapshot",
+    "qualifiedName": "RustCoreStructure::LibrarySnapshot"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Looks names up the way SysML defines it: outward through scopes, then imports, inherited members and typing.",
+   "geometry": {
+    "h": 100,
+    "w": 248,
+    "x": 747,
+    "y": 20
+   },
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "NameResolution",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Looks names up the way SysML defines it: outward through scopes, then imports, inherited members and typing.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "NameResolution",
+    "qualifiedName": "RustCoreStructure::NameResolution"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Reads the full SysML v2 and KerML grammar by recursive descent and builds the syntax tree, reporting syntax errors.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 750,
+    "y": 280
+   },
+   "id": "n17",
+   "keyword": "«part def»",
+   "label": "Parser",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reads the full SysML v2 and KerML grammar by recursive descent and builds the syntax tree, reporting syntax errors.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Parser",
+    "qualifiedName": "RustCoreStructure::Parser"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Finds the nearest project, selects the files in its scope, resolves dependencies from paths, library folders and bundled projects, and matches globs.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 751,
+    "y": 560
+   },
+   "id": "n18",
+   "keyword": "«part def»",
+   "label": "Scope",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Finds the nearest project, selects the files in its scope, resolves dependencies from paths, library folders and bundled projects, and matches globs.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Scope",
+    "qualifiedName": "RustCoreStructure::Scope"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Keeps the element trees of all project files and the standard library, reads and parses files on all cores, and refreshes only what changed together with the files that depend on it.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 24,
+    "y": 697
+   },
+   "id": "n19",
+   "keyword": "«part def»",
+   "label": "WorkspaceIndex",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Keeps the element trees of all project files and the standard library, reads and parses files on all cores, and refreshes only what changed together with the files that depend on it.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "WorkspaceIndex",
+    "qualifiedName": "RustCoreStructure::WorkspaceIndex"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "All semantic model state SHALL be read from and written to `.sysml` textual files. GUI views (tree, diagrams, requirements editor) SHALL be projections of the parsed model plus diagram view state, and SHALL NOT keep a separate copy of semantic data that can diverge from the text.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 469,
+    "y": 820
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<MSY-01> SysMLTextIsTheSourceOfTruth",
+   "props": {
+    "documentation": "All semantic model state SHALL be read from and written to `.sysml` textual files. GUI views (tree, diagrams, requirements editor) SHALL be projections of the parsed model plus diagram view state, and SHALL NOT keep a separate copy of semantic data that can diverge from the text.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SysMLTextIsTheSourceOfTruth",
+    "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::SysMLTextIsTheSourceOfTruth",
+    "shortName": "MSY-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension SHALL parse the complete SysML v2 textual notation of the targeted release, including expressions and behavioral constructs it does not display. A file that is valid SysML v2 SHALL NOT be reported as having syntax errors. User-written `.kerml` files SHALL be loaded and parsed with the KerML grammar.",
+   "geometry": {
+    "h": 100,
+    "w": 243,
+    "x": 1202,
+    "y": 420
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<MSY-02> FullLanguageCoverage",
+   "props": {
+    "documentation": "The extension SHALL parse the complete SysML v2 textual notation of the targeted release, including expressions and behavioral constructs it does not display. A file that is valid SysML v2 SHALL NOT be reported as having syntax errors. User-written `.kerml` files SHALL be loaded and parsed with the KerML grammar.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FullLanguageCoverage",
+    "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::FullLanguageCoverage",
+    "shortName": "MSY-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "References to the SysML v2 standard library SHALL resolve, including library packages written in KerML. The library SHALL be read-only.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 1187,
+    "y": 37
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<MSY-03> StandardLibraryResolution",
+   "props": {
+    "documentation": "References to the SysML v2 standard library SHALL resolve, including library packages written in KerML. The library SHALL be read-only.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "StandardLibraryResolution",
+    "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::StandardLibraryResolution",
+    "shortName": "MSY-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "When a `.sysml` file has syntax errors, views SHALL show the last successfully parsed model for that file with an error indicator that links to the error location.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 469,
+    "y": 960
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<MSY-05> DisplayWithSyntaxErrors",
+   "props": {
+    "documentation": "When a `.sysml` file has syntax errors, views SHALL show the last successfully parsed model for that file with an error indicator that links to the error location.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DisplayWithSyntaxErrors",
+    "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::DisplayWithSyntaxErrors",
+    "shortName": "MSY-05"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Text produced by GUI operations SHALL parse without errors under the SysML v2 textual grammar of the targeted release.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 464,
+    "y": 20
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<MSY-07> GeneratedTextIsValidSysMLV2",
+   "props": {
+    "documentation": "Text produced by GUI operations SHALL parse without errors under the SysML v2 textual grammar of the targeted release.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "GeneratedTextIsValidSysMLV2",
+    "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::GeneratedTextIsValidSysMLV2",
+    "shortName": "MSY-07"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Names in generated text that are not valid basic names, including reserved words and names with spaces, SHALL be written as quoted names.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 472,
+    "y": 297
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<MSY-13> NamesAreQuotedWhenNeeded",
+   "props": {
+    "documentation": "Names in generated text that are not valid basic names, including reserved words and names with spaces, SHALL be written as quoted names.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NamesAreQuotedWhenNeeded",
+    "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::NamesAreQuotedWhenNeeded",
+    "shortName": "MSY-13"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor SHALL stay usable on a generated model of about 10 MB and 150,000 elements, a diagram of 1,000 elements, and a workspace of 2,000 diagrams, with documented budgets checked by tests.",
+   "geometry": {
+    "h": 100,
+    "w": 235,
+    "x": 469,
+    "y": 680
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<MSY-14> ScaleBudgets",
+   "props": {
+    "documentation": "The editor SHALL stay usable on a generated model of about 10 MB and 150,000 elements, a diagram of 1,000 elements, and a workspace of 2,000 diagrams, with documented budgets checked by tests.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ScaleBudgets",
+    "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::ScaleBudgets",
+    "shortName": "MSY-14"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The client's copy of the server's element model, one index per project, read by the tree, the Properties panel and the diagram, requirements and DoDAF code. It also holds the request adapters for model/tree, model/element and model/validate, which only tests use.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 853
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "ModelMirror",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The client's copy of the server's element model, one index per project, read by the tree, the Properties panel and the diagram, requirements and DoDAF code. It also holds the request adapters for model/tree, model/element and model/validate, which only tests use.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelMirror",
+    "qualifiedName": "ExtensionHostStructure::ModelMirror"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqModelSynchronization::ModelSynchronizationCapability"
+}

@@ -1,0 +1,267 @@
+{
+ "d:allocation:n10:n2": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Scope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__dependencies"
+   }
+  ]
+ },
+ "d:allocation:n10:n3": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Scope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__glob"
+   }
+  ]
+ },
+ "d:allocation:n10:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Scope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__project"
+   }
+  ]
+ },
+ "d:allocation:n8:n4": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Kpar"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__kpar"
+   }
+  ]
+ },
+ "d:allocation:n9:n11": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Manifest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__init"
+   }
+  ]
+ },
+ "d:allocation:n9:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Manifest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__lock"
+   }
+  ]
+ },
+ "d:allocation:n9:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Manifest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__manifest"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "Finds the nearest project, selects the files in its scope, resolves dependencies from paths, library folders and bundled projects, and matches globs.",
+  "kind": "part def",
+  "name": "Scope",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Scope",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__dependencies"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__glob"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__project"
+   }
+  ]
+ },
+ "n11": {
+  "kind": "part",
+  "name": "crates__sysml_core__init",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__init",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Manifest"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "part",
+  "name": "crates__sysml_core__dependencies",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__dependencies",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Scope"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "part",
+  "name": "crates__sysml_core__glob",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__glob",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Scope"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "part",
+  "name": "crates__sysml_core__kpar",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__kpar",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Kpar"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "crates__sysml_core__lock",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__lock",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Manifest"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "crates__sysml_core__manifest",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__manifest",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Manifest"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "crates__sysml_core__project",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__project",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "Scope"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Writes a project as a .kpar archive (a ZIP with its model files, project record and checksums) and reads one back into project files with a report of what was kept.",
+  "kind": "part def",
+  "name": "Kpar",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Kpar",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__kpar"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Parses and checks sysml.toml, reads and writes sysml.lock with content hashes, and checks and writes what the init of an extension plans.",
+  "kind": "part def",
+  "name": "Manifest",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Manifest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__init"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__lock"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__manifest"
+   }
+  ]
+ }
+}

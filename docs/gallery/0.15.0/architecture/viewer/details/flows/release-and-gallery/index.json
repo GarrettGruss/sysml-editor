@@ -1,0 +1,44 @@
+{
+ "n2": {
+  "documentation": "Opening or changing a pull request into main starts the workflow deploy-branch-only, which passes only when the branch is named deploy/...; a pass lets the maintainer merge it (agents never merge into main), a failure blocks the merge.",
+  "kind": "action def",
+  "name": "MergeDeployPullRequestFlow",
+  "owner": "FlowReleaseAndGallery",
+  "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow"
+ },
+ "n3": {
+  "documentation": "After the deploy pull request is merged, the maintainer pushes the tag v... The release workflow first builds and signs the binaries (the job binaries); only then does the job release check the tag against package.json, bundle and package the extension for each platform, test the installer and create the GitHub release. A manual run of the workflow does the same but keeps the files and creates no release. The gallery site is built by a third job of the same workflow (PublishGallerySite).",
+  "kind": "action def",
+  "name": "ReleaseVersionFlow",
+  "owner": "FlowReleaseAndGallery",
+  "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow"
+ },
+ "n4": {
+  "documentation": "The gallery job starts with the tag at the same time as the release job and does not wait for it. It builds the site from the committed gallery folder; when the folder is empty it does nothing, else it uploads the site and deploys it to GitHub Pages, which then serves it.",
+  "kind": "action def",
+  "name": "PublishGallerySiteFlow",
+  "owner": "FlowReleaseAndGallery",
+  "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow"
+ },
+ "n5": {
+  "documentation": "Two scripts run one after the other. gallery-add first checks the run, and stops without copying anything when the document has no pictures or links to missing pictures; only a complete run is copied into the gallery. viewer-data then makes the files the viewer reads: the sysml program lists the model, each diagram is resolved with the editor's own code, and the levels a reader can open are worked out.",
+  "kind": "action def",
+  "name": "PublishCaseToGalleryFlow",
+  "owner": "FlowReleaseAndGallery",
+  "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow"
+ },
+ "n6": {
+  "documentation": "Without the viewer page of its version a case cannot be published: the site build stops with an error that tells the maintainer to run this script.",
+  "kind": "action def",
+  "name": "BuildViewerPageForVersionFlow",
+  "owner": "FlowReleaseAndGallery",
+  "qualifiedName": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow"
+ },
+ "n7": {
+  "documentation": "The page reads the address, loads the case's data files, draws the diagram with the editor's own drawing code, and on a click shows the details of the element and, when it has a diagram inside, opens it and writes the new address.",
+  "kind": "action def",
+  "name": "BrowseCaseInWebViewerFlow",
+  "owner": "FlowReleaseAndGallery",
+  "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow"
+ }
+}

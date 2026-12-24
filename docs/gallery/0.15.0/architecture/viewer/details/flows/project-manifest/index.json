@@ -1,0 +1,51 @@
+{
+ "n2": {
+  "documentation": "The command SysML: Initialise Project runs sysml init, which sets up the extensions as well (physical when it finds code, planning always). Later the modeler types sysml add in a terminal (VS Code has no command for it): the dependency is put into the manifest text in memory, resolved, and only when it resolves are sysml.toml and sysml.lock written; otherwise nothing is changed.",
+  "kind": "action def",
+  "name": "SetUpProjectFlow",
+  "owner": "FlowProjectManifest",
+  "qualifiedName": "FlowProjectManifest::SetUpProjectFlow"
+ },
+ "n3": {
+  "documentation": "The command reads the manifest and the existing lock and resolves the dependencies; dependencies that do not resolve end it with exit code 1 before any lock is written. sysml lock and sysml sync then write the lock file, while --locked and --frozen only compare and stop with exit code 1 when it is out of date (--frozen also refuses at once when the lock lacks a dependency).",
+  "kind": "action def",
+  "name": "LockDependenciesFlow",
+  "owner": "FlowProjectManifest",
+  "qualifiedName": "FlowProjectManifest::LockDependenciesFlow"
+ },
+ "n4": {
+  "documentation": "sysml export --kpar collects the model files of the project into an archive with checksums; sysml import checks every entry and checksum and writes the project into an empty folder, all or nothing.",
+  "kind": "action def",
+  "name": "ShareProjectAsArchiveFlow",
+  "owner": "FlowProjectManifest",
+  "qualifiedName": "FlowProjectManifest::ShareProjectAsArchiveFlow"
+ },
+ "n5": {
+  "documentation": "The extension asks the server for one model per project, the server finds each project root and its dependencies, and the extension keeps one index for each project and draws one tree.",
+  "kind": "action def",
+  "name": "OpenSeveralProjectsFlow",
+  "owner": "FlowProjectManifest",
+  "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsFlow"
+ },
+ "n6": {
+  "documentation": "The order of the messages when a window opens on several projects.",
+  "kind": "part def",
+  "name": "OpenSeveralProjectsSequence",
+  "owner": "FlowProjectManifest",
+  "qualifiedName": "FlowProjectManifest::OpenSeveralProjectsSequence"
+ },
+ "n7": {
+  "documentation": "The rename is planned in the project that declares the element and then followed into each open project that depends on it; if one of them cannot follow, nothing changes and the error names that project, which VS Code shows to the modeler.",
+  "kind": "action def",
+  "name": "RenameAcrossProjectsFlow",
+  "owner": "FlowProjectManifest",
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsFlow"
+ },
+ "n8": {
+  "documentation": "The order of the messages when a rename is planned in one project and followed into its dependents.",
+  "kind": "part def",
+  "name": "RenameAcrossProjectsSequence",
+  "owner": "FlowProjectManifest",
+  "qualifiedName": "FlowProjectManifest::RenameAcrossProjectsSequence"
+ }
+}

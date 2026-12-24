@@ -297,15 +297,9 @@ pub fn extract_to_disk(root: &Path, o: &ExtractOptions) -> Result<ExtractReport,
     // as they were and replace only this file's.
     let mut merged = prev.clone();
     merged.elements.retain(|_, e| e.file != out_rel);
-    merged.tombstones.retain(|_, t| t.entry.file != out_rel);
     for (id, e) in &a.sidecar.elements {
         if e.file == out_rel {
             merged.elements.insert(id.clone(), e.clone());
-        }
-    }
-    for (id, t) in &a.sidecar.tombstones {
-        if t.entry.file == out_rel {
-            merged.tombstones.insert(id.clone(), t.clone());
         }
     }
     let sc_text = merged.to_text();
@@ -339,7 +333,11 @@ pub fn extract_to_disk(root: &Path, o: &ExtractOptions) -> Result<ExtractReport,
             structural.push(format!(
                 ".sysml/ids.json does not match {out_rel}: {n} element IDs are missing or left over"
             ));
-            changed.push((sc_path, String::new(), ".sysml/ids.json".to_string()));
+            changed.push((
+                sc_path.clone(),
+                String::new(),
+                ".sysml/ids.json".to_string(),
+            ));
         }
     }
     let allocations = if a.reused.is_empty() && a.removed.is_empty() {
@@ -357,6 +355,8 @@ pub fn extract_to_disk(root: &Path, o: &ExtractOptions) -> Result<ExtractReport,
         for (p, t, _) in &changed {
             write(p, t)?;
         }
+        // The local hash file: the hashes follow the generated text also when no ID changed.
+        let _ = merged.save(&sc_path);
     }
     let reused = a
         .reused
@@ -453,7 +453,10 @@ impl CheckReport {
     }
 
     pub fn warnings(&self) -> usize {
-        self.findings.len() - self.errors()
+        self.findings
+            .iter()
+            .filter(|f| !matches!(f.severity, Severity::Error | Severity::Hint))
+            .count()
     }
 
     pub fn to_json(&self) -> Value {

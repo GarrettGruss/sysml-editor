@@ -8,9 +8,9 @@ export { contains, onBorder, isOrthogonal, segmentThroughBox, routeThroughBox, r
 
 export type Side = "L" | "R" | "U" | "D";
 
-const STUB = SETBACK;
+export const STUB = SETBACK;
 /** Distance of a route's middle segment from a box it passes (the obstacles are already inflated by a margin). */
-const LANE = 4;
+export const LANE = 4;
 const horiz = (d: Side) => d === "L" || d === "R";
 const eq = (a: number, b: number) => Math.abs(a - b) < 0.01;
 
@@ -32,7 +32,7 @@ export function clean(pts: Pt[]): Pt[] {
 const step = (p: Pt, d: Side, n: number): Pt => ({ x: p.x + (d === "R" ? n : d === "L" ? -n : 0), y: p.y + (d === "D" ? n : d === "U" ? -n : 0) });
 
 /** Path from `a` leaving in direction `da` to `b`, which is entered from the side its outward normal `db` faces. */
-function path(a: Pt, da: Side, b: Pt, db: Side, mid?: number): Pt[] {
+export function path(a: Pt, da: Side, b: Pt, db: Side, mid?: number): Pt[] {
   if (horiz(da) && horiz(db)) {
     const facing = da === "R" && db === "L" ? a.x <= b.x : da === "L" && db === "R" ? a.x >= b.x : false;
     if (facing) {
@@ -81,7 +81,7 @@ function path(a: Pt, da: Side, b: Pt, db: Side, mid?: number): Pt[] {
   return [a, sa, { x: sb.x, y: sa.y }, sb, b];
 }
 
-const anchor = (b: Box, s: Side, along?: number): Pt =>
+export const anchor = (b: Box, s: Side, along?: number): Pt =>
   s === "R" ? { x: b.x + b.w, y: along ?? b.y + b.h / 2 }
     : s === "L" ? { x: b.x, y: along ?? b.y + b.h / 2 }
       : s === "D" ? { x: along ?? b.x + b.w / 2, y: b.y + b.h }
@@ -153,7 +153,7 @@ export function runsOnTop(r: readonly Pt[], others: readonly (readonly Pt[])[], 
 
 /** Where along a side an end may attach: the middle first, then spread to the quarters. */
 /** Where a free end may attach along a side: the snap points of a three-point side (snap.ts), the middle first. */
-const ALONG = ((m) => [m[1]!, m[0]!, m[2]!])(fractions(3));
+export const ALONG = ((m) => [m[1]!, m[0]!, m[2]!])(fractions(3));
 
 /**
  * An orthogonal route with one or two bends (more only when a port faces away from its target):
@@ -163,7 +163,8 @@ const ALONG = ((m) => [m[1]!, m[0]!, m[2]!])(fractions(3));
  */
 export function routeOrthogonal(a: Box, b: Box, aSide?: Side, bSide?: Side, obstacles: readonly Box[] = [], others: readonly (readonly Pt[])[] = [], frames: readonly Box[] = [], bound?: Box): Pt[] {
   const first = routeFacing(a, b, aSide, bSide);
-  if (!obstacles.length && !others.length && !frames.length) return first;
+  // A first route along the border of one of its own ends is searched again (issue 1085).
+  if (!obstacles.length && !others.length && !frames.length && !(alongBorder(first, a, BORDER_CLEAR) || alongBorder(first, b, BORDER_CLEAR))) return first;
   const best = routeShapes(a, b, aSide, bSide, obstacles, others, frames, first);
   if (!bound) return best;
   // A hard limit (issue 292): a route that leaves `bound` (its end containers and a margin) or crosses a node is replaced
@@ -178,11 +179,12 @@ export function routeOrthogonal(a: Box, b: Box, aSide?: Side, bSide?: Side, obst
 }
 
 /** The measures the intents use for a line from `a` to `b` among `obstacles`, `frames` and the `others` already drawn. */
-function intentSetup(a: Box, b: Box, obstacles: readonly Box[], others: readonly (readonly Pt[])[], frames: readonly Box[]) {
+export function intentSetup(a: Box, b: Box, obstacles: readonly Box[], others: readonly (readonly Pt[])[], frames: readonly Box[]) {
   // The drawing's extent: a route out on the canvas margin, outside every node, is worse than one that stays among them (issue 289).
   const all = [a, b, ...obstacles, ...frames];
   const ext = { x0: Math.min(...all.map((o) => o.x)), y0: Math.min(...all.map((o) => o.y)), x1: Math.max(...all.map((o) => o.x + o.w)), y1: Math.max(...all.map((o) => o.y + o.h)) };
   const onMargin = (r: Pt[]) => Number(r.some((p) => p.x < ext.x0 || p.y < ext.y0 || p.x > ext.x1 || p.y > ext.y1));
+  const plain = obstacles;
   // Keep clear of other nodes by a margin, so a route does not run along a border.
   obstacles = obstacles.map((o) => ({ x: o.x - 8, y: o.y - 8, w: o.w + 16, h: o.h + 16 }));
   const nested = contains(a, b) || contains(b, a);
@@ -193,7 +195,14 @@ function intentSetup(a: Box, b: Box, obstacles: readonly Box[], others: readonly
     return n;
   };
   const collisionsAll = (r: Pt[], cap = Infinity) => collisions(r, cap) + (nested ? 0 : Number(routeThroughBox(r, a) || routeThroughBox(r, b)));
-  const hugs = (r: Pt[]) => frames.filter((f) => alongBorder(r, f)).length;
+  // Along a frame's border, and along the border of a node, its own two ends included (issue 1085): a line on a border reads as part of the box.
+  const hugs = (r: Pt[]) => {
+    let n = frames.filter((f) => alongBorder(r, f)).length;
+    const rb = ptsBounds(r, 0);
+    const touches = (o: Box) => rb[2] >= o.x - BORDER_CLEAR && rb[0] <= o.x + o.w + BORDER_CLEAR && rb[3] >= o.y - BORDER_CLEAR && rb[1] <= o.y + o.h + BORDER_CLEAR;
+    for (const o of nested ? plain : [a, b, ...plain]) if (touches(o) && alongBorder(r, o, BORDER_CLEAR)) n++;
+    return n;
+  };
   const length = (r: Pt[]) => r.reduce((n, p, i) => (i ? n + Math.abs(p.x - r[i - 1]!.x) + Math.abs(p.y - r[i - 1]!.y) : 0), 0);
   // An end away from the middle of its side only wins over a middle one when nothing else differs but the length.
   const offCentre = (p: Pt, box: Box) => Number(Math.abs(p.x - (box.x + box.w / 2)) > 1 && Math.abs(p.y - (box.y + box.h / 2)) > 1);
@@ -235,7 +244,12 @@ function routeShapes(a: Box, b: Box, aSide: Side | undefined, bSide: Side | unde
   };
   let bestCost = cost(first);
   const setbackAt = ROUTE_INTENTS.findIndex((i) => i.id === "end-setback");
-  if (bestCost[0] === 0 && bestCost[1] === 0 && bestCost[2] === 0 && bestCost[setbackAt] === 0) return first;
+  // A first route without a fault is still compared with routes of fewer bends (issue 1037): a straight line cannot be beaten; the search is then
+  // the shapes without lanes, and a route that adds a crossing never wins.
+  const faultless = bestCost[0] === 0 && bestCost[1] === 0 && bestCost[2] === 0 && bestCost[setbackAt] === 0;
+  if (faultless && first.length <= 2) return first;
+  const fewer = faultless ? first.length : Infinity;
+  const crossed = faultless ? crossCount(first, others) : 0;
   // Candidate lanes for the middle segment: halfway, and just outside every box that could be in the way.
   const boxes = [a, b, ...obstacles.filter((o) => rectsOverlap(o, area))];
   const lanesX = new Set<number>(), lanesY = new Set<number>();
@@ -252,15 +266,16 @@ function routeShapes(a: Box, b: Box, aSide: Side | undefined, bSide: Side | unde
     const pa = anchor(a, sa, fa === undefined ? undefined : along(a, sa, fa)), pb = anchor(b, sb, fb === undefined ? undefined : along(b, sb, fb));
     // Only routes with both ends horizontal or both vertical have a middle segment to move onto a lane.
     // A route with one horizontal and one vertical end may move its free vertical leg onto a lane (#232).
-    const mids: (number | undefined)[] = horiz(sa) === horiz(sb) ? [undefined, ...lanesX, ...lanesY] : [undefined, ...lanesX];
+    const mids: (number | undefined)[] = faultless ? [undefined] : horiz(sa) === horiz(sb) ? [undefined, ...lanesX, ...lanesY] : [undefined, ...lanesX];
     for (const m of mids) {
       const r = clean(path(pa, sa, pb, sb, m));
+      if (r.length >= fewer || (faultless && crossCount(r, others) > crossed)) continue;
       const c = costIfBetter(r, bestCost);
       if (c) { best = r; bestCost = c; }
     }
     // Leaving vertically and entering from a side: the first leg may also stop at a lane, so the route crosses a narrow
     // band between two rows of boxes and runs down the gap between two columns (issue 281).
-    if (!horiz(sa) && horiz(sb)) for (const ly of lanesY) {
+    if (!faultless && !horiz(sa) && horiz(sb)) for (const ly of lanesY) {
       if (sa === "D" ? ly < pa.y + STUB : ly > pa.y - STUB) continue;
       for (const mx of lanesX) {
         if (Math.abs(pb.x - mx) < STUB || (sb === "L" ? mx > pb.x : mx < pb.x)) continue;
@@ -285,6 +300,7 @@ function routeShapes(a: Box, b: Box, aSide: Side | undefined, bSide: Side | unde
       }
       // Not across another line (the line round a side does not cross it either).
       if (!r || others.some((o) => o.some((q, i) => i > 0 && segmentsCross(r![0]!, r![1]!, o[i - 1]!, q)))) continue;
+      if (r.length >= fewer) continue;
       const c = costIfBetter(r, bestCost);
       if (c) { best = r; bestCost = c; }
     }
@@ -439,7 +455,7 @@ export function mazeRoute(a: Box, b: Box, aSide: Side | undefined, bSide: Side |
 }
 
 /** Whether a horizontal and a vertical segment cross at a point inside both. */
-function segmentsCross(p: Pt, q: Pt, r: Pt, t: Pt): boolean {
+export function segmentsCross(p: Pt, q: Pt, r: Pt, t: Pt): boolean {
   const [h1, h2, v1, v2] = eq(p.y, q.y) && eq(r.x, t.x) ? [p, q, r, t] : eq(r.y, t.y) && eq(p.x, q.x) ? [r, t, p, q] : [];
   if (!h1 || !h2 || !v1 || !v2) return false;
   return v1.x > Math.min(h1.x, h2.x) + 0.5 && v1.x < Math.max(h1.x, h2.x) - 0.5 && h1.y > Math.min(v1.y, v2.y) + 0.5 && h1.y < Math.max(v1.y, v2.y) - 0.5;
@@ -447,14 +463,21 @@ function segmentsCross(p: Pt, q: Pt, r: Pt, t: Pt): boolean {
 
 /** How far a route keeps from the border of a frame it crosses. */
 const FRAME_CLEAR = 8;
+/** How near a segment parallel to the border of a node, over its length, counts as lying on it (issue 1085). */
+const BORDER_CLEAR = 2;
 /** Whether a segment of the route runs along a border of the frame closer than FRAME_CLEAR (parallel to it and overlapping it). */
-export function alongBorder(r: readonly Pt[], f: Box): boolean {
+export function alongBorder(r: readonly Pt[], f: Box, clear = FRAME_CLEAR): boolean {
   return r.some((q, i) => {
     if (i === 0) return false;
     const p = r[i - 1]!;
-    if (eq(p.y, q.y)) return Math.max(p.x, q.x) > f.x && Math.min(p.x, q.x) < f.x + f.w && (Math.abs(p.y - f.y) < FRAME_CLEAR || Math.abs(p.y - f.y - f.h) < FRAME_CLEAR);
-    return Math.max(p.y, q.y) > f.y && Math.min(p.y, q.y) < f.y + f.h && (Math.abs(p.x - f.x) < FRAME_CLEAR || Math.abs(p.x - f.x - f.w) < FRAME_CLEAR);
+    if (eq(p.y, q.y)) return Math.max(p.x, q.x) > f.x && Math.min(p.x, q.x) < f.x + f.w && (Math.abs(p.y - f.y) < clear || Math.abs(p.y - f.y - f.h) < clear);
+    return Math.max(p.y, q.y) > f.y && Math.min(p.y, q.y) < f.y + f.h && (Math.abs(p.x - f.x) < clear || Math.abs(p.x - f.x - f.w) < clear);
   });
+}
+
+/** How many of `boxes` have a segment of the route lying on a border of theirs (issue 1085). */
+export function onBorders(r: readonly Pt[], boxes: readonly Box[]): number {
+  return boxes.reduce((n, b) => n + Number(alongBorder(r, b, BORDER_CLEAR)), 0);
 }
 
 function routeFacing(a: Box, b: Box, aSide?: Side, bSide?: Side): Pt[] {
@@ -1027,7 +1050,7 @@ export function separateEndLegs(items: readonly { pts: Pt[]; /** Kept as it is; 
   }
 }
 
-export interface SpreadItem { pts: Pt[]; src: Box; tgt: Box; /** An end at a port keeps its place. */ locked?: boolean; /** The changed route must pass this check, else it is put back. */ ok?: (pts: Pt[]) => boolean }
+export interface SpreadItem { pts: Pt[]; src: Box; tgt: Box; /** An end at a port keeps its place. */ locked?: boolean; /** The changed route must pass this check, else it is put back. */ ok?: (pts: Pt[]) => boolean; /** Whether a route pulled straight runs along no node on its way. */ clear?: (pts: Pt[]) => boolean }
 
 /** Which side of `b` the point lies on, if any. */
 function sideOf(p: Pt, b: Box, next?: Pt): Side | undefined {
@@ -1050,9 +1073,12 @@ function sideOf(p: Pt, b: Box, next?: Pt): Side | undefined {
 /**
  * Route ends that meet within a few px on the same side of a node are spread evenly along that side, ordered by where
  * their lines go, so that several lines leaving one node do not start at one point. Routes are changed in place and stay orthogonal.
+ * `still`: lines that keep their route; an end near one of theirs moves away from it.
  */
-export function spreadEnds(items: SpreadItem[], margin = CORNER_CLEAR): void {
-  const all = items;
+export function spreadEnds(items: SpreadItem[], margin = CORNER_CLEAR, still: readonly SpreadItem[] = []): void {
+  const all = [...items, ...still];
+  // The ends of lines that stay as they are (drawn by hand, #1073): the others keep off them.
+  const stillEnds = still.flatMap((it) => [true, false].flatMap((atStart) => { const box = atStart ? it.src : it.tgt, at = it.pts[atStart ? 0 : it.pts.length - 1]!, side = sideOf(at, box, it.pts[atStart ? 1 : it.pts.length - 2]); return side ? [{ box, side, along: horiz(side) ? at.y : at.x }] : []; }));
   type End = { it: SpreadItem; atStart: boolean; box: Box; side: Side; at: Pt };
   const ends: End[] = [];
   for (const it of items) {
@@ -1074,7 +1100,8 @@ export function spreadEnds(items: SpreadItem[], margin = CORNER_CLEAR): void {
     let first = onSide.indexOf(e), last = first;
     while (first > 0 && alongKey(onSide[first]!) - alongKey(onSide[first - 1]!) < chainGap) first--;
     while (last < onSide.length - 1 && alongKey(onSide[last + 1]!) - alongKey(onSide[last]!) < chainGap) last++;
-    if (last === first) continue;
+    const kept = stillEnds.filter((x) => x.box === e.box && x.side === e.side).map((x) => x.along);
+    if (last === first && !kept.some((v) => Math.abs(v - alongKey(e)) < MIN_END_GAP)) continue;
     const b = e.box, h = horiz(e.side);
     // Where a line goes: its other end (the next bend may still sit at the packed end's height, issue 244).
     const far = (g: End) => { const q = g.it.pts[g.atStart ? g.it.pts.length - 1 : 0]!; return h ? q.y : q.x; };
@@ -1082,7 +1109,7 @@ export function spreadEnds(items: SpreadItem[], margin = CORNER_CLEAR): void {
     // The gap grows with the side up to 32 px, so a few ends use the side instead of packing at the minimum (issue 238).
     const gapFor = (n: number) => Math.max(MIN_END_GAP, Math.min(32, (h ? b.h : b.w) / (n + 1)));
     // Ends an earlier group already placed on this side bound the room: the plan keeps a gap from them.
-    const placed = ends.filter((x) => done.has(x) && x.box === b && x.side === e.side).map((x) => alongKey(x));
+    const placed = [...ends.filter((x) => done.has(x) && x.box === b && x.side === e.side).map((x) => alongKey(x)), ...kept];
     const room = (n: number, mean: number) => {
       const m = (n - 1) * MIN_END_GAP > (h ? b.h : b.w) - 2 * margin ? Math.min(margin, CORNER_FLOOR) : margin;
       const gap = gapFor(n);
@@ -1160,7 +1187,7 @@ export function spreadEnds(items: SpreadItem[], margin = CORNER_CLEAR): void {
       // Not onto another line's end on that side of the other box.
       const crowded = all.some((o) => o !== g.it && [o.pts[0]!, o.pts[o.pts.length - 1]!].some((q, k) => (k ? o.tgt : o.src) === ob && sideOf(q, ob, o.pts[k ? o.pts.length - 2 : 1]) === os && Math.abs(h ? q.y - v : q.x - v) < MIN_END_GAP));
       const straight = g.atStart ? [{ ...end }, moved] : [moved, { ...end }];
-      if (crowded || !g.it.ok || !g.it.ok(straight)) continue;
+      if (crowded || !g.it.ok || !g.it.ok(straight) || (g.it.clear && !g.it.clear(straight))) continue;
       pts.splice(0, pts.length, ...straight);
       // The moved end is settled: a later group on that side keeps clear of it instead of spreading it again.
       const farEnd = ends.find((x) => x.it === g.it && x.atStart !== g.atStart);
@@ -1168,7 +1195,7 @@ export function spreadEnds(items: SpreadItem[], margin = CORNER_CLEAR): void {
       else { const add: End = { it: g.it, atStart: !g.atStart, box: ob, side: os, at: { ...moved } }; ends.push(add); done.add(add); }
     }
   }
-  uncross(all);
+  uncross(items);
 }
 
 /**
@@ -1456,7 +1483,7 @@ const FAN_STUB = SETBACK;
 export interface FanItem { pts: Pt[]; src: Box; tgt: Box; locked?: boolean; ok: (pts: Pt[]) => boolean }
 
 /** The number of crossings of `pts` with the routes of `others` (orthogonal routes). */
-function crossCount(pts: readonly Pt[], others: readonly (readonly Pt[])[]): number {
+export function crossCount(pts: readonly Pt[], others: readonly (readonly Pt[])[]): number {
   let n = 0;
   for (const o of others) for (let i = 1; i < pts.length; i++) for (let j = 1; j < o.length; j++) if (segmentsCross(pts[i - 1]!, pts[i]!, o[j - 1]!, o[j]!)) n++;
   return n;

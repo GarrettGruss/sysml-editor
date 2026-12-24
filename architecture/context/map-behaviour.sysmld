@@ -10,6 +10,8 @@
     "logical/flows/ci-and-physical.sysml",
     "logical/flows/diagram-authoring.sysml",
     "logical/flows/dodaf-and-preview.sysml",
+    "logical/flows/init-extensions.sysml",
+    "logical/flows/planning.sysml",
     "logical/flows/project-manifest.sysml",
     "logical/flows/release-and-gallery.sysml",
     "logical/flows/text-editing.sysml",
@@ -45,40 +47,64 @@
     {
       "id": "n13",
       "ref": "StateServerAndBridge::LanguageServerLifecycle",
-      "x": 20,
-      "y": 278,
+      "x": 611,
+      "y": 20,
       "w": 252,
       "h": 272
     },
     {
       "id": "n14",
       "ref": "StateServerAndBridge::McpBridgeConnection",
-      "x": 312,
-      "y": 278,
+      "x": 903,
+      "y": 20,
       "w": 257,
       "h": 202
     },
     {
+      "id": "n15",
+      "ref": "FlowInitExtensions::InitExtensionsFlow",
+      "x": 20,
+      "y": 332,
+      "w": 259,
+      "h": 262
+    },
+    {
+      "id": "n16",
+      "ref": "FlowPlanning::FinishOrDropChangeFlow",
+      "x": 319,
+      "y": 332,
+      "w": 253,
+      "h": 262
+    },
+    {
+      "id": "n17",
+      "ref": "FlowPlanning::ProposeChangeFlow",
+      "x": 612,
+      "y": 332,
+      "w": 260,
+      "h": 278
+    },
+    {
       "id": "n2",
       "ref": "FlowActivation",
-      "x": 609,
-      "y": 278,
+      "x": 912,
+      "y": 332,
       "w": 258,
       "h": 82
     },
     {
       "id": "n3",
       "ref": "FlowAgentSessions",
-      "x": 907,
-      "y": 278,
+      "x": 1210,
+      "y": 332,
       "w": 235,
       "h": 82
     },
     {
       "id": "n4",
       "ref": "FlowCiAndPhysical",
-      "x": 609,
-      "y": 400,
+      "x": 912,
+      "y": 454,
       "w": 258,
       "h": 82
     },
@@ -86,7 +112,7 @@
       "id": "n5",
       "ref": "FlowDiagramAuthoring",
       "x": 20,
-      "y": 590,
+      "y": 650,
       "w": 259,
       "h": 82
     },
@@ -94,7 +120,7 @@
       "id": "n6",
       "ref": "FlowDodafAndPreview",
       "x": 319,
-      "y": 590,
+      "y": 650,
       "w": 237,
       "h": 82
     },
@@ -102,7 +128,7 @@
       "id": "n7",
       "ref": "FlowProjectManifest",
       "x": 596,
-      "y": 590,
+      "y": 650,
       "w": 259,
       "h": 82
     },
@@ -110,16 +136,16 @@
       "id": "n8",
       "ref": "FlowReleaseAndGallery",
       "x": 895,
-      "y": 590,
+      "y": 650,
       "w": 257,
       "h": 82
     },
     {
       "id": "n9",
       "ref": "FlowRequirementsAndBehaviour",
-      "x": 20,
-      "y": 712,
-      "w": 259,
+      "x": 1192,
+      "y": 650,
+      "w": 256,
       "h": 82
     }
   ],

@@ -119,7 +119,7 @@ package FnExtensionHost {
             @Code { glob = "src/client/project-options.ts"; }
         }
         #SystemFunction action def InitialiseProjectCommand {
-            doc /* Run sysml init of the bundled binary for a folder (SysML: Initialise Project). */
+            doc /* Run sysml init of the bundled binary for a folder and show what the extensions added, or why it failed (SysML: Initialise Project). Not in an untrusted workspace. */
             @Code { glob = "src/client/project-commands.ts"; }
             out item commandArguments : CommandArguments;
             in item envelope : Envelope;
@@ -214,7 +214,7 @@ package FnExtensionHost {
             @Code { glob = "src/client/sync-open-documents.ts"; }
         }
         #SystemFunction action def NotifyDiskChange {
-            doc /* Tell the user once that a file with unsaved edits changed on disk and offer Compare, Keep Mine and Use the File on Disk. */
+            doc /* Tell the user once, without a dialog that blocks, that a file with unsaved edits changed on disk and offer Compare, Keep Mine and Use the File on Disk; for files changed together, such as after a git checkout, one notice names the first three and offers Review One by One, which shows the notice of each file, and Keep Mine. A file that is notified again within 30 seconds waits. */
             @Code { glob = "src/client/disk-change-notice.ts"; }
         }
         #SystemFunction action def SelectModelFiles {
@@ -604,7 +604,7 @@ package FnExtensionHost {
     package Sidebar {
         doc /* Functions of SidebarViews: the small views beside the tree. */
         #SystemFunction action def ShowDiagramOutline {
-            doc /* Show the text version of the open diagram as a tree and select its nodes from the list. */
+            doc /* Show the text version of the open diagram as a tree of its nodes and its lines, and select a node or line in the diagram from its row; a selection made in the diagram selects its row. */
             @Code { glob = "src/tree/outline-view.ts"; }
             in item outlineRows : OutlineRows;
         }
@@ -658,6 +658,16 @@ package FnExtensionHost {
             in item requirementsIntent : RequirementsIntent;
             out item modelEditRequest : ModelEditRequest;
         }
+        #SystemFunction action def OpenRequirementArtifact {
+            doc /* Open an artifact of a requirement (a schema, a mockup or another file that is linked to it) when the user clicks its path: text goes to the editor beside, an HTML page to the browser, only files inside the workspace, not through a link that leaves it, and not in an untrusted workspace; the answer says why a file was not opened. */
+            @Code { glob = "src/requirements/controller.ts"; place = "nav.openArtifact"; }
+            @Code { glob = "src/requirements/editor.ts"; place = "openArtifact: async"; }
+            @Code { glob = "src/requirements/artifact-path.ts"; symbol = "resolveArtifactPath"; }
+        }
+        #SystemFunction action def ServeArtifactPage {
+            doc /* In a window on a remote machine (WSL, SSH, container, Codespaces) serve the bytes of a page that were read at the click from loopback with a random token in the path, a time limit and a restrictive content security policy, so that the browser on the user's computer can open it through the port that VS Code forwards. One server for the window. */
+            @Code { glob = "src/requirements/artifact-server.ts"; place = "class ArtifactServer"; }
+        }
         #SystemFunction action def AskForTraceTarget {
             doc /* Ask the user for the other end of a trace link that the page asked for: the element that satisfies, the verification case (or the name of a new one), or the original it derives from; Cancel leaves the model as it is. */
             @Code { glob = "src/requirements/controller.ts"; place = "addSatisfy"; }
@@ -684,12 +694,18 @@ package FnExtensionHost {
     package Derivation {
         doc /* Functions of RequirementsModel: what the requirements views show, computed from the model. */
         #SystemFunction action def BuildRequirementsDocument {
-            doc /* Project a package as a numbered document of sections, paragraphs and requirements, with a table of contents. */
+            doc /* Project a package as a numbered document of sections, paragraphs and requirements, with a table of contents; the verification cases inside a requirement are its scenarios, each with its method and its test. */
             @Code { glob = "src/requirements/document-model.ts"; }
             in item elementFacts : ElementFacts;
         }
+        #SystemFunction action def ReadPlannedWork {
+            doc /* Read what the standard metadata says about the work on an element: its status (its own or that of the nearest owner), the reasons, the issue, and the files that a dependency links to it as artifacts. */
+            @Code { glob = "src/requirements/planning.ts"; symbol = "planned"; }
+            @Code { glob = "src/requirements/planning.ts"; symbol = "effectiveStatus"; }
+            @Code { glob = "src/requirements/planning.ts"; symbol = "artifactsOf"; }
+        }
         #SystemFunction action def BuildVerificationMatrix {
-            doc /* Compute one row for each requirement with satisfied by, verification method, verified by, status and the attribute columns of the requirement definitions. */
+            doc /* Compute one row for each requirement with satisfied by, verification method, verified by, status and the attribute columns of the requirement definitions. A requirement whose verification names no method, or with a scenario without one, is "no method" and a gap; an open requirement is neither covered nor a gap. */
             @Code { glob = "src/requirements/matrix.ts"; }
             @Code { glob = "src/requirements/matrix-attributes.ts"; }
             in item elementFacts : ElementFacts;

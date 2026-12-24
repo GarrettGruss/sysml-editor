@@ -1,0 +1,600 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "typeFindReplace"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "editIntent : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "applyReplace : FindAndReplaceInModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takePlan : PlanEditIntent"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "operation : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takePlan : PlanEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planReplace : PlanFindReplace"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "plan : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planReplace : PlanFindReplace"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "followDependents : FollowIntoDependents"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "planAnswer : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "followDependents : FollowIntoDependents"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "saveText : ApplyPlanToWorkspace"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession flow",
+  "name": "replaced : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "saveText : ApplyPlanToWorkspace"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeResult"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "findReplace : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "typeFindReplace"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askTexts : FindReplaceCommand"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "previewRequest : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askTexts : FindReplaceCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takePreview : PreviewEditIntent"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession flow",
+  "name": "matches : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takePreview : PreviewEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askConfirm : AskEditQuestion"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession flow",
+  "name": "matchList : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askConfirm : AskEditQuestion"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "answerConfirm"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "answerConfirm"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "confirmed"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[replaceConfirmed]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "confirmed"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "applyReplace : FindAndReplaceInModel"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "confirmed"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The extension asks the server what would change, shows the list and asks; after the answer the server plans the change through the rename planner of the core, follows it into the dependent projects, and the extension saves all files at once; a name clash refuses the whole replace.",
+  "kind": "action def",
+  "name": "FindAndReplaceInModelFlow",
+  "owner": "FlowWorkspaceAndTree",
+  "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow"
+ },
+ "n10": {
+  "documentation": "The server asks the core for the matches and, for a replace of names, says for each open dependent project how many references would follow or why it cannot; nothing is planned that the client applies.",
+  "kind": "perform",
+  "name": "takePreview",
+  "owner": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::server",
+  "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::server::takePreview",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "askConfirm : AskEditQuestion"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askTexts : FindReplaceCommand"
+   }
+  ],
+  "type": "FnLanguageServer::Planning::PreviewEditIntent"
+ },
+ "n11": {
+  "documentation": "The server takes the edit intent.",
+  "kind": "perform",
+  "name": "takePlan",
+  "owner": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::server",
+  "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::server::takePlan",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "applyReplace : FindAndReplaceInModel"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "planReplace : PlanFindReplace"
+   }
+  ],
+  "type": "FnLanguageServer::Planning::PlanEditIntent"
+ },
+ "n12": {
+  "documentation": "The server finds the open projects that depend on this one and has the replace planned in each, all its names in one step; a project it only finds on disk is named in the answer.",
+  "kind": "perform",
+  "name": "followDependents",
+  "owner": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::server",
+  "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::server::followDependents",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "planReplace : PlanFindReplace"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "saveText : ApplyPlanToWorkspace"
+   }
+  ],
+  "type": "FnLanguageServer::Following::FollowIntoDependents"
+ },
+ "n13": {
+  "documentation": "The core changes names through the rename planner and documentation as text, and refuses a name clash for the whole replace.",
+  "kind": "perform",
+  "name": "planReplace",
+  "owner": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::core",
+  "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::core::planReplace",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "followDependents : FollowIntoDependents"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takePlan : PlanEditIntent"
+   }
+  ],
+  "type": "FnRustCoreEdit::Refactoring::PlanFindReplace"
+ },
+ "n14": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "typeFindReplace"
+   }
+  ]
+ },
+ "n15": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "confirmed"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "confirmed",
+  "owner": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow",
+  "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::confirmed",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "answerConfirm"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "applyReplace : FindAndReplaceInModel"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler runs Find and Replace in Model and types the text to find, the replacement and the scope (names, documentation or both).",
+  "kind": "perform",
+  "name": "typeFindReplace",
+  "owner": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::modeler",
+  "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::modeler::typeFindReplace",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "askTexts : FindReplaceCommand"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler agrees, or cancels.",
+  "kind": "perform",
+  "name": "answerConfirm",
+  "owner": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::modeler",
+  "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::modeler::answerConfirm",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "confirmed"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askConfirm : AskEditQuestion"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The modeler sees the new text in the files, and the list of files and projects changed, or the reason why the whole replace was refused (the project that blocks it is named). One undo restores every project.",
+  "kind": "perform",
+  "name": "seeResult",
+  "owner": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::modeler",
+  "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::modeler::seeResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "saveText : ApplyPlanToWorkspace"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The extension takes the two texts and asks the server for a preview of every match; the core lists the matches, and the modeler can untick single ones, which asks for the preview again before anything changes.",
+  "kind": "perform",
+  "name": "askTexts",
+  "owner": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host",
+  "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host::askTexts",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takePreview : PreviewEditIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "typeFindReplace"
+   }
+  ],
+  "type": "FnExtensionHost::Applying::FindReplaceCommand"
+ },
+ "n7": {
+  "documentation": "The extension shows what would change, with the references of the other projects, and asks the modeler to apply it.",
+  "kind": "perform",
+  "name": "askConfirm",
+  "owner": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host",
+  "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host::askConfirm",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "answerConfirm"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takePreview : PreviewEditIntent"
+   }
+  ],
+  "type": "FnExtensionHost::Applying::AskEditQuestion"
+ },
+ "n8": {
+  "documentation": "The model service asks the server for the plan of the replace.",
+  "kind": "perform",
+  "name": "applyReplace",
+  "owner": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host",
+  "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host::applyReplace",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "confirmed"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takePlan : PlanEditIntent"
+   }
+  ],
+  "type": "FnExtensionHost::Editing::FindAndReplaceInModel"
+ },
+ "n9": {
+  "documentation": "The extension applies all edits as one workspace edit and saves the files.",
+  "kind": "perform",
+  "name": "saveText",
+  "owner": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host",
+  "qualifiedName": "FlowWorkspaceAndTree::FindAndReplaceInModelFlow::host::saveText",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "followDependents : FollowIntoDependents"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeResult"
+   }
+  ],
+  "type": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+ },
+ "pin:n10:serverPlan": {
+  "kind": "item",
+  "name": "serverPlan",
+  "owner": "FnLanguageServer::Planning::PreviewEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PreviewEditIntent::serverPlan",
+  "type": "ServerPlanAnswer"
+ },
+ "pin:n10:serverPlanRequest": {
+  "kind": "item",
+  "name": "serverPlanRequest",
+  "owner": "FnLanguageServer::Planning::PreviewEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PreviewEditIntent::serverPlanRequest",
+  "type": "ServerPlanRequest"
+ },
+ "pin:n11:serverPlan": {
+  "kind": "item",
+  "name": "serverPlan",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+  "type": "ServerPlanAnswer"
+ },
+ "pin:n11:serverPlanRequest": {
+  "kind": "item",
+  "name": "serverPlanRequest",
+  "owner": "FnLanguageServer::Planning::PlanEditIntent",
+  "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+  "type": "ServerPlanRequest"
+ },
+ "pin:n12:serverFollowPlan": {
+  "kind": "item",
+  "name": "serverFollowPlan",
+  "owner": "FnLanguageServer::Following::FollowIntoDependents",
+  "qualifiedName": "FnLanguageServer::Following::FollowIntoDependents::serverFollowPlan",
+  "type": "ServerFollowPlan"
+ },
+ "pin:n12:serverFollowRequest": {
+  "kind": "item",
+  "name": "serverFollowRequest",
+  "owner": "FnLanguageServer::Following::FollowIntoDependents",
+  "qualifiedName": "FnLanguageServer::Following::FollowIntoDependents::serverFollowRequest",
+  "type": "ServerFollowRequest"
+ },
+ "pin:n13:operation": {
+  "kind": "item",
+  "name": "operation",
+  "owner": "FnRustCoreEdit::Refactoring::PlanFindReplace",
+  "qualifiedName": "FnRustCoreEdit::Refactoring::PlanFindReplace::operation",
+  "type": "EditOperation"
+ },
+ "pin:n13:plan": {
+  "kind": "item",
+  "name": "plan",
+  "owner": "FnRustCoreEdit::Refactoring::PlanFindReplace",
+  "qualifiedName": "FnRustCoreEdit::Refactoring::PlanFindReplace::plan",
+  "type": "EditPlan"
+ },
+ "pin:n6:modelEditRequest": {
+  "kind": "item",
+  "name": "modelEditRequest",
+  "owner": "FnExtensionHost::Applying::FindReplaceCommand",
+  "qualifiedName": "FnExtensionHost::Applying::FindReplaceCommand::modelEditRequest",
+  "type": "ModelEditRequest"
+ },
+ "pin:n7:userAnswer": {
+  "kind": "item",
+  "name": "userAnswer",
+  "owner": "FnExtensionHost::Applying::AskEditQuestion",
+  "qualifiedName": "FnExtensionHost::Applying::AskEditQuestion::userAnswer",
+  "type": "UserAnswer"
+ },
+ "pin:n7:userQuestion": {
+  "kind": "item",
+  "name": "userQuestion",
+  "owner": "FnExtensionHost::Applying::AskEditQuestion",
+  "qualifiedName": "FnExtensionHost::Applying::AskEditQuestion::userQuestion",
+  "type": "UserQuestion"
+ },
+ "pin:n8:editOutcome": {
+  "kind": "item",
+  "name": "editOutcome",
+  "owner": "FnExtensionHost::Editing::FindAndReplaceInModel",
+  "qualifiedName": "FnExtensionHost::Editing::FindAndReplaceInModel::editOutcome",
+  "type": "EditOutcome"
+ },
+ "pin:n8:modelEditRequest": {
+  "kind": "item",
+  "name": "modelEditRequest",
+  "owner": "FnExtensionHost::Editing::FindAndReplaceInModel",
+  "qualifiedName": "FnExtensionHost::Editing::FindAndReplaceInModel::modelEditRequest",
+  "type": "ModelEditRequest"
+ },
+ "pin:n9:planApplication": {
+  "kind": "item",
+  "name": "planApplication",
+  "owner": "FnExtensionHost::Applying::ApplyPlanToWorkspace",
+  "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planApplication",
+  "type": "PlanApplication"
+ },
+ "pin:n9:planOutcome": {
+  "kind": "item",
+  "name": "planOutcome",
+  "owner": "FnExtensionHost::Applying::ApplyPlanToWorkspace",
+  "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planOutcome",
+  "type": "PlanOutcome"
+ }
+}

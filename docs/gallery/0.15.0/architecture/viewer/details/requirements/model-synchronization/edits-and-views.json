@@ -1,0 +1,580 @@
+{
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-09> EditsBlockedOnSyntaxErrors"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-09> EditsBlockedOnSyntaxErrors"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-10> RenameRefactoring"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramSync"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-10> RenameRefactoring"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-11> EditorsAndTextStayInSync"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-11> EditorsAndTextStayInSync"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-12> ReferencesInGeneratedText"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-15> EditsFlowThroughTheServer"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-15> EditsFlowThroughTheServer"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-15> EditsFlowThroughTheServer"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ServerLoop"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-04> TextEditsPropagateToViews"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelMirror"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-04> TextEditsPropagateToViews"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-06> GUIEditsProduceMinimalTextEdits"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-06> GUIEditsProduceMinimalTextEdits"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PropertyEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-06> GUIEditsProduceMinimalTextEdits"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-08> UndoAndRedoAcrossViews"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "Sends edit intents to the server as plan requests, saves renamed files, formats the project, brings open documents up to date with disk, tells the user about changes on disk and says which workspace files belong to the model.",
+  "kind": "part def",
+  "name": "EditRequests",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::EditRequests",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-15> EditsFlowThroughTheServer"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+  "kind": "part def",
+  "name": "ModelEditHost",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelEditHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-06> GUIEditsProduceMinimalTextEdits"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-09> EditsBlockedOnSyntaxErrors"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-11> EditorsAndTextStayInSync"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-15> EditsFlowThroughTheServer"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The client's copy of the server's element model, one index per project, read by the tree, the Properties panel and the diagram, requirements and DoDAF code. It also holds the request adapters for model/tree, model/element and model/validate, which only tests use.",
+  "kind": "part def",
+  "name": "ModelMirror",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelMirror",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-04> TextEditsPropagateToViews"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+  "kind": "part def",
+  "name": "ModelService",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-08> UndoAndRedoAcrossViews"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-11> EditorsAndTextStayInSync"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "Answers model/plan, model/preview and model/diagram: edit intents become plans that the client applies, and diagram requests are answered from the model.",
+  "kind": "part def",
+  "name": "PlanService",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::PlanService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-15> EditsFlowThroughTheServer"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "The single-threaded protocol loop: start-up, indexing of the workspace folders, document sync, file watching, diagnostics, hover, completion, definition, references, rename, symbols, inlay hints, semantic tokens, and the custom sysml/* and model/* requests.",
+  "kind": "part def",
+  "name": "ServerLoop",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::ServerLoop",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-04> TextEditsPropagateToViews"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "Keeps diagram files and diagrams.toml in step with model edits such as renames, moves and deletes, and records the text each plan was made from.",
+  "kind": "part def",
+  "name": "DiagramSync",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::DiagramSync",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-10> RenameRefactoring"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+  "kind": "part def",
+  "name": "PlanCore",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::PlanCore",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-06> GUIEditsProduceMinimalTextEdits"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-09> EditsBlockedOnSyntaxErrors"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-12> ReferencesInGeneratedText"
+   }
+  ]
+ },
+ "n18": {
+  "documentation": "Plans that change one property of one element: its short name, multiplicity, visibility, type or direction.",
+  "kind": "part def",
+  "name": "PropertyEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::PropertyEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-06> GUIEditsProduceMinimalTextEdits"
+   }
+  ]
+ },
+ "n19": {
+  "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+  "kind": "part def",
+  "name": "RenameMove",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RenameMove",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-10> RenameRefactoring"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Changes to `.sysml` documents (including unsaved editor buffers and external file changes) SHALL be re-parsed and propagated to every open view of the model within one second for files up to 5,000 lines.",
+  "kind": "requirement",
+  "name": "TextEditsPropagateToViews",
+  "owner": "ReqModelSynchronization::ModelSynchronizationCapability",
+  "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::TextEditsPropagateToViews",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelMirror"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ServerLoop"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Every model-changing GUI operation (add, delete, rename, retype, connect, edit documentation, add relationship), whether started by a person or an agent, SHALL be applied as text edits (a VS Code workspace edit, or a write to disk when no editor is open) that change only the text spans needed, preserving the formatting, comments, and ordering of unrelated text.",
+  "kind": "requirement",
+  "name": "GUIEditsProduceMinimalTextEdits",
+  "owner": "ReqModelSynchronization::ModelSynchronizationCapability",
+  "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::GUIEditsProduceMinimalTextEdits",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanCore"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PropertyEdits"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "A GUI model edit SHALL be undoable as a single step, and undoing it SHALL restore both the `.sysml` text and the diagram view state it created (e.g. the placed node).",
+  "kind": "requirement",
+  "name": "UndoAndRedoAcrossViews",
+  "owner": "ReqModelSynchronization::ModelSynchronizationCapability",
+  "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::UndoAndRedoAcrossViews",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelService"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "GUI and agent model edits that target a file with syntax errors SHALL be refused with a message directing the user to fix the errors. A file SHALL be treated as having errors only when it is not valid SysML v2.",
+  "kind": "requirement",
+  "name": "EditsBlockedOnSyntaxErrors",
+  "owner": "ReqModelSynchronization::ModelSynchronizationCapability",
+  "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::EditsBlockedOnSyntaxErrors",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanCore"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Renaming an element through the GUI SHALL update its declaration, all textual references to it resolvable within the workspace, and all diagram file references.",
+  "kind": "requirement",
+  "name": "RenameRefactoring",
+  "owner": "ReqModelSynchronization::ModelSynchronizationCapability",
+  "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::RenameRefactoring",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramSync"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RenameMove"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The graphical editors and the SysML text SHALL always describe the same model. Every model-changing edit from a graphical editor, the tree, or an agent SHALL be written to the `.sysml` text and saved to disk immediately, so that no view shows a model element that is absent from the saved text or omits one that is present. Diagram layout and style SHALL NOT be saved by a model edit.",
+  "kind": "requirement",
+  "name": "EditorsAndTextStayInSync",
+  "owner": "ReqModelSynchronization::ModelSynchronizationCapability",
+  "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::EditorsAndTextStayInSync",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelService"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "When an edit refers to another element, such as a type or a connection end, the generated text SHALL resolve to that element. The short name SHALL be used when the element is already visible from the edited location; otherwise an import of the element SHALL be added to the enclosing package and the short name used. If that import would make another name in scope ambiguous, the fully qualified name SHALL be written instead and no import added.",
+  "kind": "requirement",
+  "name": "ReferencesInGeneratedText",
+  "owner": "ReqModelSynchronization::ModelSynchronizationCapability",
+  "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::ReferencesInGeneratedText",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanCore"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "A GUI edit SHALL be planned by the server as text edits, applied by the client as one undoable step and saved at once, after which tree and diagram refresh from the re-parsed text.",
+  "kind": "requirement",
+  "name": "EditsFlowThroughTheServer",
+  "owner": "ReqModelSynchronization::ModelSynchronizationCapability",
+  "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::EditsFlowThroughTheServer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EditRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanService"
+   }
+  ]
+ }
+}

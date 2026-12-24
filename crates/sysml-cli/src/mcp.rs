@@ -45,6 +45,9 @@ pub(crate) struct Reply {
     pub(crate) structured: Option<Value>,
     /// An image the editor returned (`{data: base64, mimeType}`).
     image: Option<Value>,
+    /// Something to know beside the answer. A content item of its own: the text of the answer may
+    /// be JSON that the agent parses.
+    note: Option<String>,
 }
 
 impl Reply {
@@ -54,6 +57,7 @@ impl Reply {
             is_error: true,
             structured: None,
             image: None,
+            note: None,
         }
     }
 }
@@ -131,6 +135,15 @@ fn read_frame(r: &mut dyn BufRead) -> std::io::Result<Value> {
     serde_json::from_slice(&buf).map_err(std::io::Error::other)
 }
 
+/// How long a server that took the connection may leave the first message unanswered (30 s, TBR: it
+/// may be reading a large workspace; a process that was stopped never answers).
+#[cfg(any(unix, windows))]
+const HELLO_WAIT: std::time::Duration = std::time::Duration::from_secs(30);
+
+/// How long a server that answered the first message may take for a tool (30 min, TBR).
+#[cfg(any(unix, windows))]
+const CALL_WAIT: std::time::Duration = std::time::Duration::from_secs(1800);
+
 /// A connection with a separate writer half.
 struct Link {
     conn: Conn,
@@ -148,17 +161,21 @@ impl Link {
         let (s, w) = {
             let s = std::os::unix::net::UnixStream::connect(sock)
                 .map_err(|e| format!("cannot connect to {sock}: {e}"))?;
-            let _ = s.set_read_timeout(Some(std::time::Duration::from_secs(1800)));
+            let _ = s.set_read_timeout(Some(HELLO_WAIT));
             let w = s.try_clone().map_err(|e| e.to_string())?;
-            (s, w)
+            let timeout = s.try_clone().map_err(|e| e.to_string())?;
+            (s, (w, timeout))
         };
         #[cfg(windows)]
         let (s, w) = {
             let s = sysml_ls::winpipe::connect(sock, Some(rec.pid))
                 .map_err(|e| format!("cannot connect to {sock}: {e}"))?;
+            s.set_timeout(Some(HELLO_WAIT));
             let w = s.clone();
-            (s, w)
+            let timeout = s.clone();
+            (s, (w, timeout))
         };
+        let (w, timeout) = w;
         let mut link = Link {
             conn: Conn {
                 pid: rec.pid,
@@ -175,7 +192,15 @@ impl Link {
                 "rootUri": format!("file://{}", encode_path(&ws.to_string_lossy())),
                 "capabilities": {},
             }),
-        )?;
+        )
+        .map_err(|e| {
+            format!("{e}. Nothing was changed. Wait a moment and try again; if it stays like this, restart the SysML extension or the editor")
+        })?;
+        // The server is there; a tool may take long.
+        #[cfg(unix)]
+        let _ = timeout.set_read_timeout(Some(CALL_WAIT));
+        #[cfg(windows)]
+        timeout.set_timeout(Some(CALL_WAIT));
         write_frame(
             &mut link.writer,
             &json!({ "jsonrpc": "2.0", "method": "initialized", "params": {} }),
@@ -209,8 +234,13 @@ impl Link {
         )
         .map_err(|e| LinkError::Lost(format!("server connection lost: {e}")))?;
         loop {
-            let msg = read_frame(&mut self.conn.reader)
-                .map_err(|e| LinkError::Lost(format!("server connection lost: {e}")))?;
+            let msg = read_frame(&mut self.conn.reader).map_err(|e| {
+                use std::io::ErrorKind::{TimedOut, WouldBlock};
+                LinkError::Lost(match e.kind() {
+                    TimedOut | WouldBlock => "the server did not answer in time".to_string(),
+                    _ => format!("server connection lost: {e}"),
+                })
+            })?;
             if msg.get("method").is_some() {
                 if let Some(rid) = msg.get("id") {
                     let _ = write_frame(
@@ -297,6 +327,7 @@ pub(crate) fn call_once(
         is_error: r["isError"].as_bool().unwrap_or(false),
         structured: r.get("structured").filter(|s| !s.is_null()).cloned(),
         image: None,
+        note: None,
     };
     Ok((reply, plan))
 }
@@ -404,6 +435,7 @@ pub(crate) fn apply_ops_once(
         is_error: r["isError"].as_bool().unwrap_or(false),
         structured: r.get("structured").filter(|s| !s.is_null()).cloned(),
         image: None,
+        note: None,
     })
 }
 
@@ -415,11 +447,23 @@ struct Bridge {
     prefer_dev: bool,
     trust: bool,
     link: Option<Link>,
+    /// The note about a server on the other side that the agent has been given (#1079).
+    said: Option<String>,
 }
 
 impl Bridge {
-    fn selection(&self) -> Selection {
-        discovery::select(discovery::live_records(&self.ws), self.pid, self.prefer_dev)
+    /// The server of the workspace and the folder whose record names it: like the commands, the
+    /// nearest folder upward (a project's own record may come later than the workspace's, #1071).
+    fn selection(&self) -> (Selection, PathBuf) {
+        let root = crate::verbs::server_root(&self.ws);
+        let found = discovery::find(&root, self.pid, self.prefer_dev);
+        (found, root)
+    }
+
+    /// Like [`Self::selection`], without waiting for a server that does not answer yet.
+    fn selection_now(&self) -> Selection {
+        let root = crate::verbs::server_root(&self.ws);
+        discovery::find_with(&root, self.pid, self.prefer_dev, 0, &|| {})
     }
 
     fn call(&mut self, name: &str, args: Value) -> Reply {
@@ -431,25 +475,41 @@ impl Bridge {
                     is_error: false,
                     structured: Some(r.structured),
                     image: None,
+                    note: None,
                 },
                 Err(e) => Reply::error(e),
             };
         }
-        match self.selection() {
-            Selection::Unavailable(msg) => Reply::error(msg),
-            Selection::One(rec) if rec.socket.is_some() => self.call_server(&rec, name, args),
-            // A server without a socket (stdio) cannot be reached; run on disk.
-            _ => {
+        let (found, root) = self.selection();
+        match found {
+            Selection::Unavailable(msg) | Selection::NotAnswering(msg) => Reply::error(msg),
+            // Not on disk: its editor may be open on the files.
+            Selection::One(rec) if rec.socket.is_none() => Reply::error(discovery::no_socket(&rec)),
+            Selection::One(rec) => self.call_server(&rec, &root, name, args),
+            Selection::None => {
                 self.link = None;
-                headless_call(&self.ws, self.trust, name, &args)
+                let mut reply = headless_call(&self.ws, self.trust, name, &args);
+                // Said once, and again when the records change: a note with each call is noise.
+                let note = discovery::elsewhere_note(&root);
+                if note != self.said {
+                    reply.note.clone_from(&note);
+                    self.said = note;
+                }
+                reply
             }
         }
     }
 
-    fn call_server(&mut self, rec: &discovery::Record, name: &str, args: Value) -> Reply {
+    fn call_server(
+        &mut self,
+        rec: &discovery::Record,
+        root: &Path,
+        name: &str,
+        args: Value,
+    ) -> Reply {
         if self.link.as_ref().is_none_or(|l| l.conn.pid != rec.pid) {
             self.link = None;
-            match Link::open(rec, &self.ws) {
+            match Link::open(rec, root) {
                 Ok(l) => self.link = Some(l),
                 Err(e) => {
                     return Reply::error(format!(
@@ -469,6 +529,7 @@ impl Bridge {
                 is_error: r["isError"].as_bool().unwrap_or(false),
                 structured: r.get("structured").filter(|s| !s.is_null()).cloned(),
                 image: r.get("image").filter(|s| !s.is_null()).cloned(),
+                note: None,
             },
             Err(e) => {
                 self.link = None;
@@ -643,6 +704,7 @@ fn headless_call(ws: &Path, trusted: bool, name: &str, args: &Value) -> Reply {
         is_error: out.result.is_error,
         structured: out.result.structured(),
         image: None,
+        note: None,
     };
     if let (false, Some(plan)) = (out.result.is_error, &out.plan) {
         if let Err(e) = apply_plan(ws, &project, plan) {
@@ -732,7 +794,7 @@ fn handle(bridge: &mut Bridge, method: &str, params: &Value) -> Result<Value, (i
                 .unwrap_or(PROTOCOL),
             "capabilities": { "tools": { "listChanged": false } },
             "serverInfo": { "name": "sysml-editor", "version": env!("CARGO_PKG_VERSION") },
-            "instructions": instructions(matches!(bridge.selection(), Selection::One(_))),
+            "instructions": instructions(matches!(bridge.selection_now(), Selection::One(_))),
         })),
         "ping" => Ok(json!({})),
         "tools/list" => Ok(tool_list()),
@@ -744,6 +806,12 @@ fn handle(bridge: &mut Bridge, method: &str, params: &Value) -> Result<Value, (i
             let args = params.get("arguments").cloned().unwrap_or(json!({}));
             let r = bridge.call(name, args);
             let mut v = json!({ "content": [{ "type": "text", "text": r.text }] });
+            if let Some(n) = r.note {
+                v["content"]
+                    .as_array_mut()
+                    .expect("content array")
+                    .push(json!({ "type": "text", "text": format!("Note: {n}") }));
+            }
             if let Some(img) = r.image {
                 v["content"]
                     .as_array_mut()
@@ -774,8 +842,10 @@ pub fn serve(ws: &Path, sel: &ServerSel, trust: bool) -> i32 {
         prefer_dev: sel.prefer_dev,
         trust,
         link: None,
+        said: None,
     };
-    if let Selection::Unavailable(msg) = bridge.selection() {
+    // A server that does not answer yet is no reason to leave: each call looks again.
+    if let Selection::Unavailable(msg) = bridge.selection_now() {
         eprintln!("sysml mcp: {msg}");
         return EXIT_SERVER;
     }
@@ -890,13 +960,16 @@ pub fn sub_command(ws: &Path, sub: &McpSub) -> Outcome {
     let ws = std::fs::canonicalize(ws).unwrap_or_else(|_| ws.to_path_buf());
     match sub {
         McpSub::Status => {
-            let records = discovery::live_records(&ws);
+            let found = discovery::scan(&crate::verbs::server_root(&ws));
+            let records = &found.live;
             let reg = registered(&ws);
             let mut text = if records.is_empty() {
-                format!(
-                    "{} `sysml mcp` runs headless on disk.",
-                    discovery::NO_SERVER_NOTE
-                )
+                let note = discovery::no_live_note(&found);
+                if found.pending.is_empty() {
+                    format!("{note} `sysml mcp` runs headless on disk.")
+                } else {
+                    note
+                }
             } else {
                 records
                     .iter()

@@ -121,25 +121,29 @@ export function staleRoutes(doc: DiagramDocument, res: Resolution, index: ModelR
   }).map((e) => e.id));
 }
 
+/** What the tools say of an element: its qualified name, or for an unnamed statement the locator and fingerprint that address it. */
+export function describedElement(el: Element, index: ModelReader): DescribedElement {
+  const element: DescribedElement = { kind: el.kind, types: [...el.types] };
+  if (el.name !== undefined) element.name = el.name;
+  if (el.qualifiedName !== undefined) element.qualifiedName = el.qualifiedName;
+  if (el.ends.length) element.ends = [...el.ends];
+  if (isSynthetic(el)) element.implied = true;
+  // An unnamed statement (a succession, transition or message) is addressed by this locator, e.g. by sysml_delete_element.
+  if (el.qualifiedName === undefined) {
+    const loc = referenceFor(el, index)?.locator;
+    if (loc) {
+      element.locator = loc;
+      element.fingerprint = statementFingerprint(index, el, loc.index ?? 0);
+    }
+  }
+  return element;
+}
+
 export function describeDiagram(doc: DiagramDocument, index: ModelReader, opts: ResolveOptions & { resolution?: Resolution } = {}): DiagramDescription {
   const res = opts.resolution ?? resolveDiagram(doc, index, opts);
   const describe = (id: string): DescribedItem => {
     const el = res.get(id);
-    if (!el) return { id, resolved: false };
-    const element: DescribedElement = { kind: el.kind, types: [...el.types] };
-    if (el.name !== undefined) element.name = el.name;
-    if (el.qualifiedName !== undefined) element.qualifiedName = el.qualifiedName;
-    if (el.ends.length) element.ends = [...el.ends];
-    if (isSynthetic(el)) element.implied = true;
-    // An unnamed statement (a succession, transition or message) is addressed by this locator, e.g. by sysml_delete_element.
-    if (el.qualifiedName === undefined) {
-      const loc = referenceFor(el, index)?.locator;
-      if (loc) {
-        element.locator = loc;
-        element.fingerprint = statementFingerprint(index, el, loc.index ?? 0);
-      }
-    }
-    return { id, element, resolved: true };
+    return el ? { id, element: describedElement(el, index), resolved: true } : { id, resolved: false };
   };
   const swim = lanesOf(doc, res, index);
   const nodes = doc.nodes.slice(0, MAX_DESCRIBED_NODES).map((n) => {

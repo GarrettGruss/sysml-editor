@@ -1,0 +1,501 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 579
+    },
+    {
+     "x": 469,
+     "y": 579
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 261,
+     "y": 654
+    },
+    {
+     "x": 261,
+     "y": 690
+    },
+    {
+     "x": 469,
+     "y": 690
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 274,
+     "y": 49
+    },
+    {
+     "x": 466,
+     "y": 49
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 149,
+     "y": 654
+    },
+    {
+     "x": 149,
+     "y": 843
+    },
+    {
+     "x": 469,
+     "y": 843
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 416
+    },
+    {
+     "x": 601,
+     "y": 416
+    },
+    {
+     "x": 601,
+     "y": 377
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 310
+    },
+    {
+     "x": 471,
+     "y": 310
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 448
+    },
+    {
+     "x": 471,
+     "y": 448
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 190
+    },
+    {
+     "x": 468,
+     "y": 190
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n8"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about toolchain and build (architecture constraints), and which parts do it?\nARC: The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.",
+  "title": "Architecture constraints: toolchain and build"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Compares the Rust parser with the vendored ANTLR grammar as oracle on a corpus and holds the recorded result and the lists of allowed differences.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 260
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "ParserGate",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Compares the Rust parser with the vendored ANTLR grammar as oracle on a corpus and holds the recorded result and the lists of allowed differences.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ParserGate",
+    "qualifiedName": "BuildReleaseStructure::ParserGate"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The GitHub workflows: continuous integration on every pull request and push, the release that builds binaries, packages and publishes assets and the gallery, and the rule that only deploy branches go to main.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 26,
+    "y": 400
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "Workflows",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The GitHub workflows: continuous integration on every pull request and push, the release that builds binaries, packages and publishes assets and the gallery, and the rule that only deploy branches go to main.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Workflows",
+    "qualifiedName": "BuildReleaseStructure::Workflows"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "Activation",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Activation",
+    "qualifiedName": "ExtensionHostStructure::Activation"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 20,
+    "y": 140
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "ExtensionHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ExtensionHost",
+    "qualifiedName": "ExtensionHostStructure::ExtensionHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension, webviews and tests run on Node 22 LTS; use the Node toolchain, not Bun. Runtime: Node 22 LTS for TypeScript code; Rust stable (pinned in `rust-toolchain.toml`) for `crates/`.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 469,
+    "y": 529
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<ARC-01> NodeToolchain",
+   "props": {
+    "documentation": "The extension, webviews and tests run on Node 22 LTS; use the Node toolchain, not Bun. Runtime: Node 22 LTS for TypeScript code; Rust stable (pinned in `rust-toolchain.toml`) for `crates/`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NodeToolchain",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::NodeToolchain",
+    "shortName": "ARC-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Do not use Bun or any `Bun.*` API anywhere (extension, tests, or scripts).",
+   "geometry": {
+    "h": 84,
+    "w": 259,
+    "x": 469,
+    "y": 669
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<ARC-02> NoBun",
+   "props": {
+    "documentation": "Do not use Bun or any `Bun.*` API anywhere (extension, tests, or scripts).",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NoBun",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::NoBun",
+    "shortName": "ARC-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Package manager: `npm install`, `npm run <script>`, `npx <package>`.",
+   "geometry": {
+    "h": 84,
+    "w": 245,
+    "x": 466,
+    "y": 28
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<ARC-03> PackageManager",
+   "props": {
+    "documentation": "Package manager: `npm install`, `npm run <script>`, `npx <package>`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "PackageManager",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::PackageManager",
+    "shortName": "ARC-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Build: esbuild via `npm run build` (calls `cargo build --release` for the server; bundles the extension host as CJS with `vscode` external, the MCP bridge script, and the webviews).",
+   "geometry": {
+    "h": 100,
+    "w": 242,
+    "x": 469,
+    "y": 793
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<ARC-04> BuildWithEsbuild",
+   "props": {
+    "documentation": "Build: esbuild via `npm run build` (calls `cargo build --release` for the server; bundles the extension host as CJS with `vscode` external, the MCP bridge script, and the webviews).",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "BuildWithEsbuild",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::BuildWithEsbuild",
+    "shortName": "ARC-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Unit tests: Vitest via `npm test`. Integration tests: `@vscode/test-electron` via `npm run test:integration`. `cargo test` for crates; `npm run gate:parser:rust` for parser parity.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 471,
+    "y": 277
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<ARC-05> TestCommands",
+   "props": {
+    "documentation": "Unit tests: Vitest via `npm test`. Integration tests: `@vscode/test-electron` via `npm run test:integration`. `cargo test` for crates; `npm run gate:parser:rust` for parser parity.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TestCommands",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::TestCommands",
+    "shortName": "ARC-05"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Type check: `npm run typecheck` (`tsc --noEmit`).",
+   "geometry": {
+    "h": 84,
+    "w": 224,
+    "x": 471,
+    "y": 425
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<ARC-06> TypeCheck",
+   "props": {
+    "documentation": "Type check: `npm run typecheck` (`tsc --noEmit`).",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TypeCheck",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::TypeCheck",
+    "shortName": "ARC-06"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Use Node built-ins (`node:fs/promises`, `node:path`, `node:child_process`) and the global `fetch`. Do not use dotenv unless a task requires it.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 468,
+    "y": 140
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<ARC-07> NodeBuiltIns",
+   "props": {
+    "documentation": "Use Node built-ins (`node:fs/promises`, `node:path`, `node:child_process`) and the global `fetch`. Do not use dotenv unless a task requires it.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "NodeBuiltIns",
+    "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability::NodeBuiltIns",
+    "shortName": "ARC-07"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The bundler for the extension host, the bridge script and the web pages, the generated skill and manifest files, the viewer page bundler of the gallery, the platform package script and the package check, the development launcher and the workspace-wide build settings.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 554
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "Bundling",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The bundler for the extension host, the bridge script and the web pages, the generated skill and manifest files, the viewer page bundler of the gallery, the platform package script and the package check, the development launcher and the workspace-wide build settings.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Bundling",
+    "qualifiedName": "BuildReleaseStructure::Bundling"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqArchitectureConstraints::ArchitectureConstraintsCapability"
+}

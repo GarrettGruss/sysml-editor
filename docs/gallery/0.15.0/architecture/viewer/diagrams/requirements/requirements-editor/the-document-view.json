@@ -1,0 +1,847 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 268,
+     "y": 300
+    },
+    {
+     "x": 268,
+     "y": 100
+    },
+    {
+     "x": 448,
+     "y": 100
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 286,
+     "y": 316
+    },
+    {
+     "x": 404,
+     "y": 316
+    },
+    {
+     "x": 404,
+     "y": 244
+    },
+    {
+     "x": 426,
+     "y": 244
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 44,
+     "y": 580
+    },
+    {
+     "x": 44,
+     "y": 556
+    },
+    {
+     "x": 20,
+     "y": 556
+    },
+    {
+     "x": 20,
+     "y": 420
+    },
+    {
+     "x": 428,
+     "y": 420
+    },
+    {
+     "x": 428,
+     "y": 380
+    },
+    {
+     "x": 447,
+     "y": 380
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 286,
+     "y": 350
+    },
+    {
+     "x": 447,
+     "y": 350
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e17",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 286,
+     "y": 380
+    },
+    {
+     "x": 396,
+     "y": 380
+    },
+    {
+     "x": 396,
+     "y": 460
+    },
+    {
+     "x": 417,
+     "y": 460
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e18",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 284,
+     "y": 490
+    },
+    {
+     "x": 417,
+     "y": 490
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e19",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 44,
+     "y": 680
+    },
+    {
+     "x": 44,
+     "y": 700
+    },
+    {
+     "x": 20,
+     "y": 700
+    },
+    {
+     "x": 20,
+     "y": 980
+    },
+    {
+     "x": 396,
+     "y": 980
+    },
+    {
+     "x": 396,
+     "y": 1016
+    },
+    {
+     "x": 429,
+     "y": 1016
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e20",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 287,
+     "y": 910
+    },
+    {
+     "x": 445,
+     "y": 910
+    },
+    {
+     "x": 445,
+     "y": 1000
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e22",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 452,
+     "y": 1156
+    },
+    {
+     "x": 316,
+     "y": 1156
+    },
+    {
+     "x": 316,
+     "y": 1084
+    },
+    {
+     "x": 295,
+     "y": 1084
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e23",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 288,
+     "y": 660
+    },
+    {
+     "x": 428,
+     "y": 660
+    },
+    {
+     "x": 428,
+     "y": 740
+    },
+    {
+     "x": 449,
+     "y": 740
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e24",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 288,
+     "y": 770
+    },
+    {
+     "x": 449,
+     "y": 770
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e25",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 284,
+     "y": 524
+    },
+    {
+     "x": 396,
+     "y": 524
+    },
+    {
+     "x": 396,
+     "y": 564
+    },
+    {
+     "x": 724,
+     "y": 564
+    },
+    {
+     "x": 724,
+     "y": 876
+    },
+    {
+     "x": 702,
+     "y": 876
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e26",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 252,
+     "y": 540
+    },
+    {
+     "x": 252,
+     "y": 572
+    },
+    {
+     "x": 300,
+     "y": 572
+    },
+    {
+     "x": 300,
+     "y": 596
+    },
+    {
+     "x": 454,
+     "y": 596
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e27",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 288,
+     "y": 630
+    },
+    {
+     "x": 454,
+     "y": 630
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e36",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 449,
+     "y": 1300
+    },
+    {
+     "x": 276,
+     "y": 1300
+    },
+    {
+     "x": 276,
+     "y": 1100
+    }
+   ],
+   "resolved": true,
+   "source": "n21",
+   "style": "satisfy",
+   "target": "n7"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about the Document view (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor.",
+  "title": "Requirements editor: the Document view"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The requirements editor SHALL open a package or requirement definition as a document: the owner as a heading, each requirement as a sub-heading `<id> : <name>`, its text as a paragraph, and its satisfy and verify status as a tint and a trace line. Every part SHALL be editable in place with the same model edits and conflict detection as before. A plain package with no annotations SHALL render this way.",
+   "geometry": {
+    "h": 100,
+    "w": 249,
+    "x": 454,
+    "y": 580
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<RQE-16> DocumentLayoutDefault",
+   "props": {
+    "documentation": "The requirements editor SHALL open a package or requirement definition as a document: the owner as a heading, each requirement as a sub-heading `<id> : <name>`, its text as a paragraph, and its satisfy and verify status as a tint and a trace line. Every part SHALL be editable in place with the same model edits and conflict detection as before. A plain package with no annotations SHALL render this way.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DocumentLayoutDefault",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::DocumentLayoutDefault",
+    "shortName": "RQE-16"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor panel: opens the Table, Document and Configurations views, checks and runs every request of the page through the model service, exports the document and the matrix and copies the document annotations library.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 28,
+    "y": 580
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "RequirementsHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The editor panel: opens the Table, Document and Configurations views, checks and runs every request of the page through the model service, exports the document and the matrix and copies the document annotations library.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsHost",
+    "qualifiedName": "ExtensionHostStructure::RequirementsHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 29,
+    "y": 300
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "RequirementsModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsModel",
+    "qualifiedName": "ExtensionHostStructure::RequirementsModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 32,
+    "y": 440
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "RequirementsPage",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsPage",
+    "qualifiedName": "RequirementsWebviewStructure::RequirementsPage"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 452,
+    "y": 1140
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "PlanCore",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PlanCore",
+    "qualifiedName": "RustCoreEditStructure::PlanCore"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 28,
+    "y": 720
+   },
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "RenameMove",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RenameMove",
+    "qualifiedName": "RustCoreEditStructure::RenameMove"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans for the requirements editor: verify and derivation links, sections and paragraphs of a requirements document, and the parts of a requirement.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 28,
+    "y": 860
+   },
+   "id": "n17",
+   "keyword": "«part def»",
+   "label": "RequirementEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans for the requirements editor: verify and derivation links, sections and paragraphs of a requirements document, and the parts of a requirement.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementEdits",
+    "qualifiedName": "RustCoreEditStructure::RequirementEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The requirements editor SHALL offer a document view, alongside the verification matrix, that renders a package as a structured specification document: title block, generated table of contents, numbered sections and subsections, prose paragraphs, requirement items, and appendices. The document SHALL be a projection of SysML v2 text only; no separate document file SHALL be stored.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 448,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<RQE-08> DocumentViewOfRequirements",
+   "props": {
+    "documentation": "The requirements editor SHALL offer a document view, alongside the verification matrix, that renders a package as a structured specification document: title block, generated table of contents, numbered sections and subsections, prose paragraphs, requirement items, and appendices. The document SHALL be a projection of SysML v2 text only; no separate document file SHALL be stored.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DocumentViewOfRequirements",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::DocumentViewOfRequirements",
+    "shortName": "RQE-08"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram file format in TypeScript: types, a validating parser, a canonical writer, layout groups, stable keys of element references, the shorthand label grammar and small helpers that the host and the pages share.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 449,
+    "y": 1280
+   },
+   "id": "n21",
+   "keyword": "«part def»",
+   "label": "SharedFormat",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The diagram file format in TypeScript: types, a validating parser, a canonical writer, layout groups, stable keys of element references, the shorthand label grammar and small helpers that the host and the pages share.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SharedFormat",
+    "qualifiedName": "ExtensionHostStructure::SharedFormat"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "In the document view, each nested package of the root package SHALL be a section whose heading is the package's name, with nesting depth setting the heading level. The `doc` and `comment` elements owned by a package SHALL be its prose paragraphs in source order, requirement definitions and usages SHALL be requirement items (short-name id, name, documentation text), and other owned elements SHALL appear as a compact model-elements listing.",
+   "geometry": {
+    "h": 100,
+    "w": 304,
+    "x": 426,
+    "y": 160
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<RQE-09> DocumentSectionsAreSysMLPackages",
+   "props": {
+    "documentation": "In the document view, each nested package of the root package SHALL be a section whose heading is the package's name, with nesting depth setting the heading level. The `doc` and `comment` elements owned by a package SHALL be its prose paragraphs in source order, requirement definitions and usages SHALL be requirement items (short-name id, name, documentation text), and other owned elements SHALL appear as a compact model-elements listing.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DocumentSectionsAreSysMLPackages",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::DocumentSectionsAreSysMLPackages",
+    "shortName": "RQE-09"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Document-only information SHALL be expressed with SysML v2 metadata from a library package shipped with the extension: `DocumentRoot` (title, version) on the root package, and `Appendix` on packages that render as appendices after all sections. Without `DocumentRoot`, the title SHALL default to the package name.",
+   "geometry": {
+    "h": 100,
+    "w": 262,
+    "x": 447,
+    "y": 300
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<RQE-10> DocumentMetadataAnnotations",
+   "props": {
+    "documentation": "Document-only information SHALL be expressed with SysML v2 metadata from a library package shipped with the extension: `DocumentRoot` (title, version) on the root package, and `Appendix` on packages that render as appendices after all sections. Without `DocumentRoot`, the title SHALL default to the package name.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DocumentMetadataAnnotations",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::DocumentMetadataAnnotations",
+    "shortName": "RQE-10"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Section numbers (1, 1.1, …), appendix letters (A, B, …), and the table of contents SHALL be computed from package nesting and source order and SHALL NOT be written into the SysML text. Selecting a table of contents entry SHALL scroll to that section.",
+   "geometry": {
+    "h": 100,
+    "w": 322,
+    "x": 417,
+    "y": 440
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<RQE-11> GeneratedNumberingAndTableOfContents",
+   "props": {
+    "documentation": "Section numbers (1, 1.1, …), appendix letters (A, B, …), and the table of contents SHALL be computed from package nesting and source order and SHALL NOT be written into the SysML text. Selecting a table of contents entry SHALL scroll to that section.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "GeneratedNumberingAndTableOfContents",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::GeneratedNumberingAndTableOfContents",
+    "shortName": "RQE-11"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Edits in the document view SHALL be applied as SysML text edits under the model-synchronization rules. Editing a heading SHALL rename the package (using a quoted name when needed), editing a paragraph SHALL edit the `doc` or `comment` body, and adding a section, appendix, paragraph, or requirement SHALL insert the corresponding SysML declaration. Adding document metadata SHALL also insert the library import if it is missing.",
+   "geometry": {
+    "h": 100,
+    "w": 298,
+    "x": 429,
+    "y": 1000
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<RQE-12> DocumentEditsProduceValidSysMLV2",
+   "props": {
+    "documentation": "Edits in the document view SHALL be applied as SysML text edits under the model-synchronization rules. Editing a heading SHALL rename the package (using a quoted name when needed), editing a paragraph SHALL edit the `doc` or `comment` body, and adding a section, appendix, paragraph, or requirement SHALL insert the corresponding SysML declaration. Adding document metadata SHALL also insert the library import if it is missing.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DocumentEditsProduceValidSysMLV2",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::DocumentEditsProduceValidSysMLV2",
+    "shortName": "RQE-12"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "SysML v2 comments cannot contain `star-slash` and define no escape for it. Paragraph text containing `star-slash` SHALL be stored as `star-backslash-slash`, a convention of this extension, and SHALL be shown as `star-slash` in the document view. The stored text SHALL remain valid SysML v2.",
+   "geometry": {
+    "h": 100,
+    "w": 275,
+    "x": 20,
+    "y": 1000
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<RQE-13> CommentTerminatorInParagraphs",
+   "props": {
+    "documentation": "SysML v2 comments cannot contain `star-slash` and define no escape for it. Paragraph text containing `star-slash` SHALL be stored as `star-backslash-slash`, a convention of this extension, and SHALL be shown as `star-slash` in the document view. The stored text SHALL remain valid SysML v2.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CommentTerminatorInParagraphs",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::CommentTerminatorInParagraphs",
+    "shortName": "RQE-13"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Reordering sections in the table of contents SHALL move the package declaration in the text, and deleting a section SHALL delete its package after confirmation.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 449,
+    "y": 720
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<RQE-14> SectionReorderAndDelete",
+   "props": {
+    "documentation": "Reordering sections in the table of contents SHALL move the package declaration in the text, and deleting a section SHALL delete its package after confirmation.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SectionReorderAndDelete",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::SectionReorderAndDelete",
+    "shortName": "RQE-14"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Paragraph bodies SHALL support a limited Markdown subset (emphasis, inline code, bulleted and numbered lists, links) for rendering in the document view, while being stored as plain SysML comment text.",
+   "geometry": {
+    "h": 100,
+    "w": 248,
+    "x": 454,
+    "y": 860
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<RQE-15> ProseFormatting",
+   "props": {
+    "documentation": "Paragraph bodies SHALL support a limited Markdown subset (emphasis, inline code, bulleted and numbered lists, links) for rendering in the document view, while being stored as plain SysML comment text.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ProseFormatting",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::ProseFormatting",
+    "shortName": "RQE-15"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqRequirementsEditor::RequirementsEditorCapability"
+}

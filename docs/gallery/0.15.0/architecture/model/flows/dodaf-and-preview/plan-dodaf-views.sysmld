@@ -1,0 +1,298 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowDodafAndPreview::PlanDodafViewsFlow",
+  "sources": [
+    "logical/flows/dodaf-and-preview.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowDodafAndPreview::PlanDodafViewsFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1497,
+      "h": 634
+    },
+    {
+      "id": "n10",
+      "locator": {
+        "owner": "FlowDodafAndPreview::PlanDodafViewsFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 208,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "locator": {
+        "owner": "FlowDodafAndPreview::PlanDodafViewsFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 519,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowDodafAndPreview::PlanDodafViewsFlow::agent::askPlan",
+      "x": 114,
+      "y": 168,
+      "w": 251,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDodafAndPreview::PlanDodafViewsFlow::agent::readPlan",
+      "x": 121,
+      "y": 490,
+      "w": 237,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDodafAndPreview::PlanDodafViewsFlow::router::routeCall",
+      "x": 451,
+      "y": 152,
+      "w": 246,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDodafAndPreview::PlanDodafViewsFlow::generate::serveTool",
+      "x": 813,
+      "y": 152,
+      "w": 230,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDodafAndPreview::PlanDodafViewsFlow::generate::report",
+      "x": 809,
+      "y": 474,
+      "w": 237,
+      "h": 116,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowDodafAndPreview::PlanDodafViewsFlow::plan::resolveTags",
+      "x": 1178,
+      "y": 163,
+      "w": 231,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowDodafAndPreview::PlanDodafViewsFlow::plan::planViews",
+      "x": 1164,
+      "y": 324,
+      "w": 259,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowDodafAndPreview::PlanDodafViewsFlow::plan::checkGaps",
+      "x": 1174,
+      "y": 482,
+      "w": 239,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowDodafAndPreview::PlanDodafViewsFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "agent.askPlan"
+        ]
+      },
+      "source": "n10",
+      "target": "n2",
+      "points": [
+        {
+          "x": 63,
+          "y": 238
+        },
+        {
+          "x": 134,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowDodafAndPreview::PlanDodafViewsFlow::toolCall",
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 385,
+          "y": 238
+        },
+        {
+          "x": 471,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowDodafAndPreview::PlanDodafViewsFlow::routedCall",
+      "source": "n4",
+      "target": "n5",
+      "points": [
+        {
+          "x": 717,
+          "y": 238
+        },
+        {
+          "x": 833,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "FlowDodafAndPreview::PlanDodafViewsFlow::tagQuery",
+      "source": "n5",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1063,
+          "y": 238
+        },
+        {
+          "x": 1198,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowDodafAndPreview::PlanDodafViewsFlow",
+        "kind": "succession",
+        "ends": [
+          "plan.resolveTags",
+          "plan.planViews"
+        ]
+      },
+      "source": "n7",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1313.5,
+          "y": 293
+        },
+        {
+          "x": 1313.5,
+          "y": 344
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowDodafAndPreview::PlanDodafViewsFlow",
+        "kind": "succession",
+        "ends": [
+          "plan.planViews",
+          "plan.checkGaps"
+        ]
+      },
+      "source": "n8",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1313.5,
+          "y": 454
+        },
+        {
+          "x": 1313.5,
+          "y": 502
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "FlowDodafAndPreview::PlanDodafViewsFlow::viewPlan",
+      "source": "n9",
+      "target": "n6",
+      "points": [
+        {
+          "x": 1194,
+          "y": 552
+        },
+        {
+          "x": 1066,
+          "y": 552
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "FlowDodafAndPreview::PlanDodafViewsFlow::toolResult",
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 829,
+          "y": 552
+        },
+        {
+          "x": 378,
+          "y": 552
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowDodafAndPreview::PlanDodafViewsFlow",
+        "kind": "succession",
+        "ends": [
+          "agent.readPlan",
+          "done"
+        ]
+      },
+      "source": "n3",
+      "target": "n11",
+      "points": [
+        {
+          "x": 141,
+          "y": 552
+        },
+        {
+          "x": 66,
+          "y": 552
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "An agent (or the modeler through the Generate command) asks which of the 17 DoDAF views the tags of the model fill and what is missing for the others, without generating anything.",
+    "title": "Flow: Plan DoDAF views"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

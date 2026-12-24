@@ -3,32 +3,47 @@ package StateServerAndBridge {
     doc /* The state machines of the language server as the extension supervises it, and of the connection of the MCP bridge to the server that the editor hosts. */
 
     state def LanguageServerLifecycle {
-        doc /* The life of the language server in a window: the extension looks for the program and checks its version, starts the server, the server loads the workspace and answers, a crash starts it again with growing delays up to three times in 60 seconds, and the fourth crash leaves plain text editing until the user chooses Restart. A change of a setting that the server reads once restarts it from every state and forgets the counted crashes, as Restart does. */
+        doc /* The life of the language server in a window: the extension looks for the program and checks its version, starts the server, the server loads the workspace and answers, a crash starts it again with growing delays up to three times in 60 seconds, and the fourth crash leaves plain text editing until the user chooses Restart. Two things hold in every state of the supervision, so they are written once on the state supervising: closing the window ends it, and a change of a setting that the server reads once starts a new server, without the version check, and forgets the counted crashes, as Restart does. An inner transition goes first: running leaves for stopping on windowClosed, where the server saves its ID files, and every other state of supervising leaves for stopped. A changed setting is not heard when no program was found: the extension then stops its start-up before it listens for settings, so the failed state of that case does not start a server. */
         attribute crashesInWindow : Integer;
+        attribute programWasFound : Boolean;
         entry action activateExtension : FnExtensionHost::Lifecycle::ActivateExtension;
-        then checkingProgram;
-        state checkingProgram {
-            doc /* The extension looks for the sysml program and runs it with --version; the status bar already says starting. */
-            do action locateProgram : FnExtensionHost::Server::LocateServerBinary;
-            do action checkVersion : FnExtensionHost::Server::CheckServerVersion;
-        }
-        state starting {
-            doc /* The program is the right one; the extension has spawned sysml server --stdio, and the language client has not finished its start-up exchange yet. */
-            do action startClient : FnExtensionHost::Server::StartLanguageClient;
-        }
-        state running {
-            doc /* The server answers the editor. It first loads the workspace and publishes the first problems, then serves requests; the ID files are saved a short moment after a change. */
-            entry action loadWorkspace : FnLanguageServer::Serving::RunLanguageServer;
-            do action keepModelInStep : FnExtensionHost::Mirror::MirrorServerModel;
-            do action saveIdFiles : FnLanguageServer::Projects::KeepProjectIds;
-        }
-        state restarting {
-            doc /* The server has exited by itself; the extension waits 0.5 s, 1 s or 2 s and then starts a new one, which receives the open text again. */
-            do action waitAndRestart : FnExtensionHost::Server::SuperviseServer;
-        }
-        state failed {
-            doc /* The extension does not run a server: no program was found, the program reports another version than the extension and is not started, or the server crashed four times within 60 seconds and is not restarted. The user gets the install link or Open log, and after crashes also Restart, and edits plain text without the model features. */
-            do action offerRestart : FnExtensionHost::Server::SuperviseServer;
+        then supervising;
+        state supervising {
+            doc /* The extension supervises a server: it looks for the program, starts the server, runs it, starts it again after a crash, or has given up. Everything that holds in every one of these states is a transition of this state. */
+            entry; then checkingProgram;
+            state checkingProgram {
+                doc /* The extension looks for the sysml program and runs it with --version; the status bar already says starting. */
+                do action locateProgram : FnExtensionHost::Server::LocateServerBinary;
+                do action checkVersion : FnExtensionHost::Server::CheckServerVersion;
+            }
+            state starting {
+                doc /* The program is the right one; the extension has spawned sysml server --stdio, and the language client has not finished its start-up exchange yet. */
+                do action startClient : FnExtensionHost::Server::StartLanguageClient;
+            }
+            state running {
+                doc /* The server answers the editor. It first loads the workspace and publishes the first problems, then serves requests; the ID files are saved a short moment after a change. */
+                entry action loadWorkspace : FnLanguageServer::Serving::RunLanguageServer;
+                do action keepModelInStep : FnExtensionHost::Mirror::MirrorServerModel;
+                do action saveIdFiles : FnLanguageServer::Projects::KeepProjectIds;
+            }
+            state restarting {
+                doc /* The server has exited by itself; the extension waits 0.5 s, 1 s or 2 s and then starts a new one, which receives the open text again. */
+                do action waitAndRestart : FnExtensionHost::Server::SuperviseServer;
+            }
+            state failed {
+                doc /* The extension does not run a server: no program was found, the program reports another version than the extension and is not started, or the server crashed four times within 60 seconds and is not restarted. The user gets the install link or Open log, and after crashes also Restart, and edits plain text without the model features. */
+                do action offerRestart : FnExtensionHost::Server::SuperviseServer;
+            }
+            transition programFits first checkingProgram accept versionMatches then starting;
+            transition noProgram first checkingProgram accept programNotFound then failed;
+            transition wrongVersion first checkingProgram accept versionMismatch then failed;
+            transition clientStarted first starting accept initializeAnswered then running;
+            transition startFailsAgain first starting accept serverExited if crashesInWindow <= 3 then restarting;
+            transition startFailsForGood first starting accept serverExited if crashesInWindow > 3 then failed;
+            transition crash first running accept serverExited if crashesInWindow <= 3 then restarting;
+            transition crashesTooOften first running accept serverExited if crashesInWindow > 3 then failed;
+            transition delayElapsed first restarting accept delayEnded then starting;
+            transition userRestarts first failed accept restartChosen then starting;
         }
         state stopping {
             doc /* The window is closing; the extension has sent shutdown and exit, and the server saves its ID files before it ends. */
@@ -38,25 +53,9 @@ package StateServerAndBridge {
             doc /* The server has ended and the extension has released everything it owns. */
             entry action disposeExtension : FnExtensionHost::Lifecycle::DisposeExtension;
         }
-        transition programFits first checkingProgram accept versionMatches then starting;
-        transition noProgram first checkingProgram accept programNotFound then failed;
-        transition wrongVersion first checkingProgram accept versionMismatch then failed;
-        transition clientStarted first starting accept initializeAnswered then running;
-        transition startFailsAgain first starting accept serverExited if crashesInWindow <= 3 then restarting;
-        transition startFailsForGood first starting accept serverExited if crashesInWindow > 3 then failed;
-        transition crash first running accept serverExited if crashesInWindow <= 3 then restarting;
-        transition crashesTooOften first running accept serverExited if crashesInWindow > 3 then failed;
-        transition delayElapsed first restarting accept delayEnded then starting;
-        transition userRestarts first failed accept restartChosen then starting;
-        transition settingChangedWhileStarting first starting accept serverOptionChanged then starting;
-        transition settingChangedWhileRunning first running accept serverOptionChanged then starting;
-        transition settingChangedWhileRestarting first restarting accept serverOptionChanged then starting;
-        transition settingChangedWhileFailed first failed accept serverOptionChanged then starting;
-        transition closeWhileChecking first checkingProgram accept windowClosed then stopped;
-        transition closeWhileStarting first starting accept windowClosed then stopped;
-        transition closeWhileRunning first running accept windowClosed then stopping;
-        transition closeWhileRestarting first restarting accept windowClosed then stopped;
-        transition closeWhileFailed first failed accept windowClosed then stopped;
+        transition closeWhileRunning first supervising.running accept windowClosed then stopping;
+        transition closeWindow first supervising accept windowClosed then stopped;
+        transition settingChanged first supervising accept serverOptionChanged if programWasFound then supervising.starting;
         transition serverEnded first stopping accept exitNotice then stopped;
     }
 

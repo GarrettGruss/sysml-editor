@@ -15,9 +15,10 @@ import { defaultDiagramFileName, uniqueFileName } from "./new-diagram.js";
 import { makeIndexFilter } from "../util/exclude.js";
 import { sourceMatches } from "../shared/edit/hash.js";
 import { writeIfUnchanged } from "./agent-guards.js";
-import { createDiagramFile, writeDiagramFile } from "./write-uri.js";
+import { createDiagramFile, writeExistingDiagramFile } from "./write-uri.js";
 import type { SourceMapper } from "./resolve.js";
 import { workspaceSourceMapper } from "./source-mapper.js";
+import { routesSaid } from "./layout-routes.js";
 
 const decoder = new TextDecoder();
 const encoder = new TextEncoder();
@@ -258,7 +259,7 @@ export class VsCodeDiagramService implements DiagramService {
   private async write(uri: vscode.Uri, before: string, doc: DiagramDocument): Promise<boolean> {
     const text = serializeDiagram(doc);
     const r = await writeIfUnchanged(
-      { read: async () => decoder.decode(await vscode.workspace.fs.readFile(uri)), write: (t) => writeDiagramFile(uri, encoder.encode(t)) },
+      { read: async () => decoder.decode(await vscode.workspace.fs.readFile(uri)), write: async (t) => { if (!(await writeExistingDiagramFile(uri, encoder.encode(t)))) throw new ToolError("the diagram file was deleted in the meantime; nothing was written"); } },
       before,
       text,
       () => this.provider.openDocument(uri) !== undefined,
@@ -298,7 +299,7 @@ export class VsCodeDiagramService implements DiagramService {
       } else {
         const now = await Promise.resolve(vscode.workspace.fs.readFile(uri)).then((b) => decoder.decode(b), () => undefined);
         if (now === undefined || (source && !sourceMatches({ uri: uri.toString(), ...source }, now))) throw new ToolError("the file changed on disk during the build; it was not overwritten, build again");
-        await writeDiagramFile(uri, encoder.encode(text));
+        if (!(await writeExistingDiagramFile(uri, encoder.encode(text)))) throw new ToolError("the file was deleted during the build; it was not made again, build again");
       }
       this.files.index.set(uri.toString(), text);
     });
@@ -338,12 +339,14 @@ export class VsCodeDiagramService implements DiagramService {
           ...(v ? { crossingsBefore: v.crossingsBefore, crossingsAfter: v.crossingsAfter } : {}),
           kept: v?.kept ?? false,
           note: lead + note,
-          ...(bar ? { meetsBar: bar.meetsBar, problems: bar.problems.slice(0, 10), line: barLine(bar) } : {}),
+          ...(bar ? { meetsBar: bar.meetsBar, problems: bar.problems.slice(0, 10), line: barLine(bar), ...(bar.turns !== undefined ? { turns: bar.turns } : {}) } : {}),
           // Told, not stored (D216): the strategy of the layout that was drawn and every layout that was tried.
           ...(bar?.strategy !== undefined && !v?.kept ? { strategy: bar.strategy } : {}),
           ...(bar?.candidates?.length && !v?.kept ? { candidates: bar.candidates } : {}),
           size: layoutSize(doc, maxElements),
           ...(placedKept ? { placedKept } : {}),
+          // Lines the user routed by hand (#1073): kept while they fit, drawn again otherwise.
+          ...(bar?.routesKept || bar?.routesRedrawn ? { keptRoutes: bar.routesKept ?? 0, redrawnRoutes: bar.routesRedrawn ?? 0, ...(bar.routesCrossings ? { routesCrossings: bar.routesCrossings } : {}), ...(bar.routesProblems ? { routesProblems: bar.routesProblems } : {}) } : {}),
         };
       };
       const measured = (v: Verdict): string => (v.before && v.after ? `Before: ${barWords(v.before)}; new: ${barWords(v.after)}.` : `Line crossings ${v.crossingsBefore} before, ${v.crossingsAfter} in the new layout.`);
@@ -400,7 +403,7 @@ export class VsCodeDiagramService implements DiagramService {
       const unsaved = open.state.dirty ? " The diagram has unsaved changes until the user saves it." : "";
       const bar = !v ? judged(crossingStore.get(uri.toString())?.bar) : v.kept ? v.before : v.after;
       const note = !v ? "The layout is the one the diagram already has." : v.kept ? refused(v) : measured(v) + ranOther(base, now);
-      return { applied, doc: now, sourceOf, path, layout: answer(now, bar, v, note + unsaved) };
+      return { applied, doc: now, sourceOf, path, layout: answer(now, bar, v, note + (routesSaid(bar) ? ` ${routesSaid(bar)}` : "") + unsaved) };
     });
   }
 }

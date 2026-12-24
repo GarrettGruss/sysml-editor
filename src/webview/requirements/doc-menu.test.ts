@@ -48,10 +48,10 @@ describe("tree lines (D171)", () => {
 
 describe("status tint (D172)", () => {
   test("red, amber and blue; covered and absent have none", () => {
-    expect(["not satisfied", "partly satisfied", "no verification", "covered", undefined].map(statusClass)).toEqual(["st-red", "st-amber", "st-blue", "", ""]);
+    expect(["not satisfied", "partly satisfied", "no verification", "no method", "covered", undefined].map(statusClass)).toEqual(["st-red", "st-amber", "st-blue", "st-violet", "", ""]);
   });
-  test("the legend names the four states", () => {
-    expect(LEGEND.map((l) => l.cls)).toEqual(["st-red", "st-amber", "st-blue", ""]);
+  test("the legend names the six states", () => {
+    expect(LEGEND.map((l) => l.cls)).toEqual(["st-red", "st-amber", "st-blue", "st-violet", "st-open", ""]);
   });
 });
 

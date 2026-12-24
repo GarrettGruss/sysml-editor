@@ -34,7 +34,7 @@ package InnerRustCore {
         doc /* The stable element IDs that were given to the elements of files, kept from the earlier ID file where an element is still the same. */
     }
     item def IdFile {
-        doc /* The ID file of a project: every element ID with its file, owner chain, kind and content hash. */
+        doc /* The ID file of a project: every element ID with its file, owner chain, kind and ordinal; the content hashes are in a local file git ignores. */
     }
     item def DocumentsToCheck {
         doc /* The keys of the files whose text changed or whose names may be affected by a change. */

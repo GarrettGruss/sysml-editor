@@ -1431,22 +1431,25 @@ dependencies = [
 
 [[package]]
 name = "sysml-cli"
-version = "0.14.0"
+version = "0.15.0"
 dependencies = [
  "assert_cmd",
  "clap",
+ "jsonschema",
+ "libc",
  "semver",
  "serde_json",
  "sysml-core",
  "sysml-ls",
  "sysml-physical",
+ "sysml-planning",
  "toml_edit",
  "zip",
 ]
 
 [[package]]
 name = "sysml-core"
-version = "0.14.0"
+version = "0.15.0"
 dependencies = [
  "criterion",
  "getrandom 0.3.4",
@@ -1462,7 +1465,7 @@ dependencies = [
 
 [[package]]
 name = "sysml-ls"
-version = "0.14.0"
+version = "0.15.0"
 dependencies = [
  "criterion",
  "crossbeam-channel",
@@ -1480,7 +1483,7 @@ dependencies = [
 
 [[package]]
 name = "sysml-physical"
-version = "0.14.0"
+version = "0.15.0"
 dependencies = [
  "serde_json",
  "sysml-core",
@@ -1491,6 +1494,14 @@ dependencies = [
  "tree-sitter-rust",
  "tree-sitter-typescript",
  "walkdir",
+]
+
+[[package]]
+name = "sysml-planning"
+version = "0.15.0"
+dependencies = [
+ "sysml-core",
+ "tempfile",
 ]
 
 [[package]]

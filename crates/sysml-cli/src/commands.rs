@@ -108,11 +108,20 @@ pub fn run(cli: &Cli) -> i32 {
             name,
             lib,
             from_folder,
+            with,
+            without,
+            dry_run,
         } => crate::project_cmd::init(
             dir.as_deref().unwrap_or(&given),
             name.as_deref(),
             *lib,
             *from_folder,
+            &crate::project_cmd::InitExtensions {
+                registry: crate::extension_init::registry(),
+                with,
+                without,
+                dry_run: *dry_run,
+            },
         ),
         Command::Add {
             dep,
@@ -176,6 +185,17 @@ pub fn run(cli: &Cli) -> i32 {
         Command::Model {
             action: crate::args::ModelAction::Documents { paths, library, .. },
         } => model_documents(&ws, &rebase(paths), *library),
+        Command::ExtensionInit {
+            name,
+            force,
+            dry_run,
+        } => crate::extension_init::run_extension(
+            &crate::extension_init::registry(),
+            &ws,
+            name,
+            *force,
+            *dry_run,
+        ),
         Command::Physical { action } => crate::physical_cmd::run(&ws, &base, action),
         Command::Index { check, rebuild_ids } => crate::index_cmd::run(&ws, *check, *rebuild_ids),
         Command::Query {
@@ -204,15 +224,19 @@ pub fn run(cli: &Cli) -> i32 {
         }),
     };
     let name = cli.command.name();
+    let note = crate::verbs::headless_note();
     match cli.format {
         Format::Json => {
-            let env = envelope::build(
+            let mut env = envelope::build(
                 name,
                 out.exit,
                 out.data,
                 out.diagnostics,
                 out.error.as_deref(),
             );
+            if let Some(n) = note {
+                env["note"] = json!(n);
+            }
             println!("{env}");
         }
         Format::Text | Format::Md => {
@@ -234,6 +258,7 @@ pub fn run(cli: &Cli) -> i32 {
             if let Some(e) = &out.error {
                 eprintln!("error: {e}");
             }
+            // The same note went to stderr when the server was looked for.
         }
     }
     out.exit

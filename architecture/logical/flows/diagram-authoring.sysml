@@ -236,7 +236,7 @@ package FlowDiagramAuthoring {
         doc /* The page sends the gesture, the extension checks it, refuses what is not allowed, and otherwise asks the server for a plan; the core plans the text edits, and the extension saves them and draws again. */
         part modeler : Context::Modeler {
             perform action dragFromPalette {
-                doc /* The modeler drags a kind from the palette onto the diagram, or draws a line between two nodes. */
+                doc /* The modeler drags a kind from the palette onto the diagram, draws a line between two nodes, or types a new name in the name field of a node. */
             }
             perform action seeResult {
                 doc /* The modeler sees the element or line in the diagram, and the text of the file already saved, or the reason why nothing was changed. */
@@ -252,19 +252,19 @@ package FlowDiagramAuthoring {
         }
         part host : ExtensionHostStructure::ExtensionHost {
             perform action makeEdit : FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram {
-                doc /* The extension checks the shape of the intent, which is untrusted input, finds the element it is for and turns the gesture into a model edit. */
+                doc /* The extension checks the shape of the intent, which is untrusted input, finds the element it is for and turns the gesture into a model edit. A name field that is still open when its tab closes is saved the same way. */
             }
             perform action checkAllowed : FnExtensionHost::Editing::CheckEditAllowed {
                 doc /* The extension refuses library content, a file that is not on disk, an untrusted workspace and a feature a usage only inherits. */
             }
             perform action tellRefusal : FnExtensionHost::Applying::ReportEditOutcome {
-                doc /* The extension shows why nothing was changed, with the actions it offers. */
+                doc /* The extension shows why nothing was changed, with the actions it offers; a delete of an item that the model does not know says so and deletes nothing. */
             }
             perform action askPlan : FnExtensionHost::Editing::ApplyModelEdit {
                 doc /* The extension asks the server for the plan and checks it against the current text. */
             }
             perform action saveText : FnCompositeDiagramAuthoring::SaveEditAndFollowDetail {
-                doc /* The extension writes and saves the text, brings the diagram along and records one undo step. */
+                doc /* The extension writes and saves the text, brings the diagram along, also when its file was moved or deleted meanwhile, and records one undo step. */
             }
         }
         part server : LanguageServerStructure::LanguageServer {
@@ -429,10 +429,10 @@ package FlowDiagramAuthoring {
         perform action steps : ArrangeAutomaticallyFlow;
     }
     #UserFlow action def ArrangeAutomaticallyFlow {
-        doc /* The page picks an arrangement from the lines between the units of each level, places groups and nodes, routes the lines and measures the result; the first layout is kept when it meets the bar, else the other arrangements are tried and the best kept; the result goes to the host as one edit that stays in memory. */
+        doc /* The page places groups and nodes, routes the lines, takes turns out of them and measures the result. When that is not good enough it chooses another arrangement from the lines between the units of a level and does the same again; the best layout is kept. The lines that the user routed by hand are then carried along to the new places, and the result goes to the host as one edit that stays in memory. When only selected nodes are laid out, they are arranged once, where they stand, and no other arrangement is tried. */
         part modeler : Context::Modeler {
             perform action pressAutoLayout {
-                doc /* The modeler presses Auto-layout in the toolbar, or chooses a direction. */
+                doc /* The modeler presses Auto-layout in the toolbar; an agent asks for the same with the layout tool. */
             }
             perform action seeDiagram {
                 doc /* The modeler sees the diagram arranged; the tab is marked as changed. */
@@ -448,21 +448,24 @@ package FlowDiagramAuthoring {
         }
         part layout : DiagramWebviewStructure::AutoLayout {
             perform action chooseStrategy : FnDiagramWebview::Placement::ChooseLayoutStrategy {
-                doc /* The layout decides from the lines between the units of a level which arrangement to try: hub, two sides, columns and others. */
-            }
-            perform action arrangeGroups : FnDiagramWebview::Placement::PlaceLayoutGroups {
-                doc /* Each layout group becomes one more level and its members are arranged as a row, column, tree, radial, stress or grid. */
+                doc /* The layout decides from the lines between the units of a level which arrangement to try next: hub, two sides, columns and others, and the other direction when nothing meets the bar. With nodes that keep their place, or an arrangement set for the diagram, no other one is tried. */
             }
             perform action placeNodes : FnDiagramWebview::Placement::LayoutDiagramNodes {
-                doc /* The layout places the nodes with no stored position one level of nesting at a time; stored positions stay. */
+                doc /* The layout places the nodes one level of nesting at a time, the first time in the usual layered way or in the arrangement set for the diagram; each layout group is one more level with its own algorithm. A pinned node stays, and for an agent also one that was placed by hand. */
+            }
+            perform action takeTurns : FnDiagramWebview::Placement::TakeTurnsOutOfLines {
+                doc /* For each line the user has not routed the layout compares routes of fewer turns and takes the simpler one when it breaks no routing goal, adds no crossing and leaves room for the label. */
             }
             perform action pickLayout : FnDiagramWebview::Placement::ChooseBestLayout {
-                doc /* When the first layout misses the bar (it also must have at most 2 crossings, TBR) the layout tries the other arrangements and directions and keeps the one with the fewest problems. */
+                doc /* The layout keeps the best of the layouts it tried, which is the first when that was good enough, and searches the lines of that one again, more thoroughly, for fewer turns. */
+            }
+            perform action carryHandRoutes : FnDiagramWebview::Placement::KeepHandRoutes {
+                doc /* A line the user routed by hand is carried along with its two nodes in the shape the user gave it, and drawn again without the mark where that shape cannot be kept; Reset Route is what removes the mark from a line. */
             }
         }
         part routing : DiagramWebviewStructure::EdgeRouting {
             perform action routeTheLines : FnDiagramWebview::LineRouting::RouteLines {
-                doc /* The routing computes orthogonal routes for the lines that have none and names the goals a route fails. */
+                doc /* The routing computes orthogonal routes for the lines that have none, keeps an automatic line off the border of a box, and names the goals a route fails. */
             }
             perform action measureBar : FnDiagramWebview::LineRouting::MeasureReadabilityBar {
                 doc /* The routing counts crossings, lines through nodes, overlaps and labels over nodes, with the rules of the command line grader. */
@@ -473,31 +476,32 @@ package FlowDiagramAuthoring {
                 doc /* The host keeps the layout in memory until the diagram is saved; the model is not touched. */
             }
         }
-        attribute meetsReadabilityBar : Boolean;
+        attribute searchIsOver : Boolean {
+            doc /* A layout meets the bar with at most 2 crossings (TBR), a later one meets it and is better than the first, or no arrangement is left to try. */
+        }
         first start then modeler.pressAutoLayout;
         succession flow autoLayout of ContextInterfaces::UserAction from modeler.pressAutoLayout to shell.askLayout {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        succession flow layoutRequest of InnerDiagramWebview::LayoutRequest from shell.askLayout to layout.chooseStrategy {
+        succession flow layoutRequest of InnerDiagramWebview::LayoutRequest from shell.askLayout to layout.placeNodes {
             @Via { interfaceName = "layoutCalls"; }
         }
-        first layout.chooseStrategy then layout.arrangeGroups;
-        first layout.arrangeGroups then layout.placeNodes;
+        first layout.chooseStrategy then layout.placeNodes;
         succession flow routingRequest of InnerDiagramWebview::RoutingRequest from layout.placeNodes to routing.routeTheLines {
             @Via { interfaceName = "layoutRoutingCalls"; }
         }
-        first routing.routeTheLines then routing.measureBar;
-        first routing.measureBar then barIsMet;
-        decide barIsMet;
-        if meetsReadabilityBar then shell.sendResult;
-        else layout.pickLayout;
-        flow lineMeasures of InnerDiagramWebview::LineMeasures from routing.measureBar to shell.sendResult {
-            @Via { interfaceName = "pageMeasureCalls"; }
-        }
-        flow candidateRoutes of InnerDiagramWebview::LineRoutes from routing.measureBar to layout.pickLayout {
+        succession flow routedLines of InnerDiagramWebview::LineRoutes from routing.routeTheLines to layout.takeTurns {
             @Via { interfaceName = "layoutRoutingCalls"; }
         }
-        succession flow layoutResult of InnerDiagramWebview::LayoutResult from layout.pickLayout to shell.sendResult {
+        succession flow simplerLines of InnerDiagramWebview::LineRoutes from layout.takeTurns to routing.measureBar {
+            @Via { interfaceName = "layoutRoutingCalls"; }
+        }
+        first routing.measureBar then isItGoodEnough;
+        decide isItGoodEnough;
+        if searchIsOver then layout.pickLayout;
+        else layout.chooseStrategy;
+        first layout.pickLayout then layout.carryHandRoutes;
+        succession flow layoutResult of InnerDiagramWebview::LayoutResult from layout.carryHandRoutes to shell.sendResult {
             @Via { interfaceName = "layoutCalls"; }
         }
         succession flow layoutEdit of InterfacesL1::DiagramIntent from shell.sendResult to diagramState.keepLayout {
@@ -549,6 +553,9 @@ package FlowDiagramAuthoring {
             perform action arrangeGroup : FnDiagramWebview::Placement::PlaceLayoutGroups {
                 doc /* The members of each changed group are arranged by the algorithm of the group. */
             }
+            perform action keepHandRoutes : FnDiagramWebview::Placement::KeepHandRoutes {
+                doc /* A line the user routed by hand is carried along with its nodes and keeps its mark; one that cannot be kept is drawn again. */
+            }
             perform action sendLayout : FnDiagramWebview::Page::PostIntentToHost {
                 doc /* The page sends the new positions as one edit. */
             }
@@ -564,11 +571,12 @@ package FlowDiagramAuthoring {
         }
         first page.redraw then page.replaceGroups;
         first page.replaceGroups then page.arrangeGroup;
-        first page.arrangeGroup then page.sendLayout;
+        first page.arrangeGroup then page.keepHandRoutes;
+        first page.keepHandRoutes then page.sendLayout;
         succession flow layoutResult of InterfacesL1::DiagramIntent from page.sendLayout to host.keepLayout {
             @Via { interfaceName = "diagramPageMessages"; }
         }
-        succession flow groupedNodes of ContextInterfaces::ScreenUpdate from page.arrangeGroup to modeler.seeGroup {
+        succession flow groupedNodes of ContextInterfaces::ScreenUpdate from page.sendLayout to modeler.seeGroup {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeGroup then done;
@@ -671,10 +679,13 @@ package FlowDiagramAuthoring {
         perform action steps : GoUpFromInsideFlow;
     }
     #UserFlow action def GoUpFromInsideFlow {
-        doc /* The page sends Go Up, the extension finds where the tab came from (or the diagram that holds the root element) and opens it with the node selected; the page shows the path again. */
+        doc /* The page sends Go Up, the extension finds where the tab came from (or the diagrams that show the owner of the root element, and asks which when there are several) and opens it with the node selected; the page shows the path again. */
         part modeler : Context::Modeler {
             perform action pressGoUp {
-                doc /* The modeler presses Go Up in the path strip, or runs Go Up; with several parents he chooses one in a list. */
+                doc /* The modeler presses Go Up in the path strip, or runs Go Up. */
+            }
+            perform action chooseParent {
+                doc /* The modeler picks one of the diagrams, or dismisses the list. */
             }
             perform action seeResult {
                 doc /* The modeler sees the parent diagram with the node selected, or the message that this diagram has no parent. */
@@ -690,7 +701,10 @@ package FlowDiagramAuthoring {
         }
         part host : ExtensionHostStructure::ExtensionHost {
             perform action findParent : FnExtensionHostDiagram::DiagramEditing::RememberDrillDownOrigin {
-                doc /* The extension looks up the origin remembered for this tab: the diagram and the node it was opened from. */
+                doc /* The extension looks up the origin remembered for this tab: the diagram and the node it was opened from; without one it looks for the diagrams above this one. */
+            }
+            perform action askWhichParent : FnExtensionHostDiagram::DiagramEditing::NavigateDrillDown {
+                doc /* With several parents the extension shows a list of them. */
             }
             perform action openParent : FnExtensionHostDiagram::DiagramEditing::NavigateDrillDown {
                 doc /* The extension shows the parent diagram, with the node selected, or opens it first. */
@@ -699,7 +713,9 @@ package FlowDiagramAuthoring {
                 doc /* The extension tells the page the path of the parent diagram. */
             }
         }
-        attribute parentKnown : Boolean;
+        attribute oneParent : Boolean;
+        attribute severalParents : Boolean;
+        attribute parentPicked : Boolean;
         first start then modeler.pressGoUp;
         succession flow goUp of ContextInterfaces::UserAction from modeler.pressGoUp to page.sendGoUp {
             @Via { interfaceName = "modelerWorkbench"; }
@@ -709,11 +725,19 @@ package FlowDiagramAuthoring {
         }
         first host.findParent then hasParent;
         decide hasParent;
-        if parentKnown then host.openParent;
+        if oneParent then host.openParent;
+        if severalParents then host.askWhichParent;
         else modeler.seeResult;
         flow noParent of ContextInterfaces::ScreenUpdate from host.findParent to modeler.seeResult {
             @Via { interfaceName = "modelerWorkbench"; }
         }
+        succession flow parentList of ContextInterfaces::ScreenUpdate from host.askWhichParent to modeler.chooseParent {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.chooseParent then pickedParent;
+        decide pickedParent;
+        if parentPicked then host.openParent;
+        else done;
         first host.openParent then host.sendPath;
         succession flow pathAndMarks of InterfacesL1::DiagramToDraw from host.sendPath to page.showPath {
             @Via { interfaceName = "diagramPageMessages"; }
@@ -754,7 +778,7 @@ package FlowDiagramAuthoring {
                 doc /* The extension writes the laid-out diagram to its file, and goes on with the next diagram of the list. */
             }
             perform action showSummary : FnExtensionHostDiagram::DiagramEditing::BuildDiagramsCommand {
-                doc /* After the last diagram the extension shows the summary, writes the details to its output channel and offers the diagrams that failed. */
+                doc /* After the last diagram the extension shows the summary with a note of the lines routed by hand that were kept or drawn again, writes the details to its output channel and offers the diagrams that failed. */
             }
         }
         part mcp : McpServerStructure::McpServer {
@@ -777,7 +801,7 @@ package FlowDiagramAuthoring {
         }
         part page : DiagramWebviewStructure::DiagramWebview {
             perform action layOut : FnDiagramWebview::Page::LayOutOnRequest {
-                doc /* The page lays the diagram out, keeps a layout that already meets the bar and measures the result; a closed diagram is laid out in a hidden panel. */
+                doc /* The page lays the diagram out as Auto-layout does (turns taken out of the lines, lines the user routed by hand carried along) and measures the result; a closed diagram is laid out in a hidden panel. */
             }
         }
         attribute editorHasUnsavedChanges : Boolean;
@@ -862,7 +886,7 @@ package FlowDiagramAuthoring {
         perform action steps : EditByKeyboardAloneFlow;
     }
     #UserFlow action def EditByKeyboardAloneFlow {
-        doc /* The page turns keys into actions through one key map, enters a mode that replaces dragging and says what is selected; the edit it ends in is the same one a drag sends. A model edit is put in words by the host, a layout edit by the page itself. */
+        doc /* The page turns keys into actions through one key map and says what Tab reached; a letter then enters a mode that replaces dragging, and the edit it ends in is the same one a drag sends. A model edit is put in words by the host, a layout edit by the page itself. */
         part modeler : Context::Modeler {
             perform action pressKey {
                 doc /* The modeler presses a key: Tab to reach a node, a letter for a mode, the arrow keys, Enter to finish. */
@@ -904,9 +928,9 @@ package FlowDiagramAuthoring {
         succession flow key of ContextInterfaces::UserAction from modeler.pressKey to page.resolveKey {
             @Via { interfaceName = "modelerWorkbench"; }
         }
-        first page.resolveKey then page.enterMode;
-        first page.enterMode then page.sayFocus;
-        first page.sayFocus then page.sendEdit;
+        first page.resolveKey then page.sayFocus;
+        first page.sayFocus then page.enterMode;
+        first page.enterMode then page.sendEdit;
         first page.sendEdit then changesModel;
         decide changesModel;
         if editChangesTheModel then host.editModel;
@@ -947,7 +971,7 @@ package FlowDiagramAuthoring {
                 doc /* The open editor watches the file of its own diagram and takes the change; the watcher of the diagram list only serves the index. */
             }
             perform action reloadFile : FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange {
-                doc /* A clean diagram is read again from the file. */
+                doc /* A clean diagram is read again from the file; a file that comes back as it was after a deletion receives the model edits made meanwhile. */
             }
             perform action warnUser : FnExtensionHostDiagram::DiagramEditing::ReloadDiagramOnDiskChange {
                 doc /* A diagram with unsaved changes is kept as it is and the user is warned once; the next save asks to overwrite or revert. */
@@ -1013,7 +1037,7 @@ package FnCompositeDiagramAuthoring {
         }
         part diagramEditor : ExtensionHostDiagramStructure::DiagramEditor {
             perform action followChange : FnExtensionHostDiagram::State::FollowPlannedModelChange {
-                doc /* Take the nodes and lines the edit added or dropped into the open diagram, without its layout. */
+                doc /* Take the nodes and lines the edit added or dropped into the open diagram, without its layout. When the diagram file was moved, the change is written to the file at its new path; when it was deleted, the change waits in memory and is written when the file comes back. */
             }
             perform action recordUndo : FnExtensionHostDiagram::DiagramEditing::RecordDiagramUndoStep {
                 doc /* Make text and diagram one undo step. */

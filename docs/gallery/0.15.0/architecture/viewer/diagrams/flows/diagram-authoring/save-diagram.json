@@ -1,0 +1,1123 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 243
+    },
+    {
+     "x": 158,
+     "y": 243
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "newFile : ScreenUpdate",
+   "points": [
+    {
+     "x": 541,
+     "y": 820
+    },
+    {
+     "x": 132,
+     "y": 820
+    },
+    {
+     "x": 132,
+     "y": 1436
+    },
+    {
+     "x": 154,
+     "y": 1436
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "conflictQuestion : ScreenUpdate",
+   "points": [
+    {
+     "x": 535,
+     "y": 979
+    },
+    {
+     "x": 405,
+     "y": 979
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e12",
+   "points": [
+    {
+     "x": 282,
+     "y": 1021
+    },
+    {
+     "x": 282,
+     "y": 1125
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e13",
+   "label": "[overwriteChosen]",
+   "points": [
+    {
+     "x": 302,
+     "y": 1145
+    },
+    {
+     "x": 532,
+     "y": 1145
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e14",
+   "label": "[revertChosen]",
+   "points": [
+    {
+     "x": 282,
+     "y": 1165
+    },
+    {
+     "x": 282,
+     "y": 1260
+    },
+    {
+     "x": 500,
+     "y": 1260
+    },
+    {
+     "x": 500,
+     "y": 1436
+    },
+    {
+     "x": 541,
+     "y": 1436
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e15",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 262,
+     "y": 1145
+    },
+    {
+     "x": 244,
+     "y": 1145
+    },
+    {
+     "x": 244,
+     "y": 1419
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e18",
+   "points": [
+    {
+     "x": 661.5,
+     "y": 1208
+    },
+    {
+     "x": 661.5,
+     "y": 1248
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e19",
+   "label": "saved : ScreenUpdate",
+   "points": [
+    {
+     "x": 798,
+     "y": 1311
+    },
+    {
+     "x": 814,
+     "y": 1311
+    },
+    {
+     "x": 814,
+     "y": 1535
+    },
+    {
+     "x": 283,
+     "y": 1535
+    },
+    {
+     "x": 283,
+     "y": 1519
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "saveCommand : UserAction",
+   "points": [
+    {
+     "x": 406,
+     "y": 243
+    },
+    {
+     "x": 545,
+     "y": 243
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e20",
+   "label": "reloaded : ScreenUpdate",
+   "points": [
+    {
+     "x": 541,
+     "y": 1469
+    },
+    {
+     "x": 411,
+     "y": 1469
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e21",
+   "points": [
+    {
+     "x": 154,
+     "y": 1469
+    },
+    {
+     "x": 66,
+     "y": 1469
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 661.5,
+     "y": 298
+    },
+    {
+     "x": 661.5,
+     "y": 338
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 661.5,
+     "y": 464
+    },
+    {
+     "x": 661.5,
+     "y": 504
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "label": "[documentDoesNotParse]",
+   "points": [
+    {
+     "x": 642,
+     "y": 524
+    },
+    {
+     "x": 620,
+     "y": 524
+    },
+    {
+     "x": 620,
+     "y": 584
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "label": "[diagramIsNew]",
+   "points": [
+    {
+     "x": 682,
+     "y": 524
+    },
+    {
+     "x": 740,
+     "y": 524
+    },
+    {
+     "x": 740,
+     "y": 516
+    },
+    {
+     "x": 836,
+     "y": 516
+    },
+    {
+     "x": 836,
+     "y": 772
+    },
+    {
+     "x": 783,
+     "y": 772
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "label": "[fileChangedOnDisk]",
+   "points": [
+    {
+     "x": 661.5,
+     "y": 544
+    },
+    {
+     "x": 661.5,
+     "y": 564
+    },
+    {
+     "x": 804,
+     "y": 564
+    },
+    {
+     "x": 804,
+     "y": 932
+    },
+    {
+     "x": 788,
+     "y": 932
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 661.5,
+     "y": 544
+    },
+    {
+     "x": 661.5,
+     "y": 572
+    },
+    {
+     "x": 692,
+     "y": 572
+    },
+    {
+     "x": 692,
+     "y": 548
+    },
+    {
+     "x": 820,
+     "y": 548
+    },
+    {
+     "x": 820,
+     "y": 1100
+    },
+    {
+     "x": 792,
+     "y": 1100
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "notSaved : ScreenUpdate",
+   "points": [
+    {
+     "x": 538,
+     "y": 668
+    },
+    {
+     "x": 116,
+     "y": 668
+    },
+    {
+     "x": 116,
+     "y": 1452
+    },
+    {
+     "x": 154,
+     "y": 1452
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler saves the open diagram and its layout and style go to the diagram file.  A new diagram gets its file now; a file that changed on disk meanwhile is never overwritten unseen: the modeler chooses Overwrite or Revert, and dismissing the question cancels the save and keeps the changes.",
+  "title": "Flow: Save diagram"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension reads the file on disk and decides: a file that does not parse is refused, a new diagram is written under a free name, a file that changed on disk is a question for the user, and anything else is written in one piece.",
+   "geometry": {
+    "h": 1548,
+    "w": 855,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "SaveDiagramFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension reads the file on disk and decides: a file that does not parse is refused, a new diagram is written under a free name, a file that changed on disk is a question for the user, and anything else is written in one piece.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "SaveDiagramFlow",
+    "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A diagram from New Diagram gets its file; when a file of that name exists the user is asked for another name.",
+   "geometry": {
+    "h": 126,
+    "w": 242,
+    "x": 521,
+    "y": 730
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "saveNew : SaveNewDiagram",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::SaveDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "A diagram from New Diagram gets its file; when a file of that name exists the user is asked for another name.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "saveNew",
+    "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::host::saveNew",
+    "type": "FnExtensionHostDiagram::DiagramEditing::SaveNewDiagram"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension says the file changed on disk and offers Overwrite, Revert to file on disk, or dismissing.",
+   "geometry": {
+    "h": 126,
+    "w": 253,
+    "x": 515,
+    "y": 896
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "askConflict : ChooseOnSaveConflict",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::SaveDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension says the file changed on disk and offers Overwrite, Revert to file on disk, or dismissing.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askConflict",
+    "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::host::askConflict",
+    "type": "FnExtensionHostDiagram::DiagramEditing::ChooseOnSaveConflict"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension writes the document in the canonical layout, so that equal diagrams give equal text.",
+   "geometry": {
+    "h": 126,
+    "w": 260,
+    "x": 512,
+    "y": 1062
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "serialise : SerialiseDiagramDocument",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::SaveDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension writes the document in the canonical layout, so that equal diagrams give equal text.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "serialise",
+    "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::host::serialise",
+    "type": "FnExtensionHost::Format::SerialiseDiagramDocument"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension writes the file so that a reader never sees an empty or partial file, and marks the diagram saved.",
+   "geometry": {
+    "h": 126,
+    "w": 272,
+    "x": 506,
+    "y": 1228
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "writeFile : WriteDiagramFile",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::SaveDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension writes the file so that a reader never sees an empty or partial file, and marks the diagram saved.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "writeFile",
+    "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::host::writeFile",
+    "type": "FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension reloads the file on disk and drops the unsaved changes.",
+   "geometry": {
+    "h": 110,
+    "w": 242,
+    "x": 521,
+    "y": 1394
+   },
+   "id": "n14",
+   "keyword": "«perform»",
+   "label": "revertToDisk : RevertDiagram",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::SaveDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension reloads the file on disk and drops the unsaved changes.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "revertToDisk",
+    "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::host::revertToDisk",
+    "type": "FnExtensionHostDiagram::DiagramEditing::RevertDiagram"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 213
+   },
+   "id": "n15",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 1436
+   },
+   "id": "n16",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 622,
+    "y": 484
+   },
+   "id": "n2",
+   "label": "whatToSave",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "whatToSave",
+    "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::whatToSave"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 242,
+    "y": 1105
+   },
+   "id": "n3",
+   "label": "conflictAnswer",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "conflictAnswer",
+    "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::conflictAnswer"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler saves with the save key, the Save command or the toolbar button of the page.",
+   "geometry": {
+    "h": 100,
+    "w": 248,
+    "x": 138,
+    "y": 173
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "pressSave",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::SaveDiagramFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler saves with the save key, the Save command or the toolbar button of the page.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "pressSave",
+    "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::modeler::pressSave"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler chooses Overwrite, Revert to file on disk, or dismisses the question.",
+   "geometry": {
+    "h": 84,
+    "w": 246,
+    "x": 139,
+    "y": 917
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "chooseOption",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::SaveDiagramFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler chooses Overwrite, Revert to file on disk, or dismisses the question.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "chooseOption",
+    "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::modeler::chooseOption"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the tab without the unsaved mark, or the diagram as the file has it, or a message that says why nothing was saved.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 134,
+    "y": 1399
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "seeResult",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::SaveDiagramFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the tab without the unsaved mark, or the diagram as the file has it, or a message that says why nothing was saved.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeResult",
+    "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::modeler::seeResult"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension reads the file on disk and starts the save.",
+   "geometry": {
+    "h": 110,
+    "w": 233,
+    "x": 525,
+    "y": 168
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "saveDiagram : SaveDiagram",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::SaveDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension reads the file on disk and starts the save.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "saveDiagram",
+    "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::host::saveDiagram",
+    "type": "FnExtensionHostDiagram::DiagramEditing::SaveDiagram"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension decides from the edit count, the text it last saw on disk and the text on disk: write, conflict, or a document that does not parse.",
+   "geometry": {
+    "h": 126,
+    "w": 260,
+    "x": 512,
+    "y": 318
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "decideSave : TrackDiagramDirtyState",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::SaveDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension decides from the edit count, the text it last saw on disk and the text on disk: write, conflict, or a document that does not parse.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "decideSave",
+    "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::host::decideSave",
+    "type": "FnExtensionHostDiagram::State::TrackDiagramDirtyState"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension refuses to save a document that does not parse, changes nothing and says to open it as text.",
+   "geometry": {
+    "h": 126,
+    "w": 247,
+    "x": 518,
+    "y": 564
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "refuseSave : SaveDiagram",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::SaveDiagramFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension refuses to save a document that does not parse, changes nothing and says to open it as text.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "refuseSave",
+    "qualifiedName": "FlowDiagramAuthoring::SaveDiagramFlow::host::refuseSave",
+    "type": "FnExtensionHostDiagram::DiagramEditing::SaveDiagram"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:diagramSnapshot",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::SaveNewDiagram"
+   },
+   "label": "diagramSnapshot",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::SaveNewDiagram::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramSnapshot",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::SaveNewDiagram::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in diagramSnapshot : DiagramSnapshot (inherited from SaveNewDiagram)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:diagramSnapshot",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::ChooseOnSaveConflict"
+   },
+   "label": "diagramSnapshot",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::ChooseOnSaveConflict::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramSnapshot",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::ChooseOnSaveConflict::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in diagramSnapshot : DiagramSnapshot (inherited from ChooseOnSaveConflict)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:diagramFileData",
+   "inherited": {
+    "from": "FnExtensionHost::Format::SerialiseDiagramDocument"
+   },
+   "label": "diagramFileData",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Format::SerialiseDiagramDocument::diagramFileData",
+    "type": "DiagramFileData"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramFileData",
+    "qualifiedName": "FnExtensionHost::Format::SerialiseDiagramDocument::diagramFileData",
+    "type": "DiagramFileData"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramFileData : DiagramFileData (inherited from SerialiseDiagramDocument)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:diagramDocumentContent",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile"
+   },
+   "label": "diagramDocumentContent",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile::diagramDocumentContent",
+    "type": "DiagramDocumentContent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramDocumentContent",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::WriteDiagramFile::diagramDocumentContent",
+    "type": "DiagramDocumentContent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in diagramDocumentContent : DiagramDocumentContent (inherited from WriteDiagramFile)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:diagramSnapshot",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::RevertDiagram"
+   },
+   "label": "diagramSnapshot",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::RevertDiagram::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramSnapshot",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::RevertDiagram::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramSnapshot : DiagramSnapshot (inherited from RevertDiagram)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:diagramSnapshot",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::SaveDiagram"
+   },
+   "label": "diagramSnapshot",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::SaveDiagram::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramSnapshot",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::SaveDiagram::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in diagramSnapshot : DiagramSnapshot (inherited from SaveDiagram)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:diagramSnapshot",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::TrackDiagramDirtyState"
+   },
+   "label": "diagramSnapshot",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::State::TrackDiagramDirtyState::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramSnapshot",
+    "qualifiedName": "FnExtensionHostDiagram::State::TrackDiagramDirtyState::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramSnapshot : DiagramSnapshot (inherited from TrackDiagramDirtyState)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:diagramSnapshot",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::SaveDiagram"
+   },
+   "label": "diagramSnapshot",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::SaveDiagram::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramSnapshot",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::SaveDiagram::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in diagramSnapshot : DiagramSnapshot (inherited from SaveDiagram)"
+  }
+ ],
+ "root": "FlowDiagramAuthoring::SaveDiagramFlow",
+ "swimlanes": true
+}

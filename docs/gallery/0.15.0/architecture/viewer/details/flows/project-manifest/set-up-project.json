@@ -1,0 +1,648 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "chooseInitialise"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "name": "[not dependenciesResolve]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "canResolve"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "refuseDependency : WrapInEnvelope"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "lockRequest : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "writeManifest : ChangeDependencyCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "writeLock : WriteLockFile"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "lockWritten : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "writeLock : WriteLockFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "printResult : WrapInEnvelope"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession flow",
+  "name": "printedResult : Envelope",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "printResult : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readOutcome"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession flow",
+  "name": "printedProblems : Envelope",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "refuseDependency : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readOutcome"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readOutcome"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "pickCommand : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "chooseInitialise"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "initialiseProject : InitialiseProjectCommand"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "runInit : CommandArguments",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "initialiseProject : InitialiseProjectCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "createManifest : InitProjectCommand"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "createManifest : InitProjectCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "typeAddCommand"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession flow",
+  "name": "typedAdd : CommandArguments",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "typeAddCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "addDependency : ChangeDependencyCommand"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession flow",
+  "name": "askManifest : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "addDependency : ChangeDependencyCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readManifest : ParseManifest"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readManifest : ParseManifest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "findDependency : ResolveDependencies"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "findDependency : ResolveDependencies"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "canResolve"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "name": "[dependenciesResolve]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "canResolve"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "writeManifest : ChangeDependencyCommand"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The command SysML: Initialise Project runs sysml init, which sets up the extensions as well (physical when it finds code, planning always). Later the modeler types sysml add in a terminal (VS Code has no command for it): the dependency is put into the manifest text in memory, resolved, and only when it resolves are sysml.toml and sysml.lock written; otherwise nothing is changed.",
+  "kind": "action def",
+  "name": "SetUpProjectFlow",
+  "owner": "FlowProjectManifest",
+  "qualifiedName": "FlowProjectManifest::SetUpProjectFlow"
+ },
+ "n10": {
+  "documentation": "The command prints what it added and that sysml.lock was updated, as text or JSON, with exit code 0.",
+  "kind": "perform",
+  "name": "printResult",
+  "owner": "FlowProjectManifest::SetUpProjectFlow::cli",
+  "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::cli::printResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readOutcome"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "writeLock : WriteLockFile"
+   }
+  ],
+  "type": "FnCli::Commands::WrapInEnvelope"
+ },
+ "n11": {
+  "documentation": "The command prints the problems, each placed on its key, says that sysml.toml is not changed, and exits with 1.",
+  "kind": "perform",
+  "name": "refuseDependency",
+  "owner": "FlowProjectManifest::SetUpProjectFlow::cli",
+  "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::cli::refuseDependency",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "canResolve"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readOutcome"
+   }
+  ],
+  "type": "FnCli::Commands::WrapInEnvelope"
+ },
+ "n12": {
+  "documentation": "The core reads the changed manifest text and places each problem on the key it belongs to.",
+  "kind": "perform",
+  "name": "readManifest",
+  "owner": "FlowProjectManifest::SetUpProjectFlow::rustCore",
+  "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::rustCore::readManifest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "findDependency : ResolveDependencies"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "addDependency : ChangeDependencyCommand"
+   }
+  ],
+  "type": "FnRustCore::Manifests::ParseManifest"
+ },
+ "n13": {
+  "documentation": "The core looks each dependency up by path, library folder or bundled project, one version per name.",
+  "kind": "perform",
+  "name": "findDependency",
+  "owner": "FlowProjectManifest::SetUpProjectFlow::rustCore",
+  "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::rustCore::findDependency",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "canResolve"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readManifest : ParseManifest"
+   }
+  ],
+  "type": "FnRustCore::Scoping::ResolveDependencies"
+ },
+ "n14": {
+  "documentation": "The core writes sysml.lock with the version, source and content hash of each package, and leaves the file as it is when nothing changed.",
+  "kind": "perform",
+  "name": "writeLock",
+  "owner": "FlowProjectManifest::SetUpProjectFlow::rustCore",
+  "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::rustCore::writeLock",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "printResult : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "writeManifest : ChangeDependencyCommand"
+   }
+  ],
+  "type": "FnRustCore::Manifests::WriteLockFile"
+ },
+ "n15": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "chooseInitialise"
+   }
+  ]
+ },
+ "n16": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readOutcome"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "canResolve",
+  "owner": "FlowProjectManifest::SetUpProjectFlow",
+  "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::canResolve",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "findDependency : ResolveDependencies"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "refuseDependency : WrapInEnvelope"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "writeManifest : ChangeDependencyCommand"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler picks SysML: Initialise Project, chooses the folder, types the project name and says whether to include every model file or to infer the scope from the existing files.",
+  "kind": "perform",
+  "name": "chooseInitialise",
+  "owner": "FlowProjectManifest::SetUpProjectFlow::modeler",
+  "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::modeler::chooseInitialise",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "initialiseProject : InitialiseProjectCommand"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Later the modeler types sysml add and the name of a library in a terminal.",
+  "kind": "perform",
+  "name": "typeAddCommand",
+  "owner": "FlowProjectManifest::SetUpProjectFlow::modeler",
+  "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::modeler::typeAddCommand",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "createManifest : InitProjectCommand"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "addDependency : ChangeDependencyCommand"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The modeler reads what the command printed.",
+  "kind": "perform",
+  "name": "readOutcome",
+  "owner": "FlowProjectManifest::SetUpProjectFlow::modeler",
+  "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::modeler::readOutcome",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "printResult : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "refuseDependency : WrapInEnvelope"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The command asks for the folder, the project name and the scope, starts sysml init of the bundled program, opens sysml.toml and tells which extension files and tables were added.",
+  "kind": "perform",
+  "name": "initialiseProject",
+  "owner": "FlowProjectManifest::SetUpProjectFlow::extensionHost",
+  "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::extensionHost::initialiseProject",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "chooseInitialise"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "createManifest : InitProjectCommand"
+   }
+  ],
+  "type": "FnExtensionHost::Server::InitialiseProjectCommand"
+ },
+ "n7": {
+  "documentation": "sysml init plans the init of every extension that fits (physical, which adds the [physical] table found from the code and the library file, and planning, which adds the planning skill), unless --without leaves one out; --dry-run only shows what would be written. When all plans hold it writes the starter model, the extension files and, last, sysml.toml; it writes nothing and refuses when a manifest is already there or a plan fails.",
+  "kind": "perform",
+  "name": "createManifest",
+  "owner": "FlowProjectManifest::SetUpProjectFlow::cli",
+  "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::cli::createManifest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "typeAddCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "initialiseProject : InitialiseProjectCommand"
+   }
+  ],
+  "type": "FnCli::Manifests::InitProjectCommand"
+ },
+ "n8": {
+  "documentation": "sysml add checks the name and the version range and puts the dependency into the text of sysml.toml in memory, keeping the comments around the key.",
+  "kind": "perform",
+  "name": "addDependency",
+  "owner": "FlowProjectManifest::SetUpProjectFlow::cli",
+  "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::cli::addDependency",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readManifest : ParseManifest"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "typeAddCommand"
+   }
+  ],
+  "type": "FnCli::Manifests::ChangeDependencyCommand"
+ },
+ "n9": {
+  "documentation": "Only when the dependency resolves is the changed manifest written to disk.",
+  "kind": "perform",
+  "name": "writeManifest",
+  "owner": "FlowProjectManifest::SetUpProjectFlow::cli",
+  "qualifiedName": "FlowProjectManifest::SetUpProjectFlow::cli::writeManifest",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "canResolve"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "writeLock : WriteLockFile"
+   }
+  ],
+  "type": "FnCli::Manifests::ChangeDependencyCommand"
+ },
+ "pin:n10:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n10:envelope": {
+  "kind": "item",
+  "name": "envelope",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+  "type": "Envelope"
+ },
+ "pin:n11:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n11:envelope": {
+  "kind": "item",
+  "name": "envelope",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+  "type": "Envelope"
+ },
+ "pin:n12:projectManifest": {
+  "kind": "item",
+  "name": "projectManifest",
+  "owner": "FnRustCore::Manifests::ParseManifest",
+  "qualifiedName": "FnRustCore::Manifests::ParseManifest::projectManifest",
+  "type": "ProjectManifest"
+ },
+ "pin:n13:dependencyResolution": {
+  "kind": "item",
+  "name": "dependencyResolution",
+  "owner": "FnRustCore::Scoping::ResolveDependencies",
+  "qualifiedName": "FnRustCore::Scoping::ResolveDependencies::dependencyResolution",
+  "type": "DependencyResolution"
+ },
+ "pin:n13:projectManifest": {
+  "kind": "item",
+  "name": "projectManifest",
+  "owner": "FnRustCore::Scoping::ResolveDependencies",
+  "qualifiedName": "FnRustCore::Scoping::ResolveDependencies::projectManifest",
+  "type": "ProjectManifest"
+ },
+ "pin:n14:dependencyResolution": {
+  "kind": "item",
+  "name": "dependencyResolution",
+  "owner": "FnRustCore::Manifests::WriteLockFile",
+  "qualifiedName": "FnRustCore::Manifests::WriteLockFile::dependencyResolution",
+  "type": "DependencyResolution"
+ },
+ "pin:n14:lockFile": {
+  "kind": "item",
+  "name": "lockFile",
+  "owner": "FnRustCore::Manifests::WriteLockFile",
+  "qualifiedName": "FnRustCore::Manifests::WriteLockFile::lockFile",
+  "type": "LockFile"
+ },
+ "pin:n6:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnExtensionHost::Server::InitialiseProjectCommand",
+  "qualifiedName": "FnExtensionHost::Server::InitialiseProjectCommand::commandArguments",
+  "type": "CommandArguments"
+ },
+ "pin:n6:envelope": {
+  "kind": "item",
+  "name": "envelope",
+  "owner": "FnExtensionHost::Server::InitialiseProjectCommand",
+  "qualifiedName": "FnExtensionHost::Server::InitialiseProjectCommand::envelope",
+  "type": "Envelope"
+ },
+ "pin:n7:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Manifests::InitProjectCommand",
+  "qualifiedName": "FnCli::Manifests::InitProjectCommand::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n7:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnCli::Manifests::InitProjectCommand",
+  "qualifiedName": "FnCli::Manifests::InitProjectCommand::commandArguments",
+  "type": "CommandArguments"
+ },
+ "pin:n8:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Manifests::ChangeDependencyCommand",
+  "qualifiedName": "FnCli::Manifests::ChangeDependencyCommand::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n8:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnCli::Manifests::ChangeDependencyCommand",
+  "qualifiedName": "FnCli::Manifests::ChangeDependencyCommand::commandArguments",
+  "type": "CommandArguments"
+ },
+ "pin:n9:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Manifests::ChangeDependencyCommand",
+  "qualifiedName": "FnCli::Manifests::ChangeDependencyCommand::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n9:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnCli::Manifests::ChangeDependencyCommand",
+  "qualifiedName": "FnCli::Manifests::ChangeDependencyCommand::commandArguments",
+  "type": "CommandArguments"
+ }
+}

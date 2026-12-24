@@ -1,0 +1,135 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "SysmlPhysicalStructure::Extraction",
+  "sources": [
+    "logical/structure/physical.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "PhysicalModel::crates__sysml_physical__extract",
+      "x": 478,
+      "y": 226,
+      "w": 211,
+      "h": 46
+    },
+    {
+      "id": "n3",
+      "ref": "PhysicalModel::crates__sysml_physical__extract__rust",
+      "x": 478,
+      "y": 312,
+      "w": 247,
+      "h": 46
+    },
+    {
+      "id": "n4",
+      "ref": "PhysicalModel::crates__sysml_physical__ids",
+      "x": 474,
+      "y": 47,
+      "w": 189,
+      "h": 46
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::crates__sysml_physical__model",
+      "x": 478,
+      "y": 140,
+      "w": 207,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "SysmlPhysicalStructure::PhysicalIds",
+      "x": 20,
+      "y": 20,
+      "w": 256,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n7",
+      "ref": "SysmlPhysicalStructure::SourceExtraction",
+      "x": 20,
+      "y": 199,
+      "w": 260,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n6:n4": {
+      "points": [
+        {
+          "x": 276,
+          "y": 70
+        },
+        {
+          "x": 474,
+          "y": 70
+        }
+      ]
+    },
+    "d:allocation:n7:n2": {
+      "points": [
+        {
+          "x": 280,
+          "y": 249
+        },
+        {
+          "x": 478,
+          "y": 249
+        }
+      ]
+    },
+    "d:allocation:n7:n3": {
+      "points": [
+        {
+          "x": 150,
+          "y": 299
+        },
+        {
+          "x": 150,
+          "y": 335
+        },
+        {
+          "x": 478,
+          "y": 335
+        }
+      ]
+    },
+    "d:allocation:n7:n5": {
+      "points": [
+        {
+          "x": 150,
+          "y": 199
+        },
+        {
+          "x": 150,
+          "y": 163
+        },
+        {
+          "x": 478,
+          "y": 163
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Extraction own?\nSource extraction owns 5 modules; the 3 with most entry points are shown, 2 more are in crates/sysml-physical/src/extract (2).",
+    "title": "Code ownership: Extraction"
+  }
+}

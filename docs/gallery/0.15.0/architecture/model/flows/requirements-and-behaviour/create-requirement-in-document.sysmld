@@ -1,0 +1,470 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow",
+  "sources": [
+    "logical/flows/behaviour-and-requirements.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow",
+      "x": 20,
+      "y": 20,
+      "w": 2138,
+      "h": 1084
+    },
+    {
+      "id": "n10",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host::saveText",
+      "x": 1046,
+      "y": 758,
+      "w": 225,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host::publishState",
+      "x": 1029,
+      "y": 930,
+      "w": 259,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::server::takeIntent",
+      "x": 1461,
+      "y": 578,
+      "w": 230,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::server::sendPlan",
+      "x": 1472,
+      "y": 766,
+      "w": 209,
+      "h": 116,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::core::planAddMember",
+      "x": 1809,
+      "y": 570,
+      "w": 260,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 205,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 325,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::messageIsValid",
+      "x": 1139,
+      "y": 318,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::modeler::dragGhost",
+      "x": 131,
+      "y": 165,
+      "w": 251,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::modeler::seeDocument",
+      "x": 136,
+      "y": 943,
+      "w": 242,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::page::dropGhost",
+      "x": 546,
+      "y": 152,
+      "w": 269,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::page::drawDocument",
+      "x": 538,
+      "y": 930,
+      "w": 286,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host::guardMessage",
+      "x": 1018,
+      "y": 160,
+      "w": 281,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host::runIntent",
+      "x": 1034,
+      "y": 398,
+      "w": 250,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host::makeRequirement",
+      "x": 1020,
+      "y": 570,
+      "w": 277,
+      "h": 148,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.dragGhost"
+        ]
+      },
+      "source": "n15",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 235
+        },
+        {
+          "x": 151,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::plan",
+      "source": "n14",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1959,
+          "y": 738
+        },
+        {
+          "x": 1959,
+          "y": 844
+        },
+        {
+          "x": 1701,
+          "y": 844
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::planAnswer",
+      "source": "n13",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1492,
+          "y": 844
+        },
+        {
+          "x": 1291,
+          "y": 844
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow",
+        "kind": "succession",
+        "ends": [
+          "host.saveText",
+          "host.publishState"
+        ]
+      },
+      "source": "n10",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1178.5,
+          "y": 910
+        },
+        {
+          "x": 1178.5,
+          "y": 950
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::viewModels",
+      "source": "n11",
+      "target": "n6",
+      "points": [
+        {
+          "x": 1049,
+          "y": 1005
+        },
+        {
+          "x": 844,
+          "y": 1005
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::newRequirement",
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 558,
+          "y": 1005
+        },
+        {
+          "x": 398,
+          "y": 1005
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeDocument",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n16",
+      "points": [
+        {
+          "x": 156,
+          "y": 980
+        },
+        {
+          "x": 53,
+          "y": 980
+        },
+        {
+          "x": 53,
+          "y": 371
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::drop",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 402,
+          "y": 235
+        },
+        {
+          "x": 566,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::addIntent",
+      "source": "n5",
+      "target": "n7",
+      "points": [
+        {
+          "x": 835,
+          "y": 235
+        },
+        {
+          "x": 1038,
+          "y": 235
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow",
+        "kind": "succession",
+        "ends": [
+          "host.guardMessage",
+          "messageIsValid"
+        ]
+      },
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1178.5,
+          "y": 290
+        },
+        {
+          "x": 1178.5,
+          "y": 338
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow",
+        "kind": "succession",
+        "ends": [
+          "host.runIntent"
+        ]
+      },
+      "source": "n2",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1199,
+          "y": 358
+        },
+        {
+          "x": 1220,
+          "y": 358
+        },
+        {
+          "x": 1220,
+          "y": 418
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow",
+        "kind": "succession",
+        "ends": [
+          "done"
+        ]
+      },
+      "source": "n2",
+      "target": "n16",
+      "points": [
+        {
+          "x": 1159,
+          "y": 358
+        },
+        {
+          "x": 66,
+          "y": 358
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow",
+        "kind": "succession",
+        "ends": [
+          "host.runIntent",
+          "host.makeRequirement"
+        ]
+      },
+      "source": "n8",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1178.5,
+          "y": 550
+        },
+        {
+          "x": 1178.5,
+          "y": 590
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::editIntent",
+      "source": "n9",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1317,
+          "y": 664
+        },
+        {
+          "x": 1481,
+          "y": 664
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::operation",
+      "source": "n12",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1711,
+          "y": 660
+        },
+        {
+          "x": 1829,
+          "y": 660
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler drags a new requirement from the Document view palette to a place between sections, and the requirement is written to the model text and saved.",
+    "title": "Flow: Create requirement in document"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

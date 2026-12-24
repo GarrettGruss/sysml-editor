@@ -1,0 +1,502 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e35",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 53
+    },
+    {
+     "x": 472,
+     "y": 53
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e36",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 176
+    },
+    {
+     "x": 592,
+     "y": 176
+    },
+    {
+     "x": 592,
+     "y": 120
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e37",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 244
+    },
+    {
+     "x": 296,
+     "y": 244
+    },
+    {
+     "x": 296,
+     "y": 504
+    },
+    {
+     "x": 472,
+     "y": 504
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e38",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 154,
+     "y": 580
+    },
+    {
+     "x": 154,
+     "y": 555
+    },
+    {
+     "x": 472,
+     "y": 555
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e40",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 507
+    },
+    {
+     "x": 300,
+     "y": 507
+    },
+    {
+     "x": 300,
+     "y": 644
+    },
+    {
+     "x": 472,
+     "y": 644
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e41",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 664
+    },
+    {
+     "x": 472,
+     "y": 664
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e42",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 456
+    },
+    {
+     "x": 601,
+     "y": 456
+    },
+    {
+     "x": 601,
+     "y": 307
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e43",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 210
+    },
+    {
+     "x": 320,
+     "y": 210
+    },
+    {
+     "x": 320,
+     "y": 253
+    },
+    {
+     "x": 472,
+     "y": 253
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e44",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 104
+    },
+    {
+     "x": 376,
+     "y": 104
+    },
+    {
+     "x": 376,
+     "y": 223
+    },
+    {
+     "x": 472,
+     "y": 223
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e45",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 350
+    },
+    {
+     "x": 488,
+     "y": 350
+    },
+    {
+     "x": 488,
+     "y": 307
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about matrix rows, export and configurations (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor.",
+  "title": "Requirements editor: matrix rows, export and configurations"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans and reading for behaviour: successions, transitions, state actions, messages, use cases and variability.",
+   "geometry": {
+    "h": 100,
+    "w": 225,
+    "x": 55,
+    "y": 300
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "BehaviourEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans and reading for behaviour: successions, transitions, state actions, messages, use cases and variability.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "BehaviourEdits",
+    "qualifiedName": "RustCoreEditStructure::BehaviourEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The matrix SHALL be exportable as CSV and Markdown with the same rows and columns.",
+   "geometry": {
+    "h": 100,
+    "w": 239,
+    "x": 472,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<RQE-25> MatrixExport",
+   "props": {
+    "documentation": "The matrix SHALL be exportable as CSV and Markdown with the same rows and columns.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "MatrixExport",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::MatrixExport",
+    "shortName": "RQE-25"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Each requirement in the document view SHALL have a trace line that names its satisfying elements and its verification cases, or says that there are none yet. Results SHALL NOT be part of it.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 472,
+    "y": 471
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<RQE-26> TraceLine",
+   "props": {
+    "documentation": "Each requirement in the document view SHALL have a trace line that names its satisfying elements and its verification cases, or says that there are none yet. Results SHALL NOT be part of it.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TraceLine",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::TraceLine",
+    "shortName": "RQE-26"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The action palette of a matrix row SHALL offer \"Remove from table\" and \"Sub-requirement\", and the matrix SHALL have a hierarchy toggle. Removed rows and the toggle are view state of the editor and SHALL NOT be written to the model or a file.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 472,
+    "y": 611
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<RQE-28> MatrixRowActions",
+   "props": {
+    "documentation": "The action palette of a matrix row SHALL offer \"Remove from table\" and \"Sub-requirement\", and the matrix SHALL have a hierarchy toggle. Removed rows and the toggle are view state of the editor and SHALL NOT be written to the model or a file.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "MatrixRowActions",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::MatrixRowActions",
+    "shortName": "RQE-28"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A configurations table SHALL list configurable attributes and variations, one row per feature path. Choosing the variant of a variation for the usage SHALL write the redefinition to the model at once.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 472,
+    "y": 207
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<RQE-29> ConfigurationsTable",
+   "props": {
+    "documentation": "A configurations table SHALL list configurable attributes and variations, one row per feature path. Choosing the variant of a variation for the usage SHALL write the redefinition to the model at once.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ConfigurationsTable",
+    "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability::ConfigurationsTable",
+    "shortName": "RQE-29"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor panel: opens the Table, Document and Configurations views, checks and runs every request of the page through the model service, exports the document and the matrix and copies the document annotations library.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "RequirementsHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The editor panel: opens the Table, Document and Configurations views, checks and runs every request of the page through the model service, exports the document and the matrix and copies the document annotations library.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsHost",
+    "qualifiedName": "ExtensionHostStructure::RequirementsHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 23,
+    "y": 160
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "RequirementsModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Derives the requirements document, the verification matrix, the configurations table, the view models of the page and the satisfy, verify and derivation relations from the model. Nothing it computes is stored.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsModel",
+    "qualifiedName": "ExtensionHostStructure::RequirementsModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The verification matrix and the configurations table: the code that draws their rows and cells in the page.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 21,
+    "y": 440
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "MatrixTables",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The verification matrix and the configurations table: the code that draws their rows and cells in the page.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "MatrixTables",
+    "qualifiedName": "RequirementsWebviewStructure::MatrixTables"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 28,
+    "y": 580
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "RequirementsPage",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsPage",
+    "qualifiedName": "RequirementsWebviewStructure::RequirementsPage"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqRequirementsEditor::RequirementsEditorCapability"
+}

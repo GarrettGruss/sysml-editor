@@ -1,0 +1,218 @@
+{
+ "e1": {
+  "kind": "message",
+  "name": "initialize : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "host : ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "server : LanguageServer"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "message",
+  "name": "filesToRead : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "core : RustCore"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "message",
+  "name": "documentsRequest : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "host : ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "server : LanguageServer"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "message",
+  "name": "indexedFiles : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "server : LanguageServer"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "message",
+  "name": "elementsRequest : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "core : RustCore"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "message",
+  "name": "elements : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "server : LanguageServer"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "message",
+  "name": "documents : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "host : ExtensionHost"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The messages of opening a workspace, in order: the extension starts the server and asks for the documents; the server indexes the files through the core and answers when it has them.",
+  "kind": "part def",
+  "name": "BrowseModelTreeSequence",
+  "owner": "FlowWorkspaceAndTree",
+  "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeSequence"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "host",
+  "owner": "FlowWorkspaceAndTree::BrowseModelTreeSequence",
+  "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeSequence::host",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   }
+  ],
+  "type": "ExtensionHostStructure::ExtensionHost"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "server",
+  "owner": "FlowWorkspaceAndTree::BrowseModelTreeSequence",
+  "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeSequence::server",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "host : ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "host : ExtensionHost"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "host : ExtensionHost"
+   }
+  ],
+  "type": "LanguageServerStructure::LanguageServer"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "core",
+  "owner": "FlowWorkspaceAndTree::BrowseModelTreeSequence",
+  "qualifiedName": "FlowWorkspaceAndTree::BrowseModelTreeSequence::core",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   }
+  ],
+  "type": "RustCoreStructure::RustCore"
+ }
+}

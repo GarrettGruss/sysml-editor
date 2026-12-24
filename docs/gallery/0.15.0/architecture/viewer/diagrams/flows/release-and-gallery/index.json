@@ -1,0 +1,689 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which flows are there for release and gallery?\nThe flows of the release and of the gallery: the rule for the deploy pull request, a version going from tag to published release, the gallery site built on the same tag, a curated case added to the gallery, and a reader browsing a case in the web viewer.",
+  "title": "Release and gallery: flows"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "attributes",
+    "parts",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "branchIsDeploy : Boolean"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "branchIsDeploy",
+        "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::branchIsDeploy",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::branchIsDeploy"
+      }
+     },
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "maintainer : Maintainer",
+      "gitHub : GitHub",
+      "workflows : Workflows"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "maintainer",
+        "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::maintainer",
+        "type": "Context::Maintainer"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::maintainer"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "gitHub",
+        "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::gitHub",
+        "type": "Context::GitHub"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::gitHub"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "workflows",
+        "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::workflows",
+        "type": "Workflows"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::workflows"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "branchCheck"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "branchCheck",
+        "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::branchCheck"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow::branchCheck"
+      }
+     },
+     "title": "decides"
+    }
+   ],
+   "doc": "Opening or changing a pull request into main starts the workflow deploy-branch-only, which passes only when the branch is named deploy/...; a pass lets the maintainer merge it (agents never merge into main), a failure blocks the merge.",
+   "geometry": {
+    "h": 246,
+    "w": 259,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«action def»",
+   "label": "MergeDeployPullRequestFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Opening or changing a pull request into main starts the workflow deploy-branch-only, which passes only when the branch is named deploy/...; a pass lets the maintainer merge it (agents never merge into main), a failure blocks the merge.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "MergeDeployPullRequestFlow",
+    "qualifiedName": "FlowReleaseAndGallery::MergeDeployPullRequestFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "attributes",
+    "parts",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "versionMatchesTag : Boolean",
+      "installerPassed : Boolean"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "versionMatchesTag",
+        "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::versionMatchesTag",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::versionMatchesTag"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "installerPassed",
+        "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::installerPassed",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::installerPassed"
+      }
+     },
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "maintainer : Maintainer",
+      "gitHub : GitHub",
+      "workflows : Workflows",
+      "bundling : Bundling",
+      "installer : Installer"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "maintainer",
+        "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::maintainer",
+        "type": "Context::Maintainer"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::maintainer"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "gitHub",
+        "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::gitHub",
+        "type": "Context::GitHub"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::gitHub"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "workflows",
+        "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::workflows",
+        "type": "Workflows"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::workflows"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "bundling",
+        "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::bundling",
+        "type": "Bundling"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::bundling"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "installer",
+        "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::installer",
+        "type": "Installer"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::installer"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "versionCheck",
+      "installerCheck"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "versionCheck",
+        "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::versionCheck"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::versionCheck"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "installerCheck",
+        "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::installerCheck"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow::installerCheck"
+      }
+     },
+     "title": "decides"
+    }
+   ],
+   "doc": "After the deploy pull request is merged, the maintainer pushes the tag v... The release workflow first builds and signs the binaries (the job binaries); only then does the job release check the tag against package.json, bundle and package the extension for each platform, test the installer and create the GitHub release. A manual run of the workflow does the same but keeps the files and creates no release. The gallery site is built by a third job of the same workflow (PublishGallerySite).",
+   "geometry": {
+    "h": 310,
+    "w": 257,
+    "x": 319,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«action def»",
+   "label": "ReleaseVersionFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "After the deploy pull request is merged, the maintainer pushes the tag v... The release workflow first builds and signs the binaries (the job binaries); only then does the job release check the tag against package.json, bundle and package the extension for each platform, test the installer and create the GitHub release. A manual run of the workflow does the same but keeps the files and creates no release. The gallery site is built by a third job of the same workflow (PublishGallerySite).",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "ReleaseVersionFlow",
+    "qualifiedName": "FlowReleaseAndGallery::ReleaseVersionFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "attributes",
+    "parts",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "siteWasBuilt : Boolean"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "siteWasBuilt",
+        "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::siteWasBuilt",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::siteWasBuilt"
+      }
+     },
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "gitHub : GitHub",
+      "workflows : Workflows",
+      "webViewer : WebViewer"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "gitHub",
+        "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::gitHub",
+        "type": "Context::GitHub"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::gitHub"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "workflows",
+        "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::workflows",
+        "type": "Workflows"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::workflows"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "webViewer",
+        "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::webViewer",
+        "type": "WebViewer"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::webViewer"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "siteCheck"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "siteCheck",
+        "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::siteCheck"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow::siteCheck"
+      }
+     },
+     "title": "decides"
+    }
+   ],
+   "doc": "The gallery job starts with the tag at the same time as the release job and does not wait for it. It builds the site from the committed gallery folder; when the folder is empty it does nothing, else it uploads the site and deploys it to GitHub Pages, which then serves it.",
+   "geometry": {
+    "h": 246,
+    "w": 247,
+    "x": 616,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«action def»",
+   "label": "PublishGallerySiteFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The gallery job starts with the tag at the same time as the release job and does not wait for it. It builds the site from the committed gallery folder; when the folder is empty it does nothing, else it uploads the site and deploys it to GitHub Pages, which then serves it.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "PublishGallerySiteFlow",
+    "qualifiedName": "FlowReleaseAndGallery::PublishGallerySiteFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "attributes",
+    "parts",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "documentIsComplete : Boolean"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "documentIsComplete",
+        "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::documentIsComplete",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::documentIsComplete"
+      }
+     },
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "maintainer : Maintainer",
+      "webViewer : WebViewer",
+      "cli : Cli",
+      "languageServer : LanguageServer",
+      "markdownPreview : MarkdownPreview",
+      "extensionHost : ExtensionHost"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "maintainer",
+        "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::maintainer",
+        "type": "Context::Maintainer"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::maintainer"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "webViewer",
+        "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::webViewer",
+        "type": "WebViewer"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::webViewer"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "cli",
+        "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::cli",
+        "type": "Cli"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::cli"
+      },
+      "3": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "languageServer",
+        "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::languageServer",
+        "type": "LanguageServer"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::languageServer"
+      },
+      "4": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "markdownPreview",
+        "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::markdownPreview",
+        "type": "MarkdownPreview"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::markdownPreview"
+      },
+      "5": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "extensionHost",
+        "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::extensionHost",
+        "type": "ExtensionHost"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::extensionHost"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "caseCheck"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "caseCheck",
+        "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::caseCheck"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow::caseCheck"
+      }
+     },
+     "title": "decides"
+    }
+   ],
+   "doc": "Two scripts run one after the other. gallery-add first checks the run, and stops without copying anything when the document has no pictures or links to missing pictures; only a complete run is copied into the gallery. viewer-data then makes the files the viewer reads: the sysml program lists the model, each diagram is resolved with the editor's own code, and the levels a reader can open are worked out.",
+   "geometry": {
+    "h": 294,
+    "w": 258,
+    "x": 903,
+    "y": 20
+   },
+   "id": "n5",
+   "keyword": "«action def»",
+   "label": "PublishCaseToGalleryFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Two scripts run one after the other. gallery-add first checks the run, and stops without copying anything when the document has no pictures or links to missing pictures; only a complete run is copied into the gallery. viewer-data then makes the files the viewer reads: the sysml program lists the model, each diagram is resolved with the editor's own code, and the levels a reader can open are worked out.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "PublishCaseToGalleryFlow",
+    "qualifiedName": "FlowReleaseAndGallery::PublishCaseToGalleryFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "maintainer : Maintainer",
+      "buildRelease : BuildRelease"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "maintainer",
+        "qualifiedName": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::maintainer",
+        "type": "Context::Maintainer"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::maintainer"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "buildRelease",
+        "qualifiedName": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::buildRelease",
+        "type": "BuildRelease"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow::buildRelease"
+      }
+     },
+     "title": "parts"
+    }
+   ],
+   "doc": "Without the viewer page of its version a case cannot be published: the site build stops with an error that tells the maintainer to run this script.",
+   "geometry": {
+    "h": 154,
+    "w": 259,
+    "x": 20,
+    "y": 370
+   },
+   "id": "n6",
+   "keyword": "«action def»",
+   "label": "BuildViewerPageForVersionFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Without the viewer page of its version a case cannot be published: the site build stops with an error that tells the maintainer to run this script.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "BuildViewerPageForVersionFlow",
+    "qualifiedName": "FlowReleaseAndGallery::BuildViewerPageForVersionFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "attributes",
+    "parts",
+    "decides"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "elementHasDiagramInside : Boolean"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "attribute",
+        "name": "elementHasDiagramInside",
+        "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::elementHasDiagramInside",
+        "type": "Boolean"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::elementHasDiagramInside"
+      }
+     },
+     "title": "attributes"
+    },
+    {
+     "lines": [
+      "modeler : Modeler",
+      "webViewer : WebViewer",
+      "diagramWebview : DiagramWebview"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "modeler",
+        "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler",
+        "type": "Context::Modeler"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler"
+      },
+      "1": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "webViewer",
+        "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer",
+        "type": "WebViewer"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer"
+      },
+      "2": {
+       "props": {
+        "isUsage": true,
+        "kind": "part",
+        "name": "diagramWebview",
+        "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::diagramWebview",
+        "type": "DiagramWebview"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::diagramWebview"
+      }
+     },
+     "title": "parts"
+    },
+    {
+     "lines": [
+      "insideCheck"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "isUsage": true,
+        "kind": "decide",
+        "name": "insideCheck",
+        "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::insideCheck"
+       },
+       "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::insideCheck"
+      }
+     },
+     "title": "decides"
+    }
+   ],
+   "doc": "The page reads the address, loads the case's data files, draws the diagram with the editor's own drawing code, and on a click shows the details of the element and, when it has a diagram inside, opens it and writes the new address.",
+   "geometry": {
+    "h": 246,
+    "w": 256,
+    "x": 319,
+    "y": 370
+   },
+   "id": "n7",
+   "keyword": "«action def»",
+   "label": "BrowseCaseInWebViewerFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page reads the address, loads the case's data files, draws the diagram with the editor's own drawing code, and on a click shows the details of the element and, when it has a diagram inside, opens it and writes the new address.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "BrowseCaseInWebViewerFlow",
+    "qualifiedName": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "FlowReleaseAndGallery"
+}

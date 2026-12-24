@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "ExtensionHostStructure::DodafGenerator",
+  "sources": [
+    "logical/structure/extension-host.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ExtensionHostStructure::DodafGenerate",
+      "x": 20,
+      "y": 317,
+      "w": 259,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "ExtensionHostStructure::DodafPlan",
+      "x": 20,
+      "y": 79,
+      "w": 256,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "PhysicalModel::src_dodaf_checks",
+      "x": 474,
+      "y": 20,
+      "w": 125,
+      "h": 46
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::src_dodaf_diagram_builds",
+      "x": 474,
+      "y": 106,
+      "w": 173,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::src_dodaf_document",
+      "x": 477,
+      "y": 430,
+      "w": 142,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::src_dodaf_generate",
+      "x": 477,
+      "y": 258,
+      "w": 135,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "PhysicalModel::src_dodaf_library",
+      "x": 474,
+      "y": 192,
+      "w": 121,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "PhysicalModel::src_dodaf_tables_common",
+      "x": 477,
+      "y": 344,
+      "w": 176,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n2:n6": {
+      "points": [
+        {
+          "x": 150,
+          "y": 417
+        },
+        {
+          "x": 150,
+          "y": 453
+        },
+        {
+          "x": 477,
+          "y": 453
+        }
+      ]
+    },
+    "d:allocation:n2:n7": {
+      "points": [
+        {
+          "x": 150,
+          "y": 317
+        },
+        {
+          "x": 150,
+          "y": 281
+        },
+        {
+          "x": 477,
+          "y": 281
+        }
+      ]
+    },
+    "d:allocation:n2:n9": {
+      "points": [
+        {
+          "x": 279,
+          "y": 367
+        },
+        {
+          "x": 477,
+          "y": 367
+        }
+      ]
+    },
+    "d:allocation:n3:n4": {
+      "points": [
+        {
+          "x": 148,
+          "y": 79
+        },
+        {
+          "x": 148,
+          "y": 43
+        },
+        {
+          "x": 474,
+          "y": 43
+        }
+      ]
+    },
+    "d:allocation:n3:n5": {
+      "points": [
+        {
+          "x": 276,
+          "y": 129
+        },
+        {
+          "x": 474,
+          "y": 129
+        }
+      ]
+    },
+    "d:allocation:n3:n8": {
+      "points": [
+        {
+          "x": 148,
+          "y": 179
+        },
+        {
+          "x": 148,
+          "y": 215
+        },
+        {
+          "x": 474,
+          "y": 215
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of DoDAF generator own?\nDoDAF plan owns 7 modules; the 3 with most entry points are shown, 4 more are in src/dodaf (4).\nDoDAF generate owns 13 modules; the 3 with most entry points are shown, 10 more are in src/dodaf (5), src/dodaf/tables (5).",
+    "title": "Code ownership: DoDAF generator"
+  }
+}

@@ -1,0 +1,341 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDiagramEditor::DiagramEditorCapability",
+  "sources": [
+    "logical/requirements/diagram-editor.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::StepsPerformedByPartsOfTheAction",
+      "x": 32,
+      "y": 48,
+      "w": 297,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::EditActionsFromTheActionFlowView",
+      "x": 393,
+      "y": 48,
+      "w": 290,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::GhostLineForConnectionTools",
+      "x": 747,
+      "y": 48,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::ShowAndHidePartsAndPorts",
+      "x": 1067,
+      "y": 48,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::CompartmentVisibility",
+      "x": 32,
+      "y": 228,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::OpenInside",
+      "x": 349,
+      "y": 228,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::GoUp",
+      "x": 670,
+      "y": 228,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::ConnectedToAndFlowsInProperties",
+      "x": 989,
+      "y": 228,
+      "w": 290,
+      "h": 100
+    },
+    {
+      "id": "n18",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::ATransitionThatIsDrawnIsNotListed",
+      "x": 32,
+      "y": 408,
+      "w": 290,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::DiagramEditorOpensDiagramFiles",
+      "x": 386,
+      "y": 408,
+      "w": 276,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::LayoutEditing",
+      "x": 726,
+      "y": 408,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::ThemeAndAccessibility",
+      "x": 1035,
+      "y": 408,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::AutoLayoutOfTheSelection",
+      "x": 32,
+      "y": 588,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::DraggingLines",
+      "x": 353,
+      "y": 588,
+      "w": 240,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::AdjustableLabels",
+      "x": 657,
+      "y": 588,
+      "w": 227,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::InlineAndPropertyEditing",
+      "x": 948,
+      "y": 588,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::RequirementRelationshipsOnDiagrams",
+      "x": 32,
+      "y": 768,
+      "w": 304,
+      "h": 100
+    }
+  ],
+  "edges": [],
+  "groups": [
+    {
+      "id": "g1",
+      "title": "Opening a diagram and the kinds of view",
+      "members": [
+        "n2"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g2",
+      "title": "What requirements, actors and interfaces look like",
+      "members": [
+        "n9"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g3",
+      "title": "Behaviour diagrams: editing",
+      "members": [
+        "n11"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g4",
+      "title": "Dragging and routing lines",
+      "members": [
+        "n6"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g5",
+      "title": "Labels and line highlight",
+      "members": [
+        "n7"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g6",
+      "title": "Legend and display options",
+      "members": [
+        "n14"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g7",
+      "title": "Connecting elements",
+      "members": [
+        "n12"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g8",
+      "title": "Adding and removing elements",
+      "members": [
+        "n3"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g9",
+      "title": "Showing related elements, copying and duplicating",
+      "members": [
+        "n13"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g10",
+      "title": "Editing in place and properties",
+      "members": [
+        "n8"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g11",
+      "title": "Nesting, aligning and selecting",
+      "members": [
+        "n5"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g12",
+      "title": "Keys, zoom and navigation",
+      "members": [
+        "n4"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g13",
+      "title": "Open Inside",
+      "members": [
+        "n15"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g14",
+      "title": "Go Up, markers and path",
+      "members": [
+        "n16"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g15",
+      "title": "Drill-down in properties and for agents",
+      "members": [
+        "n17"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g16",
+      "title": "Action Flow views: steps, flows, labels and types",
+      "members": [
+        "n10"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    },
+    {
+      "id": "g17",
+      "title": "Drawing: transitions, outlines and lines",
+      "members": [
+        "n18"
+      ],
+      "layout": {
+        "algorithm": "grid"
+      },
+      "hull": "dashed"
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "Which themes does diagram editor have?\nEach box stands for the theme named on its outline; open it to see the theme. The same list by number:\nDED-01: Opening a diagram and the kinds of view\nDED-03: Adding and removing elements\nDED-06: Keys, zoom and navigation\nDED-07: Nesting, aligning and selecting\nDED-08: Dragging and routing lines\nDED-09: Labels and line highlight\nDED-12: Editing in place and properties\nDED-14: What requirements, actors and interfaces look like\nDED-19: Behaviour diagrams: editing\nDED-36: Connecting elements\nDED-46: Showing related elements, copying and duplicating\nDED-50: Legend and display options\nDED-89: Open Inside\nDED-99: Go Up, markers and path\nDED-109: Drill-down in properties and for agents\nDED-120: Action Flow views: steps, flows, labels and types\nDED-126: Drawing: transitions, outlines and lines",
+    "title": "Diagram editor: the themes"
+  }
+}

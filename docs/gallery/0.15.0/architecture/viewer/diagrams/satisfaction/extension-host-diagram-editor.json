@@ -1,0 +1,291 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 260,
+     "y": 145
+    },
+    {
+     "x": 260,
+     "y": 474
+    },
+    {
+     "x": 468,
+     "y": 474
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 148,
+     "y": 145
+    },
+    {
+     "x": 148,
+     "y": 614
+    },
+    {
+     "x": 468,
+     "y": 614
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 70
+    },
+    {
+     "x": 468,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 104
+    },
+    {
+     "x": 322,
+     "y": 104
+    },
+    {
+     "x": 322,
+     "y": 194
+    },
+    {
+     "x": 468,
+     "y": 194
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 129
+    },
+    {
+     "x": 312,
+     "y": 129
+    },
+    {
+     "x": 312,
+     "y": 334
+    },
+    {
+     "x": 468,
+     "y": 334
+    }
+   ],
+   "resolved": true,
+   "source": "n1",
+   "style": "satisfy",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "Which capabilities does Extension host serve in the area diagram editor?\nExtension host also helps to satisfy Planning, Project manifest through its leaves (see their requirement views).",
+  "title": "Extension host: the capabilities it serves (diagram editor)"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 20,
+    "y": 45
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "ExtensionHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ExtensionHost",
+    "qualifiedName": "ExtensionHostStructure::ExtensionHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 468,
+    "y": 424
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<ACC> AccessibilityCapability",
+   "props": {
+    "documentation": "The accessibility requirements (WCAG 2.2 A and AA) of the diagram editor, requirements editor, Properties view and Markdown preview: keyboard operation, screen reader text, focus and contrast.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AccessibilityCapability",
+    "qualifiedName": "ReqAccessibility::AccessibilityCapability",
+    "shortName": "ACC"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 468,
+    "y": 564
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<DED> DiagramEditorCapability",
+   "props": {
+    "documentation": "The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramEditorCapability",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability",
+    "shortName": "DED"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The .sysmld diagram file format and how diagram files are stored, loaded, and saved.",
+   "geometry": {
+    "h": 84,
+    "w": 254,
+    "x": 468,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<DFI> DiagramFilesCapability",
+   "props": {
+    "documentation": "The .sysmld diagram file format and how diagram files are stored, loaded, and saved.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramFilesCapability",
+    "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability",
+    "shortName": "DFI"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The goal is 80% less agent effort on layout. The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 468,
+    "y": 144
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<DLY> DiagramLayoutCapability",
+   "props": {
+    "documentation": "The goal is 80% less agent effort on layout. The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramLayoutCapability",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability",
+    "shortName": "DLY"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Swimlanes in action diagrams: how actions are grouped into lanes by the part that performs them, and how lanes are drawn, edited and stored.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 468,
+    "y": 284
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<DSW> DiagramSwimlanesCapability",
+   "props": {
+    "documentation": "Swimlanes in action diagrams: how actions are grouped into lanes by the part that performs them, and how lanes are drawn, edited and stored.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramSwimlanesCapability",
+    "qualifiedName": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+    "shortName": "DSW"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ExtensionHostStructure::ExtensionHost"
+}

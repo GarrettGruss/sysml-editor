@@ -1,0 +1,438 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowDiagramAuthoring::EditByKeyboardAloneFlow",
+  "sources": [
+    "logical/flows/diagram-authoring.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1285,
+      "h": 1336
+    },
+    {
+      "id": "n10",
+      "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::host::editModel",
+      "x": 944,
+      "y": 844,
+      "w": 249,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::host::sayResult",
+      "x": 945,
+      "y": 1010,
+      "w": 247,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::host::editLayout",
+      "x": 942,
+      "y": 1160,
+      "w": 253,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 232,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1213,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::changesModel",
+      "x": 630,
+      "y": 887,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::modeler::pressKey",
+      "x": 128,
+      "y": 192,
+      "w": 248,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::modeler::hear",
+      "x": 128,
+      "y": 1184,
+      "w": 248,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page::resolveKey",
+      "x": 524,
+      "y": 168,
+      "w": 251,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page::enterMode",
+      "x": 521,
+      "y": 522,
+      "w": 258,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page::sayFocus",
+      "x": 523,
+      "y": 356,
+      "w": 253,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page::sendEdit",
+      "x": 532,
+      "y": 694,
+      "w": 235,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::page::speak",
+      "x": 523,
+      "y": 1163,
+      "w": 254,
+      "h": 126,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.pressKey"
+        ]
+      },
+      "source": "n13",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 262
+        },
+        {
+          "x": 148,
+          "y": 262
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow",
+        "kind": "succession",
+        "ends": [
+          "host.editModel",
+          "host.sayResult"
+        ]
+      },
+      "source": "n10",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1088.5,
+          "y": 990
+        },
+        {
+          "x": 1088.5,
+          "y": 1030
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::announcement",
+      "source": "n11",
+      "target": "n9",
+      "points": [
+        {
+          "x": 965,
+          "y": 1085
+        },
+        {
+          "x": 670,
+          "y": 1085
+        },
+        {
+          "x": 670,
+          "y": 1183
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::editApplied",
+      "source": "n12",
+      "target": "n9",
+      "points": [
+        {
+          "x": 962,
+          "y": 1246
+        },
+        {
+          "x": 797,
+          "y": 1246
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::spokenResult",
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 543,
+          "y": 1246
+        },
+        {
+          "x": 396,
+          "y": 1246
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.hear",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n14",
+      "points": [
+        {
+          "x": 148,
+          "y": 1246
+        },
+        {
+          "x": 66,
+          "y": 1246
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow",
+        "kind": "succession",
+        "ends": [
+          "page.resolveKey",
+          "page.sayFocus"
+        ]
+      },
+      "source": "n5",
+      "target": "n7",
+      "points": [
+        {
+          "x": 669.5,
+          "y": 336
+        },
+        {
+          "x": 669.5,
+          "y": 376
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow",
+        "kind": "succession",
+        "ends": [
+          "page.sayFocus",
+          "page.enterMode"
+        ]
+      },
+      "source": "n7",
+      "target": "n6",
+      "points": [
+        {
+          "x": 669.5,
+          "y": 502
+        },
+        {
+          "x": 669.5,
+          "y": 542
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow",
+        "kind": "succession",
+        "ends": [
+          "page.enterMode",
+          "page.sendEdit"
+        ]
+      },
+      "source": "n6",
+      "target": "n8",
+      "points": [
+        {
+          "x": 669.5,
+          "y": 674
+        },
+        {
+          "x": 669.5,
+          "y": 714
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowDiagramAuthoring::EditByKeyboardAloneFlow::key",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 396,
+          "y": 262
+        },
+        {
+          "x": 544,
+          "y": 262
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow",
+        "kind": "succession",
+        "ends": [
+          "page.sendEdit",
+          "changesModel"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 669.5,
+          "y": 824
+        },
+        {
+          "x": 669.5,
+          "y": 907
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow",
+        "kind": "succession",
+        "ends": [
+          "host.editModel"
+        ]
+      },
+      "source": "n2",
+      "target": "n10",
+      "points": [
+        {
+          "x": 690,
+          "y": 927
+        },
+        {
+          "x": 964,
+          "y": 927
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::EditByKeyboardAloneFlow",
+        "kind": "succession",
+        "ends": [
+          "host.editLayout"
+        ]
+      },
+      "source": "n2",
+      "target": "n12",
+      "points": [
+        {
+          "x": 650,
+          "y": 927
+        },
+        {
+          "x": 634,
+          "y": 927
+        },
+        {
+          "x": 634,
+          "y": 1164
+        },
+        {
+          "x": 1089,
+          "y": 1164
+        },
+        {
+          "x": 1089,
+          "y": 1180
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "A modeler who cannot or does not want to use the pointer moves, resizes, connects and nests nodes with keys alone, and hears what each step did.",
+    "title": "Flow: Edit by keyboard alone"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

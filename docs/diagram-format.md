@@ -88,6 +88,8 @@ removed, an end segment dragged past its node's edge is routed around the node) 
 except those the model derives and sequence messages; the edit writes the whole new route to `points`
 and nothing else. Moving or resizing an end node keeps the route as described above.
 
+An edge may also carry `byHand: true` (a `derivedEdges` entry too), optional: the route in `points` was drawn by the user (a dragged segment, an added or moved bend, an end point moved to another place). Auto Layout takes such a route along to the new places of its two nodes: the sides on which it leaves and enters, the number and the order of its bends stay, and its legs keep their relation to the nodes (a leg may be moved by up to 160 px (TBR) to keep off other nodes and lines). The line keeps the key when the result meets the rules of the router, no worse than the user drew it; otherwise it is routed again and loses the key. A line that follows a moved node keeps it; Reset Route removes it with the route; layouts by tools never set it. A file without the key is valid and its routes count as automatic. Readers that do not know the key keep it with the edge (the TypeScript reader keeps unknown keys; the Rust reader keeps them in `extra`), so v0.14.0 opens such a file.
+
 Edge `label` holds the layout of the text drawn on the line (a name, guard, trigger, `«include»`):
 `{ "dx": 12, "dy": -20, "w": 120, "h": 30, "wrap": false }`. `dx` and `dy` are the label box's top-left
 corner relative to the route's label anchor, the middle of its longest segment, so the label follows

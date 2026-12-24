@@ -683,6 +683,7 @@ pub fn assign_ids(
                         kind,
                         ordinal: 0,
                         content_hash: String::new(),
+                        place: Default::default(),
                     },
                 );
             }

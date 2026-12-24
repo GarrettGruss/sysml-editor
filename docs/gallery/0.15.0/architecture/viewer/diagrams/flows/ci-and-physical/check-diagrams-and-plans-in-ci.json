@@ -1,0 +1,755 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 254
+    },
+    {
+     "x": 180,
+     "y": 254
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e10",
+   "points": [
+    {
+     "x": 320.5,
+     "y": 900
+    },
+    {
+     "x": 320.5,
+     "y": 940
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e11",
+   "label": "[not plansAreInOrder]",
+   "points": [
+    {
+     "x": 341,
+     "y": 960
+    },
+    {
+     "x": 364,
+     "y": 960
+    },
+    {
+     "x": 364,
+     "y": 1020
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e12",
+   "label": "[plansAreInOrder]",
+   "points": [
+    {
+     "x": 301,
+     "y": 960
+    },
+    {
+     "x": 53,
+     "y": 960
+    },
+    {
+     "x": 53,
+     "y": 1049
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e13",
+   "points": [
+    {
+     "x": 192,
+     "y": 1062
+    },
+    {
+     "x": 66,
+     "y": 1062
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "runDiagramCheck : CommandArguments",
+   "points": [
+    {
+     "x": 461,
+     "y": 254
+    },
+    {
+     "x": 613,
+     "y": 254
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 755,
+     "y": 320
+    },
+    {
+     "x": 755,
+     "y": 390
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "label": "[not diagramsAreFine]",
+   "points": [
+    {
+     "x": 775,
+     "y": 410
+    },
+    {
+     "x": 796,
+     "y": 410
+    },
+    {
+     "x": 796,
+     "y": 1052
+    },
+    {
+     "x": 449,
+     "y": 1052
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "label": "[diagramsAreFine]",
+   "points": [
+    {
+     "x": 735,
+     "y": 410
+    },
+    {
+     "x": 478,
+     "y": 410
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "points": [
+    {
+     "x": 320.5,
+     "y": 460
+    },
+    {
+     "x": 320.5,
+     "y": 500
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "label": "[not requirementsMatch]",
+   "points": [
+    {
+     "x": 341,
+     "y": 520
+    },
+    {
+     "x": 484,
+     "y": 520
+    },
+    {
+     "x": 484,
+     "y": 1036
+    },
+    {
+     "x": 449,
+     "y": 1036
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "label": "[requirementsMatch]",
+   "points": [
+    {
+     "x": 301,
+     "y": 520
+    },
+    {
+     "x": 284,
+     "y": 520
+    },
+    {
+     "x": 284,
+     "y": 580
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e9",
+   "points": [
+    {
+     "x": 320.5,
+     "y": 728
+    },
+    {
+     "x": 320.5,
+     "y": 768
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n8"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "After the drift checks the build pipeline of this repository fails a change whose listed diagrams, requirement texts or planned work are not in order.",
+  "title": "Flow: Check diagrams and plans in CI"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The job that found no drift goes on with three checks, and the first that fails ends it and fails the change: the listed diagrams, the word-for-word comparison of the requirement texts with OpenSpec (h_verify), and, in a step of its own with the released sysml, the rules of planned work.",
+   "geometry": {
+    "h": 1128,
+    "w": 964,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "CheckDiagramsAndPlansInCiFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The job that found no drift goes on with three checks, and the first that fails ends it and fails the change: the listed diagrams, the word-for-word comparison of the requirement texts with OpenSpec (h_verify), and, in a step of its own with the released sysml, the rules of planned work.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "CheckDiagramsAndPlansInCiFlow",
+    "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "sysml diagrams check tests the listed diagrams against the model and the layout bar.",
+   "geometry": {
+    "h": 132,
+    "w": 284,
+    "x": 593,
+    "y": 168
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "checkDiagrams : CheckDiagramListCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "sysml diagrams check tests the listed diagrams against the model and the layout bar.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkDiagrams",
+    "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::cli::checkDiagrams",
+    "type": "FnCli::Diagrams::CheckDiagramListCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 224
+   },
+   "id": "n11",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 1029
+   },
+   "id": "n12",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 715,
+    "y": 370
+   },
+   "id": "n2",
+   "label": "diagramVerdict",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "diagramVerdict",
+    "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::diagramVerdict"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 281,
+    "y": 480
+   },
+   "id": "n3",
+   "label": "requirementVerdict",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "requirementVerdict",
+    "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::requirementVerdict"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 281,
+    "y": 920
+   },
+   "id": "n4",
+   "label": "planVerdict",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "planVerdict",
+    "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::planVerdict"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The job found no drift between the model and the code and goes on (CheckArchitectureDriftInCi).",
+   "geometry": {
+    "h": 100,
+    "w": 281,
+    "x": 160,
+    "y": 184
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "goOnAfterDriftCheck : CheckArchitectureInCi",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease",
+    "path": "buildRelease",
+    "type": "BuildRelease"
+   },
+   "props": {
+    "documentation": "The job found no drift between the model and the code and goes on (CheckArchitectureDriftInCi).",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "goOnAfterDriftCheck",
+    "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease::goOnAfterDriftCheck",
+    "type": "FnBuildRelease::Pipelines::CheckArchitectureInCi"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The job runs h_verify, which reads the requirements of the model with sysml and compares their texts word for word with the OpenSpec specifications.",
+   "geometry": {
+    "h": 100,
+    "w": 314,
+    "x": 144,
+    "y": 340
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "compareRequirementTexts : CheckArchitectureInCi",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease",
+    "path": "buildRelease",
+    "type": "BuildRelease"
+   },
+   "props": {
+    "documentation": "The job runs h_verify, which reads the requirements of the model with sysml and compares their texts word for word with the OpenSpec specifications.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "compareRequirementTexts",
+    "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease::compareRequirementTexts",
+    "type": "FnBuildRelease::Pipelines::CheckArchitectureInCi"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The next step of the job installs the release of sysml named in SYSML_VERSION, tests the planning script and starts it against the base of the change.",
+   "geometry": {
+    "h": 148,
+    "w": 293,
+    "x": 154,
+    "y": 560
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "runPlanningCheckInCi : RunPlanningCheckInCi",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease",
+    "path": "buildRelease",
+    "type": "BuildRelease"
+   },
+   "props": {
+    "documentation": "The next step of the job installs the release of sysml named in SYSML_VERSION, tests the planning script and starts it against the base of the change.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "runPlanningCheckInCi",
+    "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease::runPlanningCheckInCi",
+    "type": "FnBuildRelease::Pipelines::RunPlanningCheckInCi"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "plan.py check reports each error of the rules of planned work with the line to correct.",
+   "geometry": {
+    "h": 132,
+    "w": 255,
+    "x": 173,
+    "y": 748
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "checkPlannedWork : CheckPlannedWork",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease",
+    "path": "buildRelease",
+    "type": "BuildRelease"
+   },
+   "props": {
+    "documentation": "plan.py check reports each error of the rules of planned work with the line to correct.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkPlannedWork",
+    "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease::checkPlannedWork",
+    "type": "FnBuildRelease::Planning::CheckPlannedWork"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The job stops, prints what is wrong, and fails the change.",
+   "geometry": {
+    "h": 84,
+    "w": 257,
+    "x": 172,
+    "y": 1000
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "failTheChange : CheckArchitectureInCi",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease",
+    "path": "buildRelease",
+    "type": "BuildRelease"
+   },
+   "props": {
+    "documentation": "The job stops, prints what is wrong, and fails the change.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "failTheChange",
+    "qualifiedName": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow::buildRelease::failTheChange",
+    "type": "FnBuildRelease::Pipelines::CheckArchitectureInCi"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:commandArguments",
+   "inherited": {
+    "from": "FnCli::Diagrams::CheckDiagramListCommand"
+   },
+   "label": "commandArguments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Diagrams::CheckDiagramListCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "commandArguments",
+    "qualifiedName": "FnCli::Diagrams::CheckDiagramListCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in commandArguments : CommandArguments (inherited from CheckDiagramListCommand)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Diagrams::CheckDiagramListCommand"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Diagrams::CheckDiagramListCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Diagrams::CheckDiagramListCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliCommandOutcome : CliCommandOutcome (inherited from CheckDiagramListCommand)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:planningRun",
+   "inherited": {
+    "from": "FnBuildRelease::Pipelines::RunPlanningCheckInCi"
+   },
+   "label": "planningRun",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningRun",
+    "type": "PlanningRun"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planningRun",
+    "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningRun",
+    "type": "PlanningRun"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out planningRun : PlanningRun (inherited from RunPlanningCheckInCi)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:planningVerdict",
+   "inherited": {
+    "from": "FnBuildRelease::Pipelines::RunPlanningCheckInCi"
+   },
+   "label": "planningVerdict",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningVerdict",
+    "type": "PlanningVerdict"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planningVerdict",
+    "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningVerdict",
+    "type": "PlanningVerdict"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in planningVerdict : PlanningVerdict (inherited from RunPlanningCheckInCi)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:planningRun",
+   "inherited": {
+    "from": "FnBuildRelease::Planning::CheckPlannedWork"
+   },
+   "label": "planningRun",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnBuildRelease::Planning::CheckPlannedWork::planningRun",
+    "type": "PlanningRun"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planningRun",
+    "qualifiedName": "FnBuildRelease::Planning::CheckPlannedWork::planningRun",
+    "type": "PlanningRun"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in planningRun : PlanningRun (inherited from CheckPlannedWork)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:planningVerdict",
+   "inherited": {
+    "from": "FnBuildRelease::Planning::CheckPlannedWork"
+   },
+   "label": "planningVerdict",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnBuildRelease::Planning::CheckPlannedWork::planningVerdict",
+    "type": "PlanningVerdict"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planningVerdict",
+    "qualifiedName": "FnBuildRelease::Planning::CheckPlannedWork::planningVerdict",
+    "type": "PlanningVerdict"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out planningVerdict : PlanningVerdict (inherited from CheckPlannedWork)"
+  }
+ ],
+ "root": "FlowCiAndPhysical::CheckDiagramsAndPlansInCiFlow",
+ "swimlanes": true
+}

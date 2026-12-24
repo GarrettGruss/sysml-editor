@@ -56,7 +56,7 @@ package FnMcpServer {
             out item toolResult : ToolResult;
         }
         #SystemFunction action def CallLiveServerOnce {
-            doc /* Send one tool call, one list of operations or one question about unsaved text to the live language server over its socket, and bring back the answer or say that the server cannot be reached; the command line verbs use it. */
+            doc /* Send one tool call, one list of operations or one question about unsaved text to the live language server over its socket, and bring back the answer or say that the server cannot be reached; the command line verbs use it. A late server is waited for up to 5 s, a server that runs but does not answer fails the call with nothing written, and a server on the other side of WSL or a container is named once in the answer. */
             @Code { glob = "crates/sysml-cli/src/mcp.rs"; symbol = "call_once"; }
             @Code { glob = "crates/sysml-cli/src/mcp.rs"; symbol = "apply_ops_once"; }
             @Code { glob = "crates/sysml-cli/src/mcp.rs"; symbol = "unsaved_once"; }

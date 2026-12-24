@@ -1,0 +1,371 @@
+{
+ "d:allocation:n2:n10": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DocumentsSnapshot"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_ls__documents"
+   }
+  ]
+ },
+ "d:allocation:n3:n11": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "FollowService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_ls__follow"
+   }
+  ]
+ },
+ "d:allocation:n4:n12": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "FormatService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_ls__format"
+   }
+  ]
+ },
+ "d:allocation:n5:n14": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_ls__plan"
+   }
+  ]
+ },
+ "d:allocation:n6:n15": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ProjectState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_ls__projects"
+   }
+  ]
+ },
+ "d:allocation:n7:n9": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ServerLoop"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_ls"
+   }
+  ]
+ },
+ "d:allocation:n8:n13": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SocketHub"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_ls__hub"
+   }
+  ]
+ },
+ "d:allocation:n8:n16": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SocketHub"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_ls__socket"
+   }
+  ]
+ },
+ "d:allocation:n8:n17": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SocketHub"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_ls__winpipe"
+   }
+  ]
+ },
+ "n10": {
+  "kind": "part",
+  "name": "crates__sysml_ls__documents",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_ls__documents",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DocumentsSnapshot"
+   }
+  ]
+ },
+ "n11": {
+  "kind": "part",
+  "name": "crates__sysml_ls__follow",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_ls__follow",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "FollowService"
+   }
+  ]
+ },
+ "n12": {
+  "kind": "part",
+  "name": "crates__sysml_ls__format",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_ls__format",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "FormatService"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "part",
+  "name": "crates__sysml_ls__hub",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_ls__hub",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "SocketHub"
+   }
+  ]
+ },
+ "n14": {
+  "kind": "part",
+  "name": "crates__sysml_ls__plan",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_ls__plan",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "PlanService"
+   }
+  ]
+ },
+ "n15": {
+  "kind": "part",
+  "name": "crates__sysml_ls__projects",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_ls__projects",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ProjectState"
+   }
+  ]
+ },
+ "n16": {
+  "kind": "part",
+  "name": "crates__sysml_ls__socket",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_ls__socket",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "SocketHub"
+   }
+  ]
+ },
+ "n17": {
+  "kind": "part",
+  "name": "crates__sysml_ls__winpipe",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_ls__winpipe",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "SocketHub"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Produces the model/documents answer for a folder without a running server.",
+  "kind": "part def",
+  "name": "DocumentsSnapshot",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::DocumentsSnapshot",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_ls__documents"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Carries a rename, a Find and Replace of names or a delete into the open projects that depend on the edited one, and keeps a write that names a project to that project.",
+  "kind": "part def",
+  "name": "FollowService",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::FollowService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_ls__follow"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Answers the formatting requests: whole file, range and project.",
+  "kind": "part def",
+  "name": "FormatService",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::FormatService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_ls__format"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Answers model/plan, model/preview and model/diagram: edit intents become plans that the client applies, and diagram requests are answered from the model.",
+  "kind": "part def",
+  "name": "PlanService",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::PlanService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_ls__plan"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The state of one project: its engine, element IDs and bookkeeping, and the mapping of files to projects when a workspace holds several. It also decides which project answers a request and runs listing tools across all projects.",
+  "kind": "part def",
+  "name": "ProjectState",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::ProjectState",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_ls__projects"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The single-threaded protocol loop: start-up, indexing of the workspace folders, document sync, file watching, diagnostics, hover, completion, definition, references, rename, symbols, inlay hints, semantic tokens, and the custom sysml/* and model/* requests.",
+  "kind": "part def",
+  "name": "ServerLoop",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::ServerLoop",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_ls"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The local socket (Unix socket or Windows named pipe) on which the MCP bridge and other local tools work on the same model as the editor, unsaved text included.",
+  "kind": "part def",
+  "name": "SocketHub",
+  "owner": "LanguageServerStructure",
+  "qualifiedName": "LanguageServerStructure::SocketHub",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_ls__hub"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_ls__socket"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_ls__winpipe"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "part",
+  "name": "crates__sysml_ls",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_ls",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "ServerLoop"
+   }
+  ]
+ }
+}

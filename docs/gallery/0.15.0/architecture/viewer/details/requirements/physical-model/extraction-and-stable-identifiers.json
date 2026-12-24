@@ -1,0 +1,195 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SourceExtraction"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PHM-01> GeneratedPhysicalModel"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PhysicalRun"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PHM-01> GeneratedPhysicalModel"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PhysicalIds"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PHM-02> StableIDsAcrossMovesAndRenames"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PhysicalRun"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PHM-06> RustImplementationOnly"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PhysicalCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PHM-06> RustImplementationOnly"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The system SHALL generate a physical SysML model from a codebase, with a `part` or `action` per module and public entry point, each carrying `@CodeRef { path; symbol; language; }`. The generated file SHALL NOT be hand-edited.",
+  "kind": "requirement",
+  "name": "GeneratedPhysicalModel",
+  "owner": "ReqPhysicalModel::PhysicalModelCapability",
+  "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::GeneratedPhysicalModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PhysicalRun"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SourceExtraction"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The extractor SHALL reuse an element's `e_` ID when its symbol only moved or was renamed.",
+  "kind": "requirement",
+  "name": "StableIDsAcrossMovesAndRenames",
+  "owner": "ReqPhysicalModel::PhysicalModelCapability",
+  "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::StableIDsAcrossMovesAndRenames",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PhysicalIds"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The feature SHALL be implemented in a Rust crate extending the core library and exposed through the `sysml` CLI and agent tools.",
+  "kind": "requirement",
+  "name": "RustImplementationOnly",
+  "owner": "ReqPhysicalModel::PhysicalModelCapability",
+  "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::RustImplementationOnly",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PhysicalCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PhysicalRun"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "physical extract, allocate and check on the command line.",
+  "kind": "part def",
+  "name": "PhysicalCommands",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::PhysicalCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PHM-06> RustImplementationOnly"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Gives generated elements stable IDs across moves and renames by matching the code reference, then the symbol hash.",
+  "kind": "part def",
+  "name": "PhysicalIds",
+  "owner": "SysmlPhysicalStructure",
+  "qualifiedName": "SysmlPhysicalStructure::PhysicalIds",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PHM-02> StableIDsAcrossMovesAndRenames"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The operations behind extract, allocate and check and the matching agent tools.",
+  "kind": "part def",
+  "name": "PhysicalRun",
+  "owner": "SysmlPhysicalStructure",
+  "qualifiedName": "SysmlPhysicalStructure::PhysicalRun",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PHM-01> GeneratedPhysicalModel"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PHM-06> RustImplementationOnly"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Reads Rust, TypeScript and Python files with tree-sitter into modules, entry points and dependency edges, and renders them as SysML text.",
+  "kind": "part def",
+  "name": "SourceExtraction",
+  "owner": "SysmlPhysicalStructure",
+  "qualifiedName": "SysmlPhysicalStructure::SourceExtraction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PHM-01> GeneratedPhysicalModel"
+   }
+  ]
+ }
+}

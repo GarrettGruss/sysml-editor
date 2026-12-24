@@ -88,12 +88,42 @@ package ReqDiagramLayout {
             }
         }
         requirement <'DLY-08'> LayoutAnswer {
-            doc /* The answer to a layout request SHALL say whether the diagram meets the bar, list its problems, and name the layout used. It SHALL NOT include the lists of nodes and lines unless asked for. */
+            doc /* The answer to a layout request SHALL say whether the diagram meets the bar, list its problems, give the number of turns of the lines, and name the layout used. It SHALL NOT include the lists of nodes and lines unless asked for. */
             @SpecRef { spec = "openspec/specs/diagram-layout/spec.md"; title = "Layout answer"; }
             @Status { value = "implemented"; }
             requirement <'DLY-08.1'> DiagramMeetsTheBar {
                 doc /* WHEN a diagram with 25 nodes is laid out and meets the bar THEN the answer says so without listing the nodes */
                 @SpecRef { spec = "openspec/specs/diagram-layout/spec.md"; title = "Layout answer: Diagram meets the bar"; }
+            }
+        }
+        requirement <'DLY-21'> FewerTurnsInLaidOutLines {
+            doc /* After a layout, each line that the layout engine drew SHALL be compared with routes of fewer turns, with every side of its two nodes and several places along each side. The route with fewer turns SHALL replace it when it is no worse in the router's first six goals, adds no crossing, does not run through the space inside a self loop, ends at least 18 px from another end on the same side of a node (the distance below which the drawing spreads ends), runs no nearer than 8 px beside another line (16 px beside a line between the same two nodes, TBR), and keeps its 16 px at both ends. Labels are placed after the lines: no more labels than before SHALL touch another line, the label of a self loop SHALL stay beside its loop, and a route that breaks this SHALL be given up. A tree of lines that share a stem, a self loop and an end that is fixed (a port, a pin, a lifeline, a row of the parts compartment) SHALL stay as they are. A diagram of more than 120 lines (TBR) SHALL keep the lines of the layout engine. Of two layouts that meet the bar with about the same crossings, the one with clearly fewer turns SHALL win (4 turns and a fifth, TBR), and fewer crossings SHALL win unless they cost more than 4 turns each (TBR). The router SHALL also compare a first route that has no fault with routes of fewer bends. */
+            @SpecRef { spec = "openspec/specs/diagram-layout/spec.md"; title = "Fewer turns in laid-out lines"; }
+            @Status { value = "implemented"; }
+            requirement <'DLY-21.1'> ALineWithNeedlessTurns {
+                doc /* WHEN a diagram is laid out and a line between two boxes that face each other runs with two turns where a straight line fits and meets all the rules above THEN the line is drawn straight, and the number of turns of the diagram is lower than the layout engine's routes had */
+                @SpecRef { spec = "openspec/specs/diagram-layout/spec.md"; title = "Fewer turns in laid-out lines: A line with needless turns"; }
+            }
+            requirement <'DLY-21.2'> TheSimplerRouteWouldCrossAnotherLine {
+                doc /* WHEN the only route with fewer turns for a line crosses a line that the first route does not cross THEN the line keeps its route */
+                @SpecRef { spec = "openspec/specs/diagram-layout/spec.md"; title = "Fewer turns in laid-out lines: The simpler route would cross another line"; }
+            }
+        }
+        requirement <'DLY-22'> RoutesDrawnByHandStay {
+            doc /* A line whose route the user drew by hand (a dragged segment, an added or moved bend, an end point moved to another place, or the same by a gesture of an agent) SHALL carry a mark in the diagram file, optional, so that older files stay valid and the released v0.14.0 opens a file with it. Auto layout, the layout and build tools, the line that follows a moved node, commands that only align or size nodes, and a drag that is cancelled or changes nothing SHALL NOT set the mark. Auto layout SHALL place the nodes as if no line were marked and SHALL take each marked route along to the new places of its two nodes: it leaves and enters on the same sides, with as many bends in the same order, and its legs keep their relation to the nodes. The line SHALL keep its route and its mark when the result meets the rules of the router (ends on the borders, through no node, setback, distance to nodes and parallel lines, no loop over itself), no worse than the user drew it; otherwise the layout SHALL draw the line again and take the mark away. Automatic lines SHALL keep their rules beside the kept lines, which they may cross. The same SHALL hold for the layout of a selection or a group, also for marked lines that join it to the rest. The message after a layout, the answer of `sysml_layout_diagram` and the note of `sysml_build_diagrams` SHALL say how many lines were kept and how many were drawn again, and when the kept lines bring more crossings or other problems, how many. Reset Route on a line SHALL remove its route and its mark; Undo SHALL give both back. */
+            @SpecRef { spec = "openspec/specs/diagram-layout/spec.md"; title = "Routes drawn by hand stay"; }
+            @Status { value = "implemented"; }
+            requirement <'DLY-22.1'> ALayoutKeepsARoute {
+                doc /* WHEN the user drags a segment of a line, adds a node to the diagram and runs Auto Layout, which moves the two nodes of that line apart THEN the line leaves and enters its nodes on the same sides with the same bends, it keeps its mark, and the message says that one line was kept */
+                @SpecRef { spec = "openspec/specs/diagram-layout/spec.md"; title = "Routes drawn by hand stay: A layout keeps a route"; }
+            }
+            requirement <'DLY-22.2'> ALayoutDrawsARouteAgain {
+                doc /* WHEN Auto Layout moves the two nodes of a marked line so that no route of its shape meets the rules THEN the line is routed again without the mark, and the message says that one line was drawn again */
+                @SpecRef { spec = "openspec/specs/diagram-layout/spec.md"; title = "Routes drawn by hand stay: A layout draws a route again"; }
+            }
+            requirement <'DLY-22.3'> ResetRoute {
+                doc /* WHEN the user resets the route of a marked line THEN the line is routed automatically and loses the mark, and Undo gives back the route and the mark */
+                @SpecRef { spec = "openspec/specs/diagram-layout/spec.md"; title = "Routes drawn by hand stay: Reset Route"; }
             }
         }
         requirement <'DLY-09'> DiagramList {
@@ -277,6 +307,11 @@ package ReqDiagramLayout {
     satisfy DiagramLayoutCapability::PositionsPlacedByHandAreKept by DiagramWebviewStructure::AutoLayout;
     satisfy DiagramLayoutCapability::PositionsPlacedByHandAreKept by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy DiagramLayoutCapability::LayoutAnswer by ExtensionHostDiagramStructure::DiagramAgentService;
+    satisfy DiagramLayoutCapability::FewerTurnsInLaidOutLines by DiagramWebviewStructure::AutoLayout;
+    satisfy DiagramLayoutCapability::FewerTurnsInLaidOutLines by DiagramWebviewStructure::EdgeRouting;
+    satisfy DiagramLayoutCapability::RoutesDrawnByHandStay by DiagramWebviewStructure::AutoLayout;
+    satisfy DiagramLayoutCapability::RoutesDrawnByHandStay by DiagramWebviewStructure::Renderer;
+    satisfy DiagramLayoutCapability::RoutesDrawnByHandStay by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy DiagramLayoutCapability::DiagramList by RustCoreStructure::DiagramList;
     satisfy DiagramLayoutCapability::BuildAllListedDiagrams by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy DiagramLayoutCapability::BuildAllListedDiagrams by CliStructure::DiagramListCommands;
@@ -298,12 +333,12 @@ package ReqDiagramLayout {
     satisfy DiagramLayoutCapability::SizeLimit by RustCoreStructure::DiagramList;
     satisfy DiagramLayoutCapability::SizeLimit by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy DiagramLayoutCapability::NodeSizeFollowsItsLines by DiagramWebviewStructure::AutoLayout;
-    // derived from 11 of 19 requirements (leaves of RustCore satisfy them); not a judgement of its own
-    satisfy DiagramLayoutCapability by RustCoreStructure::RustCore;
-    // derived from 10 of 19 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
-    satisfy DiagramLayoutCapability by ExtensionHostStructure::ExtensionHost;
-    // derived from 9 of 19 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
+    // derived from 11 of 21 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
     satisfy DiagramLayoutCapability by DiagramWebviewStructure::DiagramWebview;
-    // derived from 3 of 19 requirements (leaves of Cli satisfy them); not a judgement of its own
+    // derived from 11 of 21 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    satisfy DiagramLayoutCapability by ExtensionHostStructure::ExtensionHost;
+    // derived from 11 of 21 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy DiagramLayoutCapability by RustCoreStructure::RustCore;
+    // derived from 3 of 21 requirements (leaves of Cli satisfy them); not a judgement of its own
     satisfy DiagramLayoutCapability by CliStructure::Cli;
 }

@@ -1,0 +1,72 @@
+{
+ "n10": {
+  "documentation": "Commands that set up a project and format it.",
+  "kind": "item def",
+  "name": "VsCodeProjectCommands",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeProjectCommands"
+ },
+ "n11": {
+  "documentation": "Commands that open the requirements editor and its tables and that add libraries and generate the DoDAF document.",
+  "kind": "item def",
+  "name": "VsCodeRequirementsAndDodafCommands",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeRequirementsAndDodafCommands"
+ },
+ "n2": {
+  "documentation": "Commands that change the model from the Model tree or the command palette.",
+  "kind": "item def",
+  "name": "VsCodeModelEditCommands",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeModelEditCommands"
+ },
+ "n3": {
+  "documentation": "Commands of the Model tree and its search: files, folders, libraries, navigation and search.",
+  "kind": "item def",
+  "name": "VsCodeTreeCommands",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeTreeCommands"
+ },
+ "n4": {
+  "documentation": "Commands that create, open, navigate, save and build diagrams, and that act on the model from the open diagram.",
+  "kind": "item def",
+  "name": "VsCodeDiagramFileCommands",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeDiagramFileCommands"
+ },
+ "n5": {
+  "documentation": "Commands that switch parts of the diagram view on and off.",
+  "kind": "item def",
+  "name": "VsCodeDiagramViewCommands",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeDiagramViewCommands"
+ },
+ "n6": {
+  "documentation": "Commands that style nodes and decide which nodes and members the diagram shows.",
+  "kind": "item def",
+  "name": "VsCodeDiagramVisibilityCommands",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeDiagramVisibilityCommands"
+ },
+ "n7": {
+  "documentation": "Commands that group nodes for layout, select alike nodes and copy and paste nodes.",
+  "kind": "item def",
+  "name": "VsCodeDiagramGroupCommands",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeDiagramGroupCommands"
+ },
+ "n8": {
+  "documentation": "Commands that align, distribute, arrange and resize the selected nodes.",
+  "kind": "item def",
+  "name": "VsCodeDiagramAlignCommands",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeDiagramAlignCommands"
+ },
+ "n9": {
+  "documentation": "Commands that save, apply, clear and delete a named view of a diagram.",
+  "kind": "item def",
+  "name": "VsCodeDiagramAspectCommands",
+  "owner": "SurfaceVscode",
+  "qualifiedName": "SurfaceVscode::VsCodeDiagramAspectCommands"
+ }
+}

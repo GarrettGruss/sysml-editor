@@ -1,0 +1,307 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "panelStateCalls",
+   "points": [
+    {
+     "x": 309,
+     "y": 149
+    },
+    {
+     "x": 509,
+     "y": 149
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "panelViewModelCalls",
+   "points": [
+    {
+     "x": 309,
+     "y": 162
+    },
+    {
+     "x": 493,
+     "y": 162
+    },
+    {
+     "x": 493,
+     "y": 232
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "stateViewModelCalls",
+   "points": [
+    {
+     "x": 647.75,
+     "y": 172
+    },
+    {
+     "x": 647.75,
+     "y": 232
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "interface",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e4",
+   "label": "panelNavigationCalls",
+   "points": [
+    {
+     "x": 117.25,
+     "y": 172
+    },
+    {
+     "x": 117.25,
+     "y": 232
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e5",
+   "label": "navigationStateCalls",
+   "points": [
+    {
+     "x": 304,
+     "y": 255
+    },
+    {
+     "x": 406.5,
+     "y": 255
+    },
+    {
+     "x": 406.5,
+     "y": 170
+    },
+    {
+     "x": 509,
+     "y": 170
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e6",
+   "label": "panelFileIoCalls",
+   "points": [
+    {
+     "x": 50,
+     "y": 149
+    },
+    {
+     "x": 34,
+     "y": 149
+    },
+    {
+     "x": 34,
+     "y": 361
+    },
+    {
+     "x": 85,
+     "y": 361
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How does the editor panel open a diagram, keep its state and send the page what to draw?\nThe code of the leaves is in: Code ownership: Diagram editor: Diagram editor panel, Diagram file IO, Diagram layout commands and Diagram navigation; Code ownership: Diagram editor: Diagram commands, Diagram state, Diagram view model and Diagram agent service.",
+  "title": "Diagram editor: Opening and drawing a diagram"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The host side of the diagram editor: the custom editor for diagram files and its commands, the state of each open diagram, the view model sent to the page, the tools for agents and the diagram lint.",
+   "geometry": {
+    "h": 374,
+    "w": 736,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "DiagramEditor",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The host side of the diagram editor: the custom editor for diagram files and its commands, the state of each open diagram, the view model sent to the page, the tools for agents and the diagram lint.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramEditor",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 259,
+    "x": 30,
+    "y": 106
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "diagramEditorPanel : DiagramEditorPanel",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramEditorPanel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramEditorPanel",
+    "type": "DiagramEditorPanel"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 189,
+    "x": 65,
+    "y": 318
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "diagramFileIo : DiagramFileIo",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramFileIo",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramFileIo",
+    "type": "DiagramFileIo"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 249,
+    "x": 35,
+    "y": 212
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "diagramNavigation : DiagramNavigation",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramNavigation",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramNavigation",
+    "type": "DiagramNavigation"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 185,
+    "x": 489,
+    "y": 106
+   },
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "diagramState : DiagramState",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramState",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramState",
+    "type": "DiagramState"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 249,
+    "x": 457,
+    "y": 212
+   },
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "diagramViewModel : DiagramViewModel",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramViewModel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramViewModel",
+    "type": "DiagramViewModel"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "ExtensionHostDiagramStructure::DiagramEditor"
+}

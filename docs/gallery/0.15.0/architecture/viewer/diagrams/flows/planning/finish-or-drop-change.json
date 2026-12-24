@@ -1,0 +1,742 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 238
+    },
+    {
+     "x": 168,
+     "y": 238
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e10",
+   "points": [
+    {
+     "x": 1179,
+     "y": 648
+    },
+    {
+     "x": 1373,
+     "y": 648
+    },
+    {
+     "x": 1373,
+     "y": 704
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e11",
+   "points": [
+    {
+     "x": 1245,
+     "y": 740
+    },
+    {
+     "x": 53,
+     "y": 740
+    },
+    {
+     "x": 53,
+     "y": 603
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e2",
+   "points": [
+    {
+     "x": 293,
+     "y": 288
+    },
+    {
+     "x": 293,
+     "y": 352
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "runPhysicalCheck : CommandArguments",
+   "points": [
+    {
+     "x": 422,
+     "y": 402
+    },
+    {
+     "x": 558,
+     "y": 402
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 815,
+     "y": 402
+    },
+    {
+     "x": 912,
+     "y": 402
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "points": [
+    {
+     "x": 1185,
+     "y": 402
+    },
+    {
+     "x": 1251,
+     "y": 402
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "points": [
+    {
+     "x": 1373,
+     "y": 452
+    },
+    {
+     "x": 1373,
+     "y": 570
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "label": "[workIsDropped]",
+   "points": [
+    {
+     "x": 1393,
+     "y": 590
+    },
+    {
+     "x": 1412,
+     "y": 590
+    },
+    {
+     "x": 1412,
+     "y": 500
+    },
+    {
+     "x": 444,
+     "y": 500
+    },
+    {
+     "x": 444,
+     "y": 556
+    },
+    {
+     "x": 423,
+     "y": 556
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "label": "[not workIsDropped]",
+   "points": [
+    {
+     "x": 1353,
+     "y": 590
+    },
+    {
+     "x": 1252,
+     "y": 590
+    },
+    {
+     "x": 1252,
+     "y": 684
+    },
+    {
+     "x": 84,
+     "y": 684
+    },
+    {
+     "x": 84,
+     "y": 590
+    },
+    {
+     "x": 66,
+     "y": 590
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e9",
+   "points": [
+    {
+     "x": 423,
+     "y": 590
+    },
+    {
+     "x": 919,
+     "y": 590
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n8"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "After the approval the agent builds the change with its tests in the same or in later pull requests, and finishes it: status done, a satisfying part, a method for each scenario.  Work that is dropped is undone with git and the model gets its earlier text back.",
+  "title": "Flow: Finish or drop change"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent writes code and tests, then in the pull request that makes a requirement true changes its status to done, removes its issue, links the part that satisfies it and names the method of each scenario with the test. The physical check proves that the part has code and the planning check proves the evidence. Work that is dropped before the merge ends with its pull request closed. After the merge it can still be dropped: one pull request reverts it with git, the decision record gets the status dropped and the planning check passes on the earlier text.",
+   "geometry": {
+    "h": 828,
+    "w": 1531,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "FinishOrDropChangeFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The agent writes code and tests, then in the pull request that makes a requirement true changes its status to done, removes its issue, links the part that satisfies it and names the method of each scenario with the test. The physical check proves that the part has code and the planning check proves the evidence. Work that is dropped before the merge ends with its pull request closed. After the merge it can still be dropped: one pull request reverts it with git, the decision record gets the status dropped and the planning check passes on the earlier text.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "FinishOrDropChangeFlow",
+    "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The pull request with the revert is merged; the model never shows the dropped work as in force.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 1225,
+    "y": 684
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "mergeRevert",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowPlanning::FinishOrDropChangeFlow::gitHub",
+    "path": "gitHub",
+    "type": "GitHub"
+   },
+   "props": {
+    "documentation": "The pull request with the revert is merged; the model never shows the dropped work as in force.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "mergeRevert",
+    "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow::gitHub::mergeRevert"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 208
+   },
+   "id": "n11",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 557
+   },
+   "id": "n12",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1333,
+    "y": 550
+   },
+   "id": "n2",
+   "label": "dropVerdict",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "dropVerdict",
+    "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow::dropVerdict"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "After the approval the agent marks the decision record accepted and an approved design done, then writes the code and its tests, in the same pull request or one step in each; when the proposal proves wrong it first changes the SysML and asks again, and never narrows a requirement in silence.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 148,
+    "y": 168
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "buildWithTests",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowPlanning::FinishOrDropChangeFlow::aiAgent",
+    "path": "aiAgent",
+    "type": "AiAgent"
+   },
+   "props": {
+    "documentation": "After the approval the agent marks the decision record accepted and an approved design done, then writes the code and its tests, in the same pull request or one step in each; when the proposal proves wrong it first changes the SysML and asks again, and never narrows a requirement in silence.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "buildWithTests",
+    "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow::aiAgent::buildWithTests"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent sets the status done, removes the issue, links the satisfying part with sysml relate, and gives each scenario its method and, for a test, the file and the name of the test.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 144,
+    "y": 332
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "markDone",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowPlanning::FinishOrDropChangeFlow::aiAgent",
+    "path": "aiAgent",
+    "type": "AiAgent"
+   },
+   "props": {
+    "documentation": "The agent sets the status done, removes the issue, links the satisfying part with sysml relate, and gives each scenario its method and, for a test, the file and the name of the test.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "markDone",
+    "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow::aiAgent::markDone"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "For work that is dropped the agent reverts the merge with git revert, so that each open requirement of the issue has its earlier text back or is deleted if it was new, sets the decision record to dropped with the reason and retires the new numbers.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 144,
+    "y": 520
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "revertWork",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowPlanning::FinishOrDropChangeFlow::aiAgent",
+    "path": "aiAgent",
+    "type": "AiAgent"
+   },
+   "props": {
+    "documentation": "For work that is dropped the agent reverts the merge with git revert, so that each open requirement of the issue has its earlier text back or is deleted if it was new, sets the decision record to dropped with the reason and retires the new numbers.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "revertWork",
+    "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow::aiAgent::revertWork"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "sysml physical check proves that the part that satisfies the requirement owns code, and reports a planned function that has an allocation.",
+   "geometry": {
+    "h": 148,
+    "w": 257,
+    "x": 538,
+    "y": 308
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "checkPhysical : CheckPhysicalCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowPlanning::FinishOrDropChangeFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "sysml physical check proves that the part that satisfies the requirement owns code, and reports a planned function that has an allocation.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkPhysical",
+    "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow::cli::checkPhysical",
+    "type": "FnCli::Physical::CheckPhysicalCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The workflow runs plan.py check against the base of the pull request: done without a satisfying part, a scenario without a method or a test that does not exist is an error, and so is an open requirement that lost its status without evidence.",
+   "geometry": {
+    "h": 148,
+    "w": 273,
+    "x": 892,
+    "y": 308
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "checkEvidenceInCi : RunPlanningCheckInCi",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowPlanning::FinishOrDropChangeFlow::buildRelease",
+    "path": "buildRelease",
+    "type": "BuildRelease"
+   },
+   "props": {
+    "documentation": "The workflow runs plan.py check against the base of the pull request: done without a satisfying part, a scenario without a method or a test that does not exist is an error, and so is an open requirement that lost its status without evidence.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkEvidenceInCi",
+    "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow::buildRelease::checkEvidenceInCi",
+    "type": "FnBuildRelease::Pipelines::RunPlanningCheckInCi"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The same check passes on the reverted text, because dropped work gets its earlier text back and needs no status; a text that goes back to one in the history of the file is found there.",
+   "geometry": {
+    "h": 148,
+    "w": 260,
+    "x": 899,
+    "y": 496
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "checkRevertInCi : RunPlanningCheckInCi",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowPlanning::FinishOrDropChangeFlow::buildRelease",
+    "path": "buildRelease",
+    "type": "BuildRelease"
+   },
+   "props": {
+    "documentation": "The same check passes on the reverted text, because dropped work gets its earlier text back and needs no status; a text that goes back to one in the history of the file is found there.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkRevertInCi",
+    "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow::buildRelease::checkRevertInCi",
+    "type": "FnBuildRelease::Pipelines::RunPlanningCheckInCi"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The pull request is merged into the deploy branch; the issue is closed when no open requirement names it.",
+   "geometry": {
+    "h": 100,
+    "w": 244,
+    "x": 1231,
+    "y": 332
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "mergeChange",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowPlanning::FinishOrDropChangeFlow::gitHub",
+    "path": "gitHub",
+    "type": "GitHub"
+   },
+   "props": {
+    "documentation": "The pull request is merged into the deploy branch; the issue is closed when no open requirement names it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "mergeChange",
+    "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow::gitHub::mergeChange"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:commandArguments",
+   "inherited": {
+    "from": "FnCli::Physical::CheckPhysicalCommand"
+   },
+   "label": "commandArguments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Physical::CheckPhysicalCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "commandArguments",
+    "qualifiedName": "FnCli::Physical::CheckPhysicalCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in commandArguments : CommandArguments (inherited from CheckPhysicalCommand)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Physical::CheckPhysicalCommand"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Physical::CheckPhysicalCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Physical::CheckPhysicalCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliCommandOutcome : CliCommandOutcome (inherited from CheckPhysicalCommand)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:planningRun",
+   "inherited": {
+    "from": "FnBuildRelease::Pipelines::RunPlanningCheckInCi"
+   },
+   "label": "planningRun",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningRun",
+    "type": "PlanningRun"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planningRun",
+    "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningRun",
+    "type": "PlanningRun"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out planningRun : PlanningRun (inherited from RunPlanningCheckInCi)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:planningVerdict",
+   "inherited": {
+    "from": "FnBuildRelease::Pipelines::RunPlanningCheckInCi"
+   },
+   "label": "planningVerdict",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningVerdict",
+    "type": "PlanningVerdict"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planningVerdict",
+    "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningVerdict",
+    "type": "PlanningVerdict"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in planningVerdict : PlanningVerdict (inherited from RunPlanningCheckInCi)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:planningRun",
+   "inherited": {
+    "from": "FnBuildRelease::Pipelines::RunPlanningCheckInCi"
+   },
+   "label": "planningRun",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningRun",
+    "type": "PlanningRun"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planningRun",
+    "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningRun",
+    "type": "PlanningRun"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out planningRun : PlanningRun (inherited from RunPlanningCheckInCi)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:planningVerdict",
+   "inherited": {
+    "from": "FnBuildRelease::Pipelines::RunPlanningCheckInCi"
+   },
+   "label": "planningVerdict",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningVerdict",
+    "type": "PlanningVerdict"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planningVerdict",
+    "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningVerdict",
+    "type": "PlanningVerdict"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in planningVerdict : PlanningVerdict (inherited from RunPlanningCheckInCi)"
+  }
+ ],
+ "root": "FlowPlanning::FinishOrDropChangeFlow",
+ "swimlanes": true
+}

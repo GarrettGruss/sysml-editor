@@ -1,0 +1,151 @@
+{
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PhysicalRun"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PHM-08> PhysicalInit"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ManifestCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PHM-08> PhysicalInit"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PhysicalRun"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PHM-09> PhysicalTableToComplete"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PhysicalConfig"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PHM-09> PhysicalTableToComplete"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "`sysml physical init` SHALL write `[physical]` with the languages (Rust, TypeScript, Python) and the source folders found in the git repository of the project, and the library `physical/Physical.sysml`, so that `sysml physical extract` works without editing the table.",
+  "kind": "requirement",
+  "name": "PhysicalInit",
+  "owner": "ReqPhysicalModel::PhysicalModelCapability",
+  "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::PhysicalInit",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ManifestCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PhysicalRun"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Where no source code is found, `sysml physical init` and `sysml init --with physical` SHALL write a valid `[physical]` table with `languages = []` and comments that say so, what the settings mean and how to fill them in later. The home folder, and a folder without git that has more than 50,000 entries (TBR), SHALL NOT be searched. With such a table `sysml check` SHALL give a hint, and `sysml physical extract` SHALL exit 2 and name `languages`.",
+  "kind": "requirement",
+  "name": "PhysicalTableToComplete",
+  "owner": "ReqPhysicalModel::PhysicalModelCapability",
+  "qualifiedName": "ReqPhysicalModel::PhysicalModelCapability::PhysicalTableToComplete",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PhysicalConfig"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PhysicalRun"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "init (of a project and of an extension), add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project.",
+  "kind": "part def",
+  "name": "ManifestCommands",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::ManifestCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PHM-08> PhysicalInit"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The [physical] table of sysml.toml, the embedded metadata library and the crate's module list.",
+  "kind": "part def",
+  "name": "PhysicalConfig",
+  "owner": "SysmlPhysicalStructure",
+  "qualifiedName": "SysmlPhysicalStructure::PhysicalConfig",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PHM-09> PhysicalTableToComplete"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The operations behind extract, allocate and check and the matching agent tools.",
+  "kind": "part def",
+  "name": "PhysicalRun",
+  "owner": "SysmlPhysicalStructure",
+  "qualifiedName": "SysmlPhysicalStructure::PhysicalRun",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PHM-08> PhysicalInit"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PHM-09> PhysicalTableToComplete"
+   }
+  ]
+ }
+}

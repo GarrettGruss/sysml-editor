@@ -67,7 +67,7 @@ describe("verification matrix", () => {
 
   test("the summary counts each status and filters show only those rows", async () => {
     const m = matrix(await setup());
-    expect(m.summary).toEqual({ total: 9, covered: 4, noVerification: 4, notSatisfied: 1, partlySatisfied: 0, percentCovered: 44 });
+    expect(m.summary).toEqual({ total: 9, covered: 4, noVerification: 4, noMethod: 0, open: 0, notSatisfied: 1, partlySatisfied: 0, percentCovered: 44 });
     expect(filterRows(m.rows, "no verification").map((r) => r.id)).toEqual(["MFRD", "MFRQ03", "SYS1", "S1"]);
     expect(filterRows(m.rows, "not satisfied").map((r) => r.id)).toEqual(["S2"]);
     expect(filterRows(m.rows, "gaps").every((r) => r.kind === "requirement" && r.status !== "covered")).toBe(true);
@@ -118,6 +118,51 @@ describe("verification matrix", () => {
     const r = buildMatrix(ix2, ix2.findByQualifiedName("P")[0]!, () => true).rows[0]!;
     expect(r.usages).toEqual({ satisfied: 2, total: 2 });
     expect(r.status).toBe("no verification");
+  });
+
+  test("a usage counts the verification of its definition unless it adds a claim of its own (#1054)", async () => {
+    const ix = await setup(`package P {
+      requirement def D { attribute level : ScalarValues::Integer; }
+      requirement <'U1'> u1 : D;
+      requirement <'U2'> u2 : D { doc /* its own text */ }
+      requirement <'U3'> u3 : D { attribute :>> level = 3; }
+      requirement <'U4'> u4 : D { require constraint { true } }
+      requirement <'U5'> u5 : D { }
+      requirement def E;
+      requirement <'U6'> u6 : E;
+      part p { satisfy u1; satisfy u2; satisfy u3; satisfy u4; satisfy u5; satisfy u6; }
+      verification def V { objective { verify D; } }
+      verification def W { objective { verify u5; } }
+      constraint def C;
+      requirement <'U7'> u7 : D { require C; }
+      requirement <'U8'> u8 : D { requirement <'U81'> sub; }
+      requirement <'U9'> u9 :>> u2 : D;
+      requirement <'U10'> u10 : D { subject s; }
+      requirement def M { verification m { @VerificationCases::VerificationMethod { kind = VerificationCases::VerificationMethodKind::test; } objective { verify M; } } }
+      requirement <'U11'> u11 : M;
+      requirement def N { verification n { objective { verify N; } } verification n2 { @VerificationCases::VerificationMethod { kind = VerificationCases::VerificationMethodKind::test; } objective { verify N; } } }
+      requirement <'U12'> u12 : N;
+      part p2 { satisfy u7; satisfy u8; satisfy u9; satisfy u10; satisfy u11; satisfy u12; }
+    }`);
+    const m = buildMatrix(ix, ix.findByQualifiedName("P")[0]!, () => true);
+    const by = (id: string) => m.rows.find((r) => r.id === id)!;
+    const verified = (id: string) => by(id).verifiedBy.map((l) => [l.label, l.via ?? null]);
+    // no content of its own: the verification of the definition counts
+    expect(verified("U1")).toEqual([["V", "D"]]);
+    expect(by("U1").status).toBe("no method");
+    // its own text, attribute value or constraint: a different claim, not verified
+    for (const id of ["U2", "U3", "U4", "U7", "U8", "U81", "U9"]) {
+      expect(verified(id)).toEqual([]);
+      expect(by(id).status).toBe("no verification");
+    }
+    // a subject alone is no claim; a scenario inside the definition counts, and each needs a method
+    expect(verified("U10")).toEqual([["V", "D"]]);
+    expect([verified("U11"), by("U11").status]).toEqual([[["m", "M"]], "covered"]);
+    expect([verified("U12"), by("U12").status]).toEqual([[["n", "N"], ["n2", "N"]], "no method"]);
+    // its own verify wins over the definition's
+    expect(verified("U5")).toEqual([["W", null]]);
+    // a definition nobody verifies gives nothing
+    expect(verified("U6")).toEqual([]);
   });
 
   test("VerificationMethod is read in every form, through specializations, and not from comments", { timeout: 60000 }, async () => {
@@ -219,5 +264,61 @@ describe("NASA SE library", () => {
     const m = buildMatrix(ix, ix.findByQualifiedName("M")[0]!, () => true);
     expect(m.attributeColumns).toEqual(["successCriteria", "facility", "phase", "acceptanceRequirement", "preflightAcceptance", "performingOrganization"]);
     expect(m.rows[0]!.attributes).toEqual({ successCriteria: "95% within 60 s", phase: "NasaSE::VerificationPhase::qualification" });
+  });
+});
+
+describe("status no method (D274)", () => {
+  const SRC = `package Cli {
+    part def Impl; part impl : Impl;
+    requirement <'A'> a { verification <'A.1'> a1 { @VerificationMethod { kind = VerificationMethodKind::test; } objective { verify a; } } }
+    requirement <'B'> b { verification <'B.1'> b1 { objective { verify b; } } }
+    verification def Insp { @VerificationMethod { kind = VerificationMethodKind::inspect; } }
+    requirement <'C'> c;
+    verification <'C.1'> c1 : Insp { objective { verify c; } }
+    requirement <'D'> d { verification <'D.1'> d1 { objective { verify d; } } }
+    satisfy a by impl; satisfy b by impl; satisfy c by impl;
+  }`;
+  test("a satisfied requirement whose cases name no method is a gap; the definition of a case counts", async () => {
+    const ix = await setup(SRC);
+    const m = buildMatrix(ix, ix.findByQualifiedName("Cli")[0]!, () => true);
+    const status = (id: string) => m.rows.find((r) => r.id === id)!.status;
+    expect([status("A"), status("B"), status("C"), status("D")]).toEqual(["covered", "no method", "covered", "not satisfied"]);
+    expect(m.summary).toMatchObject({ covered: 2, noMethod: 1, notSatisfied: 1 });
+    expect(filterRows(m.rows, "no method").map((r) => r.id)).toEqual(["B"]);
+    expect(filterRows(m.rows, "gaps").map((r) => r.id)).toEqual(["B", "D"]);
+    expect(traceLine(m.rows.find((r) => r.id === "B")!)).toBe("Satisfied by: impl · Verification method missing");
+    // A case inside is shown as a scenario and not named again, as in the export.
+    expect(traceLine(m.rows.find((r) => r.id === "A")!)).toBe("Satisfied by: impl");
+    expect(traceLine(m.rows.find((r) => r.id === "C")!)).toBe("Satisfied by: impl · Verified by: c1");
+  });
+
+  // The same model and statuses as in `matrix_needs_a_method_on_every_scenario` (tools_service.rs).
+  const RULE = `package Cli {
+    part def Impl; part impl : Impl;
+    requirement <'TWO'> two {
+      verification t1 { @VerificationMethod { kind = VerificationMethodKind::test; } objective { verify two; } }
+      verification t2 { objective { verify two; } }
+    }
+    requirement <'MIX'> mix {
+      verification m1 { objective { verify mix; } }
+      requirement <'KID'> kid;
+    }
+    requirement <'OUT'> outer;
+    requirement <'BARE'> bare;
+    requirement <'LOOSE'> loose { verification l1; }
+    verification e1 { @VerificationMethod { kind = VerificationMethodKind::demo; } objective { verify mix; verify outer; verify loose; } }
+    verification e2 { objective { verify outer; verify bare; } }
+    satisfy two by impl; satisfy mix by impl; satisfy outer by impl; satisfy bare by impl; satisfy loose by impl;
+  }`;
+  test("every scenario needs a method; of the cases elsewhere one is enough", async () => {
+    const ix = await setup(RULE);
+    const m = buildMatrix(ix, ix.findByQualifiedName("Cli")[0]!, () => true);
+    expect(m.rows.map((r) => [r.id, r.status])).toEqual([["TWO", "no method"], ["MIX", "no method"], ["KID", "no method"], ["OUT", "covered"], ["BARE", "no method"], ["LOOSE", "no method"]]);
+    const line = (id: string) => traceLine(m.rows.find((r) => r.id === id)!);
+    expect(line("TWO")).toBe("Satisfied by: impl · Verification method missing");
+    expect(line("MIX")).toBe("Satisfied by: impl · Verified by: e1 · Verification method missing");
+    // The case stands inside the parent, not here: it is named.
+    expect(line("KID")).toContain("Verified by: m1 (via MIX mix), e1 (via MIX mix)");
+    expect(line("OUT")).toBe("Satisfied by: impl · Verified by: e1, e2");
   });
 });

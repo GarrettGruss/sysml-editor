@@ -1,0 +1,151 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DDC> DodafDocumentCapability"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DLB> DodafLibraryCapability"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DTB> DodafTablesCapability"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<RQE> RequirementsEditorCapability"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface.",
+  "kind": "part def",
+  "name": "ExtensionHost",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DDC> DodafDocumentCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DLB> DodafLibraryCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DTB> DodafTablesCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<RQE> RequirementsEditorCapability"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Generation of the DoDAF 2.02 architecture description document from the model.",
+  "kind": "requirement",
+  "name": "DodafDocumentCapability",
+  "owner": "ReqDodafDocument",
+  "qualifiedName": "ReqDodafDocument::DodafDocumentCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ExtensionHost"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The library of SysML v2 definitions used to tag model elements for DoDAF views.",
+  "kind": "requirement",
+  "name": "DodafLibraryCapability",
+  "owner": "ReqDodafLibrary",
+  "qualifiedName": "ReqDodafLibrary::DodafLibraryCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ExtensionHost"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The tabular DoDAF views derived from the tagged model.",
+  "kind": "requirement",
+  "name": "DodafTablesCapability",
+  "owner": "ReqDodafTables",
+  "qualifiedName": "ReqDodafTables::DodafTablesCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ExtensionHost"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The requirements document and verification matrix editor.",
+  "kind": "requirement",
+  "name": "RequirementsEditorCapability",
+  "owner": "ReqRequirementsEditor",
+  "qualifiedName": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ExtensionHost"
+   }
+  ]
+ }
+}

@@ -166,6 +166,14 @@ export function noteExternalChange(state: DiagramState, diskText: string): Exter
   return "conflict";
 }
 
+/**
+ * The text of a diagram file that is back as it was, with the model edits (`owed`) that could not be written while it was gone; pending
+ * layout is not in it, as with `forceChange`. Undefined when nothing changes.
+ */
+export function owedText(state: DiagramState, owed: readonly ((doc: DiagramDocument) => DiagramDocument)[]): string | undefined {
+  return forceOnText(state.disk, (d) => owed.reduce((x, fn) => fn(x), d));
+}
+
 export type SaveDecision = "write" | "conflict" | "unparsed";
 
 /** `diskText` is the current file content, or undefined when the file does not exist. */

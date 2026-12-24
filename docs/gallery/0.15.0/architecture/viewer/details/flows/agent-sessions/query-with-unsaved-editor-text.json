@@ -1,0 +1,638 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "typeQuery"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "unsavedTexts : ToolResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "listUnsavedDocuments : ReportUnsavedText"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askLiveServer : CallLiveServerOnce"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "textsBackToCommand : ToolResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askLiveServer : CallLiveServerOnce"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "loadFilesAndUnsavedText : LoadWorkspaceFromDisk"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "askIndex : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "loadFilesAndUnsavedText : LoadWorkspaceFromDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "indexModel : IndexWorkspace"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "elements : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "indexModel : IndexWorkspace"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "printMatches : WrapInEnvelope"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession flow",
+  "name": "matchesOutput : Envelope",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "printMatches : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readMatches"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession flow",
+  "name": "exitFour : Envelope",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "printServerProblem : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readMatches"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readMatches"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "typedQuery : CommandArguments",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "typeQuery"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runQuery : QueryElements"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runQuery : QueryElements"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "findLiveServer : RouteToLiveServer"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "findLiveServer : RouteToLiveServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "liveServerFound"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "name": "[not serverChoiceIsClear]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "liveServerFound"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "printServerProblem : WrapInEnvelope"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "name": "[serverChoiceIsClear and serverIsLive]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "liveServerFound"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askForUnsavedText : ReadUnsavedEditorText"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[serverChoiceIsClear and not serverIsLive]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "liveServerFound"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "loadFilesAndUnsavedText : LoadWorkspaceFromDisk"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "askUnsaved : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askForUnsavedText : ReadUnsavedEditorText"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askLiveServer : CallLiveServerOnce"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession flow",
+  "name": "unsavedQuestion : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askLiveServer : CallLiveServerOnce"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "listUnsavedDocuments : ReportUnsavedText"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "sysml query and sysml validate look for the live server of the folder. When one answers they ask it which open documents have unsaved edits and read those texts over the files; without a server they read the files alone. Several servers and no choice (--pid), a server that runs but does not answer within 5 seconds of waiting, or one that does not answer the question within 10 seconds, end with exit code 4. (sysml check does not do this: it reads only the disk.)",
+  "kind": "action def",
+  "name": "QueryWithUnsavedEditorTextFlow",
+  "owner": "FlowAgentSessions",
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow"
+ },
+ "n10": {
+  "documentation": "The command says which servers match, or that the server runs but did not answer, and exits with 4; no file is read instead.",
+  "kind": "perform",
+  "name": "printServerProblem",
+  "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli",
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli::printServerProblem",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "liveServerFound"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readMatches"
+   }
+  ],
+  "type": "FnCli::Commands::WrapInEnvelope"
+ },
+ "n11": {
+  "documentation": "The socket code sends the question sysml/unsaved to the server and waits up to 10 seconds.",
+  "kind": "perform",
+  "name": "askLiveServer",
+  "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::mcpServer",
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::mcpServer::askLiveServer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askForUnsavedText : ReadUnsavedEditorText"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "listUnsavedDocuments : ReportUnsavedText"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "listUnsavedDocuments : ReportUnsavedText"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "loadFilesAndUnsavedText : LoadWorkspaceFromDisk"
+   }
+  ],
+  "type": "FnMcpServer::Bridging::CallLiveServerOnce"
+ },
+ "n12": {
+  "documentation": "The server answers the path and text of each open document with unsaved edits.",
+  "kind": "perform",
+  "name": "listUnsavedDocuments",
+  "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::languageServer",
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::languageServer::listUnsavedDocuments",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askLiveServer : CallLiveServerOnce"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "askLiveServer : CallLiveServerOnce"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::ReportUnsavedText"
+ },
+ "n13": {
+  "documentation": "The core indexes the files with the unsaved texts and answers the query.",
+  "kind": "perform",
+  "name": "indexModel",
+  "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::rustCore",
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::rustCore::indexModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "loadFilesAndUnsavedText : LoadWorkspaceFromDisk"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "printMatches : WrapInEnvelope"
+   }
+  ],
+  "type": "FnRustCore::Indexing::IndexWorkspace"
+ },
+ "n14": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "typeQuery"
+   }
+  ]
+ },
+ "n15": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readMatches"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "liveServerFound",
+  "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow",
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::liveServerFound",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "askForUnsavedText : ReadUnsavedEditorText"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "findLiveServer : RouteToLiveServer"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "loadFilesAndUnsavedText : LoadWorkspaceFromDisk"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "printServerProblem : WrapInEnvelope"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The agent types sysml query with a name pattern or a kind.",
+  "kind": "perform",
+  "name": "typeQuery",
+  "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::aiAgent",
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::aiAgent::typeQuery",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "runQuery : QueryElements"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The agent reads the matching elements with their SysML kind (for example part def) and their lines counted from 1, and a note that says which files were read from the editor.",
+  "kind": "perform",
+  "name": "readMatches",
+  "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::aiAgent",
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::aiAgent::readMatches",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "printMatches : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "printServerProblem : WrapInEnvelope"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The command takes the options and the folder.",
+  "kind": "perform",
+  "name": "runQuery",
+  "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli",
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli::runQuery",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "findLiveServer : RouteToLiveServer"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "typeQuery"
+   }
+  ],
+  "type": "FnCli::Verbs::QueryElements"
+ },
+ "n6": {
+  "documentation": "The command reads the discovery records of the folder and of the folders above it, drops the dead ones, waits up to 5 seconds for a server that answers late, and chooses the server.",
+  "kind": "perform",
+  "name": "findLiveServer",
+  "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli",
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli::findLiveServer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "liveServerFound"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "runQuery : QueryElements"
+   }
+  ],
+  "type": "FnCli::Access::RouteToLiveServer"
+ },
+ "n7": {
+  "documentation": "The command asks the server which open documents have unsaved edits.",
+  "kind": "perform",
+  "name": "askForUnsavedText",
+  "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli",
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli::askForUnsavedText",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "liveServerFound"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "askLiveServer : CallLiveServerOnce"
+   }
+  ],
+  "type": "FnCli::Verbs::ReadUnsavedEditorText"
+ },
+ "n8": {
+  "documentation": "The command reads the files and lays the unsaved texts over them; nothing is written.",
+  "kind": "perform",
+  "name": "loadFilesAndUnsavedText",
+  "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli",
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli::loadFilesAndUnsavedText",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "liveServerFound"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askLiveServer : CallLiveServerOnce"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "indexModel : IndexWorkspace"
+   }
+  ],
+  "type": "FnCli::Access::LoadWorkspaceFromDisk"
+ },
+ "n9": {
+  "documentation": "The command prints the matches with kind and lines, and the note (once, also about a server on the other side), as text or JSON.",
+  "kind": "perform",
+  "name": "printMatches",
+  "owner": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli",
+  "qualifiedName": "FlowAgentSessions::QueryWithUnsavedEditorTextFlow::cli::printMatches",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "indexModel : IndexWorkspace"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readMatches"
+   }
+  ],
+  "type": "FnCli::Commands::WrapInEnvelope"
+ },
+ "pin:n10:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n10:envelope": {
+  "kind": "item",
+  "name": "envelope",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+  "type": "Envelope"
+ },
+ "pin:n11:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::Bridging::CallLiveServerOnce",
+  "qualifiedName": "FnMcpServer::Bridging::CallLiveServerOnce::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n11:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::Bridging::CallLiveServerOnce",
+  "qualifiedName": "FnMcpServer::Bridging::CallLiveServerOnce::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n12:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::ReportUnsavedText",
+  "qualifiedName": "FnLanguageServer::Serving::ReportUnsavedText::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n12:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::ReportUnsavedText",
+  "qualifiedName": "FnLanguageServer::Serving::ReportUnsavedText::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n13:projectFileList": {
+  "kind": "item",
+  "name": "projectFileList",
+  "owner": "FnRustCore::Indexing::IndexWorkspace",
+  "qualifiedName": "FnRustCore::Indexing::IndexWorkspace::projectFileList",
+  "type": "ProjectFileList"
+ },
+ "pin:n5:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Verbs::QueryElements",
+  "qualifiedName": "FnCli::Verbs::QueryElements::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n5:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnCli::Verbs::QueryElements",
+  "qualifiedName": "FnCli::Verbs::QueryElements::commandArguments",
+  "type": "CommandArguments"
+ },
+ "pin:n7:cliLoadedWorkspace": {
+  "kind": "item",
+  "name": "cliLoadedWorkspace",
+  "owner": "FnCli::Verbs::ReadUnsavedEditorText",
+  "qualifiedName": "FnCli::Verbs::ReadUnsavedEditorText::cliLoadedWorkspace",
+  "type": "CliLoadedWorkspace"
+ },
+ "pin:n8:cliLoadedWorkspace": {
+  "kind": "item",
+  "name": "cliLoadedWorkspace",
+  "owner": "FnCli::Access::LoadWorkspaceFromDisk",
+  "qualifiedName": "FnCli::Access::LoadWorkspaceFromDisk::cliLoadedWorkspace",
+  "type": "CliLoadedWorkspace"
+ },
+ "pin:n9:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n9:envelope": {
+  "kind": "item",
+  "name": "envelope",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+  "type": "Envelope"
+ }
+}

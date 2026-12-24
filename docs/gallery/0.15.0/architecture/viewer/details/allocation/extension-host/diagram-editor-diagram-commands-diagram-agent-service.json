@@ -1,0 +1,446 @@
+{
+ "d:allocation:n2:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_agent_diagram_tools"
+   }
+  ]
+ },
+ "d:allocation:n2:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_agent_guards"
+   }
+  ]
+ },
+ "d:allocation:n2:n9": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramAgentService"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_build_diagrams"
+   }
+  ]
+ },
+ "d:allocation:n3:n10": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_commands"
+   }
+  ]
+ },
+ "d:allocation:n3:n14": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_new_diagram"
+   }
+  ]
+ },
+ "d:allocation:n3:n8": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_build_command"
+   }
+  ]
+ },
+ "d:allocation:n4:n11": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_create"
+   }
+  ]
+ },
+ "d:allocation:n4:n12": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_groups"
+   }
+  ]
+ },
+ "d:allocation:n4:n16": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_style"
+   }
+  ]
+ },
+ "d:allocation:n5:n13": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_lane_plan"
+   }
+  ]
+ },
+ "d:allocation:n5:n15": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_spoken"
+   }
+  ]
+ },
+ "d:allocation:n5:n17": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_diagram_view_model"
+   }
+  ]
+ },
+ "n10": {
+  "kind": "part",
+  "name": "src_diagram_commands",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_commands",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramCommands"
+   }
+  ]
+ },
+ "n11": {
+  "kind": "part",
+  "name": "src_diagram_create",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_create",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramState"
+   }
+  ]
+ },
+ "n12": {
+  "kind": "part",
+  "name": "src_diagram_groups",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_groups",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramState"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "part",
+  "name": "src_diagram_lane_plan",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_lane_plan",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramViewModel"
+   }
+  ]
+ },
+ "n14": {
+  "kind": "part",
+  "name": "src_diagram_new_diagram",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_new_diagram",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramCommands"
+   }
+  ]
+ },
+ "n15": {
+  "kind": "part",
+  "name": "src_diagram_spoken",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_spoken",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramViewModel"
+   }
+  ]
+ },
+ "n16": {
+  "kind": "part",
+  "name": "src_diagram_style",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_style",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramState"
+   }
+  ]
+ },
+ "n17": {
+  "kind": "part",
+  "name": "src_diagram_view_model",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_view_model",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramViewModel"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The diagram service for the agent tools in the open editor: the diagram tools that need the open editor (writes, images, the editor context), the render queue, the image size cap, the descriptions of diagrams and the build steps.",
+  "kind": "part def",
+  "name": "DiagramAgentService",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramAgentService",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_agent_diagram_tools"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_agent_guards"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_build_diagrams"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+  "kind": "part def",
+  "name": "DiagramCommands",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_build_command"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_commands"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_new_diagram"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+  "kind": "part def",
+  "name": "DiagramState",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramState",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_create"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_groups"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_style"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+  "kind": "part def",
+  "name": "DiagramViewModel",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_lane_plan"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_spoken"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_diagram_view_model"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "src_diagram_agent_diagram_tools",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_agent_diagram_tools",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramAgentService"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "src_diagram_agent_guards",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_agent_guards",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramAgentService"
+   }
+  ]
+ },
+ "n8": {
+  "kind": "part",
+  "name": "src_diagram_build_command",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_build_command",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramCommands"
+   }
+  ]
+ },
+ "n9": {
+  "kind": "part",
+  "name": "src_diagram_build_diagrams",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_diagram_build_diagrams",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DiagramAgentService"
+   }
+  ]
+ }
+}

@@ -1,0 +1,419 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqTextFirstAuthoring::TextFirstAuthoringCapability",
+  "sources": [
+    "logical/requirements/text-first-authoring.sysml",
+    "logical/structure/cli.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/mcp-server.sysml",
+    "logical/structure/rust-core-edit.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "ExtensionHostStructure::EditRequests",
+      "x": 753,
+      "y": 420,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "McpServerStructure::AgentGuides",
+      "x": 20,
+      "y": 280,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "McpServerStructure::AgentTools",
+      "x": 750,
+      "y": 280,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "RustCoreEditStructure::BatchApply",
+      "x": 20,
+      "y": 160,
+      "w": 258,
+      "h": 84
+    },
+    {
+      "id": "n14",
+      "ref": "RustCoreEditStructure::ToolDispatch",
+      "x": 22,
+      "y": 420,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "RustCoreStructure::CheckReport",
+      "x": 749,
+      "y": 160,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "RustCoreStructure::ElementIds",
+      "x": 764,
+      "y": 20,
+      "w": 242,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqTextFirstAuthoring::TextFirstAuthoringCapability::TextFirstForNewContent",
+      "x": 471,
+      "y": 420,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqTextFirstAuthoring::TextFirstAuthoringCapability::TransactionalApply",
+      "x": 470,
+      "y": 37,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqTextFirstAuthoring::TextFirstAuthoringCapability::RenameInText",
+      "x": 1198,
+      "y": 37,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqTextFirstAuthoring::TextFirstAuthoringCapability::ReloadOnDiskChange",
+      "x": 1202,
+      "y": 453,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqTextFirstAuthoring::TextFirstAuthoringCapability::DiskChangeNoticesDoNotDisturb",
+      "x": 1202,
+      "y": 297,
+      "w": 269,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "CliStructure::ModelVerbs",
+      "x": 22,
+      "y": 20,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "CliStructure::SkillsInstall",
+      "x": 46,
+      "y": 560,
+      "w": 233,
+      "h": 84
+    },
+    {
+      "id": "n9",
+      "ref": "ExtensionHostStructure::Activation",
+      "x": 756,
+      "y": 560,
+      "w": 254,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqTextFirstAuthoring",
+        "kind": "satisfy",
+        "ends": [
+          "TextFirstAuthoringCapability::TextFirstForNewContent",
+          "CliStructure::SkillsInstall"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 581
+        },
+        {
+          "x": 601,
+          "y": 581
+        },
+        {
+          "x": 601,
+          "y": 520
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqTextFirstAuthoring",
+        "kind": "satisfy",
+        "ends": [
+          "TextFirstAuthoringCapability::DiskChangeNoticesDoNotDisturb",
+          "ExtensionHostStructure::EditRequests"
+        ]
+      },
+      "source": "n10",
+      "target": "n6",
+      "points": [
+        {
+          "x": 1010,
+          "y": 436
+        },
+        {
+          "x": 1337,
+          "y": 436
+        },
+        {
+          "x": 1337,
+          "y": 397
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqTextFirstAuthoring",
+        "kind": "satisfy",
+        "ends": [
+          "TextFirstAuthoringCapability::DiskChangeNoticesDoNotDisturb",
+          "McpServerStructure::AgentTools"
+        ]
+      },
+      "source": "n12",
+      "target": "n6",
+      "points": [
+        {
+          "x": 1010,
+          "y": 330
+        },
+        {
+          "x": 1202,
+          "y": 330
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqTextFirstAuthoring",
+        "kind": "satisfy",
+        "ends": [
+          "TextFirstAuthoringCapability::TextFirstForNewContent",
+          "RustCoreEditStructure::ToolDispatch"
+        ]
+      },
+      "source": "n14",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 470
+        },
+        {
+          "x": 471,
+          "y": 470
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqTextFirstAuthoring",
+        "kind": "satisfy",
+        "ends": [
+          "TextFirstAuthoringCapability::TextFirstForNewContent",
+          "McpServerStructure::AgentGuides"
+        ]
+      },
+      "source": "n11",
+      "target": "n2",
+      "points": [
+        {
+          "x": 279,
+          "y": 330
+        },
+        {
+          "x": 601,
+          "y": 330
+        },
+        {
+          "x": 601,
+          "y": 420
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqTextFirstAuthoring",
+        "kind": "satisfy",
+        "ends": [
+          "TextFirstAuthoringCapability::TransactionalApply",
+          "RustCoreEditStructure::BatchApply"
+        ]
+      },
+      "source": "n13",
+      "target": "n3",
+      "points": [
+        {
+          "x": 278,
+          "y": 181
+        },
+        {
+          "x": 600,
+          "y": 181
+        },
+        {
+          "x": 600,
+          "y": 137
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqTextFirstAuthoring",
+        "kind": "satisfy",
+        "ends": [
+          "TextFirstAuthoringCapability::TransactionalApply",
+          "CliStructure::ModelVerbs"
+        ]
+      },
+      "source": "n7",
+      "target": "n3",
+      "points": [
+        {
+          "x": 278,
+          "y": 70
+        },
+        {
+          "x": 470,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqTextFirstAuthoring",
+        "kind": "satisfy",
+        "ends": [
+          "TextFirstAuthoringCapability::RenameInText",
+          "RustCoreStructure::CheckReport"
+        ]
+      },
+      "source": "n15",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1006,
+          "y": 210
+        },
+        {
+          "x": 1328,
+          "y": 210
+        },
+        {
+          "x": 1328,
+          "y": 137
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqTextFirstAuthoring",
+        "kind": "satisfy",
+        "ends": [
+          "TextFirstAuthoringCapability::RenameInText",
+          "RustCoreStructure::ElementIds"
+        ]
+      },
+      "source": "n16",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1006,
+          "y": 70
+        },
+        {
+          "x": 1198,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqTextFirstAuthoring",
+        "kind": "satisfy",
+        "ends": [
+          "TextFirstAuthoringCapability::ReloadOnDiskChange",
+          "ExtensionHostStructure::EditRequests"
+        ]
+      },
+      "source": "n10",
+      "target": "n5",
+      "points": [
+        {
+          "x": 1010,
+          "y": 487
+        },
+        {
+          "x": 1202,
+          "y": 487
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqTextFirstAuthoring",
+        "kind": "satisfy",
+        "ends": [
+          "TextFirstAuthoringCapability::ReloadOnDiskChange",
+          "ExtensionHostStructure::Activation"
+        ]
+      },
+      "source": "n9",
+      "target": "n5",
+      "points": [
+        {
+          "x": 1010,
+          "y": 610
+        },
+        {
+          "x": 1332,
+          "y": 610
+        },
+        {
+          "x": 1332,
+          "y": 553
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about text first authoring, and which parts do it?\nTFA: How agents write new model content as SysML text and verify it with `sysml check` and `sysml apply`, with the tools kept for refactors.",
+    "title": "Text first authoring"
+  }
+}

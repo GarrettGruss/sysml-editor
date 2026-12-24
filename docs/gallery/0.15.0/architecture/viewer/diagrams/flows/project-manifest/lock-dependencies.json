@@ -1,0 +1,1268 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 254
+    },
+    {
+     "x": 171,
+     "y": 254
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "succession",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e10",
+   "label": "[not onlyVerify]",
+   "points": [
+    {
+     "x": 1190,
+     "y": 890
+    },
+    {
+     "x": 1172,
+     "y": 890
+    },
+    {
+     "x": 1172,
+     "y": 950
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e11",
+   "label": "[onlyVerify]",
+   "points": [
+    {
+     "x": 1230,
+     "y": 890
+    },
+    {
+     "x": 1356,
+     "y": 890
+    },
+    {
+     "x": 1356,
+     "y": 1140
+    },
+    {
+     "x": 1334,
+     "y": 1140
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n15"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e12",
+   "points": [
+    {
+     "x": 1210,
+     "y": 1270
+    },
+    {
+     "x": 1210,
+     "y": 1356
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e13",
+   "label": "[lockIsCurrent]",
+   "points": [
+    {
+     "x": 1190,
+     "y": 1376
+    },
+    {
+     "x": 859,
+     "y": 1376
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e14",
+   "label": "[not lockIsCurrent]",
+   "points": [
+    {
+     "x": 1230,
+     "y": 1376
+    },
+    {
+     "x": 1252,
+     "y": 1376
+    },
+    {
+     "x": 1252,
+     "y": 1500
+    },
+    {
+     "x": 870,
+     "y": 1500
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e15",
+   "label": "lockWritten : CoreResult",
+   "points": [
+    {
+     "x": 1089,
+     "y": 1016
+    },
+    {
+     "x": 743,
+     "y": 1016
+    },
+    {
+     "x": 743,
+     "y": 1310
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e18",
+   "label": "lockOutput : Envelope",
+   "points": [
+    {
+     "x": 627,
+     "y": 1388
+    },
+    {
+     "x": 436,
+     "y": 1388
+    },
+    {
+     "x": 436,
+     "y": 1524
+    },
+    {
+     "x": 418,
+     "y": 1524
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e19",
+   "label": "problemOutput : Envelope",
+   "points": [
+    {
+     "x": 615,
+     "y": 780
+    },
+    {
+     "x": 396,
+     "y": 780
+    },
+    {
+     "x": 396,
+     "y": 1506
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "typedLock : CommandArguments",
+   "points": [
+    {
+     "x": 411,
+     "y": 254
+    },
+    {
+     "x": 591,
+     "y": 254
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e20",
+   "label": "staleOutput : Envelope",
+   "points": [
+    {
+     "x": 617,
+     "y": 1548
+    },
+    {
+     "x": 418,
+     "y": 1548
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e21",
+   "points": [
+    {
+     "x": 164,
+     "y": 1548
+    },
+    {
+     "x": 66,
+     "y": 1548
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n17"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "askManifest : CoreRequest",
+   "points": [
+    {
+     "x": 896,
+     "y": 254
+    },
+    {
+     "x": 1092,
+     "y": 254
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 1210,
+     "y": 301
+    },
+    {
+     "x": 1210,
+     "y": 360
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "points": [
+    {
+     "x": 1210,
+     "y": 470
+    },
+    {
+     "x": 1210,
+     "y": 510
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "points": [
+    {
+     "x": 1210,
+     "y": 642
+    },
+    {
+     "x": 1210,
+     "y": 736
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "label": "[not dependenciesResolve]",
+   "points": [
+    {
+     "x": 1190,
+     "y": 756
+    },
+    {
+     "x": 872,
+     "y": 756
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e9",
+   "label": "[dependenciesResolve]",
+   "points": [
+    {
+     "x": 1230,
+     "y": 756
+    },
+    {
+     "x": 1252,
+     "y": 756
+    },
+    {
+     "x": 1252,
+     "y": 852
+    },
+    {
+     "x": 1210,
+     "y": 852
+    },
+    {
+     "x": 1210,
+     "y": 870
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler or the build pipeline brings sysml.lock in step with the manifest (sysml lock, sysml sync), or only verifies it (--locked, --frozen).",
+  "title": "Flow: Lock dependencies"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command reads the manifest and the existing lock and resolves the dependencies; dependencies that do not resolve end it with exit code 1 before any lock is written. sysml lock and sysml sync then write the lock file, while --locked and --frozen only compare and stop with exit code 1 when it is out of date (--frozen also refuses at once when the lock lacks a dependency).",
+   "geometry": {
+    "h": 1638,
+    "w": 1419,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "LockDependenciesFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The command reads the manifest and the existing lock and resolves the dependencies; dependencies that do not resolve end it with exit code 1 before any lock is written. sysml lock and sysml sync then write the lock file, while --locked and --frozen only compare and stop with exit code 1 when it is out of date (--frozen also refuses at once when the lock lacks a dependency).",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "LockDependenciesFlow",
+    "qualifiedName": "FlowProjectManifest::LockDependenciesFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command says that sysml.lock is out of date and exits with 1, without writing it.",
+   "geometry": {
+    "h": 132,
+    "w": 253,
+    "x": 597,
+    "y": 1462
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "reportStaleLock : WrapInEnvelope",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::LockDependenciesFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command says that sysml.lock is out of date and exits with 1, without writing it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "reportStaleLock",
+    "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::cli::reportStaleLock",
+    "type": "FnCli::Commands::WrapInEnvelope"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core reads and checks the manifest.",
+   "geometry": {
+    "h": 94,
+    "w": 237,
+    "x": 1072,
+    "y": 187
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "readManifest : ParseManifest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::LockDependenciesFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core reads and checks the manifest.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readManifest",
+    "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::rustCore::readManifest",
+    "type": "FnRustCore::Manifests::ParseManifest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core reads the existing lock file, or reports that it is missing or not valid.",
+   "geometry": {
+    "h": 110,
+    "w": 226,
+    "x": 1077,
+    "y": 340
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "readLock : ReadLockFile",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::LockDependenciesFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core reads the existing lock file, or reports that it is missing or not valid.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readLock",
+    "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::rustCore::readLock",
+    "type": "FnRustCore::Manifests::ReadLockFile"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core resolves every dependency and places each failure on the manifest key that leads to it.",
+   "geometry": {
+    "h": 132,
+    "w": 282,
+    "x": 1049,
+    "y": 490
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "resolveDependencies : ResolveDependencies",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::LockDependenciesFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core resolves every dependency and places each failure on the manifest key that leads to it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "resolveDependencies",
+    "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::rustCore::resolveDependencies",
+    "type": "FnRustCore::Scoping::ResolveDependencies"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core writes the lock file for what was resolved.",
+   "geometry": {
+    "h": 132,
+    "w": 242,
+    "x": 1069,
+    "y": 930
+   },
+   "id": "n14",
+   "keyword": "«perform»",
+   "label": "writeLock : WriteLockFile",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::LockDependenciesFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core writes the lock file for what was resolved.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "writeLock",
+    "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::rustCore::writeLock",
+    "type": "FnRustCore::Manifests::WriteLockFile"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core compares the lock file with the manifest, the content of each package and the standard library of this build.",
+   "geometry": {
+    "h": 148,
+    "w": 247,
+    "x": 1067,
+    "y": 1102
+   },
+   "id": "n15",
+   "keyword": "«perform»",
+   "label": "compareLock : CheckLockFresh",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::LockDependenciesFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core compares the lock file with the manifest, the content of each package and the standard library of this build.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "compareLock",
+    "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::rustCore::compareLock",
+    "type": "FnRustCore::Manifests::CheckLockFresh"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 224
+   },
+   "id": "n16",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 1515
+   },
+   "id": "n17",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1170,
+    "y": 716
+   },
+   "id": "n2",
+   "label": "canResolve",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "canResolve",
+    "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::canResolve"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1170,
+    "y": 850
+   },
+   "id": "n3",
+   "label": "verifyOnly",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "verifyOnly",
+    "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::verifyOnly"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1170,
+    "y": 1336
+   },
+   "id": "n4",
+   "label": "lockCheck",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "lockCheck",
+    "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::lockCheck"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler, or a pipeline script, types sysml lock or sysml sync, with --locked or --frozen to only verify.",
+   "geometry": {
+    "h": 100,
+    "w": 240,
+    "x": 151,
+    "y": 184
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "typeLockCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::LockDependenciesFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler, or a pipeline script, types sysml lock or sysml sync, with --locked or --frozen to only verify.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "typeLockCommand",
+    "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::modeler::typeLockCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The reader of the output sees the result and the exit code.",
+   "geometry": {
+    "h": 84,
+    "w": 254,
+    "x": 144,
+    "y": 1486
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "readOutcome",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::LockDependenciesFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The reader of the output sees the result and the exit code.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readOutcome",
+    "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::modeler::readOutcome"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command starts sysml lock, sysml sync, or either of them with --locked or --frozen.",
+   "geometry": {
+    "h": 132,
+    "w": 305,
+    "x": 571,
+    "y": 168
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "lockDependencies : LockDependenciesCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::LockDependenciesFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command starts sysml lock, sysml sync, or either of them with --locked or --frozen.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "lockDependencies",
+    "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::cli::lockDependencies",
+    "type": "FnCli::Manifests::LockDependenciesCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command says that sysml.lock was written or is up to date, with exit code 0.",
+   "geometry": {
+    "h": 132,
+    "w": 232,
+    "x": 607,
+    "y": 1290
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "printLockResult : WrapInEnvelope",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::LockDependenciesFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command says that sysml.lock was written or is up to date, with exit code 0.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "printLockResult",
+    "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::cli::printLockResult",
+    "type": "FnCli::Commands::WrapInEnvelope"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command prints the dependencies that do not resolve, each on its manifest key, and exits with 1; no lock file is written.",
+   "geometry": {
+    "h": 148,
+    "w": 257,
+    "x": 595,
+    "y": 662
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "reportProblems : WrapInEnvelope",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowProjectManifest::LockDependenciesFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command prints the dependencies that do not resolve, each on its manifest key, and exits with 1; no lock file is written.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "reportProblems",
+    "qualifiedName": "FlowProjectManifest::LockDependenciesFlow::cli::reportProblems",
+    "type": "FnCli::Commands::WrapInEnvelope"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in cliCommandOutcome : CliCommandOutcome (inherited from WrapInEnvelope)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:envelope",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "envelope",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "envelope",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out envelope : Envelope (inherited from WrapInEnvelope)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:projectManifest",
+   "inherited": {
+    "from": "FnRustCore::Manifests::ParseManifest"
+   },
+   "label": "projectManifest",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Manifests::ParseManifest::projectManifest",
+    "type": "ProjectManifest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "projectManifest",
+    "qualifiedName": "FnRustCore::Manifests::ParseManifest::projectManifest",
+    "type": "ProjectManifest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out projectManifest : ProjectManifest (inherited from ParseManifest)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:lockFile",
+   "inherited": {
+    "from": "FnRustCore::Manifests::ReadLockFile"
+   },
+   "label": "lockFile",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Manifests::ReadLockFile::lockFile",
+    "type": "LockFile"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lockFile",
+    "qualifiedName": "FnRustCore::Manifests::ReadLockFile::lockFile",
+    "type": "LockFile"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lockFile : LockFile (inherited from ReadLockFile)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:projectManifest",
+   "inherited": {
+    "from": "FnRustCore::Scoping::ResolveDependencies"
+   },
+   "label": "projectManifest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Scoping::ResolveDependencies::projectManifest",
+    "type": "ProjectManifest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "projectManifest",
+    "qualifiedName": "FnRustCore::Scoping::ResolveDependencies::projectManifest",
+    "type": "ProjectManifest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in projectManifest : ProjectManifest (inherited from ResolveDependencies)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:dependencyResolution",
+   "inherited": {
+    "from": "FnRustCore::Scoping::ResolveDependencies"
+   },
+   "label": "dependencyResolution",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Scoping::ResolveDependencies::dependencyResolution",
+    "type": "DependencyResolution"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "dependencyResolution",
+    "qualifiedName": "FnRustCore::Scoping::ResolveDependencies::dependencyResolution",
+    "type": "DependencyResolution"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out dependencyResolution : DependencyResolution (inherited from ResolveDependencies)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:dependencyResolution",
+   "inherited": {
+    "from": "FnRustCore::Manifests::WriteLockFile"
+   },
+   "label": "dependencyResolution",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Manifests::WriteLockFile::dependencyResolution",
+    "type": "DependencyResolution"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "dependencyResolution",
+    "qualifiedName": "FnRustCore::Manifests::WriteLockFile::dependencyResolution",
+    "type": "DependencyResolution"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in dependencyResolution : DependencyResolution (inherited from WriteLockFile)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:lockFile",
+   "inherited": {
+    "from": "FnRustCore::Manifests::WriteLockFile"
+   },
+   "label": "lockFile",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Manifests::WriteLockFile::lockFile",
+    "type": "LockFile"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lockFile",
+    "qualifiedName": "FnRustCore::Manifests::WriteLockFile::lockFile",
+    "type": "LockFile"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lockFile : LockFile (inherited from WriteLockFile)"
+  },
+  {
+   "attachedTo": "n15",
+   "id": "pin:n15:lockFile",
+   "inherited": {
+    "from": "FnRustCore::Manifests::CheckLockFresh"
+   },
+   "label": "lockFile",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Manifests::CheckLockFresh::lockFile",
+    "type": "LockFile"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lockFile",
+    "qualifiedName": "FnRustCore::Manifests::CheckLockFresh::lockFile",
+    "type": "LockFile"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lockFile : LockFile (inherited from CheckLockFresh)"
+  },
+  {
+   "attachedTo": "n15",
+   "id": "pin:n15:dependencyResolution",
+   "inherited": {
+    "from": "FnRustCore::Manifests::CheckLockFresh"
+   },
+   "label": "dependencyResolution",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Manifests::CheckLockFresh::dependencyResolution",
+    "type": "DependencyResolution"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "dependencyResolution",
+    "qualifiedName": "FnRustCore::Manifests::CheckLockFresh::dependencyResolution",
+    "type": "DependencyResolution"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in dependencyResolution : DependencyResolution (inherited from CheckLockFresh)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:commandArguments",
+   "inherited": {
+    "from": "FnCli::Manifests::LockDependenciesCommand"
+   },
+   "label": "commandArguments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Manifests::LockDependenciesCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "commandArguments",
+    "qualifiedName": "FnCli::Manifests::LockDependenciesCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in commandArguments : CommandArguments (inherited from LockDependenciesCommand)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Manifests::LockDependenciesCommand"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Manifests::LockDependenciesCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Manifests::LockDependenciesCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliCommandOutcome : CliCommandOutcome (inherited from LockDependenciesCommand)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in cliCommandOutcome : CliCommandOutcome (inherited from WrapInEnvelope)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:envelope",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "envelope",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "envelope",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out envelope : Envelope (inherited from WrapInEnvelope)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in cliCommandOutcome : CliCommandOutcome (inherited from WrapInEnvelope)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:envelope",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "envelope",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "envelope",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out envelope : Envelope (inherited from WrapInEnvelope)"
+  }
+ ],
+ "root": "FlowProjectManifest::LockDependenciesFlow",
+ "swimlanes": true
+}

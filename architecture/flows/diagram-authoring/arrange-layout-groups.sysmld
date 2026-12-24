@@ -12,7 +12,7 @@
       "x": 20,
       "y": 20,
       "w": 1245,
-      "h": 1214
+      "h": 1354
     },
     {
       "id": "n10",
@@ -27,7 +27,7 @@
       "id": "n11",
       "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page::sendLayout",
       "x": 919,
-      "y": 1049,
+      "y": 1189,
       "w": 242,
       "h": 110,
       "parent": "n1"
@@ -53,9 +53,18 @@
         "ends": []
       },
       "x": 20,
-      "y": 1091,
+      "y": 1231,
       "w": 26,
       "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page::keepHandRoutes",
+      "x": 912,
+      "y": 1038,
+      "w": 257,
+      "h": 100,
       "parent": "n1"
     },
     {
@@ -71,7 +80,7 @@
       "id": "n3",
       "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::modeler::seeGroup",
       "x": 138,
-      "y": 890,
+      "y": 1202,
       "w": 239,
       "h": 84,
       "parent": "n1"
@@ -107,7 +116,7 @@
       "id": "n7",
       "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host::keepLayout",
       "x": 524,
-      "y": 1038,
+      "y": 1178,
       "w": 246,
       "h": 132,
       "parent": "n1"
@@ -162,12 +171,28 @@
       "target": "n3",
       "points": [
         {
-          "x": 940,
-          "y": 952
+          "x": 939,
+          "y": 1228
+        },
+        {
+          "x": 804,
+          "y": 1228
+        },
+        {
+          "x": 804,
+          "y": 1180
+        },
+        {
+          "x": 420,
+          "y": 1180
+        },
+        {
+          "x": 420,
+          "y": 1244
         },
         {
           "x": 397,
-          "y": 952
+          "y": 1244
         }
       ]
     },
@@ -185,16 +210,20 @@
       "target": "n13",
       "points": [
         {
-          "x": 158,
-          "y": 972
+          "x": 278,
+          "y": 1222
+        },
+        {
+          "x": 278,
+          "y": 1206
         },
         {
           "x": 53,
-          "y": 972
+          "y": 1206
         },
         {
           "x": 53,
-          "y": 1111
+          "y": 1251
         }
       ]
     },
@@ -212,12 +241,70 @@
       "target": "n13",
       "points": [
         {
-          "x": 544,
-          "y": 1124
+          "x": 667,
+          "y": 1330
+        },
+        {
+          "x": 667,
+          "y": 1346
+        },
+        {
+          "x": 82,
+          "y": 1346
+        },
+        {
+          "x": 82,
+          "y": 1264
         },
         {
           "x": 66,
-          "y": 1124
+          "y": 1264
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow",
+        "kind": "succession",
+        "ends": [
+          "page.arrangeGroup",
+          "page.keepHandRoutes"
+        ]
+      },
+      "source": "n10",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1060,
+          "y": 1018
+        },
+        {
+          "x": 1060,
+          "y": 1058
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow",
+        "kind": "succession",
+        "ends": [
+          "page.keepHandRoutes",
+          "page.sendLayout"
+        ]
+      },
+      "source": "n14",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1060,
+          "y": 1158
+        },
+        {
+          "x": 1060,
+          "y": 1209
         }
       ]
     },
@@ -346,29 +433,6 @@
       ]
     },
     {
-      "id": "e8",
-      "locator": {
-        "owner": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow",
-        "kind": "succession",
-        "ends": [
-          "page.arrangeGroup",
-          "page.sendLayout"
-        ]
-      },
-      "source": "n10",
-      "target": "n11",
-      "points": [
-        {
-          "x": 1060,
-          "y": 1018
-        },
-        {
-          "x": 1060,
-          "y": 1069
-        }
-      ]
-    },
-    {
       "id": "e9",
       "ref": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::layoutResult",
       "source": "n11",
@@ -376,11 +440,11 @@
       "points": [
         {
           "x": 939,
-          "y": 1124
+          "y": 1264
         },
         {
           "x": 790,
-          "y": 1124
+          "y": 1264
         }
       ]
     }

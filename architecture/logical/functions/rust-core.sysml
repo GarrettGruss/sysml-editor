@@ -212,9 +212,13 @@ package FnRustCore {
             out item idFile : IdFile;
         }
         #SystemFunction action def WriteIdFile {
-            doc /* Write the ID file in a fixed order, one element per line, so that it merges cleanly in git. */
+            doc /* Write the ID file with one line for each element, in the order of the model text and without deleted elements, so that two branches meet in it only where they meet in the text. The content hashes go to a local file, .sysml/ids.local.json, that is not committed. */
             @Code { glob = "crates/sysml-core/src/ids/sidecar.rs"; }
             in item idFile : IdFile;
+        }
+        #SystemFunction action def KeepLocalFilesOutOfGit {
+            doc /* List the files of .sysml/ that belong to one machine (server records, content hashes, ID backups) in .sysml/.gitignore before they are written, and leave a line that a person wrote there as it is. */
+            @Code { glob = "crates/sysml-core/src/ids/ignore.rs"; symbol = "ensure_ignored"; }
         }
     }
 
@@ -346,6 +350,14 @@ package FnRustCore {
             doc /* Read and validate a project manifest, with each problem placed on the key it belongs to. */
             @Code { glob = "crates/sysml-core/src/manifest.rs"; symbol = "parse_manifest"; }
             out item projectManifest : ProjectManifest;
+        }
+        #SystemFunction action def ResolveInitPlans {
+            doc /* Check the steps that the extensions plan against the disk and sysml.toml, writing nothing: a path stays in the git repository, a file that differs is kept, and a table is written again only when forced and while nobody edited it. */
+            @Code { glob = "crates/sysml-core/src/init.rs"; symbol = "resolve"; }
+        }
+        #SystemFunction action def WriteInitFiles {
+            doc /* Write the files of an init one after the other, each beside its place and then renamed, and say what was written when one fails. */
+            @Code { glob = "crates/sysml-core/src/init.rs"; symbol = "write_files"; }
         }
         #SystemFunction action def ListBundledLibraries {
             doc /* List the libraries the editor ships (the standard library, DoDAF, NASA SE) with their versions, and say which can be named as a dependency. */

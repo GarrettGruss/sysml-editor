@@ -1,0 +1,653 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "pressAutoLayout"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "layoutResult : LayoutResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "carryHandRoutes : KeepHandRoutes"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendResult : PostIntentToHost"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession flow",
+  "name": "layoutEdit : DiagramIntent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendResult : PostIntentToHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "keepLayout : EditDiagramLayout"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession flow",
+  "name": "arranged : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendResult : PostIntentToHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeDiagram"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e17": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "keepLayout : EditDiagramLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e18": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "chooseStrategy : ChooseLayoutStrategy"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "placeNodes : LayoutDiagramNodes"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "measureBar : MeasureReadabilityBar"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "isItGoodEnough"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "autoLayout : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "pressAutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askLayout : LayOutOnRequest"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "succession",
+  "name": "[searchIsOver]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "isItGoodEnough"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "pickLayout : ChooseBestLayout"
+   }
+  ]
+ },
+ "e21": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "isItGoodEnough"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "chooseStrategy : ChooseLayoutStrategy"
+   }
+  ]
+ },
+ "e22": {
+  "kind": "succession flow",
+  "name": "routedLines : LineRoutes",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "routeTheLines : RouteLines"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeTurns : TakeTurnsOutOfLines"
+   }
+  ]
+ },
+ "e23": {
+  "kind": "succession flow",
+  "name": "simplerLines : LineRoutes",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takeTurns : TakeTurnsOutOfLines"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "measureBar : MeasureReadabilityBar"
+   }
+  ]
+ },
+ "e24": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "pickLayout : ChooseBestLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "carryHandRoutes : KeepHandRoutes"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "layoutRequest : LayoutRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askLayout : LayOutOnRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "placeNodes : LayoutDiagramNodes"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession flow",
+  "name": "routingRequest : RoutingRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "placeNodes : LayoutDiagramNodes"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "routeTheLines : RouteLines"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The page places groups and nodes, routes the lines, takes turns out of them and measures the result. When that is not good enough it chooses another arrangement from the lines between the units of a level and does the same again; the best layout is kept. The lines that the user routed by hand are then carried along to the new places, and the result goes to the host as one edit that stays in memory. When only selected nodes are laid out, they are arranged once, where they stand, and no other arrangement is tried.",
+  "kind": "action def",
+  "name": "ArrangeAutomaticallyFlow",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow"
+ },
+ "n10": {
+  "documentation": "The layout keeps the best of the layouts it tried, which is the first when that was good enough, and searches the lines of that one again, more thoroughly, for fewer turns.",
+  "kind": "perform",
+  "name": "pickLayout",
+  "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::pickLayout",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "carryHandRoutes : KeepHandRoutes"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "isItGoodEnough"
+   }
+  ],
+  "type": "FnDiagramWebview::Placement::ChooseBestLayout"
+ },
+ "n11": {
+  "documentation": "The routing computes orthogonal routes for the lines that have none, keeps an automatic line off the border of a box, and names the goals a route fails.",
+  "kind": "perform",
+  "name": "routeTheLines",
+  "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::routing",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::routing::routeTheLines",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "placeNodes : LayoutDiagramNodes"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takeTurns : TakeTurnsOutOfLines"
+   }
+  ],
+  "type": "FnDiagramWebview::LineRouting::RouteLines"
+ },
+ "n12": {
+  "documentation": "The routing counts crossings, lines through nodes, overlaps and labels over nodes, with the rules of the command line grader.",
+  "kind": "perform",
+  "name": "measureBar",
+  "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::routing",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::routing::measureBar",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "isItGoodEnough"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takeTurns : TakeTurnsOutOfLines"
+   }
+  ],
+  "type": "FnDiagramWebview::LineRouting::MeasureReadabilityBar"
+ },
+ "n13": {
+  "documentation": "The host keeps the layout in memory until the diagram is saved; the model is not touched.",
+  "kind": "perform",
+  "name": "keepLayout",
+  "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::diagramState",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::diagramState::keepLayout",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendResult : PostIntentToHost"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::State::EditDiagramLayout"
+ },
+ "n14": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "pressAutoLayout"
+   }
+  ]
+ },
+ "n15": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "keepLayout : EditDiagramLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeDiagram"
+   }
+  ]
+ },
+ "n16": {
+  "kind": "decide",
+  "name": "isItGoodEnough",
+  "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::isItGoodEnough",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "chooseStrategy : ChooseLayoutStrategy"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "measureBar : MeasureReadabilityBar"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "pickLayout : ChooseBestLayout"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "For each line the user has not routed the layout compares routes of fewer turns and takes the simpler one when it breaks no routing goal, adds no crossing and leaves room for the label.",
+  "kind": "perform",
+  "name": "takeTurns",
+  "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::takeTurns",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "measureBar : MeasureReadabilityBar"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "routeTheLines : RouteLines"
+   }
+  ],
+  "type": "FnDiagramWebview::Placement::TakeTurnsOutOfLines"
+ },
+ "n18": {
+  "documentation": "A line the user routed by hand is carried along with its two nodes in the shape the user gave it, and drawn again without the mark where that shape cannot be kept; Reset Route is what removes the mark from a line.",
+  "kind": "perform",
+  "name": "carryHandRoutes",
+  "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::carryHandRoutes",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "pickLayout : ChooseBestLayout"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendResult : PostIntentToHost"
+   }
+  ],
+  "type": "FnDiagramWebview::Placement::KeepHandRoutes"
+ },
+ "n3": {
+  "documentation": "The modeler presses Auto-layout in the toolbar; an agent asks for the same with the layout tool.",
+  "kind": "perform",
+  "name": "pressAutoLayout",
+  "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::modeler::pressAutoLayout",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "askLayout : LayOutOnRequest"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler sees the diagram arranged; the tab is marked as changed.",
+  "kind": "perform",
+  "name": "seeDiagram",
+  "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::modeler",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::modeler::seeDiagram",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendResult : PostIntentToHost"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The page lays out the whole diagram, or only the selection, when the user or the host asks.",
+  "kind": "perform",
+  "name": "askLayout",
+  "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::shell",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::shell::askLayout",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "placeNodes : LayoutDiagramNodes"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "pressAutoLayout"
+   }
+  ],
+  "type": "FnDiagramWebview::Page::LayOutOnRequest"
+ },
+ "n6": {
+  "documentation": "The page sends the result to the host as one edit.",
+  "kind": "perform",
+  "name": "sendResult",
+  "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::shell",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::shell::sendResult",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "carryHandRoutes : KeepHandRoutes"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "keepLayout : EditDiagramLayout"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeDiagram"
+   }
+  ],
+  "type": "FnDiagramWebview::Page::PostIntentToHost"
+ },
+ "n7": {
+  "documentation": "The layout decides from the lines between the units of a level which arrangement to try next: hub, two sides, columns and others, and the other direction when nothing meets the bar. With nodes that keep their place, or an arrangement set for the diagram, no other one is tried.",
+  "kind": "perform",
+  "name": "chooseStrategy",
+  "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::chooseStrategy",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "isItGoodEnough"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "placeNodes : LayoutDiagramNodes"
+   }
+  ],
+  "type": "FnDiagramWebview::Placement::ChooseLayoutStrategy"
+ },
+ "n9": {
+  "documentation": "The layout places the nodes one level of nesting at a time, the first time in the usual layered way or in the arrangement set for the diagram; each layout group is one more level with its own algorithm. A pinned node stays, and for an agent also one that was placed by hand.",
+  "kind": "perform",
+  "name": "placeNodes",
+  "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout",
+  "qualifiedName": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::placeNodes",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "chooseStrategy : ChooseLayoutStrategy"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askLayout : LayOutOnRequest"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "routeTheLines : RouteLines"
+   }
+  ],
+  "type": "FnDiagramWebview::Placement::LayoutDiagramNodes"
+ },
+ "pin:n10:layoutRequest": {
+  "kind": "item",
+  "name": "layoutRequest",
+  "owner": "FnDiagramWebview::Placement::ChooseBestLayout",
+  "qualifiedName": "FnDiagramWebview::Placement::ChooseBestLayout::layoutRequest",
+  "type": "LayoutRequest"
+ },
+ "pin:n10:layoutResult": {
+  "kind": "item",
+  "name": "layoutResult",
+  "owner": "FnDiagramWebview::Placement::ChooseBestLayout",
+  "qualifiedName": "FnDiagramWebview::Placement::ChooseBestLayout::layoutResult",
+  "type": "LayoutResult"
+ },
+ "pin:n11:lineRoutes": {
+  "kind": "item",
+  "name": "lineRoutes",
+  "owner": "FnDiagramWebview::LineRouting::RouteLines",
+  "qualifiedName": "FnDiagramWebview::LineRouting::RouteLines::lineRoutes",
+  "type": "LineRoutes"
+ },
+ "pin:n11:routingRequest": {
+  "kind": "item",
+  "name": "routingRequest",
+  "owner": "FnDiagramWebview::LineRouting::RouteLines",
+  "qualifiedName": "FnDiagramWebview::LineRouting::RouteLines::routingRequest",
+  "type": "RoutingRequest"
+ },
+ "pin:n12:drawnLines": {
+  "kind": "item",
+  "name": "drawnLines",
+  "owner": "FnDiagramWebview::LineRouting::MeasureReadabilityBar",
+  "qualifiedName": "FnDiagramWebview::LineRouting::MeasureReadabilityBar::drawnLines",
+  "type": "DrawnLines"
+ },
+ "pin:n12:lineMeasures": {
+  "kind": "item",
+  "name": "lineMeasures",
+  "owner": "FnDiagramWebview::LineRouting::MeasureReadabilityBar",
+  "qualifiedName": "FnDiagramWebview::LineRouting::MeasureReadabilityBar::lineMeasures",
+  "type": "LineMeasures"
+ },
+ "pin:n13:diagramSnapshot": {
+  "kind": "item",
+  "name": "diagramSnapshot",
+  "owner": "FnExtensionHostDiagram::State::EditDiagramLayout",
+  "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::diagramSnapshot",
+  "type": "DiagramSnapshot"
+ },
+ "pin:n13:layoutEdit": {
+  "kind": "item",
+  "name": "layoutEdit",
+  "owner": "FnExtensionHostDiagram::State::EditDiagramLayout",
+  "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::layoutEdit",
+  "type": "LayoutEdit"
+ },
+ "pin:n5:layoutRequest": {
+  "kind": "item",
+  "name": "layoutRequest",
+  "owner": "FnDiagramWebview::Page::LayOutOnRequest",
+  "qualifiedName": "FnDiagramWebview::Page::LayOutOnRequest::layoutRequest",
+  "type": "LayoutRequest"
+ },
+ "pin:n5:layoutResult": {
+  "kind": "item",
+  "name": "layoutResult",
+  "owner": "FnDiagramWebview::Page::LayOutOnRequest",
+  "qualifiedName": "FnDiagramWebview::Page::LayOutOnRequest::layoutResult",
+  "type": "LayoutResult"
+ },
+ "pin:n6:diagramIntent": {
+  "kind": "item",
+  "name": "diagramIntent",
+  "owner": "FnDiagramWebview::Page::PostIntentToHost",
+  "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+  "type": "InterfacesL1::DiagramIntent"
+ },
+ "pin:n7:layoutRequest": {
+  "kind": "item",
+  "name": "layoutRequest",
+  "owner": "FnDiagramWebview::Placement::ChooseLayoutStrategy",
+  "qualifiedName": "FnDiagramWebview::Placement::ChooseLayoutStrategy::layoutRequest",
+  "type": "LayoutRequest"
+ },
+ "pin:n9:layoutRequest": {
+  "kind": "item",
+  "name": "layoutRequest",
+  "owner": "FnDiagramWebview::Placement::LayoutDiagramNodes",
+  "qualifiedName": "FnDiagramWebview::Placement::LayoutDiagramNodes::layoutRequest",
+  "type": "LayoutRequest"
+ },
+ "pin:n9:layoutResult": {
+  "kind": "item",
+  "name": "layoutResult",
+  "owner": "FnDiagramWebview::Placement::LayoutDiagramNodes",
+  "qualifiedName": "FnDiagramWebview::Placement::LayoutDiagramNodes::layoutResult",
+  "type": "LayoutResult"
+ }
+}

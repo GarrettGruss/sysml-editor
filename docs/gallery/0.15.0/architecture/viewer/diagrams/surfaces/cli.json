@@ -1,0 +1,735 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "What does the Command line interface offer?\nEach box is a group of entries; the entries are in the documents.",
+  "title": "Command line: groups of the interface"
+ },
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "sysml : CliCommand",
+      "parse : CliCommand",
+      "validate : CliCommand",
+      "check : CliCommand",
+      "fmt : CliCommand",
+      "index : CliCommand",
+      "query : CliCommand",
+      "model : CliCommand",
+      "model documents : CliCommand"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "The program itself: the options that every command takes.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sysml",
+        "qualifiedName": "SurfaceCli::CliReadCommands::sysml",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliReadCommands::sysml"
+      },
+      "1": {
+       "props": {
+        "documentation": "Parse files and report counts and diagnostics.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "parse",
+        "qualifiedName": "SurfaceCli::CliReadCommands::parse",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliReadCommands::parse"
+      },
+      "2": {
+       "props": {
+        "documentation": "Validate files against the standard library.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "validate",
+        "qualifiedName": "SurfaceCli::CliReadCommands::validate",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliReadCommands::validate"
+      },
+      "3": {
+       "props": {
+        "documentation": "Check files after writing SysML text: syntax, names, rules, optional DoDAF plan.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "check",
+        "qualifiedName": "SurfaceCli::CliReadCommands::check",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliReadCommands::check"
+      },
+      "4": {
+       "props": {
+        "documentation": "Format the project's SysML and KerML files (alias: `format`).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "fmt",
+        "qualifiedName": "SurfaceCli::CliReadCommands::fmt",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliReadCommands::fmt"
+      },
+      "5": {
+       "props": {
+        "documentation": "Build or refresh the element index and stable IDs.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "index",
+        "qualifiedName": "SurfaceCli::CliReadCommands::index",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliReadCommands::index"
+      },
+      "6": {
+       "props": {
+        "documentation": "Find elements.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "query",
+        "qualifiedName": "SurfaceCli::CliReadCommands::query",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliReadCommands::query"
+      },
+      "7": {
+       "props": {
+        "documentation": "Print the element model of the project (the language server's `model/documents`).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "model",
+        "qualifiedName": "SurfaceCli::CliReadCommands::model",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliReadCommands::model"
+      },
+      "8": {
+       "props": {
+        "documentation": "Print the whole element model of the workspace documents as the language server's `model/documents` answer.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "model documents",
+        "qualifiedName": "SurfaceCli::CliReadCommands::'model documents'",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliReadCommands::'model documents'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The commands that read, check, format and query a model without changing its meaning.",
+   "geometry": {
+    "h": 250,
+    "w": 258,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«item def»",
+   "label": "CliReadCommands",
+   "props": {
+    "documentation": "The commands that read, check, format and query a model without changing its meaning.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "CliReadCommands",
+    "qualifiedName": "SurfaceCli::CliReadCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "apply : CliCommand",
+      "create : CliCommand",
+      "rename : CliCommand",
+      "delete : CliCommand",
+      "set : CliCommand",
+      "relate : CliCommand",
+      "tool : CliCommand"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "Run tool operations from a JSON list as one all-or-nothing transaction.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "apply",
+        "qualifiedName": "SurfaceCli::CliEditCommands::apply",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliEditCommands::apply"
+      },
+      "1": {
+       "props": {
+        "documentation": "Create an element in an owner.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "create",
+        "qualifiedName": "SurfaceCli::CliEditCommands::create",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliEditCommands::create"
+      },
+      "2": {
+       "props": {
+        "documentation": "Rename an element and its references.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "rename",
+        "qualifiedName": "SurfaceCli::CliEditCommands::rename",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliEditCommands::rename"
+      },
+      "3": {
+       "props": {
+        "documentation": "Delete an element.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "delete",
+        "qualifiedName": "SurfaceCli::CliEditCommands::delete",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliEditCommands::delete"
+      },
+      "4": {
+       "props": {
+        "documentation": "Set properties of an element.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "set",
+        "qualifiedName": "SurfaceCli::CliEditCommands::set",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliEditCommands::set"
+      },
+      "5": {
+       "props": {
+        "documentation": "Add a relationship between two elements.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "relate",
+        "qualifiedName": "SurfaceCli::CliEditCommands::relate",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliEditCommands::relate"
+      },
+      "6": {
+       "props": {
+        "documentation": "Run a model tool by name.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "tool",
+        "qualifiedName": "SurfaceCli::CliEditCommands::tool",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliEditCommands::tool"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The commands that change the model: the edit verbs, operation lists and model tools.",
+   "geometry": {
+    "h": 218,
+    "w": 249,
+    "x": 318,
+    "y": 20
+   },
+   "id": "n3",
+   "keyword": "«item def»",
+   "label": "CliEditCommands",
+   "props": {
+    "documentation": "The commands that change the model: the edit verbs, operation lists and model tools.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "CliEditCommands",
+    "qualifiedName": "SurfaceCli::CliEditCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "init : CliCommand",
+      "add : CliCommand",
+      "remove : CliCommand",
+      "lock : CliCommand",
+      "sync : CliCommand",
+      "tree : CliCommand",
+      "export : CliCommand",
+      "import : CliCommand",
+      "project : CliCommand",
+      "project check : CliCommand"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "Create a sysml.toml project manifest.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "init",
+        "qualifiedName": "SurfaceCli::CliProjectCommands::init",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliProjectCommands::init"
+      },
+      "1": {
+       "props": {
+        "documentation": "Add a dependency to sysml.toml and update sysml.lock.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "add",
+        "qualifiedName": "SurfaceCli::CliProjectCommands::add",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliProjectCommands::add"
+      },
+      "2": {
+       "props": {
+        "documentation": "Remove a dependency from sysml.toml and update sysml.lock.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "remove",
+        "qualifiedName": "SurfaceCli::CliProjectCommands::remove",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliProjectCommands::remove"
+      },
+      "3": {
+       "props": {
+        "documentation": "Resolve the dependencies and write sysml.lock.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "lock",
+        "qualifiedName": "SurfaceCli::CliProjectCommands::lock",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliProjectCommands::lock"
+      },
+      "4": {
+       "props": {
+        "documentation": "Resolve and verify the dependencies and write sysml.lock (no cache is filled).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "sync",
+        "qualifiedName": "SurfaceCli::CliProjectCommands::sync",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliProjectCommands::sync"
+      },
+      "5": {
+       "props": {
+        "documentation": "Print the resolved dependency tree.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "tree",
+        "qualifiedName": "SurfaceCli::CliProjectCommands::tree",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliProjectCommands::tree"
+      },
+      "6": {
+       "props": {
+        "documentation": "Export the project as a KerML project archive (.kpar).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "export",
+        "qualifiedName": "SurfaceCli::CliProjectCommands::export",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliProjectCommands::export"
+      },
+      "7": {
+       "props": {
+        "documentation": "Import a KerML project archive (.kpar) into a new folder.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "import",
+        "qualifiedName": "SurfaceCli::CliProjectCommands::'import'",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliProjectCommands::'import'"
+      },
+      "8": {
+       "props": {
+        "documentation": "Work with the project manifest.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "project",
+        "qualifiedName": "SurfaceCli::CliProjectCommands::project",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliProjectCommands::project"
+      },
+      "9": {
+       "props": {
+        "documentation": "Validate sysml.toml, the dependencies and sysml.lock.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "project check",
+        "qualifiedName": "SurfaceCli::CliProjectCommands::'project check'",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliProjectCommands::'project check'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The commands that manage the project manifest, its dependencies and archives.",
+   "geometry": {
+    "h": 266,
+    "w": 237,
+    "x": 607,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«item def»",
+   "label": "CliProjectCommands",
+   "props": {
+    "documentation": "The commands that manage the project manifest, its dependencies and archives.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "CliProjectCommands",
+    "qualifiedName": "SurfaceCli::CliProjectCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "diagram : CliCommand",
+      "diagram migrate : CliCommand",
+      "diagram check : CliCommand",
+      "diagrams : CliCommand",
+      "diagrams init : CliCommand",
+      "diagrams check : CliCommand",
+      "diagrams build : CliCommand"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "Work with diagram files.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram",
+        "qualifiedName": "SurfaceCli::CliDiagramCommands::diagram",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliDiagramCommands::diagram"
+      },
+      "1": {
+       "props": {
+        "documentation": "Migrate diagram files to version 2 (stable IDs, the editor cannot open them yet; needs --allow-version-2) or back to version 1 (--to 1). The original is kept as FILE.v1.bak (FILE.v2.bak with --to 1).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram migrate",
+        "qualifiedName": "SurfaceCli::CliDiagramCommands::'diagram migrate'",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliDiagramCommands::'diagram migrate'"
+      },
+      "2": {
+       "props": {
+        "documentation": "Check .sysmld files (files or folders, recursively; default the workspace).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagram check",
+        "qualifiedName": "SurfaceCli::CliDiagramCommands::'diagram check'",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliDiagramCommands::'diagram check'"
+      },
+      "3": {
+       "props": {
+        "documentation": "Create, lay out, check and save many diagrams in one call, from a list (diagrams.toml).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagrams",
+        "qualifiedName": "SurfaceCli::CliDiagramCommands::diagrams",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliDiagramCommands::diagrams"
+      },
+      "4": {
+       "props": {
+        "documentation": "Write diagrams.toml from the existing .sysmld files (all, or those below FOLDER) or from a JSON list.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagrams init",
+        "qualifiedName": "SurfaceCli::CliDiagramCommands::'diagrams init'",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliDiagramCommands::'diagrams init'"
+      },
+      "5": {
+       "props": {
+        "documentation": "Check the listed diagrams against the list and the bar, without the editor.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagrams check",
+        "qualifiedName": "SurfaceCli::CliDiagramCommands::'diagrams check'",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliDiagramCommands::'diagrams check'"
+      },
+      "6": {
+       "props": {
+        "documentation": "Create or update all listed diagrams in one call: files, layout, check, save. Needs the project open in VS Code for the layout.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "diagrams build",
+        "qualifiedName": "SurfaceCli::CliDiagramCommands::'diagrams build'",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliDiagramCommands::'diagrams build'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The commands that check, migrate and build diagram files.",
+   "geometry": {
+    "h": 218,
+    "w": 260,
+    "x": 20,
+    "y": 326
+   },
+   "id": "n5",
+   "keyword": "«item def»",
+   "label": "CliDiagramCommands",
+   "props": {
+    "documentation": "The commands that check, migrate and build diagram files.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "CliDiagramCommands",
+    "qualifiedName": "SurfaceCli::CliDiagramCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "items"
+   ],
+   "compartments": [
+    {
+     "lines": [
+      "server : CliCommand",
+      "server status : CliCommand",
+      "mcp : CliCommand",
+      "mcp install : CliCommand",
+      "mcp status : CliCommand",
+      "skills : CliCommand",
+      "physical : CliCommand",
+      "physical init : CliCommand",
+      "physical extract : CliCommand",
+      "physical allocate : CliCommand",
+      "physical check : CliCommand",
+      "planning : CliCommand",
+      "planning init : CliCommand"
+     ],
+     "rows": {
+      "0": {
+       "props": {
+        "documentation": "Run the language server, or list the live servers.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "server",
+        "qualifiedName": "SurfaceCli::CliServiceCommands::server",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliServiceCommands::server"
+      },
+      "1": {
+       "props": {
+        "documentation": "List every live server of the workspace.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "server status",
+        "qualifiedName": "SurfaceCli::CliServiceCommands::'server status'",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliServiceCommands::'server status'"
+      },
+      "2": {
+       "props": {
+        "documentation": "Run the MCP server on stdio for an agent.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "mcp",
+        "qualifiedName": "SurfaceCli::CliServiceCommands::mcp",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliServiceCommands::mcp"
+      },
+      "3": {
+       "props": {
+        "documentation": "Register the MCP server with the agent configuration.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "mcp install",
+        "qualifiedName": "SurfaceCli::CliServiceCommands::'mcp install'",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliServiceCommands::'mcp install'"
+      },
+      "4": {
+       "props": {
+        "documentation": "Show whether a server is live for the workspace.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "mcp status",
+        "qualifiedName": "SurfaceCli::CliServiceCommands::'mcp status'",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliServiceCommands::'mcp status'"
+      },
+      "5": {
+       "props": {
+        "documentation": "Install the agent skills bundled in this binary.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "skills",
+        "qualifiedName": "SurfaceCli::CliServiceCommands::skills",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliServiceCommands::skills"
+      },
+      "6": {
+       "props": {
+        "documentation": "Extract and check the physical model generated from source code.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "physical",
+        "qualifiedName": "SurfaceCli::CliServiceCommands::physical",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliServiceCommands::physical"
+      },
+      "7": {
+       "props": {
+        "documentation": "Write [physical] with the languages and source folders found, and the library physical/Physical.sysml.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "physical init",
+        "qualifiedName": "SurfaceCli::CliServiceCommands::'physical init'",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliServiceCommands::'physical init'"
+      },
+      "8": {
+       "props": {
+        "documentation": "Generate the physical SysML model from source code (python, typescript, rust).",
+        "isUsage": true,
+        "kind": "item",
+        "name": "physical extract",
+        "qualifiedName": "SurfaceCli::CliServiceCommands::'physical extract'",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliServiceCommands::'physical extract'"
+      },
+      "9": {
+       "props": {
+        "documentation": "Allocate a logical element to physical ones (or remove the allocation) in the allocation file.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "physical allocate",
+        "qualifiedName": "SurfaceCli::CliServiceCommands::'physical allocate'",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliServiceCommands::'physical allocate'"
+      },
+      "10": {
+       "props": {
+        "documentation": "Report drift between the logical model, the allocations and the physical model.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "physical check",
+        "qualifiedName": "SurfaceCli::CliServiceCommands::'physical check'",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliServiceCommands::'physical check'"
+      },
+      "11": {
+       "props": {
+        "documentation": "Set up the extension `planning`.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "planning",
+        "qualifiedName": "SurfaceCli::CliServiceCommands::planning",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliServiceCommands::planning"
+      },
+      "12": {
+       "props": {
+        "documentation": "Write the skill sysml-planning to .claude/skills/ of the repository.",
+        "isUsage": true,
+        "kind": "item",
+        "name": "planning init",
+        "qualifiedName": "SurfaceCli::CliServiceCommands::'planning init'",
+        "type": "CliCommand"
+       },
+       "qualifiedName": "SurfaceCli::CliServiceCommands::'planning init'"
+      }
+     },
+     "title": "items"
+    }
+   ],
+   "doc": "The commands that run servers, install skills and agent registration, check the physical model and set up planning.",
+   "geometry": {
+    "h": 330,
+    "w": 257,
+    "x": 320,
+    "y": 326
+   },
+   "id": "n6",
+   "keyword": "«item def»",
+   "label": "CliServiceCommands",
+   "props": {
+    "documentation": "The commands that run servers, install skills and agent registration, check the physical model and set up planning.",
+    "isUsage": false,
+    "kind": "item def",
+    "name": "CliServiceCommands",
+    "qualifiedName": "SurfaceCli::CliServiceCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "SurfaceCli"
+}

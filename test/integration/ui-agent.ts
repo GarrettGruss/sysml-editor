@@ -122,7 +122,13 @@ export function uiAgentTests(c: Ctx): Test[] {
   /** Wait for an open prompt of `kind` (as sysml_ui_state lists it). */
   const promptOf = async (kind: string) => {
     let p: { id: number; kind: string; items?: string[] } | undefined;
-    await waitFor(async () => !!(p = (await state()).prompts.find((x) => x.kind === kind)), 15000, `a ${kind} prompt (messages: ${JSON.stringify(seen.slice(-5))}, webview errors: ${JSON.stringify(api.diagram.errors())})`);
+    let last: unknown;
+    try {
+      await waitFor(async () => { const s = await state(); last = s; return !!(p = s.prompts.find((x) => x.kind === kind)); }, 15000, `a ${kind} prompt`);
+    } catch (e) {
+      // What the editor said instead of asking: the messages were drained by the polls, so they are in `seen` (#1059).
+      throw new Error(`${e instanceof Error ? e.message : String(e)}; messages: ${JSON.stringify(seen.slice(-5))}; webview errors: ${JSON.stringify(api.diagram.errors())}; state: ${JSON.stringify(last).slice(0, 1500)}`);
+    }
     return p!;
   };
   const read = async (f: string) => ok(await call("sysml_read_diagram", { path: f }), `read ${f}`).json as {
@@ -574,9 +580,8 @@ export function uiAgentTests(c: Ctx): Test[] {
       // Delete from Model removes the statement
       await g(f, { kind: "menu", id: dep!.id, action: "deleteModel" });
       // An edge is an unnamed statement: the confirmation always follows, once the server has answered the impact check.
-      let c0: { id: number } | undefined;
-      await waitFor(async () => !!(c0 = (await state()).prompts.find((x) => x.kind === "confirm")), 15000, "the delete confirmation is asked");
-      ok(await call("sysml_ui_answer", { prompt: c0!.id, confirm: true }), "confirm");
+      const c0 = await promptOf("confirm");
+      ok(await call("sysml_ui_answer", { prompt: c0.id, confirm: true }), "confirm");
       await waitFor(() => !/dependency from/.test(text()), 15000, "the statement leaves the model");
       // text and diagram sync: a rename in the model shows in the open diagram
       ok(await call("sysml_rename_element", { element: "UiFleet::Ship", newName: "Hull" }), "rename");
@@ -636,8 +641,6 @@ export function uiAgentTests(c: Ctx): Test[] {
       const step = async (path: string, gesture: object) => await g(path, gesture) as unknown as Drill;
       const a = "tmp-ui-a.sysmld";
       // The path has a title level when its element has several diagrams (#1032): the diagrams of the tests before this one must be gone first.
-      // The "Model edits" test ends with a delete from the model; the write that takes the node out of its diagram can land after its cleanup and make the file again.
-      rmSync(abs("tmp-ui-ed.sysmld"), { force: true });
       const others = async () => ({
         listed: ((ok(await call("sysml_list_diagrams", {}), "list").json.diagrams ?? []) as { path: string; root?: string }[]).filter((d) => d.root === "UiFleet").map((d) => d.path),
         onDisk: readdirSync(abs(".")).filter((f) => f.endsWith(".sysmld") && /"root": *"UiFleet"/.test(readFileSync(abs(f), "utf8"))),

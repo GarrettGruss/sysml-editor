@@ -36,6 +36,7 @@ export function parseIntent(x: unknown): { ok: true; intent: Intent } | { ok: fa
     case "navigate":
       if (need(["qn"])) return bad("qn must be text");
       return x.to === "tree" || x.to === "text" || x.to === "diagram" ? ok() : bad("to must be tree, text or diagram");
+    case "openArtifact": return need(["qn", "artifact"]) ? bad("qn and artifact must be text") : ok();
     case "addRequirementPart":
       if (x.part !== "require" && x.part !== "assume" && x.part !== "stakeholder" && x.part !== "frame") return bad("part must be require, assume, stakeholder or frame");
       return need(["qn"]) || !optStr("partUsage") || !optStr("expression", MAX_TEXT) ? bad("qn must be text, partUsage and expression text when given") : ok();

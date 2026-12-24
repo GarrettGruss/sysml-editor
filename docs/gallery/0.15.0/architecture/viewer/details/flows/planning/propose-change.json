@@ -1,0 +1,573 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askForChange"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "showDifference"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runPlanningCheckInCi : RunPlanningCheckInCi"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runPlanningCheckInCi : RunPlanningCheckInCi"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "decideOnProposal"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "decideOnProposal"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "approval"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession",
+  "name": "[proposalIsApproved]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "approval"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "acceptProposal"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession",
+  "name": "[not proposalIsApproved]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "approval"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "closeProposal"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "acceptProposal"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e16": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "closeProposal"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askForChange"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "chooseWay"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "chooseWay"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "listOpenWork : ListOpenWork"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "listOpenWork : ListOpenWork"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "writeProposal"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession flow",
+  "name": "runModelCheck : CommandArguments",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "writeProposal"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkModel : RunCheckCommand"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkModel : RunCheckCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkPlannedWork : CheckPlannedWork"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkPlannedWork : CheckPlannedWork"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "openDraftPullRequest"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "openDraftPullRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "showDifference"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The agent reads the skill sysml-planning, the related requirements, the open work and the decision records, writes the new or changed requirement at its final place with the status open, its issue and its reason, and checks it with sysml and with the planning script. A draft pull request shows the old and the new text as a diff, the continuous integration runs the planning check on the released sysml against the base of the pull request, and the maintainer approves or declines.",
+  "kind": "action def",
+  "name": "ProposeChangeFlow",
+  "owner": "FlowPlanning",
+  "qualifiedName": "FlowPlanning::ProposeChangeFlow"
+ },
+ "n10": {
+  "documentation": "The agent runs plan.py check on its own copy: an open requirement without an issue, a status word that does not exist, a number used twice are reported with the line to correct.",
+  "kind": "perform",
+  "name": "checkPlannedWork",
+  "owner": "FlowPlanning::ProposeChangeFlow::buildRelease",
+  "qualifiedName": "FlowPlanning::ProposeChangeFlow::buildRelease::checkPlannedWork",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkModel : RunCheckCommand"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "openDraftPullRequest"
+   }
+  ],
+  "type": "FnBuildRelease::Planning::CheckPlannedWork"
+ },
+ "n11": {
+  "documentation": "The workflow installs the release of sysml named in SYSML_VERSION and runs plan.py check against the base of the pull request; new or changed text without the status open or done fails the change.",
+  "kind": "perform",
+  "name": "runPlanningCheckInCi",
+  "owner": "FlowPlanning::ProposeChangeFlow::buildRelease",
+  "qualifiedName": "FlowPlanning::ProposeChangeFlow::buildRelease::runPlanningCheckInCi",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "decideOnProposal"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "showDifference"
+   }
+  ],
+  "type": "FnBuildRelease::Pipelines::RunPlanningCheckInCi"
+ },
+ "n12": {
+  "documentation": "The pull request shows the old and the new text of each requirement as a diff and holds the discussion.",
+  "kind": "perform",
+  "name": "showDifference",
+  "owner": "FlowPlanning::ProposeChangeFlow::gitHub",
+  "qualifiedName": "FlowPlanning::ProposeChangeFlow::gitHub::showDifference",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "openDraftPullRequest"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "runPlanningCheckInCi : RunPlanningCheckInCi"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "For work in one pull request, the usual case, the approved draft stays open and takes the code next. For work in several, the proposal is merged into the deploy branch, which accepts it, with everything that is not true yet marked open.",
+  "kind": "perform",
+  "name": "acceptProposal",
+  "owner": "FlowPlanning::ProposeChangeFlow::gitHub",
+  "qualifiedName": "FlowPlanning::ProposeChangeFlow::gitHub::acceptProposal",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "approval"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "A declined proposal is closed, so the model never had it.",
+  "kind": "perform",
+  "name": "closeProposal",
+  "owner": "FlowPlanning::ProposeChangeFlow::gitHub",
+  "qualifiedName": "FlowPlanning::ProposeChangeFlow::gitHub::closeProposal",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "approval"
+   }
+  ]
+ },
+ "n15": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "askForChange"
+   }
+  ]
+ },
+ "n16": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "acceptProposal"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "closeProposal"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "approval",
+  "owner": "FlowPlanning::ProposeChangeFlow",
+  "qualifiedName": "FlowPlanning::ProposeChangeFlow::approval",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "acceptProposal"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "closeProposal"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "decideOnProposal"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The maintainer asks for a new, changed or removed requirement and names the issue.",
+  "kind": "perform",
+  "name": "askForChange",
+  "owner": "FlowPlanning::ProposeChangeFlow::maintainer",
+  "qualifiedName": "FlowPlanning::ProposeChangeFlow::maintainer::askForChange",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "chooseWay"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The maintainer reads the diff and the open questions of the pull request and approves or declines.",
+  "kind": "perform",
+  "name": "decideOnProposal",
+  "owner": "FlowPlanning::ProposeChangeFlow::maintainer",
+  "qualifiedName": "FlowPlanning::ProposeChangeFlow::maintainer::decideOnProposal",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "approval"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "runPlanningCheckInCi : RunPlanningCheckInCi"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The agent reads the skill, the related requirements in all files and the decision records, and chooses one pull request or several and whether a decision record is needed.",
+  "kind": "perform",
+  "name": "chooseWay",
+  "owner": "FlowPlanning::ProposeChangeFlow::aiAgent",
+  "qualifiedName": "FlowPlanning::ProposeChangeFlow::aiAgent::chooseWay",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "askForChange"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "listOpenWork : ListOpenWork"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The agent edits the SysML at the final place: the new text in doc, the status open, the issue, the reason and the scenarios; for a removal it deletes the element and its links and retires the number. It writes no code.",
+  "kind": "perform",
+  "name": "writeProposal",
+  "owner": "FlowPlanning::ProposeChangeFlow::aiAgent",
+  "qualifiedName": "FlowPlanning::ProposeChangeFlow::aiAgent::writeProposal",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "listOpenWork : ListOpenWork"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "checkModel : RunCheckCommand"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The agent commits the SysML with the generated ID file and opens a draft pull request that lists the open requirements and the questions for the owner.",
+  "kind": "perform",
+  "name": "openDraftPullRequest",
+  "owner": "FlowPlanning::ProposeChangeFlow::aiAgent",
+  "qualifiedName": "FlowPlanning::ProposeChangeFlow::aiAgent::openDraftPullRequest",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkPlannedWork : CheckPlannedWork"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "showDifference"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "sysml fmt and sysml check --strict report every problem of the written SysML, among them a word of planning that the libraries do not define.",
+  "kind": "perform",
+  "name": "checkModel",
+  "owner": "FlowPlanning::ProposeChangeFlow::cli",
+  "qualifiedName": "FlowPlanning::ProposeChangeFlow::cli::checkModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "checkPlannedWork : CheckPlannedWork"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "writeProposal"
+   }
+  ],
+  "type": "FnCli::Checking::RunCheckCommand"
+ },
+ "n9": {
+  "documentation": "plan.py list prints the open requirements and scenarios by issue and the decision records that are proposed.",
+  "kind": "perform",
+  "name": "listOpenWork",
+  "owner": "FlowPlanning::ProposeChangeFlow::buildRelease",
+  "qualifiedName": "FlowPlanning::ProposeChangeFlow::buildRelease::listOpenWork",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "chooseWay"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "writeProposal"
+   }
+  ],
+  "type": "FnBuildRelease::Planning::ListOpenWork"
+ },
+ "pin:n10:planningRun": {
+  "kind": "item",
+  "name": "planningRun",
+  "owner": "FnBuildRelease::Planning::CheckPlannedWork",
+  "qualifiedName": "FnBuildRelease::Planning::CheckPlannedWork::planningRun",
+  "type": "PlanningRun"
+ },
+ "pin:n10:planningVerdict": {
+  "kind": "item",
+  "name": "planningVerdict",
+  "owner": "FnBuildRelease::Planning::CheckPlannedWork",
+  "qualifiedName": "FnBuildRelease::Planning::CheckPlannedWork::planningVerdict",
+  "type": "PlanningVerdict"
+ },
+ "pin:n11:planningRun": {
+  "kind": "item",
+  "name": "planningRun",
+  "owner": "FnBuildRelease::Pipelines::RunPlanningCheckInCi",
+  "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningRun",
+  "type": "PlanningRun"
+ },
+ "pin:n11:planningVerdict": {
+  "kind": "item",
+  "name": "planningVerdict",
+  "owner": "FnBuildRelease::Pipelines::RunPlanningCheckInCi",
+  "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningVerdict",
+  "type": "PlanningVerdict"
+ },
+ "pin:n8:cliProblemList": {
+  "kind": "item",
+  "name": "cliProblemList",
+  "owner": "FnCli::Checking::RunCheckCommand",
+  "qualifiedName": "FnCli::Checking::RunCheckCommand::cliProblemList",
+  "type": "CliProblemList"
+ },
+ "pin:n8:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnCli::Checking::RunCheckCommand",
+  "qualifiedName": "FnCli::Checking::RunCheckCommand::commandArguments",
+  "type": "CommandArguments"
+ },
+ "pin:n9:planningRun": {
+  "kind": "item",
+  "name": "planningRun",
+  "owner": "FnBuildRelease::Planning::ListOpenWork",
+  "qualifiedName": "FnBuildRelease::Planning::ListOpenWork::planningRun",
+  "type": "PlanningRun"
+ },
+ "pin:n9:planningVerdict": {
+  "kind": "item",
+  "name": "planningVerdict",
+  "owner": "FnBuildRelease::Planning::ListOpenWork",
+  "qualifiedName": "FnBuildRelease::Planning::ListOpenWork::planningVerdict",
+  "type": "PlanningVerdict"
+ }
+}

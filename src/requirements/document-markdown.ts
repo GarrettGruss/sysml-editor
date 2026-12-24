@@ -1,4 +1,5 @@
 /** The document view as Markdown for agents: generated numbers, a table of contents, and qualified-name markers. No `vscode`. */
+import { shownStatus } from "./planning.js";
 import { sectionLabel, type DocumentModel, type RequirementItem, type Section, type SectionBlock } from "./document-model.js";
 
 /** Characters kept in one result; the note says how to read the rest. */
@@ -6,7 +7,7 @@ export const DOCUMENT_CHAR_CAP = 60000;
 
 /** Model text is untrusted: it must not be able to forge a marker. */
 const safe = (s: string) => s.replace(/<!--/g, "&lt;!--").replace(/-->/g, "--&gt;");
-const marker = (qn: string) => `<!-- qn: ${safe(qn)} -->`;
+const marker = (qn: string) => (qn === "" ? "" : `<!-- qn: ${safe(qn)} -->`);
 const oneLine = (s: string) => safe(s.replace(/\s+/g, " ").trim());
 
 /** A requirement, then the requirements it owns, depth first; the number carries the nesting (1, 1.1, 1.1.1). */
@@ -24,7 +25,7 @@ function blockLines(b: SectionBlock): string[] {
 
 function itemHead(b: RequirementItem): string[] {
   const i = b.info;
-  const head = `${b.number ? b.number + " " : ""}**${oneLine([i.shortName, i.name].filter((x) => x !== undefined).join(" ") || "(unnamed requirement)")}** (${i.kind}) ${marker(i.qualifiedName)}`;
+  const head = `${b.number ? b.number + " " : ""}**${oneLine([i.shortName, i.name].filter((x) => x !== undefined).join(" ") || "(unnamed requirement)")}** (${i.kind}${b.status !== undefined ? `, ${oneLine(b.status)}` : ""}) ${marker(i.qualifiedName)}`;
   const out = [head, ""];
   if (i.text) out.push(safe(i.text), "");
   const rel = [
@@ -33,8 +34,29 @@ function itemHead(b: RequirementItem): string[] {
     ["Derived from", b.summary.derivedFrom],
     ["Derives", b.summary.derives],
   ] as const;
+  const reasons = [...b.planned.rationale.map((t) => `- Rationale: ${oneLine(t)}`), ...b.planned.issue.map((t) => `- Issue: ${oneLine(t)}`), ...b.attributes.map(([k, v]) => `- ${oneLine(k)}: ${oneLine(v)}`)];
+  out.push(...reasons);
   for (const [label, names] of rel) if (names.length) out.push(`- ${label}: ${names.map(oneLine).join(", ")}`);
-  if (rel.some(([, n]) => n.length)) out.push("");
+  if (reasons.length || rel.some(([, n]) => n.length)) out.push("");
+  if (b.artifacts.length) {
+    out.push("Artifacts:", "");
+    for (const a of b.artifacts) {
+      const status = shownStatus(a.status, undefined, true);
+      out.push(`- **${oneLine(a.name)}** (${oneLine(a.role)}${status !== undefined ? `, ${oneLine(status)}` : ""}) ${oneLine(a.path)} ${marker(a.qualifiedName)}`);
+    }
+    out.push("");
+  }
+  if (b.scenarios.length) {
+    out.push("Scenarios:", "");
+    for (const sc of b.scenarios) {
+      out.push(`- **${oneLine([sc.shortName, sc.name].filter((x) => x !== undefined).join(" ") || "(unnamed scenario)")}**${sc.status !== undefined ? ` (${oneLine(sc.status)})` : ""} ${marker(sc.qualifiedName)}`);
+      for (const l of safe(sc.text).split("\n").filter((x) => x.trim() !== "")) out.push(`  ${l.trim()}`);
+      for (const t of sc.planned.rationale) out.push(`  Rationale: ${oneLine(t)}`);
+      for (const t of sc.planned.issue) out.push(`  Issue: ${oneLine(t)}`);
+      out.push(`  Method: ${sc.methods.length ? sc.methods.join(", ") : "none"}${sc.test ? `; test: ${oneLine(sc.test.path)}${sc.test.symbol !== undefined ? ` ${oneLine(sc.test.symbol)}` : ""}` : ""}`);
+    }
+    out.push("");
+  }
   return out;
 }
 

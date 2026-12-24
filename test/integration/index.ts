@@ -125,7 +125,7 @@ export interface TestApi {
     intent(scope: ReqScope, intent: Record<string, unknown>): Promise<{ ok: boolean; message?: string }>;
     setView(scope: ReqScope, view: "table" | "matrix" | "document" | "configurations"): Promise<void>;
     exportMatrix(scope: ReqScope, format: "csv" | "markdown", path: string): Promise<string>;
-    setUi(ui: { confirm?: (m: string, d: string, a: string) => Promise<boolean>; pickOne?: (items: { id: string; label: string }[], title: string) => Promise<string | undefined>; pickMany?: (items: { id: string; label: string }[], title: string) => Promise<string[] | undefined>; pickVerification?: (cases: { id: string; label: string }[], title: string) => Promise<{ existing: string } | { create: string } | undefined>; inputName?: (p: string) => Promise<string | undefined> } | undefined): void;
+    setUi(ui: { confirm?: (m: string, d: string, a: string) => Promise<boolean>; pickOne?: (items: { id: string; label: string }[], title: string) => Promise<string | undefined>; pickMany?: (items: { id: string; label: string }[], title: string) => Promise<string[] | undefined>; pickVerification?: (cases: { id: string; label: string }[], title: string) => Promise<{ existing: string } | { create: string } | undefined>; inputName?: (p: string) => Promise<string | undefined>; openExternal?: (uri: string) => Promise<boolean> } | undefined): void;
     navigation(): string[];
     errors(): string[];
     settled(scope: ReqScope): Promise<void>;

@@ -1,0 +1,616 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "typeNewName"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "workspaceEdit : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendEdits : RenameSymbol"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "bringBack : ForwardEditorRequests"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "renameError : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "refuse : RenameSymbol"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "bringBack : ForwardEditorRequests"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "bringBack : ForwardEditorRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "renameWasDone"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession",
+  "name": "[editsWereApplied]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "renameWasDone"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "saveFiles : SaveRenamedFiles"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "renameWasDone"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "succession flow",
+  "name": "newNames : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "saveFiles : SaveRenamedFiles"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeResult"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "newName : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "typeNewName"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askRename : ForwardEditorRequests"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "renameRequest : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askRename : ForwardEditorRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeRename : RenameSymbol"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession flow",
+  "name": "namePosition : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takeRename : RenameSymbol"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkName : PrepareRename"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkName : PrepareRename"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planEdits : ComputeRenameEdits"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planEdits : ComputeRenameEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "renameAllowed"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[referencesStayTheSame]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "renameAllowed"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendEdits : RenameSymbol"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "renameAllowed"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "refuse : RenameSymbol"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "VS Code first asks whether the name can be renamed and lets the modeler type the new name, then asks for the edits; the core refuses when a reference would resolve to something else afterwards; the extension saves the renamed files.",
+  "kind": "action def",
+  "name": "RenameInTextEditorFlow",
+  "owner": "FlowTextEditing",
+  "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow"
+ },
+ "n10": {
+  "documentation": "The server answers with the edits of all files.",
+  "kind": "perform",
+  "name": "sendEdits",
+  "owner": "FlowTextEditing::RenameInTextEditorFlow::server",
+  "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::server::sendEdits",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "renameAllowed"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "bringBack : ForwardEditorRequests"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::RenameSymbol"
+ },
+ "n11": {
+  "documentation": "The server answers with an error that names the reference that would change its meaning.",
+  "kind": "perform",
+  "name": "refuse",
+  "owner": "FlowTextEditing::RenameInTextEditorFlow::server",
+  "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::server::refuse",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "renameAllowed"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "bringBack : ForwardEditorRequests"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::RenameSymbol"
+ },
+ "n12": {
+  "documentation": "The core says whether the name under the cursor can be renamed and which range the new name replaces.",
+  "kind": "perform",
+  "name": "checkName",
+  "owner": "FlowTextEditing::RenameInTextEditorFlow::core",
+  "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::core::checkName",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "planEdits : ComputeRenameEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takeRename : RenameSymbol"
+   }
+  ],
+  "type": "FnRustCore::Navigating::PrepareRename"
+ },
+ "n13": {
+  "documentation": "The core computes the text edits of every reference and refuses when one would resolve to something else afterwards.",
+  "kind": "perform",
+  "name": "planEdits",
+  "owner": "FlowTextEditing::RenameInTextEditorFlow::core",
+  "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::core::planEdits",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkName : PrepareRename"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "renameAllowed"
+   }
+  ],
+  "type": "FnRustCore::Navigating::ComputeRenameEdits"
+ },
+ "n14": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "typeNewName"
+   }
+  ]
+ },
+ "n15": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "renameAllowed",
+  "owner": "FlowTextEditing::RenameInTextEditorFlow",
+  "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::renameAllowed",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "planEdits : ComputeRenameEdits"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "refuse : RenameSymbol"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "sendEdits : RenameSymbol"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "decide",
+  "name": "renameWasDone",
+  "owner": "FlowTextEditing::RenameInTextEditorFlow",
+  "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::renameWasDone",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "bringBack : ForwardEditorRequests"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "saveFiles : SaveRenamedFiles"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "seeResult"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler presses F2 on a name; VS Code asks the server if it can be renamed (prepareRename) and the modeler types the new name.",
+  "kind": "perform",
+  "name": "typeNewName",
+  "owner": "FlowTextEditing::RenameInTextEditorFlow::modeler",
+  "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::modeler::typeNewName",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "askRename : ForwardEditorRequests"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The modeler sees the new name everywhere, or the message that says why nothing changed.",
+  "kind": "perform",
+  "name": "seeResult",
+  "owner": "FlowTextEditing::RenameInTextEditorFlow::modeler",
+  "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::modeler::seeResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "renameWasDone"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "saveFiles : SaveRenamedFiles"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The language client sends the rename request with the new name, through the extension that saves the files afterwards.",
+  "kind": "perform",
+  "name": "askRename",
+  "owner": "FlowTextEditing::RenameInTextEditorFlow::host",
+  "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::host::askRename",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takeRename : RenameSymbol"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "typeNewName"
+   }
+  ],
+  "type": "FnExtensionHost::Server::ForwardEditorRequests"
+ },
+ "n7": {
+  "documentation": "The language client hands the edits or the error to VS Code, which applies the edits or shows the error.",
+  "kind": "perform",
+  "name": "bringBack",
+  "owner": "FlowTextEditing::RenameInTextEditorFlow::host",
+  "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::host::bringBack",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "renameWasDone"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "refuse : RenameSymbol"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendEdits : RenameSymbol"
+   }
+  ],
+  "type": "FnExtensionHost::Server::ForwardEditorRequests"
+ },
+ "n8": {
+  "documentation": "The extension saves the files the rename changed, as every other model edit is saved, and leaves files that had unsaved edits unsaved.",
+  "kind": "perform",
+  "name": "saveFiles",
+  "owner": "FlowTextEditing::RenameInTextEditorFlow::host",
+  "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::host::saveFiles",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "renameWasDone"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeResult"
+   }
+  ],
+  "type": "FnExtensionHost::Requests::SaveRenamedFiles"
+ },
+ "n9": {
+  "documentation": "The server refuses library elements and takes the position and the new name.",
+  "kind": "perform",
+  "name": "takeRename",
+  "owner": "FlowTextEditing::RenameInTextEditorFlow::server",
+  "qualifiedName": "FlowTextEditing::RenameInTextEditorFlow::server::takeRename",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askRename : ForwardEditorRequests"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "checkName : PrepareRename"
+   }
+  ],
+  "type": "FnLanguageServer::Serving::RenameSymbol"
+ },
+ "pin:n10:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::RenameSymbol",
+  "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n10:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::RenameSymbol",
+  "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n11:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::RenameSymbol",
+  "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n11:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::RenameSymbol",
+  "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n12:definitionLocation": {
+  "kind": "item",
+  "name": "definitionLocation",
+  "owner": "FnRustCore::Navigating::PrepareRename",
+  "qualifiedName": "FnRustCore::Navigating::PrepareRename::definitionLocation",
+  "type": "DefinitionLocation"
+ },
+ "pin:n12:textPosition": {
+  "kind": "item",
+  "name": "textPosition",
+  "owner": "FnRustCore::Navigating::PrepareRename",
+  "qualifiedName": "FnRustCore::Navigating::PrepareRename::textPosition",
+  "type": "TextPosition"
+ },
+ "pin:n13:renameEdits": {
+  "kind": "item",
+  "name": "renameEdits",
+  "owner": "FnRustCore::Navigating::ComputeRenameEdits",
+  "qualifiedName": "FnRustCore::Navigating::ComputeRenameEdits::renameEdits",
+  "type": "RenameEdits"
+ },
+ "pin:n13:textPosition": {
+  "kind": "item",
+  "name": "textPosition",
+  "owner": "FnRustCore::Navigating::ComputeRenameEdits",
+  "qualifiedName": "FnRustCore::Navigating::ComputeRenameEdits::textPosition",
+  "type": "TextPosition"
+ },
+ "pin:n6:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n6:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n7:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n7:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnExtensionHost::Server::ForwardEditorRequests",
+  "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+  "type": "LspReply"
+ },
+ "pin:n9:lspMessage": {
+  "kind": "item",
+  "name": "lspMessage",
+  "owner": "FnLanguageServer::Serving::RenameSymbol",
+  "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspMessage",
+  "type": "LspMessage"
+ },
+ "pin:n9:lspReply": {
+  "kind": "item",
+  "name": "lspReply",
+  "owner": "FnLanguageServer::Serving::RenameSymbol",
+  "qualifiedName": "FnLanguageServer::Serving::RenameSymbol::lspReply",
+  "type": "LspReply"
+ }
+}

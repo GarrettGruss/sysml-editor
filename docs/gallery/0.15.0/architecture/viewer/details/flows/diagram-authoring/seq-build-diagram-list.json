@@ -1,0 +1,262 @@
+{
+ "e1": {
+  "kind": "message",
+  "name": "toolCall : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "host : ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "mcp : McpServer"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "message",
+  "name": "routedCall : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "mcp : McpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "host : ExtensionHost"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "message",
+  "name": "sysmlTool : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "host : ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "server : LanguageServer"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "message",
+  "name": "listRequest : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "core : RustCore"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "message",
+  "name": "filePlan : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "server : LanguageServer"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "message",
+  "name": "buildPlan : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "host : ExtensionHost"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "message",
+  "name": "viewModel : DiagramToDraw",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "host : ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "page : DiagramWebview"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "message",
+  "name": "layoutResult : DiagramIntent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "page : DiagramWebview"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "host : ExtensionHost"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The messages of Build Diagrams, in order: the call is routed to the server, the core plans the files, and for each diagram the extension writes the file and the page lays it out.",
+  "kind": "part def",
+  "name": "BuildDiagramListSequence",
+  "owner": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "host",
+  "owner": "FlowDiagramAuthoring::BuildDiagramListSequence",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence::host",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "mcp : McpServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "mcp : McpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "page : DiagramWebview"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "page : DiagramWebview"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   }
+  ],
+  "type": "ExtensionHostStructure::ExtensionHost"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "mcp",
+  "owner": "FlowDiagramAuthoring::BuildDiagramListSequence",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence::mcp",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "host : ExtensionHost"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "host : ExtensionHost"
+   }
+  ],
+  "type": "McpServerStructure::McpServer"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "server",
+  "owner": "FlowDiagramAuthoring::BuildDiagramListSequence",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence::server",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "host : ExtensionHost"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "host : ExtensionHost"
+   }
+  ],
+  "type": "LanguageServerStructure::LanguageServer"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "core",
+  "owner": "FlowDiagramAuthoring::BuildDiagramListSequence",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence::core",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   }
+  ],
+  "type": "RustCoreStructure::RustCore"
+ },
+ "n6": {
+  "kind": "part",
+  "name": "page",
+  "owner": "FlowDiagramAuthoring::BuildDiagramListSequence",
+  "qualifiedName": "FlowDiagramAuthoring::BuildDiagramListSequence::page",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "host : ExtensionHost"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "host : ExtensionHost"
+   }
+  ],
+  "type": "DiagramWebviewStructure::DiagramWebview"
+ }
+}

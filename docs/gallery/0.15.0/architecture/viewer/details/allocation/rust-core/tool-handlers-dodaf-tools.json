@@ -1,0 +1,113 @@
+{
+ "d:allocation:n5:n2": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__tools__dodaf_checks"
+   }
+  ]
+ },
+ "d:allocation:n5:n3": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__tools__dodaf_gen"
+   }
+  ]
+ },
+ "d:allocation:n5:n4": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "crates__sysml_core__tools__dodaf_tables"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "part",
+  "name": "crates__sysml_core__tools__dodaf_checks",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__tools__dodaf_checks",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DodafTools"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "part",
+  "name": "crates__sysml_core__tools__dodaf_gen",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__tools__dodaf_gen",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DodafTools"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "part",
+  "name": "crates__sysml_core__tools__dodaf_tables",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::crates__sysml_core__tools__dodaf_tables",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "DodafTools"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The DoDAF tool: the library copy, the plan with its checks and the generation of views, tables and the document.",
+  "kind": "part def",
+  "name": "DodafTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::DodafTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__tools__dodaf_checks"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__tools__dodaf_gen"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "crates__sysml_core__tools__dodaf_tables"
+   }
+  ]
+ }
+}

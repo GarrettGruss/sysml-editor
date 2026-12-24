@@ -37,7 +37,8 @@ const textAt = (w: Webview, s: string) => w.page.evaluate((t) => { const e = [..
 const click = async (w: Webview, p: { x: number; y: number }): Promise<void> => { await w.page.mouse.move(p.x, p.y); await w.page.mouse.click(p.x, p.y); await w.page.waitForTimeout(80); };
 const sel = (w: Webview) => w.page.locator("[data-row-sel]").getAttribute("data-row-sel");
 const prop = (w: Webview, f: string) => w.page.locator(`#prop-${f}`).inputValue();
-const selections = async (w: Webview): Promise<Message[]> => (await w.sent("selection"));
+/** Without the numbers that order them (selection-order.page.test.ts). */
+const selections = async (w: Webview): Promise<Message[]> => (await w.sent("selection")).map(({ chosen: _c, asked: _a, ...m }) => m as Message);
 
 describe("rows and the description are selectable (#1034)", () => {
   it("a click on an attribute row outlines it and shows that element in Properties", async () => {
@@ -155,5 +156,51 @@ describe("rows and the description are selectable (#1034)", () => {
     await w.send({ type: "relations", node: "n1", canOpenInside: false, openInsideWhy: "Nothing is inside Arch", groups: [] });
     await w.page.waitForTimeout(80);
     expect(await item.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  // Rows of elements without a name (#1041): the address holds the place and a fingerprint of the statement.
+  const states = (rows: [line: string, ref: string][]): any => ({
+    kind: "stateTransition", root: "P", descriptions: true, edges: [],
+    nodes: [{
+      id: "n1", shape: "state", label: "Run", resolved: true, props: { kind: "state def", isUsage: false, qualifiedName: "P::Run", name: "Run" },
+      compartments: [
+        { title: "", lines: ["entry / boot"], rows: { 0: { qualifiedName: "P::Run::«entry0.e»", props: { kind: "entry", isUsage: false } } } },
+        { title: "transitions", lines: rows.map(([l]) => l), rows: Object.fromEntries(rows.map(([, ref], i) => [i, { qualifiedName: `P::Run::«${ref}»`, props: { kind: "transition", isUsage: true } }])) },
+      ],
+    }],
+  });
+  const A: [string, string] = ["a \u2192 b: one", "transition0.a"], B: [string, string] = ["b \u2192 c: two", "transition1.b"], C: [string, string] = ["c \u2192 a: three", "transition2.c"];
+  const redraw = async (w: Webview, rows: [string, string][], generation: number) => { await w.send({ type: "render", viewModel: states(rows), generation }); await w.page.waitForTimeout(150); };
+  it("a transition without a name: only its description can be edited, and it stays selected when it changes or is undone", async () => {
+    const w = await open();
+    await redraw(w, [A, B, C], 2);
+    await click(w, await textAt(w, "two"));
+    expect(await sel(w)).toBe("P::Run::«transition1.b»");
+    for (const f of ["name", "shortName", "type", "multiplicity"]) expect(await w.page.locator(`#prop-${f}`).isDisabled(), f).toBe(true);
+    expect(await w.page.locator("#prop-documentation").isDisabled()).toBe(false);
+    await redraw(w, [A, [B[0], "transition1.b2"], C], 3);
+    expect(await sel(w)).toBe("P::Run::«transition1.b2»");
+    await redraw(w, [A, B, C], 4);
+    expect(await sel(w)).toBe("P::Run::«transition1.b»");
+  });
+  it("another transition that takes the place of the selected one is not selected in its stead", async () => {
+    const w = await open();
+    await redraw(w, [A, B, C], 2);
+    await click(w, await textAt(w, "two"));
+    // One went, one came: as many lines as before.
+    await redraw(w, [A, [C[0], "transition1.c"], ["a \u2192 c: four", "transition2.d"]], 3);
+    expect(await w.page.locator("[data-row-sel]").count()).toBe(0);
+    expect(await prop(w, "name")).toBe("Run");
+    expect((await selections(w)).at(-1)).toEqual({ type: "selection", ids: ["n1"] });
+  });
+  it("a row without a name is announced with its text, not with its address", async () => {
+    const w = await open();
+    await redraw(w, [A, B, C], 2);
+    const heard = () => w.page.evaluate(() => [...document.querySelectorAll("[aria-live]")].map((e) => e.textContent).join(" "));
+    await click(w, await textAt(w, "two"));
+    await expect.poll(heard).toContain("transition b to c: two");
+    await click(w, await textAt(w, "boot"));
+    await expect.poll(heard).toContain("entry boot");
+    expect(await heard()).not.toContain("«");
   });
 });

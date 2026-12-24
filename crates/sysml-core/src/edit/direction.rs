@@ -1,6 +1,6 @@
 //! Direction of a port, item or attribute usage (port of `src/edit/direction.ts`).
 
-use super::decl::{decl_start, declaration_tokens};
+use super::decl::{declaration_tokens, member_start};
 use super::{refuse, PlanResult, Project, TextEdit};
 use crate::model::Element;
 use crate::workspace::Eid;
@@ -98,7 +98,7 @@ pub(super) fn plan_set_direction(p: &Project, element: Eid, direction: Option<&s
         let Some(nd) = direction else {
             return refuse(format!("{label} has no direction."));
         };
-        let start = decl_start(doc, el);
+        let start = member_start(doc, el);
         let first = toks
             .iter()
             .find(|t| {

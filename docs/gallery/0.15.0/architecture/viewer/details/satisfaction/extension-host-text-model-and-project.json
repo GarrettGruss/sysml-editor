@@ -1,0 +1,256 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<FMT> FormatterCapability"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<LSP> LanguageServerCapability"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MED> ModelEditingCapability"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY> ModelSynchronizationCapability"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV> ModelTreeViewCapability"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PSV> ProjectServersCapability"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<TFA> TextFirstAuthoringCapability"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface.",
+  "kind": "part def",
+  "name": "ExtensionHost",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<FMT> FormatterCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<LSP> LanguageServerCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MED> ModelEditingCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY> ModelSynchronizationCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV> ModelTreeViewCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PSV> ProjectServersCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<TFA> TextFirstAuthoringCapability"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning.",
+  "kind": "requirement",
+  "name": "FormatterCapability",
+  "owner": "ReqFormatter",
+  "qualifiedName": "ReqFormatter::FormatterCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ExtensionHost"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The Rust language server and core (`sysml server`): parsing, the model index, stable IDs, edit planning and diagnostics for the extension, the CLI and agents.",
+  "kind": "requirement",
+  "name": "LanguageServerCapability",
+  "owner": "ReqLanguageServer",
+  "qualifiedName": "ReqLanguageServer::LanguageServerCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ExtensionHost"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Productivity editing operations on the model, such as redefining features and find and replace.",
+  "kind": "requirement",
+  "name": "ModelEditingCapability",
+  "owner": "ReqModelEditing",
+  "qualifiedName": "ReqModelEditing::ModelEditingCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ExtensionHost"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Parsing the workspace and keeping the model index and edits in sync with the SysML text.",
+  "kind": "requirement",
+  "name": "ModelSynchronizationCapability",
+  "owner": "ReqModelSynchronization",
+  "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ExtensionHost"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The Model tree view of the workspace: browsing, selecting, and acting on elements and files.",
+  "kind": "requirement",
+  "name": "ModelTreeViewCapability",
+  "owner": "ReqModelTreeView",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ExtensionHost"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs.",
+  "kind": "requirement",
+  "name": "ProjectServersCapability",
+  "owner": "ReqProjectServers",
+  "qualifiedName": "ReqProjectServers::ProjectServersCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ExtensionHost"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "How agents write new model content as SysML text and verify it with `sysml check` and `sysml apply`, with the tools kept for refactors.",
+  "kind": "requirement",
+  "name": "TextFirstAuthoringCapability",
+  "owner": "ReqTextFirstAuthoring",
+  "qualifiedName": "ReqTextFirstAuthoring::TextFirstAuthoringCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ExtensionHost"
+   }
+  ]
+ }
+}

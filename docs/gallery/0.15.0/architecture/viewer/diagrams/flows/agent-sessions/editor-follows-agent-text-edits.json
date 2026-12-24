@@ -1,0 +1,984 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 254
+    },
+    {
+     "x": 172,
+     "y": 254
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "secondPass : CoreRequest",
+   "points": [
+    {
+     "x": 436,
+     "y": 724
+    },
+    {
+     "x": 571,
+     "y": 724
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "dependentProblems : CoreResult",
+   "points": [
+    {
+     "x": 724,
+     "y": 798
+    },
+    {
+     "x": 724,
+     "y": 893
+    },
+    {
+     "x": 445,
+     "y": 893
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e12",
+   "points": [
+    {
+     "x": 1454,
+     "y": 1072
+    },
+    {
+     "x": 1454,
+     "y": 1088
+    },
+    {
+     "x": 53,
+     "y": 1088
+    },
+    {
+     "x": 53,
+     "y": 906
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e13",
+   "points": [
+    {
+     "x": 158,
+     "y": 893
+    },
+    {
+     "x": 66,
+     "y": 893
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "askReparse : CoreRequest",
+   "points": [
+    {
+     "x": 432,
+     "y": 254
+    },
+    {
+     "x": 598,
+     "y": 254
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 723,
+     "y": 320
+    },
+    {
+     "x": 723,
+     "y": 360
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 723,
+     "y": 470
+    },
+    {
+     "x": 723,
+     "y": 510
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e5",
+   "label": "problems : CoreResult",
+   "points": [
+    {
+     "x": 569,
+     "y": 568
+    },
+    {
+     "x": 414,
+     "y": 568
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "points": [
+    {
+     "x": 301.5,
+     "y": 623
+    },
+    {
+     "x": 301.5,
+     "y": 669
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e7",
+   "label": "modelChanged : LspServerMessage",
+   "points": [
+    {
+     "x": 420,
+     "y": 669
+    },
+    {
+     "x": 420,
+     "y": 653
+    },
+    {
+     "x": 1108,
+     "y": 653
+    },
+    {
+     "x": 1108,
+     "y": 838
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession-flow",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "points": [
+    {
+     "x": 1107,
+     "y": 948
+    },
+    {
+     "x": 1107,
+     "y": 988
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "treeShown : ScreenUpdate",
+   "points": [
+    {
+     "x": 1223,
+     "y": 1030
+    },
+    {
+     "x": 1327,
+     "y": 1030
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n12"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "An AI agent writes SysML text into a file and the open editor shows the new problems and the new model at once.",
+  "title": "Flow: Editor follows agent text edits"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent writes the file with its own tools, outside the editor. The server sees the change on disk, reparses that file and checks it at once, sends its problems and announces the change so that the editor refreshes its model; the files that depend on it are checked afterwards, when the server has nothing else to do, which keeps typing fast.",
+   "geometry": {
+    "h": 1096,
+    "w": 1632,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "EditorFollowsAgentTextEditsFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The agent writes the file with its own tools, outside the editor. The server sees the change on disk, reparses that file and checks it at once, sends its problems and announces the change so that the editor refreshes its model; the files that depend on it are checked afterwards, when the server has nothing else to do, which keeps typing fast.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "EditorFollowsAgentTextEditsFlow",
+    "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension fetches the changed documents into its copy of the model.",
+   "geometry": {
+    "h": 110,
+    "w": 219,
+    "x": 978,
+    "y": 818
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "refreshMirror : MirrorServerModel",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::extensionHost",
+    "path": "extensionHost",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension fetches the changed documents into its copy of the model.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "refreshMirror",
+    "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::extensionHost::refreshMirror",
+    "type": "FnExtensionHost::Mirror::MirrorServerModel"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Model view refreshes and keeps its selection.",
+   "geometry": {
+    "h": 84,
+    "w": 232,
+    "x": 971,
+    "y": 968
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "refreshTree : RefreshModelTree",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::extensionHost",
+    "path": "extensionHost",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The Model view refreshes and keeps its selection.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "refreshTree",
+    "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::extensionHost::refreshTree",
+    "type": "FnExtensionHost::Tree::RefreshModelTree"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the problem markers and the new tree.",
+   "geometry": {
+    "h": 84,
+    "w": 253,
+    "x": 1307,
+    "y": 968
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "seeNewModel",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the problem markers and the new tree.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeNewModel",
+    "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::modeler::seeNewModel"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 224
+   },
+   "id": "n13",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 860
+   },
+   "id": "n14",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server learns that a file changed on disk, from its own watcher and from the language client's.",
+   "geometry": {
+    "h": 126,
+    "w": 260,
+    "x": 152,
+    "y": 171
+   },
+   "id": "n2",
+   "keyword": "«perform»",
+   "label": "seeFileChange : WatchWorkspaceFiles",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer",
+    "path": "languageServer",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server learns that a file changed on disk, from its own watcher and from the language client's.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeFileChange",
+    "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer::seeFileChange",
+    "type": "FnLanguageServer::Serving::WatchWorkspaceFiles"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server sends the problems of the changed file to the editor.",
+   "geometry": {
+    "h": 110,
+    "w": 225,
+    "x": 169,
+    "y": 493
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "sendProblems : PublishDiagnostics",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer",
+    "path": "languageServer",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server sends the problems of the changed file to the editor.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendProblems",
+    "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer::sendProblems",
+    "type": "FnLanguageServer::Serving::PublishDiagnostics"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server tells the editor which documents changed, and which others are affected, with the new revision.",
+   "geometry": {
+    "h": 126,
+    "w": 269,
+    "x": 147,
+    "y": 649
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "announceChange : AnnounceModelChange",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer",
+    "path": "languageServer",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server tells the editor which documents changed, and which others are affected, with the new revision.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "announceChange",
+    "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer::announceChange",
+    "type": "FnLanguageServer::Serving::AnnounceModelChange"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server sends the problems of the dependent files, a few at a time, when it is idle.",
+   "geometry": {
+    "h": 110,
+    "w": 287,
+    "x": 138,
+    "y": 818
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "sendDependentProblems : PublishDiagnostics",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer",
+    "path": "languageServer",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server sends the problems of the dependent files, a few at a time, when it is idle.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendDependentProblems",
+    "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::languageServer::sendDependentProblems",
+    "type": "FnLanguageServer::Serving::PublishDiagnostics"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core reads the new text of that one file and refreshes the name indexes it touches.",
+   "geometry": {
+    "h": 132,
+    "w": 250,
+    "x": 578,
+    "y": 168
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "reparseFile : UpdateDocument",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core reads the new text of that one file and refreshes the name indexes it touches.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "reparseFile",
+    "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore::reparseFile",
+    "type": "FnRustCore::Indexing::UpdateDocument"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core finds the files whose names or problems can change with it.",
+   "geometry": {
+    "h": 110,
+    "w": 281,
+    "x": 563,
+    "y": 340
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "findAffectedFiles : FindDependentDocuments",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core finds the files whose names or problems can change with it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "findAffectedFiles",
+    "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore::findAffectedFiles",
+    "type": "FnRustCore::Indexing::FindDependentDocuments"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core checks the changed file now.",
+   "geometry": {
+    "h": 116,
+    "w": 308,
+    "x": 549,
+    "y": 490
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "checkChangedFile : DiagnoseChangedDocuments",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core checks the changed file now.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkChangedFile",
+    "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore::checkChangedFile",
+    "type": "FnRustCore::Indexing::DiagnoseChangedDocuments"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Later the core checks the dependent files, one chunk at a time, against the newest text.",
+   "geometry": {
+    "h": 132,
+    "w": 305,
+    "x": 551,
+    "y": 646
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "checkDependents : DiagnoseChangedDocuments",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "Later the core checks the dependent files, one chunk at a time, against the newest text.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkDependents",
+    "qualifiedName": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow::rustCore::checkDependents",
+    "type": "FnRustCore::Indexing::DiagnoseChangedDocuments"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:modelDocuments",
+   "inherited": {
+    "from": "FnExtensionHost::Mirror::MirrorServerModel"
+   },
+   "label": "modelDocuments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Mirror::MirrorServerModel::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelDocuments",
+    "qualifiedName": "FnExtensionHost::Mirror::MirrorServerModel::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in modelDocuments : ModelDocuments (inherited from MirrorServerModel)"
+  },
+  {
+   "attachedTo": "n2",
+   "id": "pin:n2:lspMessage",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::WatchWorkspaceFiles"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::WatchWorkspaceFiles::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnLanguageServer::Serving::WatchWorkspaceFiles::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspMessage : LspMessage (inherited from WatchWorkspaceFiles)"
+  },
+  {
+   "attachedTo": "n3",
+   "id": "pin:n3:lspReply",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::PublishDiagnostics"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::PublishDiagnostics::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnLanguageServer::Serving::PublishDiagnostics::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspReply : LspReply (inherited from PublishDiagnostics)"
+  },
+  {
+   "attachedTo": "n4",
+   "id": "pin:n4:lspReply",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::AnnounceModelChange"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::AnnounceModelChange::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnLanguageServer::Serving::AnnounceModelChange::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspReply : LspReply (inherited from AnnounceModelChange)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:lspReply",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::PublishDiagnostics"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::PublishDiagnostics::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnLanguageServer::Serving::PublishDiagnostics::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspReply : LspReply (inherited from PublishDiagnostics)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:sourceText",
+   "inherited": {
+    "from": "FnRustCore::Indexing::UpdateDocument"
+   },
+   "label": "sourceText",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Indexing::UpdateDocument::sourceText",
+    "type": "SourceText"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "sourceText",
+    "qualifiedName": "FnRustCore::Indexing::UpdateDocument::sourceText",
+    "type": "SourceText"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in sourceText : SourceText (inherited from UpdateDocument)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:documentsToCheck",
+   "inherited": {
+    "from": "FnRustCore::Indexing::UpdateDocument"
+   },
+   "label": "documentsToCheck",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Indexing::UpdateDocument::documentsToCheck",
+    "type": "DocumentsToCheck"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "documentsToCheck",
+    "qualifiedName": "FnRustCore::Indexing::UpdateDocument::documentsToCheck",
+    "type": "DocumentsToCheck"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out documentsToCheck : DocumentsToCheck (inherited from UpdateDocument)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:documentsToCheck",
+   "inherited": {
+    "from": "FnRustCore::Indexing::FindDependentDocuments"
+   },
+   "label": "documentsToCheck",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Indexing::FindDependentDocuments::documentsToCheck",
+    "type": "DocumentsToCheck"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "documentsToCheck",
+    "qualifiedName": "FnRustCore::Indexing::FindDependentDocuments::documentsToCheck",
+    "type": "DocumentsToCheck"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out documentsToCheck : DocumentsToCheck (inherited from FindDependentDocuments)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:documentsToCheck",
+   "inherited": {
+    "from": "FnRustCore::Indexing::DiagnoseChangedDocuments"
+   },
+   "label": "documentsToCheck",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Indexing::DiagnoseChangedDocuments::documentsToCheck",
+    "type": "DocumentsToCheck"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "documentsToCheck",
+    "qualifiedName": "FnRustCore::Indexing::DiagnoseChangedDocuments::documentsToCheck",
+    "type": "DocumentsToCheck"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in documentsToCheck : DocumentsToCheck (inherited from DiagnoseChangedDocuments)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:diagnostics",
+   "inherited": {
+    "from": "FnRustCore::Indexing::DiagnoseChangedDocuments"
+   },
+   "label": "diagnostics",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Indexing::DiagnoseChangedDocuments::diagnostics",
+    "type": "Diagnostics"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagnostics",
+    "qualifiedName": "FnRustCore::Indexing::DiagnoseChangedDocuments::diagnostics",
+    "type": "Diagnostics"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagnostics : Diagnostics (inherited from DiagnoseChangedDocuments)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:documentsToCheck",
+   "inherited": {
+    "from": "FnRustCore::Indexing::DiagnoseChangedDocuments"
+   },
+   "label": "documentsToCheck",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Indexing::DiagnoseChangedDocuments::documentsToCheck",
+    "type": "DocumentsToCheck"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "documentsToCheck",
+    "qualifiedName": "FnRustCore::Indexing::DiagnoseChangedDocuments::documentsToCheck",
+    "type": "DocumentsToCheck"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in documentsToCheck : DocumentsToCheck (inherited from DiagnoseChangedDocuments)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:diagnostics",
+   "inherited": {
+    "from": "FnRustCore::Indexing::DiagnoseChangedDocuments"
+   },
+   "label": "diagnostics",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Indexing::DiagnoseChangedDocuments::diagnostics",
+    "type": "Diagnostics"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagnostics",
+    "qualifiedName": "FnRustCore::Indexing::DiagnoseChangedDocuments::diagnostics",
+    "type": "Diagnostics"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagnostics : Diagnostics (inherited from DiagnoseChangedDocuments)"
+  }
+ ],
+ "root": "FlowAgentSessions::EditorFollowsAgentTextEditsFlow",
+ "swimlanes": true
+}

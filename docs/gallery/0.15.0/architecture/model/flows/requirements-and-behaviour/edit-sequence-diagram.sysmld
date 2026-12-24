@@ -1,0 +1,431 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow",
+  "sources": [
+    "logical/flows/behaviour-and-requirements.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1964,
+      "h": 844
+    },
+    {
+      "id": "n10",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::host::saveText",
+      "x": 923,
+      "y": 684,
+      "w": 246,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::server::takeIntent",
+      "x": 1311,
+      "y": 480,
+      "w": 209,
+      "h": 116,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::server::sendPlan",
+      "x": 1311,
+      "y": 668,
+      "w": 209,
+      "h": 116,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::core::planMessage",
+      "x": 1638,
+      "y": 464,
+      "w": 257,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 208,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 525,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::nameGiven",
+      "x": 236,
+      "y": 518,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::modeler::dragMessage",
+      "x": 128,
+      "y": 168,
+      "w": 255,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::modeler::typeName",
+      "x": 128,
+      "y": 324,
+      "w": 255,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::modeler::seeMessage",
+      "x": 132,
+      "y": 684,
+      "w": 247,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::page::connectLifelines",
+      "x": 517,
+      "y": 152,
+      "w": 250,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::page::layOutSequence",
+      "x": 513,
+      "y": 652,
+      "w": 257,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::host::askName",
+      "x": 932,
+      "y": 152,
+      "w": 228,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::host::makeMessage",
+      "x": 928,
+      "y": 464,
+      "w": 235,
+      "h": 148,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.dragMessage"
+        ]
+      },
+      "source": "n14",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 238
+        },
+        {
+          "x": 148,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::operation",
+      "source": "n11",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1540,
+          "y": 558
+        },
+        {
+          "x": 1658,
+          "y": 558
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::plan",
+      "source": "n13",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1787,
+          "y": 632
+        },
+        {
+          "x": 1787,
+          "y": 746
+        },
+        {
+          "x": 1540,
+          "y": 746
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::planAnswer",
+      "source": "n12",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1331,
+          "y": 746
+        },
+        {
+          "x": 1189,
+          "y": 746
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::viewModel",
+      "source": "n10",
+      "target": "n7",
+      "points": [
+        {
+          "x": 943,
+          "y": 746
+        },
+        {
+          "x": 790,
+          "y": 746
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::newMessage",
+      "source": "n7",
+      "target": "n5",
+      "points": [
+        {
+          "x": 533,
+          "y": 746
+        },
+        {
+          "x": 399,
+          "y": 746
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeMessage",
+          "done"
+        ]
+      },
+      "source": "n5",
+      "target": "n15",
+      "points": [
+        {
+          "x": 152,
+          "y": 724
+        },
+        {
+          "x": 53,
+          "y": 724
+        },
+        {
+          "x": 53,
+          "y": 571
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::drag",
+      "source": "n3",
+      "target": "n6",
+      "points": [
+        {
+          "x": 403,
+          "y": 238
+        },
+        {
+          "x": 537,
+          "y": 238
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::messageIntent",
+      "source": "n6",
+      "target": "n8",
+      "points": [
+        {
+          "x": 787,
+          "y": 228
+        },
+        {
+          "x": 952,
+          "y": 228
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::nameQuestion",
+      "source": "n8",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1066,
+          "y": 304
+        },
+        {
+          "x": 1066,
+          "y": 394
+        },
+        {
+          "x": 403,
+          "y": 394
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.typeName",
+          "nameGiven"
+        ]
+      },
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 275.5,
+          "y": 444
+        },
+        {
+          "x": 275.5,
+          "y": 538
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "host.makeMessage"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 296,
+          "y": 558
+        },
+        {
+          "x": 948,
+          "y": 558
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow",
+        "kind": "succession",
+        "ends": [
+          "done"
+        ]
+      },
+      "source": "n2",
+      "target": "n15",
+      "points": [
+        {
+          "x": 256,
+          "y": 558
+        },
+        {
+          "x": 66,
+          "y": 558
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow::editIntent",
+      "source": "n9",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1183,
+          "y": 558
+        },
+        {
+          "x": 1331,
+          "y": 558
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler draws a message between two lifelines in a sequence diagram and names it; the message is written in time order into the interaction.",
+    "title": "Flow: Edit sequence diagram"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

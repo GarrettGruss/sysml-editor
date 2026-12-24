@@ -1,0 +1,571 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "handPlanToEditor : RelayReverseRequest"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "name": "[planIsCurrent]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "staleCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "writeAndSave : ApplyPlanToWorkspace"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "name": "[not planIsCurrent]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "staleCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "answerRefused : AnswerServerRequest"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "applied : LspClientAnswer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "writeAndSave : ApplyPlanToWorkspace"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "bringBackAnswer : RelayReverseRequest"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "refused : LspClientAnswer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "answerRefused : AnswerServerRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "bringBackAnswer : RelayReverseRequest"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession flow",
+  "name": "editShown : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "writeAndSave : ApplyPlanToWorkspace"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeEdit"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "bringBackAnswer : RelayReverseRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e16": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeEdit"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "applyPlanRequest : LspServerMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "handPlanToEditor : RelayReverseRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "takeServerRequest : AnswerServerRequest"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "planToCheck : ToolResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "takeServerRequest : AnswerServerRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkAgainstDisk : RefuseConflictingPlan"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkAgainstDisk : RefuseConflictingPlan"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diskCheck"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "name": "[noConflictWithDisk]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diskCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "applyExternalPlan : ApplyExternalPlan"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "name": "[not noConflictWithDisk]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diskCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "answerRefused : AnswerServerRequest"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "applyExternalPlan : ApplyExternalPlan"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "staleCheck"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The extension brings its open documents up to date with the disk; a plan that edits a file with unsaved text that also changed on disk is refused, and so is a plan made for text that has changed since. The user sees the edit appear, saved; a refusal is only a reason that goes back to the agent.",
+  "kind": "action def",
+  "name": "EditorAppliesAgentPlanFlow",
+  "owner": "FlowAgentSessions",
+  "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow"
+ },
+ "n10": {
+  "documentation": "The router brings the open documents up to date with the disk and looks for a file of the plan that has unsaved text and also changed on disk.",
+  "kind": "perform",
+  "name": "checkAgainstDisk",
+  "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow::mcpServer",
+  "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::mcpServer::checkAgainstDisk",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "diskCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "takeServerRequest : AnswerServerRequest"
+   }
+  ],
+  "type": "FnMcpServer::AgentHosting::RefuseConflictingPlan"
+ },
+ "n11": {
+  "documentation": "The modeler sees the renamed names in the open files, already saved.",
+  "kind": "perform",
+  "name": "seeEdit",
+  "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow::modeler",
+  "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::modeler::seeEdit",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "writeAndSave : ApplyPlanToWorkspace"
+   }
+  ]
+ },
+ "n12": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "handPlanToEditor : RelayReverseRequest"
+   }
+  ]
+ },
+ "n13": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "bringBackAnswer : RelayReverseRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeEdit"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "diskCheck",
+  "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow",
+  "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::diskCheck",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "answerRefused : AnswerServerRequest"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "applyExternalPlan : ApplyExternalPlan"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkAgainstDisk : RefuseConflictingPlan"
+   }
+  ]
+ },
+ "n3": {
+  "kind": "decide",
+  "name": "staleCheck",
+  "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow",
+  "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::staleCheck",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "answerRefused : AnswerServerRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "applyExternalPlan : ApplyExternalPlan"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "writeAndSave : ApplyPlanToWorkspace"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The server sends the plan to the editor as the request sysml/applyPlan.",
+  "kind": "perform",
+  "name": "handPlanToEditor",
+  "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow::languageServer",
+  "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::languageServer::handPlanToEditor",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "takeServerRequest : AnswerServerRequest"
+   }
+  ],
+  "type": "FnLanguageServer::Sockets::RelayReverseRequest"
+ },
+ "n5": {
+  "documentation": "The server takes the editor's answer back to the agent's connection.",
+  "kind": "perform",
+  "name": "bringBackAnswer",
+  "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow::languageServer",
+  "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::languageServer::bringBackAnswer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "answerRefused : AnswerServerRequest"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "writeAndSave : ApplyPlanToWorkspace"
+   }
+  ],
+  "type": "FnLanguageServer::Sockets::RelayReverseRequest"
+ },
+ "n6": {
+  "documentation": "The extension takes the server's request and starts the check of the plan.",
+  "kind": "perform",
+  "name": "takeServerRequest",
+  "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow::extensionHost",
+  "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::extensionHost::takeServerRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "checkAgainstDisk : RefuseConflictingPlan"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "handPlanToEditor : RelayReverseRequest"
+   }
+  ],
+  "type": "FnExtensionHost::Server::AnswerServerRequest"
+ },
+ "n7": {
+  "documentation": "The extension applies the plan through the same path as every model edit, after checking that the text it was planned for is still the text of the editors.",
+  "kind": "perform",
+  "name": "applyExternalPlan",
+  "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow::extensionHost",
+  "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::extensionHost::applyExternalPlan",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "diskCheck"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "staleCheck"
+   }
+  ],
+  "type": "FnExtensionHost::Editing::ApplyExternalPlan"
+ },
+ "n8": {
+  "documentation": "The edits are applied as one workspace edit, new files are created, the files are saved and the open diagrams follow.",
+  "kind": "perform",
+  "name": "writeAndSave",
+  "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow::extensionHost",
+  "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::extensionHost::writeAndSave",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "staleCheck"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "bringBackAnswer : RelayReverseRequest"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeEdit"
+   }
+  ],
+  "type": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+ },
+ "n9": {
+  "documentation": "The extension answers that nothing was changed and gives the reason; the user sees no message.",
+  "kind": "perform",
+  "name": "answerRefused",
+  "owner": "FlowAgentSessions::EditorAppliesAgentPlanFlow::extensionHost",
+  "qualifiedName": "FlowAgentSessions::EditorAppliesAgentPlanFlow::extensionHost::answerRefused",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "diskCheck"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "staleCheck"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "bringBackAnswer : RelayReverseRequest"
+   }
+  ],
+  "type": "FnExtensionHost::Server::AnswerServerRequest"
+ },
+ "pin:n10:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::AgentHosting::RefuseConflictingPlan",
+  "qualifiedName": "FnMcpServer::AgentHosting::RefuseConflictingPlan::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n10:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::AgentHosting::RefuseConflictingPlan",
+  "qualifiedName": "FnMcpServer::AgentHosting::RefuseConflictingPlan::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n4:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnLanguageServer::Sockets::RelayReverseRequest",
+  "qualifiedName": "FnLanguageServer::Sockets::RelayReverseRequest::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n4:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnLanguageServer::Sockets::RelayReverseRequest",
+  "qualifiedName": "FnLanguageServer::Sockets::RelayReverseRequest::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n5:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnLanguageServer::Sockets::RelayReverseRequest",
+  "qualifiedName": "FnLanguageServer::Sockets::RelayReverseRequest::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n5:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnLanguageServer::Sockets::RelayReverseRequest",
+  "qualifiedName": "FnLanguageServer::Sockets::RelayReverseRequest::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n6:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnExtensionHost::Server::AnswerServerRequest",
+  "qualifiedName": "FnExtensionHost::Server::AnswerServerRequest::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n6:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnExtensionHost::Server::AnswerServerRequest",
+  "qualifiedName": "FnExtensionHost::Server::AnswerServerRequest::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n7:editOutcome": {
+  "kind": "item",
+  "name": "editOutcome",
+  "owner": "FnExtensionHost::Editing::ApplyExternalPlan",
+  "qualifiedName": "FnExtensionHost::Editing::ApplyExternalPlan::editOutcome",
+  "type": "EditOutcome"
+ },
+ "pin:n7:serverEditPlan": {
+  "kind": "item",
+  "name": "serverEditPlan",
+  "owner": "FnExtensionHost::Editing::ApplyExternalPlan",
+  "qualifiedName": "FnExtensionHost::Editing::ApplyExternalPlan::serverEditPlan",
+  "type": "ServerEditPlan"
+ },
+ "pin:n8:planApplication": {
+  "kind": "item",
+  "name": "planApplication",
+  "owner": "FnExtensionHost::Applying::ApplyPlanToWorkspace",
+  "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planApplication",
+  "type": "PlanApplication"
+ },
+ "pin:n8:planOutcome": {
+  "kind": "item",
+  "name": "planOutcome",
+  "owner": "FnExtensionHost::Applying::ApplyPlanToWorkspace",
+  "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planOutcome",
+  "type": "PlanOutcome"
+ },
+ "pin:n9:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnExtensionHost::Server::AnswerServerRequest",
+  "qualifiedName": "FnExtensionHost::Server::AnswerServerRequest::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n9:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnExtensionHost::Server::AnswerServerRequest",
+  "qualifiedName": "FnExtensionHost::Server::AnswerServerRequest::toolResult",
+  "type": "ToolResult"
+ }
+}

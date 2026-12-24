@@ -2,6 +2,7 @@
  * The `.sysmld` custom editor: the VS Code adapter around `DiagramState`. Layout and drawing
  * happen in the webview (design D7); this file only owns documents, messages and files.
  */
+import { layoutSaid } from "./layout-routes.js";
 import { crossingStore } from "./crossing-store.js";
 import { commandDone, edgeName, elementName, itemsName, propertiesDone, shortNode } from "./spoken.js";
 import { lastNames } from "../shared/model/names.js";
@@ -26,7 +27,8 @@ import type { OpFailure, OpResult } from "../model-service/service.js";
 import { commonOwner, type Target } from "../model-service/service.js";
 import { nameProblem, typeCandidates } from "../model-service/support.js";
 import { readSettled } from "./read-settled.js";
-import { createDiagramFile, writeDiagramFile } from "./write-uri.js";
+import { elementOfRowAddress } from "./row-address.js";
+import { createDiagramFile, writeDiagramFile, writeExistingDiagramFile } from "./write-uri.js";
 import { exportWithinLimit, IMAGE_TOO_LARGE, MAX_IMAGE_BYTES, RenderQueue } from "./agent-guards.js";
 import { addElement, addElements, rootProblem } from "./create.js";
 import { copyNodes, pasteNodes, type DiagramClip } from "./clipboard.js";
@@ -56,14 +58,15 @@ import { noLanesReason } from "./lane-plan.js";
 import { type ViewModel, buildViewModel } from "./view-model.js";
 import { workspaceSourceMapper } from "./source-mapper.js";
 import { resolveDiagram, resolveReference, shadowedBy } from "./resolve.js";
+import { HostTurns } from "./selection-turns.js";
 import { referenceKey } from "../shared/reference-key.js";
-import { type Edit, DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, refresh, unforceChange } from "./session.js";
+import { type Edit, DiagramState, decideSave, followRename, forceChange, hashViewModel, noteExternalChange, owedText, refresh, unforceChange, forceOnText } from "./session.js";
 import { dropEntriesChange, type DiagramChange } from "../model-service/diagram-changes.js";
 import type { DiagramDocument as FileDoc, DiagramDocument as DiagramFile, DiagramProblem, ElementReference } from "../shared/diagram-format.js";
 import { parseDiagram, serializeDiagram, VERSION_2_MESSAGE } from "../shared/diagram-format.js";
 import { withoutGroupMembers } from "../shared/diagram-groups.js";
 import { baseOf, plannedFollow, structuralChange } from "./planned-change.js";
-import { showError, showInfo, showWarning } from "../ui-messages.js";
+import { reportMessage, showError, showInfo, showWarning } from "../ui-messages.js";
 import { runGestureReportingDrops } from "./gesture-drop.js";
 
 export const VIEW_TYPE = "sysml.diagram";
@@ -149,6 +152,8 @@ export class SysmlDiagramDocument implements vscode.CustomDocument {
   writing = 0;
   /** Set when a watcher event was skipped during an own write: the file is read once more afterwards. */
   recheck?: () => void;
+  /** Model edits that are in memory but not in the file, because it was deleted (#1040): written when the file comes back as it was. */
+  unwritten: ((d: FileDoc) => FileDoc)[] = [];
   private readonly disposables: vscode.Disposable[] = [];
   /**
    * `key` names the document's panels; it is the URI for a document open in an editor. A `renderOnly` document backs a
@@ -187,6 +192,10 @@ interface Panel {
   modelReady?: boolean;
   /** Ids selected in this panel, as last reported. */
   selection: string[];
+  /** The edit of a name or description field that is open in this panel; made when the tab is closed (#1059). */
+  draft?: ModelIntent;
+  /** Who selected last, the page or the extension. */
+  turns: HostTurns;
   /** A row of a compartment (the qualified name of its element) or the description of the selected node, when that is what the user selected (#1034). */
   row?: { row?: string; doc?: true };
   /** The page finished its first drawing: `inside` is not sent before that (D187). */
@@ -257,6 +266,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** The diagram on show, its drawing or its selection may have changed: the Diagram Outline follows (D197). */
   readonly onDidChangeOutline = this._onOutline.event;
   private readonly docs = new Map<string, SysmlDiagramDocument>();
+  /** The uri a diagram was opened at, to where its file was moved or renamed since: a model edit made for the old path goes there, also when the editor there has closed (#1048). */
+  private readonly moved = new Map<string, string>();
   private readonly panels = new Map<string, Set<Panel>>();
   private readonly pending = new Map<number, Pending>();
   private readonly subs: vscode.Disposable[] = [];
@@ -321,13 +332,26 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     // A tab group with no tab left (closed, or emptied) forgets its Back and Forward entries.
     this.subs.push(vscode.window.tabGroups.onDidChangeTabs(() => this.history.retain(vscode.window.tabGroups.all.filter((g) => g.tabs.length > 0).map((g) => String(g.viewColumn)))));
     // A diagram the user came from is still that diagram after a rename or move of its file or folder (D185).
-    this.subs.push(vscode.workspace.onDidRenameFiles((e) => this.moveOrigins((uri) => {
-      for (const f of e.files) {
-        const old = f.oldUri.toString();
-        if (uri === old || uri.startsWith(old + "/")) return f.newUri.toString() + uri.slice(old.length);
+    this.subs.push(vscode.workspace.onDidRenameFiles((e) => {
+      const renamed = (uri: string): string | undefined => {
+        for (const f of e.files) {
+          const old = f.oldUri.toString();
+          if (uri === old || uri.startsWith(old + "/")) return f.newUri.toString() + uri.slice(old.length);
+        }
+        return undefined;
+      };
+      // A second move goes on from where the first one led, and moving the file back ends it.
+      for (const [key, at] of [...this.moved]) {
+        const to = renamed(at);
+        if (to === key) this.moved.delete(key);
+        else if (to !== undefined) this.moved.set(key, to);
       }
-      return undefined;
-    })));
+      for (const key of this.docs.keys()) {
+        const to = renamed(key);
+        if (to !== undefined && to !== key && !this.moved.has(key)) this.moved.set(key, to);
+      }
+      this.moveOrigins(renamed);
+    }));
     sync();
   }
 
@@ -372,7 +396,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   /** The tree selection follows into an open diagram (D118): selects the nodes there. Selection only; no save, no layout change. */
   selectIfOpen(uri: string, ids: string[]): void {
     const doc = this.docs.get(uri);
-    if (doc) this.selectIds(doc, ids);
+    if (doc) this.selectIds(doc, ids, true);
   }
 
   /**
@@ -407,6 +431,9 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   selectFromOutline(key: string, ids: string[]): void {
     const doc = this.docs.get(key);
     if (!doc || !ids.length) return;
+    this.onSelected?.();
+    this.onUserEvent?.("selection", ids[0]);
+    this.onUserSelection?.();
     doc.selection = ids;
     doc.pendingSelect = undefined;
     this.syncSelectionKey();
@@ -415,7 +442,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       p.selection = ids;
       p.row = undefined;
       this.scheduleRelations(doc, p);
-      this.post(p, { type: "select", ids, reveal: true });
+      this.post(p, { type: "select", ids, reveal: true, ...p.turns.ask() });
     }
     this.followSelection(doc);
   }
@@ -489,6 +516,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       doc.initialText = pendingText;
     }
     this.docs.set(uri.toString(), doc);
+    this.moved.delete(uri.toString());
     this.syncActive();
     const watcher = vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(vscode.Uri.joinPath(uri, ".."), uri.path.split("/").pop()!));
     const onDisk = async () => {
@@ -509,6 +537,9 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           return;
         }
         const change = noteExternalChange(doc.state, text);
+        if (change === "ignore" && text === doc.state.disk) await this.writeOwed(doc);
+        // Another content came back (a checkout, a new file): it is taken as it is.
+        else doc.unwritten = [];
         if (change === "reload") this.rerender(doc);
         else if (change === "conflict") {
           void showWarning(`${uri.path.split("/").pop()} changed on disk while it has unsaved changes. Saving will ask whether to overwrite it.`);
@@ -533,10 +564,13 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   }
 
   /** Writes the diagram file of an open document; watcher events meanwhile are not taken for external changes. */
-  private async writeOwn(doc: SysmlDiagramDocument, text: string): Promise<void> {
+  private async writeOwn(doc: SysmlDiagramDocument, text: string, existingOnly = false): Promise<boolean> {
     doc.writing++;
     try {
+      // A model edit never makes a diagram file again that was deleted (#1040); the user's own save does.
+      if (existingOnly) return await writeExistingDiagramFile(doc.uri, encoder.encode(text));
       await writeDiagramFile(doc.uri, encoder.encode(text));
+      return true;
     } finally {
       doc.writing--;
       if (doc.writing === 0 && doc.recheck) {
@@ -545,6 +579,27 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         again();
       }
     }
+  }
+
+  /** The file is back as it was (its deletion was undone): the model edits made while it was gone go into it now (#1040). */
+  private async writeOwed(doc: SysmlDiagramDocument): Promise<void> {
+    if (!doc.unwritten.length) return;
+    const owed = doc.unwritten;
+    doc.unwritten = [];
+    const text = owedText(doc.state, owed);
+    if (text === undefined) return;
+    const prev = { disk: doc.state.disk, raw: doc.state.raw };
+    doc.state.raw = doc.state.disk = text;
+    let written = false;
+    try {
+      written = await this.writeOwn(doc, text, true);
+    } catch (e) {
+      this.log(`diagram: writing the model edits made while ${doc.uri.path.split("/").pop()} was deleted failed: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    if (written) return;
+    doc.state.disk = prev.disk;
+    doc.state.raw = prev.raw;
+    doc.unwritten = [...owed, ...doc.unwritten];
   }
 
   /** Save a new diagram: create the file at the intended path, or ask for another path when one exists there (never overwrite). */
@@ -614,6 +669,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       throw e;
     }
     s.markSaved();
+    doc.unwritten = [];
   }
 
   async saveCustomDocumentAs(doc: SysmlDiagramDocument, dest: vscode.Uri): Promise<void> {
@@ -634,6 +690,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       return; // the file was deleted meanwhile (#776): keep what is shown, nothing to revert to
     }
     doc.state.load(text);
+    doc.unwritten = [];
     this.rerender(doc);
   }
 
@@ -653,7 +710,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     webview.options = { enableScripts: true, localResourceRoots: [root] };
     const key = doc.key;
     const logId = newId("d");
-    const p: Panel = { panel: webviewPanel, ready: false, selection: [], logId, phases: new OpenPhases(undefined, true) };
+    const p: Panel = { panel: webviewPanel, ready: false, selection: [], turns: new HostTurns(), logId, phases: new OpenPhases(undefined, true) };
     doc.logId = logId;
     if (this.serverDiagramMs && doc.uri.scheme === "file") void this.serverDiagramMs(doc.uri.toString()).then((ms) => p.phases?.note("server_ms", Math.round(ms * 10) / 10), () => undefined);
     const file = this.rel(doc.uri.toString());
@@ -666,6 +723,10 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       set?.delete(p);
       if (set && !set.size) this.panels.delete(key);
       this.syncActive();
+      const draft = p.draft;
+      p.draft = undefined;
+      // After the document has closed too: the edit must not take it for an open diagram.
+      if (draft) setTimeout(() => void this.saveDraft(doc, draft).catch((e) => this.fail("Edit", e)), 0);
     });
     // Hover belongs to the pointer: a hidden or inactive panel has none.
     webviewPanel.onDidChangeViewState(() => {
@@ -757,6 +818,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       case "ready":
         p.ready = true;
         p.lastHash = undefined;
+        p.turns.reset();
         p.drawn = false;
         p.lastInside = undefined;
         p.lastRelations = undefined;
@@ -810,7 +872,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         if (doc.renderOnly) {
           // Only the layout of a closed diagram (D217): kept in the panel's own document, no undo entry; the caller writes the file.
           if (m.edit?.kind !== "autoLayout" || !doc.layoutGate) break;
-          if (this.layoutAccepted(doc, m.edit) && doc.state.doc && Array.isArray(m.edit.boxes)) doc.state.doc = applyAutoLayout(doc.state.doc, m.edit.boxes, Array.isArray(m.edit.edges) ? m.edit.edges : [], strings(m.edit.replaced), m.edit.direction) ?? doc.state.doc;
+          if (this.layoutAccepted(doc, m.edit) && doc.state.doc && Array.isArray(m.edit.boxes)) doc.state.doc = applyAutoLayout(doc.state.doc, m.edit.boxes, Array.isArray(m.edit.edges) ? m.edit.edges : [], strings(m.edit.replaced), m.edit.direction, strings(m.edit.keptRoutes)) ?? doc.state.doc;
           doc.layoutBar = m.edit.bar;
           this.layoutDone(doc);
           break;
@@ -821,8 +883,17 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           this.post(p, { type: "editRejected" });
         } else if (m.edit?.kind === "autoLayout" && doc.layoutGate && !this.layoutAccepted(doc, m.edit)) {
           this.post(p, { type: "editRejected" });
-        } else this.post(p, { type: this.userEdit(doc, m.edit) ? "editApplied" : "editRejected" });
-        if (m.edit?.kind === "autoLayout") { doc.layoutBar = m.edit.bar; this.layoutDone(doc); }
+        } else {
+          const applied = this.userEdit(doc, m.edit);
+          this.post(p, { type: applied ? "editApplied" : "editRejected" });
+          // The user is told what happened to the lines routed by hand (#1073); an agent reads it in the answer of the tool.
+          const said = applied && m.edit && !doc.layoutGate ? layoutSaid(m.edit) : undefined;
+          if (said) this.notice(doc, said);
+        }
+        if (m.edit?.kind === "autoLayout") {
+          doc.layoutBar = m.edit.bar;
+          this.layoutDone(doc);
+        }
         break;
       case "announced":
         if (typeof m.text === "string") p.lastAnnouncement = m.text;
@@ -830,17 +901,22 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       case "hover":
         p.hover = typeof m.id === "string" && this.inView(doc, m.id) ? m.id : undefined;
         break;
-      case "selection":
+      case "selection": {
+        const made = p.turns.receive(m);
+        if (made === "stale") break;
         p.selection = Array.isArray(m.ids) ? m.ids.filter((i) => typeof i === "string" && this.inView(doc, i)) : [];
         p.row = typeof m.row === "string" && p.selection.length === 1 ? { row: m.row } : m.doc === true && p.selection.length === 1 ? { doc: true } : undefined;
         doc.selection = Array.isArray(m.ids) ? m.ids.filter((i) => typeof i === "string") : [];
         this.syncSelectionKey();
         this.logSelect(doc, p);
-        this.followSelection(doc, p.logId);
+        if (made === "user") { doc.pendingSelect = undefined; this.onSelected?.(); }
+        this.followSelection(doc, p.logId, made === "user");
         this.scheduleRelations(doc, p);
+        if (made !== "user") break;
         this.onUserEvent?.("selection", doc.selection[0]);
         if (p.panel.active) this.onUserSelection?.();
         break;
+      }
       case "model":
         if (m.generation !== undefined && m.generation !== doc.state.generation) {
           // Never silent: the diagram was reloaded after the webview's last render, so the gesture is not applied; say so and redraw.
@@ -850,6 +926,9 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           p.lastHash = undefined;
           this.rerender(doc);
         } else void this.onModelIntent(doc, m.intent).then((text) => this.sayDone(doc, text, p)).catch((e) => this.fail("Edit", e));
+        break;
+      case "draft":
+        p.draft = m.intent?.kind === "rename" || m.intent?.kind === "setProperties" ? m.intent : undefined;
         break;
       case "typeSuggestions": {
         const t = this.targetOf(doc, m.id);
@@ -914,11 +993,12 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   /**
    * A change a model edit forces on an open diagram: applied to memory (not dirty, no undo entry) and to the file's last
-   * saved state, which is written at once. Returns whether the file was written.
+   * saved state, which is written at once. Returns whether the file was written. `as` is the uri the change knows the diagram
+   * by when its file was moved since.
    */
-  async forceOpen(doc: SysmlDiagramDocument, change: DiagramChange, mode: "apply" | "revert"): Promise<boolean> {
+  async forceOpen(doc: SysmlDiagramDocument, change: DiagramChange, mode: "apply" | "revert", as = doc.uri.toString()): Promise<boolean> {
     const stat = () => vscode.workspace.fs.stat(doc.uri).then((x) => `${x.mtime}:${x.size}`, () => undefined);
-    const ctx = { uri: doc.uri.toString(), sourceOf: this.opts(doc).sourceOf };
+    const ctx = { uri: as, sourceOf: this.opts(doc).sourceOf };
     if (doc.pending) {
       // No file yet: the change goes into memory only (it is not an edit of the diagram, so the document stays clean).
       const st = doc.state;
@@ -955,6 +1035,16 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         for (const [k, u] of change.createdIn?.() ?? []) doc.state.createdIn.set(k, u);
       }
       doc.state.snapshot = undefined;
+      if (before === undefined) {
+        // The file is not where this editor has it because it was moved or renamed: the edit follows it (#1048).
+        const followed = await this.followMove(doc, change, mode, as);
+        if (followed !== undefined) {
+          doc.state.disk = prev.disk;
+          doc.state.raw = prev.raw;
+          this.rerender(doc);
+          return followed;
+        }
+      }
       if (r.kind === "write") {
         // The file may have changed since it was read: do not overwrite an external change unseen.
         if ((await stat()) !== before) {
@@ -966,7 +1056,20 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
           return false;
         }
         try {
-          await this.writeOwn(doc, r.text);
+          if (!(await this.writeOwn(doc, r.text, true))) {
+            doc.state.disk = prev.disk;
+            doc.state.raw = prev.raw;
+            // Moved or renamed meanwhile: the edit follows the file (#1048).
+            const followed = await this.followMove(doc, change, mode, as);
+            if (followed !== undefined) {
+              this.rerender(doc);
+              return followed;
+            }
+            // Deleted meanwhile: the change stays in memory, the file is not made again.
+            doc.unwritten.push((d) => (mode === "apply" ? change.apply(d, ctx) : change.revert(d, ctx)));
+            this.rerender(doc);
+            return false;
+          }
         } catch (e) {
           doc.state.disk = prev.disk; // the text never landed
           doc.state.raw = prev.raw;
@@ -978,6 +1081,38 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     }
     this.rerender(doc);
     return wrote;
+  }
+
+  /**
+   * Where the diagram file that was at `uri` is now, when it was moved or renamed in VS Code and nothing is at the old path.
+   * Not a place outside the workspace (when it was inside): files there are not edited.
+   */
+  async movedTo(uri: vscode.Uri): Promise<vscode.Uri | undefined> {
+    const at = this.moved.get(uri.toString());
+    if (at === undefined || (await vscode.workspace.fs.stat(uri).then(() => true, () => false))) return undefined;
+    const to = vscode.Uri.parse(at);
+    return vscode.workspace.getWorkspaceFolder(uri) && !vscode.workspace.getWorkspaceFolder(to) ? undefined : to;
+  }
+
+  /**
+   * A model edit for an open diagram whose file was moved: into the editor open at the new path, else into the file as a
+   * closed diagram's is. `undefined` when it was not moved, or the moved file cannot be edited (it is gone too, or no diagram).
+   */
+  private async followMove(doc: SysmlDiagramDocument, change: DiagramChange, mode: "apply" | "revert", as: string): Promise<boolean | undefined> {
+    const to = await this.movedTo(doc.uri);
+    if (!to) return undefined;
+    const open = this.docs.get(to.toString());
+    if (open && open !== doc) return this.forceOpen(open, change, mode, as);
+    try {
+      const text = decoder.decode(await vscode.workspace.fs.readFile(to));
+      if (!parseDiagram(text).ok) return undefined;
+      const ctx = { uri: as, sourceOf: workspaceSourceMapper(to) };
+      const next = forceOnText(text, (d) => (mode === "apply" ? change.apply(d, ctx) : change.revert(d, ctx)));
+      if (next === undefined) return false;
+      return (await writeExistingDiagramFile(to, encoder.encode(next))) ? true : undefined;
+    } catch {
+      return undefined;
+    }
   }
 
   /** One undo entry for a model edit made from this diagram; its undo and redo reverse and repeat text and diagram together. */
@@ -1047,7 +1182,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       }
       case "autoLayout":
-        next = Array.isArray(edit.boxes) ? applyAutoLayout(cur, edit.boxes, Array.isArray(edit.edges) ? edit.edges : [], strings(edit.replaced), edit.direction) : undefined;
+        next = Array.isArray(edit.boxes) ? applyAutoLayout(cur, edit.boxes, Array.isArray(edit.edges) ? edit.edges : [], strings(edit.replaced), edit.direction, strings(edit.keptRoutes)) : undefined;
         label = "Auto-layout";
         break;
       case "style":
@@ -1060,7 +1195,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "edgeLayout":
         next = Array.isArray(edit.edges) ? applyEdgeLayout(cur, edit.edges, doc.state.viewModel) : undefined;
-        label = edit.label === "Label" ? "Edit Label" : edit.label === "Reset" ? "Reset Position" : "Edit Route";
+        label = edit.label === "Label" ? "Edit Label" : edit.label === "Reset" ? "Reset Route" : "Edit Route";
         break;
       case "frameText":
         next = typeof edit.text === "string" && ["frame", "title", "kind", "legend", "banner"].includes(edit.part) ? applyFramePart(cur, edit.part, edit.text) : undefined;
@@ -1068,7 +1203,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
         break;
       case "groups": {
         const grouped = Array.isArray(edit.boxes) && Array.isArray(edit.edges) ? applyGroups(cur, edit.groups, edit.strategy) : undefined;
-        next = grouped ? (edit.boxes.length ? applyAutoLayout(grouped, edit.boxes, edit.edges, strings(edit.replaced), edit.direction) : undefined) ?? grouped : undefined;
+        next = grouped ? (edit.boxes.length ? applyAutoLayout(grouped, edit.boxes, edit.edges, strings(edit.replaced), edit.direction, strings(edit.keptRoutes)) : undefined) ?? grouped : undefined;
         label = typeof edit.label === "string" ? edit.label : "Group for Layout";
         break;
       }
@@ -1111,10 +1246,12 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (d && !node && id.startsWith("row:")) {
       // A row of a parts compartment (#681): `row:<node id>:<qualified name of the part usage>`; its node's element is the context when the part is inherited.
       const rest = id.slice(4), cut = rest.indexOf(":");
-      const element = cut > 0 ? index.findByQualifiedName(rest.slice(cut + 1))[0] : undefined;
+      const element = cut > 0 ? elementOfRowAddress(index, rest.slice(cut + 1)) : undefined;
       if (!element) return undefined;
-      const owner = this.targetOf(doc, rest.slice(0, cut))?.element;
-      return owner && isInheritedIn(index, element, owner) ? { element, context: owner } : { element };
+      const at = this.targetOf(doc, rest.slice(0, cut));
+      if (at && isInheritedIn(index, element, at.element)) return { element, context: at.element };
+      // A row of a node that is itself inherited, or lies beneath an inherited feature, belongs to that definition too.
+      return at?.context && isInheritedIn(index, element, at.context) ? { element, context: at.context } : { element };
     }
     if (!d || !node) return undefined;
     const element = resolveReference(node, d, index, this.opts(doc));
@@ -1140,6 +1277,11 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     return { element };
   }
 
+  /** An action on a row whose element changed in the model since it was selected does nothing, and says so. */
+  private rowGone(doc: SysmlDiagramDocument, id: string): undefined {
+    return id.startsWith("row:") ? this.notice(doc, "The element of the selected row changed in the model meanwhile. Select the row again.") : undefined;
+  }
+
   /** Whether a name can be used for a new or renamed element, and the default name of the kind (what the inline input asks before it writes). */
   private checkName(doc: SysmlDiagramDocument, m: Extract<WebviewToHost, { type: "nameCheck" }>): { problem?: string; suggested?: string } {
     const d = doc.state.doc;
@@ -1156,6 +1298,17 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (!owner) return {};
     const problem = nameProblem(m.name, owner, renaming, index);
     return { ...(problem ? { problem } : {}), ...(typeof m.kind === "string" ? { suggested: defaultNameFor(index, owner, m.kind) } : {}) };
+  }
+
+  /** The tab was closed with a changed name or description in an open field: it is saved, as by a click elsewhere, or the user is told why not. */
+  private async saveDraft(doc: SysmlDiagramDocument, intent: ModelIntent): Promise<void> {
+    if (intent.kind !== "rename" && intent.kind !== "setProperties") return;
+    const text = intent.kind === "rename" ? intent.name : intent.changes.documentation;
+    const problem = !this.targetOf(doc, intent.id) ? "the element is no longer on the diagram"
+      : intent.kind === "rename" && !looksLikeShorthand(intent.name) ? this.checkName(doc, { type: "nameCheck", requestId: 0, name: intent.name, siblingOf: intent.id, rename: true }).problem
+      : undefined;
+    if (problem) return void showWarning(`The diagram was closed before "${text ?? ""}" was saved: ${problem}`);
+    await this.onModelIntent(doc, intent);
   }
 
   /** Show a refusal in every view of the diagram; only the active one speaks it when there are several. */
@@ -1413,9 +1566,20 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       case "deleteFromModel": {
         const deleted: string[] = [];
         for (const id of intent.ids) {
-          const t = this.targetOf(doc, id);
-          if (!t) continue;
           const was = nameOf(id);
+          let t = this.targetOf(doc, id);
+          if (!t) {
+            // The model may be behind the text for a moment (an edit that was just saved): look again when it has caught up.
+            await actions.service.ready();
+            t = this.targetOf(doc, id);
+          }
+          if (!t) {
+            // Never a delete that asks nothing and does nothing (#1059): say that the model does not know the item.
+            const why = `${was} was not found in the model (it may have been renamed, moved or deleted there), so nothing was deleted. Use Remove from Diagram to take it off the diagram.`;
+            this.notice(doc, why);
+            reportMessage("warning", why); // an agent reads it in sysml_ui_state
+            continue;
+          }
           // An edge (succession, transition, message) is an unnamed statement: always ask, naming its text.
           const r = await actions.delete(t, { origin, ...(intent.impact || d.edges.some((e) => e.id === id) ? { alwaysConfirm: true } : {}) });
           if (r?.ok) deleted.push(was);
@@ -1520,7 +1684,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       }
       case "rename": {
         const t = this.targetOf(doc, intent.id);
-        if (!t) return;
+        if (!t) return this.rowGone(doc, intent.id);
         const was = elementName(t.element);
         // A label with shorthand (`name :> sub : Type [0..*]`, D109) sets the parts it gives; a plain label is a rename.
         if (typeof intent.name === "string" && looksLikeShorthand(intent.name)) {
@@ -1535,7 +1699,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       }
       case "setProperties": {
         const t = this.targetOf(doc, intent.id);
-        if (!t) return;
+        if (!t) return this.rowGone(doc, intent.id);
         const was = elementName(t.element);
         const r = await actions.report(await actions.service.setProperties(t, intent.changes, origin), "Changed properties");
         if (!r.ok) return this.notice(doc, r.reason);
@@ -1580,7 +1744,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       }
       case "goToDefinition": {
         const t = this.targetOf(doc, intent.id);
-        if (!t) return;
+        if (!t) return this.rowGone(doc, intent.id);
         const r = t.element.nameRange ?? t.element.range;
         const td = await vscode.workspace.openTextDocument(vscode.Uri.parse(t.element.uri));
         logEvent(this.logger, "debug", "editor.open", { cause: "goToDefinition from diagram", qn: t.element.qualifiedName, file: this.rel(t.element.uri) }, doc.logId);
@@ -1698,19 +1862,27 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
 
   // ---- model-aware actions ---------------------------------------------------------------
 
-  private selectIds(doc: SysmlDiagramDocument, ids: string[]): void {
+  /** `follows`: only because the tree selected it, so it is no selection of its own. */
+  private selectIds(doc: SysmlDiagramDocument, ids: string[], follows = false): void {
     if (!ids.length) return;
+    if (!follows) this.onSelected?.();
     doc.selection = ids;
     this.syncSelectionKey();
     let sent = false;
     for (const p of this.panels.get(doc.key) ?? []) {
-      if (p.ready && p.lastHash !== undefined) { this.post(p, { type: "select", ids }); sent = true; }
+      if (!p.ready || p.lastHash === undefined) { if (p.pendingShow) p.pendingShow = { ...p.pendingShow, ids }; continue; }
+      p.selection = ids;
+      p.row = undefined;
+      this.scheduleRelations(doc, p);
+      this.post(p, { type: "select", ids, ...p.turns.ask() });
+      sent = true;
     }
     doc.pendingSelect = sent ? undefined : ids;
   }
 
-  /** Select, reveal and focus in one tab (D186); at once, or after its first render. No ids with `reveal`: nothing is selected and the drawing is fitted. */
-  private show(doc: SysmlDiagramDocument, p: Panel, view: Shown): void {
+  /** Select, reveal and focus in one tab (D186); at once, or after its first render. No ids with `reveal`: nothing is selected and the drawing is fitted. `late`: asked for before that render, so it is no newer selection now. */
+  private show(doc: SysmlDiagramDocument, p: Panel, view: Shown, late = false): void {
+    if (!late) this.onSelected?.();
     doc.selection = view.ids;
     doc.pendingSelect = undefined;
     this.syncSelectionKey();
@@ -1719,7 +1891,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     p.selection = view.ids;
     p.row = undefined;
     this.scheduleRelations(doc, p);
-    this.post(p, { type: "select", ids: view.ids, ...(view.reveal ? { reveal: true } : {}), ...(view.focus ? { focus: true } : {}) });
+    this.post(p, { type: "select", ids: view.ids, ...(view.reveal ? { reveal: true } : {}), ...(view.focus ? { focus: true } : {}), ...p.turns.ask() });
   }
 
   /** diagram.select: the selected element's qualified name and the file it resolved from. */
@@ -1734,8 +1906,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   }
 
   /** The tree follows a node selected in a diagram (behind `sysml.tree.followCursor`). */
-  private followSelection(doc: SysmlDiagramDocument, corr?: string): void {
-    const follow = this.followInTree && vscode.workspace.getConfiguration("sysml").get<boolean>("tree.followCursor", true);
+  private followSelection(doc: SysmlDiagramDocument, corr?: string, inTree = true): void {
+    const follow = inTree && this.followInTree && vscode.workspace.getConfiguration("sysml").get<boolean>("tree.followCursor", true);
     if (!follow && !this.onSelectedElement) return;
     const d = doc.state.doc;
     const id = doc.selection[doc.selection.length - 1];
@@ -2316,9 +2488,9 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
     if (doc.pendingSelect) {
       const ids = doc.pendingSelect;
       doc.pendingSelect = undefined;
-      for (const p of this.panels.get(doc.key) ?? []) if (p.ready && p.lastHash !== undefined) this.post(p, { type: "select", ids });
+      for (const p of this.panels.get(doc.key) ?? []) if (p.ready && p.lastHash !== undefined) this.post(p, { type: "select", ids, ...p.turns.ask() });
     }
-    for (const p of this.panels.get(doc.key) ?? []) if (p.pendingShow && p.ready && p.lastHash !== undefined) this.show(doc, p, p.pendingShow);
+    for (const p of this.panels.get(doc.key) ?? []) if (p.pendingShow && p.ready && p.lastHash !== undefined) this.show(doc, p, p.pendingShow, true);
     // Another root (or a diagram that just opened) changes what is inside elements on the other open diagrams too.
     const root = `${doc.state.doc?.kind}:${doc.state.doc?.root}`;
     if (!doc.renderOnly && doc.insideRoot !== root) {
@@ -2410,7 +2582,11 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       if (r.kind === "reloaded") this.rerender(doc);
       else if (r.kind === "write") {
         try {
-          await this.writeOwn(doc, r.text);
+          if (!(await this.writeOwn(doc, r.text, true))) {
+            doc.state.disk = prev.disk; // deleted meanwhile: not made again
+            doc.state.raw = prev.raw;
+            doc.unwritten.push((d) => applyUpdates(d, updates ?? []));
+          }
         } catch (e) {
           doc.state.disk = prev.disk; // the text never landed
           doc.state.raw = prev.raw;
@@ -2600,7 +2776,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
       { viewColumn: vscode.ViewColumn.Beside, preserveFocus: true },
       { enableScripts: true, localResourceRoots: [root], retainContextWhenHidden: true },
     );
-    const p: Panel = { panel, ready: false, selection: [], logId: newId("d") };
+    const p: Panel = { panel, ready: false, selection: [], turns: new HostTurns(), logId: newId("d") };
     this.panels.set(key, new Set([p]));
     const subs = [panel.webview.onDidReceiveMessage((m: WebviewToHost) => this.onMessage(doc, p, m)), panel.onDidDispose(() => this.panels.delete(key))];
     try {
@@ -2619,7 +2795,7 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   private layoutAccepted(doc: SysmlDiagramDocument, edit: DiagramEdit): boolean {
     const cur = doc.state.doc;
     if (!cur || edit.kind !== "autoLayout" || !Array.isArray(edit.boxes)) return true;
-    const next = applyAutoLayout(cur, edit.boxes, Array.isArray(edit.edges) ? edit.edges : [], strings(edit.replaced), edit.direction);
+    const next = applyAutoLayout(cur, edit.boxes, Array.isArray(edit.edges) ? edit.edges : [], strings(edit.replaced), edit.direction, strings(edit.keptRoutes));
     return !next || doc.layoutGate!(next, edit.bar);
   }
 
@@ -2656,6 +2832,8 @@ export class DiagramEditorProvider implements vscode.CustomEditorProvider<SysmlD
   onUserEvent?: (kind: "selection" | "gesture", id?: string) => void;
   /** The user changed the selection in a diagram that is in the active tab (not a selection the extension made). */
   onUserSelection?: () => void;
+  /** Something was selected in a diagram, by the user or by a command; not what only follows the Model tree, and not what a redraw left. */
+  onSelected?: () => void;
   /** Asks the server for the diagram (`model/diagram`) and answers its `server_ms`; logged with the open phases. */
   serverDiagramMs?: (uri: string) => Promise<number>;
 

@@ -4,7 +4,7 @@
 //! and added to another in the same batch keeps it (move, by content hash).
 
 use super::reconcile::{reconcile, reconcile_live, Ambiguity, FileInput, Reconciled};
-use super::sidecar::{Entry, Sidecar, Tombstone, TOMBSTONE_TTL_SECS};
+use super::sidecar::{Entry, Sidecar, Tombstone};
 use crate::model::ElementTree;
 use std::collections::{BTreeMap, HashMap, HashSet};
 
@@ -205,11 +205,6 @@ impl IdTable {
                 let ids = self.rel_ids.entry(e.file.clone()).or_default();
                 ids.push(id.clone());
                 self.sidecar.elements.insert(id, e);
-            }
-        }
-        for (id, t) in more.tombstones {
-            if !known(self, &id) {
-                self.sidecar.tombstones.insert(id, t);
             }
         }
     }
@@ -467,9 +462,6 @@ impl IdTable {
                 self.sidecar.tombstones.insert(id, t);
             }
         }
-        self.sidecar
-            .tombstones
-            .retain(|_, t| now.saturating_sub(t.deleted_at) < TOMBSTONE_TTL_SECS);
         for (key, _) in removed {
             self.drop_file(key);
             self.stamp.remove(key);
@@ -570,6 +562,7 @@ impl IdTable {
             }
             sc.save(path)?;
         }
+        self.sidecar.tombstones.clear();
         self.dirty = false;
         Ok(())
     }

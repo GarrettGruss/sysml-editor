@@ -58,7 +58,7 @@ package DiagramWebviewStructure {
 
     #Leaf part def AutoLayout {
         doc /* Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views. */
-        @Owns { glob = "src/webview/diagram/{layout,layout-groups,layout-lines,layout-score,layout-size,layout-strategies,auto-layout,sequence-layout,selection-layout,group-placement}.ts"; }
+        @Owns { glob = "src/webview/diagram/{layout,keep-routes,layout-groups,layout-lines,layout-score,layout-size,layout-strategies,auto-layout,route-simplify,sequence-layout,selection-layout,group-placement}.ts"; }
         port layoutCalls : ~LayoutCallsPort;
         port layoutRenderCalls : ~LayoutRenderCallsPort;
         port layoutRoutingCalls : LayoutRoutingCallsPort;
@@ -74,6 +74,8 @@ package DiagramWebviewStructure {
         perform action sizeNodesForLines : Placement::SizeNodesForLines;
         perform action shapeLinesAcrossGroups : Placement::ShapeLinesAcrossGroups;
         perform action layoutSequenceView : Placement::LayoutSequenceView;
+        perform action keepHandRoutes : Placement::KeepHandRoutes;
+        perform action takeTurnsOutOfLines : Placement::TakeTurnsOutOfLines;
     }
 
     #Leaf part def EdgeRouting {
@@ -120,6 +122,7 @@ package DiagramWebviewStructure {
         perform action showLegend : Drawing::ShowLegend;
         perform action markNodesWithDiagrams : Drawing::MarkNodesWithDiagrams;
         perform action editDiagramFrame : Drawing::EditDiagramFrame;
+        perform action resetHandRoute : Drawing::ResetHandRoute;
         perform action exportDiagramImage : Drawing::ExportDiagramImage;
         perform action zoomAndPan : Drawing::ZoomAndPan;
         perform action focusOnSelection : Drawing::FocusOnSelection;

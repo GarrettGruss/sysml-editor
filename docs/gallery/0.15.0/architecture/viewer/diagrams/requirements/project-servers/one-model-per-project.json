@@ -1,0 +1,832 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 162,
+     "y": 862
+    },
+    {
+     "x": 162,
+     "y": 902
+    },
+    {
+     "x": 451,
+     "y": 902
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e18",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 275,
+     "y": 598
+    },
+    {
+     "x": 275,
+     "y": 560
+    },
+    {
+     "x": 432,
+     "y": 560
+    },
+    {
+     "x": 432,
+     "y": 440
+    },
+    {
+     "x": 451,
+     "y": 440
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e19",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 289,
+     "y": 800
+    },
+    {
+     "x": 722,
+     "y": 800
+    },
+    {
+     "x": 722,
+     "y": 410
+    },
+    {
+     "x": 706,
+     "y": 410
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 289,
+     "y": 825
+    },
+    {
+     "x": 320,
+     "y": 825
+    },
+    {
+     "x": 320,
+     "y": 916
+    },
+    {
+     "x": 432,
+     "y": 916
+    },
+    {
+     "x": 432,
+     "y": 984
+    },
+    {
+     "x": 472,
+     "y": 984
+    },
+    {
+     "x": 472,
+     "y": 1016
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e20",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 243,
+     "y": 598
+    },
+    {
+     "x": 243,
+     "y": 544
+    },
+    {
+     "x": 304,
+     "y": 544
+    },
+    {
+     "x": 304,
+     "y": 280
+    },
+    {
+     "x": 438,
+     "y": 280
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e21",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 272,
+     "y": 762
+    },
+    {
+     "x": 272,
+     "y": 712
+    },
+    {
+     "x": 432,
+     "y": 712
+    },
+    {
+     "x": 432,
+     "y": 640
+    },
+    {
+     "x": 472,
+     "y": 640
+    },
+    {
+     "x": 472,
+     "y": 624
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e22",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 291,
+     "y": 616
+    },
+    {
+     "x": 432,
+     "y": 616
+    },
+    {
+     "x": 432,
+     "y": 608
+    },
+    {
+     "x": 449,
+     "y": 608
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e23",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 272,
+     "y": 434
+    },
+    {
+     "x": 272,
+     "y": 112
+    },
+    {
+     "x": 451,
+     "y": 112
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e24",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 162,
+     "y": 762
+    },
+    {
+     "x": 162,
+     "y": 738
+    },
+    {
+     "x": 450,
+     "y": 738
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 35,
+     "y": 840
+    },
+    {
+     "x": 16,
+     "y": 840
+    },
+    {
+     "x": 16,
+     "y": 1066
+    },
+    {
+     "x": 376,
+     "y": 1066
+    },
+    {
+     "x": 376,
+     "y": 1488
+    },
+    {
+     "x": 472,
+     "y": 1488
+    },
+    {
+     "x": 472,
+     "y": 1508
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 163,
+     "y": 1190
+    },
+    {
+     "x": 163,
+     "y": 1529
+    },
+    {
+     "x": 456,
+     "y": 1529
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 56,
+     "y": 862
+    },
+    {
+     "x": 56,
+     "y": 912
+    },
+    {
+     "x": 312,
+     "y": 912
+    },
+    {
+     "x": 312,
+     "y": 992
+    },
+    {
+     "x": 424,
+     "y": 992
+    },
+    {
+     "x": 424,
+     "y": 1200
+    },
+    {
+     "x": 448,
+     "y": 1200
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 289,
+     "y": 846
+    },
+    {
+     "x": 722,
+     "y": 846
+    },
+    {
+     "x": 722,
+     "y": 1394
+    },
+    {
+     "x": 706,
+     "y": 1394
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 292,
+     "y": 1008
+    },
+    {
+     "x": 408,
+     "y": 1008
+    },
+    {
+     "x": 408,
+     "y": 1392
+    },
+    {
+     "x": 451,
+     "y": 1392
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about one model per project (project servers), and which parts do it?\nPSV: Several projects (folders with a `sysml.toml`) in one window, each with its own model: which project an element, an edit, a diagram and an agent call belong to, how dependencies are followed, and how the feature is switched off without losing element IDs.",
+  "title": "Project servers: one model per project"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "With two or more projects the Model view SHALL show one top-level node per project that contains that project's tree, and search results SHALL name their project.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 451,
+    "y": 32
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<PSV-21> ModelViewWithSeveralProjects",
+   "props": {
+    "documentation": "With two or more projects the Model view SHALL show one top-level node per project that contains that project's tree, and search results SHALL name their project.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ModelViewWithSeveralProjects",
+    "qualifiedName": "ReqProjectServers::ProjectServersCapability::ModelViewWithSeveralProjects",
+    "shortName": "PSV-21"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "In a workspace with one project the requests, replies, Model view and diagnostics SHALL be the same as before this change.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 450,
+    "y": 688
+   },
+   "id": "n11",
+   "keyword": "«requirement»",
+   "label": "<PSV-22> OneProjectUnchanged",
+   "props": {
+    "documentation": "In a workspace with one project the requests, replies, Model view and diagnostics SHALL be the same as before this change.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "OneProjectUnchanged",
+    "qualifiedName": "ReqProjectServers::ProjectServersCapability::OneProjectUnchanged",
+    "shortName": "PSV-22"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Model view: maps the model to tree nodes, filters and sorts them, shows inheritance, structure and related branches and project roots, searches, moves by drop, offers dragged elements to diagrams and keeps the selection across refreshes.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 35,
+    "y": 434
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "ModelTreeView",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Model view: maps the model to tree nodes, filters and sorts them, shows inheritance, structure and related branches and project roots, searches, moves by drop, offers dragged elements to diagrams and keeps the selection across refreshes.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelTreeView",
+    "qualifiedName": "ExtensionHostStructure::ModelTreeView"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Finds and starts the sysml server binary, runs the language client over it, supervises it with a restart policy, passes the project settings, answers the server's requests for the editor and decides which project a tool call acts on.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 34,
+    "y": 598
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "ServerLink",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Finds and starts the sysml server binary, runs the language client over it, supervises it with a restart policy, passes the project settings, answers the server's requests for the editor and decides which project a tool call acts on.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ServerLink",
+    "qualifiedName": "ExtensionHostStructure::ServerLink"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The state of one project: its engine, element IDs and bookkeeping, and the mapping of files to projects when a workspace holds several. It also decides which project answers a request and runs listing tools across all projects.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 35,
+    "y": 762
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "ProjectState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state of one project: its engine, element IDs and bookkeeping, and the mapping of files to projects when a workspace holds several. It also decides which project answers a request and runs listing tools across all projects.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ProjectState",
+    "qualifiedName": "LanguageServerStructure::ProjectState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The .sysmld format in versions 1 and 2, layout groups, migration, recovery of stale references and the allocation record shape that diagrams draw.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 32,
+    "y": 926
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "DiagramFile",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The .sysmld format in versions 1 and 2, layout groups, migration, recovery of stale references and the allocation record shape that diagrams draw.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramFile",
+    "qualifiedName": "RustCoreStructure::DiagramFile"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Finds the nearest project, selects the files in its scope, resolves dependencies from paths, library folders and bundled projects, and matches globs.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 33,
+    "y": 1090
+   },
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "Scope",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Finds the nearest project, selects the files in its scope, resolves dependencies from paths, library folders and bundled projects, and matches globs.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Scope",
+    "qualifiedName": "RustCoreStructure::Scope"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The language server SHALL keep a separate model for each project of the workspace in one server process. Names, references, renames, completion and diagnostics of a project SHALL use only that project's files, its declared dependencies and the standard library.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 451,
+    "y": 852
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<PSV-01> OneModelPerProject",
+   "props": {
+    "documentation": "The language server SHALL keep a separate model for each project of the workspace in one server process. Names, references, renames, completion and diagnostics of a project SHALL use only that project's files, its declared dependencies and the standard library.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "OneModelPerProject",
+    "qualifiedName": "ReqProjectServers::ProjectServersCapability::OneModelPerProject",
+    "shortName": "PSV-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Workspace folders that have no `sysml.toml` at or above them SHALL share one model, in which names resolve between the folders.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 450,
+    "y": 1016
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<PSV-02> FoldersWithoutAManifest",
+   "props": {
+    "documentation": "Workspace folders that have no `sysml.toml` at or above them SHALL share one model, in which names resolve between the folders.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FoldersWithoutAManifest",
+    "qualifiedName": "ReqProjectServers::ProjectServersCapability::FoldersWithoutAManifest",
+    "shortName": "PSV-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A file SHALL belong to the project with the nearest root above it.",
+   "geometry": {
+    "h": 84,
+    "w": 245,
+    "x": 456,
+    "y": 1508
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<PSV-03> ProjectOfAFile",
+   "props": {
+    "documentation": "A file SHALL belong to the project with the nearest root above it.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ProjectOfAFile",
+    "qualifiedName": "ReqProjectServers::ProjectServersCapability::ProjectOfAFile",
+    "shortName": "PSV-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "An open document that belongs to no project and to no dependency of one SHALL belong to the model of the folders without a manifest, and SHALL NOT appear in any project.",
+   "geometry": {
+    "h": 100,
+    "w": 262,
+    "x": 448,
+    "y": 1180
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<PSV-04> DocumentsOutsideEveryProject",
+   "props": {
+    "documentation": "An open document that belongs to no project and to no dependency of one SHALL belong to the model of the folders without a manifest, and SHALL NOT appear in any project.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DocumentsOutsideEveryProject",
+    "qualifiedName": "ReqProjectServers::ProjectServersCapability::DocumentsOutsideEveryProject",
+    "shortName": "PSV-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A diagram SHALL resolve in the project that contains its file. It SHALL show elements of another project only when that project is a declared dependency.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 451,
+    "y": 1344
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<PSV-05> DiagramsOfAProject",
+   "props": {
+    "documentation": "A diagram SHALL resolve in the project that contains its file. It SHALL show elements of another project only when that project is a declared dependency.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramsOfAProject",
+    "qualifiedName": "ReqProjectServers::ProjectServersCapability::DiagramsOfAProject",
+    "shortName": "PSV-05"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "While several projects are open before and after the change, adding or removing a workspace folder SHALL add or remove its project without a restart of the server and without a change to other projects.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 451,
+    "y": 360
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<PSV-19> AddingAndRemovingFolders",
+   "props": {
+    "documentation": "While several projects are open before and after the change, adding or removing a workspace folder SHALL add or remove its project without a restart of the server and without a change to other projects.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AddingAndRemovingFolders",
+    "qualifiedName": "ReqProjectServers::ProjectServersCapability::AddingAndRemovingFolders",
+    "shortName": "PSV-19"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "When a workspace folder, a `sysml.toml` or a setting changes a window from one project to several, or back, the editor SHALL ask once to reload the window, and SHALL keep the model layout it started with until then. It SHALL NOT ask at start.",
+   "geometry": {
+    "h": 100,
+    "w": 281,
+    "x": 438,
+    "y": 196
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<PSV-27> FromOneProjectToSeveralAndBack",
+   "props": {
+    "documentation": "When a workspace folder, a `sysml.toml` or a setting changes a window from one project to several, or back, the editor SHALL ask once to reload the window, and SHALL keep the model layout it started with until then. It SHALL NOT ask at start.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FromOneProjectToSeveralAndBack",
+    "qualifiedName": "ReqProjectServers::ProjectServersCapability::FromOneProjectToSeveralAndBack",
+    "shortName": "PSV-27"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "While several projects are open before and after the change, creating or deleting a `sysml.toml` SHALL move the files below it to the project they now belong to without a restart, keeping their element IDs and open buffers.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 449,
+    "y": 524
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<PSV-20> ManifestsCreatedAndDeleted",
+   "props": {
+    "documentation": "While several projects are open before and after the change, creating or deleting a `sysml.toml` SHALL move the files below it to the project they now belong to without a restart, keeping their element IDs and open buffers.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ManifestsCreatedAndDeleted",
+    "qualifiedName": "ReqProjectServers::ProjectServersCapability::ManifestsCreatedAndDeleted",
+    "shortName": "PSV-20"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqProjectServers::ProjectServersCapability"
+}

@@ -1,0 +1,320 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqFormatter::FormatterCapability",
+  "sources": [
+    "logical/requirements/formatter.sysml",
+    "logical/structure/cli.sysml",
+    "logical/structure/language-server.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "LanguageServerStructure::FormatService",
+      "x": 22,
+      "y": 160,
+      "w": 253,
+      "h": 84
+    },
+    {
+      "id": "n11",
+      "ref": "RustCoreStructure::Formatter",
+      "x": 20,
+      "y": 300,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqFormatter::FormatterCapability::IndentationAndBraces",
+      "x": 470,
+      "y": 264,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqFormatter::FormatterCapability::SpacingInDeclarations",
+      "x": 470,
+      "y": 404,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqFormatter::FormatterCapability::ExpressionsKept",
+      "x": 470,
+      "y": 544,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqFormatter::FormatterCapability::OneMemberPerLine",
+      "x": 470,
+      "y": 684,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqFormatter::FormatterCapability::BlankLinesAndFileEnd",
+      "x": 470,
+      "y": 824,
+      "w": 236,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqFormatter::FormatterCapability::LineBreaksInsideADeclaration",
+      "x": 470,
+      "y": 964,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqFormatter::FormatterCapability::IndentUnit",
+      "x": 467,
+      "y": 37,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "CliStructure::CheckAndFormat",
+      "x": 20,
+      "y": 20,
+      "w": 255,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::IndentationAndBraces",
+          "RustCoreStructure::Formatter"
+        ]
+      },
+      "source": "n11",
+      "target": "n2",
+      "points": [
+        {
+          "x": 278,
+          "y": 316
+        },
+        {
+          "x": 470,
+          "y": 316
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::SpacingInDeclarations",
+          "RustCoreStructure::Formatter"
+        ]
+      },
+      "source": "n11",
+      "target": "n3",
+      "points": [
+        {
+          "x": 278,
+          "y": 344
+        },
+        {
+          "x": 334,
+          "y": 344
+        },
+        {
+          "x": 334,
+          "y": 454
+        },
+        {
+          "x": 470,
+          "y": 454
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::IndentUnit",
+          "LanguageServerStructure::FormatService"
+        ]
+      },
+      "source": "n10",
+      "target": "n8",
+      "points": [
+        {
+          "x": 275,
+          "y": 181
+        },
+        {
+          "x": 597,
+          "y": 181
+        },
+        {
+          "x": 597,
+          "y": 137
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::IndentUnit",
+          "CliStructure::CheckAndFormat"
+        ]
+      },
+      "source": "n9",
+      "target": "n8",
+      "points": [
+        {
+          "x": 275,
+          "y": 70
+        },
+        {
+          "x": 467,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::ExpressionsKept",
+          "RustCoreStructure::Formatter"
+        ]
+      },
+      "source": "n11",
+      "target": "n4",
+      "points": [
+        {
+          "x": 278,
+          "y": 364
+        },
+        {
+          "x": 324,
+          "y": 364
+        },
+        {
+          "x": 324,
+          "y": 594
+        },
+        {
+          "x": 470,
+          "y": 594
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::OneMemberPerLine",
+          "RustCoreStructure::Formatter"
+        ]
+      },
+      "source": "n11",
+      "target": "n5",
+      "points": [
+        {
+          "x": 278,
+          "y": 384
+        },
+        {
+          "x": 314,
+          "y": 384
+        },
+        {
+          "x": 314,
+          "y": 734
+        },
+        {
+          "x": 470,
+          "y": 734
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::BlankLinesAndFileEnd",
+          "RustCoreStructure::Formatter"
+        ]
+      },
+      "source": "n11",
+      "target": "n6",
+      "points": [
+        {
+          "x": 262,
+          "y": 400
+        },
+        {
+          "x": 262,
+          "y": 874
+        },
+        {
+          "x": 470,
+          "y": 874
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::LineBreaksInsideADeclaration",
+          "RustCoreStructure::Formatter"
+        ]
+      },
+      "source": "n11",
+      "target": "n7",
+      "points": [
+        {
+          "x": 149,
+          "y": 400
+        },
+        {
+          "x": 149,
+          "y": 1014
+        },
+        {
+          "x": 470,
+          "y": 1014
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about layout rules (formatter), and which parts do it?\nFMT: The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning.",
+    "title": "Formatter: layout rules"
+  }
+}

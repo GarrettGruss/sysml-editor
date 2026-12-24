@@ -97,7 +97,7 @@ export function requirementsTests(c: Ctx): Test[] {
     const file = `tmp-${pkg.toLowerCase()}.sysml`;
     const before = opts.text ?? readFileSync(FIXTURE, "utf8").replace(/VehicleSpec/g, pkg);
     writeFileSync(uriOf(file).fsPath, before);
-    for (const [n, t] of Object.entries(opts.extra ?? {})) writeFileSync(uriOf(n).fsPath, t);
+    for (const [n, t] of Object.entries(opts.extra ?? {})) { mkdirSync(path.dirname(uriOf(n).fsPath), { recursive: true }); writeFileSync(uriOf(n).fsPath, t); }
     installUi();
     await warmWorker();
     const t0 = performance.now();
@@ -333,6 +333,42 @@ export function requirementsTests(c: Ctx): Test[] {
       await parses(file);
     }, { text: "package ReqPal {\n  private import RequirementDerivation::*;\n  requirement <'R1'> a;\n  requirement <'R2'> b;\n  #derivation connection {\n    end #original ::> a;\n    end #derive ::> b;\n  }\n}\n", probe: "::b", view: "document" })],
 
+    ["Document view: a file of a requirement opens in the editor, a page in the browser, and a path outside the workspace is refused (D273)", scenario("ReqArt", async ({ scope, qn }) => {
+      const browser: string[] = [];
+      api.requirements.setUi({ openExternal: async (u) => { browser.push(u); return true; } });
+      const schema = qn("answerSchema"), mockup = qn("listMockup"), stray = qn("strayFile"), gone = qn("goneFile");
+      await gesture(scope, { kind: "click", selector: `[data-testid=artifact-open][data-qn="${schema}"]` });
+      await eventually(async () => {
+        const ed = vscode.window.activeTextEditor;
+        assert.ok(ed && ed.document.uri.fsPath.endsWith("answer.schema.json"), "the schema is in the editor");
+        assert.match(ed.document.getText(), /"type": "object"/);
+      }, "the schema opens as text");
+      assert.deepStrictEqual(browser, [], "a text file does not go to the browser");
+      await gesture(scope, { kind: "click", selector: `[data-testid=artifact-open][data-qn="${mockup}"]` });
+      await eventually(async () => assert.ok((browser as string[]).length === 1 && String(browser[0]).endsWith("/list.html"), `the page goes to the browser: ${JSON.stringify(browser)}`), "the mockup opens in the browser");
+      assert.ok(!(vscode.window.activeTextEditor?.document.uri.fsPath ?? "").endsWith("list.html"), "the page is not shown in an editor");
+      const before = api.requirements.navigation().length;
+      await gesture(scope, { kind: "click", selector: `[data-testid=artifact-open][data-qn="${stray}"]` });
+      await eventually(async () => assert.match(JSON.stringify((await api.requirements.metrics(scope)).notice ?? null), /leaves the workspace/), "the path outside is refused with the reason");
+      await gesture(scope, { kind: "click", selector: `[data-testid=artifact-open][data-qn="${gone}"]` });
+      await eventually(async () => assert.match(JSON.stringify((await api.requirements.metrics(scope)).notice ?? null), /does not exist/), "a missing file is refused with the reason");
+      assert.strictEqual(api.requirements.navigation().length, before, "nothing was opened");
+    }, {
+      view: "document",
+      probe: "::Listed",
+      text: `package ReqArt {
+  private import ScalarValues::*;
+  item def Artifact { attribute path : String; attribute role : String; }
+  item answerSchema : Artifact { attribute :>> path = "art/answer.schema.json"; attribute :>> role = "contract"; }
+  item listMockup : Artifact { attribute :>> path = "art/list.html"; attribute :>> role = "design"; }
+  item strayFile : Artifact { attribute :>> path = "../../outside.txt"; attribute :>> role = "design"; }
+  item goneFile : Artifact { attribute :>> path = "art/gone.html"; attribute :>> role = "design"; }
+  requirement <'R1'> Listed { doc /* The list is shown. */ }
+  dependency from Listed to answerSchema, listMockup, strayFile, goneFile;
+}
+`,
+      extra: { "art/answer.schema.json": '{ "type": "object" }\n', "art/list.html": "<html><body>mock</body></html>\n" },
+    })],
     ["Requirements table: navigation reveals in tree, text and diagrams; an edit in the text editor shows in the table, an edit in progress and the selection survive", scenario("ReqT4", async ({ file, scope, qn, m }) => {
       const target = qn("Safety::brakeDistance");
       await gesture(scope, { kind: "click", selector: `tr[data-qn="${target}"]` });
@@ -787,7 +823,7 @@ export function requirementsTests(c: Ctx): Test[] {
       assert.strictEqual((await row("S2")).status, "not satisfied");
       assert.strictEqual((await row("MFRQ03")).status, "no verification");
       // summary and filters
-      assert.match(x.matrix.summary, /9 requirements: 4 covered \(44%\), 4 with no verification, 0 partly satisfied, 1 not satisfied/);
+      assert.match(x.matrix.summary, /9 requirements: 4 covered \(44%\), 4 with no verification, 0 with no method, 0 partly satisfied, 1 not satisfied/);
       await gesture(scope, { kind: "click", selector: "[data-testid=filter-no-verification]" });
       await eventually(async () => {
         const f = await m();
@@ -967,6 +1003,19 @@ export function requirementsTests(c: Ctx): Test[] {
       await eventually(async () => assert.ok((await m()).matrix.rows.some((r) => r.qn === qn("Standalone::lonely::childReq"))), "the nested row is drawn", 60000);
       assert.strictEqual(api.model.index.findByQualifiedName(qn("Standalone::lonely::childReq")).length, 1, "owned by the row requirement");
     }, { text: readFileSync(MATRIX_FIXTURE, "utf8").replace(/MiningSpec/g, "ReqM4"), probe: "::Standalone", view: "matrix" })],
+
+    ["Document: the text of a scenario is edited, saved at once and undone (D274)", scenario("ReqSc", async ({ file, scope, qn, before }) => {
+      const field = `[data-key="${qn("r::v")}|text"]`;
+      await eventually(async () => assert.strictEqual((await api.requirements.metrics(scope)).document.items.length, 1), "the document is drawn", 60000);
+      await gesture(scope, { kind: "input", selector: field, value: 'WHEN "a" THEN c' });
+      await waitFor(() => onDisk(file).includes('doc /* WHEN "a" THEN c */'), 90000, "the text of the scenario is saved");
+      await clean(file);
+      await parses(file);
+      assert.strictEqual(onDisk(file), before.replace("WHEN a THEN b", 'WHEN "a" THEN c'), "nothing else changed");
+      await vscode.window.showTextDocument(textDoc(file)!);
+      await vscode.commands.executeCommand("undo");
+      await waitFor(() => textDoc(file)?.getText() === before, 60000, "one undo restores the text");
+    }, { text: `package ReqSc {\n    requirement <'R1'> r {\n        doc /* Shall. */\n        verification <'R1.1'> v {\n            doc /* WHEN a THEN b */\n            objective { verify r; }\n        }\n    }\n}\n`, probe: "::r::v", view: "document" })],
   ];
   return tests;
 }

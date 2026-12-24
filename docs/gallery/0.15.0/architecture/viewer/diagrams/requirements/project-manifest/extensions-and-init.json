@@ -1,0 +1,387 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e18",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 283
+    },
+    {
+     "x": 296,
+     "y": 283
+    },
+    {
+     "x": 296,
+     "y": 70
+    },
+    {
+     "x": 472,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e19",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 264,
+     "y": 555
+    },
+    {
+     "x": 264,
+     "y": 490
+    },
+    {
+     "x": 472,
+     "y": 490
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e20",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 333
+    },
+    {
+     "x": 472,
+     "y": 333
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e21",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 157,
+     "y": 555
+    },
+    {
+     "x": 157,
+     "y": 384
+    },
+    {
+     "x": 472,
+     "y": 384
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e22",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 630
+    },
+    {
+     "x": 472,
+     "y": 630
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e23",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 193
+    },
+    {
+     "x": 472,
+     "y": 193
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e24",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 308
+    },
+    {
+     "x": 306,
+     "y": 308
+    },
+    {
+     "x": 306,
+     "y": 227
+    },
+    {
+     "x": 472,
+     "y": 227
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about extensions and init (project manifest), and which parts do it?\nPMF: The `sysml.toml` project manifest: project root discovery, scope, dependencies and library resolution for the editor, language server and CLI.",
+  "title": "Project manifest: extensions and init"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "After `sysml init` writes `sysml.toml` and the starter model, it SHALL run the init of every registered extension that fits the project and list in its answer what each one added. `--without NAME` leaves one out, `--with NAME` takes one that does not fit by itself, and `--dry-run` writes nothing. With no extension that fits, the files are the same as without extensions.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 472,
+    "y": 20
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<PMF-16> ExtensionsSetUpAProjectAtInit",
+   "props": {
+    "documentation": "After `sysml init` writes `sysml.toml` and the starter model, it SHALL run the init of every registered extension that fits the project and list in its answer what each one added. `--without NAME` leaves one out, `--with NAME` takes one that does not fit by itself, and `--dry-run` writes nothing. With no extension that fits, the files are the same as without extensions.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ExtensionsSetUpAProjectAtInit",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::ExtensionsSetUpAProjectAtInit",
+    "shortName": "PMF-16"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml init` SHALL plan and check every extension before it writes any file. An error in one plan, or a path that leaves the git repository of the project (the project folder when there is none), symbolic links included, SHALL exit 2 with nothing written, not even `sysml.toml`. A write that fails halfway SHALL exit 3 and name the files written before it; `sysml.toml` is written last, so that the command can be run again.",
+   "geometry": {
+    "h": 100,
+    "w": 322,
+    "x": 472,
+    "y": 440
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<PMF-17> AnInitWritesNothingUntilEveryPlanIsMade",
+   "props": {
+    "documentation": "`sysml init` SHALL plan and check every extension before it writes any file. An error in one plan, or a path that leaves the git repository of the project (the project folder when there is none), symbolic links included, SHALL exit 2 with nothing written, not even `sysml.toml`. A write that fails halfway SHALL exit 3 and name the files written before it; `sysml.toml` is written last, so that the command can be run again.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AnInitWritesNothingUntilEveryPlanIsMade",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::AnInitWritesNothingUntilEveryPlanIsMade",
+    "shortName": "PMF-17"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml NAME init` SHALL run the init of one extension in a project that has a `sysml.toml`. A step that is already done is skipped, a file that differs from what the init writes is kept and reported unless `--force` is given, and the comments and order of `sysml.toml` stay. `sysml init` where a `sysml.toml` exists SHALL exit 2 and name these commands.",
+   "geometry": {
+    "h": 100,
+    "w": 319,
+    "x": 472,
+    "y": 300
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<PMF-18> AnExtensionIsSetUpInAProjectThatExists",
+   "props": {
+    "documentation": "`sysml NAME init` SHALL run the init of one extension in a project that has a `sysml.toml`. A step that is already done is skipped, a file that differs from what the init writes is kept and reported unless `--force` is given, and the comments and order of `sysml.toml` stay. `sysml init` where a `sysml.toml` exists SHALL exit 2 and name these commands.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "AnExtensionIsSetUpInAProjectThatExists",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::AnExtensionIsSetUpInAProjectThatExists",
+    "shortName": "PMF-18"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml NAME init --force` SHALL replace a file that differs from what the init writes, and a table of `sysml.toml` only when an earlier init wrote it and nobody edited it since. A table that a person wrote or edited SHALL stay, and the answer says so. The rest of `sysml.toml` SHALL stay byte for byte, its line ends (LF or CRLF) included.",
+   "geometry": {
+    "h": 100,
+    "w": 287,
+    "x": 472,
+    "y": 580
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<PMF-19> ForcedInitKeepsWhatAPersonWrote",
+   "props": {
+    "documentation": "`sysml NAME init --force` SHALL replace a file that differs from what the init writes, and a table of `sysml.toml` only when an earlier init wrote it and nobody edited it since. A table that a person wrote or edited SHALL stay, and the answer says so. The rest of `sysml.toml` SHALL stay byte for byte, its line ends (LF or CRLF) included.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ForcedInitKeepsWhatAPersonWrote",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::ForcedInitKeepsWhatAPersonWrote",
+    "shortName": "PMF-19"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command `sysml NAME init` of each extension, its help and examples, the names that `--with` and `--without` take and the message of `sysml init` where a `sysml.toml` exists SHALL come from the one list of registered extensions, so that a new extension adds one line to it and no command of its own.",
+   "geometry": {
+    "h": 100,
+    "w": 377,
+    "x": 472,
+    "y": 160
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<PMF-20> CommandsOfTheExtensionsComeFromTheRegistry",
+   "props": {
+    "documentation": "The command `sysml NAME init` of each extension, its help and examples, the names that `--with` and `--without` take and the message of `sysml init` where a `sysml.toml` exists SHALL come from the one list of registered extensions, so that a new extension adds one line to it and no command of its own.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CommandsOfTheExtensionsComeFromTheRegistry",
+    "qualifiedName": "ReqProjectManifest::ProjectManifestCapability::CommandsOfTheExtensionsComeFromTheRegistry",
+    "shortName": "PMF-20"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 118
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "Dispatch",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Dispatch",
+    "qualifiedName": "CliStructure::Dispatch"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "init (of a project and of an extension), add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project.",
+   "geometry": {
+    "h": 100,
+    "w": 248,
+    "x": 32,
+    "y": 258
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "ManifestCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "init (of a project and of an extension), add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ManifestCommands",
+    "qualifiedName": "CliStructure::ManifestCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Parses and checks sysml.toml, reads and writes sysml.lock with content hashes, and checks and writes what the init of an extension plans.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 33,
+    "y": 555
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "Manifest",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Parses and checks sysml.toml, reads and writes sysml.lock with content hashes, and checks and writes what the init of an extension plans.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Manifest",
+    "qualifiedName": "RustCoreStructure::Manifest"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqProjectManifest::ProjectManifestCapability"
+}

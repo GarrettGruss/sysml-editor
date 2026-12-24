@@ -1,0 +1,288 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "McpServerStructure::McpServer",
+  "sources": [
+    "logical/requirements/agent-integration.sysml",
+    "logical/requirements/architecture-constraints.sysml",
+    "logical/requirements/diagram-editor.sysml",
+    "logical/requirements/dodaf-document.sysml",
+    "logical/requirements/planning.sysml",
+    "logical/requirements/text-first-authoring.sysml",
+    "logical/structure/mcp-server.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "McpServerStructure::McpServer",
+      "x": 20,
+      "y": 56,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqAgentIntegration::AgentIntegrationCapability",
+      "x": 465,
+      "y": 564,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+      "x": 465,
+      "y": 704,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability",
+      "x": 465,
+      "y": 20,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqDodafDocument::DodafDocumentCapability",
+      "x": 465,
+      "y": 160,
+      "w": 249,
+      "h": 84
+    },
+    {
+      "id": "n6",
+      "ref": "ReqTextFirstAuthoring::TextFirstAuthoringCapability",
+      "x": 465,
+      "y": 284,
+      "w": 247,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqPlanning::PlanningCapability",
+      "x": 465,
+      "y": 424,
+      "w": 257,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqAgentIntegration",
+        "kind": "satisfy",
+        "ends": [
+          "AgentIntegrationCapability",
+          "McpServerStructure::McpServer"
+        ]
+      },
+      "source": "n1",
+      "target": "n2",
+      "points": [
+        {
+          "x": 273,
+          "y": 138
+        },
+        {
+          "x": 305,
+          "y": 138
+        },
+        {
+          "x": 305,
+          "y": 614
+        },
+        {
+          "x": 465,
+          "y": 614
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability::MCPServerForAgents",
+          "McpServerStructure::McpServer"
+        ]
+      },
+      "source": "n1",
+      "target": "n3",
+      "points": [
+        {
+          "x": 273,
+          "y": 138
+        },
+        {
+          "x": 297,
+          "y": 138
+        },
+        {
+          "x": 297,
+          "y": 720
+        },
+        {
+          "x": 465,
+          "y": 720
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqArchitectureConstraints",
+        "kind": "satisfy",
+        "ends": [
+          "ArchitectureConstraintsCapability",
+          "McpServerStructure::McpServer"
+        ]
+      },
+      "source": "n1",
+      "target": "n3",
+      "points": [
+        {
+          "x": 273,
+          "y": 154
+        },
+        {
+          "x": 289,
+          "y": 154
+        },
+        {
+          "x": 289,
+          "y": 752
+        },
+        {
+          "x": 465,
+          "y": 752
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability",
+          "McpServerStructure::McpServer"
+        ]
+      },
+      "source": "n1",
+      "target": "n4",
+      "points": [
+        {
+          "x": 273,
+          "y": 58
+        },
+        {
+          "x": 465,
+          "y": 58
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqDodafDocument",
+        "kind": "satisfy",
+        "ends": [
+          "DodafDocumentCapability",
+          "McpServerStructure::McpServer"
+        ]
+      },
+      "source": "n1",
+      "target": "n5",
+      "points": [
+        {
+          "x": 273,
+          "y": 90
+        },
+        {
+          "x": 329,
+          "y": 90
+        },
+        {
+          "x": 329,
+          "y": 181
+        },
+        {
+          "x": 465,
+          "y": 181
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqTextFirstAuthoring",
+        "kind": "satisfy",
+        "ends": [
+          "TextFirstAuthoringCapability",
+          "McpServerStructure::McpServer"
+        ]
+      },
+      "source": "n1",
+      "target": "n6",
+      "points": [
+        {
+          "x": 273,
+          "y": 106
+        },
+        {
+          "x": 321,
+          "y": 106
+        },
+        {
+          "x": 321,
+          "y": 334
+        },
+        {
+          "x": 465,
+          "y": 334
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability",
+          "McpServerStructure::McpServer"
+        ]
+      },
+      "source": "n1",
+      "target": "n7",
+      "points": [
+        {
+          "x": 273,
+          "y": 122
+        },
+        {
+          "x": 313,
+          "y": 122
+        },
+        {
+          "x": 313,
+          "y": 474
+        },
+        {
+          "x": 465,
+          "y": 474
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "Which capabilities does MCP server serve?\nMCP server also helps to satisfy Accessibility, CLI through its leaves (see their requirement views).",
+    "title": "MCP server: the capabilities it serves"
+  }
+}

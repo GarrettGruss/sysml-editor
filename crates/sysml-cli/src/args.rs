@@ -1,7 +1,9 @@
-//! Argument definitions, matching `Commands` in schemas/cli.schema.json.
+//! Argument definitions, matching `Commands` in architecture/logical/requirements/cli/cli.schema.json.
 
-use clap::{ArgGroup, Args, Parser, Subcommand, ValueEnum};
+use clap::{Arg, ArgAction, ArgGroup, ArgMatches, Args, CommandFactory, FromArgMatches};
+use clap::{Parser, Subcommand, ValueEnum};
 use std::path::PathBuf;
+use sysml_core::init::ProjectInit;
 
 #[derive(Parser, Debug)]
 #[command(name = "sysml", version, about = "SysML v2 command line tool")]
@@ -69,6 +71,13 @@ pub struct Target {
 
 #[derive(Subcommand, Debug)]
 pub enum Command {
+    /// `sysml <name> init` of a registered extension (D275): made by `parse_from`, not by clap.
+    #[command(skip)]
+    ExtensionInit {
+        name: &'static str,
+        force: bool,
+        dry_run: bool,
+    },
     /// Parse files and report counts and diagnostics
     Parse {
         files: Vec<PathBuf>,
@@ -296,6 +305,15 @@ pub enum Command {
         /// Infer [scope].include globs from the existing .sysml and .kerml files
         #[arg(long)]
         from_folder: bool,
+        /// Also run the init of this extension, although it does not fit by itself (repeatable)
+        #[arg(long, value_name = "NAME")]
+        with: Vec<String>,
+        /// Leave out the init of this extension (repeatable)
+        #[arg(long, value_name = "NAME")]
+        without: Vec<String>,
+        /// Show what would be written without writing
+        #[arg(short = 'n', long)]
+        dry_run: bool,
     },
     /// Add a dependency to sysml.toml and update sysml.lock
     Add {
@@ -545,6 +563,7 @@ impl Command {
     /// The `command` value of the envelope.
     pub fn name(&self) -> &'static str {
         match self {
+            Command::ExtensionInit { name, .. } => name,
             Command::Parse { .. } => "parse",
             Command::Validate { .. } => "validate",
             Command::Check { .. } => "check",
@@ -576,6 +595,79 @@ impl Command {
             Command::Model { .. } => "model",
         }
     }
+}
+
+/// The command tree: the derived commands plus `<name> init` for every registered extension. An
+/// extension that has a command already (`physical`) gets `init` below it, another one gets a
+/// command of its own.
+pub fn command(reg: &[Box<dyn ProjectInit>]) -> clap::Command {
+    let mut root = Cli::command();
+    for ext in reg {
+        let init = clap::Command::new("init")
+            .about(ext.summary())
+            .arg(
+                Arg::new("force")
+                    .short('f')
+                    .long("force")
+                    .action(ArgAction::SetTrue)
+                    .help("Replace what an earlier init wrote: a file that differs, or a table of sysml.toml that nobody edited since"),
+            )
+            .arg(
+                Arg::new("dry_run")
+                    .short('n')
+                    .long("dry-run")
+                    .action(ArgAction::SetTrue)
+                    .help("Show what would be written without writing"),
+            );
+        root = if root.find_subcommand(ext.name()).is_some() {
+            root.mut_subcommand(ext.name(), |c| c.subcommand(init))
+        } else {
+            root.subcommand(
+                clap::Command::new(ext.name())
+                    .about(format!("Set up the extension `{}`", ext.name()))
+                    .subcommand_required(true)
+                    .arg_required_else_help(true)
+                    .subcommand(init),
+            )
+        };
+    }
+    root
+}
+
+/// Parse the arguments. `<name> init` of an extension is taken before the derived parser sees it.
+pub fn parse_from<I, T>(reg: &[Box<dyn ProjectInit>], args: I) -> Result<Cli, clap::Error>
+where
+    I: IntoIterator<Item = T>,
+    T: Into<std::ffi::OsString> + Clone,
+{
+    let m = command(reg).try_get_matches_from(args)?;
+    match extension_init(reg, &m) {
+        Some(command) => Ok(Cli {
+            format: *m.get_one("format").expect("has a default"),
+            workspace: m.get_one("workspace").cloned(),
+            no_project: m.get_flag("no_project"),
+            library_path: m
+                .get_many("library_path")
+                .map(|v| v.cloned().collect())
+                .unwrap_or_default(),
+            quiet: m.get_flag("quiet"),
+            command,
+        }),
+        None => Cli::from_arg_matches(&m).map_err(|e| e.format(&mut command(reg))),
+    }
+}
+
+fn extension_init(reg: &[Box<dyn ProjectInit>], m: &ArgMatches) -> Option<Command> {
+    let (group, sub) = m.subcommand()?;
+    let ext = reg.iter().find(|e| e.name() == group)?;
+    let ("init", init) = sub.subcommand()? else {
+        return None;
+    };
+    Some(Command::ExtensionInit {
+        name: ext.name(),
+        force: init.get_flag("force"),
+        dry_run: init.get_flag("dry_run"),
+    })
 }
 
 fn key_value(s: &str) -> Result<String, String> {

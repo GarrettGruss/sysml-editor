@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "RustCoreStructure::Diagrams",
+  "sources": [
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "RustCoreStructure::Diagrams",
+      "x": 20,
+      "y": 20,
+      "w": 258,
+      "h": 318
+    },
+    {
+      "id": "n2",
+      "ref": "RustCoreStructure::Diagrams::diagramFile",
+      "x": 30,
+      "y": 90,
+      "w": 167,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "RustCoreStructure::Diagrams::diagramCheck",
+      "x": 30,
+      "y": 176,
+      "w": 198,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "RustCoreStructure::Diagrams::diagramList",
+      "x": 30,
+      "y": 262,
+      "w": 169,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "ibd",
+    "legend": "The code of the leaves is in: Code ownership: Diagrams.",
+    "title": "Diagrams: structure"
+  }
+}

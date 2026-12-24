@@ -1,0 +1,995 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 262
+    },
+    {
+     "x": 130,
+     "y": 262
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e10",
+   "points": [
+    {
+     "x": 1440,
+     "y": 638
+    },
+    {
+     "x": 1059,
+     "y": 638
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e11",
+   "points": [
+    {
+     "x": 913,
+     "y": 712
+    },
+    {
+     "x": 913,
+     "y": 802
+    },
+    {
+     "x": 380,
+     "y": 802
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e12",
+   "points": [
+    {
+     "x": 256,
+     "y": 852
+    },
+    {
+     "x": 256,
+     "y": 922
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e13",
+   "label": "[proposalIsApproved]",
+   "points": [
+    {
+     "x": 276,
+     "y": 942
+    },
+    {
+     "x": 1438,
+     "y": 942
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e14",
+   "label": "[not proposalIsApproved]",
+   "points": [
+    {
+     "x": 236,
+     "y": 942
+    },
+    {
+     "x": 220,
+     "y": 942
+    },
+    {
+     "x": 220,
+     "y": 1048
+    },
+    {
+     "x": 1441,
+     "y": 1048
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e15",
+   "points": [
+    {
+     "x": 1438,
+     "y": 972
+    },
+    {
+     "x": 53,
+     "y": 972
+    },
+    {
+     "x": 53,
+     "y": 1061
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e16",
+   "points": [
+    {
+     "x": 1441,
+     "y": 1074
+    },
+    {
+     "x": 66,
+     "y": 1074
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e2",
+   "points": [
+    {
+     "x": 382,
+     "y": 262
+    },
+    {
+     "x": 451,
+     "y": 262
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 701,
+     "y": 262
+    },
+    {
+     "x": 784,
+     "y": 262
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 784,
+     "y": 320
+    },
+    {
+     "x": 577,
+     "y": 320
+    },
+    {
+     "x": 577,
+     "y": 400
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e5",
+   "label": "runModelCheck : CommandArguments",
+   "points": [
+    {
+     "x": 689,
+     "y": 400
+    },
+    {
+     "x": 689,
+     "y": 360
+    },
+    {
+     "x": 1249,
+     "y": 360
+    },
+    {
+     "x": 1249,
+     "y": 376
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "points": [
+    {
+     "x": 1119,
+     "y": 450
+    },
+    {
+     "x": 1042,
+     "y": 450
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "points": [
+    {
+     "x": 784,
+     "y": 508
+    },
+    {
+     "x": 576,
+     "y": 508
+    },
+    {
+     "x": 576,
+     "y": 588
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e9",
+   "points": [
+    {
+     "x": 706,
+     "y": 620
+    },
+    {
+     "x": 748,
+     "y": 620
+    },
+    {
+     "x": 748,
+     "y": 548
+    },
+    {
+     "x": 1420,
+     "y": 548
+    },
+    {
+     "x": 1420,
+     "y": 604
+    },
+    {
+     "x": 1440,
+     "y": 604
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n12"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The maintainer asks an agent for a change of a requirement.  The agent proposes it in the model itself, as a pull request that holds only the SysML (and a decision record when a choice was made), and the maintainer approves or declines it before any code is written.",
+  "title": "Flow: Propose change"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent reads the skill sysml-planning, the related requirements, the open work and the decision records, writes the new or changed requirement at its final place with the status open, its issue and its reason, and checks it with sysml and with the planning script. A draft pull request shows the old and the new text as a diff, the continuous integration runs the planning check on the released sysml against the base of the pull request, and the maintainer approves or declines.",
+   "geometry": {
+    "h": 1140,
+    "w": 1724,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "ProposeChangeFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The agent reads the skill sysml-planning, the related requirements, the open work and the decision records, writes the new or changed requirement at its final place with the status open, its issue and its reason, and checks it with sysml and with the planning script. A draft pull request shows the old and the new text as a diff, the continuous integration runs the planning check on the released sysml against the base of the pull request, and the maintainer approves or declines.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "ProposeChangeFlow",
+    "qualifiedName": "FlowPlanning::ProposeChangeFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent runs plan.py check on its own copy: an open requirement without an issue, a status word that does not exist, a number used twice are reported with the line to correct.",
+   "geometry": {
+    "h": 148,
+    "w": 258,
+    "x": 764,
+    "y": 356
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "checkPlannedWork : CheckPlannedWork",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowPlanning::ProposeChangeFlow::buildRelease",
+    "path": "buildRelease",
+    "type": "BuildRelease"
+   },
+   "props": {
+    "documentation": "The agent runs plan.py check on its own copy: an open requirement without an issue, a status word that does not exist, a number used twice are reported with the line to correct.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkPlannedWork",
+    "qualifiedName": "FlowPlanning::ProposeChangeFlow::buildRelease::checkPlannedWork",
+    "type": "FnBuildRelease::Planning::CheckPlannedWork"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The workflow installs the release of sysml named in SYSML_VERSION and runs plan.py check against the base of the pull request; new or changed text without the status open or done fails the change.",
+   "geometry": {
+    "h": 148,
+    "w": 293,
+    "x": 746,
+    "y": 544
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "runPlanningCheckInCi : RunPlanningCheckInCi",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowPlanning::ProposeChangeFlow::buildRelease",
+    "path": "buildRelease",
+    "type": "BuildRelease"
+   },
+   "props": {
+    "documentation": "The workflow installs the release of sysml named in SYSML_VERSION and runs plan.py check against the base of the pull request; new or changed text without the status open or done fails the change.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "runPlanningCheckInCi",
+    "qualifiedName": "FlowPlanning::ProposeChangeFlow::buildRelease::runPlanningCheckInCi",
+    "type": "FnBuildRelease::Pipelines::RunPlanningCheckInCi"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The pull request shows the old and the new text of each requirement as a diff and holds the discussion.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 1420,
+    "y": 568
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "showDifference",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowPlanning::ProposeChangeFlow::gitHub",
+    "path": "gitHub",
+    "type": "GitHub"
+   },
+   "props": {
+    "documentation": "The pull request shows the old and the new text of each requirement as a diff and holds the discussion.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "showDifference",
+    "qualifiedName": "FlowPlanning::ProposeChangeFlow::gitHub::showDifference"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "For work in one pull request, the usual case, the approved draft stays open and takes the code next. For work in several, the proposal is merged into the deploy branch, which accepts it, with everything that is not true yet marked open.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 1418,
+    "y": 872
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "acceptProposal",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowPlanning::ProposeChangeFlow::gitHub",
+    "path": "gitHub",
+    "type": "GitHub"
+   },
+   "props": {
+    "documentation": "For work in one pull request, the usual case, the approved draft stays open and takes the code next. For work in several, the proposal is merged into the deploy branch, which accepts it, with everything that is not true yet marked open.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "acceptProposal",
+    "qualifiedName": "FlowPlanning::ProposeChangeFlow::gitHub::acceptProposal"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A declined proposal is closed, so the model never had it.",
+   "geometry": {
+    "h": 84,
+    "w": 251,
+    "x": 1421,
+    "y": 1012
+   },
+   "id": "n14",
+   "keyword": "«perform»",
+   "label": "closeProposal",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowPlanning::ProposeChangeFlow::gitHub",
+    "path": "gitHub",
+    "type": "GitHub"
+   },
+   "props": {
+    "documentation": "A declined proposal is closed, so the model never had it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "closeProposal",
+    "qualifiedName": "FlowPlanning::ProposeChangeFlow::gitHub::closeProposal"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 232
+   },
+   "id": "n15",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 1041
+   },
+   "id": "n16",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 216,
+    "y": 902
+   },
+   "id": "n2",
+   "label": "approval",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "approval",
+    "qualifiedName": "FlowPlanning::ProposeChangeFlow::approval"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The maintainer asks for a new, changed or removed requirement and names the issue.",
+   "geometry": {
+    "h": 84,
+    "w": 252,
+    "x": 110,
+    "y": 200
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "askForChange",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowPlanning::ProposeChangeFlow::maintainer",
+    "path": "maintainer",
+    "type": "Maintainer"
+   },
+   "props": {
+    "documentation": "The maintainer asks for a new, changed or removed requirement and names the issue.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askForChange",
+    "qualifiedName": "FlowPlanning::ProposeChangeFlow::maintainer::askForChange"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The maintainer reads the diff and the open questions of the pull request and approves or declines.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 113,
+    "y": 732
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "decideOnProposal",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowPlanning::ProposeChangeFlow::maintainer",
+    "path": "maintainer",
+    "type": "Maintainer"
+   },
+   "props": {
+    "documentation": "The maintainer reads the diff and the open questions of the pull request and approves or declines.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "decideOnProposal",
+    "qualifiedName": "FlowPlanning::ProposeChangeFlow::maintainer::decideOnProposal"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent reads the skill, the related requirements in all files and the decision records, and chooses one pull request or several and whether a decision record is needed.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 431,
+    "y": 192
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "chooseWay",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowPlanning::ProposeChangeFlow::aiAgent",
+    "path": "aiAgent",
+    "type": "AiAgent"
+   },
+   "props": {
+    "documentation": "The agent reads the skill, the related requirements in all files and the decision records, and chooses one pull request or several and whether a decision record is needed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "chooseWay",
+    "qualifiedName": "FlowPlanning::ProposeChangeFlow::aiAgent::chooseWay"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent edits the SysML at the final place: the new text in doc, the status open, the issue, the reason and the scenarios; for a removal it deletes the element and its links and retires the number. It writes no code.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 428,
+    "y": 380
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "writeProposal",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowPlanning::ProposeChangeFlow::aiAgent",
+    "path": "aiAgent",
+    "type": "AiAgent"
+   },
+   "props": {
+    "documentation": "The agent edits the SysML at the final place: the new text in doc, the status open, the issue, the reason and the scenarios; for a removal it deletes the element and its links and retires the number. It writes no code.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "writeProposal",
+    "qualifiedName": "FlowPlanning::ProposeChangeFlow::aiAgent::writeProposal"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent commits the SysML with the generated ID file and opens a draft pull request that lists the open requirements and the questions for the owner.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 426,
+    "y": 568
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "openDraftPullRequest",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowPlanning::ProposeChangeFlow::aiAgent",
+    "path": "aiAgent",
+    "type": "AiAgent"
+   },
+   "props": {
+    "documentation": "The agent commits the SysML with the generated ID file and opens a draft pull request that lists the open requirements and the questions for the owner.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "openDraftPullRequest",
+    "qualifiedName": "FlowPlanning::ProposeChangeFlow::aiAgent::openDraftPullRequest"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "sysml fmt and sysml check --strict report every problem of the written SysML, among them a word of planning that the libraries do not define.",
+   "geometry": {
+    "h": 148,
+    "w": 259,
+    "x": 1099,
+    "y": 356
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "checkModel : RunCheckCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowPlanning::ProposeChangeFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "sysml fmt and sysml check --strict report every problem of the written SysML, among them a word of planning that the libraries do not define.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "checkModel",
+    "qualifiedName": "FlowPlanning::ProposeChangeFlow::cli::checkModel",
+    "type": "FnCli::Checking::RunCheckCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "plan.py list prints the open requirements and scenarios by issue and the decision records that are proposed.",
+   "geometry": {
+    "h": 148,
+    "w": 257,
+    "x": 764,
+    "y": 168
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "listOpenWork : ListOpenWork",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowPlanning::ProposeChangeFlow::buildRelease",
+    "path": "buildRelease",
+    "type": "BuildRelease"
+   },
+   "props": {
+    "documentation": "plan.py list prints the open requirements and scenarios by issue and the decision records that are proposed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "listOpenWork",
+    "qualifiedName": "FlowPlanning::ProposeChangeFlow::buildRelease::listOpenWork",
+    "type": "FnBuildRelease::Planning::ListOpenWork"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:planningRun",
+   "inherited": {
+    "from": "FnBuildRelease::Planning::CheckPlannedWork"
+   },
+   "label": "planningRun",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnBuildRelease::Planning::CheckPlannedWork::planningRun",
+    "type": "PlanningRun"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planningRun",
+    "qualifiedName": "FnBuildRelease::Planning::CheckPlannedWork::planningRun",
+    "type": "PlanningRun"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in planningRun : PlanningRun (inherited from CheckPlannedWork)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:planningVerdict",
+   "inherited": {
+    "from": "FnBuildRelease::Planning::CheckPlannedWork"
+   },
+   "label": "planningVerdict",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnBuildRelease::Planning::CheckPlannedWork::planningVerdict",
+    "type": "PlanningVerdict"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planningVerdict",
+    "qualifiedName": "FnBuildRelease::Planning::CheckPlannedWork::planningVerdict",
+    "type": "PlanningVerdict"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out planningVerdict : PlanningVerdict (inherited from CheckPlannedWork)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:planningRun",
+   "inherited": {
+    "from": "FnBuildRelease::Pipelines::RunPlanningCheckInCi"
+   },
+   "label": "planningRun",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningRun",
+    "type": "PlanningRun"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planningRun",
+    "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningRun",
+    "type": "PlanningRun"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out planningRun : PlanningRun (inherited from RunPlanningCheckInCi)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:planningVerdict",
+   "inherited": {
+    "from": "FnBuildRelease::Pipelines::RunPlanningCheckInCi"
+   },
+   "label": "planningVerdict",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningVerdict",
+    "type": "PlanningVerdict"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planningVerdict",
+    "qualifiedName": "FnBuildRelease::Pipelines::RunPlanningCheckInCi::planningVerdict",
+    "type": "PlanningVerdict"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in planningVerdict : PlanningVerdict (inherited from RunPlanningCheckInCi)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:commandArguments",
+   "inherited": {
+    "from": "FnCli::Checking::RunCheckCommand"
+   },
+   "label": "commandArguments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Checking::RunCheckCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "commandArguments",
+    "qualifiedName": "FnCli::Checking::RunCheckCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in commandArguments : CommandArguments (inherited from RunCheckCommand)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:cliProblemList",
+   "inherited": {
+    "from": "FnCli::Checking::RunCheckCommand"
+   },
+   "label": "cliProblemList",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Checking::RunCheckCommand::cliProblemList",
+    "type": "CliProblemList"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliProblemList",
+    "qualifiedName": "FnCli::Checking::RunCheckCommand::cliProblemList",
+    "type": "CliProblemList"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliProblemList : CliProblemList (inherited from RunCheckCommand)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:planningRun",
+   "inherited": {
+    "from": "FnBuildRelease::Planning::ListOpenWork"
+   },
+   "label": "planningRun",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnBuildRelease::Planning::ListOpenWork::planningRun",
+    "type": "PlanningRun"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planningRun",
+    "qualifiedName": "FnBuildRelease::Planning::ListOpenWork::planningRun",
+    "type": "PlanningRun"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in planningRun : PlanningRun (inherited from ListOpenWork)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:planningVerdict",
+   "inherited": {
+    "from": "FnBuildRelease::Planning::ListOpenWork"
+   },
+   "label": "planningVerdict",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnBuildRelease::Planning::ListOpenWork::planningVerdict",
+    "type": "PlanningVerdict"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planningVerdict",
+    "qualifiedName": "FnBuildRelease::Planning::ListOpenWork::planningVerdict",
+    "type": "PlanningVerdict"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out planningVerdict : PlanningVerdict (inherited from ListOpenWork)"
+  }
+ ],
+ "root": "FlowPlanning::ProposeChangeFlow",
+ "swimlanes": true
+}

@@ -1,0 +1,201 @@
+{
+ "e10": {
+  "kind": "interface",
+  "name": "pageMenuCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "shell : Shell"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "interaction : Interaction"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "gestureRoutingCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "interaction : Interaction"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "edgeRouting : EdgeRouting"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "keyboardGeometryCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "interaction : Interaction"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "edgeRouting : EdgeRouting"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "interface",
+  "name": "rendererGestureCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "renderer : Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "interaction : Interaction"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "interface",
+  "name": "rendererKeyboardCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "renderer : Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "interaction : Interaction"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "interface",
+  "name": "gestureSupportCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "interaction : Interaction"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "shell : Shell"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The browser page of a diagram: it lays out nodes, routes lines, draws the SysML notation as SVG and turns pointer and keyboard input into intents for the extension host. It never reads the model itself and runs in a sandbox that talks to the host only by messages.",
+  "kind": "part def",
+  "name": "DiagramWebview",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::DiagramWebview"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "edgeRouting",
+  "owner": "DiagramWebviewStructure::DiagramWebview",
+  "qualifiedName": "DiagramWebviewStructure::DiagramWebview::edgeRouting",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "interaction : Interaction"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "interaction : Interaction"
+   }
+  ],
+  "type": "EdgeRouting"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "renderer",
+  "owner": "DiagramWebviewStructure::DiagramWebview",
+  "qualifiedName": "DiagramWebviewStructure::DiagramWebview::renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "interaction : Interaction"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "interaction : Interaction"
+   }
+  ],
+  "type": "Renderer"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "interaction",
+  "owner": "DiagramWebviewStructure::DiagramWebview",
+  "qualifiedName": "DiagramWebviewStructure::DiagramWebview::'interaction'",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "edgeRouting : EdgeRouting"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "edgeRouting : EdgeRouting"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "renderer : Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "renderer : Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "shell : Shell"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "shell : Shell"
+   }
+  ],
+  "type": "Interaction"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "shell",
+  "owner": "DiagramWebviewStructure::DiagramWebview",
+  "qualifiedName": "DiagramWebviewStructure::DiagramWebview::shell",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "interaction : Interaction"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "interaction : Interaction"
+   }
+  ],
+  "type": "Shell"
+ }
+}

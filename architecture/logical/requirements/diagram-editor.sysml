@@ -1091,11 +1091,11 @@ package ReqDiagramEditor {
             }
         }
         requirement <'DED-85'> ResetPositionOfATransition {
-            doc /* The context menu of a transition SHALL offer Reset Position, which drops the stored route, label position and snap points so the line is routed automatically. It SHALL be one undo step and leave the diagram unsaved. */
+            doc /* The context menu of a transition SHALL offer Reset Route, which drops the stored route, label position and snap points so the line is routed automatically. It SHALL be one undo step and leave the diagram unsaved. */
             @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Reset position of a transition"; }
             @Status { value = "implemented"; }
             requirement <'DED-85.1'> Reset {
-                doc /* WHEN the user chooses Reset Position on a hand-routed transition THEN the line is auto-routed and the diagram shows unsaved changes */
+                doc /* WHEN the user chooses Reset Route on a hand-routed transition THEN the line is auto-routed and the diagram shows unsaved changes */
                 @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Reset position of a transition: Reset"; }
             }
         }
@@ -1619,7 +1619,7 @@ package ReqDiagramEditor {
             }
         }
         requirement <'DED-131'> EveryCompartmentRowAndTheDescriptionCanBeSelected {
-            doc /* A click on a row of any compartment that stands for a named element (parts, attributes, items, ports, actions, states, parameters, decides and the like) SHALL select that element as a click on a part row does: a dashed outline, and Properties shows that element with the same locks (inherited, library, read-only). Edits in Properties and Go to Definition SHALL reach that element. A click on the description SHALL outline the description, and Properties SHALL bring the Documentation field of the node into view without taking the focus. A row with no element of its own, or whose name leads to another element (two features with one name), SHALL select the node. While a row is selected, Delete, Alt+Delete, copy, duplicate and Enter SHALL change nothing and say that the row and not the box is selected, and F2 SHALL go to its name in Properties; while the description is selected, Delete and Alt+Delete SHALL do the same and F2 SHALL edit the description. A right-click SHALL select the node, which its menu acts on. A row whose element is renamed SHALL stay selected. Dragging from a row SHALL still move the node. A selected row SHALL be said to a screen reader by kind and name, and `sysml_get_editor_context` SHALL report its element (`selectedPart`). Composition lines SHALL still start only at part rows, and the layout, exports, the Markdown preview and the web viewer SHALL NOT change. */
+            doc /* A click on a row of any compartment that stands for a named element (parts, attributes, items, ports, actions, states, parameters, decides and the like, and the `entry /`, `do /` and `exit /` rows and the rows of the `transitions` compartment of a state) SHALL select that element as a click on a part row does: a dashed outline, and Properties shows that element with the same locks (inherited, library, read-only). Edits in Properties and Go to Definition SHALL reach that element. A click on the description SHALL outline the description, and Properties SHALL bring the Documentation field of the node into view without taking the focus. A row with no element of its own, or whose name leads to another element (two features with one name), SHALL select the node. While a row is selected, Delete, Alt+Delete, copy, duplicate and Enter SHALL change nothing and say that the row and not the box is selected, and F2 SHALL go to its name in Properties; while the description is selected, Delete and Alt+Delete SHALL do the same and F2 SHALL edit the description. A right-click SHALL select the node, which its menu acts on. A row whose element is renamed SHALL stay selected. Dragging from a row SHALL still move the node. A selected row SHALL be said to a screen reader by kind and name, and `sysml_get_editor_context` SHALL report its element (`selectedPart`). Composition lines SHALL still start only at part rows, and the layout, exports, the Markdown preview and the web viewer SHALL NOT change. */
             @SpecRef { spec = "openspec/specs/diagram-editor/spec.md"; title = "Every compartment row and the description can be selected"; }
             @Status { value = "implemented"; }
             requirement <'DED-131.1'> AttributeRow {
@@ -1777,6 +1777,7 @@ package ReqDiagramEditor {
     satisfy DiagramEditorCapability::RequirementContainmentEdges by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramEditorCapability::RequirementContainmentEdges by ExtensionHostDiagramStructure::DiagramState;
     satisfy DiagramEditorCapability::InterfaceEdges by DiagramWebviewStructure::AutoLayout;
+    satisfy DiagramEditorCapability::InterfaceEdges by DiagramWebviewStructure::EdgeRouting;
     satisfy DiagramEditorCapability::InterfaceEdges by ExtensionHostDiagramStructure::DiagramViewModel;
     satisfy DiagramEditorCapability::InterfaceEdges by DiagramWebviewStructure::Renderer;
     satisfy DiagramEditorCapability::AlternativesInTheSequenceView by ExtensionHostDiagramStructure::DiagramViewModel;

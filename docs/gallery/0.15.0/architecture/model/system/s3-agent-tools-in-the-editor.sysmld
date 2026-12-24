@@ -1,0 +1,222 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SystemStructure::SysMLEditor",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SystemStructure::SysMLEditor",
+      "x": 20,
+      "y": 20,
+      "w": 812,
+      "h": 536
+    },
+    {
+      "id": "n2",
+      "ref": "SystemStructure::SysMLEditor::languageServer",
+      "x": 33,
+      "y": 426,
+      "w": 254,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SystemStructure::SysMLEditor::extensionHost",
+      "x": 30,
+      "y": 266,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SystemStructure::SysMLEditor::diagramWebview",
+      "x": 508,
+      "y": 266,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SystemStructure::SysMLEditor::requirementsWebview",
+      "x": 493,
+      "y": 106,
+      "w": 289,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SystemStructure::SysMLEditor::mcpServer",
+      "x": 32,
+      "y": 106,
+      "w": 255,
+      "h": 100,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "SystemStructure::SysMLEditor::localSocketProtocol",
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 307,
+          "y": 201
+        },
+        {
+          "x": 317,
+          "y": 201
+        },
+        {
+          "x": 317,
+          "y": 496
+        },
+        {
+          "x": 307,
+          "y": 496
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "SystemStructure::SysMLEditor::languageServerProtocol",
+      "source": "n3",
+      "target": "n2",
+      "points": [
+        {
+          "x": 180,
+          "y": 386
+        },
+        {
+          "x": 180,
+          "y": 446
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "SystemStructure::SysMLEditor::diagramPageMessages",
+      "source": "n3",
+      "target": "n4",
+      "points": [
+        {
+          "x": 309,
+          "y": 336
+        },
+        {
+          "x": 528,
+          "y": 336
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "SystemStructure::SysMLEditor::requirementsPageMessages",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 309,
+          "y": 302
+        },
+        {
+          "x": 325,
+          "y": 302
+        },
+        {
+          "x": 325,
+          "y": 184
+        },
+        {
+          "x": 513,
+          "y": 184
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "SystemStructure::SysMLEditor::webpageHelpers",
+      "source": "n5",
+      "target": "n4",
+      "points": [
+        {
+          "x": 722.25,
+          "y": 226
+        },
+        {
+          "x": 722.25,
+          "y": 286
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "SystemStructure::SysMLEditor::agentToolHosting",
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 115.75,
+          "y": 226
+        },
+        {
+          "x": 115.75,
+          "y": 286
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "SystemStructure::SysMLEditor::uiGestureContract",
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 307,
+          "y": 176
+        },
+        {
+          "x": 441.5,
+          "y": 176
+        },
+        {
+          "x": 441.5,
+          "y": 311
+        },
+        {
+          "x": 528,
+          "y": 311
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "SystemStructure::SysMLEditor::requirementsGestureContract",
+      "source": "n6",
+      "target": "n5",
+      "points": [
+        {
+          "x": 307,
+          "y": 151
+        },
+        {
+          "x": 513,
+          "y": 151
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do agent tools reach the open editor and its pages?",
+    "title": "Agent tools in the editor"
+  }
+}

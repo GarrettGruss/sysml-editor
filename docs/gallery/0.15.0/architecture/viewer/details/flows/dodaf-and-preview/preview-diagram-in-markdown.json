@@ -1,0 +1,548 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "openPreview"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "resolvedDiagram : ResolvedDiagram",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildView : BuildViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "drawPreview : DrawPreviewDiagrams"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "viewModel : DiagramToDraw",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "drawPreview : DrawPreviewDiagrams"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "layOutNodes : LayoutDiagramNodes"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "layOutNodes : LayoutDiagramNodes"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "drawNodes : DrawDiagram"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession flow",
+  "name": "drawnDiagram : DrawnDiagram",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "drawNodes : DrawDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "listAsText : ListPreviewDiagramAsText"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession flow",
+  "name": "picture : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "listAsText : ListPreviewDiagramAsText"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seePreview"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seePreview"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "previewCommand : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "openPreview"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "markLink : MarkLinkedDiagrams"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "markLink : MarkLinkedDiagrams"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "keepResolved : KeepResolvedDiagrams"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "keepResolved : KeepResolvedDiagrams"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "resolveLink : ResolveLinkedDiagram"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "resolveLink : ResolveLinkedDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "linkResolves"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "name": "[fileIsInWorkspace]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "linkResolves"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "buildView : BuildViewModel"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "linkResolves"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seePreview"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The preview plugin keeps the link and adds a placeholder; the extension side resolves the diagram against the model like the diagram editor; the preview script lays the diagram out and draws it with the code of the diagram page.",
+  "kind": "action def",
+  "name": "PreviewDiagramInMarkdownFlow",
+  "owner": "FlowDodafAndPreview",
+  "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow"
+ },
+ "n10": {
+  "documentation": "The extension gives the view model of the diagram as the diagram editor would.",
+  "kind": "perform",
+  "name": "buildView",
+  "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::host",
+  "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::host::buildView",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "linkResolves"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "drawPreview : DrawPreviewDiagrams"
+   }
+  ],
+  "type": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+ },
+ "n11": {
+  "documentation": "The page code places the nodes that have no stored position.",
+  "kind": "perform",
+  "name": "layOutNodes",
+  "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::page",
+  "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::page::layOutNodes",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "drawNodes : DrawDiagram"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "drawPreview : DrawPreviewDiagrams"
+   }
+  ],
+  "type": "FnDiagramWebview::Placement::LayoutDiagramNodes"
+ },
+ "n12": {
+  "documentation": "The page code draws the nodes and lines as a picture.",
+  "kind": "perform",
+  "name": "drawNodes",
+  "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::page",
+  "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::page::drawNodes",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "layOutNodes : LayoutDiagramNodes"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "listAsText : ListPreviewDiagramAsText"
+   }
+  ],
+  "type": "FnDiagramWebview::Drawing::DrawDiagram"
+ },
+ "n13": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "openPreview"
+   }
+  ]
+ },
+ "n14": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seePreview"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "linkResolves",
+  "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow",
+  "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::linkResolves",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "buildView : BuildViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "resolveLink : ResolveLinkedDiagram"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "seePreview"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler opens the Markdown preview of a file that links to a .sysmld diagram.",
+  "kind": "perform",
+  "name": "openPreview",
+  "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::modeler",
+  "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::modeler::openPreview",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "markLink : MarkLinkedDiagrams"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler sees the drawing with its text summary, or the text that says why the diagram is not shown.",
+  "kind": "perform",
+  "name": "seePreview",
+  "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::modeler",
+  "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::modeler::seePreview",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "linkResolves"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "listAsText : ListPreviewDiagramAsText"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The plugin keeps the link to the diagram file and adds a placeholder after it, that carries the resolved diagram or the reason there is none.",
+  "kind": "perform",
+  "name": "markLink",
+  "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::preview",
+  "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::preview::markLink",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "keepResolved : KeepResolvedDiagrams"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "openPreview"
+   }
+  ],
+  "type": "FnMarkdownPreview::Plugin::MarkLinkedDiagrams"
+ },
+ "n6": {
+  "documentation": "The preview reads the linked file, checks it lies inside the workspace and resolves it against the model.",
+  "kind": "perform",
+  "name": "resolveLink",
+  "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::preview",
+  "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::preview::resolveLink",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "keepResolved : KeepResolvedDiagrams"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "linkResolves"
+   }
+  ],
+  "type": "FnMarkdownPreview::Resolve::ResolveLinkedDiagram"
+ },
+ "n7": {
+  "documentation": "The preview asks its cache first and reuses the resolved diagram until its file or the model changes.",
+  "kind": "perform",
+  "name": "keepResolved",
+  "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::preview",
+  "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::preview::keepResolved",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "markLink : MarkLinkedDiagrams"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "resolveLink : ResolveLinkedDiagram"
+   }
+  ],
+  "type": "FnMarkdownPreview::Resolve::KeepResolvedDiagrams"
+ },
+ "n8": {
+  "documentation": "The preview script draws each placeholder, one pass at a time.",
+  "kind": "perform",
+  "name": "drawPreview",
+  "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::preview",
+  "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::preview::drawPreview",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "buildView : BuildViewModel"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "layOutNodes : LayoutDiagramNodes"
+   }
+  ],
+  "type": "FnMarkdownPreview::Script::DrawPreviewDiagrams"
+ },
+ "n9": {
+  "documentation": "The preview adds a text summary under the drawing for readers who cannot see it.",
+  "kind": "perform",
+  "name": "listAsText",
+  "owner": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::preview",
+  "qualifiedName": "FlowDodafAndPreview::PreviewDiagramInMarkdownFlow::preview::listAsText",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "drawNodes : DrawDiagram"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seePreview"
+   }
+  ],
+  "type": "FnMarkdownPreview::Script::ListPreviewDiagramAsText"
+ },
+ "pin:n10:diagramViewModel": {
+  "kind": "item",
+  "name": "diagramViewModel",
+  "owner": "FnExtensionHostDiagram::ViewModel::BuildViewModel",
+  "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::diagramViewModel",
+  "type": "InterfacesL1::DiagramToDraw"
+ },
+ "pin:n10:viewModelRequest": {
+  "kind": "item",
+  "name": "viewModelRequest",
+  "owner": "FnExtensionHostDiagram::ViewModel::BuildViewModel",
+  "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::viewModelRequest",
+  "type": "ViewModelRequest"
+ },
+ "pin:n11:layoutRequest": {
+  "kind": "item",
+  "name": "layoutRequest",
+  "owner": "FnDiagramWebview::Placement::LayoutDiagramNodes",
+  "qualifiedName": "FnDiagramWebview::Placement::LayoutDiagramNodes::layoutRequest",
+  "type": "LayoutRequest"
+ },
+ "pin:n11:layoutResult": {
+  "kind": "item",
+  "name": "layoutResult",
+  "owner": "FnDiagramWebview::Placement::LayoutDiagramNodes",
+  "qualifiedName": "FnDiagramWebview::Placement::LayoutDiagramNodes::layoutResult",
+  "type": "LayoutResult"
+ },
+ "pin:n12:drawnDiagram": {
+  "kind": "item",
+  "name": "drawnDiagram",
+  "owner": "FnDiagramWebview::Drawing::DrawDiagram",
+  "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::drawnDiagram",
+  "type": "InterfacesL1::DrawnDiagram"
+ },
+ "pin:n12:renderRequest": {
+  "kind": "item",
+  "name": "renderRequest",
+  "owner": "FnDiagramWebview::Drawing::DrawDiagram",
+  "qualifiedName": "FnDiagramWebview::Drawing::DrawDiagram::renderRequest",
+  "type": "RenderRequest"
+ },
+ "pin:n5:diagramLink": {
+  "kind": "item",
+  "name": "diagramLink",
+  "owner": "FnMarkdownPreview::Plugin::MarkLinkedDiagrams",
+  "qualifiedName": "FnMarkdownPreview::Plugin::MarkLinkedDiagrams::diagramLink",
+  "type": "DiagramLink"
+ },
+ "pin:n5:resolvedDiagram": {
+  "kind": "item",
+  "name": "resolvedDiagram",
+  "owner": "FnMarkdownPreview::Plugin::MarkLinkedDiagrams",
+  "qualifiedName": "FnMarkdownPreview::Plugin::MarkLinkedDiagrams::resolvedDiagram",
+  "type": "ResolvedDiagram"
+ },
+ "pin:n6:diagramLink": {
+  "kind": "item",
+  "name": "diagramLink",
+  "owner": "FnMarkdownPreview::Resolve::ResolveLinkedDiagram",
+  "qualifiedName": "FnMarkdownPreview::Resolve::ResolveLinkedDiagram::diagramLink",
+  "type": "DiagramLink"
+ },
+ "pin:n6:resolvedDiagram": {
+  "kind": "item",
+  "name": "resolvedDiagram",
+  "owner": "FnMarkdownPreview::Resolve::ResolveLinkedDiagram",
+  "qualifiedName": "FnMarkdownPreview::Resolve::ResolveLinkedDiagram::resolvedDiagram",
+  "type": "ResolvedDiagram"
+ },
+ "pin:n8:diagramViewModel": {
+  "kind": "item",
+  "name": "diagramViewModel",
+  "owner": "FnMarkdownPreview::Script::DrawPreviewDiagrams",
+  "qualifiedName": "FnMarkdownPreview::Script::DrawPreviewDiagrams::diagramViewModel",
+  "type": "DiagramToDraw"
+ },
+ "pin:n8:drawnDiagram": {
+  "kind": "item",
+  "name": "drawnDiagram",
+  "owner": "FnMarkdownPreview::Script::DrawPreviewDiagrams",
+  "qualifiedName": "FnMarkdownPreview::Script::DrawPreviewDiagrams::drawnDiagram",
+  "type": "DrawnDiagram"
+ },
+ "pin:n8:resolvedDiagram": {
+  "kind": "item",
+  "name": "resolvedDiagram",
+  "owner": "FnMarkdownPreview::Script::DrawPreviewDiagrams",
+  "qualifiedName": "FnMarkdownPreview::Script::DrawPreviewDiagrams::resolvedDiagram",
+  "type": "ResolvedDiagram"
+ }
+}

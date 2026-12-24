@@ -1,0 +1,623 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-36> GhostLineForConnectionTools"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-116> QuickHandleClickAndKeyboard"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-116> QuickHandleClickAndKeyboard"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-39> ReconnectLineEnds"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-39> ReconnectLineEnds"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-117> SequenceViewQuickHandles"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-117> SequenceViewQuickHandles"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-117> SequenceViewQuickHandles"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-53> SpecializationAndDependencyTools"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-53> SpecializationAndDependencyTools"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-63> CreateRelationshipFromASelection"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-63> CreateRelationshipFromASelection"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-38> LinesToEmptySpace"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-38> LinesToEmptySpace"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-37> QuickConnectHandles"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-37> QuickConnectHandles"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-37> QuickConnectHandles"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED-79> QuickConnectHandlesStayReachable"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Every connection tool SHALL show a dashed orthogonal preview with an arrowhead from the source to the pointer, highlight a valid target and snap to its border, show the not-allowed cursor over an invalid target, and cancel on Escape or right-click. The preview is on screen only.",
+  "kind": "requirement",
+  "name": "GhostLineForConnectionTools",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::GhostLineForConnectionTools",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Gestures"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "Selecting two diagram elements SHALL offer \"Create Relationship...\" listing only the valid kinds. The webview SHALL send the request to the host by message. The relationship SHALL be written to the text and saved at once; diagram layout SHALL stay in memory until the diagram is saved. Undo SHALL restore the text.",
+  "kind": "requirement",
+  "name": "CreateRelationshipFromASelection",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::CreateRelationshipFromASelection",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RelationEdits"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "Releasing a connection over empty canvas SHALL cancel it, except that a succession and a transition SHALL keep the ghost line and show a quick bar at its end with the node kinds valid for the diagram and line. Choosing one SHALL create the node and the line as one model edit and one undo step. Escape or a click elsewhere SHALL cancel. A line without a target SHALL never be written.",
+  "kind": "requirement",
+  "name": "LinesToEmptySpace",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::LinesToEmptySpace",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "Selecting (by mouse or keyboard) one state, an Action Flow node (action, decision, merge, fork, join, start, final, subject to its allowed sides) or a Sequence View lifeline SHALL show a small box at each allowed side for as long as it is the one selected node, wherever the pointer is; a pointer over another node SHALL show nothing, and a press on a node that is not selected SHALL select it and never start a line. A handle and a resize handle of the same node SHALL stay apart at every zoom. Dragging from one SHALL start a connection leaving from that side with the ghost line and highlighted valid targets. Dropping on a node SHALL write the relation like the palette tool. Dropping on empty canvas SHALL open a picker of valid node kinds, most likely first; choosing one SHALL create the node and the line as one model edit and one undo step, saved at once. Escape SHALL cancel and write nothing.",
+  "kind": "requirement",
+  "name": "QuickConnectHandles",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::QuickConnectHandles",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The quick-connect squares of the selected node SHALL stay visible while the pointer moves from the node to a square or anywhere else, and dragging one SHALL start a transition or succession.",
+  "kind": "requirement",
+  "name": "QuickConnectHandlesStayReachable",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::QuickConnectHandlesStayReachable",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "Clicking a handle SHALL create the first picker item one grid step away in that direction, connected, with its name selected for rename. With one node selected, Alt+Arrow SHALL do the same for that side and Alt+Shift+Arrow SHALL open the picker; in the picker Up, Down and Tab SHALL move, Enter SHALL choose and Escape SHALL cancel. Focus SHALL move to the new node.",
+  "kind": "requirement",
+  "name": "QuickHandleClickAndKeyboard",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::QuickHandleClickAndKeyboard",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "A selected line SHALL show a handle at each end. Dragging one SHALL show the ghost line and highlight valid targets. Dropping on a valid node SHALL rewrite that end in the text and keep the rest of the statement. Dropping on empty canvas or an invalid node SHALL snap back. This is a model edit, saved at once.",
+  "kind": "requirement",
+  "name": "ReconnectLineEnds",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ReconnectLineEnds",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RelationEdits"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "A lifeline SHALL show handles; dragging one down to empty canvas SHALL offer a lifeline to add and write a message to it ordered after the previous message; dropping on another lifeline SHALL write a message to it; a click SHALL write a message to the nearest lifeline on that side. The vertical order of messages SHALL always reflect the model's time order.",
+  "kind": "requirement",
+  "name": "SequenceViewQuickHandles",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::SequenceViewQuickHandles",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AutoLayout"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "BehaviourEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "The general diagram SHALL offer relationship tools for specialization and dependency, with the click-source-then-target flow and the ghost line. Each SHALL write the language text (`:>` on the source, or a `dependency` statement) as a model edit saved at once, and draw the line. Invalid pairs (kind mismatch, cycle, inherited source) SHALL be refused with a reason.",
+  "kind": "requirement",
+  "name": "SpecializationAndDependencyTools",
+  "owner": "ReqDiagramEditor::DiagramEditorCapability",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::SpecializationAndDependencyTools",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RelationEdits"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+  "kind": "part def",
+  "name": "AutoLayout",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::AutoLayout",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-117> SequenceViewQuickHandles"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+  "kind": "part def",
+  "name": "Gestures",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Gestures",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-36> GhostLineForConnectionTools"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-37> QuickConnectHandles"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-39> ReconnectLineEnds"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The palette of element kinds, the Properties panel with the rows of what is inside, connected and shown elsewhere, the strip with the path, Go Up and Open Inside, and the sizes and hiding of the panels.",
+  "kind": "part def",
+  "name": "PaletteAndProperties",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::PaletteAndProperties",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-53> SpecializationAndDependencyTools"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-116> QuickHandleClickAndKeyboard"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-117> SequenceViewQuickHandles"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-37> QuickConnectHandles"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-38> LinesToEmptySpace"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-79> QuickConnectHandlesStayReachable"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+  "kind": "part def",
+  "name": "DiagramCommands",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-63> CreateRelationshipFromASelection"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+  "kind": "part def",
+  "name": "DiagramViewModel",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-116> QuickHandleClickAndKeyboard"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-37> QuickConnectHandles"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-38> LinesToEmptySpace"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Plans and reading for behaviour: successions, transitions, state actions, messages, use cases and variability.",
+  "kind": "part def",
+  "name": "BehaviourEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::BehaviourEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-117> SequenceViewQuickHandles"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+  "kind": "part def",
+  "name": "RelationEdits",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RelationEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-39> ReconnectLineEnds"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-53> SpecializationAndDependencyTools"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED-63> CreateRelationshipFromASelection"
+   }
+  ]
+ }
+}

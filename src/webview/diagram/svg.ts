@@ -17,7 +17,7 @@ import { LABEL_MARGIN } from "./channel-router.js";
 import { separateOverlaps } from "./line-overlap.js";
 import { drawnCrossings, hopsEnabled, hopsOf, hoppedPath, type Crossing } from "./crossings.js";
 import { endOnSnap, hasFixedSnaps, middleSnap, planSnapSides, putEnd } from "./snap.js";
-import { clean, contains, edgeRoute, endsAlongSide, separateEndLegs, squareEnds, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, labelOnRoute, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs, fanColumns, routeIntentFailures } from "./routing.js";
+import { clean, contains, edgeRoute, endsAlongSide, separateEndLegs, squareEnds, generalizationTree, separateHeads, lengthenStubs, moveOffDividers, overlapsWith, runsOnTop, crowdsLabels, placeLabel, placeLabelNear, rectsOverlap, labelOnRoute, LABEL_REACH, labelPad, boxRouteDist, routeFits, routeThroughBox, separateChannels, spreadEnds, uncrossLegs, fanColumns, routeIntentFailures, onBorders } from "./routing.js";
 import { SETBACK, type IntentFailure } from "./routing-intents.js";
 import { SEQ_CTX_HEAD, sequenceContext, sequenceFrames } from "./sequence-layout.js";
 import { labelSize, loopSidesFor, planSelfLoops, type SelfLoop } from "./loops.js";
@@ -71,6 +71,8 @@ export interface SvgResult {
   hitRoutes: Map<string, Pt[]>;
   /** The routing intents each automatically routed line fails (issue 682); none for a line that meets them all and for a line the user routed. */
   intentFailures: { edge: string; failed: IntentFailure[] }[];
+  /** What each automatically routed line keeps off (the nodes and frames round it): the input of the pass that looks for fewer turns (issue 1037). */
+  routeContext: ReadonlyMap<string, { obstacles: readonly Box[]; frames: readonly Box[] }>;
   /** For the hit test only, not drawn: the rectangle of the diagram frame, when there is one (#1029). */
   frameBox?: Box;
   /** For the hit test only: the outlines drawn, outer first, with the box of the title when one is drawn (#1029). */
@@ -467,7 +469,7 @@ export function mergeCandidates(vm: ViewModel, overrides?: BuildExtras["override
   const out = new Map<string, string>();
   const taken = new Set<string>();
   for (const e of vm.edges) {
-    if ((e.style !== "flow" && e.style !== "succession-flow") || e.fixed || e.source === e.target || overrides?.get(e.id)?.points) continue;
+    if ((e.style !== "flow" && e.style !== "succession-flow") || e.fixed || e.source === e.target || overrides?.get(e.id)?.points || (e.byHand && e.points?.length)) continue;
     const s = vm.edges.find((x) => x.style === "succession" && x.source === e.source && x.target === e.target && !taken.has(x.id));
     if (!s) continue;
     const sp = overrides?.get(s.id)?.points ?? s.points;
@@ -552,6 +554,8 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const drawn: { e: VmEdge; pts: Pt[]; ends: Box[] }[] = [];
   /** The lines routed by the router or by auto layout (not the user's), with what they were routed among. */
   const autoRouted = new Map<string, { obstacles: Box[]; frames: Box[] }>();
+  /** The same for the search for fewer turns after a layout, with the lines that the layout routed together. */
+  const routeContext = new Map<string, { obstacles: Box[]; frames: Box[] }>();
   const twinBase = new Map<string, { src: string; pts: Pt[]; id: string; stored: boolean }>();
   /** First lines of a pair with a twin whose stored route has bends: the twin, fanned 16 px off, must not make the ends spread pull that route straight (a route the user bent stays as it is). A stored straight route is left to the spreading, so it draws as it did before it was stored. */
   const keptBases = new Set<string>();
@@ -578,7 +582,12 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   // Lines the layout routed together (D214, D220) are drawn as they are, and so are the saved lines of a diagram with groups: the
   // passes below, made for lines routed one by one, would move them into each other's way.
   const settled = new Set<string>();
-  const routeOrder = [...vm.edges.filter((e) => !candidates.has(e.id)), ...vm.edges.filter((e) => candidates.has(e.id))];
+  // A route the user drew (`byHand`, #1073) is drawn as it is stored while it fits, like one that a gesture is moving: first, so that the
+  // others go round it, and out of the passes that spread ends and move legs. One that no longer fits is an automatic line.
+  const byHand = new Set(vm.edges.filter((e) => e.byHand === true && !e.fixed && e.source !== e.target && (e.points?.length ?? 0) >= 2).map((e) => e.id));
+  const ownRoute = (id: string): boolean => !!extras.overrides?.get(id)?.points || byHand.has(id);
+  const inOrder = [...vm.edges.filter((e) => !candidates.has(e.id)), ...vm.edges.filter((e) => candidates.has(e.id))];
+  const routeOrder = byHand.size ? [...inOrder.filter((e) => byHand.has(e.id)), ...inOrder.filter((e) => !byHand.has(e.id))] : inOrder;
   for (const e of routeOrder) {
     const s = abs.get(e.source);
     const t = abs.get(e.target);
@@ -613,14 +622,24 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const skip = new Set([...related(e.source), ...related(e.target)]);
     // The header and doc band of every container, the ends' ancestors included: a route enters a container through its sides or bottom (#222).
     // Not for a user's own route (overrides), and not for a container whose port is an end of this edge.
-    const userRoute = !!extras.overrides?.get(e.id)?.points;
+    const solid = [...vm.nodes.filter((n) => n.shape !== "port" && !skip.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!), ...loopBoxes.filter((b) => b.node !== e.source && b.node !== e.target).map((b) => b.box)];
+    if (byHand.has(e.id) && !extras.overrides?.get(e.id)?.points) {
+      const own = routeFits(e.points as Pt[], s, t) ? e.points as Pt[] : repairRoute(e.points!, s, t);
+      if (!own || solid.some((o) => routeThroughBox(own, o))) byHand.delete(e.id);
+    }
+    const userRoute = ownRoute(e.id);
     const portOwners = new Set([e.source, e.target].map((id) => byId.get(id)?.attachedTo).filter((x): x is string => x !== undefined));
     const bands = userRoute ? [] : vm.nodes.filter((n) => parentIds.has(n.id) && n.id !== e.source && n.id !== e.target && !portOwners.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n));
-    const obstacles = [...bands, ...vm.nodes.filter((n) => n.shape !== "port" && !skip.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!), ...loopBoxes.filter((b) => b.node !== e.source && b.node !== e.target).map((b) => b.box)];
-    const whole = extras.overrides?.get(e.id)?.points ? undefined : e.points?.length ? (vm.groups?.length || lanePlan ? e.points : undefined) : routedTogether(extras.routes?.get(e.id)) ? extras.routes!.get(e.id)! : undefined;
+    const obstacles = [...bands, ...solid];
+    // The containers of the ends (not the ends themselves nor a port's owner): a computed route crosses their borders but keeps clear of them (#275).
+    const ancestors = new Set<string>();
+    for (const end of [e.source, e.target]) for (let cur = byId.get(end)?.parent, i = 0; cur !== undefined && i < 100; cur = byId.get(cur)?.parent, i++) ancestors.add(cur);
+    const frames = userRoute ? [] : [...ancestors].filter((id) => id !== e.source && id !== e.target && !portOwners.has(id) && abs.has(id)).map((id) => abs.get(id)!);
+    const whole = userRoute ? undefined : e.points?.length ? (vm.groups?.length || lanePlan ? e.points : undefined) : routedTogether(extras.routes?.get(e.id)) ? extras.routes!.get(e.id)! : undefined;
     if (whole && routeFits(whole as Pt[], s, t) && !obstacles.some((o) => routeThroughBox(whole as Pt[], o))) {
       const pts = whole.map((p) => ({ x: p.x, y: p.y }));
       settled.add(e.id);
+      routeContext.set(e.id, { obstacles, frames });
       routes.set(e.id, pts);
       drawn.push({ e, pts, ends: [s, t] });
       continue;
@@ -631,30 +650,28 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const backAndForth = vm.edges.some((x) => x.source === e.target && x.target === e.source && !x.fixed);
     const stored = extras.overrides?.get(e.id)?.points ?? (backAndForth ? undefined : extras.routes?.get(e.id)) ?? e.points;
     const kept = stored && !routeFits(stored as Pt[], s, t) ? repairRoute(stored, s, t) : undefined;
-    // The containers of the ends (not the ends themselves nor a port's owner): a computed route crosses their borders but keeps clear of them (#275).
-    const ancestors = new Set<string>();
-    for (const end of [e.source, e.target]) for (let cur = byId.get(end)?.parent, i = 0; cur !== undefined && i < 100; cur = byId.get(cur)?.parent, i++) ancestors.add(cur);
-    const frames = userRoute ? [] : [...ancestors].filter((id) => id !== e.source && id !== e.target && !portOwners.has(id) && abs.has(id)).map((id) => abs.get(id)!);
     // A computed route keeps within its end containers (the outermost ones) and a margin, when any route there exists (issue 292).
     const bound = userRoute || outermostId(e.source) === e.source || outermostId(e.target) === e.target ? undefined : grownBox(unionBox(outermost(e.source), outermost(e.target)), ROUTE_BOUND);
     let pts = edgeRoute(endOf(e.source, `${e.id}:s`), endOf(e.target, `${e.id}:t`), kept ?? stored, obstacles, drawn.map((d) => d.pts), frames, bound);
-    if (!userRoute && !e.points?.length) autoRouted.set(e.id, { obstacles, frames });
+    if (!userRoute && !e.points?.length) { autoRouted.set(e.id, { obstacles, frames }); routeContext.set(e.id, { obstacles, frames }); }
     // Edges between the same two ends are fanned: the n-th is offset 16 px sideways from the first one's route (D74, #215).
     const pair = [e.source, e.target].sort().join("\u0000");
     const twin = drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && ((d.e.source === e.source && d.e.target === e.target) || (d.e.source === e.target && d.e.target === e.source))).length;
     if (twin === 0) twinBase.set(pair, { src: e.source, pts, id: e.id, stored: (e.points?.length ?? 0) > 2 });
     else if (twinBase.get(pair)?.stored) keptBases.add(twinBase.get(pair)!.id);
-    if (twin > 0 && !extras.overrides?.get(e.id)?.points && twinBase.has(pair) && (!e.points || runsOnTop(pts, drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && [d.e.source, d.e.target].sort().join("\u0000") === pair).map((d) => d.pts)))) {
+    if (twin > 0 && !userRoute && twinBase.has(pair) && (!e.points || runsOnTop(pts, drawn.filter((d) => !d.e.fixed && d.e.source !== d.e.target && [d.e.source, d.e.target].sort().join("\u0000") === pair).map((d) => d.pts)))) {
       const base = twinBase.get(pair)!;
       const same = base.src === e.source;
       // The wanted offset first; when it runs into a node, the nearest offset this pair has not used yet.
       const used = fanUsed.get(pair) ?? new Set<number>();
       fanUsed.set(pair, used);
       const baseRoute = same ? base.pts : [...base.pts].reverse();
+      // Nor does the offset put it on a border (issue 1085).
+      const bordered = [...(contains(s, t) || contains(t, s) ? [] : [s, t]), ...solid], before = onBorders(pts, bordered);
       for (const k of [twin, ...Array.from({ length: twin + 2 }, (_, i) => i + 1).sort((x, y) => Math.abs(x - twin) - Math.abs(y - twin))]) {
         if (used.has(k)) continue;
         const fanned = fanRoute(baseRoute, k, s, t);
-        if (routeFits(fanned, s, t) && !obstacles.some((o) => routeThroughBox(fanned, o))) { pts = fanned; used.add(k); break; }
+        if (routeFits(fanned, s, t) && !obstacles.some((o) => routeThroughBox(fanned, o)) && onBorders(fanned, bordered) <= before) { pts = fanned; used.add(k); break; }
       }
     }
     routes.set(e.id, pts);
@@ -664,13 +681,21 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   const pairKey = (x: VmEdge) => [x.source, x.target].sort().join("\u0000");
   // A changed route must not run through a node it does not end at, nor leave its ends (the same obstacles as edgeRoute).
   const allObstacles = [...vm.nodes.filter((n) => n.shape !== "port" && abs.has(n.id)).map((n) => abs.get(n.id)!), ...vm.nodes.filter((n) => parentIds.has(n.id) && n.shape !== "port" && abs.has(n.id)).map((n) => headerBand(n)), ...loopBoxes.map((l) => l.box)];
-  const okFor = (d: { ends: Box[] }) => {
+  const leaves = vm.nodes.filter((n) => n.shape !== "port" && !parentIds.has(n.id) && abs.has(n.id)).map((n) => abs.get(n.id)!);
+  const okFor = (d: { ends: Box[]; pts: Pt[] }) => {
     const [s, t] = d.ends as [Box, Box];
     const mine = allObstacles.filter((o) => !(contains(o, s) || contains(o, t) || contains(s, o) || contains(t, o)));
-    return (pts: Pt[]) => routeFits(pts, s, t) && !endsAlongSide(pts, s, t) && !mine.some((o) => routeThroughBox(pts, o));
+    // A change does not put a line on a border (issue 1085): it lies on no more of them than before the pass. Counted now, as a pass may change `d.pts` before it asks.
+    const nested = contains(s, t) || contains(t, s);
+    const bordered = [...(nested ? [] : [s, t]), ...leaves.filter((b) => !contains(s, b) && !contains(t, b) && !contains(b, s) && !contains(b, t))];
+    const before = onBorders(d.pts, bordered);
+    return (pts: Pt[]) => routeFits(pts, s, t) && !endsAlongSide(pts, s, t) && !mine.some((o) => routeThroughBox(pts, o)) && onBorders(pts, bordered) <= before;
   };
-  const movable = drawn.filter((d) => !settled.has(d.e.id) && !d.e.fixed && d.e.source !== d.e.target && !extras.overrides?.get(d.e.id)?.points);
-  spreadEnds(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo || keptBases.has(d.e.id), ok: okFor(d) })));
+  // A line pulled straight must not come to lie along the border of a node it passes: it was led round that node (#1073).
+  const clearFor = (d: { ends: Box[] }) => { const near = leaves.filter((b) => !d.ends.some((x) => contains(x, b) || contains(b, x))).map((b) => grownBox(b, 7)); return (pts: Pt[]) => !near.some((b) => routeThroughBox(pts, b)); };
+  const movable = drawn.filter((d) => !settled.has(d.e.id) && !d.e.fixed && d.e.source !== d.e.target && !ownRoute(d.e.id));
+  const drawnByHand = drawn.filter((d) => byHand.has(d.e.id)).map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]! }));
+  spreadEnds(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo || keptBases.has(d.e.id), ok: okFor(d), clear: clearFor(d) })), undefined, drawnByHand);
   // Lines fanning out of one node toward a column (or into it) are ordered by where they go so they do not cross (#764).
   fanColumns(movable.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, locked: !!byId.get(d.e.source)?.attachedTo || !!byId.get(d.e.target)?.attachedTo || keptBases.has(d.e.id), ok: okFor(d) })));
   // Different pairs that still run on one channel are pulled apart (#227).
@@ -779,7 +804,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
   }
   // A line end at a diamond, ellipse or circle meets one of its snap points exactly (D145): the passes above may have moved it.
   for (const d of drawn) {
-    if (d.e.fixed || settled.has(d.e.id) || d.e.source === d.e.target || mergedInto.has(d.e.id) || extras.overrides?.get(d.e.id)?.points) continue;
+    if (d.e.fixed || settled.has(d.e.id) || d.e.source === d.e.target || mergedInto.has(d.e.id) || ownRoute(d.e.id)) continue;
     for (const atStart of [true, false]) {
       const id = atStart ? d.e.source : d.e.target, side = snapSides.get(`${d.e.id}:${atStart ? "s" : "t"}`), n = byId.get(id), box = abs.get(id);
       if (!side || !n || !box || endOnSnap(d.pts, atStart, n.shape, box)) continue;
@@ -795,7 +820,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     const live = drawn.filter((d) => !mergedInto.has(d.e.id) && d.e.source !== d.e.target);
     const bodies = vm.nodes.filter((n) => n.shape !== "port" && n.attachedTo === undefined && abs.has(n.id));
     const storedOf = (d: (typeof drawn)[number]) => (d.e.points?.length && routeFits(d.e.points as Pt[], d.ends[0]!, d.ends[1]!) ? (d.e.points as Pt[]) : undefined);
-    const auto = (d: (typeof drawn)[number]) => { const s = storedOf(d); return !d.e.fixed && !(s && samePts(s, d.pts)) && !extras.overrides?.get(d.e.id)?.points && !treeTails.has(d.e.id); };
+    const auto = (d: (typeof drawn)[number]) => { const s = storedOf(d); return !d.e.fixed && !(s && samePts(s, d.pts)) && !ownRoute(d.e.id) && !treeTails.has(d.e.id); };
     const pinned = (id: string, snap: unknown) => { const n = byId.get(id); return !!n && (n.attachedTo !== undefined || n.shape === "port" || hasFixedSnaps(n.shape) || snap !== undefined); };
     separateOverlaps(live.map((d) => ({ pts: d.pts, src: d.ends[0]!, tgt: d.ends[1]!, movable: auto(d), lockStart: pinned(d.e.source, d.e.snap?.src), lockEnd: pinned(d.e.target, d.e.snap?.tgt), stored: storedOf(d), borders: bodies.filter((n) => n.id !== d.e.source && n.id !== d.e.target).map((n) => abs.get(n.id)!), ok: okFor(d) })), (i, j) => {
       // Lines that are one thing on purpose: the branches of a tree of specialisations into one parent.
@@ -1101,7 +1126,7 @@ export function buildSvg(vm: ViewModel, rel: ReadonlyMap<string, Box>, measure: 
     shapes.push(...framed.boxes);
     frameBox = framed.frame;
   }
-  return { content: out, bounds: boundsOf(shapes, 0), routes, labels, labelLines, laidOut, hitRoutes, intentFailures, hulls: hullHits, ...(frameBox ? { frameBox } : {}) };
+  return { content: out, bounds: boundsOf(shapes, 0), routes, labels, labelLines, laidOut, hitRoutes, intentFailures, routeContext, hulls: hullHits, ...(frameBox ? { frameBox } : {}) };
 }
 
 const FRAME_PAD = 16;

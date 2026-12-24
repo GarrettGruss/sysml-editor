@@ -624,6 +624,19 @@ package ReqAgentIntegration {
                 @SpecRef { spec = "openspec/specs/agent-integration/spec.md"; title = "A deleted diagram file is not reported as existing: Deleted while open with changes"; }
             }
         }
+        requirement <'AGI-49'> MetadataAndAttributeValuesInElementDetails {
+            doc /* `sysml_get_element` SHALL return, for each annotation of the element, its name and its values, and for each attribute that the element gives a value, the name and the value. Text values SHALL be returned without quotation marks and escapes. */
+            @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/agent-integration/spec.md"; title = "Metadata and attribute values in element details"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
+            requirement <'AGI-49.1'> WhyIsThisRequired {
+                doc /* WHEN an agent reads a requirement that has a status and a rationale with quotation marks THEN the answer holds the word of the status and the text of the rationale as it was written */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/agent-integration/spec.md"; title = "Metadata and attribute values in element details: Why is this required"; }
+            }
+            requirement <'AGI-49.2'> AnnotationWithoutValues {
+                doc /* WHEN an element carries a tag without values THEN the answer names the tag, as before */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/agent-integration/spec.md"; title = "Metadata and attribute values in element details: Annotation without values"; }
+            }
+        }
     }
     satisfy AgentIntegrationCapability::ExtensionHostedMCPServer by McpServerStructure::SysmlMcpCommand;
     satisfy AgentIntegrationCapability::ExtensionHostedMCPServer by LanguageServerStructure::SocketHub;
@@ -722,12 +735,14 @@ package ReqAgentIntegration {
     satisfy AgentIntegrationCapability::TextFirstServerInstructions by McpServerStructure::AgentGuides;
     satisfy AgentIntegrationCapability::ADeletedDiagramFileIsNotReportedAsExisting by ExtensionHostDiagramStructure::DiagramAgentService;
     satisfy AgentIntegrationCapability::ADeletedDiagramFileIsNotReportedAsExisting by McpServerStructure::ToolCallRouter;
-    // derived from 25 of 48 requirements (leaves of RustCore satisfy them); not a judgement of its own
+    satisfy AgentIntegrationCapability::MetadataAndAttributeValuesInElementDetails by RustCoreEditStructure::RequirementsTools;
+    satisfy AgentIntegrationCapability::MetadataAndAttributeValuesInElementDetails by RustCoreEditStructure::ToolDispatch;
+    // derived from 26 of 49 requirements (leaves of RustCore satisfy them); not a judgement of its own
     satisfy AgentIntegrationCapability by RustCoreStructure::RustCore;
-    // derived from 22 of 48 requirements (leaves of McpServer satisfy them); not a judgement of its own
+    // derived from 22 of 49 requirements (leaves of McpServer satisfy them); not a judgement of its own
     satisfy AgentIntegrationCapability by McpServerStructure::McpServer;
-    // derived from 9 of 48 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
+    // derived from 9 of 49 requirements (leaves of ExtensionHost satisfy them); not a judgement of its own
     satisfy AgentIntegrationCapability by ExtensionHostStructure::ExtensionHost;
-    // derived from 3 of 48 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
+    // derived from 3 of 49 requirements (leaves of DiagramWebview satisfy them); not a judgement of its own
     satisfy AgentIntegrationCapability by DiagramWebviewStructure::DiagramWebview;
 }

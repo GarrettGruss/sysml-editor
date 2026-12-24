@@ -43,20 +43,27 @@ pub(crate) fn refused(reason: String) -> Outcome {
 }
 
 /// The workspace root whose server to use: the nearest ancestor of `ws` (itself included) that
-/// has a live discovery record, so a subfolder of an open workspace reaches its server.
+/// has a live discovery record (else one of a server on the other side of WSL or a container), so a subfolder of an open workspace reaches its server.
 pub(crate) fn server_root(ws: &Path) -> PathBuf {
     let ws = crate::headless::canon(ws).unwrap_or_else(|_| ws.to_path_buf());
+    let mut other_side = None;
     for dir in ws.ancestors() {
         // A server does not read hidden, `node_modules` and `target` folders (a worktree in
         // `.claude/`, say), so it does not serve a folder in one.
         if ws.strip_prefix(dir).is_ok_and(headless::excluded) {
             break;
         }
-        if !discovery::live_records(dir).is_empty() {
+        // A server that is late counts: the command then waits for it in this folder.
+        let found = discovery::scan(dir);
+        if !found.live.is_empty() || !found.pending.is_empty() {
             return dir.to_path_buf();
         }
+        if other_side.is_none() && !found.elsewhere.is_empty() {
+            other_side = Some(dir.to_path_buf());
+        }
     }
-    ws
+    // No server here: the folder of a record of the other side, so that its note is given (#1079).
+    other_side.unwrap_or(ws)
 }
 
 /// Changes of a plan the server returned (its JSON form), in the shape of the headless dry run.
@@ -94,6 +101,15 @@ fn changes_of_plan(root: &Path, plan: &Value) -> Vec<Value> {
     out
 }
 
+/// Set when a command that writes worked on the files although the record of a server on the
+/// other side of WSL or in a container lies in the project (#1079); the answer carries it.
+static HEADLESS_NOTE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+
+/// The note for the answer of this command, if any.
+pub(crate) fn headless_note() -> Option<&'static str> {
+    HEADLESS_NOTE.get().map(String::as_str)
+}
+
 /// #508: when a live workspace server exists the call goes to it (`sysml/tool`), so the edit sees
 /// unsaved buffers and lands in the editor; `None` means no server, run headless on disk.
 /// Several servers and no choice (`--pid`, `--prefer-dev`, `SYSML_SERVER_PID`), a server the CLI
@@ -105,17 +121,16 @@ pub(crate) fn pick_server(
     sel: &ServerSel,
 ) -> Result<Option<(discovery::Record, PathBuf)>, Outcome> {
     let root = server_root(ws);
-    match discovery::select(discovery::live_records(&root), sel.pid, sel.prefer_dev) {
-        Selection::None => Ok(None),
-        Selection::One(r) if r.socket.is_none() => Err(fail(
-            EXIT_SERVER,
-            format!(
-                "server not reachable from the CLI: pid {} has no socket (transport {})",
-                r.pid, r.transport
-            ),
-        )),
+    match discovery::find(&root, sel.pid, sel.prefer_dev) {
+        Selection::None => {
+            if let Some(n) = discovery::elsewhere_note(&root) {
+                let _ = HEADLESS_NOTE.set(n);
+            }
+            Ok(None)
+        }
+        Selection::One(r) if r.socket.is_none() => Err(fail(EXIT_SERVER, discovery::no_socket(&r))),
         Selection::One(r) => Ok(Some((r, root))),
-        Selection::Unavailable(msg) => Err(fail(EXIT_SERVER, msg)),
+        Selection::Unavailable(msg) | Selection::NotAnswering(msg) => Err(fail(EXIT_SERVER, msg)),
     }
 }
 
@@ -124,10 +139,12 @@ pub(crate) fn pick_server(
 /// cannot tell (no socket, or an older version) leaves the disk to be read, with a note.
 pub(crate) fn unsaved(ws: &Path, sel: &ServerSel) -> Result<Option<mcp::Unsaved>, Outcome> {
     let root = server_root(ws);
-    let rec = match discovery::select(discovery::live_records(&root), sel.pid, sel.prefer_dev) {
+    let rec = match discovery::find(&root, sel.pid, sel.prefer_dev) {
         Selection::None => return Ok(None),
         Selection::One(r) => r,
-        Selection::Unavailable(msg) => return Err(fail(EXIT_SERVER, msg)),
+        Selection::Unavailable(msg) | Selection::NotAnswering(msg) => {
+            return Err(fail(EXIT_SERVER, msg))
+        }
     };
     let answer = match rec.socket {
         Some(_) => mcp::unsaved_once(&rec, &root, ws),
@@ -653,7 +670,6 @@ fn create(
                 project: e.before.project.with_texts(&texts),
                 sidecar: Default::default(),
                 prev_ids: Default::default(),
-                prev_tombstones: Default::default(),
                 ambiguities: vec![],
                 broken: vec![],
             };

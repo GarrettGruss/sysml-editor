@@ -2,7 +2,7 @@ package FlowRequirementsAndBehaviour {
     private import Arch::*;
     private import DoDAF::*;
     private import ScalarValues::*;
-    doc /* The flows of the requirements editor (create, trace, matrix, Markdown export) and of the behaviour diagrams (state machine, action flow, sequence). */
+    doc /* The flows of the requirements editor (create, trace, matrix, Markdown export, opening a linked file) and of the behaviour diagrams (state machine, action flow, sequence). */
     #OperationalActivity use case def CreateRequirementInDocument {
         doc /* The modeler drags a new requirement from the Document view palette to a place between sections, and the requirement is written to the model text and saved. */
         subject editor : SystemStructure::SysMLEditor;
@@ -151,7 +151,7 @@ package FlowRequirementsAndBehaviour {
                 doc /* The extension applies the plan and saves the file. */
             }
             perform action publishState : FnExtensionHost::Editor::PublishRequirementsState {
-                doc /* The extension reads the trace relations again and sends the view models with the trace status of each requirement; the page draws each requirement coloured by it. */
+                doc /* The extension reads the trace relations again and sends the view models with the trace status of each requirement; the page draws each requirement coloured by it, and an open requirement with a calm mark instead of a gap. */
             }
         }
         part server : LanguageServerStructure::LanguageServer {
@@ -230,7 +230,7 @@ package FlowRequirementsAndBehaviour {
                 doc /* The modeler runs Open Requirements Editor on a package and chooses the Matrix view. */
             }
             perform action chooseFilter {
-                doc /* The modeler shows only the gaps or one trace status. */
+                doc /* The modeler shows only the gaps or one status, for example no method or open. */
             }
             perform action chooseExport {
                 doc /* The modeler asks for CSV or Markdown with the chosen attribute columns and picks the file. */
@@ -244,7 +244,7 @@ package FlowRequirementsAndBehaviour {
                 doc /* The page draws a row for each requirement, with cells that link to the declarations that satisfy and verify it. */
             }
             perform action filterGaps : FnRequirementsWebview::Tables::FilterVerificationMatrix {
-                doc /* The page keeps the matching rows and says how many requirements are left. */
+                doc /* The page keeps the matching rows and says how many requirements are left, with the count of each status in the summary line. */
             }
             perform action sendExport : FnRequirementsWebview::Page::SendRequirementIntent {
                 doc /* The page posts the export request. */
@@ -258,7 +258,7 @@ package FlowRequirementsAndBehaviour {
                 doc /* The extension reads which requirements are satisfied, verified or derived, by what and with which method. */
             }
             perform action buildMatrix : FnExtensionHost::Derivation::BuildVerificationMatrix {
-                doc /* The extension computes a row for each requirement: satisfied by, method, verified by, status and the attribute columns. */
+                doc /* The extension computes a row for each requirement: satisfied by, method, verified by, status and the attribute columns. The status is open (not counted as a gap), not satisfied, partly satisfied, no verification, no method (a case names no method) or covered; a usage counts the verification of its definition unless it claims something of its own. */
             }
             perform action publishState : FnExtensionHost::Editor::PublishRequirementsState {
                 doc /* The extension sends the matrix to the page, and again when the model changes. */
@@ -345,7 +345,7 @@ package FlowRequirementsAndBehaviour {
         }
         part core : RustCoreStructure::RustCore {
             perform action readDocument : FnRustCoreEdit::RequirementToolCalls::ReadRequirementsDocument {
-                doc /* The core writes the package as a Markdown document with numbered sections, requirements and a table of contents. */
+                doc /* The core writes the package as a Markdown document with numbered sections, requirements and a table of contents; each requirement has its status, rationale, issue and attribute lines, its linked files (artifacts) and its scenarios with method and test. */
             }
         }
         attribute filePicked : Boolean;
@@ -380,6 +380,72 @@ package FlowRequirementsAndBehaviour {
             @Via { interfaceName = "languageServerProtocol"; }
         }
         succession flow savedFile of ContextInterfaces::ScreenUpdate from host.saveFile to modeler.seeFile {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        first modeler.seeFile then done;
+    }
+    #OperationalActivity use case def OpenFileOfRequirement {
+        doc /* The modeler opens a file that is linked to a requirement, such as a JSON schema or an HTML mockup, from the requirements document: a page in the browser, also from a remote window, any other file in VS Code. */
+        subject editor : SystemStructure::SysMLEditor;
+        actor modeler : Context::Modeler;
+        perform action steps : OpenFileOfRequirementFlow;
+    }
+    #UserFlow action def OpenFileOfRequirementFlow {
+        doc /* The page names the requirement and the artifact, never a path; the extension reads the path from the model, checks it and opens the file: an HTML page in the browser of the user's computer, any other file beside the document. In a remote window the page is first served on the loopback address, because the browser cannot read a file of the remote machine. */
+        part modeler : Context::Modeler {
+            perform action clickFile {
+                doc /* The modeler clicks the path of a file under a requirement in the Document view. */
+            }
+            perform action seeFile {
+                doc /* The modeler sees the file in the editor or the page in the browser, or reads in the document why it was not opened. */
+            }
+        }
+        part page : RequirementsWebviewStructure::RequirementsWebview {
+            perform action sendRequest : FnRequirementsWebview::Page::SendRequirementIntent {
+                doc /* The page posts the request with the names of the requirement and of the artifact. */
+            }
+        }
+        part host : ExtensionHostStructure::ExtensionHost {
+            perform action checkFile : FnExtensionHost::Editor::OpenRequirementArtifact {
+                doc /* The extension reads the path of the artifact from the model and checks that the workspace is trusted, that the file exists and that it lies inside the workspace, links followed. */
+            }
+            perform action openInEditor : FnExtensionHost::Editor::OpenRequirementArtifact {
+                doc /* Any file that is not an HTML page opens in VS Code beside the document. */
+            }
+            perform action servePage : FnExtensionHost::Editor::ServeArtifactPage {
+                doc /* In a remote window (WSL, SSH, container, Codespaces) the extension serves the bytes it read at the click on the loopback address, under a random address that ends after 5 minutes; VS Code forwards the port. */
+            }
+            perform action openInBrowser : FnExtensionHost::Editor::OpenRequirementArtifact {
+                doc /* The extension has VS Code open the page in the browser; when the browser cannot be opened, the text of the page opens in the editor with a message. */
+            }
+            perform action sayWhyNot : FnExtensionHost::Editor::OpenRequirementArtifact {
+                doc /* The extension answers why the file was not opened, and the page shows the reason. */
+            }
+        }
+        attribute isOtherFile : Boolean;
+        attribute isPageInLocalWindow : Boolean;
+        attribute isPageInRemoteWindow : Boolean;
+        first start then modeler.clickFile;
+        succession flow fileClick of ContextInterfaces::UserAction from modeler.clickFile to page.sendRequest {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        succession flow openRequest of InterfacesL1::RequirementsIntent from page.sendRequest to host.checkFile {
+            @Via { interfaceName = "requirementsPageMessages"; }
+        }
+        first host.checkFile then whatToOpen;
+        decide whatToOpen;
+        if isOtherFile then host.openInEditor;
+        if isPageInLocalWindow then host.openInBrowser;
+        if isPageInRemoteWindow then host.servePage;
+        else host.sayWhyNot;
+        first host.servePage then host.openInBrowser;
+        succession flow openedFile of ContextInterfaces::ScreenUpdate from host.openInEditor to modeler.seeFile {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        succession flow openedPage of ContextInterfaces::ScreenUpdate from host.openInBrowser to modeler.seeFile {
+            @Via { interfaceName = "modelerWorkbench"; }
+        }
+        succession flow reason of ContextInterfaces::ScreenUpdate from host.sayWhyNot to modeler.seeFile {
             @Via { interfaceName = "modelerWorkbench"; }
         }
         first modeler.seeFile then done;
@@ -537,7 +603,7 @@ package FlowRequirementsAndBehaviour {
         first modeler.seeLanes then done;
     }
     #OperationalActivity use case def EditSequenceDiagram {
-        doc /* The modeler draws a message between two lifelines in a sequence diagram and names it; the message is written in time order into the interaction. What differs from any model edit is the name prompt (an empty name is allowed) and the layout in time order: the message goes in at the height where it was drawn, which is not always last. */
+        doc /* The modeler draws a message between two lifelines in a sequence diagram and names it; the message is written in time order into the interaction. What differs from any model edit is the name prompt (an empty name is allowed) and the layout in time order: the message goes in at the height where its line was started, which is not always last. */
         subject editor : SystemStructure::SysMLEditor;
         actor modeler : Context::Modeler;
         perform action steps : EditSequenceDiagramFlow;
@@ -546,13 +612,13 @@ package FlowRequirementsAndBehaviour {
         doc /* The page connects the lifelines, the extension asks for the name of the message, the core writes the message in time order, and the page lays out only the lifeline columns and widths, never the order of the messages. */
         part modeler : Context::Modeler {
             perform action dragMessage {
-                doc /* The modeler drags a line from one lifeline to another; the message is drawn at the height where the line was dropped. */
+                doc /* The modeler drags a line from one lifeline to another; the height at which the line starts decides the place of the message in time order. */
             }
             perform action typeName {
                 doc /* The modeler types the name, or cancels; an empty name is allowed and gives an unnamed message. */
             }
             perform action seeMessage {
-                doc /* The modeler sees the message as the last arrow between the two lifelines. */
+                doc /* The modeler sees the message as an arrow between the two lifelines, at that place in time order. */
             }
         }
         part page : DiagramWebviewStructure::DiagramWebview {
@@ -584,7 +650,7 @@ package FlowRequirementsAndBehaviour {
         }
         part core : RustCoreStructure::RustCore {
             perform action planMessage : FnRustCoreEdit::Behaviour::PlanMessage {
-                doc /* The core writes the message at the place in time order that matches the height where it was drawn, with a new part for the receiver when it has none. */
+                doc /* The core writes the message at the place in time order that matches the height where its line was started, with a new part for the receiver when it has none. */
             }
         }
         attribute nameTyped : Boolean;

@@ -1,0 +1,335 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "sources": [
+    "logical/requirements/requirements-editor.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/requirements-webview.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::InlineAdd",
+      "x": 472,
+      "y": 317,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::RightClickPaletteWithGhost",
+      "x": 472,
+      "y": 177,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::ConfirmAPlacedRequirement",
+      "x": 472,
+      "y": 597,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::RequirementActionPalette",
+      "x": 472,
+      "y": 457,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::AddAndTraceMenusOfThePalette",
+      "x": 472,
+      "y": 37,
+      "w": 271,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ExtensionHostStructure::RequirementsHost",
+      "x": 20,
+      "y": 473,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "RequirementsWebviewStructure::RequirementsPage",
+      "x": 28,
+      "y": 300,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "RustCoreEditStructure::RequirementEdits",
+      "x": 21,
+      "y": 20,
+      "w": 259,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::InlineAdd",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 350
+        },
+        {
+          "x": 472,
+          "y": 350
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::InlineAdd",
+          "ExtensionHostStructure::RequirementsHost"
+        ]
+      },
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 498
+        },
+        {
+          "x": 316,
+          "y": 498
+        },
+        {
+          "x": 316,
+          "y": 383
+        },
+        {
+          "x": 472,
+          "y": 383
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::RightClickPaletteWithGhost",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n8",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 332.67
+        },
+        {
+          "x": 306,
+          "y": 332.67
+        },
+        {
+          "x": 306,
+          "y": 227
+        },
+        {
+          "x": 472,
+          "y": 227
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::ConfirmAPlacedRequirement",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n8",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 384
+        },
+        {
+          "x": 306,
+          "y": 384
+        },
+        {
+          "x": 306,
+          "y": 630
+        },
+        {
+          "x": 472,
+          "y": 630
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::ConfirmAPlacedRequirement",
+          "ExtensionHostStructure::RequirementsHost"
+        ]
+      },
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 150,
+          "y": 573
+        },
+        {
+          "x": 150,
+          "y": 660
+        },
+        {
+          "x": 472,
+          "y": 660
+        }
+      ]
+    },
+    {
+      "id": "e30",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::RequirementActionPalette",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 280,
+          "y": 367.33
+        },
+        {
+          "x": 326,
+          "y": 367.33
+        },
+        {
+          "x": 326,
+          "y": 490
+        },
+        {
+          "x": 472,
+          "y": 490
+        }
+      ]
+    },
+    {
+      "id": "e31",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::RequirementActionPalette",
+          "ExtensionHostStructure::RequirementsHost"
+        ]
+      },
+      "source": "n7",
+      "target": "n5",
+      "points": [
+        {
+          "x": 280,
+          "y": 523
+        },
+        {
+          "x": 472,
+          "y": 523
+        }
+      ]
+    },
+    {
+      "id": "e32",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::AddAndTraceMenusOfThePalette",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n8",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 316
+        },
+        {
+          "x": 296,
+          "y": 316
+        },
+        {
+          "x": 296,
+          "y": 103
+        },
+        {
+          "x": 472,
+          "y": 103
+        }
+      ]
+    },
+    {
+      "id": "e33",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::AddAndTraceMenusOfThePalette",
+          "RustCoreEditStructure::RequirementEdits"
+        ]
+      },
+      "source": "n9",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 70
+        },
+        {
+          "x": 472,
+          "y": 70
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about adding requirements in the document (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor.",
+    "title": "Requirements editor: adding requirements in the document"
+  }
+}

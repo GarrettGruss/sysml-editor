@@ -40,6 +40,8 @@ export interface ToolsHost {
   onFrameText(part: "title" | "kind" | "legend" | "banner", text: string): void;
   /** A row of Connected to or Flows was activated (D188). */
   onRelation(row: RelationRow): void;
+  /** Reset Route of a line drawn by hand, from its Properties (#1073): the line is routed automatically again. */
+  onResetRoute(id: string): void;
   /** The title or arrangement of the group of the selected nodes changed in Properties; the group is laid out at once (add-layout-groups D217). */
   onStrategy(strategy: string): void;
   onGroup(command: GroupCommand, ids: readonly string[], arg: GroupLayoutPatch & { group: string; title?: string }): void;
@@ -338,6 +340,17 @@ export class Tools {
         rows.push(row);
       }
     } else if (edge.label) rows.push(ro("Label", edge.label, "props-label"));
+    if (edge.points?.length && !edge.fixed) {
+      // Whether the route is the user's (#1073): Auto Layout keeps such a route where it still fits.
+      const row = ro("Route", edge.byHand ? "By hand" : "Automatic", "props-route");
+      if (edge.byHand) {
+        const reset = el("button", "props-reset-route", "Reset Route");
+        reset.type = "button";
+        reset.addEventListener("click", () => this.cb.onResetRoute(edge.id));
+        row.append(reset);
+      }
+      rows.push(row);
+    }
     if (edge.order !== undefined) rows.push(ro("Time order", `${edge.order + 1}${edge.unordered ? " (the model leaves its order against another message open)" : ""}`, "props-order"));
     if (reason) {
       const note = el("p", "props-reason", reason);
@@ -567,7 +580,7 @@ export class Tools {
       let disabled = reason !== undefined;
       let why = reason;
       if (!disabled && p && !p.isUsage && (f.field === "type" || f.field === "multiplicity")) { disabled = true; why = "Only usages have a " + f.label.toLowerCase() + "."; }
-      if (!disabled && p && p.name === undefined && f.field === "name") { disabled = true; why = "This element has no name."; }
+      if (!disabled && p && p.name === undefined && f.field !== "documentation") { disabled = true; why = "This element has no name."; }
       input.disabled = disabled;
       if (why) input.title = why;
       if (input instanceof HTMLInputElement) {

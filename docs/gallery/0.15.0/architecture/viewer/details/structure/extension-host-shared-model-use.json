@@ -1,0 +1,193 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "sharedModelUseModelEditing",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "modelEditing : ModelEditing"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sharedModel : SharedModel"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "sharedModelUseModelTree",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "modelTree : ModelTree"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sharedModel : SharedModel"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "sharedModelUseRequirementsEditor",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "requirementsEditor : RequirementsEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sharedModel : SharedModel"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "interface",
+  "name": "sharedModelUseDodafGenerator",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "dodafGenerator : DodafGenerator"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sharedModel : SharedModel"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "interface",
+  "name": "sharedModelUseDiagramEditor",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramEditor : DiagramEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sharedModel : SharedModel"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The VS Code extension host: the Node program that starts and supervises the language server, owns the Model tree, the diagram and requirements editors, the DoDAF generator and the model-editing commands, and passes work to the Rust server. The extension is the only user interface.",
+  "kind": "part def",
+  "name": "ExtensionHost",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "modelEditing",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::modelEditing",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "sharedModel : SharedModel"
+   }
+  ],
+  "type": "ModelEditing"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "modelTree",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::modelTree",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "sharedModel : SharedModel"
+   }
+  ],
+  "type": "ModelTree"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "requirementsEditor",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::requirementsEditor",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "sharedModel : SharedModel"
+   }
+  ],
+  "type": "RequirementsEditor"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "dodafGenerator",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::dodafGenerator",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "sharedModel : SharedModel"
+   }
+  ],
+  "type": "DodafGenerator"
+ },
+ "n6": {
+  "kind": "part",
+  "name": "sharedModel",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::sharedModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramEditor : DiagramEditor"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "dodafGenerator : DodafGenerator"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "modelEditing : ModelEditing"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "modelTree : ModelTree"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "requirementsEditor : RequirementsEditor"
+   }
+  ],
+  "type": "SharedModel"
+ },
+ "n7": {
+  "kind": "part",
+  "name": "diagramEditor",
+  "owner": "ExtensionHostStructure::ExtensionHost",
+  "qualifiedName": "ExtensionHostStructure::ExtensionHost::diagramEditor",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "sharedModel : SharedModel"
+   }
+  ],
+  "type": "DiagramEditor"
+ }
+}

@@ -1,0 +1,824 @@
+{
+ "scopeName": "Spec",
+ "scopeQn": "Spec",
+ "table": {
+  "rows": [
+   {
+    "qn": "Spec::Planned",
+    "kind": "requirement def",
+    "id": "",
+    "name": "Planned",
+    "text": "",
+    "owner": "Spec",
+    "satisfy": 0,
+    "verify": 0,
+    "satisfiedBy": [],
+    "notSatisfiedBy": [],
+    "verifiedBy": [],
+    "derivedFrom": [],
+    "derives": [],
+    "editable": true
+   },
+   {
+    "qn": "Spec::Nasa",
+    "kind": "requirement def",
+    "id": "",
+    "name": "Nasa",
+    "text": "",
+    "owner": "Spec",
+    "satisfy": 0,
+    "verify": 0,
+    "satisfiedBy": [],
+    "notSatisfiedBy": [],
+    "verifiedBy": [],
+    "derivedFrom": [],
+    "derives": [],
+    "editable": true
+   },
+   {
+    "qn": "Spec::Calls::Alpha",
+    "kind": "requirement",
+    "id": "C1",
+    "name": "Alpha",
+    "text": "The system shall answer each call in 5 s (TBR).",
+    "owner": "Spec::Calls",
+    "satisfy": 1,
+    "verify": 1,
+    "satisfiedBy": [
+     {
+      "key": "file:///w/spec.sysml#2575",
+      "label": "centre"
+     }
+    ],
+    "notSatisfiedBy": [],
+    "verifiedBy": [
+     {
+      "key": "file:///w/spec.sysml#992",
+      "label": "Spec::Calls::Alpha::OnlyAlpha"
+     }
+    ],
+    "derivedFrom": [],
+    "derives": [],
+    "editable": true
+   },
+   {
+    "qn": "Spec::Calls::Beta",
+    "kind": "requirement",
+    "id": "C2",
+    "name": "Beta",
+    "text": "The system shall transfer a call.",
+    "owner": "Spec::Calls",
+    "satisfy": 0,
+    "verify": 0,
+    "satisfiedBy": [],
+    "notSatisfiedBy": [],
+    "verifiedBy": [],
+    "derivedFrom": [],
+    "derives": [],
+    "editable": true
+   },
+   {
+    "qn": "Spec::Calls::Delta",
+    "kind": "requirement",
+    "id": "C3",
+    "name": "Delta",
+    "text": "The system shall log each call.",
+    "owner": "Spec::Calls",
+    "satisfy": 1,
+    "verify": 0,
+    "satisfiedBy": [
+     {
+      "key": "file:///w/spec.sysml#2611",
+      "label": "centre"
+     }
+    ],
+    "notSatisfiedBy": [],
+    "verifiedBy": [],
+    "derivedFrom": [],
+    "derives": [],
+    "editable": true
+   },
+   {
+    "qn": "Spec::Units::TrackUnits",
+    "kind": "requirement",
+    "id": "U1",
+    "name": "TrackUnits",
+    "text": "The system shall track units.",
+    "owner": "Spec::Units",
+    "satisfy": 1,
+    "verify": 1,
+    "satisfiedBy": [
+     {
+      "key": "file:///w/spec.sysml#2647",
+      "label": "centre"
+     }
+    ],
+    "notSatisfiedBy": [],
+    "verifiedBy": [
+     {
+      "key": "file:///w/spec.sysml#2157",
+      "label": "Spec::Units::TrackUnits::TracksTwo"
+     }
+    ],
+    "derivedFrom": [],
+    "derives": [],
+    "editable": true
+   }
+  ]
+ },
+ "matrix": {
+  "rows": [
+   {
+    "kind": "requirement",
+    "number": "1",
+    "depth": 0,
+    "qn": "Spec::Planned",
+    "id": "",
+    "name": "Planned",
+    "satisfiedBy": [],
+    "usages": {
+     "satisfied": 0,
+     "total": 1
+    },
+    "methods": [],
+    "verifiedBy": [],
+    "status": "open",
+    "editable": true
+   },
+   {
+    "kind": "requirement",
+    "number": "2",
+    "depth": 0,
+    "qn": "Spec::Nasa",
+    "id": "",
+    "name": "Nasa",
+    "satisfiedBy": [
+     {
+      "label": "centre",
+      "qn": "Spec::centre",
+      "via": "C3 Delta"
+     }
+    ],
+    "usages": {
+     "satisfied": 1,
+     "total": 2
+    },
+    "methods": [],
+    "verifiedBy": [],
+    "status": "partly satisfied",
+    "editable": true,
+    "attributes": {
+     "facility": "Pad 39"
+    }
+   },
+   {
+    "kind": "section",
+    "number": "3",
+    "depth": 0,
+    "qn": "Spec::Calls",
+    "id": "",
+    "name": "Calls",
+    "satisfiedBy": [],
+    "methods": [],
+    "verifiedBy": [],
+    "editable": true
+   },
+   {
+    "kind": "requirement",
+    "number": "3.1",
+    "depth": 1,
+    "qn": "Spec::Calls::Alpha",
+    "id": "C1",
+    "name": "Alpha",
+    "satisfiedBy": [
+     {
+      "label": "centre",
+      "qn": "Spec::centre",
+      "statementKey": "file:///w/spec.sysml#2575"
+     }
+    ],
+    "methods": [],
+    "verifiedBy": [
+     {
+      "label": "OnlyAlpha",
+      "qn": "Spec::Calls::Alpha::OnlyAlpha",
+      "statementKey": "file:///w/spec.sysml#992",
+      "inside": true
+     }
+    ],
+    "status": "open",
+    "editable": true,
+    "attributes": {
+     "risk": "high"
+    },
+    "text": "The system shall answer each call in 5 s (TBR)."
+   },
+   {
+    "kind": "requirement",
+    "number": "3.1.1",
+    "depth": 2,
+    "qn": "Spec::Calls::Alpha::Child",
+    "id": "C1.2",
+    "name": "Child",
+    "satisfiedBy": [
+     {
+      "label": "centre",
+      "qn": "Spec::centre",
+      "via": "C1 Alpha"
+     }
+    ],
+    "methods": [],
+    "verifiedBy": [
+     {
+      "label": "OnlyAlpha",
+      "qn": "Spec::Calls::Alpha::OnlyAlpha",
+      "via": "C1 Alpha"
+     }
+    ],
+    "status": "open",
+    "editable": true
+   },
+   {
+    "kind": "requirement",
+    "number": "3.1.2",
+    "depth": 2,
+    "qn": "Spec::Calls::Alpha::Built",
+    "id": "C1.3",
+    "name": "Built",
+    "satisfiedBy": [
+     {
+      "label": "centre",
+      "qn": "Spec::centre",
+      "via": "C1 Alpha"
+     }
+    ],
+    "methods": [],
+    "verifiedBy": [
+     {
+      "label": "OnlyAlpha",
+      "qn": "Spec::Calls::Alpha::OnlyAlpha",
+      "via": "C1 Alpha"
+     }
+    ],
+    "status": "no method",
+    "editable": true
+   },
+   {
+    "kind": "requirement",
+    "number": "3.2",
+    "depth": 1,
+    "qn": "Spec::Calls::Beta",
+    "id": "C2",
+    "name": "Beta",
+    "satisfiedBy": [],
+    "methods": [],
+    "verifiedBy": [],
+    "status": "not satisfied",
+    "editable": true,
+    "attributes": {
+     "successCriteria": "95 % of the transfers in the exercise reach the right centre within 10 s",
+     "facility": "Pad 39",
+     "phase": "qualification",
+     "level": "system",
+     "owner": "Operations"
+    },
+    "text": "The system shall transfer a call."
+   },
+   {
+    "kind": "requirement",
+    "number": "3.3",
+    "depth": 1,
+    "qn": "Spec::Calls::Delta",
+    "id": "C3",
+    "name": "Delta",
+    "satisfiedBy": [
+     {
+      "label": "centre",
+      "qn": "Spec::centre",
+      "statementKey": "file:///w/spec.sysml#2611"
+     }
+    ],
+    "methods": [],
+    "verifiedBy": [],
+    "status": "no verification",
+    "editable": true,
+    "attributes": {
+     "facility": "Pad 39"
+    },
+    "text": "The system shall log each call."
+   },
+   {
+    "kind": "section",
+    "number": "4",
+    "depth": 0,
+    "qn": "Spec::Units",
+    "id": "",
+    "name": "Units",
+    "satisfiedBy": [],
+    "methods": [],
+    "verifiedBy": [],
+    "editable": true
+   },
+   {
+    "kind": "requirement",
+    "number": "4.1",
+    "depth": 1,
+    "qn": "Spec::Units::TrackUnits",
+    "id": "U1",
+    "name": "TrackUnits",
+    "satisfiedBy": [
+     {
+      "label": "centre",
+      "qn": "Spec::centre",
+      "statementKey": "file:///w/spec.sysml#2647"
+     }
+    ],
+    "methods": [
+     "test"
+    ],
+    "verifiedBy": [
+     {
+      "label": "TracksTwo",
+      "qn": "Spec::Units::TrackUnits::TracksTwo",
+      "statementKey": "file:///w/spec.sysml#2157",
+      "inside": true
+     }
+    ],
+    "status": "covered",
+    "editable": true,
+    "text": "The system shall track units."
+   }
+  ],
+  "summary": {
+   "total": 8,
+   "covered": 1,
+   "noVerification": 1,
+   "noMethod": 1,
+   "notSatisfied": 1,
+   "partlySatisfied": 1,
+   "open": 3,
+   "percentCovered": 20
+  },
+  "attributeColumns": [
+   "risk",
+   "successCriteria",
+   "facility",
+   "phase",
+   "level",
+   "owner"
+  ]
+ },
+ "document": {
+  "rootQn": "Spec",
+  "rootKind": "package",
+  "title": "Spec",
+  "annotated": false,
+  "blocks": [
+   {
+    "kind": "item",
+    "qn": "Spec::Planned",
+    "defKind": "requirement def",
+    "id": "",
+    "name": "Planned",
+    "text": "",
+    "summary": {
+     "satisfiedBy": [],
+     "verifiedBy": [],
+     "derivedFrom": [],
+     "derives": []
+    },
+    "planning": {
+     "status": "open"
+    },
+    "editable": true,
+    "number": "1",
+    "ownerQn": "Spec",
+    "children": [],
+    "canMoveUp": false,
+    "canMoveDown": true,
+    "hasSubject": false,
+    "trace": "Open: not counted as a gap",
+    "status": "open",
+    "parts": []
+   },
+   {
+    "kind": "item",
+    "qn": "Spec::Nasa",
+    "defKind": "requirement def",
+    "id": "",
+    "name": "Nasa",
+    "text": "",
+    "summary": {
+     "satisfiedBy": [],
+     "verifiedBy": [],
+     "derivedFrom": [],
+     "derives": []
+    },
+    "attributes": [
+     [
+      "facility",
+      "Pad 39"
+     ]
+    ],
+    "editable": true,
+    "number": "2",
+    "ownerQn": "Spec",
+    "children": [],
+    "canMoveUp": true,
+    "canMoveDown": false,
+    "hasSubject": false,
+    "trace": "Partly satisfied (1 of 2 usages) by centre (via C3 Delta) · Not verified yet",
+    "status": "partly satisfied",
+    "parts": []
+   },
+   {
+    "kind": "elements",
+    "items": [
+     {
+      "kind": "item def",
+      "name": "Artifact"
+     },
+     {
+      "kind": "item",
+      "name": "answerSchema"
+     },
+     {
+      "kind": "item",
+      "name": "listMockup"
+     },
+     {
+      "kind": "dependency",
+      "name": "(unnamed)"
+     },
+     {
+      "kind": "part",
+      "name": "centre"
+     }
+    ]
+   }
+  ],
+  "sections": [
+   {
+    "qn": "Spec::Calls",
+    "heading": "Calls",
+    "level": 1,
+    "number": "3",
+    "appendix": false,
+    "blocks": [
+     {
+      "kind": "paragraph",
+      "key": "file:///w/spec.sysml|Spec::Calls|doc|0",
+      "source": "doc",
+      "text": "Requirements for calls.",
+      "editable": true
+     },
+     {
+      "kind": "item",
+      "qn": "Spec::Calls::Alpha",
+      "defKind": "requirement",
+      "id": "C1",
+      "name": "Alpha",
+      "text": "The system shall answer each call in 5 s (TBR).",
+      "summary": {
+       "satisfiedBy": [
+        "centre"
+       ],
+       "verifiedBy": [],
+       "derivedFrom": [],
+       "derives": []
+      },
+      "planning": {
+       "status": "open",
+       "rationale": [
+        "The text changes: callers hang up after 5 s."
+       ],
+       "issue": [
+        "Who approves the new limit?"
+       ]
+      },
+      "attributes": [
+       [
+        "risk",
+        "high"
+       ]
+      ],
+      "artifacts": [
+       {
+        "qn": "Spec::answerSchema",
+        "name": "answerSchema",
+        "role": "contract",
+        "path": "cli/answer.schema.json"
+       },
+       {
+        "qn": "Spec::listMockup",
+        "name": "listMockup",
+        "role": "design",
+        "status": "waits for approval",
+        "path": "cli/list.html"
+       }
+      ],
+      "scenarios": [
+       {
+        "qn": "Spec::Calls::Alpha::OnlyAlpha",
+        "id": "C1.1",
+        "name": "OnlyAlpha",
+        "text": "WHEN a call comes in THEN it is answered in 5 s",
+        "methods": [],
+        "planning": {
+         "rationale": [
+          "No test yet."
+         ]
+        },
+        "editable": true
+       }
+      ],
+      "editable": true,
+      "number": "3.1",
+      "ownerQn": "Spec::Calls",
+      "children": [
+       {
+        "kind": "item",
+        "qn": "Spec::Calls::Alpha::Child",
+        "defKind": "requirement",
+        "id": "C1.2",
+        "name": "Child",
+        "text": "The answer shall name the centre.",
+        "summary": {
+         "satisfiedBy": [],
+         "verifiedBy": [],
+         "derivedFrom": [],
+         "derives": []
+        },
+        "planning": {
+         "status": "open"
+        },
+        "editable": true,
+        "number": "3.1.1",
+        "ownerQn": "Spec::Calls::Alpha",
+        "children": [],
+        "canMoveUp": false,
+        "canMoveDown": true,
+        "hasSubject": false,
+        "trace": "Satisfied by: centre (via C1 Alpha) · Verified by: OnlyAlpha (via C1 Alpha)",
+        "status": "open",
+        "parts": []
+       },
+       {
+        "kind": "item",
+        "qn": "Spec::Calls::Alpha::Built",
+        "defKind": "requirement",
+        "id": "C1.3",
+        "name": "Built",
+        "text": "The answer shall be recorded.",
+        "summary": {
+         "satisfiedBy": [],
+         "verifiedBy": [],
+         "derivedFrom": [],
+         "derives": []
+        },
+        "planning": {
+         "status": "done"
+        },
+        "editable": true,
+        "number": "3.1.2",
+        "ownerQn": "Spec::Calls::Alpha",
+        "children": [],
+        "canMoveUp": true,
+        "canMoveDown": false,
+        "hasSubject": false,
+        "trace": "Satisfied by: centre (via C1 Alpha) · Verified by: OnlyAlpha (via C1 Alpha) · Verification method missing",
+        "status": "no method",
+        "parts": []
+       }
+      ],
+      "canMoveUp": false,
+      "canMoveDown": true,
+      "hasSubject": false,
+      "trace": "Satisfied by: centre",
+      "status": "open",
+      "parts": []
+     },
+     {
+      "kind": "item",
+      "qn": "Spec::Calls::Beta",
+      "defKind": "requirement",
+      "id": "C2",
+      "name": "Beta",
+      "text": "The system shall transfer a call.",
+      "summary": {
+       "satisfiedBy": [],
+       "verifiedBy": [],
+       "derivedFrom": [],
+       "derives": []
+      },
+      "attributes": [
+       [
+        "successCriteria",
+        "95 % of the transfers in the exercise reach the right centre within 10 s"
+       ],
+       [
+        "phase",
+        "qualification"
+       ],
+       [
+        "level",
+        "system"
+       ],
+       [
+        "owner",
+        "Operations"
+       ]
+      ],
+      "editable": true,
+      "number": "3.2",
+      "ownerQn": "Spec::Calls",
+      "children": [],
+      "canMoveUp": true,
+      "canMoveDown": true,
+      "hasSubject": false,
+      "trace": "Not satisfied yet · Not verified yet",
+      "status": "not satisfied",
+      "parts": []
+     },
+     {
+      "kind": "item",
+      "qn": "Spec::Calls::Delta",
+      "defKind": "requirement",
+      "id": "C3",
+      "name": "Delta",
+      "text": "The system shall log each call.",
+      "summary": {
+       "satisfiedBy": [
+        "centre"
+       ],
+       "verifiedBy": [],
+       "derivedFrom": [],
+       "derives": []
+      },
+      "editable": true,
+      "number": "3.3",
+      "ownerQn": "Spec::Calls",
+      "children": [],
+      "canMoveUp": true,
+      "canMoveDown": false,
+      "hasSubject": false,
+      "trace": "Satisfied by: centre · Not verified yet",
+      "status": "no verification",
+      "parts": []
+     }
+    ],
+    "children": [],
+    "canMoveUp": false,
+    "canMoveDown": true,
+    "contains": {
+     "paragraphs": 1,
+     "requirements": 5,
+     "sections": 0,
+     "elements": 0
+    },
+    "editable": true
+   },
+   {
+    "qn": "Spec::Units",
+    "heading": "Units",
+    "level": 1,
+    "number": "4",
+    "appendix": false,
+    "blocks": [
+     {
+      "kind": "item",
+      "qn": "Spec::Units::TrackUnits",
+      "defKind": "requirement",
+      "id": "U1",
+      "name": "TrackUnits",
+      "text": "The system shall track units.",
+      "summary": {
+       "satisfiedBy": [
+        "centre"
+       ],
+       "verifiedBy": [],
+       "derivedFrom": [],
+       "derives": []
+      },
+      "scenarios": [
+       {
+        "qn": "Spec::Units::TrackUnits::TracksTwo",
+        "id": "U1.1",
+        "name": "TracksTwo",
+        "text": "WHEN two units move THEN both are tracked",
+        "methods": [
+         "test"
+        ],
+        "editable": true
+       }
+      ],
+      "editable": true,
+      "number": "4.1",
+      "ownerQn": "Spec::Units",
+      "children": [],
+      "canMoveUp": false,
+      "canMoveDown": false,
+      "hasSubject": false,
+      "trace": "Satisfied by: centre",
+      "status": "covered",
+      "parts": []
+     }
+    ],
+    "children": [],
+    "canMoveUp": true,
+    "canMoveDown": false,
+    "contains": {
+     "paragraphs": 0,
+     "requirements": 1,
+     "sections": 0,
+     "elements": 0
+    },
+    "editable": true
+   }
+  ],
+  "appendices": [],
+  "toc": [
+   {
+    "kind": "requirement",
+    "qualifiedName": "Spec::Planned",
+    "number": "1",
+    "heading": "Planned",
+    "level": 1,
+    "appendix": false
+   },
+   {
+    "kind": "requirement",
+    "qualifiedName": "Spec::Nasa",
+    "number": "2",
+    "heading": "Nasa",
+    "level": 1,
+    "appendix": false
+   },
+   {
+    "kind": "section",
+    "qualifiedName": "Spec::Calls",
+    "number": "3",
+    "heading": "Calls",
+    "level": 1,
+    "appendix": false
+   },
+   {
+    "kind": "requirement",
+    "qualifiedName": "Spec::Calls::Alpha",
+    "number": "3.1",
+    "heading": "C1 : Alpha",
+    "level": 2,
+    "appendix": false
+   },
+   {
+    "kind": "requirement",
+    "qualifiedName": "Spec::Calls::Alpha::Child",
+    "number": "3.1.1",
+    "heading": "C1.2 : Child",
+    "level": 3,
+    "appendix": false
+   },
+   {
+    "kind": "requirement",
+    "qualifiedName": "Spec::Calls::Alpha::Built",
+    "number": "3.1.2",
+    "heading": "C1.3 : Built",
+    "level": 3,
+    "appendix": false
+   },
+   {
+    "kind": "requirement",
+    "qualifiedName": "Spec::Calls::Beta",
+    "number": "3.2",
+    "heading": "C2 : Beta",
+    "level": 2,
+    "appendix": false
+   },
+   {
+    "kind": "requirement",
+    "qualifiedName": "Spec::Calls::Delta",
+    "number": "3.3",
+    "heading": "C3 : Delta",
+    "level": 2,
+    "appendix": false
+   },
+   {
+    "kind": "section",
+    "qualifiedName": "Spec::Units",
+    "number": "4",
+    "heading": "Units",
+    "level": 1,
+    "appendix": false
+   },
+   {
+    "kind": "requirement",
+    "qualifiedName": "Spec::Units::TrackUnits",
+    "number": "4.1",
+    "heading": "U1 : TrackUnits",
+    "level": 2,
+    "appendix": false
+   }
+  ],
+  "editable": true
+ }
+}

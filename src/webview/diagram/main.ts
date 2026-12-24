@@ -1,4 +1,5 @@
 /** Entry point of the diagram webview bundle (`dist/webview/diagram.js`). */
+import { PageTurns } from "../../diagram/selection-turns.js";
 import { exportBox, exportHighlight } from "./export-map.js";
 import { Highlighter, bindHighlighter, domEnv } from "../shared/highlight.js";
 import { announcer } from "../shared/announce.js";
@@ -105,18 +106,22 @@ function sendEdit(edit: DiagramEdit, gen = generation, silent = false): void {
   sentEdits.push(current && !silent ? editWords(current, edit, renderer.ia.selection) : undefined);
   post({ type: "edit", edit, ...(gen !== undefined ? { generation: gen } : {}) });
 }
+const turns = new PageTurns();
+/** The host has the edit of an open field. */
+let drafted = false;
 const renderer = new SvgRenderer(document.body, measure, {
   onView: (view) => vscode.setState({ ...vscode.getState(), view }),
   onEdit: (edit: DiagramEdit) => sendEdit(edit),
-  onSelection: (ids, part) => { post({ type: "selection", ids, ...part }); refreshStrip(); },
+  onSelection: (ids, part) => { post({ type: "selection", ids, ...part, ...turns.report() }); refreshStrip(); },
   onOpenInside: (id) => post({ type: "openInside", ...(id !== undefined ? { id } : {}) }),
   onGoUp: () => post({ type: "goUp" }),
   onRelation: (row) => {
     if (row.diagram !== undefined || row.table !== undefined) return post({ type: "openShown", qualifiedName: row.qualifiedName, ...(row.diagram !== undefined ? { diagram: row.diagram } : {}), ...(row.itemId !== undefined ? { itemId: row.itemId } : {}), ...(row.table !== undefined ? { table: row.table } : {}) });
     if (row.id === undefined) return post({ type: "openRelation", qualifiedName: row.qualifiedName, ...(row.within !== undefined ? { within: row.within } : {}) });
     // The other end is on this diagram: select it, in view, and tell the host as a click would. The panel is drawn again without this row, so the canvas takes the focus.
-    renderer.select([row.id], true, true);
-    post({ type: "selection", ids: [row.id] });
+    const id = row.id;
+    turns.notByUser(() => renderer.select([id], true, true));
+    post({ type: "selection", ids: [id], ...turns.report() });
     refreshStrip();
   },
   onHover: (id) => hoverReport(id),
@@ -125,6 +130,11 @@ const renderer = new SvgRenderer(document.body, measure, {
   onDrop: (names, at) => post({ type: "dropElements", names, ...(at ? { x: at.x, y: at.y } : {}) }),
   onDropRows: (handles, at) => post({ type: "dropTreeRows", handles, x: at.x, y: at.y }),
   onModel: (intent) => post({ type: "model", intent, ...(generation !== undefined ? { generation } : {}) }),
+  onDraft: (intent) => {
+    if (intent === undefined && !drafted) return;
+    drafted = intent !== undefined;
+    post({ type: "draft", ...(intent ? { intent } : {}) });
+  },
   suggest: (id, query) => new Promise((resolve) => {
     const requestId = ++suggestId;
     suggestions.set(requestId, resolve);
@@ -232,7 +242,7 @@ async function render(vm: ViewModel, gen: number): Promise<void> {
   const t0 = performance.now();
   const layout = await layoutDiagram(withKnownPositions(vm), elk, measure);
   const t1 = performance.now();
-  renderer.render(vm, layout);
+  turns.notByUser(() => renderer.render(vm, layout));
   drawn = true;
   loading.hidden = true;
   refreshEmpty();
@@ -283,12 +293,12 @@ async function autoLayout(whole = false, keepPlaced = false, turn = false): Prom
   const picked = renderer.ia.selection.filter((id) => !pinned.has(id));
   const part = whole || (renderer.ia.selection.length > 0 && picked.length === 0) ? undefined : await layoutSelection(vm, picked, lastBoxes, elk, measure);
   if (part) {
-    sendEdit({ kind: "autoLayout", boxes: part.boxes, edges: drawnSelectionEdges(vm, lastBoxes, part, measure).filter((x) => !mergeCandidates(vm).has(x.id)), replaced: vm.nodes.filter((n) => n.placed && inSelection(vm, n.id, picked)).map((n) => n.id) }, gen, whole);
+    sendEdit({ kind: "autoLayout", boxes: part.boxes, edges: drawnSelectionEdges(vm, lastBoxes, part, measure).filter((x) => !mergeCandidates(vm).has(x.id)), keptRoutes: part.keptRoutes, redrawnRoutes: part.redrawnRoutes, replaced: vm.nodes.filter((n) => n.placed && inSelection(vm, n.id, picked)).map((n) => n.id) }, gen, whole);
     return;
   }
   const keep = new Set([...pinned].filter((id) => lastBoxes.has(id)));
-  const { boxes, edges, bar, strategy, direction, candidates } = await wholeLayout(vm, lastBoxes, keep, elk, measure, { turn });
-  sendEdit({ kind: "autoLayout", boxes, edges, bar: { ...bar, strategy, candidates }, ...(direction ? { direction } : {}), replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen, whole);
+  const { boxes, edges, bar, strategy, direction, candidates, hand } = await wholeLayout(vm, lastBoxes, keep, elk, measure, { turn });
+  sendEdit({ kind: "autoLayout", boxes, edges, ...(hand ? { keptRoutes: hand.kept } : {}), bar: { ...bar, strategy, candidates, ...(hand ? { routesKept: hand.kept.length, routesRedrawn: hand.redrawn, routesCrossings: hand.crossings, routesProblems: hand.problems } : {}) }, ...(direction ? { direction } : {}), replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen, whole);
 }
 
 /** A change of the layout groups (D217): only the changed groups are laid out, where they stand (`group-placement.ts`), sent with the groups as one edit. */
@@ -302,12 +312,12 @@ async function layoutGroups(m: Extract<HostToWebview, { type: "layoutGroups" }>)
   if (m.label === "Set Layout Strategy") {
     const { layoutStrategy: _s, ...plain } = next;
     const keep = new Set(vm.nodes.filter((n) => n.pinned && lastBoxes.has(n.id)).map((n) => n.id));
-    const { boxes, edges, direction } = await wholeLayout({ ...plain, ...(m.strategy ? { layoutStrategy: m.strategy } : {}) }, lastBoxes, keep, elk, measure);
-    sendEdit({ kind: "groups", label: m.label, groups: m.groups, strategy: m.strategy ?? null, boxes, edges, ...(direction ? { direction } : {}), replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen);
+    const { boxes, edges, direction, hand } = await wholeLayout({ ...plain, ...(m.strategy ? { layoutStrategy: m.strategy } : {}) }, lastBoxes, keep, elk, measure);
+    sendEdit({ kind: "groups", label: m.label, groups: m.groups, strategy: m.strategy ?? null, boxes, edges, ...(hand ? { keptRoutes: hand.kept, redrawnRoutes: hand.redrawn } : {}), ...(direction ? { direction } : {}), replaced: vm.nodes.filter((n) => n.placed && !keep.has(n.id)).map((n) => n.id) }, gen);
     return;
   }
-  const { boxes, edges, replaced } = await placeGroups(vm.groups, next, lastBoxes, elk, measure);
-  sendEdit({ kind: "groups", label: m.label, groups: m.groups, ...(m.strategy !== undefined ? { strategy: m.strategy } : {}), boxes, edges, replaced }, gen);
+  const { boxes, edges, replaced, keptRoutes, redrawnRoutes } = await placeGroups(vm.groups, next, lastBoxes, elk, measure);
+  sendEdit({ kind: "groups", label: m.label, groups: m.groups, ...(m.strategy !== undefined ? { strategy: m.strategy } : {}), boxes, edges, replaced, keptRoutes, redrawnRoutes }, gen);
 }
 
 function toolbar(): void {
@@ -615,7 +625,12 @@ window.addEventListener("message", (ev: MessageEvent<HostToWebview>) => {
       }).catch(fail);
       break;
     case "select":
-      queue = queue.then(() => { renderer.select(m.ids, m.reveal === true, m.focus === true); refreshStrip(); }).catch(fail);
+      queue = queue.then(() => {
+        // The user selected something else since the extension sent this: that stays (#1075).
+        if (!turns.accept(m)) return;
+        turns.notByUser(() => renderer.select(m.ids, m.reveal === true, m.focus === true));
+        refreshStrip();
+      }).catch(fail);
       break;
     case "relations":
       renderer.tools.setRelations(m);

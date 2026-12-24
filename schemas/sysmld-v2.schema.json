@@ -87,6 +87,7 @@
           "maxItems": 1000,
           "items": { "type": "object", "required": ["x", "y"], "properties": { "x": { "type": "number" }, "y": { "type": "number" } } }
         },
+        "byHand": { "type": "boolean", "description": "True when the user drew the route in `points` by hand; Auto Layout keeps it while it still fits. Absent: automatic. Optional; older files stay valid and older readers keep the key." },
         "label": {
           "type": "object",
           "required": ["dx", "dy"],

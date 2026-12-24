@@ -1,0 +1,531 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runCheckJob"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession",
+  "name": "[modelIsClean]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "exitCode"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "passTheChange"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession",
+  "name": "[not modelIsClean]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "exitCode"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "failTheChange"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "passTheChange"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e15": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "failTheChange"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "runCommand : CommandArguments",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runCheckJob"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "runCheck : RunCheckCommand"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "runCheck : RunCheckCommand"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "chooseProject : RunFileCommandPerProject"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "chooseProject : RunFileCommandPerProject"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readProjectFiles : LoadWorkspaceFromDisk"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession flow",
+  "name": "askProblems : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readProjectFiles : LoadWorkspaceFromDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "listProblems : CheckProject"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "listProblems : CheckProject"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "listFormatDrift : CheckFormatDrift"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "listFormatDrift : CheckFormatDrift"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "keepIdFileInStep : WriteIdFile"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "problemList : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "keepIdFileInStep : WriteIdFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "printProblems : WrapInEnvelope"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "printProblems : WrapInEnvelope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "exitCode"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The pipeline runs sysml check --strict. The command reads only the files on disk, never an editor's text; the core lists the problems and the format drift; the ID file is brought in step, a file with syntax errors keeping its entries as they are; the exit code tells the pipeline whether to pass or fail.",
+  "kind": "action def",
+  "name": "CheckModelInCiFlow",
+  "owner": "FlowCiAndPhysical",
+  "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow"
+ },
+ "n10": {
+  "documentation": "The core lists the syntax, name and rule problems, each with a fix hint.",
+  "kind": "perform",
+  "name": "listProblems",
+  "owner": "FlowCiAndPhysical::CheckModelInCiFlow::rustCore",
+  "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::rustCore::listProblems",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "listFormatDrift : CheckFormatDrift"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "readProjectFiles : LoadWorkspaceFromDisk"
+   }
+  ],
+  "type": "FnRustCore::Problems::CheckProject"
+ },
+ "n11": {
+  "documentation": "The core lists the files whose layout differs from what the formatter would write.",
+  "kind": "perform",
+  "name": "listFormatDrift",
+  "owner": "FlowCiAndPhysical::CheckModelInCiFlow::rustCore",
+  "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::rustCore::listFormatDrift",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "keepIdFileInStep : WriteIdFile"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "listProblems : CheckProject"
+   }
+  ],
+  "type": "FnRustCore::Problems::CheckFormatDrift"
+ },
+ "n12": {
+  "documentation": "The core writes .sysml/ids.json when it changed, so that new elements get their IDs, with one line for each element and none for a deleted one; the content hashes go to the local, ignored ids.local.json. The entries of a file with syntax errors stay as they are, and the report names that file.",
+  "kind": "perform",
+  "name": "keepIdFileInStep",
+  "owner": "FlowCiAndPhysical::CheckModelInCiFlow::rustCore",
+  "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::rustCore::keepIdFileInStep",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "listFormatDrift : CheckFormatDrift"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "printProblems : WrapInEnvelope"
+   }
+  ],
+  "type": "FnRustCore::Identity::WriteIdFile"
+ },
+ "n13": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "runCheckJob"
+   }
+  ]
+ },
+ "n14": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "failTheChange"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "passTheChange"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "exitCode",
+  "owner": "FlowCiAndPhysical::CheckModelInCiFlow",
+  "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::exitCode",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "failTheChange"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "passTheChange"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "printProblems : WrapInEnvelope"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "A job of the pipeline runs sysml check --strict on the project folder.",
+  "kind": "perform",
+  "name": "runCheckJob",
+  "owner": "FlowCiAndPhysical::CheckModelInCiFlow::ciPipeline",
+  "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::ciPipeline::runCheckJob",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "runCheck : RunCheckCommand"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Exit code 0: the job passes.",
+  "kind": "perform",
+  "name": "passTheChange",
+  "owner": "FlowCiAndPhysical::CheckModelInCiFlow::ciPipeline",
+  "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::ciPipeline::passTheChange",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "exitCode"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Exit code 1: the job fails and the change cannot be merged.",
+  "kind": "perform",
+  "name": "failTheChange",
+  "owner": "FlowCiAndPhysical::CheckModelInCiFlow::ciPipeline",
+  "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::ciPipeline::failTheChange",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "exitCode"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The command starts with the project folder and the options --strict and, if asked, --dodaf.",
+  "kind": "perform",
+  "name": "runCheck",
+  "owner": "FlowCiAndPhysical::CheckModelInCiFlow::cli",
+  "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::cli::runCheck",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "chooseProject : RunFileCommandPerProject"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "runCheckJob"
+   }
+  ],
+  "type": "FnCli::Checking::RunCheckCommand"
+ },
+ "n7": {
+  "documentation": "Run from a folder that is in no project, the command takes the project of each file named on the command line and runs once for each; run in a project folder, or with --project, it uses that project.",
+  "kind": "perform",
+  "name": "chooseProject",
+  "owner": "FlowCiAndPhysical::CheckModelInCiFlow::cli",
+  "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::cli::chooseProject",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "readProjectFiles : LoadWorkspaceFromDisk"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "runCheck : RunCheckCommand"
+   }
+  ],
+  "type": "FnCli::Commands::RunFileCommandPerProject"
+ },
+ "n8": {
+  "documentation": "The command reads the files of the project and of its dependencies from disk, together with the ID file.",
+  "kind": "perform",
+  "name": "readProjectFiles",
+  "owner": "FlowCiAndPhysical::CheckModelInCiFlow::cli",
+  "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::cli::readProjectFiles",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "chooseProject : RunFileCommandPerProject"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "listProblems : CheckProject"
+   }
+  ],
+  "type": "FnCli::Access::LoadWorkspaceFromDisk"
+ },
+ "n9": {
+  "documentation": "The command prints the one problem list as text or JSON and sets the exit code: 1 for errors, and with --strict also for warnings.",
+  "kind": "perform",
+  "name": "printProblems",
+  "owner": "FlowCiAndPhysical::CheckModelInCiFlow::cli",
+  "qualifiedName": "FlowCiAndPhysical::CheckModelInCiFlow::cli::printProblems",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "exitCode"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "keepIdFileInStep : WriteIdFile"
+   }
+  ],
+  "type": "FnCli::Commands::WrapInEnvelope"
+ },
+ "pin:n10:problemList": {
+  "kind": "item",
+  "name": "problemList",
+  "owner": "FnRustCore::Problems::CheckProject",
+  "qualifiedName": "FnRustCore::Problems::CheckProject::problemList",
+  "type": "ProblemList"
+ },
+ "pin:n11:formatSettings": {
+  "kind": "item",
+  "name": "formatSettings",
+  "owner": "FnRustCore::Problems::CheckFormatDrift",
+  "qualifiedName": "FnRustCore::Problems::CheckFormatDrift::formatSettings",
+  "type": "FormatSettings"
+ },
+ "pin:n11:problemList": {
+  "kind": "item",
+  "name": "problemList",
+  "owner": "FnRustCore::Problems::CheckFormatDrift",
+  "qualifiedName": "FnRustCore::Problems::CheckFormatDrift::problemList",
+  "type": "ProblemList"
+ },
+ "pin:n12:idFile": {
+  "kind": "item",
+  "name": "idFile",
+  "owner": "FnRustCore::Identity::WriteIdFile",
+  "qualifiedName": "FnRustCore::Identity::WriteIdFile::idFile",
+  "type": "IdFile"
+ },
+ "pin:n6:cliProblemList": {
+  "kind": "item",
+  "name": "cliProblemList",
+  "owner": "FnCli::Checking::RunCheckCommand",
+  "qualifiedName": "FnCli::Checking::RunCheckCommand::cliProblemList",
+  "type": "CliProblemList"
+ },
+ "pin:n6:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnCli::Checking::RunCheckCommand",
+  "qualifiedName": "FnCli::Checking::RunCheckCommand::commandArguments",
+  "type": "CommandArguments"
+ },
+ "pin:n7:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Commands::RunFileCommandPerProject",
+  "qualifiedName": "FnCli::Commands::RunFileCommandPerProject::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n7:commandArguments": {
+  "kind": "item",
+  "name": "commandArguments",
+  "owner": "FnCli::Commands::RunFileCommandPerProject",
+  "qualifiedName": "FnCli::Commands::RunFileCommandPerProject::commandArguments",
+  "type": "CommandArguments"
+ },
+ "pin:n8:cliLoadedWorkspace": {
+  "kind": "item",
+  "name": "cliLoadedWorkspace",
+  "owner": "FnCli::Access::LoadWorkspaceFromDisk",
+  "qualifiedName": "FnCli::Access::LoadWorkspaceFromDisk::cliLoadedWorkspace",
+  "type": "CliLoadedWorkspace"
+ },
+ "pin:n9:cliCommandOutcome": {
+  "kind": "item",
+  "name": "cliCommandOutcome",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+  "type": "CliCommandOutcome"
+ },
+ "pin:n9:envelope": {
+  "kind": "item",
+  "name": "envelope",
+  "owner": "FnCli::Commands::WrapInEnvelope",
+  "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+  "type": "Envelope"
+ }
+}

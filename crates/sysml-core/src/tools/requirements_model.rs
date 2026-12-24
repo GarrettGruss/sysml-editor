@@ -2,6 +2,10 @@
 //! `queries.ts`, `document-model.ts`, `document-markdown.ts` and `matrix.ts` (with
 //! `matrix-shape.ts`). The projections are computed from the [`Project`], never stored.
 
+use super::planning_values::{
+    artifacts_of, effective_status, own_attribute_values, planned, shown_status, ArtifactInfo,
+    PlanIndex, Planned,
+};
 use crate::edit::{unescape_terminator, Doc, Project};
 use crate::model_api::documentation;
 use crate::resolve::Resolver;
@@ -22,7 +26,7 @@ fn word<'a>(s: &'a str, w: &str) -> Option<&'a str> {
 }
 
 /// A name `[A-Za-z_]\w*` at the start.
-fn ident(s: &str) -> Option<(&str, &str)> {
+pub(super) fn ident(s: &str) -> Option<(&str, &str)> {
     let first = s.chars().next()?;
     if !(first.is_ascii_alphabetic() || first == '_') {
         return None;
@@ -94,7 +98,7 @@ impl<'a> Cx<'a> {
     }
 
     /// The roots of the loaded, non-library documents in order.
-    fn roots(&self) -> Vec<Eid> {
+    pub(super) fn roots(&self) -> Vec<Eid> {
         self.p
             .docs
             .iter()
@@ -103,14 +107,14 @@ impl<'a> Cx<'a> {
             .collect()
     }
 
-    fn walk(&self, e: Eid, f: &mut dyn FnMut(Eid)) {
+    pub(super) fn walk(&self, e: Eid, f: &mut dyn FnMut(Eid)) {
         f(e);
         for m in self.members(e) {
             self.walk(m, f);
         }
     }
 
-    fn walk_all(&self, f: &mut dyn FnMut(Eid)) {
+    pub(super) fn walk_all(&self, f: &mut dyn FnMut(Eid)) {
         for r in self.roots() {
             self.walk(r, f);
         }
@@ -421,6 +425,7 @@ struct DerivationRel {
 
 #[derive(Default)]
 pub(super) struct Relations {
+    pub(super) plan: PlanIndex,
     satisfy: HashMap<Eid, Vec<SatisfyRel>>,
     verify: HashMap<Eid, Vec<VerifyRel>>,
     derived_from: HashMap<Eid, Vec<DerivationRel>>,
@@ -428,7 +433,10 @@ pub(super) struct Relations {
 }
 
 pub(super) fn build_relations(cx: &Cx) -> Relations {
-    let mut rel = Relations::default();
+    let mut rel = Relations {
+        plan: PlanIndex::new(cx),
+        ..Relations::default()
+    };
     let mut all: Vec<Eid> = Vec::new();
     cx.walk_all(&mut |e| all.push(e));
     for &e in &all {
@@ -544,7 +552,7 @@ struct Annotation {
     values: Vec<(String, String)>,
 }
 
-fn unquote_string(s: &str) -> String {
+pub(super) fn unquote_string(s: &str) -> String {
     let mut out = String::new();
     let mut it = s.chars();
     while let Some(c) = it.next() {
@@ -669,8 +677,70 @@ fn numbered(cx: &Cx, members: &[Eid], prefix: &str, root: bool) -> HashMap<Eid, 
     nums
 }
 
+/// A verification case that stands inside a requirement (D274): shown below it, not under
+/// "Verified by".
+struct Scenario {
+    qualified_name: String,
+    id: Option<String>,
+    name: Option<String>,
+    text: String,
+    methods: Vec<&'static str>,
+    /// `path` and `symbol` of the `@CodeRef` the case names (read as text; the core does not know
+    /// the physical library).
+    test: Option<(String, Option<String>)>,
+    /// The word shown for its status: only when it differs from its requirement's (D260).
+    status: Option<String>,
+    /// Its own reasons.
+    planned: Planned,
+}
+
+fn scenarios_of(cx: &Cx, req: Eid, plan: &PlanIndex) -> Vec<Scenario> {
+    let of_req = effective_status(cx, plan, req);
+    cx.members(req)
+        .into_iter()
+        .filter(|&m| cx.el(m).kind == "verification")
+        .map(|m| {
+            let el = cx.el(m);
+            let test = cx
+                .members(m)
+                .into_iter()
+                .filter(|&x| cx.el(x).kind == "metadata")
+                .find_map(|x| {
+                    let t = cx.text(x);
+                    crate::alloc_record::code_ref_field(t, "path")
+                        .map(|p| (p, crate::alloc_record::code_ref_field(t, "symbol")))
+                });
+            Scenario {
+                qualified_name: el
+                    .qualified_name
+                    .clone()
+                    .or_else(|| el.name.clone())
+                    .unwrap_or_default(),
+                id: el.short_name.clone(),
+                name: el.name.clone(),
+                text: unescape_terminator(&cx.documentation(m).unwrap_or_default()),
+                methods: verification_methods_of(cx, m),
+                test,
+                status: shown_status(
+                    effective_status(cx, plan, m).as_deref(),
+                    of_req.as_deref(),
+                    false,
+                ),
+                planned: planned(cx, plan, m),
+            }
+        })
+        .collect()
+}
+
 struct Item {
     info: RequirementInfo,
+    /// The word shown for its status, its own or the nearest owner's (as in the matrix).
+    status: Option<String>,
+    planned: Planned,
+    /// The values that it gives itself to the attributes its types declare, in column order.
+    attributes: Vec<(String, String)>,
+    artifacts: Vec<ArtifactInfo>,
+    scenarios: Vec<Scenario>,
     number: String,
     children: Vec<Item>,
     satisfied_by: Vec<String>,
@@ -725,7 +795,22 @@ fn items_of(cx: &Cx, owner: Eid, rel: &Relations, nums: &HashMap<Eid, String>) -
         let info = describe_requirement(cx, m, rel);
         let number = nums.get(&m).cloned().unwrap_or_default();
         let sub = numbered(cx, &cx.members(m), &number, false);
+        let chain = requirement_chain(cx, m);
+        let own = own_attribute_values(cx, m);
         out.push(Item {
+            status: shown_status(
+                effective_status(cx, &rel.plan, m).as_deref(),
+                cx.owner(m)
+                    .and_then(|o| effective_status(cx, &rel.plan, o))
+                    .as_deref(),
+                true,
+            ),
+            planned: planned(cx, &rel.plan, m),
+            attributes: declared_attributes(cx, &chain, m)
+                .into_iter()
+                .filter_map(|a| own.iter().find(|(k, _)| *k == a).cloned())
+                .collect(),
+            artifacts: artifacts_of(cx, &rel.plan, m),
             children: items_of(cx, m, rel, &sub),
             number,
             satisfied_by: info
@@ -733,9 +818,12 @@ fn items_of(cx: &Cx, owner: Eid, rel: &Relations, nums: &HashMap<Eid, String>) -
                 .iter()
                 .map(|(by, el)| label(cx, *el, by))
                 .collect(),
+            scenarios: scenarios_of(cx, m, &rel.plan),
             verified_by: info
                 .verified_by
                 .iter()
+                // A case inside the requirement is shown as a scenario, not named again.
+                .filter(|v| cx.owner(**v) != Some(m))
                 .map(|v| {
                     cx.el(*v)
                         .name
@@ -875,6 +963,53 @@ fn block_lines(b: &Block, out: &mut Vec<String>) {
     }
 }
 
+/// A scenario as a list entry: number and name, text, method and test.
+fn scenario_lines(sc: &Scenario, out: &mut Vec<String>) {
+    let head = [sc.id.as_deref(), sc.name.as_deref()]
+        .iter()
+        .flatten()
+        .copied()
+        .collect::<Vec<_>>()
+        .join(" ");
+    let head = if head.is_empty() {
+        "(unnamed scenario)".to_string()
+    } else {
+        head
+    };
+    out.push(format!(
+        "- **{}**{} {}",
+        one_line(&head),
+        sc.status
+            .as_ref()
+            .map_or(String::new(), |s| format!(" ({})", one_line(s))),
+        marker(&sc.qualified_name)
+    ));
+    for l in safe(&sc.text).lines().filter(|l| !l.trim().is_empty()) {
+        out.push(format!("  {}", l.trim()));
+    }
+    for (label, texts) in [
+        ("Rationale", &sc.planned.rationale),
+        ("Issue", &sc.planned.issue),
+    ] {
+        for t in texts {
+            out.push(format!("  {label}: {}", one_line(t)));
+        }
+    }
+    let method = if sc.methods.is_empty() {
+        "none".to_string()
+    } else {
+        sc.methods.join(", ")
+    };
+    let mut ev = format!("  Method: {method}");
+    if let Some((path, symbol)) = &sc.test {
+        ev.push_str(&format!("; test: {}", one_line(path)));
+        if let Some(s) = symbol {
+            ev.push_str(&format!(" {}", one_line(s)));
+        }
+    }
+    out.push(ev);
+}
+
 /// A requirement, then the requirements it owns, depth first; the number carries the nesting.
 fn item_lines(it: &Item, out: &mut Vec<String>) {
     {
@@ -893,7 +1028,7 @@ fn item_lines(it: &Item, out: &mut Vec<String>) {
             };
             out.push(
                 format!(
-                    "{}**{}** ({}) {}",
+                    "{}**{}** ({}{}) {}",
                     if it.number.is_empty() {
                         String::new()
                     } else {
@@ -901,6 +1036,9 @@ fn item_lines(it: &Item, out: &mut Vec<String>) {
                     },
                     one_line(&head_name),
                     i.kind,
+                    it.status
+                        .as_ref()
+                        .map_or(String::new(), |s| format!(", {}", one_line(s))),
                     marker(&i.qualified_name)
                 )
                 .trim_end()
@@ -911,12 +1049,30 @@ fn item_lines(it: &Item, out: &mut Vec<String>) {
                 out.push(safe(&i.text));
                 out.push(String::new());
             }
+            let reasons: Vec<String> = it
+                .planned
+                .rationale
+                .iter()
+                .map(|t| format!("- Rationale: {}", one_line(t)))
+                .chain(
+                    it.planned
+                        .issue
+                        .iter()
+                        .map(|t| format!("- Issue: {}", one_line(t))),
+                )
+                .chain(
+                    it.attributes
+                        .iter()
+                        .map(|(k, v)| format!("- {}: {}", one_line(k), one_line(v))),
+                )
+                .collect();
             let rel = [
                 ("Satisfied by", &it.satisfied_by),
                 ("Verified by", &it.verified_by),
                 ("Derived from", &it.derived_from),
                 ("Derives", &it.derives),
             ];
+            out.extend(reasons.iter().cloned());
             for (l, names) in &rel {
                 if !names.is_empty() {
                     out.push(format!(
@@ -929,7 +1085,35 @@ fn item_lines(it: &Item, out: &mut Vec<String>) {
                     ));
                 }
             }
-            if rel.iter().any(|(_, n)| !n.is_empty()) {
+            if !reasons.is_empty() || rel.iter().any(|(_, n)| !n.is_empty()) {
+                out.push(String::new());
+            }
+            if !it.artifacts.is_empty() {
+                out.push("Artifacts:".into());
+                out.push(String::new());
+                for a in &it.artifacts {
+                    let status = a
+                        .status
+                        .as_ref()
+                        .and_then(|s| shown_status(Some(s), None, true))
+                        .map_or(String::new(), |s| format!(", {}", one_line(&s)));
+                    out.push(format!(
+                        "- **{}** ({}{}) {} {}",
+                        one_line(&a.name),
+                        one_line(&a.role),
+                        status,
+                        one_line(&a.path),
+                        marker(&a.qualified_name)
+                    ));
+                }
+                out.push(String::new());
+            }
+            if !it.scenarios.is_empty() {
+                out.push("Scenarios:".into());
+                out.push(String::new());
+                for sc in &it.scenarios {
+                    scenario_lines(sc, out);
+                }
                 out.push(String::new());
             }
             for c in &it.children {
@@ -1184,7 +1368,7 @@ impl Row {
 // ---- matrix-attributes.ts -------------------------------------------------------------------
 
 /// The index of the quote that closes the string starting at `i` (the end when it never closes).
-fn skip_quoted(s: &[char], i: usize) -> usize {
+pub(super) fn skip_quoted(s: &[char], i: usize) -> usize {
     let q = s[i];
     let mut j = i + 1;
     while j < s.len() {
@@ -1199,7 +1383,7 @@ fn skip_quoted(s: &[char], i: usize) -> usize {
 }
 
 /// The index of the last character of the comment starting at `i`, when one starts there.
-fn skip_comment(s: &[char], i: usize) -> Option<usize> {
+pub(super) fn skip_comment(s: &[char], i: usize) -> Option<usize> {
     if s[i] != '/' {
         return None;
     }
@@ -1228,6 +1412,11 @@ fn skip_comment(s: &[char], i: usize) -> Option<usize> {
 /// dropped, white space outside strings collapsed, a single string literal unquoted. `None` when the
 /// declaration has no value.
 fn feature_value_text(decl: &str) -> Option<String> {
+    feature_value(decl).map(|(v, _)| v)
+}
+
+/// [`feature_value_text`], and whether the value is a single string literal.
+pub(super) fn feature_value(decl: &str) -> Option<(String, bool)> {
     let s: Vec<char> = decl.chars().collect();
     let mut depth: i64 = 0;
     let mut at: Option<usize> = None;
@@ -1326,20 +1515,20 @@ fn feature_value_text(decl: &str) -> Option<String> {
             }
         }
         if single && !out.is_empty() && out.len() >= 2 {
-            return Some(unquote_string(body));
+            return Some((unquote_string(body), true));
         }
     }
-    Some(out)
+    Some((out, false))
 }
 
-fn is_attribute(cx: &Cx, m: Eid) -> bool {
+pub(super) fn is_attribute(cx: &Cx, m: Eid) -> bool {
     let el = cx.el(m);
     el.kind == "attribute" && el.name.is_some()
 }
 
 /// An attribute, or the unkeyworded redefinition of one (`:>> status = x;` is a `ref` that
 /// redefines it).
-fn is_value_feature(cx: &Cx, m: Eid) -> bool {
+pub(super) fn is_value_feature(cx: &Cx, m: Eid) -> bool {
     let el = cx.el(m);
     is_attribute(cx, m) || (el.kind == "ref" && el.name.is_some() && !el.redefines.is_empty())
 }
@@ -1659,6 +1848,33 @@ struct Sat {
     usages: Option<(usize, usize)>,
 }
 
+/// The usages of each requirement definition, and the requirements that are `open` (own status, else
+/// the nearest owner's).
+#[derive(Default)]
+struct Usages {
+    of: HashMap<Eid, Vec<Eid>>,
+    open: HashSet<Eid>,
+}
+
+impl Usages {
+    /// The usages or children that count for a definition or parent: an open one is not true yet, so
+    /// it neither satisfies it nor leaves it partly satisfied (D267).
+    fn counted(&self, all: &[Eid]) -> Vec<Eid> {
+        all.iter()
+            .copied()
+            .filter(|e| !self.open.contains(e))
+            .collect()
+    }
+
+    /// How many count; all of them when every one is open, so that the row says `0 of n`.
+    fn total(&self, all: &[Eid]) -> usize {
+        match self.counted(all).len() {
+            0 => all.len(),
+            n => n,
+        }
+    }
+}
+
 fn via(links: &[Link], by_label: &str) -> Vec<Link> {
     links
         .iter()
@@ -1684,16 +1900,53 @@ struct Matrix {
     attribute_columns: Vec<String>,
 }
 
+/// The requirement definitions a requirement usage is typed by.
+fn usage_definitions(cx: &Cx, e: Eid) -> Vec<Eid> {
+    let scope = cx.owner(e).unwrap_or(e);
+    cx.el(e)
+        .type_names
+        .iter()
+        .filter_map(|n| cx.resolve(n, scope))
+        .filter(|&d| cx.is_req(d))
+        .collect()
+}
+
+/// Whether a requirement usage claims more or something else than its definition: it redefines or
+/// subsets another requirement, or adds a constraint, a concern, a nested requirement, an attribute
+/// value or text of its own. Its verification is then not that of its definition.
+fn has_own_claim(cx: &Cx, e: Eid) -> bool {
+    let el = cx.el(e);
+    !el.redefines.is_empty()
+        || !el.subsets.is_empty()
+        || cx.members(e).into_iter().any(|m| {
+            matches!(
+                cx.el(m).kind.as_str(),
+                "doc"
+                    | "constraint"
+                    | "require constraint"
+                    | "require"
+                    | "assume constraint"
+                    | "assume"
+                    | "frame concern"
+                    | "frame"
+            ) || cx.is_req(m)
+                || is_value_feature(cx, m)
+        })
+}
+
 fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
     let rel = build_relations(cx);
-    let mut usages_of: HashMap<Eid, Vec<Eid>> = HashMap::new();
+    let mut usages_of = Usages::default();
     cx.walk_all(&mut |e| {
         let el = cx.el(e);
+        if cx.is_req(e) && effective_status(cx, &rel.plan, e).as_deref() == Some("open") {
+            usages_of.open.insert(e);
+        }
         if el.kind == "requirement" {
             for n in &el.type_names {
                 if let Some(def) = cx.resolve(n, cx.owner(e).unwrap_or(e)) {
                     if cx.is_req(def) {
-                        usages_of.entry(def).or_default().push(e);
+                        usages_of.of.entry(def).or_default().push(e);
                     }
                 }
             }
@@ -1725,7 +1978,7 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
         cx: &Cx,
         e: Eid,
         depth: usize,
-        usages_of: &HashMap<Eid, Vec<Eid>>,
+        usages_of: &Usages,
         own: &dyn Fn(Eid) -> Vec<Link>,
         by_label: &dyn Fn(Eid) -> String,
         memo: &mut HashMap<Eid, Sat>,
@@ -1735,7 +1988,7 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
         }
         let mut r = Sat::default();
         let o = own(e);
-        let usages = usages_of.get(&e).cloned().unwrap_or_default();
+        let usages = usages_of.of.get(&e).cloned().unwrap_or_default();
         if !o.is_empty() {
             r = Sat {
                 links: o,
@@ -1744,16 +1997,16 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
         } else if !usages.is_empty() && depth < 20 {
             let mut links = Vec::new();
             let mut ok = 0;
-            for u in &usages {
-                let s = satisfy_of(cx, *u, depth + 1, usages_of, own, by_label, memo);
+            for u in usages_of.counted(&usages) {
+                let s = satisfy_of(cx, u, depth + 1, usages_of, own, by_label, memo);
                 if !s.links.is_empty() {
                     ok += 1;
-                    links.extend(via(&s.links, &by_label(*u)));
+                    links.extend(via(&s.links, &by_label(u)));
                 }
             }
             r = Sat {
                 links,
-                usages: Some((ok, usages.len())),
+                usages: Some((ok, usages_of.total(&usages))),
             };
         } else if let Some(owner) = cx.owner(e).filter(|&o| cx.is_req(o) && depth < 20) {
             let p = satisfy_of(cx, owner, depth + 1, usages_of, own, by_label, memo);
@@ -1793,7 +2046,7 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
         rel: &Relations,
         own: &dyn Fn(Eid) -> Vec<Link>,
         by_label: &dyn Fn(Eid) -> String,
-    ) -> (Vec<Link>, Vec<Eid>) {
+    ) -> (Vec<Link>, Vec<Eid>, Eid) {
         let o = rel.verify.get(&e).map(Vec::as_slice).unwrap_or(&[]);
         if !o.is_empty() {
             let mut vs: Vec<Eid> = Vec::new();
@@ -1802,13 +2055,23 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
                     vs.push(v.verifier);
                 }
             }
-            return (own(e), vs);
+            return (own(e), vs, e);
+        }
+        // A usage counts the verification of its definition, like `satisfy`, unless it says
+        // something of its own: then it is a different claim (#1054).
+        if cx.el(e).kind == "requirement" && depth < 20 && !has_own_claim(cx, e) {
+            for def in usage_definitions(cx, e) {
+                let (links, vs, from) = verify_of(cx, def, depth + 1, rel, own, by_label);
+                if !vs.is_empty() {
+                    return (via(&links, &by_label(def)), vs, from);
+                }
+            }
         }
         if let Some(owner) = cx.owner(e).filter(|&x| cx.is_req(x) && depth < 20) {
-            let (links, vs) = verify_of(cx, owner, depth + 1, rel, own, by_label);
-            return (via(&links, &by_label(owner)), vs);
+            let (links, vs, from) = verify_of(cx, owner, depth + 1, rel, own, by_label);
+            return (via(&links, &by_label(owner)), vs, from);
         }
-        (Vec::new(), Vec::new())
+        (Vec::new(), Vec::new(), e)
     }
     let mut method_cache: HashMap<Eid, Vec<&'static str>> = HashMap::new();
 
@@ -1838,7 +2101,7 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
         cx: &Cx,
         e: Eid,
         depth: usize,
-        usages_of: &HashMap<Eid, Vec<Eid>>,
+        usages_of: &Usages,
         own: &dyn Fn(Eid) -> Vec<Link>,
         by_label: &dyn Fn(Eid) -> String,
         memo: &mut HashMap<Eid, Sat>,
@@ -1850,7 +2113,7 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
             .collect();
         let mut links: Vec<Link> = Vec::new();
         let mut ok = 0;
-        for &k in &kids {
+        for k in usages_of.counted(&kids) {
             // A child counts as satisfied however it is: own link, usages, or its own children.
             let mut l = satisfy_of(cx, k, 0, usages_of, own, by_label, memo).links;
             if l.is_empty() && depth < 20 {
@@ -1873,7 +2136,7 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
         if ok > 0 {
             Sat {
                 links,
-                usages: Some((ok, kids.len())),
+                usages: Some((ok, usages_of.total(&kids))),
             }
         } else {
             Sat::default()
@@ -1882,7 +2145,7 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
 
     struct W<'x, 'a> {
         cx: &'x Cx<'a>,
-        usages_of: &'x HashMap<Eid, Vec<Eid>>,
+        usages_of: &'x Usages,
         own_sat: &'x dyn Fn(Eid) -> Vec<Link>,
         by_label: &'x dyn Fn(Eid) -> String,
         sat_memo: &'x mut HashMap<Eid, Sat>,
@@ -1909,7 +2172,8 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
                 if sat.links.is_empty() && sat.usages.is_none() {
                     sat = roll_up(cx, m, 0, w.usages_of, w.own_sat, w.by_label, w.sat_memo);
                 }
-                let (vlinks, verifiers) = verify_of(cx, m, 0, w.rel, w.verify_own, w.by_label);
+                let (vlinks, verifiers, from) =
+                    verify_of(cx, m, 0, w.rel, w.verify_own, w.by_label);
                 let mut methods: HashSet<&'static str> = HashSet::new();
                 for v in &verifiers {
                     let ms = w
@@ -1919,13 +2183,35 @@ fn build_matrix(cx: &Cx, scope: Eid) -> Matrix {
                         .clone();
                     methods.extend(ms);
                 }
+                // A case inside the requirement is a scenario that has to hold, so each of them
+                // needs a method (D274); so do those of the owner whose verification is counted
+                // here. Of the cases elsewhere one with a method is enough.
+                let mut no_method = methods.is_empty();
+                for r in [m, from] {
+                    for c in cx.members(r) {
+                        if !no_method && cx.el(c).kind == "verification" {
+                            no_method = w
+                                .method_cache
+                                .entry(c)
+                                .or_insert_with(|| verification_methods_of(cx, c))
+                                .is_empty();
+                        }
+                    }
+                }
                 let full = !sat.links.is_empty() && sat.usages.is_none_or(|(s, t)| s == t);
-                let status = if sat.links.is_empty() {
+                // A requirement that is `open` (its own StatusInfo, else the nearest owner's)
+                // is not true yet: neither covered nor a gap (D267).
+                let open = w.usages_of.open.contains(&m);
+                let status = if open {
+                    "open"
+                } else if sat.links.is_empty() {
                     "not satisfied"
                 } else if !full {
                     "partly satisfied"
                 } else if vlinks.is_empty() {
                     "no verification"
+                } else if no_method {
+                    "no method"
                 } else {
                     "covered"
                 };
@@ -2020,15 +2306,19 @@ fn summarize(rows: &[Row]) -> Value {
     let reqs: Vec<&Row> = rows.iter().filter(|r| !r.section).collect();
     let count = |s: &str| reqs.iter().filter(|r| r.status == Some(s)).count();
     let covered = count("covered");
-    let pct = if reqs.is_empty() {
+    let open = count("open");
+    let counted = reqs.len() - open;
+    let pct = if counted == 0 {
         0
     } else {
-        ((covered as f64 / reqs.len() as f64) * 100.0).round() as usize
+        ((covered as f64 / counted as f64) * 100.0).round() as usize
     };
     json!({
         "total": reqs.len(),
         "covered": covered,
         "noVerification": count("no verification"),
+        "noMethod": count("no method"),
+        "open": open,
         "notSatisfied": count("not satisfied"),
         "partlySatisfied": count("partly satisfied"),
         "percentCovered": pct,

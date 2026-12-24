@@ -1,0 +1,443 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowCiAndPhysical::CheckModelInCiFlow",
+  "sources": [
+    "logical/flows/ci-and-physical.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowCiAndPhysical::CheckModelInCiFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1297,
+      "h": 1290
+    },
+    {
+      "id": "n10",
+      "ref": "FlowCiAndPhysical::CheckModelInCiFlow::rustCore::listProblems",
+      "x": 982,
+      "y": 536,
+      "w": 233,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowCiAndPhysical::CheckModelInCiFlow::rustCore::listFormatDrift",
+      "x": 976,
+      "y": 694,
+      "w": 246,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowCiAndPhysical::CheckModelInCiFlow::rustCore::keepIdFileInStep",
+      "x": 970,
+      "y": 877,
+      "w": 258,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckModelInCiFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 224,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckModelInCiFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1191,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowCiAndPhysical::CheckModelInCiFlow::exitCode",
+      "x": 675,
+      "y": 1068,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowCiAndPhysical::CheckModelInCiFlow::ciPipeline::runCheckJob",
+      "x": 144,
+      "y": 192,
+      "w": 258,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowCiAndPhysical::CheckModelInCiFlow::ciPipeline::passTheChange",
+      "x": 189,
+      "y": 1054,
+      "w": 167,
+      "h": 68,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowCiAndPhysical::CheckModelInCiFlow::ciPipeline::failTheChange",
+      "x": 156,
+      "y": 1162,
+      "w": 233,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowCiAndPhysical::CheckModelInCiFlow::cli::runCheck",
+      "x": 565,
+      "y": 168,
+      "w": 259,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowCiAndPhysical::CheckModelInCiFlow::cli::chooseProject",
+      "x": 556,
+      "y": 340,
+      "w": 277,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowCiAndPhysical::CheckModelInCiFlow::cli::readProjectFiles",
+      "x": 559,
+      "y": 528,
+      "w": 272,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowCiAndPhysical::CheckModelInCiFlow::cli::printProblems",
+      "x": 568,
+      "y": 866,
+      "w": 254,
+      "h": 148,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckModelInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "ciPipeline.runCheckJob"
+        ]
+      },
+      "source": "n13",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 254
+        },
+        {
+          "x": 164,
+          "y": 254
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckModelInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "exitCode",
+          "ciPipeline.passTheChange"
+        ]
+      },
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 695,
+          "y": 1108
+        },
+        {
+          "x": 376,
+          "y": 1108
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckModelInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "exitCode",
+          "ciPipeline.failTheChange"
+        ]
+      },
+      "source": "n2",
+      "target": "n5",
+      "points": [
+        {
+          "x": 735,
+          "y": 1108
+        },
+        {
+          "x": 756,
+          "y": 1108
+        },
+        {
+          "x": 756,
+          "y": 1204
+        },
+        {
+          "x": 409,
+          "y": 1204
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckModelInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "ciPipeline.passTheChange",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n14",
+      "points": [
+        {
+          "x": 209,
+          "y": 1124
+        },
+        {
+          "x": 53,
+          "y": 1124
+        },
+        {
+          "x": 53,
+          "y": 1211
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckModelInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "ciPipeline.failTheChange",
+          "done"
+        ]
+      },
+      "source": "n5",
+      "target": "n14",
+      "points": [
+        {
+          "x": 176,
+          "y": 1224
+        },
+        {
+          "x": 66,
+          "y": 1224
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowCiAndPhysical::CheckModelInCiFlow::runCommand",
+      "source": "n3",
+      "target": "n6",
+      "points": [
+        {
+          "x": 422,
+          "y": 254
+        },
+        {
+          "x": 585,
+          "y": 254
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckModelInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "cli.runCheck",
+          "cli.chooseProject"
+        ]
+      },
+      "source": "n6",
+      "target": "n7",
+      "points": [
+        {
+          "x": 714.5,
+          "y": 320
+        },
+        {
+          "x": 714.5,
+          "y": 360
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckModelInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "cli.chooseProject",
+          "cli.readProjectFiles"
+        ]
+      },
+      "source": "n7",
+      "target": "n8",
+      "points": [
+        {
+          "x": 714.5,
+          "y": 508
+        },
+        {
+          "x": 714.5,
+          "y": 548
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "FlowCiAndPhysical::CheckModelInCiFlow::askProblems",
+      "source": "n8",
+      "target": "n10",
+      "points": [
+        {
+          "x": 851,
+          "y": 611
+        },
+        {
+          "x": 1002,
+          "y": 611
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckModelInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "rustCore.listProblems",
+          "rustCore.listFormatDrift"
+        ]
+      },
+      "source": "n10",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1118.5,
+          "y": 666
+        },
+        {
+          "x": 1118.5,
+          "y": 714
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckModelInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "rustCore.listFormatDrift",
+          "rustCore.keepIdFileInStep"
+        ]
+      },
+      "source": "n11",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1118.5,
+          "y": 846
+        },
+        {
+          "x": 1118.5,
+          "y": 897
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "FlowCiAndPhysical::CheckModelInCiFlow::problemList",
+      "source": "n12",
+      "target": "n9",
+      "points": [
+        {
+          "x": 990,
+          "y": 960
+        },
+        {
+          "x": 842,
+          "y": 960
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckModelInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "cli.printProblems",
+          "exitCode"
+        ]
+      },
+      "source": "n9",
+      "target": "n2",
+      "points": [
+        {
+          "x": 714.5,
+          "y": 1034
+        },
+        {
+          "x": 714.5,
+          "y": 1088
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "Any build pipeline checks a model project without an editor and fails the change when the model has problems.",
+    "title": "Flow: Check model in CI"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

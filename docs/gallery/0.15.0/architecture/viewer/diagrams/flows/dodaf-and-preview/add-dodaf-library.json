@@ -1,0 +1,643 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 222
+    },
+    {
+     "x": 148,
+     "y": 222
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "modelChanged : LspReply",
+   "points": [
+    {
+     "x": 933,
+     "y": 539
+    },
+    {
+     "x": 785,
+     "y": 539
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "libraryFiles : ScreenUpdate",
+   "points": [
+    {
+     "x": 534,
+     "y": 539
+    },
+    {
+     "x": 403,
+     "y": 539
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e12",
+   "points": [
+    {
+     "x": 150,
+     "y": 539
+    },
+    {
+     "x": 66,
+     "y": 539
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "addCommand : UserAction",
+   "points": [
+    {
+     "x": 404,
+     "y": 222
+    },
+    {
+     "x": 530,
+     "y": 222
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 659,
+     "y": 272
+    },
+    {
+     "x": 659,
+     "y": 358
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "label": "[copyIsMissing]",
+   "points": [
+    {
+     "x": 679,
+     "y": 378
+    },
+    {
+     "x": 937,
+     "y": 378
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 639,
+     "y": 378
+    },
+    {
+     "x": 277,
+     "y": 378
+    },
+    {
+     "x": 277,
+     "y": 489
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e8",
+   "label": "filesToRead : CoreRequest",
+   "points": [
+    {
+     "x": 1190,
+     "y": 378
+    },
+    {
+     "x": 1314,
+     "y": 378
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "newFiles : CoreResult",
+   "points": [
+    {
+     "x": 1437,
+     "y": 444
+    },
+    {
+     "x": 1437,
+     "y": 539
+    },
+    {
+     "x": 1193,
+     "y": 539
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n8"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler adds the DoDAF annotation library to the workspace (SysML: Add DoDAF Library) so that elements can be tagged with the DoDAF stereotypes; a copy that is already there is left as it is.",
+  "title": "Flow: Add DoDAF library"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension copies the library files into the workspace, or the chosen project, without replacing a copy; the server reads the new files so that completion and checks know the DoDAF names.",
+   "geometry": {
+    "h": 618,
+    "w": 1608,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "AddDodafLibraryFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension copies the library files into the workspace, or the chosen project, without replacing a copy; the server reads the new files so that completion and checks know the DoDAF names.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "AddDodafLibraryFlow",
+    "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 192
+   },
+   "id": "n10",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 506
+   },
+   "id": "n11",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 619,
+    "y": 338
+   },
+   "id": "n2",
+   "label": "libraryIsThere",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "libraryIsThere",
+    "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::libraryIsThere"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler runs SysML: Add DoDAF Library, and picks the project when there are several.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 128,
+    "y": 152
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "runAdd",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::AddDodafLibraryFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler runs SysML: Add DoDAF Library, and picks the project when there are several.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "runAdd",
+    "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::modeler::runAdd"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the library files in the folder and the DoDAF names in completion; when the copy was already there, a message says so.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 130,
+    "y": 469
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "seeLibrary",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::AddDodafLibraryFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the library files in the folder and the DoDAF names in completion; when the copy was already there, a message says so.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeLibrary",
+    "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::modeler::seeLibrary"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension copies the bundled DoDAF library into the workspace, or into the chosen project, without replacing an existing copy.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 510,
+    "y": 152
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "addLibrary : AddDodafLibrary",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::AddDodafLibraryFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension copies the bundled DoDAF library into the workspace, or into the chosen project, without replacing an existing copy.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "addLibrary",
+    "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::host::addLibrary",
+    "type": "FnExtensionHost::Generation::AddDodafLibrary"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension takes the library into its copy of the model.",
+   "geometry": {
+    "h": 110,
+    "w": 251,
+    "x": 514,
+    "y": 464
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "copyModel : MirrorServerModel",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::AddDodafLibraryFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension takes the library into its copy of the model.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "copyModel",
+    "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::host::copyModel",
+    "type": "FnExtensionHost::Mirror::MirrorServerModel"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server takes the event for the new files.",
+   "geometry": {
+    "h": 94,
+    "w": 253,
+    "x": 917,
+    "y": 311
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "takeFileEvent : WatchWorkspaceFiles",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::AddDodafLibraryFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server takes the event for the new files.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takeFileEvent",
+    "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::server::takeFileEvent",
+    "type": "FnLanguageServer::Serving::WatchWorkspaceFiles"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server tells the client which documents are new.",
+   "geometry": {
+    "h": 110,
+    "w": 260,
+    "x": 913,
+    "y": 464
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "announceModel : AnnounceModelChange",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::AddDodafLibraryFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server tells the client which documents are new.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "announceModel",
+    "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::server::announceModel",
+    "type": "FnLanguageServer::Serving::AnnounceModelChange"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core parses the new files and indexes their elements.",
+   "geometry": {
+    "h": 132,
+    "w": 245,
+    "x": 1294,
+    "y": 292
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "readNewFiles : UpdateDocument",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDodafAndPreview::AddDodafLibraryFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core parses the new files and indexes their elements.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readNewFiles",
+    "qualifiedName": "FlowDodafAndPreview::AddDodafLibraryFlow::core::readNewFiles",
+    "type": "FnRustCore::Indexing::UpdateDocument"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:modelDocuments",
+   "inherited": {
+    "from": "FnExtensionHost::Mirror::MirrorServerModel"
+   },
+   "label": "modelDocuments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Mirror::MirrorServerModel::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelDocuments",
+    "qualifiedName": "FnExtensionHost::Mirror::MirrorServerModel::modelDocuments",
+    "type": "ModelDocuments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in modelDocuments : ModelDocuments (inherited from MirrorServerModel)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:lspMessage",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::WatchWorkspaceFiles"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::WatchWorkspaceFiles::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnLanguageServer::Serving::WatchWorkspaceFiles::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspMessage : LspMessage (inherited from WatchWorkspaceFiles)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:lspReply",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::AnnounceModelChange"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::AnnounceModelChange::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnLanguageServer::Serving::AnnounceModelChange::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspReply : LspReply (inherited from AnnounceModelChange)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:sourceText",
+   "inherited": {
+    "from": "FnRustCore::Indexing::UpdateDocument"
+   },
+   "label": "sourceText",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Indexing::UpdateDocument::sourceText",
+    "type": "SourceText"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "sourceText",
+    "qualifiedName": "FnRustCore::Indexing::UpdateDocument::sourceText",
+    "type": "SourceText"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in sourceText : SourceText (inherited from UpdateDocument)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:documentsToCheck",
+   "inherited": {
+    "from": "FnRustCore::Indexing::UpdateDocument"
+   },
+   "label": "documentsToCheck",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Indexing::UpdateDocument::documentsToCheck",
+    "type": "DocumentsToCheck"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "documentsToCheck",
+    "qualifiedName": "FnRustCore::Indexing::UpdateDocument::documentsToCheck",
+    "type": "DocumentsToCheck"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out documentsToCheck : DocumentsToCheck (inherited from UpdateDocument)"
+  }
+ ],
+ "root": "FlowDodafAndPreview::AddDodafLibraryFlow",
+ "swimlanes": true
+}

@@ -11,8 +11,8 @@
       "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow",
       "x": 20,
       "y": 20,
-      "w": 1208,
-      "h": 650
+      "w": 1215,
+      "h": 790
     },
     {
       "id": "n10",
@@ -22,7 +22,7 @@
         "ends": []
       },
       "x": 23,
-      "y": 192,
+      "y": 208,
       "w": 20,
       "h": 20,
       "parent": "n1"
@@ -35,16 +35,43 @@
         "ends": []
       },
       "x": 20,
-      "y": 538,
+      "y": 541,
       "w": 26,
       "h": 26,
       "parent": "n1"
     },
     {
+      "id": "n12",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::pickedParent",
+      "x": 238,
+      "y": 534,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::modeler::chooseParent",
+      "x": 136,
+      "y": 388,
+      "w": 245,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::host::askWhichParent",
+      "x": 884,
+      "y": 388,
+      "w": 252,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
       "id": "n2",
       "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::hasParent",
-      "x": 987,
-      "y": 292,
+      "x": 990,
+      "y": 308,
       "w": 40,
       "h": 40,
       "parent": "n1"
@@ -53,16 +80,16 @@
       "id": "n3",
       "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::modeler::pressGoUp",
       "x": 128,
-      "y": 152,
+      "y": 176,
       "w": 260,
-      "h": 100,
+      "h": 84,
       "parent": "n1"
     },
     {
       "id": "n4",
       "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::modeler::seeResult",
       "x": 133,
-      "y": 501,
+      "y": 641,
       "w": 250,
       "h": 100,
       "parent": "n1"
@@ -71,7 +98,7 @@
       "id": "n5",
       "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::page::sendGoUp",
       "x": 537,
-      "y": 155,
+      "y": 171,
       "w": 191,
       "h": 94,
       "parent": "n1"
@@ -80,7 +107,7 @@
       "id": "n6",
       "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::page::showPath",
       "x": 518,
-      "y": 504,
+      "y": 644,
       "w": 229,
       "h": 94,
       "parent": "n1"
@@ -88,17 +115,17 @@
     {
       "id": "n7",
       "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::host::findParent",
-      "x": 885,
-      "y": 152,
-      "w": 244,
+      "x": 881,
+      "y": 168,
+      "w": 258,
       "h": 100,
       "parent": "n1"
     },
     {
       "id": "n8",
       "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::host::openParent",
-      "x": 886,
-      "y": 372,
+      "x": 890,
+      "y": 512,
       "w": 241,
       "h": 84,
       "parent": "n1"
@@ -106,8 +133,8 @@
     {
       "id": "n9",
       "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::host::sendPath",
-      "x": 881,
-      "y": 496,
+      "x": 885,
+      "y": 636,
       "w": 251,
       "h": 110,
       "parent": "n1"
@@ -129,11 +156,11 @@
       "points": [
         {
           "x": 63,
-          "y": 222
+          "y": 238
         },
         {
           "x": 148,
-          "y": 222
+          "y": 238
         }
       ]
     },
@@ -145,11 +172,11 @@
       "points": [
         {
           "x": 538,
-          "y": 571
+          "y": 711
         },
         {
           "x": 403,
-          "y": 571
+          "y": 711
         }
       ]
     },
@@ -168,11 +195,152 @@
       "points": [
         {
           "x": 153,
-          "y": 571
+          "y": 736
+        },
+        {
+          "x": 53,
+          "y": 736
+        },
+        {
+          "x": 53,
+          "y": 587
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+        "kind": "succession",
+        "ends": [
+          "host.openParent"
+        ],
+        "index": 0
+      },
+      "source": "n2",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1050,
+          "y": 348
+        },
+        {
+          "x": 1172,
+          "y": 348
+        },
+        {
+          "x": 1172,
+          "y": 548
+        },
+        {
+          "x": 1151,
+          "y": 548
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+        "kind": "succession",
+        "ends": [
+          "host.openParent"
+        ],
+        "index": 1
+      },
+      "source": "n12",
+      "target": "n8",
+      "points": [
+        {
+          "x": 298,
+          "y": 574
+        },
+        {
+          "x": 910,
+          "y": 574
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+        "kind": "succession",
+        "ends": [
+          "done"
+        ]
+      },
+      "source": "n12",
+      "target": "n11",
+      "points": [
+        {
+          "x": 258,
+          "y": 574
         },
         {
           "x": 66,
-          "y": 571
+          "y": 574
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.chooseParent",
+          "pickedParent"
+        ]
+      },
+      "source": "n13",
+      "target": "n12",
+      "points": [
+        {
+          "x": 278,
+          "y": 492
+        },
+        {
+          "x": 278,
+          "y": 554
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow",
+        "kind": "succession",
+        "ends": [
+          "host.askWhichParent"
+        ]
+      },
+      "source": "n2",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1030,
+          "y": 368
+        },
+        {
+          "x": 1030,
+          "y": 408
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "ref": "FlowDiagramAuthoring::GoUpFromInsideFlow::parentList",
+      "source": "n14",
+      "target": "n13",
+      "points": [
+        {
+          "x": 904,
+          "y": 450
+        },
+        {
+          "x": 401,
+          "y": 450
         }
       ]
     },
@@ -184,11 +352,11 @@
       "points": [
         {
           "x": 408,
-          "y": 222
+          "y": 238
         },
         {
           "x": 557,
-          "y": 222
+          "y": 238
         }
       ]
     },
@@ -200,11 +368,11 @@
       "points": [
         {
           "x": 748,
-          "y": 222
+          "y": 238
         },
         {
-          "x": 905,
-          "y": 222
+          "x": 901,
+          "y": 238
         }
       ]
     },
@@ -222,38 +390,12 @@
       "target": "n2",
       "points": [
         {
-          "x": 1026.5,
-          "y": 272
+          "x": 1030,
+          "y": 288
         },
         {
-          "x": 1026.5,
-          "y": 312
-        }
-      ]
-    },
-    {
-      "id": "e5",
-      "locator": {
-        "owner": "FlowDiagramAuthoring::GoUpFromInsideFlow",
-        "kind": "succession",
-        "ends": [
-          "host.openParent"
-        ]
-      },
-      "source": "n2",
-      "target": "n8",
-      "points": [
-        {
-          "x": 1047,
-          "y": 332
-        },
-        {
-          "x": 1068,
-          "y": 332
-        },
-        {
-          "x": 1068,
-          "y": 392
+          "x": 1030,
+          "y": 328
         }
       ]
     },
@@ -270,20 +412,20 @@
       "target": "n4",
       "points": [
         {
-          "x": 1007,
-          "y": 332
+          "x": 1010,
+          "y": 348
         },
         {
-          "x": 420,
-          "y": 332
+          "x": 137,
+          "y": 348
         },
         {
-          "x": 420,
-          "y": 540
+          "x": 137,
+          "y": 711
         },
         {
-          "x": 403,
-          "y": 540
+          "x": 153,
+          "y": 711
         }
       ]
     },
@@ -301,12 +443,12 @@
       "target": "n9",
       "points": [
         {
-          "x": 1026.5,
-          "y": 476
+          "x": 1030,
+          "y": 616
         },
         {
-          "x": 1026.5,
-          "y": 516
+          "x": 1030,
+          "y": 656
         }
       ]
     },
@@ -317,12 +459,12 @@
       "target": "n6",
       "points": [
         {
-          "x": 901,
-          "y": 571
+          "x": 905,
+          "y": 711
         },
         {
           "x": 767,
-          "y": 571
+          "y": 711
         }
       ]
     }

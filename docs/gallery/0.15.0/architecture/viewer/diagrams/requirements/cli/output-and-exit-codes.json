@@ -1,0 +1,794 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 314
+    },
+    {
+     "x": 471,
+     "y": 314
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 574
+    },
+    {
+     "x": 472,
+     "y": 574
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1005,
+     "y": 454
+    },
+    {
+     "x": 1327,
+     "y": 454
+    },
+    {
+     "x": 1327,
+     "y": 381
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1005,
+     "y": 314
+    },
+    {
+     "x": 1197,
+     "y": 314
+    }
+   ],
+   "resolved": true,
+   "source": "n19",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1003,
+     "y": 194
+    },
+    {
+     "x": 1323,
+     "y": 194
+    },
+    {
+     "x": 1323,
+     "y": 129
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e17",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1003,
+     "y": 49
+    },
+    {
+     "x": 1195,
+     "y": 49
+    }
+   ],
+   "resolved": true,
+   "source": "n17",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 425
+    },
+    {
+     "x": 600,
+     "y": 425
+    },
+    {
+     "x": 600,
+     "y": 381
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 594
+    },
+    {
+     "x": 316,
+     "y": 594
+    },
+    {
+     "x": 316,
+     "y": 714
+    },
+    {
+     "x": 472,
+     "y": 714
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 634
+    },
+    {
+     "x": 296,
+     "y": 634
+    },
+    {
+     "x": 296,
+     "y": 977
+    },
+    {
+     "x": 472,
+     "y": 977
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 1011
+    },
+    {
+     "x": 472,
+     "y": 1011
+    }
+   ],
+   "resolved": true,
+   "source": "n18",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 614
+    },
+    {
+     "x": 306,
+     "y": 614
+    },
+    {
+     "x": 306,
+     "y": 854
+    },
+    {
+     "x": 472,
+     "y": 854
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 70
+    },
+    {
+     "x": 465,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 181
+    },
+    {
+     "x": 595,
+     "y": 181
+    },
+    {
+     "x": 595,
+     "y": 137
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about output and exit codes (cli), and which parts do it?\nCLI: The `sysml` command line: parse, validate, edit, query and tool commands that work with or without a running server.",
+  "title": "CLI: output and exit codes"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "check, the problem list after writing text, and fmt, which formats the project's own files. Its error helpers are shared by the other command groups.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 750,
+    "y": 404
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "CheckAndFormat",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "check, the problem list after writing text, and fmt, which formats the project's own files. Its error helpers are shared by the other command groups.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "CheckAndFormat",
+    "qualifiedName": "CliStructure::CheckAndFormat"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The sysml command line: the same model operations as the editor, for scripts, CI and agents, with a JSON envelope and fixed exit codes.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 23,
+    "y": 264
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "Cli",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The sysml command line: the same model operations as the editor, for scripts, CI and agents, with a JSON envelope and fixed exit codes.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Cli",
+    "qualifiedName": "CliStructure::Cli"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 554
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "Dispatch",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Dispatch",
+    "qualifiedName": "CliStructure::Dispatch"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "create, rename, delete, set, relate and tool, each composed from one agent tool, plus query, index and apply. They send the call to a running server when there is one, so the edit sees unsaved text, and otherwise plan and write on disk.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 747,
+    "y": 144
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "ModelVerbs",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "create, rename, delete, set, relate and tool, each composed from one agent tool, plus query, index and apply. They send the call to a running server when there is one, so the edit sees unsaved text, and otherwise plan and write on disk.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelVerbs",
+    "qualifiedName": "CliStructure::ModelVerbs"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Installs the agent skills embedded in the binary into the user or project skills folder (sysml skills), and plans the write of the skill sysml-planning to the repository of the project, which is the init of the extension planning (crate sysml-planning).",
+   "geometry": {
+    "h": 84,
+    "w": 233,
+    "x": 40,
+    "y": 160
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "SkillsInstall",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Installs the agent skills embedded in the binary into the user or project skills folder (sysml skills), and plans the write of the skill sysml-planning to the repository of the project, which is the init of the extension planning (crate sysml-planning).",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SkillsInstall",
+    "qualifiedName": "CliStructure::SkillsInstall"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Produces the model/documents answer for a folder without a running server.",
+   "geometry": {
+    "h": 84,
+    "w": 259,
+    "x": 20,
+    "y": 404
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "DocumentsSnapshot",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Produces the model/documents answer for a folder without a running server.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DocumentsSnapshot",
+    "qualifiedName": "LanguageServerStructure::DocumentsSnapshot"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The sysml mcp command, written in Rust: it answers an agent on standard input as an MCP server, sends tool calls to the live language server over its socket or runs them on the files, writes the entry for itself into the agent configuration and shows whether a server is live. The command line verbs use its socket calls to reach a running server.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "SysmlMcpCommand",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The sysml mcp command, written in Rust: it answers an agent on standard input as an MCP server, sends tool calls to the live language server over its socket or runs them on the files, writes the entry for itself into the agent configuration and shows whether a server is live. The command line verbs use its socket calls to reach a running server.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SysmlMcpCommand",
+    "qualifiedName": "McpServerStructure::SysmlMcpCommand"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Runs many tool operations as one all-or-nothing transaction over one snapshot.",
+   "geometry": {
+    "h": 84,
+    "w": 258,
+    "x": 745,
+    "y": 20
+   },
+   "id": "n17",
+   "keyword": "«part def»",
+   "label": "BatchApply",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Runs many tool operations as one all-or-nothing transaction over one snapshot.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "BatchApply",
+    "qualifiedName": "RustCoreEditStructure::BatchApply"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The crate root: the list of its public modules and the small shared types for a position, a severity and a diagnostic.",
+   "geometry": {
+    "h": 100,
+    "w": 249,
+    "x": 31,
+    "y": 961
+   },
+   "id": "n18",
+   "keyword": "«part def»",
+   "label": "Facade",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The crate root: the list of its public modules and the small shared types for a position, a severity and a diagnostic.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Facade",
+    "qualifiedName": "RustCoreEditStructure::Facade"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Builds the one problem list an author reads after writing text: validation, the rule that a usage must not change an inherited feature, duplicate and shadowed names across files, DoDAF plan gaps, rename hints and layout drift, each problem with a fix hint.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 748,
+    "y": 264
+   },
+   "id": "n19",
+   "keyword": "«part def»",
+   "label": "CheckReport",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Builds the one problem list an author reads after writing text: validation, the rule that a usage must not change an inherited feature, duplicate and shadowed names across files, DoDAF plan gaps, rename hints and layout drift, each problem with a fix hint.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "CheckReport",
+    "qualifiedName": "RustCoreStructure::CheckReport"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The `sysml` CLI SHALL provide `parse`, `validate`, `check`, `apply`, `create`, `fmt` (alias `format`), `index`, `query`, `rename`, `delete`, `set`, `relate`, `tool`, `diagram check`, `diagram migrate`, `diagrams`, `physical`, `model`, `server`, `mcp`, `skills` and the project commands `init`, `add`, `remove`, `lock`, `sync`, `tree`, `export`, `import` and `project check`, built on the same core as the language server, and SHALL run without VS Code.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 471,
+    "y": 281
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<CLI-01> CLICommands",
+   "props": {
+    "documentation": "The `sysml` CLI SHALL provide `parse`, `validate`, `check`, `apply`, `create`, `fmt` (alias `format`), `index`, `query`, `rename`, `delete`, `set`, `relate`, `tool`, `diagram check`, `diagram migrate`, `diagrams`, `physical`, `model`, `server`, `mcp`, `skills` and the project commands `init`, `add`, `remove`, `lock`, `sync`, `tree`, `export`, `import` and `project check`, built on the same core as the language server, and SHALL run without VS Code.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CLICommands",
+    "qualifiedName": "ReqCli::CliCapability::CLICommands",
+    "shortName": "CLI-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "With `--format json` each command SHALL print exactly one JSON object on stdout that validates against the CLI schema, and SHALL print logs only to stderr.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 472,
+    "y": 664
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<CLI-02> MachineReadableOutput",
+   "props": {
+    "documentation": "With `--format json` each command SHALL print exactly one JSON object on stdout that validates against the CLI schema, and SHALL print logs only to stderr.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "MachineReadableOutput",
+    "qualifiedName": "ReqCli::CliCapability::MachineReadableOutput",
+    "shortName": "CLI-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Every diagnostic SHALL carry file, range, severity, code and message, with 0-based line and character positions.",
+   "geometry": {
+    "h": 100,
+    "w": 244,
+    "x": 472,
+    "y": 944
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<CLI-03> DiagnosticObject",
+   "props": {
+    "documentation": "Every diagnostic SHALL carry file, range, severity, code and message, with 0-based line and character positions.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagnosticObject",
+    "qualifiedName": "ReqCli::CliCapability::DiagnosticObject",
+    "shortName": "CLI-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The CLI SHALL exit 0 on success, 1 when diagnostics reach the `--fail-on` severity, 2 on a usage error, 3 on an IO or internal error and 4 when a required server is unavailable.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 472,
+    "y": 804
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<CLI-04> ExitCodes",
+   "props": {
+    "documentation": "The CLI SHALL exit 0 on success, 1 when diagnostics reach the `--fail-on` severity, 2 on a usage error, 3 on an IO or internal error and 4 when a required server is unavailable.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ExitCodes",
+    "qualifiedName": "ReqCli::CliCapability::ExitCodes",
+    "shortName": "CLI-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml mcp` SHALL run the MCP server on stdio, `sysml mcp install` SHALL register it with the agent configuration and `sysml mcp status` SHALL list the live servers. `sysml skills` SHALL install the bundled skills into `~/.claude/skills`, into `./.claude/skills` with `-p` (`--local`) or into the folder of `-d`, and SHALL overwrite a skill that differs only with `-f`.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 465,
+    "y": 37
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<CLI-05> MCPAndSkillsCommands",
+   "props": {
+    "documentation": "`sysml mcp` SHALL run the MCP server on stdio, `sysml mcp install` SHALL register it with the agent configuration and `sysml mcp status` SHALL list the live servers. `sysml skills` SHALL install the bundled skills into `~/.claude/skills`, into `./.claude/skills` with `-p` (`--local`) or into the folder of `-d`, and SHALL overwrite a skill that differs only with `-f`.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "MCPAndSkillsCommands",
+    "qualifiedName": "ReqCli::CliCapability::MCPAndSkillsCommands",
+    "shortName": "CLI-05"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Every command and subcommand's `-h`/`--help` output SHALL end with an `Examples` section of two or three runnable examples, in the style of the Azure CLI. Each example has a one-line description followed by the command. Examples SHALL use only the documented flags and SHALL include at least one `--format json` example where the command produces data. The examples SHALL also be published in the CLI schema, so agents can read them without running the CLI.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 472,
+    "y": 524
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<CLI-10> HelpWithExamples",
+   "props": {
+    "documentation": "Every command and subcommand's `-h`/`--help` output SHALL end with an `Examples` section of two or three runnable examples, in the style of the Azure CLI. Each example has a one-line description followed by the command. Examples SHALL use only the documented flags and SHALL include at least one `--format json` example where the command produces data. The examples SHALL also be published in the CLI schema, so agents can read them without running the CLI.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "HelpWithExamples",
+    "qualifiedName": "ReqCli::CliCapability::HelpWithExamples",
+    "shortName": "CLI-10"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The `sysml` CLI SHALL provide `check [files...] [--dodaf] [--strict] [--format json|text]` that parses, resolves and runs the semantic rules, prints one problem list with file:line:col, code, message and fix hint, and exits 0 with no errors, 1 with errors (with `--strict` also with warnings), 2 on a usage error, 3 on an I/O error.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 1197,
+    "y": 281
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<CLI-11> CheckCommand",
+   "props": {
+    "documentation": "The `sysml` CLI SHALL provide `check [files...] [--dodaf] [--strict] [--format json|text]` that parses, resolves and runs the semantic rules, prints one problem list with file:line:col, code, message and fix hint, and exits 0 with no errors, 1 with errors (with `--strict` also with warnings), 2 on a usage error, 3 on an I/O error.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CheckCommand",
+    "qualifiedName": "ReqCli::CliCapability::CheckCommand",
+    "shortName": "CLI-11"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The `sysml` CLI SHALL provide `apply --ops <file.json|->` running tool operations in one transaction, through the live workspace server when there is one (`--pid`, `--prefer-dev`).",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 1195,
+    "y": 29
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<CLI-12> ApplyCommand",
+   "props": {
+    "documentation": "The `sysml` CLI SHALL provide `apply --ops <file.json|->` running tool operations in one transaction, through the live workspace server when there is one (`--pid`, `--prefer-dev`).",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ApplyCommand",
+    "qualifiedName": "ReqCli::CliCapability::ApplyCommand",
+    "shortName": "CLI-12"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqCli::CliCapability"
+}

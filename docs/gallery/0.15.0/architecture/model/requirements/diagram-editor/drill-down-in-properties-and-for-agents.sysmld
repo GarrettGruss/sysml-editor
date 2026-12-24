@@ -1,0 +1,445 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDiagramEditor::DiagramEditorCapability::ConnectedToAndFlowsInProperties",
+  "sources": [
+    "logical/requirements/diagram-editor.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/markdown-preview.sysml",
+    "logical/structure/mcp-server.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::ConnectedToAndFlowsInProperties",
+      "x": 472,
+      "y": 431,
+      "w": 290,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::DrillDownStateForAgents",
+      "x": 472,
+      "y": 280,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::FollowAConnection",
+      "x": 472,
+      "y": 851,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::OutsideConnectionsOfTheWholeDiagram",
+      "x": 472,
+      "y": 711,
+      "w": 323,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::WhatIsInsideInProperties",
+      "x": 472,
+      "y": 571,
+      "w": 251,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "DiagramWebviewStructure::PaletteAndProperties",
+      "x": 23,
+      "y": 538,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ExtensionHostDiagramStructure::DiagramEditorPanel",
+      "x": 20,
+      "y": 868,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ExtensionHostDiagramStructure::DiagramState",
+      "x": 20,
+      "y": 728,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "MarkdownPreviewStructure::PreviewScript",
+      "x": 20,
+      "y": 20,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "McpServerStructure::AgentTools",
+      "x": 20,
+      "y": 140,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "McpServerStructure::EditorUiDriver",
+      "x": 24,
+      "y": 311,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::DrillDownForAgents",
+      "x": 472,
+      "y": 140,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::DrillDownInTheMarkdownPreview",
+      "x": 470,
+      "y": 20,
+      "w": 279,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::ConnectedToAndFlowsInProperties",
+          "DiagramWebviewStructure::PaletteAndProperties"
+        ]
+      },
+      "source": "n2",
+      "target": "n1",
+      "points": [
+        {
+          "x": 152,
+          "y": 538
+        },
+        {
+          "x": 152,
+          "y": 469
+        },
+        {
+          "x": 472,
+          "y": 469
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::OutsideConnectionsOfTheWholeDiagram",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n4",
+      "target": "n12",
+      "points": [
+        {
+          "x": 280,
+          "y": 792
+        },
+        {
+          "x": 472,
+          "y": 792
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::WhatIsInsideInProperties",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n4",
+      "target": "n13",
+      "points": [
+        {
+          "x": 280,
+          "y": 774
+        },
+        {
+          "x": 310,
+          "y": 774
+        },
+        {
+          "x": 310,
+          "y": 638
+        },
+        {
+          "x": 472,
+          "y": 638
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::WhatIsInsideInProperties",
+          "DiagramWebviewStructure::PaletteAndProperties"
+        ]
+      },
+      "source": "n2",
+      "target": "n13",
+      "points": [
+        {
+          "x": 280,
+          "y": 604
+        },
+        {
+          "x": 472,
+          "y": 604
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::ConnectedToAndFlowsInProperties",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n4",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 754
+        },
+        {
+          "x": 300,
+          "y": 754
+        },
+        {
+          "x": 300,
+          "y": 498
+        },
+        {
+          "x": 472,
+          "y": 498
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DrillDownForAgents",
+          "McpServerStructure::AgentTools"
+        ]
+      },
+      "source": "n6",
+      "target": "n8",
+      "points": [
+        {
+          "x": 280,
+          "y": 173
+        },
+        {
+          "x": 472,
+          "y": 173
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DrillDownForAgents",
+          "McpServerStructure::EditorUiDriver"
+        ]
+      },
+      "source": "n7",
+      "target": "n8",
+      "points": [
+        {
+          "x": 280,
+          "y": 344
+        },
+        {
+          "x": 296,
+          "y": 344
+        },
+        {
+          "x": 296,
+          "y": 215
+        },
+        {
+          "x": 472,
+          "y": 215
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DrillDownInTheMarkdownPreview",
+          "MarkdownPreviewStructure::PreviewScript"
+        ]
+      },
+      "source": "n5",
+      "target": "n9",
+      "points": [
+        {
+          "x": 278,
+          "y": 70
+        },
+        {
+          "x": 470,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DrillDownStateForAgents",
+          "McpServerStructure::EditorUiDriver"
+        ]
+      },
+      "source": "n7",
+      "target": "n10",
+      "points": [
+        {
+          "x": 280,
+          "y": 363
+        },
+        {
+          "x": 472,
+          "y": 363
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DrillDownStateForAgents",
+          "McpServerStructure::AgentTools"
+        ]
+      },
+      "source": "n6",
+      "target": "n10",
+      "points": [
+        {
+          "x": 280,
+          "y": 224
+        },
+        {
+          "x": 310,
+          "y": 224
+        },
+        {
+          "x": 310,
+          "y": 296
+        },
+        {
+          "x": 472,
+          "y": 296
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::FollowAConnection",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n4",
+      "target": "n11",
+      "points": [
+        {
+          "x": 280,
+          "y": 814
+        },
+        {
+          "x": 412,
+          "y": 814
+        },
+        {
+          "x": 412,
+          "y": 884
+        },
+        {
+          "x": 472,
+          "y": 884
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::FollowAConnection",
+          "ExtensionHostDiagramStructure::DiagramEditorPanel"
+        ]
+      },
+      "source": "n3",
+      "target": "n11",
+      "points": [
+        {
+          "x": 280,
+          "y": 918
+        },
+        {
+          "x": 472,
+          "y": 918
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about drill-down in properties and for agents (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+    "title": "Diagram editor: drill-down in properties and for agents"
+  }
+}

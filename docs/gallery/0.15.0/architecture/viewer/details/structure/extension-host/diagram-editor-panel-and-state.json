@@ -1,0 +1,210 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "panelStateCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramEditorPanel : DiagramEditorPanel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramState : DiagramState"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "panelViewModelCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramEditorPanel : DiagramEditorPanel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramViewModel : DiagramViewModel"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "stateViewModelCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramState : DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramViewModel : DiagramViewModel"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "interface",
+  "name": "panelNavigationCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramEditorPanel : DiagramEditorPanel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramNavigation : DiagramNavigation"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "interface",
+  "name": "navigationStateCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramNavigation : DiagramNavigation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramState : DiagramState"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "interface",
+  "name": "panelFileIoCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramEditorPanel : DiagramEditorPanel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramFileIo : DiagramFileIo"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The host side of the diagram editor: the custom editor for diagram files and its commands, the state of each open diagram, the view model sent to the page, the tools for agents and the diagram lint.",
+  "kind": "part def",
+  "name": "DiagramEditor",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "diagramEditorPanel",
+  "owner": "ExtensionHostDiagramStructure::DiagramEditor",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramEditorPanel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramFileIo : DiagramFileIo"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramNavigation : DiagramNavigation"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramState : DiagramState"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramViewModel : DiagramViewModel"
+   }
+  ],
+  "type": "DiagramEditorPanel"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "diagramFileIo",
+  "owner": "ExtensionHostDiagramStructure::DiagramEditor",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramFileIo",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramEditorPanel : DiagramEditorPanel"
+   }
+  ],
+  "type": "DiagramFileIo"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "diagramNavigation",
+  "owner": "ExtensionHostDiagramStructure::DiagramEditor",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramNavigation",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramEditorPanel : DiagramEditorPanel"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramState : DiagramState"
+   }
+  ],
+  "type": "DiagramNavigation"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "diagramState",
+  "owner": "ExtensionHostDiagramStructure::DiagramEditor",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramState",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramEditorPanel : DiagramEditorPanel"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramNavigation : DiagramNavigation"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramViewModel : DiagramViewModel"
+   }
+  ],
+  "type": "DiagramState"
+ },
+ "n6": {
+  "kind": "part",
+  "name": "diagramViewModel",
+  "owner": "ExtensionHostDiagramStructure::DiagramEditor",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramViewModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramEditorPanel : DiagramEditorPanel"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramState : DiagramState"
+   }
+  ],
+  "type": "DiagramViewModel"
+ }
+}

@@ -11,7 +11,7 @@ import type { DiagramFiles } from "../diagram/commands.js";
 import { parseDiagram } from "../shared/diagram-format.js";
 import { forceOnText } from "../diagram/session.js";
 import { workspaceSourceMapper } from "../diagram/source-mapper.js";
-import { writeDiagramFile } from "../diagram/write-uri.js";
+import { writeExistingDiagramFile } from "../diagram/write-uri.js";
 import { uriKey } from "../uri-key.js";
 import type { ModelReader } from "../shared/model/reader.js";
 import type { DiagramChange } from "./diagram-changes.js";
@@ -255,7 +255,7 @@ export class VsCodeModelHost implements ModelHost {
     if (now === undefined) return "gone";
     if (now !== text) {
       if (now !== expect) return "changed";
-      await writeDiagramFile(u, encoder.encode(text));
+      if (!(await writeExistingDiagramFile(u, encoder.encode(text)))) return "gone";
     }
     // The index holds diagrams; a list is not one.
     if (!isDiagramList(uri)) this.files.index.set(uri, text);
@@ -299,7 +299,17 @@ export class VsCodeModelHost implements ModelHost {
     const failed: string[] = [];
     const skipped: string[] = [];
     const closed: ForceOutcome["closed"] = [];
+    // A diagram whose file was moved while the edit was made is changed where it is now, once, under the uri the change knows (#1048).
+    const movedTo = new Map<string, string>();
     for (const key of uris) {
+      const to = await this.diagrams.movedTo(vscode.Uri.parse(key));
+      if (to) movedTo.set(key, to.toString());
+    }
+    const followed = new Set(movedTo.values());
+    for (const known of uris) {
+      if (followed.has(known)) continue;
+      // The editor still open at the old path follows its file itself.
+      const key = this.diagrams.openDocument(vscode.Uri.parse(known)) ? known : (movedTo.get(known) ?? known);
       const uri = vscode.Uri.parse(key);
       try {
         // Read first: whether the diagram is open is decided after the last wait before the write.
@@ -308,7 +318,7 @@ export class VsCodeModelHost implements ModelHost {
         if (open) {
           if (closedOnly) continue;
           if (!open.state.doc) skipped.push(key);
-          else if (await this.diagrams.forceOpen(open, change, mode)) written.push(key);
+          else if (await this.diagrams.forceOpen(open, change, mode, known)) written.push(key);
           continue;
         }
         const text = decoder.decode(bytes ?? (await vscode.workspace.fs.readFile(uri)));
@@ -316,10 +326,13 @@ export class VsCodeModelHost implements ModelHost {
           skipped.push(key);
           continue;
         }
-        const ctx = { uri: key, sourceOf: workspaceSourceMapper(uri) };
+        const ctx = { uri: known, sourceOf: workspaceSourceMapper(uri) };
         const next = forceOnText(text, (d) => (mode === "apply" ? change.apply(d, ctx) : change.revert(d, ctx)));
         if (next !== undefined) {
-          await writeDiagramFile(uri, encoder.encode(next));
+          if (!(await writeExistingDiagramFile(uri, encoder.encode(next)))) {
+            this.files.index.delete(key); // removed since it was read (#1040)
+            continue;
+          }
           this.files.index.set(key, next);
           written.push(key);
           closed.push({ uri: key, before: text, after: next });

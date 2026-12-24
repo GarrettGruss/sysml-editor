@@ -1,0 +1,487 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqModelSynchronization::ModelSynchronizationCapability",
+  "sources": [
+    "logical/requirements/model-synchronization.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/rust-core-edit.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "ExtensionHostStructure::ModelReader",
+      "x": 40,
+      "y": 280,
+      "w": 240,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ExtensionHostStructure::ModelTreeView",
+      "x": 22,
+      "y": 993,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "RustCoreEditStructure::PlanCore",
+      "x": 20,
+      "y": 20,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "RustCoreStructure::ElementModel",
+      "x": 20,
+      "y": 420,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "RustCoreStructure::Lexer",
+      "x": 763,
+      "y": 420,
+      "w": 247,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "RustCoreStructure::LibrarySnapshot",
+      "x": 738,
+      "y": 160,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "RustCoreStructure::NameResolution",
+      "x": 747,
+      "y": 20,
+      "w": 248,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "RustCoreStructure::Parser",
+      "x": 750,
+      "y": 280,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n18",
+      "ref": "RustCoreStructure::Scope",
+      "x": 751,
+      "y": 560,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n19",
+      "ref": "RustCoreStructure::WorkspaceIndex",
+      "x": 24,
+      "y": 697,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqModelSynchronization::ModelSynchronizationCapability::SysMLTextIsTheSourceOfTruth",
+      "x": 469,
+      "y": 820,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqModelSynchronization::ModelSynchronizationCapability::FullLanguageCoverage",
+      "x": 1202,
+      "y": 420,
+      "w": 243,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqModelSynchronization::ModelSynchronizationCapability::StandardLibraryResolution",
+      "x": 1187,
+      "y": 37,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqModelSynchronization::ModelSynchronizationCapability::DisplayWithSyntaxErrors",
+      "x": 469,
+      "y": 960,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqModelSynchronization::ModelSynchronizationCapability::GeneratedTextIsValidSysMLV2",
+      "x": 464,
+      "y": 20,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ReqModelSynchronization::ModelSynchronizationCapability::NamesAreQuotedWhenNeeded",
+      "x": 472,
+      "y": 297,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ReqModelSynchronization::ModelSynchronizationCapability::ScaleBudgets",
+      "x": 469,
+      "y": 680,
+      "w": 235,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ExtensionHostStructure::ModelMirror",
+      "x": 20,
+      "y": 853,
+      "w": 257,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::SysMLTextIsTheSourceOfTruth",
+          "ExtensionHostStructure::ModelMirror"
+        ]
+      },
+      "source": "n9",
+      "target": "n2",
+      "points": [
+        {
+          "x": 277,
+          "y": 887
+        },
+        {
+          "x": 469,
+          "y": 887
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::DisplayWithSyntaxErrors",
+          "ExtensionHostStructure::ModelTreeView"
+        ]
+      },
+      "source": "n11",
+      "target": "n5",
+      "points": [
+        {
+          "x": 277,
+          "y": 1043
+        },
+        {
+          "x": 469,
+          "y": 1043
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::GeneratedTextIsValidSysMLV2",
+          "RustCoreEditStructure::PlanCore"
+        ]
+      },
+      "source": "n12",
+      "target": "n6",
+      "points": [
+        {
+          "x": 272,
+          "y": 70
+        },
+        {
+          "x": 464,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::NamesAreQuotedWhenNeeded",
+          "RustCoreStructure::ElementModel"
+        ]
+      },
+      "source": "n13",
+      "target": "n7",
+      "points": [
+        {
+          "x": 280,
+          "y": 470
+        },
+        {
+          "x": 601,
+          "y": 470
+        },
+        {
+          "x": 601,
+          "y": 397
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::NamesAreQuotedWhenNeeded",
+          "ExtensionHostStructure::ModelReader"
+        ]
+      },
+      "source": "n10",
+      "target": "n7",
+      "points": [
+        {
+          "x": 280,
+          "y": 330
+        },
+        {
+          "x": 472,
+          "y": 330
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::ScaleBudgets",
+          "RustCoreStructure::WorkspaceIndex"
+        ]
+      },
+      "source": "n19",
+      "target": "n8",
+      "points": [
+        {
+          "x": 277,
+          "y": 730
+        },
+        {
+          "x": 469,
+          "y": 730
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::SysMLTextIsTheSourceOfTruth",
+          "RustCoreStructure::WorkspaceIndex"
+        ]
+      },
+      "source": "n19",
+      "target": "n2",
+      "points": [
+        {
+          "x": 151,
+          "y": 797
+        },
+        {
+          "x": 151,
+          "y": 836
+        },
+        {
+          "x": 469,
+          "y": 836
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::FullLanguageCoverage",
+          "RustCoreStructure::Parser"
+        ]
+      },
+      "source": "n17",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1010,
+          "y": 330
+        },
+        {
+          "x": 1324,
+          "y": 330
+        },
+        {
+          "x": 1324,
+          "y": 420
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::FullLanguageCoverage",
+          "RustCoreStructure::Scope"
+        ]
+      },
+      "source": "n18",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1010,
+          "y": 610
+        },
+        {
+          "x": 1324,
+          "y": 610
+        },
+        {
+          "x": 1324,
+          "y": 520
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::FullLanguageCoverage",
+          "RustCoreStructure::Lexer"
+        ]
+      },
+      "source": "n14",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1010,
+          "y": 470
+        },
+        {
+          "x": 1202,
+          "y": 470
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::StandardLibraryResolution",
+          "RustCoreStructure::LibrarySnapshot"
+        ]
+      },
+      "source": "n15",
+      "target": "n4",
+      "points": [
+        {
+          "x": 995,
+          "y": 210
+        },
+        {
+          "x": 1316,
+          "y": 210
+        },
+        {
+          "x": 1316,
+          "y": 137
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::StandardLibraryResolution",
+          "RustCoreStructure::NameResolution"
+        ]
+      },
+      "source": "n16",
+      "target": "n4",
+      "points": [
+        {
+          "x": 995,
+          "y": 70
+        },
+        {
+          "x": 1187,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqModelSynchronization",
+        "kind": "satisfy",
+        "ends": [
+          "ModelSynchronizationCapability::DisplayWithSyntaxErrors",
+          "ExtensionHostStructure::ModelMirror"
+        ]
+      },
+      "source": "n9",
+      "target": "n5",
+      "points": [
+        {
+          "x": 149,
+          "y": 953
+        },
+        {
+          "x": 149,
+          "y": 976
+        },
+        {
+          "x": 469,
+          "y": 976
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about text as the source of truth (model synchronization), and which parts do it?\nMSY: Parsing the workspace and keeping the model index and edits in sync with the SysML text.\nLeft out because they only share the work: Renderer",
+    "title": "Model synchronization: text as the source of truth"
+  }
+}

@@ -1,0 +1,244 @@
+{
+ "e1": {
+  "kind": "message",
+  "name": "typedText : LspMessage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "host : ExtensionHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "server : LanguageServer"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "message",
+  "name": "newText : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "core : RustCore"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "message",
+  "name": "problems : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "server : LanguageServer"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "message",
+  "name": "publishedProblems : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "host : ExtensionHost"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "message",
+  "name": "modelChanged : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "host : ExtensionHost"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "message",
+  "name": "dependentFiles : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "core : RustCore"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "message",
+  "name": "laterProblems : CoreResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "server : LanguageServer"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "message",
+  "name": "publishedLater : LspReply",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "host : ExtensionHost"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The messages of one keystroke, in order: the text goes to the server and the core, the problems of the changed file come back at once, and the problems of the dependent files later.",
+  "kind": "part def",
+  "name": "DiagnoseWhileTypingSequence",
+  "owner": "FlowTextEditing",
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingSequence"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "host",
+  "owner": "FlowTextEditing::DiagnoseWhileTypingSequence",
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingSequence::host",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   }
+  ],
+  "type": "ExtensionHostStructure::ExtensionHost"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "server",
+  "owner": "FlowTextEditing::DiagnoseWhileTypingSequence",
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingSequence::server",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "core : RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "host : ExtensionHost"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "host : ExtensionHost"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "host : ExtensionHost"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "host : ExtensionHost"
+   }
+  ],
+  "type": "LanguageServerStructure::LanguageServer"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "core",
+  "owner": "FlowTextEditing::DiagnoseWhileTypingSequence",
+  "qualifiedName": "FlowTextEditing::DiagnoseWhileTypingSequence::core",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "server : LanguageServer"
+   }
+  ],
+  "type": "RustCoreStructure::RustCore"
+ }
+}

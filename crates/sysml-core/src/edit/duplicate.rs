@@ -2,7 +2,7 @@
 //! more elements into an owner (the same one by default) under a unique name, with or without
 //! owned contents and the copy's own outgoing references.
 
-use super::decl::decl_start;
+use super::decl::copy_start;
 use super::insert::{insert_decls, name_clash};
 use super::nest::nest_family;
 use super::refscan::{short_name_token, walk_references};
@@ -183,7 +183,7 @@ fn copy_text(
     let doc = p.doc_of(el)?;
     let text = &doc.text;
     let e = p.el(el);
-    let ds = decl_start(doc, e);
+    let ds = copy_start(doc, e);
     let end = e.span.end;
     let ns = e.name_span?;
     struct Op {

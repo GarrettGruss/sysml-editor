@@ -1,0 +1,446 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "clickFile"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "succession flow",
+  "name": "openedFile : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "openInEditor : OpenRequirementArtifact"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeFile"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "succession flow",
+  "name": "openedPage : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "openInBrowser : OpenRequirementArtifact"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeFile"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "succession flow",
+  "name": "reason : ScreenUpdate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sayWhyNot : OpenRequirementArtifact"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "seeFile"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "seeFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "fileClick : UserAction",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "clickFile"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sendRequest : SendRequirementIntent"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "openRequest : RequirementsIntent",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sendRequest : SendRequirementIntent"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkFile : OpenRequirementArtifact"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkFile : OpenRequirementArtifact"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "whatToOpen"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "name": "[isOtherFile]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "whatToOpen"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "openInEditor : OpenRequirementArtifact"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "name": "[isPageInLocalWindow]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "whatToOpen"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "openInBrowser : OpenRequirementArtifact"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession",
+  "name": "[isPageInRemoteWindow]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "whatToOpen"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "servePage : ServeArtifactPage"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession",
+  "name": "[else]",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "whatToOpen"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sayWhyNot : OpenRequirementArtifact"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "servePage : ServeArtifactPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "openInBrowser : OpenRequirementArtifact"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The page names the requirement and the artifact, never a path; the extension reads the path from the model, checks it and opens the file: an HTML page in the browser of the user's computer, any other file beside the document. In a remote window the page is first served on the loopback address, because the browser cannot read a file of the remote machine.",
+  "kind": "action def",
+  "name": "OpenFileOfRequirementFlow",
+  "owner": "FlowRequirementsAndBehaviour",
+  "qualifiedName": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow"
+ },
+ "n10": {
+  "documentation": "The extension answers why the file was not opened, and the page shows the reason.",
+  "kind": "perform",
+  "name": "sayWhyNot",
+  "owner": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host::sayWhyNot",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "whatToOpen"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeFile"
+   }
+  ],
+  "type": "FnExtensionHost::Editor::OpenRequirementArtifact"
+ },
+ "n11": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "clickFile"
+   }
+  ]
+ },
+ "n12": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "seeFile"
+   }
+  ]
+ },
+ "n2": {
+  "kind": "decide",
+  "name": "whatToOpen",
+  "owner": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow",
+  "qualifiedName": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::whatToOpen",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "checkFile : OpenRequirementArtifact"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "openInBrowser : OpenRequirementArtifact"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "openInEditor : OpenRequirementArtifact"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "sayWhyNot : OpenRequirementArtifact"
+   },
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "servePage : ServeArtifactPage"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The modeler clicks the path of a file under a requirement in the Document view.",
+  "kind": "perform",
+  "name": "clickFile",
+  "owner": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::modeler::clickFile",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "sendRequest : SendRequirementIntent"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The modeler sees the file in the editor or the page in the browser, or reads in the document why it was not opened.",
+  "kind": "perform",
+  "name": "seeFile",
+  "owner": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::modeler",
+  "qualifiedName": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::modeler::seeFile",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "openInBrowser : OpenRequirementArtifact"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "openInEditor : OpenRequirementArtifact"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sayWhyNot : OpenRequirementArtifact"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The page posts the request with the names of the requirement and of the artifact.",
+  "kind": "perform",
+  "name": "sendRequest",
+  "owner": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::page",
+  "qualifiedName": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::page::sendRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "checkFile : OpenRequirementArtifact"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "clickFile"
+   }
+  ],
+  "type": "FnRequirementsWebview::Page::SendRequirementIntent"
+ },
+ "n6": {
+  "documentation": "The extension reads the path of the artifact from the model and checks that the workspace is trusted, that the file exists and that it lies inside the workspace, links followed.",
+  "kind": "perform",
+  "name": "checkFile",
+  "owner": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host::checkFile",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "whatToOpen"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "sendRequest : SendRequirementIntent"
+   }
+  ],
+  "type": "FnExtensionHost::Editor::OpenRequirementArtifact"
+ },
+ "n7": {
+  "documentation": "Any file that is not an HTML page opens in VS Code beside the document.",
+  "kind": "perform",
+  "name": "openInEditor",
+  "owner": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host::openInEditor",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "whatToOpen"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeFile"
+   }
+  ],
+  "type": "FnExtensionHost::Editor::OpenRequirementArtifact"
+ },
+ "n8": {
+  "documentation": "In a remote window (WSL, SSH, container, Codespaces) the extension serves the bytes it read at the click on the loopback address, under a random address that ends after 5 minutes; VS Code forwards the port.",
+  "kind": "perform",
+  "name": "servePage",
+  "owner": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host::servePage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "openInBrowser : OpenRequirementArtifact"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "whatToOpen"
+   }
+  ],
+  "type": "FnExtensionHost::Editor::ServeArtifactPage"
+ },
+ "n9": {
+  "documentation": "The extension has VS Code open the page in the browser; when the browser cannot be opened, the text of the page opens in the editor with a message.",
+  "kind": "perform",
+  "name": "openInBrowser",
+  "owner": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host",
+  "qualifiedName": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow::host::openInBrowser",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "servePage : ServeArtifactPage"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "whatToOpen"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "seeFile"
+   }
+  ],
+  "type": "FnExtensionHost::Editor::OpenRequirementArtifact"
+ },
+ "pin:n5:requirementsIntent": {
+  "kind": "item",
+  "name": "requirementsIntent",
+  "owner": "FnRequirementsWebview::Page::SendRequirementIntent",
+  "qualifiedName": "FnRequirementsWebview::Page::SendRequirementIntent::requirementsIntent",
+  "type": "RequirementsIntent"
+ }
+}

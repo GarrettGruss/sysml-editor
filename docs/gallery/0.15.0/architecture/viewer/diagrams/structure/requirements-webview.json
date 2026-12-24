@@ -1,0 +1,65 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "ibd",
+  "title": "Requirements webview: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The browser page of the requirements editor: a Document view of a package, the verification matrix, the configurations table of a usage and an older table. It posts intents to the extension host and draws what the host sends.",
+   "geometry": {
+    "h": 162,
+    "w": 271,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "RequirementsWebview",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The browser page of the requirements editor: a Document view of a package, the verification matrix, the configurations table of a usage and an older table. It posts intents to the extension host and draws what the host sends.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RequirementsWebview",
+    "qualifiedName": "RequirementsWebviewStructure::RequirementsWebview"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 211,
+    "x": 30,
+    "y": 106
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "requirementsUi : RequirementsUi",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "requirementsUi",
+    "qualifiedName": "RequirementsWebviewStructure::RequirementsWebview::requirementsUi",
+    "type": "RequirementsUi"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "RequirementsWebviewStructure::RequirementsWebview"
+}

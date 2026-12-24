@@ -112,7 +112,7 @@ pub enum Step {
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct Outcome {
-    /// Entries (elements and tombstones) written to a target and removed from the old file.
+    /// Entries written to a target and removed from the old file.
     pub moved: usize,
     /// Entries dropped because the target already had other entries for their file.
     pub dropped: usize,
@@ -145,15 +145,12 @@ struct Part {
 
 fn ids_of<'a>(sc: &'a Sidecar, file: &'a str) -> impl Iterator<Item = &'a String> {
     let live = sc.elements.iter().filter(move |(_, e)| e.file == file);
-    let dead = sc.tombstones.iter();
-    let dead = dead.filter(move |(_, t)| t.entry.file == file);
-    live.map(|(id, _)| id).chain(dead.map(|(id, _)| id))
+    live.map(|(id, _)| id)
 }
 
 /// The file an ID belongs to in `sc`.
 fn file_of<'a>(sc: &'a Sidecar, id: &str) -> Option<&'a str> {
-    let live = sc.elements.get(id).map(|e| e.file.as_str());
-    live.or_else(|| sc.tombstones.get(id).map(|t| t.entry.file.as_str()))
+    sc.elements.get(id).map(|e| e.file.as_str())
 }
 
 /// Work out what the target at `root` gets of `old`; nothing is written.
@@ -204,17 +201,9 @@ fn part(old: &Sidecar, target: usize, root: &Path, files: &[(&String, &Route)]) 
                 p.added.elements.insert(id.clone(), e);
             }
         }
-        for (id, t) in &old.tombstones {
-            if &t.entry.file == *old_file && file_of(&p.merged, id).is_none() {
-                let mut t = t.clone();
-                t.entry.file = new_file.clone();
-                p.added.tombstones.insert(id.clone(), t);
-            }
-        }
         p.finished.push((*old_file).clone());
     }
     p.merged.elements.extend(p.added.elements.clone());
-    p.merged.tombstones.extend(p.added.tombstones.clone());
     p
 }
 
@@ -245,22 +234,11 @@ fn back_up(src: &Path, dropped: &BTreeSet<String>) -> Result<PathBuf, String> {
     Ok(to)
 }
 
-/// Keep the backups out of git: they are of use on this machine only. The folder's `.gitignore` is
-/// the one that lists the discovery records; a line is added once. Failing to is no error.
+/// Keep the backups out of git: they are of use on this machine only.
 fn ignore_backups(src: &Path) {
-    const LINE: &str = "ids.json.bak*";
-    let p = src.with_file_name(".gitignore");
-    let text =
-        std::fs::read_to_string(&p).unwrap_or_else(|_| "server.json\nserver.*.json\n".into());
-    if text.lines().any(|l| l.trim() == LINE) {
-        return;
+    if let Some(dir) = src.parent() {
+        super::ignore::ensure_ignored(dir, "ids.json.bak");
     }
-    let nl = if text.ends_with('\n') || text.is_empty() {
-        ""
-    } else {
-        "\n"
-    };
-    let _ = std::fs::write(&p, format!("{text}{nl}{LINE}\n"));
 }
 
 /// Make the renames in the folder of `path` durable, so a power failure cannot keep the trimmed
@@ -291,12 +269,7 @@ pub fn migrate(
     let (old, warnings) = Sidecar::load(&src, source_root)?;
     // old file -> (target, new file), for every file with an entry that has to move
     let mut groups: BTreeMap<String, Route> = BTreeMap::new();
-    let files = old
-        .elements
-        .values()
-        .map(|e| &e.file)
-        .chain(old.tombstones.values().map(|t| &t.entry.file));
-    for f in files {
+    for f in old.elements.values().map(|e| &e.file) {
         if !groups.contains_key(f) {
             if let Some(r) = route(f) {
                 if r.target < targets.len() {
@@ -335,7 +308,7 @@ pub fn migrate(
     let mut done: BTreeSet<String> = BTreeSet::new();
     for p in parts {
         let tpath = Sidecar::path_for(&targets[p.target]);
-        let n = p.added.elements.len() + p.added.tombstones.len() + p.replaced;
+        let n = p.added.elements.len() + p.replaced;
         let written = match p.blocked {
             Some(e) => Err(e),
             None if n == 0 => Ok(()),
@@ -365,7 +338,6 @@ pub fn migrate(
                     done.contains(f) && file_of(&old, id) == Some(f.as_str())
                 };
                 now.elements.retain(|id, e| !gone(id, &e.file));
-                now.tombstones.retain(|id, t| !gone(id, &t.entry.file));
                 now.save(&src)
                     .map_err(|e| format!("{}: {e}", src.display()))
             }
@@ -392,6 +364,7 @@ mod tests {
             kind: "package".into(),
             ordinal: 0,
             content_hash: "h".into(),
+            place: Default::default(),
         }
     }
 
@@ -438,13 +411,8 @@ mod tests {
             "e_dddddddddddd".into(),
             entry("file:///closed/z.sysml", "Z"),
         );
-        sc.tombstones.insert(
-            "e_eeeeeeeeeeee".into(),
-            crate::ids::sidecar::Tombstone {
-                entry: entry("../b/old.sysml", "O"),
-                deleted_at: 5,
-            },
-        );
+        sc.elements
+            .insert("e_eeeeeeeeeeee".into(), entry("../b/old.sysml", "O"));
         sc.save(&Sidecar::path_for(&fx.a())).unwrap();
         sc
     }
@@ -462,11 +430,7 @@ mod tests {
     }
 
     fn ids(sc: &Sidecar) -> BTreeSet<String> {
-        sc.elements
-            .keys()
-            .chain(sc.tombstones.keys())
-            .cloned()
-            .collect()
+        sc.elements.keys().cloned().collect()
     }
 
     #[test]
@@ -484,17 +448,18 @@ mod tests {
         );
         assert_eq!(b.elements["e_bbbbbbbbbbbb"].file, "x.sysml");
         assert_eq!(b.elements["e_cccccccccccc"].file, "x.sysml");
-        assert_eq!(b.tombstones["e_eeeeeeeeeeee"].entry.file, "old.sysml");
-        assert_eq!(b.tombstones["e_eeeeeeeeeeee"].deleted_at, 5);
-        // the folder that is not open is unchanged, and is no tombstone
+        assert_eq!(b.elements["e_eeeeeeeeeeee"].file, "old.sysml");
+        // the folder that is not open is unchanged
         assert_eq!(a.elements["e_dddddddddddd"], old.elements["e_dddddddddddd"]);
-        assert!(a.tombstones.is_empty());
         let bak = Sidecar::path_for(&fx.a()).with_file_name("ids.json.bak");
         let ignored = std::fs::read_to_string(bak.with_file_name(".gitignore"));
         assert!(ignored.is_ok_and(|t| t.contains("server.json\n") && t.contains("ids.json.bak*")));
+        // the backup is the ID file as it was: no hashes in it
         assert_eq!(
-            Sidecar::from_text(&std::fs::read_to_string(bak).unwrap()).unwrap(),
-            old
+            Sidecar::from_text(&std::fs::read_to_string(bak).unwrap())
+                .unwrap()
+                .to_text(),
+            old.to_text()
         );
     }
 
@@ -511,7 +476,7 @@ mod tests {
         let b = load(&fx.b());
         assert!(b.elements.contains_key("e_ffffffffffff"));
         assert!(!b.elements.contains_key("e_bbbbbbbbbbbb"));
-        assert_eq!(b.tombstones["e_eeeeeeeeeeee"].entry.file, "old.sysml");
+        assert_eq!(b.elements["e_eeeeeeeeeeee"].file, "old.sysml");
         assert!(!load(&fx.a()).elements.contains_key("e_bbbbbbbbbbbb"));
     }
 
@@ -538,7 +503,7 @@ mod tests {
         std::fs::remove_file(fx.b().join(".sysml")).unwrap();
         let out = migrate(&fx.a(), &[fx.b()], &route, &mut |_| false).unwrap();
         assert_eq!(out.moved, 3);
-        assert_eq!(load(&fx.b()).elements.len(), 2);
+        assert_eq!(load(&fx.b()).elements.len(), 3);
     }
 
     #[test]
@@ -656,25 +621,6 @@ mod tests {
         assert!(text("ids.json.bak.2").contains("e_gggggggggggg"));
         assert_eq!(text("ids.json.bak"), first);
         assert!(load(&fx.b()).elements.contains_key("e_bbbbbbbbbbbb"));
-    }
-
-    #[test]
-    fn tombstones_alone_do_not_win_over_live_entries() {
-        let fx = Fx::new("tomb");
-        old_file(&fx);
-        let mut own = Sidecar::default();
-        own.tombstones.insert(
-            "e_ffffffffffff".into(),
-            crate::ids::sidecar::Tombstone {
-                entry: entry("x.sysml", "Gone"),
-                deleted_at: 1,
-            },
-        );
-        own.save(&Sidecar::path_for(&fx.b())).unwrap();
-        migrate(&fx.a(), &[fx.b()], &route, &mut |_| false).unwrap();
-        let b = load(&fx.b());
-        assert!(b.elements.contains_key("e_bbbbbbbbbbbb"));
-        assert!(b.tombstones.contains_key("e_ffffffffffff"));
     }
 
     #[test]

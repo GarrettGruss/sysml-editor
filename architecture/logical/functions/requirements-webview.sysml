@@ -8,9 +8,10 @@ package FnRequirementsWebview {
     package Page {
         doc /* Functions of RequirementsPage: what the page draws, how the user edits and places requirements in it, and how it answers the agent UI tools. */
         #SystemFunction action def DrawRequirementsDocument {
-            doc /* Draw the document view: a title, a contents list, numbered sections and requirements coloured by trace status, appendices and a legend of the colours. */
+            doc /* Draw the document view: a title, a contents list, numbered sections and requirements coloured by trace status with their scenarios, reasons and artifacts, open ones marked in words, appendices and a legend of the colours. */
             @Code { glob = "src/webview/requirements/main.ts"; place = "function draw(): void"; }
             @Code { glob = "src/webview/requirements/main.ts"; place = "function documentView(s: RequirementsState)"; }
+            @Code { glob = "src/webview/requirements/main.ts"; place = "function scenariosView("; }
             @Code { glob = "src/webview/requirements/doc-menu.ts"; symbol = "statusClass"; }
             in item requirementsViewModel : RequirementsViewModel;
         }
@@ -110,7 +111,7 @@ package FnRequirementsWebview {
             out item drawnTable : DrawnTable;
         }
         #SystemFunction action def FilterVerificationMatrix {
-            doc /* Show only the rows that are gaps or have one trace status, and say how many requirements are left. */
+            doc /* Show only the rows that are gaps, are open, have no method or have one trace status, and say how many requirements are left. */
             @Code { glob = "src/webview/requirements/matrix-view.ts"; }
             in item tableViewModel : RequirementsViewModel;
         }

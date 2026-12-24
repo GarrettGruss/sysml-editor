@@ -1,0 +1,487 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowAgentSessions::AgentDrivesEditorUiFlow",
+  "sources": [
+    "logical/flows/agent-sessions.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1634,
+      "h": 1504
+    },
+    {
+      "id": "n10",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::sendGesture",
+      "x": 504,
+      "y": 968,
+      "w": 253,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::replyToAgent",
+      "x": 502,
+      "y": 1156,
+      "w": 257,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow::extensionHost::runGesture",
+      "x": 925,
+      "y": 1000,
+      "w": 257,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow::extensionHost::returnResult",
+      "x": 927,
+      "y": 1172,
+      "w": 253,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow::diagramWebview::performGesture",
+      "x": 1320,
+      "y": 976,
+      "w": 238,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 232,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1381,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow::gate",
+      "x": 611,
+      "y": 888,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow::aiAgent::callGestureTool",
+      "x": 129,
+      "y": 200,
+      "w": 237,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow::aiAgent::readAnswer",
+      "x": 128,
+      "y": 1344,
+      "w": 240,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::acceptCall",
+      "x": 501,
+      "y": 168,
+      "w": 259,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::routeCall",
+      "x": 523,
+      "y": 356,
+      "w": 215,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::checkInput",
+      "x": 508,
+      "y": 528,
+      "w": 245,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::checkGate",
+      "x": 501,
+      "y": 700,
+      "w": 260,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow::mcpServer::sayWhichSettingToChange",
+      "x": 497,
+      "y": 1328,
+      "w": 267,
+      "h": 132,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "aiAgent.callGestureTool"
+        ]
+      },
+      "source": "n15",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 262
+        },
+        {
+          "x": 149,
+          "y": 262
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow::gestureMessage",
+      "source": "n12",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1202,
+          "y": 1052
+        },
+        {
+          "x": 1340,
+          "y": 1052
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow::pageAnswer",
+      "source": "n14",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1459,
+          "y": 1128
+        },
+        {
+          "x": 1459,
+          "y": 1242
+        },
+        {
+          "x": 1200,
+          "y": 1242
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow::gestureResult",
+      "source": "n13",
+      "target": "n11",
+      "points": [
+        {
+          "x": 947,
+          "y": 1242
+        },
+        {
+          "x": 779,
+          "y": 1242
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow::answerToAgent",
+      "source": "n11",
+      "target": "n4",
+      "points": [
+        {
+          "x": 522,
+          "y": 1242
+        },
+        {
+          "x": 268,
+          "y": 1242
+        },
+        {
+          "x": 268,
+          "y": 1364
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow::refusalToAgent",
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 517,
+          "y": 1414
+        },
+        {
+          "x": 388,
+          "y": 1414
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow",
+        "kind": "succession",
+        "ends": [
+          "aiAgent.readAnswer",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n16",
+      "points": [
+        {
+          "x": 148,
+          "y": 1414
+        },
+        {
+          "x": 66,
+          "y": 1414
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow::toolCall",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 386,
+          "y": 262
+        },
+        {
+          "x": 521,
+          "y": 262
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow",
+        "kind": "succession",
+        "ends": [
+          "mcpServer.acceptCall",
+          "mcpServer.routeCall"
+        ]
+      },
+      "source": "n5",
+      "target": "n6",
+      "points": [
+        {
+          "x": 650.5,
+          "y": 336
+        },
+        {
+          "x": 650.5,
+          "y": 376
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow",
+        "kind": "succession",
+        "ends": [
+          "mcpServer.routeCall",
+          "mcpServer.checkInput"
+        ]
+      },
+      "source": "n6",
+      "target": "n7",
+      "points": [
+        {
+          "x": 650.5,
+          "y": 508
+        },
+        {
+          "x": 650.5,
+          "y": 548
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow",
+        "kind": "succession",
+        "ends": [
+          "mcpServer.checkInput",
+          "mcpServer.checkGate"
+        ]
+      },
+      "source": "n7",
+      "target": "n8",
+      "points": [
+        {
+          "x": 650.5,
+          "y": 680
+        },
+        {
+          "x": 650.5,
+          "y": 720
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow",
+        "kind": "succession",
+        "ends": [
+          "mcpServer.checkGate",
+          "gate"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 650.5,
+          "y": 868
+        },
+        {
+          "x": 650.5,
+          "y": 908
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow",
+        "kind": "succession",
+        "ends": [
+          "gate",
+          "mcpServer.sendGesture"
+        ]
+      },
+      "source": "n2",
+      "target": "n10",
+      "points": [
+        {
+          "x": 631,
+          "y": 928
+        },
+        {
+          "x": 612,
+          "y": 928
+        },
+        {
+          "x": 612,
+          "y": 988
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "FlowAgentSessions::AgentDrivesEditorUiFlow",
+        "kind": "succession",
+        "ends": [
+          "gate",
+          "mcpServer.sayWhichSettingToChange"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 671,
+          "y": 928
+        },
+        {
+          "x": 804,
+          "y": 928
+        },
+        {
+          "x": 804,
+          "y": 1364
+        },
+        {
+          "x": 784,
+          "y": 1364
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowAgentSessions::AgentDrivesEditorUiFlow::gestureCall",
+      "source": "n10",
+      "target": "n12",
+      "points": [
+        {
+          "x": 777,
+          "y": 1062
+        },
+        {
+          "x": 945,
+          "y": 1062
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "An AI agent performs a gesture on the open diagram as a user would, when the user has allowed it.  The same checks apply to every UI tool; running a command and taking a screenshot are further calls of the same kind.",
+    "title": "Flow: Agent drives editor UI"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

@@ -1,0 +1,198 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqPlanning::PlanningCapability",
+  "sources": [
+    "logical/requirements/planning.sysml",
+    "logical/structure/build-release.sysml",
+    "logical/structure/mcp-server.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqPlanning::PlanningCapability::PlanningLibrary",
+      "x": 471,
+      "y": 317,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqPlanning::PlanningCapability::StatusOfTheWorkOnAnElement",
+      "x": 471,
+      "y": 457,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqPlanning::PlanningCapability::AProposalEditsTheModelItself",
+      "x": 471,
+      "y": 37,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqPlanning::PlanningCapability::OpenWork",
+      "x": 471,
+      "y": 177,
+      "w": 243,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "BuildReleaseStructure::PlanningScript",
+      "x": 21,
+      "y": 160,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "McpServerStructure::AgentGuides",
+      "x": 20,
+      "y": 20,
+      "w": 259,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::PlanningLibrary",
+          "BuildReleaseStructure::PlanningScript"
+        ]
+      },
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 263,
+          "y": 260
+        },
+        {
+          "x": 263,
+          "y": 367
+        },
+        {
+          "x": 471,
+          "y": 367
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::StatusOfTheWorkOnAnElement",
+          "BuildReleaseStructure::PlanningScript"
+        ]
+      },
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 150,
+          "y": 260
+        },
+        {
+          "x": 150,
+          "y": 507
+        },
+        {
+          "x": 471,
+          "y": 507
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::AProposalEditsTheModelItself",
+          "McpServerStructure::AgentGuides"
+        ]
+      },
+      "source": "n7",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 70
+        },
+        {
+          "x": 471,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::AProposalEditsTheModelItself",
+          "BuildReleaseStructure::PlanningScript"
+        ]
+      },
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 279,
+          "y": 186
+        },
+        {
+          "x": 417,
+          "y": 186
+        },
+        {
+          "x": 417,
+          "y": 103
+        },
+        {
+          "x": 471,
+          "y": 103
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqPlanning",
+        "kind": "satisfy",
+        "ends": [
+          "PlanningCapability::OpenWork",
+          "BuildReleaseStructure::PlanningScript"
+        ]
+      },
+      "source": "n6",
+      "target": "n5",
+      "points": [
+        {
+          "x": 279,
+          "y": 210
+        },
+        {
+          "x": 471,
+          "y": 210
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about library, status and proposals (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.",
+    "title": "Planning: library, status and proposals"
+  }
+}

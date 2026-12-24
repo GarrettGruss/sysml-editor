@@ -1,0 +1,670 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1003,
+     "y": 350.67
+    },
+    {
+     "x": 1039,
+     "y": 350.67
+    },
+    {
+     "x": 1039,
+     "y": 663
+    },
+    {
+     "x": 1195,
+     "y": 663
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1003,
+     "y": 384
+    },
+    {
+     "x": 1019,
+     "y": 384
+    },
+    {
+     "x": 1019,
+     "y": 943
+    },
+    {
+     "x": 1195,
+     "y": 943
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1003,
+     "y": 317.33
+    },
+    {
+     "x": 1325,
+     "y": 317.33
+    },
+    {
+     "x": 1325,
+     "y": 333
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1003,
+     "y": 334
+    },
+    {
+     "x": 1049,
+     "y": 334
+    },
+    {
+     "x": 1049,
+     "y": 523
+    },
+    {
+     "x": 1195,
+     "y": 523
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1003,
+     "y": 820
+    },
+    {
+     "x": 1195,
+     "y": 820
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 210
+    },
+    {
+     "x": 594,
+     "y": 210
+    },
+    {
+     "x": 594,
+     "y": 137
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 273,
+     "y": 70
+    },
+    {
+     "x": 465,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1003,
+     "y": 227
+    },
+    {
+     "x": 1195,
+     "y": 227
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 880,
+     "y": 300
+    },
+    {
+     "x": 880,
+     "y": 277
+    },
+    {
+     "x": 1195,
+     "y": 277
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1003,
+     "y": 176
+    },
+    {
+     "x": 1314,
+     "y": 176
+    },
+    {
+     "x": 1314,
+     "y": 137
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1003,
+     "y": 70
+    },
+    {
+     "x": 1195,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1003,
+     "y": 367.33
+    },
+    {
+     "x": 1029,
+     "y": 367.33
+    },
+    {
+     "x": 1029,
+     "y": 787
+    },
+    {
+     "x": 1195,
+     "y": 787
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about the agent interface and servers (cli), and which parts do it?\nCLI: The `sysml` command line: parse, validate, edit, query and tool commands that work with or without a running server.",
+  "title": "CLI: the agent interface and servers"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 743,
+    "y": 770
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "Dispatch",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents).",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Dispatch",
+    "qualifiedName": "CliStructure::Dispatch"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Loads the workspace from disk, plans with the core, applies a plan to the files atomically, keeps the ID file in step, and reads the discovery records of the language servers that are running for a workspace.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 757,
+    "y": 300
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "HeadlessAccess",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Loads the workspace from disk, plans with the core, applies a plan to the files atomically, keeps the ID file in step, and reads the discovery records of the language servers that are running for a workspace.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "HeadlessAccess",
+    "qualifiedName": "CliStructure::HeadlessAccess"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "create, rename, delete, set, relate and tool, each composed from one agent tool, plus query, index and apply. They send the call to a running server when there is one, so the edit sees unsaved text, and otherwise plan and write on disk.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 747,
+    "y": 160
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "ModelVerbs",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "create, rename, delete, set, relate and tool, each composed from one agent tool, plus query, index and apply. They send the call to a running server when there is one, so the edit sees unsaved text, and otherwise plan and write on disk.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelVerbs",
+    "qualifiedName": "CliStructure::ModelVerbs"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "server --stdio, which runs the language server in this process, and server status, which lists the running ones.",
+   "geometry": {
+    "h": 100,
+    "w": 236,
+    "x": 37,
+    "y": 160
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "ServerCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "server --stdio, which runs the language server in this process, and server status, which lists the running ones.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ServerCommands",
+    "qualifiedName": "CliStructure::ServerCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The sysml mcp command, written in Rust: it answers an agent on standard input as an MCP server, sends tool calls to the live language server over its socket or runs them on the files, writes the entry for itself into the agent configuration and shows whether a server is live. The command line verbs use its socket calls to reach a running server.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "SysmlMcpCommand",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The sysml mcp command, written in Rust: it answers an agent on standard input as an MCP server, sends tool calls to the live language server over its socket or runs them on the files, writes the entry for itself into the agent configuration and shows whether a server is live. The command line verbs use its socket calls to reach a running server.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SysmlMcpCommand",
+    "qualifiedName": "McpServerStructure::SysmlMcpCommand"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 746,
+    "y": 20
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "ToolDispatch",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ToolDispatch",
+    "qualifiedName": "RustCoreEditStructure::ToolDispatch"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Every model tool in `schemas/mcp-tools.schema.json` SHALL be reachable from the CLI, through a named verb or `sysml tool NAME`, going to the running workspace server when one exists and otherwise running headless on disk. Tools that need the live session SHALL NOT be offered by the CLI.",
+   "geometry": {
+    "h": 100,
+    "w": 298,
+    "x": 1195,
+    "y": 193
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<CLI-06> CLIAsTheAgentInterfaceForModelWork",
+   "props": {
+    "documentation": "Every model tool in `schemas/mcp-tools.schema.json` SHALL be reachable from the CLI, through a named verb or `sysml tool NAME`, going to the running workspace server when one exists and otherwise running headless on disk. Tools that need the live session SHALL NOT be offered by the CLI.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CLIAsTheAgentInterfaceForModelWork",
+    "qualifiedName": "ReqCli::CliCapability::CLIAsTheAgentInterfaceForModelWork",
+    "shortName": "CLI-06"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "With `--format json`, `data` of `rename`, `delete`, `set`, `relate` and `tool` SHALL equal the matching MCP tool's output. `query`, `create` and `validate` SHALL return the CLI-defined result objects in the CLI schema, reporting the same elements, edits and diagnostics as the tools they compose. The CLI SHALL apply the same validation and refusal rules as the tool.",
+   "geometry": {
+    "h": 100,
+    "w": 238,
+    "x": 1195,
+    "y": 37
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<CLI-07> CLIOutputEqualsMCPOutput",
+   "props": {
+    "documentation": "With `--format json`, `data` of `rename`, `delete`, `set`, `relate` and `tool` SHALL equal the matching MCP tool's output. `query`, `create` and `validate` SHALL return the CLI-defined result objects in the CLI schema, reporting the same elements, edits and diagnostics as the tools they compose. The CLI SHALL apply the same validation and refusal rules as the tool.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CLIOutputEqualsMCPOutput",
+    "qualifiedName": "ReqCli::CliCapability::CLIOutputEqualsMCPOutput",
+    "shortName": "CLI-07"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Commands that reach a server SHALL accept `--pid PID`, `--prefer-dev` and the environment variable `SYSML_SERVER_PID`, and SHALL fail with exit 4 and a listing when several live servers match and none was chosen.",
+   "geometry": {
+    "h": 100,
+    "w": 235,
+    "x": 1195,
+    "y": 753
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<CLI-08> ExplicitServerSelection",
+   "props": {
+    "documentation": "Commands that reach a server SHALL accept `--pid PID`, `--prefer-dev` and the environment variable `SYSML_SERVER_PID`, and SHALL fail with exit 4 and a listing when several live servers match and none was chosen.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ExplicitServerSelection",
+    "qualifiedName": "ReqCli::CliCapability::ExplicitServerSelection",
+    "shortName": "CLI-08"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml mcp status` and `sysml server status` SHALL list every live server with pid, extension, server version, start time and dev-host flag.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 465,
+    "y": 37
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<CLI-09> ServerStatusListing",
+   "props": {
+    "documentation": "`sysml mcp status` and `sysml server status` SHALL list every live server with pid, extension, server version, start time and dev-host flag.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ServerStatusListing",
+    "qualifiedName": "ReqCli::CliCapability::ServerStatusListing",
+    "shortName": "CLI-09"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A command or `sysml mcp` that looks for a server SHALL wait up to 5 s (TBR) for one whose process runs but whose socket takes no connection, and then stop with a message that says what to do, without writing files: a command with exit 4, `sysml mcp` with an error for the call. It SHALL NOT wait for a record of a dead process or of another program with the same process number, and SHALL NOT delete a record that may still be written.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 1195,
+    "y": 613
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<CLI-13> ServerAnswersLate",
+   "props": {
+    "documentation": "A command or `sysml mcp` that looks for a server SHALL wait up to 5 s (TBR) for one whose process runs but whose socket takes no connection, and then stop with a message that says what to do, without writing files: a command with exit 4, `sysml mcp` with an error for the call. It SHALL NOT wait for a record of a dead process or of another program with the same process number, and SHALL NOT delete a record that may still be written.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ServerAnswersLate",
+    "qualifiedName": "ReqCli::CliCapability::ServerAnswersLate",
+    "shortName": "CLI-13"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml mcp` SHALL use the server that the commands use: the one whose record is in its folder or in the nearest folder above. Neither SHALL write files while such a server runs that it cannot reach.",
+   "geometry": {
+    "h": 100,
+    "w": 249,
+    "x": 1195,
+    "y": 893
+   },
+   "id": "n7",
+   "keyword": "«requirement»",
+   "label": "<CLI-14> SameServerForMcp",
+   "props": {
+    "documentation": "`sysml mcp` SHALL use the server that the commands use: the one whose record is in its folder or in the nearest folder above. Neither SHALL write files while such a server runs that it cannot reach.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "SameServerForMcp",
+    "qualifiedName": "ReqCli::CliCapability::SameServerForMcp",
+    "shortName": "CLI-14"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "WHEN only the record of a server on the other side of WSL or in a container lies in the project or a folder above it, a command that writes and `sysml mcp` SHALL work on the files and SHALL say that an edit may land behind an open editor: in `note` of the JSON envelope, and in a content item of its own in the first tool answer.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 1195,
+    "y": 333
+   },
+   "id": "n8",
+   "keyword": "«requirement»",
+   "label": "<CLI-15> OtherSideNoted",
+   "props": {
+    "documentation": "WHEN only the record of a server on the other side of WSL or in a container lies in the project or a folder above it, a command that writes and `sysml mcp` SHALL work on the files and SHALL say that an edit may land behind an open editor: in `note` of the JSON envelope, and in a content item of its own in the first tool answer.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "OtherSideNoted",
+    "qualifiedName": "ReqCli::CliCapability::OtherSideNoted",
+    "shortName": "CLI-15"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A server SHALL write its record without overwriting that of another live server: when `server.json` is taken it keeps its own file `server.<pid>.json`. Servers that start at the same moment SHALL all be found.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 1195,
+    "y": 473
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<CLI-16> RecordsDoNotCollide",
+   "props": {
+    "documentation": "A server SHALL write its record without overwriting that of another live server: when `server.json` is taken it keeps its own file `server.<pid>.json`. Servers that start at the same moment SHALL all be found.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RecordsDoNotCollide",
+    "qualifiedName": "ReqCli::CliCapability::RecordsDoNotCollide",
+    "shortName": "CLI-16"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqCli::CliCapability"
+}

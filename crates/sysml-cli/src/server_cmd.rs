@@ -22,7 +22,13 @@ pub fn serve_stdio(ws: &Path) -> i32 {
         };
         roots
             .iter()
-            .filter_map(|r| discovery::write_record(r, "stdio", socket).ok())
+            .filter_map(|r| {
+                discovery::write_record(r, "stdio", socket)
+                    .map_err(|e| {
+                        eprintln!("sysml server: no record in {}, the CLI and `sysml mcp` cannot find this server: {e}", r.display());
+                    })
+                    .ok()
+            })
             .collect()
     });
     match sysml_ls::run_stdio_with(Some(on_listen)) {
@@ -37,9 +43,10 @@ pub fn serve_stdio(ws: &Path) -> i32 {
 /// `sysml server status`: every live server of the workspace; dead records are cleaned up.
 pub fn status(ws: &Path) -> Outcome {
     let ws = crate::headless::canon(ws).unwrap_or_else(|_| ws.to_path_buf());
-    let records = discovery::live_records(&ws);
+    let found = discovery::scan(&crate::verbs::server_root(&ws));
+    let records = &found.live;
     let text = if records.is_empty() {
-        crate::discovery::NO_SERVER_NOTE.to_string()
+        discovery::no_live_note(&found)
     } else {
         records
             .iter()

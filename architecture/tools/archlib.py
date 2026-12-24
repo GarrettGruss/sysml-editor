@@ -56,7 +56,7 @@ def universe(project):
     files=subprocess.run(['git','-C',srcdir,'ls-files'],capture_output=True,text=True,check=True).stdout.split('\n')
     keep=[]
     inc=['crates/*/src/**','crates/*/Cargo.toml','crates/*/build.rs','src/**','scripts/**','tools/parser-reference/**','.github/workflows/*','schemas/*','syntaxes/*','media/**','resources/**',
-         'esbuild.mjs','package.json','Cargo.toml','rust-toolchain.toml','tsconfig.json','.vscodeignore','language-configuration.json']
+         'esbuild.mjs','architecture/tools/plan.py','architecture/planning/library.sysml','package.json','Cargo.toml','rust-toolchain.toml','tsconfig.json','.vscodeignore','language-configuration.json']
     extra_excl=['**/__snapshots__/**','**/testdata/**','crates/*/tests/**','crates/*/benches/**','crates/*/examples/**','src/syntax/**','**/*.setup.ts','**/test-support.ts']
     for f in files:
         if not f or not os.path.exists(os.path.join(srcdir,f)): continue

@@ -15,6 +15,7 @@ import { isRequirement } from "../shared/requirement-kind.js";
 import { requirementPartKind } from "../shared/edit/requirement-parts.js";
 import { unescapeTerminator } from "../shared/terminator.js";
 import { cellFieldKey } from "./protocol.js";
+import { artifactsOf, type ArtifactInfo } from "./planning.js";
 import { statementKey } from "./view-model.js";
 
 export interface PickItem {
@@ -33,12 +34,16 @@ export interface RequirementsUi {
   inputName(prompt: string): Promise<string | undefined>;
   /** Shown after an operation: the refusal, or the warnings of a success. */
   report(r: OpResult, what: string): void;
+  /** Opens an address in the browser (the editor does it itself unless a test says otherwise). */
+  openExternal?(uri: string): Promise<boolean>;
 }
 
 export interface Navigation {
   revealInTree(el: Element): void;
   goToText(el: Element): void;
   showInDiagram(el: Element): void;
+  /** Opens a file of a requirement: text in the editor, HTML in the browser. The reason when it is refused. */
+  openArtifact(a: ArtifactInfo): Promise<string | undefined>;
 }
 
 export interface ControllerResult {
@@ -84,6 +89,11 @@ export class RequirementsController {
 
   private requirement(qn: string): Element | undefined {
     return this.index.findByQualifiedName(qn).find(isRequirement);
+  }
+
+  /** A verification case that stands inside a requirement (a scenario). */
+  private scenario(qn: string): Element | undefined {
+    return this.index.findByQualifiedName(qn).find((e) => e.kind === "verification" && e.owner !== undefined && isRequirement(e.owner));
   }
 
   /** A statement (satisfy, verify, derivation connection, doc, comment) by its key. */
@@ -181,7 +191,7 @@ export class RequirementsController {
     const gone = (what: string): ControllerResult => ({ ok: false, message: `${what} no longer exists; the view was refreshed.` });
     switch (intent.type) {
       case "setCell": {
-        const el = this.requirement(intent.qn);
+        const el = this.requirement(intent.qn) ?? (intent.field === "text" ? this.scenario(intent.qn) : undefined);
         if (!el) return gone("The requirement");
         const props = intent.field === "id" ? { shortName: intent.value.trim() === "" ? null : intent.value.trim() } : intent.field === "name" ? { name: intent.value.trim() } : { documentation: intent.value.trim() === "" ? null : intent.value };
         const current = intent.field === "id" ? (el.shortName ?? "") : intent.field === "name" ? (el.name ?? "") : unescapeTerminator(el.documentation ?? "");
@@ -312,6 +322,14 @@ export class RequirementsController {
         else if (intent.to === "text") this.nav.goToText(el);
         else this.nav.showInDiagram(el);
         return { ok: true };
+      }
+      case "openArtifact": {
+        const el = this.requirement(intent.qn);
+        if (!el) return gone("The requirement");
+        const a = artifactsOf(this.index, el).find((x) => x.qualifiedName === intent.artifact);
+        if (!a) return gone("The artifact");
+        const why = await this.nav.openArtifact(a);
+        return why === undefined ? { ok: true, said: `Opened ${a.name}` } : { ok: false, message: why };
       }
       case "setHeading": {
         const p = this.container(intent.qn);

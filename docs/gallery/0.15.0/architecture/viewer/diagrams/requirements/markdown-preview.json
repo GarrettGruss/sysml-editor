@@ -1,0 +1,272 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 70
+    },
+    {
+     "x": 454,
+     "y": 70
+    },
+    {
+     "x": 454,
+     "y": 159
+    },
+    {
+     "x": 470,
+     "y": 159
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 333
+    },
+    {
+     "x": 404,
+     "y": 333
+    },
+    {
+     "x": 404,
+     "y": 235
+    },
+    {
+     "x": 470,
+     "y": 235
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 193
+    },
+    {
+     "x": 470,
+     "y": 193
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 227
+    },
+    {
+     "x": 420,
+     "y": 227
+    },
+    {
+     "x": 420,
+     "y": 333
+    },
+    {
+     "x": 470,
+     "y": 333
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 367
+    },
+    {
+     "x": 470,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about markdown preview, and which parts do it?\nMDP: Diagrams in the Markdown preview: linked diagram blocks and inline error display.",
+  "title": "Markdown preview"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Markdown preview SHALL draw a diagram linked as `[text](path.sysmld)` read-only, using the saved layout or an unsaved auto-layout, resolved against the workspace model. The link SHALL still open the diagram editor. The host SHALL send resolved data and SHALL NOT render.",
+   "geometry": {
+    "h": 100,
+    "w": 312,
+    "x": 470,
+    "y": 143
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<MDP-01> LinkedDiagramsInTheMarkdownPreview",
+   "props": {
+    "documentation": "The Markdown preview SHALL draw a diagram linked as `[text](path.sysmld)` read-only, using the saved layout or an unsaved auto-layout, resolved against the workspace model. The link SHALL still open the diagram editor. The host SHALL send resolved data and SHALL NOT render.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LinkedDiagramsInTheMarkdownPreview",
+    "qualifiedName": "ReqMarkdownPreview::MarkdownPreviewCapability::LinkedDiagramsInTheMarkdownPreview",
+    "shortName": "MDP-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A missing file, parse failure or model error SHALL show a short inline message under the link, and the rest of the preview SHALL still render.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 470,
+    "y": 300
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<MDP-02> PreviewErrorsAreInline",
+   "props": {
+    "documentation": "A missing file, parse failure or model error SHALL show a short inline message under the link, and the rest of the preview SHALL still render.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "PreviewErrorsAreInline",
+    "qualifiedName": "ReqMarkdownPreview::MarkdownPreviewCapability::PreviewErrorsAreInline",
+    "shortName": "MDP-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The markdown-it plugin and the preview glue: it keeps a link to a diagram file and adds a placeholder after it, reads the linked diagram file from disk, and draws the preview again when a diagram or the model changes.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 23,
+    "y": 20
+   },
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "PreviewPlugin",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The markdown-it plugin and the preview glue: it keeps a link to a diagram file and adds a placeholder after it, reads the linked diagram file from disk, and draws the preview again when a diagram or the model changes.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PreviewPlugin",
+    "qualifiedName": "MarkdownPreviewStructure::PreviewPlugin"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Takes the text of a linked diagram file and resolves it against the workspace model like the diagram editor; it is also used by the gallery scripts.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 23,
+    "y": 300
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "PreviewResolve",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Takes the text of a linked diagram file and resolves it against the workspace model like the diagram editor; it is also used by the gallery scripts.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PreviewResolve",
+    "qualifiedName": "MarkdownPreviewStructure::PreviewResolve"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Draws each placeholder read-only, one pass at a time, with the diagram page's layout and drawing code, and adds a text summary under each drawing.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 20,
+    "y": 160
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "PreviewScript",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Draws each placeholder read-only, one pass at a time, with the diagram page's layout and drawing code, and adds a text summary under each drawing.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PreviewScript",
+    "qualifiedName": "MarkdownPreviewStructure::PreviewScript"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqMarkdownPreview::MarkdownPreviewCapability"
+}

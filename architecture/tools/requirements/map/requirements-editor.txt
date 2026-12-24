@@ -66,3 +66,18 @@ L RQE-30 | RequirementsHost | src/requirements/controller.ts | RequirementsContr
 L RQE-31 | RequirementEdits | crates/sysml-core/src/edit/requirements.rs | plan_derivation | the Trace menu items write through the planner @@ Add and Trace menus of the palette
 L RQE-14 | RenameMove | crates/sysml-core/src/edit/move_member.rs | plan_move_member | moves the package declaration @@ Section reorder and delete
 L RQE-21 | RenameMove | crates/sysml-core/src/edit/move_member.rs | plan_move_member | move and nest refused when a name would resolve differently @@ Reorder and nest by dragging
+L RQE-35 | RequirementsModel | src/requirements/document-model.ts | scenariosOf | reads the verification cases inside a requirement with method and test @@ Scenarios in the document
+L RQE-35 | RequirementsModel | src/requirements/document-markdown.ts | documentToMarkdown | writes the scenarios below the requirement @@ Scenarios in the document
+L RQE-35 | RequirementsPage | src/webview/requirements/main.ts | scenariosView | draws the scenario rows, edits the text, refuses moves with a reason @@ Scenarios in the document
+L RQE-35 | RequirementsHost | src/requirements/controller.ts | scenario | the text of a scenario is saved as documentation @@ Scenarios in the document
+L RQE-35 | RequirementsTools | crates/sysml-core/src/tools/requirements_model.rs | scenarios_of | the same scenarios in the Markdown of the tool and the export @@ Scenarios in the document
+L RQE-36 | RequirementsModel | src/requirements/planning.ts | planned | reads StatusInfo, Rationale and Issue (also the about form) and the artifacts of a dependency @@ Status and reason in the document
+L RQE-36 | RequirementsModel | src/requirements/document-markdown.ts | itemHead | status word in the heading, reasons, attributes and artifacts below the text @@ Status and reason in the document
+L RQE-36 | RequirementsTools | crates/sysml-core/src/tools/planning_values.rs | planned | the same values in the Markdown of the tool and the export @@ Status and reason in the document
+L RQE-36 | RequirementsPage | src/webview/requirements/main.ts | statusMark | the mark "open" in words, reason below the text, filter for open ones, files that open @@ Status and reason in the document
+L RQE-36 | RequirementsHost | src/requirements/artifact-path.ts | resolveArtifactPath | a file opens in the editor or the browser; paths outside the workspace are refused @@ Status and reason in the document
+S RQE-36 | implemented @@ Status and reason in the document
+L RQE-24 | RequirementsTools | crates/sysml-core/src/tools/requirements_model.rs | summarize | the status "no method" and its count @@ Matrix status and coverage
+L RQE-24 | RequirementsModel | src/requirements/matrix.ts | effectiveStatus | the status "open": own StatusInfo or the nearest owner's, counted neither as covered nor as a gap @@ Matrix status and coverage
+L RQE-24 | RequirementsTools | crates/sysml-core/src/tools/requirements_model.rs | effective_status | the same status "open" in the tool, the summary count and the percentage @@ Matrix status and coverage
+S RQE-24 | implemented @@ Matrix status and coverage

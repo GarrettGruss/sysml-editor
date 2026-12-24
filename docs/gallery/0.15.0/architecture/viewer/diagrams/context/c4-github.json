@@ -1,0 +1,201 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "releaseTrigger",
+   "points": [
+    {
+     "x": 304,
+     "y": 172
+    },
+    {
+     "x": 304,
+     "y": 273
+    },
+    {
+     "x": 192,
+     "y": 273
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "workflowHosting",
+   "points": [
+    {
+     "x": 132.4,
+     "y": 250
+    },
+    {
+     "x": 132.4,
+     "y": 172
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e4",
+   "label": "releaseDownload",
+   "points": [
+    {
+     "x": 154.2,
+     "y": 172
+    },
+    {
+     "x": 154.2,
+     "y": 250
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e5",
+   "label": "pagesHosting",
+   "points": [
+    {
+     "x": 110.6,
+     "y": 172
+    },
+    {
+     "x": 110.6,
+     "y": 250
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "interface",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How does the maintainer release the editor and publish the gallery on GitHub?\n1 more interface between these parts are drawn in: People and VS Code.",
+  "title": "GitHub"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The context of the SysML Editor: the system of interest, its actors, the external systems and the interfaces between them.",
+   "geometry": {
+    "h": 286,
+    "w": 390,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "EditorContext",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The context of the SysML Editor: the system of interest, its actors, the external systems and the interfaces between them.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EditorContext",
+    "qualifiedName": "Context::EditorContext"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 138,
+    "x": 30,
+    "y": 106
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "editor : SysMLEditor",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "editor",
+    "qualifiedName": "Context::EditorContext::editor",
+    "type": "SysMLEditor"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 152,
+    "x": 208,
+    "y": 106
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "maintainer : Maintainer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "maintainer",
+    "qualifiedName": "Context::EditorContext::maintainer",
+    "type": "Maintainer"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 109,
+    "x": 63,
+    "y": 230
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "gitHub : GitHub",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "gitHub",
+    "qualifiedName": "Context::EditorContext::gitHub",
+    "type": "GitHub"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "Context::EditorContext"
+}

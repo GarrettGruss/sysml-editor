@@ -1,0 +1,502 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelMirror"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-01> SysMLTextIsTheSourceOfTruth"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-05> DisplayWithSyntaxErrors"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanCore"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-07> GeneratedTextIsValidSysMLV2"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ElementModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-13> NamesAreQuotedWhenNeeded"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelReader"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-13> NamesAreQuotedWhenNeeded"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "WorkspaceIndex"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-14> ScaleBudgets"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "WorkspaceIndex"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-01> SysMLTextIsTheSourceOfTruth"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Parser"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-02> FullLanguageCoverage"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Scope"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-02> FullLanguageCoverage"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Lexer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-02> FullLanguageCoverage"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "LibrarySnapshot"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-03> StandardLibraryResolution"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "NameResolution"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-03> StandardLibraryResolution"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelMirror"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MSY-05> DisplayWithSyntaxErrors"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The read side of the element model in TypeScript: the element types, the reader that the client's copy of the model implements, and facts derived from it: inherited features, behaviour (successions, transitions, messages), variability, names and tokens.",
+  "kind": "part def",
+  "name": "ModelReader",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelReader",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-13> NamesAreQuotedWhenNeeded"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The Model view: maps the model to tree nodes, filters and sorts them, shows inheritance, structure and related branches and project roots, searches, moves by drop, offers dragged elements to diagrams and keeps the selection across refreshes.",
+  "kind": "part def",
+  "name": "ModelTreeView",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelTreeView",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-05> DisplayWithSyntaxErrors"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The base of the planner: it loads the model snapshot, takes an operation by element ID and hands it to the planner that owns it, checks the plan, and creates members and writes references with their imports and comments.",
+  "kind": "part def",
+  "name": "PlanCore",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::PlanCore",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-07> GeneratedTextIsValidSysMLV2"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The tree of named elements (kind, names, qualified names, owner, children, unresolved relationship targets) derived from the syntax tree.",
+  "kind": "part def",
+  "name": "ElementModel",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::ElementModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-13> NamesAreQuotedWhenNeeded"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "Splits text into tokens without losing a byte and keeps them in the syntax tree that can rebuild the text exactly.",
+  "kind": "part def",
+  "name": "Lexer",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Lexer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-02> FullLanguageCoverage"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "Holds the standard library parsed at build time and a per-file parse cache so that start-up is fast; also owns the crate manifest and build script.",
+  "kind": "part def",
+  "name": "LibrarySnapshot",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::LibrarySnapshot",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-03> StandardLibraryResolution"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "Looks names up the way SysML defines it: outward through scopes, then imports, inherited members and typing.",
+  "kind": "part def",
+  "name": "NameResolution",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::NameResolution",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-03> StandardLibraryResolution"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "Reads the full SysML v2 and KerML grammar by recursive descent and builds the syntax tree, reporting syntax errors.",
+  "kind": "part def",
+  "name": "Parser",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Parser",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-02> FullLanguageCoverage"
+   }
+  ]
+ },
+ "n18": {
+  "documentation": "Finds the nearest project, selects the files in its scope, resolves dependencies from paths, library folders and bundled projects, and matches globs.",
+  "kind": "part def",
+  "name": "Scope",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::Scope",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-02> FullLanguageCoverage"
+   }
+  ]
+ },
+ "n19": {
+  "documentation": "Keeps the element trees of all project files and the standard library, reads and parses files on all cores, and refreshes only what changed together with the files that depend on it.",
+  "kind": "part def",
+  "name": "WorkspaceIndex",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::WorkspaceIndex",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-01> SysMLTextIsTheSourceOfTruth"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-14> ScaleBudgets"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "All semantic model state SHALL be read from and written to `.sysml` textual files. GUI views (tree, diagrams, requirements editor) SHALL be projections of the parsed model plus diagram view state, and SHALL NOT keep a separate copy of semantic data that can diverge from the text.",
+  "kind": "requirement",
+  "name": "SysMLTextIsTheSourceOfTruth",
+  "owner": "ReqModelSynchronization::ModelSynchronizationCapability",
+  "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::SysMLTextIsTheSourceOfTruth",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelMirror"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "WorkspaceIndex"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The extension SHALL parse the complete SysML v2 textual notation of the targeted release, including expressions and behavioral constructs it does not display. A file that is valid SysML v2 SHALL NOT be reported as having syntax errors. User-written `.kerml` files SHALL be loaded and parsed with the KerML grammar.",
+  "kind": "requirement",
+  "name": "FullLanguageCoverage",
+  "owner": "ReqModelSynchronization::ModelSynchronizationCapability",
+  "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::FullLanguageCoverage",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Lexer"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Parser"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Scope"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "References to the SysML v2 standard library SHALL resolve, including library packages written in KerML. The library SHALL be read-only.",
+  "kind": "requirement",
+  "name": "StandardLibraryResolution",
+  "owner": "ReqModelSynchronization::ModelSynchronizationCapability",
+  "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::StandardLibraryResolution",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "LibrarySnapshot"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "NameResolution"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "When a `.sysml` file has syntax errors, views SHALL show the last successfully parsed model for that file with an error indicator that links to the error location.",
+  "kind": "requirement",
+  "name": "DisplayWithSyntaxErrors",
+  "owner": "ReqModelSynchronization::ModelSynchronizationCapability",
+  "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::DisplayWithSyntaxErrors",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelMirror"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelTreeView"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Text produced by GUI operations SHALL parse without errors under the SysML v2 textual grammar of the targeted release.",
+  "kind": "requirement",
+  "name": "GeneratedTextIsValidSysMLV2",
+  "owner": "ReqModelSynchronization::ModelSynchronizationCapability",
+  "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::GeneratedTextIsValidSysMLV2",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanCore"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Names in generated text that are not valid basic names, including reserved words and names with spaces, SHALL be written as quoted names.",
+  "kind": "requirement",
+  "name": "NamesAreQuotedWhenNeeded",
+  "owner": "ReqModelSynchronization::ModelSynchronizationCapability",
+  "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::NamesAreQuotedWhenNeeded",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ElementModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelReader"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The editor SHALL stay usable on a generated model of about 10 MB and 150,000 elements, a diagram of 1,000 elements, and a workspace of 2,000 diagrams, with documented budgets checked by tests.",
+  "kind": "requirement",
+  "name": "ScaleBudgets",
+  "owner": "ReqModelSynchronization::ModelSynchronizationCapability",
+  "qualifiedName": "ReqModelSynchronization::ModelSynchronizationCapability::ScaleBudgets",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "WorkspaceIndex"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The client's copy of the server's element model, one index per project, read by the tree, the Properties panel and the diagram, requirements and DoDAF code. It also holds the request adapters for model/tree, model/element and model/validate, which only tests use.",
+  "kind": "part def",
+  "name": "ModelMirror",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelMirror",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-01> SysMLTextIsTheSourceOfTruth"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MSY-05> DisplayWithSyntaxErrors"
+   }
+  ]
+ }
+}

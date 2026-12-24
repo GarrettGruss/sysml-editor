@@ -248,7 +248,7 @@ describe("edge layout edits", () => {
     expect("label" in back.edges[0]!).toBe(false);
     expect(applyEdgeLayout(base, [{ id: e0.id, label: null }])).toBeUndefined();
   });
-  it("Reset Position drops the route, the label layout and the snap points in one edit (#462)", () => {
+  it("Reset Route drops the route, the label layout and the snap points in one edit (#462)", () => {
     const set = applyEdgeLayout(base, [{ id: e0.id, points: route, label: { dx: 1, dy: 2 }, snap: { src: { side: "R", index: 0 }, tgt: { side: "L", index: 1 } } }])!;
     expect(set.edges[0]!.snap).toEqual({ src: { side: "R", index: 0 }, tgt: { side: "L", index: 1 } });
     const reset = applyEdgeLayout(set, [{ id: e0.id, points: null, label: null, snap: null }])!;
@@ -406,6 +406,10 @@ describe("the layout edit saves every drawn route (D214)", () => {
     const out = applyAutoLayout(base, [], [{ id: "e1", points: [{ x: 0, y: 5 }, { x: 40, y: 5 }] }, { id: alloc, points: [{ x: 20, y: 0 }, { x: 20, y: 40 }] }])!;
     expect(out.derivedEdges).toEqual({ [alloc]: { points: [{ x: 20, y: 0 }, { x: 20, y: 40 }] } });
     expect(savedCrossings(out).count).toBe(1);
+    // A straight line has no turn; one with two bends has two (issue 1037).
+    expect(savedCrossings(out).turns).toBe(0);
+    const bent = { ...out, edges: [{ id: "e1", source: "a", target: "b", points: [{ x: 0, y: 0 }, { x: 0, y: 5 }, { x: 9, y: 5 }, { x: 9, y: 10 }] }] } as unknown as DiagramDocument;
+    expect(savedCrossings(bent).turns).toBe(2);
   });
 });
 

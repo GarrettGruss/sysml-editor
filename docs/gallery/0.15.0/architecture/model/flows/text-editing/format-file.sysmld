@@ -1,0 +1,377 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowTextEditing::FormatFileFlow",
+  "sources": [
+    "logical/flows/text-editing.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowTextEditing::FormatFileFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1594,
+      "h": 710
+    },
+    {
+      "id": "n10",
+      "ref": "FlowTextEditing::FormatFileFlow::core::layOutText",
+      "x": 1278,
+      "y": 152,
+      "w": 243,
+      "h": 170,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowTextEditing::FormatFileFlow::core::proveSameTokens",
+      "x": 1275,
+      "y": 537,
+      "w": 249,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "locator": {
+        "owner": "FlowTextEditing::FormatFileFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 227,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "locator": {
+        "owner": "FlowTextEditing::FormatFileFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 587,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowTextEditing::FormatFileFlow::textParses",
+      "x": 1380,
+      "y": 408,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowTextEditing::FormatFileFlow::modeler::pressFormat",
+      "x": 142,
+      "y": 195,
+      "w": 231,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowTextEditing::FormatFileFlow::modeler::seeResult",
+      "x": 131,
+      "y": 558,
+      "w": 253,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowTextEditing::FormatFileFlow::host::askFormat",
+      "x": 518,
+      "y": 171,
+      "w": 237,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowTextEditing::FormatFileFlow::host::bringBack",
+      "x": 513,
+      "y": 534,
+      "w": 247,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowTextEditing::FormatFileFlow::server::takeFormat",
+      "x": 904,
+      "y": 171,
+      "w": 252,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowTextEditing::FormatFileFlow::server::sendLineEdits",
+      "x": 905,
+      "y": 534,
+      "w": 249,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowTextEditing::FormatFileFlow::server::refuseFile",
+      "x": 905,
+      "y": 362,
+      "w": 249,
+      "h": 132,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowTextEditing::FormatFileFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.pressFormat"
+        ]
+      },
+      "source": "n12",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 257
+        },
+        {
+          "x": 162,
+          "y": 257
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowTextEditing::FormatFileFlow::lineEdits",
+      "source": "n8",
+      "target": "n6",
+      "points": [
+        {
+          "x": 925,
+          "y": 620
+        },
+        {
+          "x": 780,
+          "y": 620
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowTextEditing::FormatFileFlow::refusal",
+      "source": "n9",
+      "target": "n6",
+      "points": [
+        {
+          "x": 925,
+          "y": 448
+        },
+        {
+          "x": 657,
+          "y": 448
+        },
+        {
+          "x": 657,
+          "y": 554
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "ref": "FlowTextEditing::FormatFileFlow::newLayout",
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 533,
+          "y": 620
+        },
+        {
+          "x": 404,
+          "y": 620
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "FlowTextEditing::FormatFileFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeResult",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n13",
+      "points": [
+        {
+          "x": 151,
+          "y": 620
+        },
+        {
+          "x": 66,
+          "y": 620
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowTextEditing::FormatFileFlow::formatCommand",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 393,
+          "y": 257
+        },
+        {
+          "x": 538,
+          "y": 257
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowTextEditing::FormatFileFlow::formatRequest",
+      "source": "n5",
+      "target": "n7",
+      "points": [
+        {
+          "x": 775,
+          "y": 257
+        },
+        {
+          "x": 924,
+          "y": 257
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "FlowTextEditing::FormatFileFlow::bufferText",
+      "source": "n7",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1176,
+          "y": 257
+        },
+        {
+          "x": 1298,
+          "y": 257
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowTextEditing::FormatFileFlow",
+        "kind": "succession",
+        "ends": [
+          "core.layOutText",
+          "textParses"
+        ]
+      },
+      "source": "n10",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1419.5,
+          "y": 342
+        },
+        {
+          "x": 1419.5,
+          "y": 428
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowTextEditing::FormatFileFlow",
+        "kind": "succession",
+        "ends": [
+          "core.proveSameTokens"
+        ]
+      },
+      "source": "n2",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1440,
+          "y": 448
+        },
+        {
+          "x": 1460,
+          "y": 448
+        },
+        {
+          "x": 1460,
+          "y": 557
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowTextEditing::FormatFileFlow",
+        "kind": "succession",
+        "ends": [
+          "server.refuseFile"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1400,
+          "y": 448
+        },
+        {
+          "x": 1174,
+          "y": 448
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "FlowTextEditing::FormatFileFlow::formattedText",
+      "source": "n11",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1295,
+          "y": 620
+        },
+        {
+          "x": 1174,
+          "y": 620
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler formats the open file (Format Document, or format on save) and the text is laid out in the one style of the editor.  A file with syntax errors is left as it is, with a message.",
+    "title": "Flow: Format file"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

@@ -12,7 +12,7 @@ import { mergeCandidates } from "./svg.js";
 export type BarCode = "crossings" | "line-through-node" | "node-overlap" | "label-over-node" | "outside" | "unresolved" | "line-overlap";
 /** `count`: how many there are; `items` names the first 10. */
 export interface BarProblem { code: BarCode; count: number; items: string[]; message: string }
-export interface BarResult { meetsBar: boolean; problems: BarProblem[]; crossings: number; /** The first 10 crossings, also when there are few enough: another limit can judge them (`judgeBar`). */ crossingItems: string[]; /** The area the nodes cover, for choosing between layouts (D216). */ width: number; height: number }
+export interface BarResult { meetsBar: boolean; problems: BarProblem[]; crossings: number; /** The turns of all lines as drawn (a line on another line, a flow on its succession, counts once). */ turns: number; /** The first 10 crossings, also when there are few enough: another limit can judge them (`judgeBar`). */ crossingItems: string[]; /** The area the nodes cover, for choosing between layouts (D216). */ width: number; height: number }
 export interface BarOptions { maxCrossings?: number; sequence?: boolean }
 
 const MARGIN = 40, SLACK = 5, MAX_ITEMS = 10;
@@ -84,5 +84,6 @@ export function barProblems(vm: ViewModel, abs: ReadonlyMap<string, Box>, routes
   add("outside", outside, `lines that run, or whose label lies, more than ${MARGIN} px outside the nodes`);
   const width = all.length ? Math.round(Math.max(...all.map((q) => q.x + q.w)) - Math.min(...all.map((q) => q.x))) : 0;
   const height = all.length ? Math.round(Math.max(...all.map((q) => q.y + q.h)) - Math.min(...all.map((q) => q.y))) : 0;
-  return { meetsBar: problems.length === 0, problems, crossings: crossing.length, crossingItems: crossingNames.slice(0, MAX_ITEMS), width, height };
+  const turns = drawn.reduce((n, e) => n + (merged.has(e.id) ? 0 : Math.max(0, routes.get(e.id)!.length - 2)), 0);
+  return { meetsBar: problems.length === 0, problems, crossings: crossing.length, turns, crossingItems: crossingNames.slice(0, MAX_ITEMS), width, height };
 }

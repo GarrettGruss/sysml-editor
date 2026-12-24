@@ -1,0 +1,265 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "RustCoreStructure::Syntax",
+  "sources": [
+    "logical/structure/rust-core.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::crates__sysml_core__syntax_kind",
+      "x": 465,
+      "y": 106,
+      "w": 218,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "RustCoreStructure::Formatter",
+      "x": 20,
+      "y": 317,
+      "w": 258,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n12",
+      "ref": "RustCoreStructure::Lexer",
+      "x": 20,
+      "y": 79,
+      "w": 247,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n13",
+      "ref": "RustCoreStructure::Parser",
+      "x": 20,
+      "y": 555,
+      "w": 260,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n2",
+      "ref": "PhysicalModel::crates__sysml_core__cst",
+      "x": 465,
+      "y": 192,
+      "w": 166,
+      "h": 46
+    },
+    {
+      "id": "n3",
+      "ref": "PhysicalModel::crates__sysml_core__format",
+      "x": 476,
+      "y": 258,
+      "w": 186,
+      "h": 46
+    },
+    {
+      "id": "n4",
+      "ref": "PhysicalModel::crates__sysml_core__format__rules",
+      "x": 476,
+      "y": 344,
+      "w": 228,
+      "h": 46
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::crates__sysml_core__format__trivia",
+      "x": 476,
+      "y": 430,
+      "w": 228,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::crates__sysml_core__lexer",
+      "x": 465,
+      "y": 20,
+      "w": 177,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::crates__sysml_core__parser",
+      "x": 478,
+      "y": 496,
+      "w": 185,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "PhysicalModel::crates__sysml_core__parser__grammar",
+      "x": 478,
+      "y": 582,
+      "w": 250,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "PhysicalModel::crates__sysml_core__parser__grammar__behavior",
+      "x": 478,
+      "y": 668,
+      "w": 313,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n11:n3": {
+      "points": [
+        {
+          "x": 149,
+          "y": 317
+        },
+        {
+          "x": 149,
+          "y": 281
+        },
+        {
+          "x": 476,
+          "y": 281
+        }
+      ]
+    },
+    "d:allocation:n11:n4": {
+      "points": [
+        {
+          "x": 278,
+          "y": 367
+        },
+        {
+          "x": 476,
+          "y": 367
+        }
+      ]
+    },
+    "d:allocation:n11:n5": {
+      "points": [
+        {
+          "x": 149,
+          "y": 417
+        },
+        {
+          "x": 149,
+          "y": 453
+        },
+        {
+          "x": 476,
+          "y": 453
+        }
+      ]
+    },
+    "d:allocation:n12:n10": {
+      "points": [
+        {
+          "x": 267,
+          "y": 129
+        },
+        {
+          "x": 465,
+          "y": 129
+        }
+      ]
+    },
+    "d:allocation:n12:n2": {
+      "points": [
+        {
+          "x": 144,
+          "y": 179
+        },
+        {
+          "x": 144,
+          "y": 215
+        },
+        {
+          "x": 465,
+          "y": 215
+        }
+      ]
+    },
+    "d:allocation:n12:n6": {
+      "points": [
+        {
+          "x": 144,
+          "y": 79
+        },
+        {
+          "x": 144,
+          "y": 43
+        },
+        {
+          "x": 465,
+          "y": 43
+        }
+      ]
+    },
+    "d:allocation:n13:n7": {
+      "points": [
+        {
+          "x": 150,
+          "y": 555
+        },
+        {
+          "x": 150,
+          "y": 519
+        },
+        {
+          "x": 478,
+          "y": 519
+        }
+      ]
+    },
+    "d:allocation:n13:n8": {
+      "points": [
+        {
+          "x": 280,
+          "y": 605
+        },
+        {
+          "x": 478,
+          "y": 605
+        }
+      ]
+    },
+    "d:allocation:n13:n9": {
+      "points": [
+        {
+          "x": 150,
+          "y": 655
+        },
+        {
+          "x": 150,
+          "y": 691
+        },
+        {
+          "x": 478,
+          "y": 691
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Syntax own?\nParser owns 8 modules; the 3 with most entry points are shown, 5 more are in crates/sysml-core/src/parser/grammar (5).",
+    "title": "Code ownership: Syntax"
+  }
+}

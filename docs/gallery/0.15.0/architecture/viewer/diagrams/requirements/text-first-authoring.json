@@ -1,0 +1,663 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 581
+    },
+    {
+     "x": 601,
+     "y": 581
+    },
+    {
+     "x": 601,
+     "y": 520
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1010,
+     "y": 436
+    },
+    {
+     "x": 1337,
+     "y": 436
+    },
+    {
+     "x": 1337,
+     "y": 397
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1010,
+     "y": 330
+    },
+    {
+     "x": 1202,
+     "y": 330
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 470
+    },
+    {
+     "x": 471,
+     "y": 470
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 279,
+     "y": 330
+    },
+    {
+     "x": 601,
+     "y": 330
+    },
+    {
+     "x": 601,
+     "y": 420
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 181
+    },
+    {
+     "x": 600,
+     "y": 181
+    },
+    {
+     "x": 600,
+     "y": 137
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 278,
+     "y": 70
+    },
+    {
+     "x": 470,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1006,
+     "y": 210
+    },
+    {
+     "x": 1328,
+     "y": 210
+    },
+    {
+     "x": 1328,
+     "y": 137
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1006,
+     "y": 70
+    },
+    {
+     "x": 1198,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n16",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1010,
+     "y": 487
+    },
+    {
+     "x": 1202,
+     "y": 487
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1010,
+     "y": 610
+    },
+    {
+     "x": 1332,
+     "y": 610
+    },
+    {
+     "x": 1332,
+     "y": 553
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n5"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about text first authoring, and which parts do it?\nTFA: How agents write new model content as SysML text and verify it with `sysml check` and `sysml apply`, with the tools kept for refactors.",
+  "title": "Text first authoring"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Sends edit intents to the server as plan requests, saves renamed files, formats the project, brings open documents up to date with disk, tells the user about changes on disk and says which workspace files belong to the model.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 753,
+    "y": 420
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "EditRequests",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Sends edit intents to the server as plan requests, saves renamed files, formats the project, brings open documents up to date with disk, tells the user about changes on disk and says which workspace files belong to the model.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EditRequests",
+    "qualifiedName": "ExtensionHostStructure::EditRequests"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing, and planning, which holds the rules for proposing, building, finishing and dropping a change of a requirement), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 20,
+    "y": 280
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "AgentGuides",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing, and planning, which holds the rules for proposing, building, finishing and dropping a change of a requirement), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AgentGuides",
+    "qualifiedName": "McpServerStructure::AgentGuides"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tool layer in TypeScript: the tool list built from the contract file, the check of every input against its schema, the UI-control tools (run a command, answer prompts, read the UI state, screenshots, highlights) and the reader of what the user selected.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 750,
+    "y": 280
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "AgentTools",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The tool layer in TypeScript: the tool list built from the contract file, the check of every input against its schema, the UI-control tools (run a command, answer prompts, read the UI state, screenshots, highlights) and the reader of what the user selected.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AgentTools",
+    "qualifiedName": "McpServerStructure::AgentTools"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Runs many tool operations as one all-or-nothing transaction over one snapshot.",
+   "geometry": {
+    "h": 84,
+    "w": 258,
+    "x": 20,
+    "y": 160
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "BatchApply",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Runs many tool operations as one all-or-nothing transaction over one snapshot.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "BatchApply",
+    "qualifiedName": "RustCoreEditStructure::BatchApply"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 22,
+    "y": 420
+   },
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "ToolDispatch",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Runs a named tool: checks its input against the contract, answers the read tools and the tools that rename, delete or set the visibility of any element, and returns the write tools' changes as a plan for the caller to apply. It also holds the model service that every tool uses to find elements and plan.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ToolDispatch",
+    "qualifiedName": "RustCoreEditStructure::ToolDispatch"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Builds the one problem list an author reads after writing text: validation, the rule that a usage must not change an inherited feature, duplicate and shadowed names across files, DoDAF plan gaps, rename hints and layout drift, each problem with a fix hint.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 749,
+    "y": 160
+   },
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "CheckReport",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Builds the one problem list an author reads after writing text: validation, the rule that a usage must not change an inherited feature, duplicate and shadowed names across files, DoDAF plan gaps, rename hints and layout drift, each problem with a fix hint.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "CheckReport",
+    "qualifiedName": "RustCoreStructure::CheckReport"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Gives every element an ID that survives renames and moves and keeps the IDs in the project's ids file.",
+   "geometry": {
+    "h": 100,
+    "w": 242,
+    "x": 764,
+    "y": 20
+   },
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "ElementIds",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Gives every element an ID that survives renames and moves and keeps the IDs in the project's ids file.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ElementIds",
+    "qualifiedName": "RustCoreStructure::ElementIds"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The agent instructions and skills SHALL tell agents to write new content as SysML text and then run `sysml check`, and to use the tools for refactors.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 471,
+    "y": 420
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<TFA-01> TextFirstForNewContent",
+   "props": {
+    "documentation": "The agent instructions and skills SHALL tell agents to write new content as SysML text and then run `sysml check`, and to use the tools for refactors.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TextFirstForNewContent",
+    "qualifiedName": "ReqTextFirstAuthoring::TextFirstAuthoringCapability::TextFirstForNewContent",
+    "shortName": "TFA-01"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml apply --ops` SHALL run all operations in one transaction and write nothing if any operation fails.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 470,
+    "y": 37
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<TFA-02> TransactionalApply",
+   "props": {
+    "documentation": "`sysml apply --ops` SHALL run all operations in one transaction and write nothing if any operation fails.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TransactionalApply",
+    "qualifiedName": "ReqTextFirstAuthoring::TextFirstAuthoringCapability::TransactionalApply",
+    "shortName": "TFA-02"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "`sysml check` SHALL NOT move an element ID on its own after a rename done in text, and SHALL hint to use `sysml rename` when a probable rename is found.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 1198,
+    "y": 37
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<TFA-03> RenameInText",
+   "props": {
+    "documentation": "`sysml check` SHALL NOT move an element ID on its own after a rename done in text, and SHALL hint to use `sysml rename` when a probable rename is found.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RenameInText",
+    "qualifiedName": "ReqTextFirstAuthoring::TextFirstAuthoringCapability::RenameInText",
+    "shortName": "TFA-03"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor SHALL reload a workspace file changed on disk. When the open document has unsaved edits, it SHALL keep them and show a notice that names the file and offers Compare, Keep Mine and Use the File on Disk. Keep Mine SHALL change neither the text nor the file; tools SHALL refuse to edit that file until the user saves it.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 1202,
+    "y": 453
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<TFA-04> ReloadOnDiskChange",
+   "props": {
+    "documentation": "The editor SHALL reload a workspace file changed on disk. When the open document has unsaved edits, it SHALL keep them and show a notice that names the file and offers Compare, Keep Mine and Use the File on Disk. Keep Mine SHALL change neither the text nor the file; tools SHALL refuse to edit that file until the user saves it.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ReloadOnDiskChange",
+    "qualifiedName": "ReqTextFirstAuthoring::TextFirstAuthoringCapability::ReloadOnDiskChange",
+    "shortName": "TFA-04"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A disk change notice SHALL not block and SHALL appear once per change; files changed together SHALL share one notice. None SHALL appear when both hold the same content, for a file that is saved automatically, or for a change that the editor or its server made. `sysml_ui_state` SHALL list the notices.",
+   "geometry": {
+    "h": 100,
+    "w": 269,
+    "x": 1202,
+    "y": 297
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<TFA-05> DiskChangeNoticesDoNotDisturb",
+   "props": {
+    "documentation": "A disk change notice SHALL not block and SHALL appear once per change; files changed together SHALL share one notice. None SHALL appear when both hold the same content, for a file that is saved automatically, or for a change that the editor or its server made. `sysml_ui_state` SHALL list the notices.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiskChangeNoticesDoNotDisturb",
+    "qualifiedName": "ReqTextFirstAuthoring::TextFirstAuthoringCapability::DiskChangeNoticesDoNotDisturb",
+    "shortName": "TFA-05"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "create, rename, delete, set, relate and tool, each composed from one agent tool, plus query, index and apply. They send the call to a running server when there is one, so the edit sees unsaved text, and otherwise plan and write on disk.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 22,
+    "y": 20
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "ModelVerbs",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "create, rename, delete, set, relate and tool, each composed from one agent tool, plus query, index and apply. They send the call to a running server when there is one, so the edit sees unsaved text, and otherwise plan and write on disk.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelVerbs",
+    "qualifiedName": "CliStructure::ModelVerbs"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Installs the agent skills embedded in the binary into the user or project skills folder (sysml skills), and plans the write of the skill sysml-planning to the repository of the project, which is the init of the extension planning (crate sysml-planning).",
+   "geometry": {
+    "h": 84,
+    "w": 233,
+    "x": 46,
+    "y": 560
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "SkillsInstall",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Installs the agent skills embedded in the binary into the user or project skills folder (sysml skills), and plans the write of the skill sysml-planning to the repository of the project, which is the init of the extension planning (crate sysml-planning).",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SkillsInstall",
+    "qualifiedName": "CliStructure::SkillsInstall"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 756,
+    "y": 560
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "Activation",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Activation",
+    "qualifiedName": "ExtensionHostStructure::Activation"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqTextFirstAuthoring::TextFirstAuthoringCapability"
+}

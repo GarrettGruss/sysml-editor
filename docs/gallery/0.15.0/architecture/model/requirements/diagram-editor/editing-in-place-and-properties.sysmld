@@ -1,0 +1,571 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqDiagramEditor::DiagramEditorCapability::InlineAndPropertyEditing",
+  "sources": [
+    "logical/requirements/diagram-editor.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host-diagram.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/rust-core-edit.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::InlineAndPropertyEditing",
+      "x": 472,
+      "y": 297,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n10",
+      "ref": "RustCoreStructure::ElementModel",
+      "x": 747,
+      "y": 140,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::DirectedFeatures",
+      "x": 1199,
+      "y": 157,
+      "w": 238,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::EditDocumentationInline",
+      "x": 472,
+      "y": 474,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::FrameBannerAndStyle",
+      "x": 472,
+      "y": 20,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n14",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::InheritedFeaturesAreReadOnly",
+      "x": 1199,
+      "y": 297,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::InlineRename",
+      "x": 472,
+      "y": 157,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n16",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::ParameterPins",
+      "x": 1199,
+      "y": 437,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n17",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::PropertiesPanelForAnyElement",
+      "x": 1200,
+      "y": 20,
+      "w": 261,
+      "h": 100
+    },
+    {
+      "id": "n18",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::ShowDocumentationOnNodes",
+      "x": 1199,
+      "y": 577,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "DiagramWebviewStructure::Keyboard",
+      "x": 21,
+      "y": 420,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 757,
+      "y": 577,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ExtensionHostDiagramStructure::DiagramState",
+      "x": 20,
+      "y": 20,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ExtensionHostDiagramStructure::DiagramViewModel",
+      "x": 751,
+      "y": 392,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ExtensionHostStructure::SidebarViews",
+      "x": 750,
+      "y": 20,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "RustCoreEditStructure::PlanCore",
+      "x": 28,
+      "y": 560,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "RustCoreEditStructure::PropertyEdits",
+      "x": 23,
+      "y": 280,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "RustCoreEditStructure::RenameMove",
+      "x": 20,
+      "y": 140,
+      "w": 260,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::InlineAndPropertyEditing",
+          "DiagramWebviewStructure::Keyboard"
+        ]
+      },
+      "source": "n2",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 470
+        },
+        {
+          "x": 296,
+          "y": 470
+        },
+        {
+          "x": 296,
+          "y": 476
+        },
+        {
+          "x": 426,
+          "y": 476
+        },
+        {
+          "x": 426,
+          "y": 363
+        },
+        {
+          "x": 472,
+          "y": 363
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::InlineRename",
+          "RustCoreEditStructure::RenameMove"
+        ]
+      },
+      "source": "n9",
+      "target": "n15",
+      "points": [
+        {
+          "x": 280,
+          "y": 190
+        },
+        {
+          "x": 472,
+          "y": 190
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::ParameterPins",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n5",
+      "target": "n16",
+      "points": [
+        {
+          "x": 1007,
+          "y": 446
+        },
+        {
+          "x": 1103,
+          "y": 446
+        },
+        {
+          "x": 1103,
+          "y": 487
+        },
+        {
+          "x": 1199,
+          "y": 487
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::ParameterPins",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n3",
+      "target": "n16",
+      "points": [
+        {
+          "x": 882,
+          "y": 577
+        },
+        {
+          "x": 882,
+          "y": 521
+        },
+        {
+          "x": 1199,
+          "y": 521
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::PropertiesPanelForAnyElement",
+          "ExtensionHostStructure::SidebarViews"
+        ]
+      },
+      "source": "n6",
+      "target": "n17",
+      "points": [
+        {
+          "x": 1008,
+          "y": 70
+        },
+        {
+          "x": 1200,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::ShowDocumentationOnNodes",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n3",
+      "target": "n18",
+      "points": [
+        {
+          "x": 1007,
+          "y": 643
+        },
+        {
+          "x": 1199,
+          "y": 643
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::ShowDocumentationOnNodes",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n5",
+      "target": "n18",
+      "points": [
+        {
+          "x": 1007,
+          "y": 466
+        },
+        {
+          "x": 1023,
+          "y": 466
+        },
+        {
+          "x": 1023,
+          "y": 610
+        },
+        {
+          "x": 1199,
+          "y": 610
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::InlineAndPropertyEditing",
+          "RustCoreEditStructure::PropertyEdits"
+        ]
+      },
+      "source": "n8",
+      "target": "n1",
+      "points": [
+        {
+          "x": 280,
+          "y": 330
+        },
+        {
+          "x": 472,
+          "y": 330
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DirectedFeatures",
+          "RustCoreStructure::ElementModel"
+        ]
+      },
+      "source": "n10",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1007,
+          "y": 190
+        },
+        {
+          "x": 1199,
+          "y": 190
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::DirectedFeatures",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n5",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1007,
+          "y": 406
+        },
+        {
+          "x": 1023,
+          "y": 406
+        },
+        {
+          "x": 1023,
+          "y": 223
+        },
+        {
+          "x": 1199,
+          "y": 223
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::EditDocumentationInline",
+          "DiagramWebviewStructure::Keyboard"
+        ]
+      },
+      "source": "n2",
+      "target": "n12",
+      "points": [
+        {
+          "x": 280,
+          "y": 495
+        },
+        {
+          "x": 472,
+          "y": 495
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::EditDocumentationInline",
+          "RustCoreEditStructure::PlanCore"
+        ]
+      },
+      "source": "n7",
+      "target": "n12",
+      "points": [
+        {
+          "x": 280,
+          "y": 610
+        },
+        {
+          "x": 600,
+          "y": 610
+        },
+        {
+          "x": 600,
+          "y": 574
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::FrameBannerAndStyle",
+          "ExtensionHostDiagramStructure::DiagramState"
+        ]
+      },
+      "source": "n4",
+      "target": "n13",
+      "points": [
+        {
+          "x": 280,
+          "y": 70
+        },
+        {
+          "x": 472,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::InheritedFeaturesAreReadOnly",
+          "ExtensionHostDiagramStructure::DiagramViewModel"
+        ]
+      },
+      "source": "n5",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1007,
+          "y": 426
+        },
+        {
+          "x": 1328,
+          "y": 426
+        },
+        {
+          "x": 1328,
+          "y": 397
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::InlineRename",
+          "DiagramWebviewStructure::Keyboard"
+        ]
+      },
+      "source": "n2",
+      "target": "n15",
+      "points": [
+        {
+          "x": 280,
+          "y": 445
+        },
+        {
+          "x": 418,
+          "y": 445
+        },
+        {
+          "x": 418,
+          "y": 223
+        },
+        {
+          "x": 472,
+          "y": 223
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about editing in place and properties (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.\nLeft out because they only share the work: Palette and properties, Diagram layout commands, Model service, Properties state",
+    "title": "Diagram editor: editing in place and properties"
+  }
+}

@@ -1,0 +1,674 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 246
+    },
+    {
+     "x": 168,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "outcome : Envelope",
+   "points": [
+    {
+     "x": 583,
+     "y": 654
+    },
+    {
+     "x": 421,
+     "y": 654
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e11",
+   "points": [
+    {
+     "x": 164,
+     "y": 654
+    },
+    {
+     "x": 66,
+     "y": 654
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "typedInit : CommandArguments",
+   "points": [
+    {
+     "x": 417,
+     "y": 246
+    },
+    {
+     "x": 586,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "askPhysicalPlan : PhysicalRequest",
+   "points": [
+    {
+     "x": 841,
+     "y": 246
+    },
+    {
+     "x": 996,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e4",
+   "label": "physicalPlan : PhysicalReport",
+   "points": [
+    {
+     "x": 1126,
+     "y": 296
+    },
+    {
+     "x": 1126,
+     "y": 376
+    },
+    {
+     "x": 842,
+     "y": 376
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e5",
+   "label": "askResolution : CoreRequest",
+   "points": [
+    {
+     "x": 842,
+     "y": 410
+    },
+    {
+     "x": 1365,
+     "y": 410
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "points": [
+    {
+     "x": 1492,
+     "y": 460
+    },
+    {
+     "x": 1492,
+     "y": 500
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "label": "[plansHoldAndNoDryRun]",
+   "points": [
+    {
+     "x": 1512,
+     "y": 520
+    },
+    {
+     "x": 1532,
+     "y": 520
+    },
+    {
+     "x": 1532,
+     "y": 604
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "label": "[not plansHoldAndNoDryRun]",
+   "points": [
+    {
+     "x": 1472,
+     "y": 520
+    },
+    {
+     "x": 713,
+     "y": 520
+    },
+    {
+     "x": 713,
+     "y": 580
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "writtenFiles : CoreResult",
+   "points": [
+    {
+     "x": 1364,
+     "y": 654
+    },
+    {
+     "x": 843,
+     "y": 654
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n7"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler runs sysml init in a folder.",
+  "title": "Flow: Init extensions"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "sysml init chooses the extensions with --with and --without, or those that fit; each plans, the core resolves the plans without writing, and a refusal writes nothing. With --dry-run the plans are only printed. An extension that does not fit is skipped.",
+   "geometry": {
+    "h": 752,
+    "w": 1672,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "InitExtensionsFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "sysml init chooses the extensions with --with and --without, or those that fit; each plans, the core resolves the plans without writing, and a refusal writes nothing. With --dry-run the plans are only printed. An extension that does not fit is skipped.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "InitExtensionsFlow",
+    "qualifiedName": "FlowInitExtensions::InitExtensionsFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core writes the files one after the other, each beside its place and then renamed: the starter model, the files of the extensions and, last, sysml.toml with the added tables. So after a failure the command can be run again.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 1344,
+    "y": 584
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "writeFiles : WriteInitFiles",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowInitExtensions::InitExtensionsFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core writes the files one after the other, each beside its place and then renamed: the starter model, the files of the extensions and, last, sysml.toml with the added tables. So after a failure the command can be run again.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "writeFiles",
+    "qualifiedName": "FlowInitExtensions::InitExtensionsFlow::rustCore::writeFiles",
+    "type": "FnRustCore::Manifests::WriteInitFiles"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 216
+   },
+   "id": "n11",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 621
+   },
+   "id": "n12",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1452,
+    "y": 480
+   },
+   "id": "n2",
+   "label": "plansVerdict",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "plansVerdict",
+    "qualifiedName": "FlowInitExtensions::InitExtensionsFlow::plansVerdict"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler runs sysml init, optionally with --with, --without or --dry-run.",
+   "geometry": {
+    "h": 84,
+    "w": 249,
+    "x": 148,
+    "y": 184
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "runInit",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowInitExtensions::InitExtensionsFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler runs sysml init, optionally with --with, --without or --dry-run.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "runInit",
+    "qualifiedName": "FlowInitExtensions::InitExtensionsFlow::modeler::runInit"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler reads for each extension which files and tables were written or kept, what a dry run would write, or why nothing was written.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 144,
+    "y": 584
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "readOutcome",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowInitExtensions::InitExtensionsFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler reads for each extension which files and tables were written or kept, what a dry run would write, or why nothing was written.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readOutcome",
+    "qualifiedName": "FlowInitExtensions::InitExtensionsFlow::modeler::readOutcome"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command takes the extensions that fit the folder or are asked for and leaves out those named in --without.",
+   "geometry": {
+    "h": 148,
+    "w": 255,
+    "x": 566,
+    "y": 152
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "chooseExtensions : InitProjectCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowInitExtensions::InitExtensionsFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command takes the extensions that fit the folder or are asked for and leaves out those named in --without.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "chooseExtensions",
+    "qualifiedName": "FlowInitExtensions::InitExtensionsFlow::cli::chooseExtensions",
+    "type": "FnCli::Manifests::InitProjectCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Planning always fits: it plans the skill sysml-planning at the root of the git repository, and names a personal copy that differs.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 564,
+    "y": 340
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "planPlanning : PlanPlanningInit",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowInitExtensions::InitExtensionsFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "Planning always fits: it plans the skill sysml-planning at the root of the git repository, and names a personal copy that differs.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "planPlanning",
+    "qualifiedName": "FlowInitExtensions::InitExtensionsFlow::cli::planPlanning",
+    "type": "FnCli::Skills::PlanPlanningInit"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The command prints the steps of each extension as text or JSON; when a plan does not hold it says why, that nothing was written, and which --without leaves the extension out.",
+   "geometry": {
+    "h": 148,
+    "w": 260,
+    "x": 563,
+    "y": 560
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "printOutcome : WrapInEnvelope",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowInitExtensions::InitExtensionsFlow::cli",
+    "path": "cli",
+    "type": "Cli"
+   },
+   "props": {
+    "documentation": "The command prints the steps of each extension as text or JSON; when a plan does not hold it says why, that nothing was written, and which --without leaves the extension out.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "printOutcome",
+    "qualifiedName": "FlowInitExtensions::InitExtensionsFlow::cli::printOutcome",
+    "type": "FnCli::Commands::WrapInEnvelope"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The physical model fits when the folder has code: it plans the table [physical] with the languages and source folders it found, and the library file physical/Physical.sysml.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 976,
+    "y": 176
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "planPhysical : PlanPhysicalInit",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowInitExtensions::InitExtensionsFlow::sysmlPhysical",
+    "path": "sysmlPhysical",
+    "type": "SysmlPhysical"
+   },
+   "props": {
+    "documentation": "The physical model fits when the folder has code: it plans the table [physical] with the languages and source folders it found, and the library file physical/Physical.sysml.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "planPhysical",
+    "qualifiedName": "FlowInitExtensions::InitExtensionsFlow::sysmlPhysical::planPhysical",
+    "type": "FnSysmlPhysical::Running::PlanPhysicalInit"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core checks every plan against the disk and sysml.toml: a file that differs is kept and reported, a path stays in the repository.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 1345,
+    "y": 340
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "resolvePlans : ResolveInitPlans",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowInitExtensions::InitExtensionsFlow::rustCore",
+    "path": "rustCore",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core checks every plan against the disk and sysml.toml: a file that differs is kept and reported, a path stays in the repository.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "resolvePlans",
+    "qualifiedName": "FlowInitExtensions::InitExtensionsFlow::rustCore::resolvePlans",
+    "type": "FnRustCore::Manifests::ResolveInitPlans"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:commandArguments",
+   "inherited": {
+    "from": "FnCli::Manifests::InitProjectCommand"
+   },
+   "label": "commandArguments",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Manifests::InitProjectCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "commandArguments",
+    "qualifiedName": "FnCli::Manifests::InitProjectCommand::commandArguments",
+    "type": "CommandArguments"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in commandArguments : CommandArguments (inherited from InitProjectCommand)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Manifests::InitProjectCommand"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Manifests::InitProjectCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Manifests::InitProjectCommand::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out cliCommandOutcome : CliCommandOutcome (inherited from InitProjectCommand)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:cliCommandOutcome",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "cliCommandOutcome",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "cliCommandOutcome",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::cliCommandOutcome",
+    "type": "CliCommandOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in cliCommandOutcome : CliCommandOutcome (inherited from WrapInEnvelope)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:envelope",
+   "inherited": {
+    "from": "FnCli::Commands::WrapInEnvelope"
+   },
+   "label": "envelope",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "envelope",
+    "qualifiedName": "FnCli::Commands::WrapInEnvelope::envelope",
+    "type": "Envelope"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out envelope : Envelope (inherited from WrapInEnvelope)"
+  }
+ ],
+ "root": "FlowInitExtensions::InitExtensionsFlow",
+ "swimlanes": true
+}

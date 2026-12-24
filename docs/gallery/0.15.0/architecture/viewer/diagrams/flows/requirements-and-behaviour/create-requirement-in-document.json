@@ -1,0 +1,1164 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 235
+    },
+    {
+     "x": 151,
+     "y": 235
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "plan : CoreResult",
+   "points": [
+    {
+     "x": 1959,
+     "y": 738
+    },
+    {
+     "x": 1959,
+     "y": 844
+    },
+    {
+     "x": 1701,
+     "y": 844
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession-flow",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "planAnswer : LspReply",
+   "points": [
+    {
+     "x": 1492,
+     "y": 844
+    },
+    {
+     "x": 1291,
+     "y": 844
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession-flow",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e12",
+   "points": [
+    {
+     "x": 1178.5,
+     "y": 910
+    },
+    {
+     "x": 1178.5,
+     "y": 950
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e13",
+   "label": "viewModels : RequirementsViewModel",
+   "points": [
+    {
+     "x": 1049,
+     "y": 1005
+    },
+    {
+     "x": 844,
+     "y": 1005
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e14",
+   "label": "newRequirement : ScreenUpdate",
+   "points": [
+    {
+     "x": 558,
+     "y": 1005
+    },
+    {
+     "x": 398,
+     "y": 1005
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e15",
+   "points": [
+    {
+     "x": 156,
+     "y": 980
+    },
+    {
+     "x": 53,
+     "y": 980
+    },
+    {
+     "x": 53,
+     "y": 371
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "drop : UserAction",
+   "points": [
+    {
+     "x": 402,
+     "y": 235
+    },
+    {
+     "x": 566,
+     "y": 235
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "addIntent : RequirementsIntent",
+   "points": [
+    {
+     "x": 835,
+     "y": 235
+    },
+    {
+     "x": 1038,
+     "y": 235
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 1178.5,
+     "y": 290
+    },
+    {
+     "x": 1178.5,
+     "y": 338
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "label": "[shapeIsValid]",
+   "points": [
+    {
+     "x": 1199,
+     "y": 358
+    },
+    {
+     "x": 1220,
+     "y": 358
+    },
+    {
+     "x": 1220,
+     "y": 418
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 1159,
+     "y": 358
+    },
+    {
+     "x": 66,
+     "y": 358
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "points": [
+    {
+     "x": 1178.5,
+     "y": 550
+    },
+    {
+     "x": 1178.5,
+     "y": 590
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e8",
+   "label": "editIntent : LspMessage",
+   "points": [
+    {
+     "x": 1317,
+     "y": 664
+    },
+    {
+     "x": 1481,
+     "y": 664
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "operation : CoreRequest",
+   "points": [
+    {
+     "x": 1711,
+     "y": 660
+    },
+    {
+     "x": 1829,
+     "y": 660
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession-flow",
+   "target": "n14"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler drags a new requirement from the Document view palette to a place between sections, and the requirement is written to the model text and saved.",
+  "title": "Flow: Create requirement in document"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page sends the drop, the extension checks it and has the model service add the requirement; the server and the core plan the text, which is saved at once, and the page draws the document again.",
+   "geometry": {
+    "h": 1084,
+    "w": 2138,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "CreateRequirementInDocumentFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The page sends the drop, the extension checks it and has the model service add the requirement; the server and the core plan the text, which is saved at once, and the page draws the document again.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "CreateRequirementInDocumentFlow",
+    "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension applies the edits as one workspace edit and saves the file.",
+   "geometry": {
+    "h": 132,
+    "w": 225,
+    "x": 1046,
+    "y": 758
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "saveText : ApplyPlanToWorkspace",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension applies the edits as one workspace edit and saves the file.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "saveText",
+    "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host::saveText",
+    "type": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension sends the new view models of the Table, Document and Matrix to the page.",
+   "geometry": {
+    "h": 110,
+    "w": 259,
+    "x": 1029,
+    "y": 930
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "publishState : PublishRequirementsState",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension sends the new view models of the Table, Document and Matrix to the page.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "publishState",
+    "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host::publishState",
+    "type": "FnExtensionHost::Editor::PublishRequirementsState"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server takes the edit intent with the versions of the text.",
+   "geometry": {
+    "h": 132,
+    "w": 230,
+    "x": 1461,
+    "y": 578
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "takeIntent : PlanEditIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server takes the edit intent with the versions of the text.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takeIntent",
+    "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::server::takeIntent",
+    "type": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server answers with the plan.",
+   "geometry": {
+    "h": 116,
+    "w": 209,
+    "x": 1472,
+    "y": 766
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "sendPlan : PlanEditIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server answers with the plan.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendPlan",
+    "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::server::sendPlan",
+    "type": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core writes the new requirement into its owner in the style of the file, with the import it needs.",
+   "geometry": {
+    "h": 148,
+    "w": 260,
+    "x": 1809,
+    "y": 570
+   },
+   "id": "n14",
+   "keyword": "«perform»",
+   "label": "planAddMember : PlanAddMember",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core writes the new requirement into its owner in the style of the file, with the import it needs.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "planAddMember",
+    "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::core::planAddMember",
+    "type": "FnRustCoreEdit::Planning::PlanAddMember"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 205
+   },
+   "id": "n15",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 325
+   },
+   "id": "n16",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1139,
+    "y": 318
+   },
+   "id": "n2",
+   "label": "messageIsValid",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "messageIsValid",
+    "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::messageIsValid"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler drags a new requirement, or a child requirement or a section, from the palette to a drop place, or places it by keys.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 131,
+    "y": 165
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "dragGhost",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler drags a new requirement, or a child requirement or a section, from the palette to a drop place, or places it by keys.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "dragGhost",
+    "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::modeler::dragGhost"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the new requirement in the document, ready to type its text.",
+   "geometry": {
+    "h": 84,
+    "w": 242,
+    "x": 136,
+    "y": 943
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "seeDocument",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the new requirement in the document, ready to type its text.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeDocument",
+    "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::modeler::seeDocument"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page knows the places a new or moved requirement can land, puts it there and posts the request to the host.",
+   "geometry": {
+    "h": 126,
+    "w": 269,
+    "x": 546,
+    "y": 152
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "dropGhost : PlaceRequirementAtDropPlace",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::page",
+    "path": "page",
+    "type": "RequirementsWebview"
+   },
+   "props": {
+    "documentation": "The page knows the places a new or moved requirement can land, puts it there and posts the request to the host.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "dropGhost",
+    "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::page::dropGhost",
+    "type": "FnRequirementsWebview::Page::PlaceRequirementAtDropPlace"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page draws the numbered document with the new requirement selected.",
+   "geometry": {
+    "h": 110,
+    "w": 286,
+    "x": 538,
+    "y": 930
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "drawDocument : DrawRequirementsDocument",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::page",
+    "path": "page",
+    "type": "RequirementsWebview"
+   },
+   "props": {
+    "documentation": "The page draws the numbered document with the new requirement selected.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "drawDocument",
+    "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::page::drawDocument",
+    "type": "FnRequirementsWebview::Page::DrawRequirementsDocument"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension checks the shape and size of the message, which is untrusted input.",
+   "geometry": {
+    "h": 110,
+    "w": 281,
+    "x": 1018,
+    "y": 160
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "guardMessage : GuardRequirementsMessage",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension checks the shape and size of the message, which is untrusted input.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "guardMessage",
+    "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host::guardMessage",
+    "type": "FnExtensionHost::Editor::GuardRequirementsMessage"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension runs the request through the model service.",
+   "geometry": {
+    "h": 132,
+    "w": 250,
+    "x": 1034,
+    "y": 398
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "runIntent : ApplyRequirementIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension runs the request through the model service.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "runIntent",
+    "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host::runIntent",
+    "type": "FnExtensionHost::Editor::ApplyRequirementIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The model service creates the requirement with its ID as short name, a name and documentation, before the requirement it was dropped on, and asks the server for the plan.",
+   "geometry": {
+    "h": 148,
+    "w": 277,
+    "x": 1020,
+    "y": 570
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "makeRequirement : EditRequirementContent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The model service creates the requirement with its ID as short name, a name and documentation, before the requirement it was dropped on, and asks the server for the plan.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "makeRequirement",
+    "qualifiedName": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow::host::makeRequirement",
+    "type": "FnExtensionHost::Editing::EditRequirementContent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:planApplication",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+   },
+   "label": "planApplication",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planApplication",
+    "type": "PlanApplication"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planApplication",
+    "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planApplication",
+    "type": "PlanApplication"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in planApplication : PlanApplication (inherited from ApplyPlanToWorkspace)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:planOutcome",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::ApplyPlanToWorkspace"
+   },
+   "label": "planOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planOutcome",
+    "type": "PlanOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "planOutcome",
+    "qualifiedName": "FnExtensionHost::Applying::ApplyPlanToWorkspace::planOutcome",
+    "type": "PlanOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out planOutcome : PlanOutcome (inherited from ApplyPlanToWorkspace)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:requirementsViewModel",
+   "inherited": {
+    "from": "FnExtensionHost::Editor::PublishRequirementsState"
+   },
+   "label": "requirementsViewModel",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Editor::PublishRequirementsState::requirementsViewModel",
+    "type": "RequirementsViewModel"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "requirementsViewModel",
+    "qualifiedName": "FnExtensionHost::Editor::PublishRequirementsState::requirementsViewModel",
+    "type": "RequirementsViewModel"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out requirementsViewModel : RequirementsViewModel (inherited from PublishRequirementsState)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:serverPlanRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlanRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlanRequest",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverPlanRequest : ServerPlanRequest (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:serverPlan",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlan",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverPlan : ServerPlanAnswer (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:serverPlanRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlanRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlanRequest",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverPlanRequest : ServerPlanRequest (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:serverPlan",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlan",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverPlan : ServerPlanAnswer (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:operation",
+   "inherited": {
+    "from": "FnRustCoreEdit::Planning::PlanAddMember"
+   },
+   "label": "operation",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCoreEdit::Planning::PlanAddMember::operation",
+    "type": "EditOperation"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "operation",
+    "qualifiedName": "FnRustCoreEdit::Planning::PlanAddMember::operation",
+    "type": "EditOperation"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in operation : EditOperation (inherited from PlanAddMember)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:plan",
+   "inherited": {
+    "from": "FnRustCoreEdit::Planning::PlanAddMember"
+   },
+   "label": "plan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCoreEdit::Planning::PlanAddMember::plan",
+    "type": "EditPlan"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "plan",
+    "qualifiedName": "FnRustCoreEdit::Planning::PlanAddMember::plan",
+    "type": "EditPlan"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out plan : EditPlan (inherited from PlanAddMember)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:requirementsIntent",
+   "inherited": {
+    "from": "FnRequirementsWebview::Page::PlaceRequirementAtDropPlace"
+   },
+   "label": "requirementsIntent",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRequirementsWebview::Page::PlaceRequirementAtDropPlace::requirementsIntent",
+    "type": "RequirementsIntent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "requirementsIntent",
+    "qualifiedName": "FnRequirementsWebview::Page::PlaceRequirementAtDropPlace::requirementsIntent",
+    "type": "RequirementsIntent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out requirementsIntent : RequirementsIntent (inherited from PlaceRequirementAtDropPlace)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:requirementsViewModel",
+   "inherited": {
+    "from": "FnRequirementsWebview::Page::DrawRequirementsDocument"
+   },
+   "label": "requirementsViewModel",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRequirementsWebview::Page::DrawRequirementsDocument::requirementsViewModel",
+    "type": "RequirementsViewModel"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "requirementsViewModel",
+    "qualifiedName": "FnRequirementsWebview::Page::DrawRequirementsDocument::requirementsViewModel",
+    "type": "RequirementsViewModel"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in requirementsViewModel : RequirementsViewModel (inherited from DrawRequirementsDocument)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:requirementsIntent",
+   "inherited": {
+    "from": "FnExtensionHost::Editor::GuardRequirementsMessage"
+   },
+   "label": "requirementsIntent",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Editor::GuardRequirementsMessage::requirementsIntent",
+    "type": "RequirementsIntent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "requirementsIntent",
+    "qualifiedName": "FnExtensionHost::Editor::GuardRequirementsMessage::requirementsIntent",
+    "type": "RequirementsIntent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in requirementsIntent : RequirementsIntent (inherited from GuardRequirementsMessage)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:requirementsIntent",
+   "inherited": {
+    "from": "FnExtensionHost::Editor::ApplyRequirementIntent"
+   },
+   "label": "requirementsIntent",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Editor::ApplyRequirementIntent::requirementsIntent",
+    "type": "RequirementsIntent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "requirementsIntent",
+    "qualifiedName": "FnExtensionHost::Editor::ApplyRequirementIntent::requirementsIntent",
+    "type": "RequirementsIntent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in requirementsIntent : RequirementsIntent (inherited from ApplyRequirementIntent)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:modelEditRequest",
+   "inherited": {
+    "from": "FnExtensionHost::Editor::ApplyRequirementIntent"
+   },
+   "label": "modelEditRequest",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Editor::ApplyRequirementIntent::modelEditRequest",
+    "type": "ModelEditRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelEditRequest",
+    "qualifiedName": "FnExtensionHost::Editor::ApplyRequirementIntent::modelEditRequest",
+    "type": "ModelEditRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out modelEditRequest : ModelEditRequest (inherited from ApplyRequirementIntent)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:modelEditRequest",
+   "inherited": {
+    "from": "FnExtensionHost::Editing::EditRequirementContent"
+   },
+   "label": "modelEditRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Editing::EditRequirementContent::modelEditRequest",
+    "type": "ModelEditRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelEditRequest",
+    "qualifiedName": "FnExtensionHost::Editing::EditRequirementContent::modelEditRequest",
+    "type": "ModelEditRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in modelEditRequest : ModelEditRequest (inherited from EditRequirementContent)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:editOutcome",
+   "inherited": {
+    "from": "FnExtensionHost::Editing::EditRequirementContent"
+   },
+   "label": "editOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Editing::EditRequirementContent::editOutcome",
+    "type": "EditOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "editOutcome",
+    "qualifiedName": "FnExtensionHost::Editing::EditRequirementContent::editOutcome",
+    "type": "EditOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out editOutcome : EditOutcome (inherited from EditRequirementContent)"
+  }
+ ],
+ "root": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow",
+ "swimlanes": true
+}

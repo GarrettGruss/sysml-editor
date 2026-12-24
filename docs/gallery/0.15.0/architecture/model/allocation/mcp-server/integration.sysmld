@@ -1,0 +1,193 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "McpServerStructure::Integration",
+  "sources": [
+    "logical/structure/mcp-server.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::src_command_events",
+      "x": 474,
+      "y": 193,
+      "w": 147,
+      "h": 46
+    },
+    {
+      "id": "n2",
+      "ref": "McpServerStructure::AgentChannelHost",
+      "x": 20,
+      "y": 20,
+      "w": 252,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "McpServerStructure::EditorUiDriver",
+      "x": 20,
+      "y": 182,
+      "w": 256,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "McpServerStructure::ToolCallRouter",
+      "x": 20,
+      "y": 345,
+      "w": 251,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::src_agent_channels",
+      "x": 470,
+      "y": 30,
+      "w": 136,
+      "h": 46
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::src_agent_integration",
+      "x": 470,
+      "y": 116,
+      "w": 146,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::src_agent_paths",
+      "x": 469,
+      "y": 441,
+      "w": 116,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "PhysicalModel::src_agent_ui_driver",
+      "x": 474,
+      "y": 279,
+      "w": 135,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "PhysicalModel::src_client_tool_routing",
+      "x": 469,
+      "y": 355,
+      "w": 153,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n2:n5": {
+      "points": [
+        {
+          "x": 272,
+          "y": 53
+        },
+        {
+          "x": 470,
+          "y": 53
+        }
+      ]
+    },
+    "d:allocation:n2:n6": {
+      "points": [
+        {
+          "x": 146,
+          "y": 120
+        },
+        {
+          "x": 146,
+          "y": 139
+        },
+        {
+          "x": 470,
+          "y": 139
+        }
+      ]
+    },
+    "d:allocation:n3:n10": {
+      "points": [
+        {
+          "x": 276,
+          "y": 216
+        },
+        {
+          "x": 474,
+          "y": 216
+        }
+      ]
+    },
+    "d:allocation:n3:n8": {
+      "points": [
+        {
+          "x": 148,
+          "y": 282
+        },
+        {
+          "x": 148,
+          "y": 302
+        },
+        {
+          "x": 474,
+          "y": 302
+        }
+      ]
+    },
+    "d:allocation:n4:n7": {
+      "points": [
+        {
+          "x": 146,
+          "y": 445
+        },
+        {
+          "x": 146,
+          "y": 464
+        },
+        {
+          "x": 469,
+          "y": 464
+        }
+      ]
+    },
+    "d:allocation:n4:n9": {
+      "points": [
+        {
+          "x": 271,
+          "y": 378
+        },
+        {
+          "x": 469,
+          "y": 378
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Integration own?",
+    "title": "Code ownership: Integration"
+  }
+}

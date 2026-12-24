@@ -82,6 +82,57 @@ package ReqPhysicalModel {
                 @SpecRef { spec = "openspec/specs/physical-model/spec.md"; title = "Rust implementation only: Agent tool"; }
             }
         }
+        requirement <'PHM-07'> PlannedFunctions {
+            doc /* A logical function whose `StatusInfo` says `open` SHALL NOT be reported as unallocated. When such a function is allocated to code, `sysml physical check` and `sysml validate` SHALL report a warning that the function is built and its status is out of date. */
+            @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Planned functions"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
+            requirement <'PHM-07.1'> FunctionBeforeItsCode {
+                doc /* WHEN an `action def` has the status `open` and no allocation THEN `sysml physical check` reports nothing for it */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Planned functions: Function before its code"; }
+            }
+            requirement <'PHM-07.2'> ForgottenStatus {
+                doc /* WHEN an `action def` has the status `open` and an allocation to an existing entry point THEN `sysml physical check` reports a warning that names the function */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Planned functions: Forgotten status"; }
+            }
+            requirement <'PHM-07.3'> NoStatus {
+                doc /* WHEN an `action def` without a status has no allocation THEN the error is the same as before */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Planned functions: No status"; }
+            }
+        }
+        requirement <'PHM-08'> PhysicalInit {
+            doc /* `sysml physical init` SHALL write `[physical]` with the languages (Rust, TypeScript, Python) and the source folders found in the git repository of the project, and the library `physical/Physical.sysml`, so that `sysml physical extract` works without editing the table. */
+            @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Physical init"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
+            requirement <'PHM-08.1'> ProjectInASubfolder {
+                doc /* WHEN `sysml physical init` runs in `architecture/` of a repository with Rust code in `crates/` THEN the table has `source = ".."` and `sysml physical extract` exits 0 */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Physical init: Project in a subfolder"; }
+            }
+            requirement <'PHM-08.3'> FoldersLeftOut {
+                doc /* WHEN the repository has Rust code in `crates/` and also files that `.gitignore` ignores, tests, `node_modules`, `target`, hidden folders and virtual environments THEN the table names only the folders with source code, and none of those that are left out */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Physical init: Folders left out"; }
+            }
+            requirement <'PHM-08.4'> LibraryBeforeTheFirstExtract {
+                doc /* WHEN `sysml physical init` has run and `sysml physical extract` has not THEN `physical/Physical.sysml` exists, so that `CodeRef` can be used, also for languages that `extract` does not read */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Physical init: Library before the first extract"; }
+            }
+            requirement <'PHM-08.2'> NoCode {
+                doc /* WHEN the repository has no Rust, TypeScript or Python source THEN the exit code is 0, the answer says that no source code was found, and `physical/Physical.sysml` exists */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Physical init: No code"; }
+            }
+        }
+        requirement <'PHM-09'> PhysicalTableToComplete {
+            doc /* Where no source code is found, `sysml physical init` and `sysml init --with physical` SHALL write a valid `[physical]` table with `languages = []` and comments that say so, what the settings mean and how to fill them in later. The home folder, and a folder without git that has more than 50,000 entries (TBR), SHALL NOT be searched. With such a table `sysml check` SHALL give a hint, and `sysml physical extract` SHALL exit 2 and name `languages`. */
+            @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Physical table to complete"; }
+            @Status { value = "implemented"; change = "add-sysml-planning"; }
+            requirement <'PHM-09.1'> EmptyFolder {
+                doc /* WHEN `sysml init --with physical` runs in an empty folder THEN the exit code is 0, `sysml.toml` has the table, and `sysml check --strict` exits 0 with the hint `physical-no-language` */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Physical table to complete: Empty folder"; }
+            }
+            requirement <'PHM-09.2'> CodeComesLater {
+                doc /* WHEN Rust source is added, nobody edited the table, and `sysml physical init --force` runs THEN the table names `rust` and its folder, and `sysml physical extract` exits 0 */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/physical-model/spec.md"; title = "Physical table to complete: Code comes later"; }
+            }
+        }
     }
     satisfy PhysicalModelCapability::GeneratedPhysicalModel by SysmlPhysicalStructure::SourceExtraction;
     satisfy PhysicalModelCapability::GeneratedPhysicalModel by SysmlPhysicalStructure::PhysicalRun;
@@ -94,8 +145,13 @@ package ReqPhysicalModel {
     satisfy PhysicalModelCapability::DriftChecks by SysmlPhysicalStructure::PhysicalConfig;
     satisfy PhysicalModelCapability::RustImplementationOnly by SysmlPhysicalStructure::PhysicalRun;
     satisfy PhysicalModelCapability::RustImplementationOnly by CliStructure::PhysicalCommands;
-    // derived from 6 of 6 requirements (leaves of SysmlPhysical satisfy them); not a judgement of its own
+    satisfy PhysicalModelCapability::PlannedFunctions by SysmlPhysicalStructure::DriftCheck;
+    satisfy PhysicalModelCapability::PhysicalInit by SysmlPhysicalStructure::PhysicalRun;
+    satisfy PhysicalModelCapability::PhysicalInit by CliStructure::ManifestCommands;
+    satisfy PhysicalModelCapability::PhysicalTableToComplete by SysmlPhysicalStructure::PhysicalRun;
+    satisfy PhysicalModelCapability::PhysicalTableToComplete by SysmlPhysicalStructure::PhysicalConfig;
+    // derived from 9 of 9 requirements (leaves of SysmlPhysical satisfy them); not a judgement of its own
     satisfy PhysicalModelCapability by SysmlPhysicalStructure::SysmlPhysical;
-    // derived from 3 of 6 requirements (leaves of Cli satisfy them); not a judgement of its own
+    // derived from 4 of 9 requirements (leaves of Cli satisfy them); not a judgement of its own
     satisfy PhysicalModelCapability by CliStructure::Cli;
 }

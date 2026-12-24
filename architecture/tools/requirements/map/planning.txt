@@ -1,0 +1,40 @@
+S PLN-01 | implemented @@ Planning library
+L PLN-01 | PlanningScript | architecture/planning/library.sysml | Artifact | the library Planning with the item type Artifact; status, reason and issue are the standard ones @@ Planning library
+S PLN-02 | implemented @@ Status of the work on an element
+L PLN-02 | PlanningScript | architecture/tools/plan.py | STATUS_WORDS | plan.py check knows the words open and done, and takes the status of a nested requirement from its owner @@ Status of the work on an element
+S PLN-03 | implemented @@ A proposal edits the model itself
+L PLN-03 | AgentGuides | src/skills/sysml-planning/SKILL.md | The proposal is the edited SysML in a pull request | the skill sysml-planning, which this repository follows: edit the SysML at its final place, open for what is not true yet, git keeps the versions @@ A proposal edits the model itself
+L PLN-03 | PlanningScript | architecture/tools/plan.py | --since | plan.py check --since: new or changed text without the status open or done is an error @@ A proposal edits the model itself
+S PLN-04 | implemented @@ Change in one pull request
+L PLN-04 | AgentGuides | src/skills/sysml-planning/SKILL.md | One pull request (usual) or several? | the skill sysml-planning, sections 1 and 4 to 6: a draft pull request with only the proposal, no code before the approval, then code and tests in it, status done @@ Change in one pull request
+S PLN-05 | implemented @@ Change in several pull requests
+L PLN-05 | AgentGuides | src/skills/sysml-planning/SKILL.md | the first holds only the proposal, its merge accepts it | the skill sysml-planning, section 1: the first pull request holds only the proposal, its merge accepts it, the issue lists the steps, each with its test @@ Change in several pull requests
+S PLN-06 | implemented @@ Open requirements name their issue
+L PLN-06 | PlanningScript | architecture/tools/plan.py | ISSUE | plan.py check: an open requirement or scenario without @Issue, or with one that is no issue number @@ Open requirements name their issue
+S PLN-07 | implemented @@ Architecture decision records
+L PLN-07 | AgentGuides | src/skills/sysml-planning/SKILL.md | Decision record | the skill sysml-planning: a decision record only for a real choice, written as docs/adr/<issue or branch>-<name>.md and proposed until the user confirms it @@ Architecture decision records
+L PLN-07 | PlanningScript | architecture/tools/plan.py | adrs | plan.py list prints the decision records that are proposed; docs/adr holds the records @@ Architecture decision records
+S PLN-08 | implemented @@ Errors in decision records
+L PLN-08 | PlanningScript | architecture/tools/plan.py | adrs | plan.py check: ADR without status or issue in its name, a decision number twice, a Rationale that names an unknown decision @@ Errors in decision records
+S PLN-09 | implemented with deviation | only the scenarios of cli are verification cases with a method and a test (39); the scenarios of the other capabilities are generated as plain nested requirements without a method @@ Scenarios are verification cases
+L PLN-09 | RequirementsModel | src/requirements/document-model.ts | scenariosOf | the document reads the verification cases inside a requirement with method and test @@ Scenarios are verification cases
+L PLN-09 | RequirementsTools | crates/sysml-core/src/tools/requirements_model.rs | noMethod | the matrix counts a case without a method as no method @@ Scenarios are verification cases
+S PLN-10 | implemented @@ Evidence for done
+L PLN-10 | PlanningScript | architecture/tools/plan.py | has_test | plan.py check: done needs a satisfy, a scenario with a method, and an existing test; --since: no status on a new or changed text @@ Evidence for done
+S PLN-11 | implemented @@ Errors in the words of planning
+L PLN-11 | PlanningScript | architecture/tools/plan.py | STATUS_WORDS | plan.py check: status, method and role words and attributes that the libraries do not define @@ Errors in the words of planning
+S PLN-12 | implemented @@ Open work
+L PLN-12 | PlanningScript | architecture/tools/plan.py | cmd_list | plan.py list: open work by issue and proposed ADRs, text and --format md @@ Open work
+S PLN-13 | implemented @@ Released tool for planning
+L PLN-13 | PlanningScript | architecture/tools/plan.py | find_sysml | plan.py runs the sysml of SYSML_VERSION on a temporary copy and writes nothing @@ Released tool for planning
+L PLN-13 | Workflows | .github/workflows/ci.yml | SYSML_VERSION | CI installs the release of sysml that SYSML_VERSION names and runs plan.py with it @@ Released tool for planning
+S PLN-14 | proposed | add-sysml-planning @@ One skill for changes in the model
+S PLN-15 | implemented @@ Artifacts that are not SysML
+L PLN-15 | PlanningScript | architecture/planning/library.sysml | Artifact | the item type with path, role and format; plan.py check reports an Artifact whose file is missing @@ Artifacts that are not SysML
+L PLN-15 | RequirementsModel | src/requirements/planning.ts | planned | the requirements page lists the artifacts of a requirement @@ Artifacts that are not SysML
+S PLN-16 | implemented @@ Artifacts stand beside the SysML that uses them
+L PLN-16 | PlanningScript | architecture/tools/plan.py | schema_problem | plan.py check reports a file in the folder of a SysML file that no Artifact names, and an invalid contract @@ Artifacts stand beside the SysML that uses them
+S PLN-17 | implemented @@ Errors in artifacts
+L PLN-17 | PlanningScript | architecture/tools/plan.py | schema_problem | plan.py check: Artifact files, folders, JSON contracts; --since: an approved design that changed @@ Errors in artifacts
+L PLN-18 | SkillsInstall | crates/sysml-planning/src/init.rs | PlanningInit | writes the skill to .claude/skills/ at the git root, or in the project folder @@ Planning init installs the skill
+L PLN-18 | ManifestCommands | crates/sysml-cli/src/extension_init.rs | registry | one line in the registry gives sysml planning init and the part of sysml init @@ Planning init installs the skill

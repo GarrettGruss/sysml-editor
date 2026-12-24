@@ -1,0 +1,333 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "BuildReleaseStructure::BuildRelease",
+  "sources": [
+    "logical/structure/build-release.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::scripts_check_vsix",
+      "x": 475,
+      "y": 551,
+      "w": 131,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::scripts_gallery_viewer",
+      "x": 475,
+      "y": 637,
+      "w": 149,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "PhysicalModel::scripts_install_sh",
+      "x": 476,
+      "y": 150,
+      "w": 122,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "PhysicalModel::scripts_test_install_sh",
+      "x": 476,
+      "y": 236,
+      "w": 150,
+      "h": 46
+    },
+    {
+      "id": "n14",
+      "ref": "PhysicalModel::tools_parser_reference_gate",
+      "x": 477,
+      "y": 47,
+      "w": 185,
+      "h": 46
+    },
+    {
+      "id": "n15",
+      "ref": "BuildReleaseStructure::PlanningScript",
+      "x": 20,
+      "y": 302,
+      "w": 258,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n16",
+      "ref": "PhysicalModel::architecture_planning_library_sysml",
+      "x": 476,
+      "y": 313,
+      "w": 230,
+      "h": 46
+    },
+    {
+      "id": "n17",
+      "ref": "PhysicalModel::architecture_tools_plan_py",
+      "x": 476,
+      "y": 399,
+      "w": 177,
+      "h": 46
+    },
+    {
+      "id": "n2",
+      "ref": "BuildReleaseStructure::Bundling",
+      "x": 20,
+      "y": 524,
+      "w": 257,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "BuildReleaseStructure::Installer",
+      "x": 20,
+      "y": 140,
+      "w": 258,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "BuildReleaseStructure::ParserGate",
+      "x": 20,
+      "y": 20,
+      "w": 259,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "BuildReleaseStructure::Workflows",
+      "x": 20,
+      "y": 762,
+      "w": 253,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::_github_workflows_ci_yml",
+      "x": 471,
+      "y": 703,
+      "w": 173,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::_github_workflows_deploy_branch_only_yml",
+      "x": 471,
+      "y": 789,
+      "w": 280,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "PhysicalModel::_github_workflows_release_yml",
+      "x": 471,
+      "y": 875,
+      "w": 205,
+      "h": 46
+    },
+    {
+      "id": "n9",
+      "ref": "PhysicalModel::esbuild_mjs",
+      "x": 475,
+      "y": 465,
+      "w": 90,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n15:n16": {
+      "points": [
+        {
+          "x": 278,
+          "y": 336
+        },
+        {
+          "x": 476,
+          "y": 336
+        }
+      ]
+    },
+    "d:allocation:n15:n17": {
+      "points": [
+        {
+          "x": 149,
+          "y": 402
+        },
+        {
+          "x": 149,
+          "y": 422
+        },
+        {
+          "x": 476,
+          "y": 422
+        }
+      ]
+    },
+    "d:allocation:n2:n10": {
+      "points": [
+        {
+          "x": 277,
+          "y": 574
+        },
+        {
+          "x": 475,
+          "y": 574
+        }
+      ]
+    },
+    "d:allocation:n2:n11": {
+      "points": [
+        {
+          "x": 149,
+          "y": 624
+        },
+        {
+          "x": 149,
+          "y": 660
+        },
+        {
+          "x": 475,
+          "y": 660
+        }
+      ]
+    },
+    "d:allocation:n2:n9": {
+      "points": [
+        {
+          "x": 149,
+          "y": 524
+        },
+        {
+          "x": 149,
+          "y": 488
+        },
+        {
+          "x": 475,
+          "y": 488
+        }
+      ]
+    },
+    "d:allocation:n3:n12": {
+      "points": [
+        {
+          "x": 278,
+          "y": 173
+        },
+        {
+          "x": 476,
+          "y": 173
+        }
+      ]
+    },
+    "d:allocation:n3:n13": {
+      "points": [
+        {
+          "x": 149,
+          "y": 240
+        },
+        {
+          "x": 149,
+          "y": 259
+        },
+        {
+          "x": 476,
+          "y": 259
+        }
+      ]
+    },
+    "d:allocation:n4:n14": {
+      "points": [
+        {
+          "x": 279,
+          "y": 70
+        },
+        {
+          "x": 477,
+          "y": 70
+        }
+      ]
+    },
+    "d:allocation:n5:n6": {
+      "points": [
+        {
+          "x": 147,
+          "y": 762
+        },
+        {
+          "x": 147,
+          "y": 726
+        },
+        {
+          "x": 471,
+          "y": 726
+        }
+      ]
+    },
+    "d:allocation:n5:n7": {
+      "points": [
+        {
+          "x": 273,
+          "y": 812
+        },
+        {
+          "x": 471,
+          "y": 812
+        }
+      ]
+    },
+    "d:allocation:n5:n8": {
+      "points": [
+        {
+          "x": 147,
+          "y": 862
+        },
+        {
+          "x": 147,
+          "y": 898
+        },
+        {
+          "x": 471,
+          "y": 898
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Build release own?\nBundling owns 7 modules; the 3 with most entry points are shown, 4 more are in scripts (4).",
+    "title": "Code ownership: Build release"
+  }
+}

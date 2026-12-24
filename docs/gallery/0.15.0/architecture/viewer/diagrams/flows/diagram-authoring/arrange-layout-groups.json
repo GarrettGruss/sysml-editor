@@ -1,0 +1,1024 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 235
+    },
+    {
+     "x": 149,
+     "y": 235
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "groupedNodes : ScreenUpdate",
+   "points": [
+    {
+     "x": 939,
+     "y": 1228
+    },
+    {
+     "x": 804,
+     "y": 1228
+    },
+    {
+     "x": 804,
+     "y": 1180
+    },
+    {
+     "x": 420,
+     "y": 1180
+    },
+    {
+     "x": 420,
+     "y": 1244
+    },
+    {
+     "x": 397,
+     "y": 1244
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e11",
+   "points": [
+    {
+     "x": 278,
+     "y": 1222
+    },
+    {
+     "x": 278,
+     "y": 1206
+    },
+    {
+     "x": 53,
+     "y": 1206
+    },
+    {
+     "x": 53,
+     "y": 1251
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e12",
+   "points": [
+    {
+     "x": 667,
+     "y": 1330
+    },
+    {
+     "x": 667,
+     "y": 1346
+    },
+    {
+     "x": 82,
+     "y": 1346
+    },
+    {
+     "x": 82,
+     "y": 1264
+    },
+    {
+     "x": 66,
+     "y": 1264
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e13",
+   "points": [
+    {
+     "x": 1060,
+     "y": 1018
+    },
+    {
+     "x": 1060,
+     "y": 1058
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e14",
+   "points": [
+    {
+     "x": 1060,
+     "y": 1158
+    },
+    {
+     "x": 1060,
+     "y": 1209
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "groupCommand : UserAction",
+   "points": [
+    {
+     "x": 405,
+     "y": 235
+    },
+    {
+     "x": 544,
+     "y": 235
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e3",
+   "points": [
+    {
+     "x": 666.5,
+     "y": 298
+    },
+    {
+     "x": 666.5,
+     "y": 338
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 666.5,
+     "y": 486
+    },
+    {
+     "x": 666.5,
+     "y": 526
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e5",
+   "label": "viewModel : DiagramToDraw",
+   "points": [
+    {
+     "x": 796,
+     "y": 592
+    },
+    {
+     "x": 943,
+     "y": 592
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "points": [
+    {
+     "x": 1060,
+     "y": 647
+    },
+    {
+     "x": 1060,
+     "y": 698
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e7",
+   "points": [
+    {
+     "x": 1060,
+     "y": 846
+    },
+    {
+     "x": 1060,
+     "y": 886
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "layoutResult : DiagramIntent",
+   "points": [
+    {
+     "x": 939,
+     "y": 1264
+    },
+    {
+     "x": 790,
+     "y": 1264
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n7"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler selects nodes and chooses Group for Layout or Set Layout Strategy, and only those groups are arranged again; the rest of the diagram stays where it is.",
+  "title": "Flow: Arrange layout groups"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension changes the groups in the diagram document, which never touches the model, and the page lays out only the groups that changed.",
+   "geometry": {
+    "h": 1354,
+    "w": 1245,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "ArrangeLayoutGroupsFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension changes the groups in the diagram document, which never touches the model, and the page lays out only the groups that changed.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "ArrangeLayoutGroupsFlow",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The members of each changed group are arranged by the algorithm of the group.",
+   "geometry": {
+    "h": 132,
+    "w": 241,
+    "x": 920,
+    "y": 866
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "arrangeGroup : PlaceLayoutGroups",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The members of each changed group are arranged by the algorithm of the group.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "arrangeGroup",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page::arrangeGroup",
+    "type": "FnDiagramWebview::Placement::PlaceLayoutGroups"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page sends the new positions as one edit.",
+   "geometry": {
+    "h": 110,
+    "w": 242,
+    "x": 919,
+    "y": 1189
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "sendLayout : PostIntentToHost",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page sends the new positions as one edit.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendLayout",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page::sendLayout",
+    "type": "FnDiagramWebview::Page::PostIntentToHost"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 205
+   },
+   "id": "n12",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 1231
+   },
+   "id": "n13",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A line the user routed by hand is carried along with its nodes and keeps its mark; one that cannot be kept is drawn again.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 912,
+    "y": 1038
+   },
+   "id": "n14",
+   "keyword": "«perform»",
+   "label": "keepHandRoutes : KeepHandRoutes",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "A line the user routed by hand is carried along with its nodes and keeps its mark; one that cannot be kept is drawn again.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "keepHandRoutes",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page::keepHandRoutes",
+    "type": "FnDiagramWebview::Placement::KeepHandRoutes"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler selects nodes and runs Group for Layout, which asks nothing and arranges the group as a row; the arrangement is changed by a second command, Set Group Layout, which takes the same route.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 129,
+    "y": 165
+   },
+   "id": "n2",
+   "keyword": "«perform»",
+   "label": "chooseGroup",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler selects nodes and runs Group for Layout, which asks nothing and arranges the group as a row; the arrangement is changed by a second command, Set Group Layout, which takes the same route.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "chooseGroup",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::modeler::chooseGroup"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler sees the group outlined and arranged; the tab is marked as changed.",
+   "geometry": {
+    "h": 84,
+    "w": 239,
+    "x": 138,
+    "y": 1202
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "seeGroup",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler sees the group outlined and arranged; the tab is marked as changed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeGroup",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::modeler::seeGroup"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension plans the new groups from the selection and the chosen arrangement and hands one change to the editor.",
+   "geometry": {
+    "h": 126,
+    "w": 246,
+    "x": 524,
+    "y": 152
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "manageGroups : ManageLayoutGroups",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension plans the new groups from the selection and the chosen arrangement and hands one change to the editor.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "manageGroups",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host::manageGroups",
+    "type": "FnExtensionHostDiagram::DiagramEditing::ManageLayoutGroups"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension makes the group, adds or removes members, nests or dissolves it, and sets its arrangement in the open document.",
+   "geometry": {
+    "h": 148,
+    "w": 258,
+    "x": 518,
+    "y": 318
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "editGroups : EditLayoutGroups",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension makes the group, adds or removes members, nests or dissolves it, and sets its arrangement in the open document.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "editGroups",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host::editGroups",
+    "type": "FnExtensionHostDiagram::State::EditLayoutGroups"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension computes the view model with the groups.",
+   "geometry": {
+    "h": 132,
+    "w": 259,
+    "x": 517,
+    "y": 506
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "buildView : BuildViewModel",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension computes the view model with the groups.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "buildView",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host::buildView",
+    "type": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension keeps the layout in memory until the diagram is saved.",
+   "geometry": {
+    "h": 132,
+    "w": 246,
+    "x": 524,
+    "y": 1178
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "keepLayout : EditDiagramLayout",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension keeps the layout in memory until the diagram is saved.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "keepLayout",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::host::keepLayout",
+    "type": "FnExtensionHostDiagram::State::EditDiagramLayout"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page takes the new view model and sees which groups changed.",
+   "geometry": {
+    "h": 110,
+    "w": 235,
+    "x": 923,
+    "y": 517
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "redraw : HandleHostMessages",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page takes the new view model and sees which groups changed.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "redraw",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page::redraw",
+    "type": "FnDiagramWebview::Page::HandleHostMessages"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The page lays out only the groups that changed where they stand and moves another node only as far as a group needs its place.",
+   "geometry": {
+    "h": 148,
+    "w": 258,
+    "x": 911,
+    "y": 678
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "replaceGroups : ReplaceChangedGroups",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page",
+    "path": "page",
+    "type": "DiagramWebview"
+   },
+   "props": {
+    "documentation": "The page lays out only the groups that changed where they stand and moves another node only as far as a group needs its place.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "replaceGroups",
+    "qualifiedName": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow::page::replaceGroups",
+    "type": "FnDiagramWebview::Placement::ReplaceChangedGroups"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:layoutRequest",
+   "inherited": {
+    "from": "FnDiagramWebview::Placement::PlaceLayoutGroups"
+   },
+   "label": "layoutRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::Placement::PlaceLayoutGroups::layoutRequest",
+    "type": "LayoutRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutRequest",
+    "qualifiedName": "FnDiagramWebview::Placement::PlaceLayoutGroups::layoutRequest",
+    "type": "LayoutRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in layoutRequest : LayoutRequest (inherited from PlaceLayoutGroups)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:layoutResult",
+   "inherited": {
+    "from": "FnDiagramWebview::Placement::PlaceLayoutGroups"
+   },
+   "label": "layoutResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Placement::PlaceLayoutGroups::layoutResult",
+    "type": "LayoutResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutResult",
+    "qualifiedName": "FnDiagramWebview::Placement::PlaceLayoutGroups::layoutResult",
+    "type": "LayoutResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out layoutResult : LayoutResult (inherited from PlaceLayoutGroups)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:diagramIntent",
+   "inherited": {
+    "from": "FnDiagramWebview::Page::PostIntentToHost"
+   },
+   "label": "diagramIntent",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+    "shownType": "DiagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramIntent",
+    "qualifiedName": "FnDiagramWebview::Page::PostIntentToHost::diagramIntent",
+    "type": "InterfacesL1::DiagramIntent"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramIntent : InterfacesL1::DiagramIntent (inherited from PostIntentToHost)"
+  },
+  {
+   "attachedTo": "n4",
+   "id": "pin:n4:layoutEdit",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::DiagramEditing::ManageLayoutGroups"
+   },
+   "label": "layoutEdit",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::ManageLayoutGroups::layoutEdit",
+    "type": "LayoutEdit"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutEdit",
+    "qualifiedName": "FnExtensionHostDiagram::DiagramEditing::ManageLayoutGroups::layoutEdit",
+    "type": "LayoutEdit"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out layoutEdit : LayoutEdit (inherited from ManageLayoutGroups)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:layoutEdit",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::EditLayoutGroups"
+   },
+   "label": "layoutEdit",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditLayoutGroups::layoutEdit",
+    "type": "LayoutEdit"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutEdit",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditLayoutGroups::layoutEdit",
+    "type": "LayoutEdit"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in layoutEdit : LayoutEdit (inherited from EditLayoutGroups)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:diagramSnapshot",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::EditLayoutGroups"
+   },
+   "label": "diagramSnapshot",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditLayoutGroups::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramSnapshot",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditLayoutGroups::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramSnapshot : DiagramSnapshot (inherited from EditLayoutGroups)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:viewModelRequest",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+   },
+   "label": "viewModelRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::viewModelRequest",
+    "type": "ViewModelRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "viewModelRequest",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::viewModelRequest",
+    "type": "ViewModelRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in viewModelRequest : ViewModelRequest (inherited from BuildViewModel)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:diagramViewModel",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::ViewModel::BuildViewModel"
+   },
+   "label": "diagramViewModel",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::diagramViewModel",
+    "shownType": "DiagramToDraw",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramViewModel",
+    "qualifiedName": "FnExtensionHostDiagram::ViewModel::BuildViewModel::diagramViewModel",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramViewModel : InterfacesL1::DiagramToDraw (inherited from BuildViewModel)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:layoutEdit",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::EditDiagramLayout"
+   },
+   "label": "layoutEdit",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::layoutEdit",
+    "type": "LayoutEdit"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutEdit",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::layoutEdit",
+    "type": "LayoutEdit"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in layoutEdit : LayoutEdit (inherited from EditDiagramLayout)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:diagramSnapshot",
+   "inherited": {
+    "from": "FnExtensionHostDiagram::State::EditDiagramLayout"
+   },
+   "label": "diagramSnapshot",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramSnapshot",
+    "qualifiedName": "FnExtensionHostDiagram::State::EditDiagramLayout::diagramSnapshot",
+    "type": "DiagramSnapshot"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out diagramSnapshot : DiagramSnapshot (inherited from EditDiagramLayout)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:diagramViewModel",
+   "inherited": {
+    "from": "FnDiagramWebview::Page::HandleHostMessages"
+   },
+   "label": "diagramViewModel",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::Page::HandleHostMessages::diagramViewModel",
+    "shownType": "DiagramToDraw",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "diagramViewModel",
+    "qualifiedName": "FnDiagramWebview::Page::HandleHostMessages::diagramViewModel",
+    "type": "InterfacesL1::DiagramToDraw"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in diagramViewModel : InterfacesL1::DiagramToDraw (inherited from HandleHostMessages)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:layoutRequest",
+   "inherited": {
+    "from": "FnDiagramWebview::Placement::ReplaceChangedGroups"
+   },
+   "label": "layoutRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnDiagramWebview::Placement::ReplaceChangedGroups::layoutRequest",
+    "type": "LayoutRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutRequest",
+    "qualifiedName": "FnDiagramWebview::Placement::ReplaceChangedGroups::layoutRequest",
+    "type": "LayoutRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in layoutRequest : LayoutRequest (inherited from ReplaceChangedGroups)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:layoutResult",
+   "inherited": {
+    "from": "FnDiagramWebview::Placement::ReplaceChangedGroups"
+   },
+   "label": "layoutResult",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnDiagramWebview::Placement::ReplaceChangedGroups::layoutResult",
+    "type": "LayoutResult"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "layoutResult",
+    "qualifiedName": "FnDiagramWebview::Placement::ReplaceChangedGroups::layoutResult",
+    "type": "LayoutResult"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out layoutResult : LayoutResult (inherited from ReplaceChangedGroups)"
+  }
+ ],
+ "root": "FlowDiagramAuthoring::ArrangeLayoutGroupsFlow",
+ "swimlanes": true
+}

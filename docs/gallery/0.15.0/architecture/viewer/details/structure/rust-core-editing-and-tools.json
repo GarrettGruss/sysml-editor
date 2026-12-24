@@ -1,0 +1,289 @@
+{
+ "e10": {
+  "kind": "interface",
+  "name": "analysisEditPlannerCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "analysis : Analysis"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editPlanner : EditPlanner"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "interface",
+  "name": "editPlannerDiagramsCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editPlanner : EditPlanner"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagrams : Diagrams"
+   }
+  ]
+ },
+ "e12": {
+  "kind": "interface",
+  "name": "projectEditPlannerCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "project : Project"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editPlanner : EditPlanner"
+   }
+  ]
+ },
+ "e13": {
+  "kind": "interface",
+  "name": "toolHandlersEditPlannerCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "toolHandlers : ToolHandlers"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editPlanner : EditPlanner"
+   }
+  ]
+ },
+ "e14": {
+  "kind": "interface",
+  "name": "apiEditPlannerCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "api : Api"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editPlanner : EditPlanner"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "interface",
+  "name": "toolHandlersApiCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "toolHandlers : ToolHandlers"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "api : Api"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "interface",
+  "name": "editPlannerModelCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editPlanner : EditPlanner"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "model : Model"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "interface",
+  "name": "editPlannerSyntaxCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editPlanner : EditPlanner"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "syntax : Syntax"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The Rust library that holds everything about SysML text: it reads text into a syntax tree, keeps the model of all files, checks it, plans edits as text changes, formats, reads project manifests, handles diagram files and runs the agent tools. It reads the model, manifest and diagram files of a workspace itself and writes sysml.lock, the ID file and migrated diagram files. It has no user interface and knows nothing of VS Code or the language server protocol.",
+  "kind": "part def",
+  "name": "RustCore",
+  "owner": "RustCoreStructure",
+  "qualifiedName": "RustCoreStructure::RustCore"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "syntax",
+  "owner": "RustCoreStructure::RustCore",
+  "qualifiedName": "RustCoreStructure::RustCore::syntax",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "editPlanner : EditPlanner"
+   }
+  ],
+  "type": "Syntax"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "model",
+  "owner": "RustCoreStructure::RustCore",
+  "qualifiedName": "RustCoreStructure::RustCore::model",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "editPlanner : EditPlanner"
+   }
+  ],
+  "type": "Model"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "analysis",
+  "owner": "RustCoreStructure::RustCore",
+  "qualifiedName": "RustCoreStructure::RustCore::'analysis'",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "editPlanner : EditPlanner"
+   }
+  ],
+  "type": "Analysis"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "project",
+  "owner": "RustCoreStructure::RustCore",
+  "qualifiedName": "RustCoreStructure::RustCore::project",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "editPlanner : EditPlanner"
+   }
+  ],
+  "type": "Project"
+ },
+ "n6": {
+  "kind": "part",
+  "name": "diagrams",
+  "owner": "RustCoreStructure::RustCore",
+  "qualifiedName": "RustCoreStructure::RustCore::diagrams",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "editPlanner : EditPlanner"
+   }
+  ],
+  "type": "Diagrams"
+ },
+ "n7": {
+  "kind": "part",
+  "name": "editPlanner",
+  "owner": "RustCoreStructure::RustCore",
+  "qualifiedName": "RustCoreStructure::RustCore::editPlanner",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "analysis : Analysis"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "api : Api"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagrams : Diagrams"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "model : Model"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "project : Project"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "syntax : Syntax"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "toolHandlers : ToolHandlers"
+   }
+  ],
+  "type": "EditPlanner"
+ },
+ "n8": {
+  "kind": "part",
+  "name": "toolHandlers",
+  "owner": "RustCoreStructure::RustCore",
+  "qualifiedName": "RustCoreStructure::RustCore::toolHandlers",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "api : Api"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "editPlanner : EditPlanner"
+   }
+  ],
+  "type": "ToolHandlers"
+ },
+ "n9": {
+  "kind": "part",
+  "name": "api",
+  "owner": "RustCoreStructure::RustCore",
+  "qualifiedName": "RustCoreStructure::RustCore::api",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "editPlanner : EditPlanner"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "toolHandlers : ToolHandlers"
+   }
+  ],
+  "type": "Api"
+ }
+}

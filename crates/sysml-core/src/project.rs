@@ -44,6 +44,24 @@ pub fn skipped_dir(name: &str) -> bool {
     (name.starts_with('.') && name.len() > 1) || name == "node_modules" || name == "target"
 }
 
+/// `\\?\c:\x` becomes `C:\x` (drive letter upper-cased, so VS Code's `c%3A` compares equal) and
+/// `\\?\UNC\srv\share\x` becomes `\\srv\share\x`; other paths are unchanged.
+pub fn plain_path(s: &str) -> String {
+    let rest = if let Some(u) = s.strip_prefix(r"\\?\UNC\") {
+        return format!(r"\\{u}");
+    } else if let Some(r) = s.strip_prefix(r"\\?\") {
+        r
+    } else {
+        s
+    };
+    let b = rest.as_bytes();
+    if b.len() >= 2 && b[0].is_ascii_alphabetic() && b[1] == b':' {
+        format!("{}{}", rest[..1].to_ascii_uppercase(), &rest[1..])
+    } else {
+        rest.to_string()
+    }
+}
+
 /// Match a relative `/`-separated path against a glob: `*` and `?` inside a segment, `**` for
 /// any number of segments (also none).
 pub fn glob_match(pattern: &str, path: &str) -> bool {

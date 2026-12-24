@@ -1,0 +1,406 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 347
+    },
+    {
+     "x": 472,
+     "y": 347
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 436
+    },
+    {
+     "x": 596,
+     "y": 436
+    },
+    {
+     "x": 596,
+     "y": 413
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 610
+    },
+    {
+     "x": 602,
+     "y": 610
+    },
+    {
+     "x": 602,
+     "y": 553
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 487
+    },
+    {
+     "x": 472,
+     "y": 487
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 270,
+     "y": 49
+    },
+    {
+     "x": 462,
+     "y": 49
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 296
+    },
+    {
+     "x": 592,
+     "y": 296
+    },
+    {
+     "x": 592,
+     "y": 257
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 190
+    },
+    {
+     "x": 472,
+     "y": 190
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n2"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about view state and unresolved references (diagram files), and which parts do it?\nDFI: The .sysmld diagram file format and how diagram files are stored, loaded, and saved.",
+  "title": "Diagram files: view state and unresolved references"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram file format in TypeScript: types, a validating parser, a canonical writer, layout groups, stable keys of element references, the shorthand label grammar and small helpers that the host and the pages share.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 21,
+    "y": 420
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "SharedFormat",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The diagram file format in TypeScript: types, a validating parser, a canonical writer, layout groups, stable keys of element references, the shorthand label grammar and small helpers that the host and the pages share.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SharedFormat",
+    "qualifiedName": "ExtensionHostStructure::SharedFormat"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "When a diagram reference cannot be resolved to a model element (e.g. the element was deleted or renamed by an external text edit), the diagram SHALL keep the stored view state, render the item as an \"unresolved\" placeholder, and offer to remove it or re-link it to an existing element. Unresolved items SHALL NOT be silently dropped from the file.",
+   "geometry": {
+    "h": 100,
+    "w": 240,
+    "x": 472,
+    "y": 157
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<DFI-05> UnresolvedReferences",
+   "props": {
+    "documentation": "When a diagram reference cannot be resolved to a model element (e.g. the element was deleted or renamed by an external text edit), the diagram SHALL keep the stored view state, render the item as an \"unresolved\" placeholder, and offer to remove it or re-link it to an existing element. Unresolved items SHALL NOT be silently dropped from the file.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "UnresolvedReferences",
+    "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::UnresolvedReferences",
+    "shortName": "DFI-05"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A diagram file SHALL store hide, fade, pin, expose, frame, banner and node style, written only when the user saves.",
+   "geometry": {
+    "h": 100,
+    "w": 247,
+    "x": 472,
+    "y": 313
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<DFI-13> StoredViewState",
+   "props": {
+    "documentation": "A diagram file SHALL store hide, fade, pin, expose, frame, banner and node style, written only when the user saves.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "StoredViewState",
+    "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::StoredViewState",
+    "shortName": "DFI-13"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A diagram file SHALL store, for a line end the user moved, the side and index of its snap point as layout, written only when the user saves the diagram. A file without it SHALL route automatically.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 472,
+    "y": 453
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<DFI-14> StoredLineEndSnapPoint",
+   "props": {
+    "documentation": "A diagram file SHALL store, for a line end the user moved, the side and index of its snap point as layout, written only when the user saves the diagram. A file without it SHALL route automatically.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "StoredLineEndSnapPoint",
+    "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::StoredLineEndSnapPoint",
+    "shortName": "DFI-14"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Line hops SHALL NOT be written to the diagram file or the model.",
+   "geometry": {
+    "h": 84,
+    "w": 278,
+    "x": 462,
+    "y": 28
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<DFI-15> HopsAndViewOptionsAreNotStored",
+   "props": {
+    "documentation": "Line hops SHALL NOT be written to the diagram file or the model.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "HopsAndViewOptionsAreNotStored",
+    "qualifiedName": "ReqDiagramFiles::DiagramFilesCapability::HopsAndViewOptionsAreNotStored",
+    "shortName": "DFI-15"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 24,
+    "y": 560
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "EdgeRouting",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EdgeRouting",
+    "qualifiedName": "DiagramWebviewStructure::EdgeRouting"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 280
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "DiagramState",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramState",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramState"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 24,
+    "y": 140
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "DiagramViewModel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramViewModel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqDiagramFiles::DiagramFilesCapability"
+}

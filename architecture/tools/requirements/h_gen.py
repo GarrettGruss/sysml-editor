@@ -5,7 +5,7 @@ Map lines (fields separated by ' | '):
   C ID | comment             a // comment above the satisfy lines of ID
 For architecture-constraints the ID is ARC:<Key> (Key = PascalCase of the title), never a position.
 The leaf of a link is the leaf that owns the path today (so moves of code are followed); the generator stops if a name is not unique.
-Writes the requirement files and evidence.tsv (next to this script) (requirement, leaf, path, symbol, line, note)."""
+Writes the requirement files and evidence.tsv (next to this script) (requirement, leaf, path, symbol, note; no line numbers, they conflict in every pull request)."""
 import re,os,sys,glob,json
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE); sys.path.insert(0,os.path.dirname(HERE))
 from h_spec import *
@@ -19,13 +19,8 @@ def pascal(t):
     if n[0].isdigit(): n='N'+n
     return n
 RESERVED={'flow','interface','state','entry','render','end','exit','do','part','port','item','action','event','first','then','accept','send','message','verify','return','include','import','alias','allocate','assert','assign','assume','bind','calc','case','comment','connect','constraint','decide','default','dependency','derived','doc','else','expose','false','filter','for','fork','frame','from','hastype','if','in','inout','join','language','loop','merge','metadata','multiplicity','out','package','perform','private','protected','public','readonly','ref','rep','require','requirement','satisfy','selector','snapshot','specializes','subject','succession','then','timeslice','to','transition','true','until','use','variant','variation','view','viewpoint','when','while','xor','not','or','and','all','abstract','attribute','concern','connection','enum','individual','occurrence','objective','stakeholder','actor','analysis','binding','body','class','classifier','conjugate','conjugates','conjugation','datatype','disjoining','disjoint','differences','expr','feature','featured','featuring','function','inv','inverse','inverting','istype','member','namespace','new','nonunique','of','ordered','redefines','redefinition','references','step','struct','subclassifier','subset','subsets','subtype','super','type','typed','typing','unions','usage','var','abstract','by','chains','crosses','intersects','istype','portion','standard','terminate','effect','then','def','exhibit','expression','flows','library','bind','variant','event','individual','locale','metaclass','metadata','multiplicity','predicate','result','succession','typed','view','verification','verify','use'}
-WORDED={'DED-43','RQE-13','RQE-13.1'}
 NOTE_ESC="A comment cannot hold a star followed by a slash, so where the source text has them here a backslash stands between them."
 NOTE_WORDS="A comment cannot hold a star followed by a slash; in this text 'star-slash' names that pair and 'star-backslash-slash' names the pair with a backslash between."
-def doc_text(rid,t):
-    if rid in WORDED:
-        return t.replace('`*\\/`','`star-backslash-slash`').replace('`*/`','`star-slash`')
-    return t.replace('*/','*\\/')
 def qstr(s): return s.replace('\\','\\\\').replace('"','\\"')
 def leaf_index():
     idx={}
@@ -201,6 +196,8 @@ def gen(cap,v,idx,evid):
     stat=[st.get(rid_of[t],('implemented',''))[0] for t,_,_,_ in v['reqs']]
     if stat and all(x=='out of scope' for x in stat):
         L.append(f'        @Status {{ value = "out of scope"; reason = "{qstr(st[rid_of[v["reqs"][0][0]]][1])}"; }}')
+    elif stat and all(x=='proposed' for x in stat):   # also after the change is archived: nothing of it is built
+        L.append(f'        @Status {{ value = "proposed"; change = "{qstr(st[rid_of[v["reqs"][0][0]]][1])}"; }}')
     elif v.get('delta'):
         ch=[c for _,_,_,c in v['reqs'] if c][0]
         L.append(f'        @Status {{ value = "implemented"; change = "{ch}"; }}')
@@ -259,7 +256,7 @@ def gen(cap,v,idx,evid):
                 req_targets.setdefault(rid,set()).add(target)
                 line=f'    satisfy {capname}::{rname} by {target};'
                 if line not in sat: sat.append(line)
-                evid.append((rid,target,path,sym,str(ln),note))
+                evid.append((rid,target,path,sym,note))
         elif status in('implemented','implemented with deviation'): sat.append(f'    // NO LINK YET: {rid}')
         if status in('implemented','implemented with deviation'): countable+=1
     L.append('    }')
@@ -277,6 +274,8 @@ def main():
     rows=[l.split(' | ',1) for l in open(HERE+'/arc.txt').read().split('\n') if l.strip()]
     caps['architecture-constraints']=dict(purpose='The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.',reqs=[(t,x.strip(),[],None) for t,x in rows],spec='CLAUDE.md')
     only=sys.argv[1:]
+    for c in only:
+        if c not in caps: raise SystemExit(f'{c}: nothing to generate (it lives in the model, or it is no capability)')
     os.makedirs(A+'/logical/requirements',exist_ok=True)
     for cap,v in caps.items():
         if only and cap not in only: continue
@@ -285,7 +284,7 @@ def main():
     if not only:
         evid.sort(key=lambda e:(natkey(e[0]) if re.match(r'[A-Z]+-\d+',e[0]) else ('ZZZ',0,0),e[1],e[2],e[3]))
         save_ids(IDROWS)
-        open(EVID,'w').write('requirement\tleaf\tpath\tsymbol\tline\tnote\n'+''.join('\t'.join(e)+'\n' for e in evid))
+        open(EVID,'w').write('requirement\tleaf\tpath\tsymbol\tnote\n'+''.join('\t'.join(e)+'\n' for e in evid))
     for p in PROBLEMS: print('PROBLEM',p)
     print('written',len(caps) if not only else only,'links',len(evid),'problems',len(PROBLEMS))
 main()

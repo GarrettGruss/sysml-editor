@@ -1,0 +1,452 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqModelTreeView::ModelTreeViewCapability",
+  "sources": [
+    "logical/requirements/model-tree-view.sysml",
+    "logical/structure/diagram-webview.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "ExtensionHostStructure::ModelTreeView",
+      "x": 25,
+      "y": 720,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "ExtensionHostStructure::TreeActions",
+      "x": 23,
+      "y": 440,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n12",
+      "ref": "RustCoreEditStructure::RelationEdits",
+      "x": 48,
+      "y": 160,
+      "w": 232,
+      "h": 100
+    },
+    {
+      "id": "n13",
+      "ref": "RustCoreEditStructure::RenameMove",
+      "x": 20,
+      "y": 860,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::TreeActionsEditTheModel",
+      "x": 472,
+      "y": 191,
+      "w": 253,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::TreeDragIsTestedEndToEnd",
+      "x": 472,
+      "y": 597,
+      "w": 239,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::CreateRelationshipInTheTree",
+      "x": 472,
+      "y": 337,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::RedefineActionOnInheritedFeatures",
+      "x": 472,
+      "y": 20,
+      "w": 285,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqModelTreeView::ModelTreeViewCapability::DragAndDropMove",
+      "x": 472,
+      "y": 765,
+      "w": 248,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 30,
+      "y": 580,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "ExtensionHostStructure::ModelEditHost",
+      "x": 23,
+      "y": 20,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "ExtensionHostStructure::ModelService",
+      "x": 35,
+      "y": 300,
+      "w": 245,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::TreeActionsEditTheModel",
+          "ExtensionHostStructure::ModelEditHost"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 95
+        },
+        {
+          "x": 412,
+          "y": 95
+        },
+        {
+          "x": 412,
+          "y": 224
+        },
+        {
+          "x": 472,
+          "y": 224
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::TreeActionsEditTheModel",
+          "ExtensionHostStructure::ModelService"
+        ]
+      },
+      "source": "n9",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 316
+        },
+        {
+          "x": 296,
+          "y": 316
+        },
+        {
+          "x": 296,
+          "y": 275
+        },
+        {
+          "x": 472,
+          "y": 275
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::TreeDragIsTestedEndToEnd",
+          "ExtensionHostStructure::ModelTreeView"
+        ]
+      },
+      "source": "n10",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 736
+        },
+        {
+          "x": 592,
+          "y": 736
+        },
+        {
+          "x": 592,
+          "y": 697
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::TreeDragIsTestedEndToEnd",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n7",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 630
+        },
+        {
+          "x": 472,
+          "y": 630
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::CreateRelationshipInTheTree",
+          "ExtensionHostStructure::TreeActions"
+        ]
+      },
+      "source": "n11",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 490
+        },
+        {
+          "x": 601,
+          "y": 490
+        },
+        {
+          "x": 601,
+          "y": 437
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::CreateRelationshipInTheTree",
+          "RustCoreEditStructure::RelationEdits"
+        ]
+      },
+      "source": "n12",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 244
+        },
+        {
+          "x": 376,
+          "y": 244
+        },
+        {
+          "x": 376,
+          "y": 353
+        },
+        {
+          "x": 472,
+          "y": 353
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::CreateRelationshipInTheTree",
+          "ExtensionHostStructure::ModelService"
+        ]
+      },
+      "source": "n9",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 352
+        },
+        {
+          "x": 308,
+          "y": 352
+        },
+        {
+          "x": 308,
+          "y": 387
+        },
+        {
+          "x": 472,
+          "y": 387
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::RedefineActionOnInheritedFeatures",
+          "ExtensionHostStructure::ModelEditHost"
+        ]
+      },
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 280,
+          "y": 53
+        },
+        {
+          "x": 472,
+          "y": 53
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::RedefineActionOnInheritedFeatures",
+          "RustCoreEditStructure::RelationEdits"
+        ]
+      },
+      "source": "n12",
+      "target": "n5",
+      "points": [
+        {
+          "x": 280,
+          "y": 176
+        },
+        {
+          "x": 615,
+          "y": 176
+        },
+        {
+          "x": 615,
+          "y": 120
+        }
+      ]
+    },
+    {
+      "id": "e27",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::DragAndDropMove",
+          "ExtensionHostStructure::ModelTreeView"
+        ]
+      },
+      "source": "n10",
+      "target": "n6",
+      "points": [
+        {
+          "x": 153,
+          "y": 820
+        },
+        {
+          "x": 153,
+          "y": 840
+        },
+        {
+          "x": 472,
+          "y": 840
+        }
+      ]
+    },
+    {
+      "id": "e28",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::DragAndDropMove",
+          "RustCoreEditStructure::RenameMove"
+        ]
+      },
+      "source": "n13",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 910
+        },
+        {
+          "x": 596,
+          "y": 910
+        },
+        {
+          "x": 596,
+          "y": 865
+        }
+      ]
+    },
+    {
+      "id": "e29",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::DragAndDropMove",
+          "ExtensionHostStructure::ModelService"
+        ]
+      },
+      "source": "n9",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 384
+        },
+        {
+          "x": 296,
+          "y": 384
+        },
+        {
+          "x": 296,
+          "y": 815
+        },
+        {
+          "x": 472,
+          "y": 815
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about editing from the tree (model tree view), and which parts do it?\nMTV: The Model tree view of the workspace: browsing, selecting, and acting on elements and files.",
+    "title": "Model tree view: editing from the tree"
+  }
+}

@@ -1,0 +1,635 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 95
+    },
+    {
+     "x": 412,
+     "y": 95
+    },
+    {
+     "x": 412,
+     "y": 224
+    },
+    {
+     "x": 472,
+     "y": 224
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 316
+    },
+    {
+     "x": 296,
+     "y": 316
+    },
+    {
+     "x": 296,
+     "y": 275
+    },
+    {
+     "x": 472,
+     "y": 275
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 736
+    },
+    {
+     "x": 592,
+     "y": 736
+    },
+    {
+     "x": 592,
+     "y": 697
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 630
+    },
+    {
+     "x": 472,
+     "y": 630
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e19",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 490
+    },
+    {
+     "x": 601,
+     "y": 490
+    },
+    {
+     "x": 601,
+     "y": 437
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e20",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 244
+    },
+    {
+     "x": 376,
+     "y": 244
+    },
+    {
+     "x": 376,
+     "y": 353
+    },
+    {
+     "x": 472,
+     "y": 353
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e21",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 352
+    },
+    {
+     "x": 308,
+     "y": 352
+    },
+    {
+     "x": 308,
+     "y": 387
+    },
+    {
+     "x": 472,
+     "y": 387
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e22",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 53
+    },
+    {
+     "x": 472,
+     "y": 53
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e23",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 176
+    },
+    {
+     "x": 615,
+     "y": 176
+    },
+    {
+     "x": 615,
+     "y": 120
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "satisfy",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e27",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 153,
+     "y": 820
+    },
+    {
+     "x": 153,
+     "y": 840
+    },
+    {
+     "x": 472,
+     "y": 840
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e28",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 910
+    },
+    {
+     "x": 596,
+     "y": 910
+    },
+    {
+     "x": 596,
+     "y": 865
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "satisfy",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e29",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 280,
+     "y": 384
+    },
+    {
+     "x": 296,
+     "y": 384
+    },
+    {
+     "x": 296,
+     "y": 815
+    },
+    {
+     "x": 472,
+     "y": 815
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "satisfy",
+   "target": "n6"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about editing from the tree (model tree view), and which parts do it?\nMTV: The Model tree view of the workspace: browsing, selecting, and acting on elements and files.",
+  "title": "Model tree view: editing from the tree"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The Model view: maps the model to tree nodes, filters and sorts them, shows inheritance, structure and related branches and project roots, searches, moves by drop, offers dragged elements to diagrams and keeps the selection across refreshes.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 25,
+    "y": 720
+   },
+   "id": "n10",
+   "keyword": "«part def»",
+   "label": "ModelTreeView",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Model view: maps the model to tree nodes, filters and sorts them, shows inheritance, structure and related branches and project roots, searches, moves by drop, offers dragged elements to diagrams and keeps the selection across refreshes.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelTreeView",
+    "qualifiedName": "ExtensionHostStructure::ModelTreeView"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "New file and folder typed in place in the tree, bundled file templates, create relationship from a tree item, add library folder and the helper of workspace symbol search.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 23,
+    "y": 440
+   },
+   "id": "n11",
+   "keyword": "«part def»",
+   "label": "TreeActions",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "New file and folder typed in place in the tree, bundled file templates, create relationship from a tree item, add library folder and the helper of workspace symbol search.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "TreeActions",
+    "qualifiedName": "ExtensionHostStructure::TreeActions"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+   "geometry": {
+    "h": 100,
+    "w": 232,
+    "x": 48,
+    "y": 160
+   },
+   "id": "n12",
+   "keyword": "«part def»",
+   "label": "RelationEdits",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Plans for relationships and statements: connections, interfaces, bindings, flows, allocations, satisfy, specialization, redefinition, tags, expressions and repairs.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RelationEdits",
+    "qualifiedName": "RustCoreEditStructure::RelationEdits"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 20,
+    "y": 860
+   },
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "RenameMove",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "RenameMove",
+    "qualifiedName": "RustCoreEditStructure::RenameMove"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tree SHALL provide context-menu actions to add a child element of an allowed kind, rename an element, and delete an element; these actions SHALL apply through the model-synchronization rules.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 472,
+    "y": 191
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<MTV-11> TreeActionsEditTheModel",
+   "props": {
+    "documentation": "The tree SHALL provide context-menu actions to add a child element of an allowed kind, rename an element, and delete an element; these actions SHALL apply through the model-synchronization rules.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TreeActionsEditTheModel",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::TreeActionsEditTheModel",
+    "shortName": "MTV-11"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Dragging a tree element onto a diagram SHALL work for every diagram kind and SHALL drop at the pointer position. An integration test SHALL cover it.",
+   "geometry": {
+    "h": 100,
+    "w": 239,
+    "x": 472,
+    "y": 597
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<MTV-12> TreeDragIsTestedEndToEnd",
+   "props": {
+    "documentation": "Dragging a tree element onto a diagram SHALL work for every diagram kind and SHALL drop at the pointer position. An integration test SHALL cover it.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "TreeDragIsTestedEndToEnd",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::TreeDragIsTestedEndToEnd",
+    "shortName": "MTV-12"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The tree's context menu on an element SHALL offer \"Create Relationship...\" with the same valid kinds, a picker for the other end, and the same result as the diagram action.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 472,
+    "y": 337
+   },
+   "id": "n4",
+   "keyword": "«requirement»",
+   "label": "<MTV-18> CreateRelationshipInTheTree",
+   "props": {
+    "documentation": "The tree's context menu on an element SHALL offer \"Create Relationship...\" with the same valid kinds, a picker for the other end, and the same result as the diagram action.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CreateRelationshipInTheTree",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::CreateRelationshipInTheTree",
+    "shortName": "MTV-18"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The context menu of a usage SHALL offer \"Redefine Inherited Feature…\" when the usage inherits a feature that can be redefined, and SHALL NOT offer it otherwise. It asks which feature to redefine. After the action the tree SHALL show the redefinition under the usage.",
+   "geometry": {
+    "h": 100,
+    "w": 285,
+    "x": 472,
+    "y": 20
+   },
+   "id": "n5",
+   "keyword": "«requirement»",
+   "label": "<MTV-19> RedefineActionOnInheritedFeatures",
+   "props": {
+    "documentation": "The context menu of a usage SHALL offer \"Redefine Inherited Feature…\" when the usage inherits a feature that can be redefined, and SHALL NOT offer it otherwise. It asks which feature to redefine. After the action the tree SHALL show the redefinition under the usage.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RedefineActionOnInheritedFeatures",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::RedefineActionOnInheritedFeatures",
+    "shortName": "MTV-19"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Dragging a tree element onto another SHALL move its declaration when valid, saved at once, and refuse invalid targets with a message.",
+   "geometry": {
+    "h": 100,
+    "w": 248,
+    "x": 472,
+    "y": 765
+   },
+   "id": "n6",
+   "keyword": "«requirement»",
+   "label": "<MTV-23> DragAndDropMove",
+   "props": {
+    "documentation": "Dragging a tree element onto another SHALL move its declaration when valid, saved at once, and refuse invalid targets with a message.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DragAndDropMove",
+    "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::DragAndDropMove",
+    "shortName": "MTV-23"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 30,
+    "y": 580
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 23,
+    "y": 20
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "ModelEditHost",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelEditHost",
+    "qualifiedName": "ExtensionHostStructure::ModelEditHost"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+   "geometry": {
+    "h": 100,
+    "w": 245,
+    "x": 35,
+    "y": 300
+   },
+   "id": "n9",
+   "keyword": "«part def»",
+   "label": "ModelService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The model-changing operations shared by the tree, the diagram editor, the requirements editor and the agent tools: each asks the server for a plan, checks it and keeps undo, and edits run one at a time.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "ModelService",
+    "qualifiedName": "ExtensionHostStructure::ModelService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqModelTreeView::ModelTreeViewCapability"
+}

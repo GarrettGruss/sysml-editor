@@ -1,0 +1,195 @@
+{
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanningScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-13> ReleasedToolForPlanning"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Workflows"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-13> ReleasedToolForPlanning"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentGuides"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-04> ChangeInOnePullRequest"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentGuides"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-05> ChangeInSeveralPullRequests"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PlanningScript"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN-06> OpenRequirementsNameTheirIssue"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "A change that fits one pull request SHALL have text, code and test in the same pull request, and its requirements are `done` when it is merged. When it needs approval first, the pull request SHALL start with only the SysML and its artifacts, and code SHALL follow after the approval.",
+  "kind": "requirement",
+  "name": "ChangeInOnePullRequest",
+  "owner": "ReqPlanning::PlanningCapability",
+  "qualifiedName": "ReqPlanning::PlanningCapability::ChangeInOnePullRequest",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentGuides"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Work that needs more than one pull request SHALL start with one that contains only the proposal: the changed SysML, its artifacts and the ADR if there is one. The maintainer SHALL approve it, and its merge accepts it. The issue SHALL hold the plan: the need, what is not part of it, and the steps as a checklist, each with the way it is verified. The repository SHALL NOT hold a list of steps.",
+  "kind": "requirement",
+  "name": "ChangeInSeveralPullRequests",
+  "owner": "ReqPlanning::PlanningCapability",
+  "qualifiedName": "ReqPlanning::PlanningCapability::ChangeInSeveralPullRequests",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentGuides"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "A requirement with the status `open` in a deploy branch SHALL name its GitHub issue in an `Issue` annotation, itself or through its owner. The pull request that sets it `done` SHALL remove the annotation. The issue SHALL be closed when no open requirement names it; steps that are left SHALL become a new issue.",
+  "kind": "requirement",
+  "name": "OpenRequirementsNameTheirIssue",
+  "owner": "ReqPlanning::PlanningCapability",
+  "qualifiedName": "ReqPlanning::PlanningCapability::OpenRequirementsNameTheirIssue",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanningScript"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Planning SHALL run on a released version of `sysml` that is named in the repository, not on the one being built. The planning script SHALL work on a temporary copy of the model and SHALL NOT write to `architecture/`.",
+  "kind": "requirement",
+  "name": "ReleasedToolForPlanning",
+  "owner": "ReqPlanning::PlanningCapability",
+  "qualifiedName": "ReqPlanning::PlanningCapability::ReleasedToolForPlanning",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PlanningScript"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Workflows"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The GitHub workflows: continuous integration on every pull request and push, the release that builds binaries, packages and publishes assets and the gallery, and the rule that only deploy branches go to main.",
+  "kind": "part def",
+  "name": "Workflows",
+  "owner": "BuildReleaseStructure",
+  "qualifiedName": "BuildReleaseStructure::Workflows",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-13> ReleasedToolForPlanning"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The planning script plan.py and the library of planned work. The script lists the open requirements and scenarios by issue and the decision records that are proposed, and checks the rules of planned work on a temporary copy of the model with the released sysml. CI runs the check; a person or an agent runs the list.",
+  "kind": "part def",
+  "name": "PlanningScript",
+  "owner": "BuildReleaseStructure",
+  "qualifiedName": "BuildReleaseStructure::PlanningScript",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-06> OpenRequirementsNameTheirIssue"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-13> ReleasedToolForPlanning"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing, and planning, which holds the rules for proposing, building, finishing and dropping a change of a requirement), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+  "kind": "part def",
+  "name": "AgentGuides",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::AgentGuides",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-04> ChangeInOnePullRequest"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN-05> ChangeInSeveralPullRequests"
+   }
+  ]
+ }
+}

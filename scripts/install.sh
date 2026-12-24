@@ -4,7 +4,9 @@
 # Environment: SYSML_VERSION (default: latest release), SYSML_INSTALL_DIR (default: ~/.local/bin),
 #   SYSML_NO_EXTENSION=1 (skip the VS Code extension),
 #   SYSML_RELEASE_DIR=<dir> (use local release assets instead of downloading; for tests),
-#   SYSML_TARGET=<target> (override platform detection, e.g. linux-x64).
+#   SYSML_TARGET=<target> (override platform detection, e.g. linux-x64),
+#   SYSML_STALL_SECS=<n> (give up on a download that gets under 1 KB/s for n seconds; default 30),
+#   SYSML_DOWNLOAD_BASE=<url> (download from <url>/v<version>/ instead of GitHub; for tests).
 # Safe to run again: the binary is replaced atomically, and an identical binary is left alone.
 # Windows: install the extension from the Marketplace or the win32 .vsix on the release page.
 set -eu
@@ -12,6 +14,26 @@ set -eu
 REPO="GarrettGruss/sysml-editor"
 
 die() { echo "install.sh: $*" >&2; exit 1; }
+
+stall=${SYSML_STALL_SECS:-30}
+# Downloads end: connecting takes at most 20 s, a transfer that stands still (under 1 KB/s) for
+# $stall s is dropped, and each is tried 3 times. Then the message names the URL. There is no limit
+# for the whole transfer: a slow one that goes on may take as long as it needs.
+fetch() { # fetch <url> <output file or "-" for the effective URL> <hint>
+  rc=0
+  if [ "$2" = - ]; then
+    out=$(curl -fsSLI -o /dev/null -w '%{url_effective}' --connect-timeout 20 --speed-limit 1000 --speed-time "$stall" --retry 2 "$1") || rc=$?
+    FETCHED=$out
+  else
+    curl -fsSL -o "$2" --connect-timeout 20 --speed-limit 1000 --speed-time "$stall" --retry 2 "$1" || rc=$?
+  fi
+  case $rc in
+    0) return 0 ;;
+    28) die "no answer from $1 (no data for ${stall}s or no connection within 20s, tried 3 times); check your network or proxy and run the installer again" ;;
+    6 | 7) die "cannot connect to $1; check your network or proxy and run the installer again" ;;
+    *) die "cannot download $1$3" ;;
+  esac
+}
 
 check_version() {
   printf '%s' "$SYSML_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+' || die "invalid version '$SYSML_VERSION' (expected something like 0.9.0; are there any releases yet?)"
@@ -48,20 +70,20 @@ if [ -n "${SYSML_RELEASE_DIR:-}" ]; then
 else
   command -v curl >/dev/null 2>&1 || die "curl is required but was not found."
   if [ -z "${SYSML_VERSION:-}" ]; then
-    url=$(curl -fsSLI -o /dev/null -w '%{url_effective}' "https://github.com/$REPO/releases/latest") || die "cannot determine the latest release"
-    SYSML_VERSION=${url##*/v}
+    fetch "https://github.com/$REPO/releases/latest" - " (cannot determine the latest release)"
+    SYSML_VERSION=${FETCHED##*/v}
   fi
   check_version
-  base="https://github.com/$REPO/releases/download/v$SYSML_VERSION"
+  base="${SYSML_DOWNLOAD_BASE:-https://github.com/$REPO/releases/download}/v$SYSML_VERSION"
   echo "Installing SysML Editor $SYSML_VERSION ($target)"
   src="$work"
-  curl -fsSL -o "$src/SHA256SUMS" "$base/SHA256SUMS" || die "cannot download $base/SHA256SUMS"
-  curl -fsSL -o "$src/$asset" "$base/$asset" || die "cannot download $base/$asset (no build for $target?)"
+  fetch "$base/SHA256SUMS" "$src/SHA256SUMS" ""
+  fetch "$base/$asset" "$src/$asset" " (no build for $target?)"
 fi
 
 vsix=$(awk '{print $2}' "$src/SHA256SUMS" | grep -E "^sysml-editor-$target-.*\.vsix$" | head -n 1 || true)
 if [ "$want_ext" = 1 ] && [ -n "$vsix" ] && [ -z "${SYSML_RELEASE_DIR:-}" ]; then
-  curl -fsSL -o "$src/$vsix" "$base/$vsix" || die "cannot download $base/$vsix"
+  fetch "$base/$vsix" "$src/$vsix" ""
 fi
 
 if command -v sha256sum >/dev/null 2>&1; then sum="sha256sum"; else sum="shasum -a 256"; fi

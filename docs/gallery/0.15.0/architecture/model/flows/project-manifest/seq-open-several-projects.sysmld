@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "kind": "sequence",
+  "root": "FlowProjectManifest::OpenSeveralProjectsSequence",
+  "sources": [
+    "logical/flows/project-manifest.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsSequence"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsSequence::extensionHost"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsSequence::languageServer"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsSequence::rustCore"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsSequence::sendOptions",
+      "source": "n2",
+      "target": "n3"
+    },
+    {
+      "id": "e2",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsSequence::askRoot",
+      "source": "n3",
+      "target": "n4"
+    },
+    {
+      "id": "e3",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsSequence::projectModels",
+      "source": "n4",
+      "target": "n3"
+    },
+    {
+      "id": "e4",
+      "ref": "FlowProjectManifest::OpenSeveralProjectsSequence::projectList",
+      "source": "n3",
+      "target": "n2"
+    }
+  ],
+  "frame": {
+    "kind": "sd",
+    "legend": "The modeler opens a window on two folders that each have a sysml.toml and sees one model for each project instead of one merged model.",
+    "title": "Sequence: Open several projects"
+  }
+}

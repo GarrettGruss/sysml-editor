@@ -100,7 +100,7 @@ pub fn render(
     } else {
         String::new()
     };
-    if hints > 0 {
+    if problems.iter().any(|p| p.code == check::FORMAT_DRIFT_CODE) {
         lines.push(
             "`sysml fmt` formats these files; `check = \"off\"` under [format] in sysml.toml hides the hints"
                 .into(),
@@ -153,6 +153,27 @@ fn drift(h: &headless::Headless, only: Option<&[String]>) -> Vec<Problem> {
     found
 }
 
+/// The hint that `[physical]` has no language yet, as `sysml init --with physical` writes it
+/// where there is no source code (D275).
+fn physical_waits(root: &Path) -> Vec<Problem> {
+    let (_, found) = sysml_physical::run::load_config(root);
+    found
+        .into_iter()
+        .filter(|f| f.code == sysml_physical::CODE_PHYSICAL_NO_LANGUAGE)
+        .map(|f| Problem {
+            file: f.file,
+            line: f.line,
+            column: f.column,
+            end_line: f.line,
+            end_column: f.column,
+            severity: Severity::Hint,
+            code: f.code,
+            message: f.message,
+            hint: "the comments in the table say what to fill in".into(),
+        })
+        .collect()
+}
+
 pub fn run(ws: &Path, files: &[PathBuf], dodaf: bool, strict: bool) -> Outcome {
     let h = match headless::load(ws, false, false) {
         Ok(h) => h,
@@ -190,6 +211,9 @@ pub fn run(ws: &Path, files: &[PathBuf], dodaf: bool, strict: bool) -> Outcome {
     let (mut problems, ids) = analyse(&h, &prev, only.as_deref(), dodaf, true);
     // Layout drift (D239): `check` only, never `apply`; a hint unless `[format] check` says more.
     problems.extend(drift(&h, only.as_deref()));
+    if only.is_none() {
+        problems.extend(physical_waits(&h.root));
+    }
     problems.sort_by(|a, b| {
         (&a.file, a.line, a.column, &a.code).cmp(&(&b.file, b.line, b.column, &b.code))
     });

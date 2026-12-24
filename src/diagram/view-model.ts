@@ -2,6 +2,7 @@
  * What the diagram webview draws (design D7): a plain-JSON view model computed from a diagram
  * document, its resolution and the model. No `vscode` import and no DOM.
  */
+import { elementOfRowAddress, rowAddress } from "./row-address.js";
 import { analyze, interactionOf, isSynthetic, stateActions, isStateKind, type Interaction, type MessageInfo } from "../shared/model/behavior.js";
 import { inheritedFrom, inheritedMembers } from "../shared/model/inherited.js";
 import { isLibraryUri } from "../shared/model/library-uri.js";
@@ -124,6 +125,8 @@ export interface VmEdge {
   labelLayout?: LabelLayout;
   /** The snap points the ends were moved to (D145). */
   snap?: EdgeSnaps;
+  /** The route in `points` was drawn by the user (#1073). */
+  byHand?: boolean;
   /** Sequence views: the route is computed from time order and is never routed around nodes. */
   fixed?: boolean;
   /** Messages: position in time order, and whether the model leaves the order against another message open. */
@@ -320,8 +323,9 @@ type Rows = NonNullable<Compartment["rows"]>;
  * and one whose qualified name leads to another element (two features with one name), which Properties would show and change instead.
  */
 function rowFor(m: Element, index: ModelReader, inherited: boolean, readOnly?: (uri: string) => string | undefined): Rows[number] | undefined {
-  if (m.qualifiedName === undefined || m.name === undefined || index.findByQualifiedName(m.qualifiedName)[0] !== m) return undefined;
-  return { qualifiedName: m.qualifiedName, props: propsOf(m, inherited, readOnly?.(m.uri)) };
+  const address = rowAddress(index, m);
+  if (address === undefined || elementOfRowAddress(index, address) !== m) return undefined;
+  return { qualifiedName: address, props: propsOf(m, inherited, readOnly?.(m.uri)) };
 }
 const rowsField = (rows: readonly (Rows[number] | undefined)[]): { rows?: Rows } => (rows.some((r) => r) ? { rows: Object.fromEntries(rows.flatMap((r, i) => (r ? [[i, r] as const] : []))) } : {});
 
@@ -632,8 +636,10 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
       else if (["part def", "item def", "port def"].includes(el.kind) && doc.nodes.some((x) => x.parent === n.id)) delete out.keyword;
     }
     if (shape === "state") {
-      const lines = stateActions(index, el).map((a) => `${a.kind} / ${markActionTypes(a.text, (n) => index.resolve(n, el)?.qualifiedName)}`);
-      if (lines.length) out.compartments = [{ title: "", lines }];
+      const acts = stateActions(index, el);
+      const lines = acts.map((a) => `${a.kind} / ${markActionTypes(a.text, (n) => index.resolve(n, el)?.qualifiedName)}`);
+      // A row selects its action (#1041); an action of an inherited state is inherited too.
+      if (lines.length) out.compartments = [{ title: "", lines, ...rowsField(acts.map((a) => rowFor(a.element, index, inheritedOf(n) !== undefined, readOnly))) }];
     }
     // The first `doc` of the element (D35), shown unescaped; control nodes, pseudostates, pins and lifelines have no room for it.
     const docText = el.documentation !== undefined ? unescapeTerminator(el.documentation) : undefined;
@@ -657,7 +663,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
         titles.push("transitions");
         if (!hidden.includes("transitions")) {
           const lines = undrawn.map((t0) => triggerMarked(t0, index, el)).map((t) => `${t.source.name ?? t.source.kind} \u2192 ${t.target.name ?? t.target.kind}${transitionLabel(undefined, t) ? `: ${transitionLabel(undefined, t)}` : ""}`);
-          out.compartments = [...(out.compartments ?? []), { title: "transitions", lines }];
+          out.compartments = [...(out.compartments ?? []), { title: "transitions", lines, ...rowsField(undrawn.map((t) => rowFor(t.statement, index, inheritedOf(n) !== undefined, readOnly))) }];
         }
       }
     }
@@ -783,6 +789,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     if (e.points?.length) out.points = e.points;
     if (e.label !== undefined) out.labelLayout = e.label;
     if (e.snap) out.snap = e.snap;
+    if (e.byHand === true && out.points) out.byHand = true;
     edges.push(out);
   }
 
@@ -927,6 +934,7 @@ export function buildViewModel(fullDoc: DiagramDocument, resolution: Resolution,
     if (l.points?.length) e.points = l.points;
     if (l.label !== undefined) e.labelLayout = l.label;
     if (l.snap) e.snap = l.snap;
+    if (l.byHand === true && e.points) e.byHand = true;
   }
   const fragments = doc.kind === "sequence" ? sequenceFragments(edges, resolution, doc) : [];
   const hiddenCount = fullDoc.nodes.filter((n) => isFlagged(n, "hidden")).length;

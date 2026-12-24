@@ -1,0 +1,785 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e1",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 277,
+     "y": 310
+    },
+    {
+     "x": 469,
+     "y": 310
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n1"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e10",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1004,
+     "y": 360.33
+    },
+    {
+     "x": 1034,
+     "y": 360.33
+    },
+    {
+     "x": 1034,
+     "y": 713
+    },
+    {
+     "x": 1196,
+     "y": 713
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e11",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1004,
+     "y": 747
+    },
+    {
+     "x": 1196,
+     "y": 747
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 274,
+     "y": 70
+    },
+    {
+     "x": 466,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n17"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1004,
+     "y": 327
+    },
+    {
+     "x": 1054,
+     "y": 327
+    },
+    {
+     "x": 1054,
+     "y": 450
+    },
+    {
+     "x": 1196,
+     "y": 450
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n18"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e2",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1004,
+     "y": 343.67
+    },
+    {
+     "x": 1044,
+     "y": 343.67
+    },
+    {
+     "x": 1044,
+     "y": 590
+    },
+    {
+     "x": 1196,
+     "y": 590
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e3",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 149,
+     "y": 377
+    },
+    {
+     "x": 149,
+     "y": 450
+    },
+    {
+     "x": 469,
+     "y": 450
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "satisfy",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e4",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 974,
+     "y": 70
+    },
+    {
+     "x": 1166,
+     "y": 70
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e5",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1004,
+     "y": 190
+    },
+    {
+     "x": 1196,
+     "y": 190
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e6",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1004,
+     "y": 310
+    },
+    {
+     "x": 1196,
+     "y": 310
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e7",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 1004,
+     "y": 377
+    },
+    {
+     "x": 1024,
+     "y": 377
+    },
+    {
+     "x": 1024,
+     "y": 853
+    },
+    {
+     "x": 1196,
+     "y": 853
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "satisfy",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e8",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 876,
+     "y": 813
+    },
+    {
+     "x": 876,
+     "y": 883
+    },
+    {
+     "x": 1196,
+     "y": 883
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e9",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 190
+    },
+    {
+     "x": 468,
+     "y": 190
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "satisfy",
+   "target": "n15"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about keys, zoom and navigation (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.\nLeft out because they only share the work: Webview support, Requirements page, Keyboard",
+  "title": "Diagram editor: keys, zoom and navigation"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The editor SHALL use VS Code theme colors, support light, dark, and high-contrast themes, and support keyboard operation for selection and removal. Accessibility requirements beyond these, including the WCAG 2.2 AA target, are in the `accessibility` capability.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 469,
+    "y": 260
+   },
+   "id": "n1",
+   "keyword": "«requirement»",
+   "label": "<DED-06> ThemeAndAccessibility",
+   "props": {
+    "documentation": "The editor SHALL use VS Code theme colors, support light, dark, and high-contrast themes, and support keyboard operation for selection and removal. Accessibility requirements beyond these, including the WCAG 2.2 AA target, are in the `accessibility` capability.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ThemeAndAccessibility",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ThemeAndAccessibility",
+    "shortName": "DED-06"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas SHALL NOT show a focus border on mouse focus. Keyboard focus SHALL show a thin inset line that does not look like a selection. The requirements editor SHALL be checked for the same border.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 469,
+    "y": 400
+   },
+   "id": "n10",
+   "keyword": "«requirement»",
+   "label": "<DED-33> CanvasFocusIndicator",
+   "props": {
+    "documentation": "The canvas SHALL NOT show a focus border on mouse focus. Keyboard focus SHALL show a thin inset line that does not look like a selection. The requirements editor SHALL be checked for the same border.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "CanvasFocusIndicator",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::CanvasFocusIndicator",
+    "shortName": "DED-33"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Each editor group SHALL keep a back and forward history of the diagrams opened in it, with commands and title buttons. Back reopens the previous diagram in the same group; opening a new diagram clears forward entries. A diagram whose file is gone SHALL be skipped.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 1166,
+    "y": 20
+   },
+   "id": "n11",
+   "keyword": "«requirement»",
+   "label": "<DED-54> DiagramNavigationHistory",
+   "props": {
+    "documentation": "Each editor group SHALL keep a back and forward history of the diagrams opened in it, with commands and title buttons. Back reopens the previous diagram in the same group; opening a new diagram clears forward entries. A diagram whose file is gone SHALL be skipped.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramNavigationHistory",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::DiagramNavigationHistory",
+    "shortName": "DED-54"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A diagram of up to 100 nodes whose model is already parsed SHALL open, from the open request to the webview reporting ready, within 500 ms. The debug log SHALL report the time of each phase of the open, and the time the server took for the diagram as `server_ms`, which SHALL be under 80 ms for 100 nodes.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 1196,
+    "y": 140
+   },
+   "id": "n12",
+   "keyword": "«requirement»",
+   "label": "<DED-88> DiagramOpenTime",
+   "props": {
+    "documentation": "A diagram of up to 100 nodes whose model is already parsed SHALL open, from the open request to the webview reporting ready, within 500 ms. The debug log SHALL report the time of each phase of the open, and the time the server took for the diagram as `server_ms`, which SHALL be under 80 ms for 100 nodes.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "DiagramOpenTime",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::DiagramOpenTime",
+    "shortName": "DED-88"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A diagram with no stored view SHALL be fitted to the window on open. A stored zoom and pan SHALL be kept.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 1196,
+    "y": 260
+   },
+   "id": "n13",
+   "keyword": "«requirement»",
+   "label": "<DED-32> FitOnFirstOpen",
+   "props": {
+    "documentation": "A diagram with no stored view SHALL be fitted to the window on open. A stored zoom and pan SHALL be kept.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FitOnFirstOpen",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::FitOnFirstOpen",
+    "shortName": "DED-32"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "With \"Focus on Selected Element\" switched on in the View menu, the selected elements, their lines and the elements at the other ends SHALL stay as drawn, with their owners up to the frame, and all others SHALL be dimmed. In the high contrast themes nothing SHALL be dimmed and what stays SHALL get a thicker outline. This SHALL be view state that is not saved in the file.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 1196,
+    "y": 820
+   },
+   "id": "n14",
+   "keyword": "«requirement»",
+   "label": "<DED-119> FocusOnTheSelectedElement",
+   "props": {
+    "documentation": "With \"Focus on Selected Element\" switched on in the View menu, the selected elements, their lines and the elements at the other ends SHALL stay as drawn, with their owners up to the frame, and all others SHALL be dimmed. In the high contrast themes nothing SHALL be dimmed and what stays SHALL get a thicker outline. This SHALL be view state that is not saved in the file.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FocusOnTheSelectedElement",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::FocusOnTheSelectedElement",
+    "shortName": "DED-119"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram and requirements webviews SHALL draw highlights only on request from the host over `postMessage`. Esc and a close button on the callout SHALL clear all highlights. A highlight SHALL clear when its target disappears (node deleted, menu closed, view switched). Highlights SHALL not block input to the target and SHALL not change the model or diagram state.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 468,
+    "y": 140
+   },
+   "id": "n15",
+   "keyword": "«requirement»",
+   "label": "<DED-55> HighlightOverlayAndDismissal",
+   "props": {
+    "documentation": "The diagram and requirements webviews SHALL draw highlights only on request from the host over `postMessage`. Esc and a close button on the callout SHALL clear all highlights. A highlight SHALL clear when its target disappears (node deleted, menu closed, view switched). Highlights SHALL not block input to the target and SHALL not change the model or diagram state.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "HighlightOverlayAndDismissal",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::HighlightOverlayAndDismissal",
+    "shortName": "DED-55"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Below the zoom at which names would be smaller than about 7 px on screen (TBR), a diagram SHALL hide compartments, documentation and line and pin labels, and SHALL draw the names larger inside the same boxes. This SHALL change neither the file, nor the layout, nor exported images. The View menu and the setting `sysml.diagram.zoomDetail` SHALL switch it off.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 1196,
+    "y": 680
+   },
+   "id": "n16",
+   "keyword": "«requirement»",
+   "label": "<DED-118> LessDetailWhenZoomedOut",
+   "props": {
+    "documentation": "Below the zoom at which names would be smaller than about 7 px on screen (TBR), a diagram SHALL hide compartments, documentation and line and pin labels, and SHALL draw the names larger inside the same boxes. This SHALL change neither the file, nor the layout, nor exported images. The View menu and the setting `sysml.diagram.zoomDetail` SHALL switch it off.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "LessDetailWhenZoomedOut",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::LessDetailWhenZoomedOut",
+    "shortName": "DED-118"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension SHALL contribute two walkthroughs: \"First Steps\" (browse the model tree, create a file, open the requirements editor) and \"Diagram Basics\" (create a diagram, place an element, connect elements, save). A step that names a command SHALL complete when that command runs.",
+   "geometry": {
+    "h": 100,
+    "w": 230,
+    "x": 466,
+    "y": 20
+   },
+   "id": "n17",
+   "keyword": "«requirement»",
+   "label": "<DED-56> Walkthroughs",
+   "props": {
+    "documentation": "The extension SHALL contribute two walkthroughs: \"First Steps\" (browse the model tree, create a file, open the requirements editor) and \"Diagram Basics\" (create a diagram, place an element, connect elements, save). A step that names a command SHALL complete when that command runs.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "Walkthroughs",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::Walkthroughs",
+    "shortName": "DED-56"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The wheel zoom per step SHALL be 1.5 times the earlier exponent, symmetric for zoom in and out. Toolbar zoom steps and panning speed SHALL not change.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 1196,
+    "y": 400
+   },
+   "id": "n18",
+   "keyword": "«requirement»",
+   "label": "<DED-34> WheelZoomSpeed",
+   "props": {
+    "documentation": "The wheel zoom per step SHALL be 1.5 times the earlier exponent, symmetric for zoom in and out. Toolbar zoom steps and panning speed SHALL not change.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "WheelZoomSpeed",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::WheelZoomSpeed",
+    "shortName": "DED-34"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The entry point of the diagram bundle: receives messages from the host, owns the page state, lays out on request, shows the toolbar and posts intents back.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 20,
+    "y": 277
+   },
+   "id": "n2",
+   "keyword": "«part def»",
+   "label": "PageEntry",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The entry point of the diagram bundle: receives messages from the host, owns the page state, lays out on request, shows the toolbar and posts intents back.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PageEntry",
+    "qualifiedName": "DiagramWebviewStructure::PageEntry"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 754,
+    "y": 293
+   },
+   "id": "n3",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 747,
+    "y": 713
+   },
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "DiagramCommands",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramCommands",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramCommands"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own.",
+   "geometry": {
+    "h": 100,
+    "w": 260,
+    "x": 744,
+    "y": 140
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "DiagramEditorPanel",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramEditorPanel",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditorPanel"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Where the user goes between diagrams: the back and forward history, the origin of each drill-down tab, the index of the diagram files of the workspace and the following of selections between the tree and the open diagrams.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 716,
+    "y": 20
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "DiagramNavigation",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Where the user goes between diagrams: the back and forward history, the origin of each drill-down tab, the index of the diagram files of the workspace and the following of selections between the tree and the open diagrams.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramNavigation",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramNavigation"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "Activation",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Activation",
+    "qualifiedName": "ExtensionHostStructure::Activation"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Runs the commands and gestures of the UI tools in the editor behind the gate and writes the audit line. It also owns command-events.ts, through which the commands of eight leaves of the extension are registered so that wait-for-user can see what the user did; a command registered with VS Code directly would be invisible to the tutor.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 20,
+    "y": 140
+   },
+   "id": "n8",
+   "keyword": "«part def»",
+   "label": "EditorUiDriver",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Runs the commands and gestures of the UI tools in the editor behind the gate and writes the audit line. It also owns command-events.ts, through which the commands of eight leaves of the extension are registered so that wait-for-user can see what the user did; a command registered with VS Code directly would be invisible to the tutor.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EditorUiDriver",
+    "qualifiedName": "McpServerStructure::EditorUiDriver"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "When the canvas has focus and nothing is selected, the arrow keys SHALL pan the view by 40 px per press (larger with Shift), repeating while held. With a selection, arrow keys SHALL nudge as before. Escape SHALL clear the selection. Panning SHALL NOT happen while a text input has focus. Panning is a view change, not saved as a model edit.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 1196,
+    "y": 540
+   },
+   "id": "n9",
+   "keyword": "«requirement»",
+   "label": "<DED-35> ArrowKeysPan",
+   "props": {
+    "documentation": "When the canvas has focus and nothing is selected, the arrow keys SHALL pan the view by 40 px per press (larger with Shift), repeating while held. With a selection, arrow keys SHALL nudge as before. Escape SHALL clear the selection. Panning SHALL NOT happen while a text input has focus. Panning is a view change, not saved as a model edit.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "ArrowKeysPan",
+    "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability::ArrowKeysPan",
+    "shortName": "DED-35"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  }
+ ],
+ "root": "ReqDiagramEditor::DiagramEditorCapability::ThemeAndAccessibility"
+}

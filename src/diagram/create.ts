@@ -439,7 +439,7 @@ export function refreshEdges(doc: DiagramDocument, index: ModelReader, opts: Res
     if (e.source === from && e.target === to) return e;
     changed = true;
     // The stored route, label place and snap points were drawn for the old ends: the line is routed again.
-    const { points: _p, label: _l, snap: _s, ...rest } = e as DiagramEdge & { snap?: unknown };
+    const { points: _p, label: _l, snap: _s, byHand: _h, ...rest } = e as DiagramEdge & { snap?: unknown };
     return { ...rest, source: from, target: to } as DiagramEdge;
   });
   return changed ? { ...doc, edges } : doc;

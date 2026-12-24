@@ -7,6 +7,10 @@ use crate::commands::Outcome;
 use crate::envelope::{EXIT_FINDINGS, EXIT_OK};
 use serde_json::{json, Value};
 use std::path::{Component, Path, PathBuf};
+use sysml_core::init::{
+    absolute, confine, dependencies_table, line_ends_of, resolve as resolve_init, write_files,
+    ProjectContext, ProjectInit,
+};
 use sysml_core::lock::{
     check_lock, lock_from_resolution, read_lock, write_lock, CODE_LOCK_STALE, LOCK_FILE,
     STANDARD_LIBRARY,
@@ -16,7 +20,7 @@ use sysml_core::manifest::{bundled_library, is_valid_project_name, parse_manifes
 use sysml_core::project::{load_project, skipped_dir};
 use sysml_core::resolver::{resolve_dependencies, PackageSource, Resolution};
 use sysml_core::{Diagnostic, Position, Severity};
-use toml_edit::{DocumentMut, InlineTable, Item, Table, Value as TomlValue};
+use toml_edit::{DocumentMut, InlineTable, Item, Value as TomlValue};
 
 /// The folder commands work in (D159): the nearest ancestor of `given` with a `sysml.toml`, else
 /// `given` unchanged, so folders without a manifest behave as before. `no_project` skips the
@@ -200,16 +204,31 @@ fn infer_globs(files: &[String]) -> Vec<String> {
     globs
 }
 
-pub fn init(dir: &Path, name: Option<&str>, lib: bool, from_folder: bool) -> Outcome {
-    if let Err(e) = std::fs::create_dir_all(dir) {
-        return io_error(format!("{}: {e}", dir.display()));
-    }
-    let abs = std::fs::canonicalize(dir).unwrap_or_else(|_| dir.to_path_buf());
+/// The extensions of `sysml init` (D275): the registered ones and what the user chose.
+pub struct InitExtensions<'a> {
+    pub registry: Vec<Box<dyn ProjectInit>>,
+    pub with: &'a [String],
+    pub without: &'a [String],
+    pub dry_run: bool,
+}
+
+pub fn init(
+    dir: &Path,
+    name: Option<&str>,
+    lib: bool,
+    from_folder: bool,
+    ext: &InitExtensions,
+) -> Outcome {
+    let dry_run = ext.dry_run;
+    // The folder is made by the writer, so that an error leaves nothing behind.
+    let abs = absolute(dir);
     let manifest_path = abs.join(MANIFEST_FILE);
-    if manifest_path.exists() {
+    // A symbolic link that points nowhere is there too.
+    if manifest_path.symlink_metadata().is_ok() {
         return usage(format!(
-            "{} already exists; sysml init does not overwrite it.",
-            manifest_path.display()
+            "{} already exists; sysml init does not overwrite it. To set up an extension in this project run {}.",
+            manifest_path.display(),
+            crate::extension_init::commands(&ext.registry)
         ));
     }
     let name = match name {
@@ -237,10 +256,30 @@ pub fn init(dir: &Path, name: Option<&str>, lib: bool, from_folder: bool) -> Out
             .collect();
         text.push_str(&format!("\n[scope]\ninclude = [{}]\n", globs.join(", ")));
     }
+    // Everything is planned and checked before anything is written (D275).
+    let ctx = ProjectContext::new(&abs, &name, text.clone());
+    let exts = match crate::extension_init::select(&ext.registry, &ctx, ext.with, ext.without) {
+        Ok(e) => e,
+        Err(e) => return usage(e),
+    };
+    let plans = match crate::extension_init::plan_all(&ctx, &exts) {
+        Ok(p) => p,
+        Err(e) => return usage(format!("{e}. Nothing was written.")),
+    };
+    let resolved = match resolve_init(&ctx, &plans, false) {
+        Ok(r) => r,
+        Err(e) => {
+            // An extension must not keep somebody from creating a project: name the way round.
+            let hint = plans
+                .iter()
+                .find(|p| e.0.starts_with(&format!("{}: ", p.extension)))
+                .map(|p| format!(" `sysml init --without {}` leaves it out.", p.extension))
+                .unwrap_or_default();
+            return usage(format!("{e}. Nothing was written.{hint}"));
+        }
+    };
     let mut created = vec![MANIFEST_FILE.to_string()];
-    if let Err(e) = std::fs::write(&manifest_path, &text) {
-        return io_error(format!("{}: {e}", manifest_path.display()));
-    }
+    let mut files = Vec::new();
     if existing.is_empty() {
         let pkg = pascal(&name);
         let body = if lib {
@@ -248,22 +287,37 @@ pub fn init(dir: &Path, name: Option<&str>, lib: bool, from_folder: bool) -> Out
         } else {
             format!("package {pkg} {{\n    // Model elements go here.\n}}\n")
         };
-        let p = abs.join("model.sysml");
-        if let Err(e) = std::fs::write(&p, body) {
-            return io_error(format!("{}: {e}", p.display()));
+        match confine(&ctx, "model.sysml") {
+            Ok(p) => files.push((p, body)),
+            Err(e) => return usage(format!("{e}. Nothing was written.")),
         }
         created.push("model.sysml".to_string());
     }
+    files.extend(resolved.writes.iter().cloned());
+    // Last: while it is missing, `sysml init` can be run again after a failure.
+    files.push((manifest_path, resolved.manifest.clone().unwrap_or(text)));
+    if !dry_run {
+        if let Err(f) = write_files(&files) {
+            return io_error(f.message());
+        }
+    }
+    let mut lines = vec![format!(
+        "{} project `{name}` in {}: {}",
+        if dry_run { "Would create" } else { "Created" },
+        abs.display(),
+        created.join(", ")
+    )];
+    lines.extend(crate::extension_init::text_of(&exts, &resolved, dry_run));
     Outcome {
         exit: EXIT_OK,
-        data: json!({"root": abs.to_string_lossy(), "name": name, "library": lib, "created": created}),
+        data: json!({
+            "root": abs.to_string_lossy(), "name": name, "library": lib, "created": created,
+            "dryRun": dry_run,
+            "extensions": crate::extension_init::json_of(&exts, &resolved),
+        }),
         diagnostics: vec![],
         error: None,
-        text: format!(
-            "Created project `{name}` in {}: {}",
-            abs.display(),
-            created.join(", ")
-        ),
+        text: lines.join("\n"),
     }
 }
 
@@ -305,17 +359,6 @@ fn found_version(dep: &str, lib: &[PathBuf]) -> Result<String, Vec<Diagnostic>> 
         Some(p) if res.diagnostics.is_empty() => Ok(p.version.clone()),
         _ => Err(res.diagnostics),
     }
-}
-
-fn dependencies_table(doc: &mut DocumentMut) -> &mut dyn toml_edit::TableLike {
-    if doc.get("dependencies").is_none_or(|i| !i.is_table_like()) {
-        let mut t = Table::new();
-        t.decor_mut().set_prefix("\n");
-        doc.insert("dependencies", Item::Table(t));
-    }
-    doc["dependencies"]
-        .as_table_like_mut()
-        .expect("dependencies is a table")
 }
 
 /// Write the edited manifest and the lock after checking that the new manifest parses and its
@@ -421,7 +464,7 @@ pub fn add(
             deps.insert(dep, Item::Value(value));
         }
     }
-    let new_text = doc.to_string();
+    let new_text = line_ends_of(&loaded.text, &doc.to_string());
     let data = json!({"dependency": dep, "version": version_text, "path": rel_path});
     let what = match (&rel_path, &version_text) {
         (Some(p), _) => format!("path `{p}`"),

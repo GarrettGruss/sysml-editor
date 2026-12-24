@@ -1,0 +1,175 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "componentSetupServerLink",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "activation : Activation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "serverLink : ServerLink"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "componentSetupModelMirror",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "activation : Activation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "modelMirror : ModelMirror"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "componentSetupEditRequests",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "activation : Activation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "editRequests : EditRequests"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "interface",
+  "name": "serverRequestChannelEditRequests",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "editRequests : EditRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "serverLink : ServerLink"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "interface",
+  "name": "serverRequestChannelModelMirror",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "modelMirror : ModelMirror"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "serverLink : ServerLink"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Start-up, the link to the language server and the client's copy of its model. It owns the connection to the server; the other components reach the server through it, for plans and for reads of the model.",
+  "kind": "part def",
+  "name": "Runtime",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::Runtime"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "activation",
+  "owner": "ExtensionHostStructure::Runtime",
+  "qualifiedName": "ExtensionHostStructure::Runtime::activation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "editRequests : EditRequests"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "modelMirror : ModelMirror"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "serverLink : ServerLink"
+   }
+  ],
+  "type": "Activation"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "serverLink",
+  "owner": "ExtensionHostStructure::Runtime",
+  "qualifiedName": "ExtensionHostStructure::Runtime::serverLink",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "activation : Activation"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "editRequests : EditRequests"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "modelMirror : ModelMirror"
+   }
+  ],
+  "type": "ServerLink"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "modelMirror",
+  "owner": "ExtensionHostStructure::Runtime",
+  "qualifiedName": "ExtensionHostStructure::Runtime::modelMirror",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "activation : Activation"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "serverLink : ServerLink"
+   }
+  ],
+  "type": "ModelMirror"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "editRequests",
+  "owner": "ExtensionHostStructure::Runtime",
+  "qualifiedName": "ExtensionHostStructure::Runtime::editRequests",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "activation : Activation"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "serverLink : ServerLink"
+   }
+  ],
+  "type": "EditRequests"
+ }
+}

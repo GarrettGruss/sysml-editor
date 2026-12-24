@@ -34,6 +34,13 @@ package InnerBuildRelease {
         doc /* The outcome of the installer test: whether it installed, refused a tampered file and could run again. */
     }
 
+    item def PlanningRun {
+        doc /* A call of the planning script: list the open work, or check the rules of planned work, with the base revision of the pull request when there is one. */
+    }
+    item def PlanningVerdict {
+        doc /* What the planning script prints: the open work by issue, or one line for each error of the planning rules, and the exit code that fails the job. */
+    }
+
     port def PipelineBuildStepsPort {
         doc /* The calling end of PipelineBuildSteps: a workflow sends a build command and receives what the build leaves. */
         out item buildCommand : BuildCommand;
@@ -76,5 +83,19 @@ package InnerBuildRelease {
         flow of InstallerRun from caller.installerRun to provider.installerRun;
         flow of InstallerVerdict from provider.installerVerdict to caller.installerVerdict;
         flow of InstallScript from provider.installScript to caller.installScript;
+    }
+
+    port def PipelinePlanningRunsPort {
+        doc /* The calling end of PipelinePlanningRuns: a workflow runs the planning script and receives its lines and exit code. */
+        out item planningRun : PlanningRun;
+        in item planningVerdict : PlanningVerdict;
+    }
+    interface def PipelinePlanningRuns {
+        doc /* The continuous integration workflow runs the planning check on the released sysml against the base of the pull request and fails the job when it reports an error; a person or an agent runs the same script for the list of open work. */
+        @Protocol;
+        end caller : PipelinePlanningRunsPort;
+        end provider : ~PipelinePlanningRunsPort;
+        flow of PlanningRun from caller.planningRun to provider.planningRun;
+        flow of PlanningVerdict from provider.planningVerdict to caller.planningVerdict;
     }
 }

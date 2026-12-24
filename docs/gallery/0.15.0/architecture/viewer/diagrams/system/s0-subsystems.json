@@ -1,0 +1,611 @@
+{
+ "descriptions": true,
+ "edges": [],
+ "frame": {
+  "kind": "bdd",
+  "legend": "Which parts is the SysML Editor made of, and in which program does each run?\nThree subsystems run in more than one program. The agent server (mcpServer) runs mostly in the extension host; its command sysml mcp is part of the binary sysml (SysmlMcpCommand), and its Node bridge is a small program that an agent starts (NodeBridge). The Markdown preview has a host side in the extension host (PreviewExtensionSide) and a script in the preview page. The gallery viewer is a page in a browser; the scripts that build the gallery (GalleryBuild) run on the developer's computer. The core library is part of the binary sysml: the command line, the language server and the physical tool use it.",
+  "title": "What runs where"
+ },
+ "groups": [
+  {
+   "hull": "dashed",
+   "id": "g1",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n2",
+    "n3",
+    "n4",
+    "n5",
+    "n15"
+   ],
+   "title": "Binary sysml"
+  },
+  {
+   "hull": "dashed",
+   "id": "g2",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n6",
+    "n11",
+    "n13"
+   ],
+   "title": "Extension host (Node.js, one in each VS Code window)"
+  },
+  {
+   "hull": "dashed",
+   "id": "g3",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n14"
+   ],
+   "title": "Started by the agent"
+  },
+  {
+   "hull": "dashed",
+   "id": "g4",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n7",
+    "n8",
+    "n9"
+   ],
+   "title": "Sandboxed pages"
+  },
+  {
+   "hull": "dashed",
+   "id": "g5",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n10"
+   ],
+   "title": "Browser"
+  },
+  {
+   "hull": "dashed",
+   "id": "g6",
+   "layout": {
+    "algorithm": "grid"
+   },
+   "members": [
+    "n12",
+    "n16"
+   ],
+   "title": "GitHub and the developer computer"
+  }
+ ],
+ "kind": "general",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "ports"
+   ],
+   "doc": "The gallery viewer: a read-only page for a browser that shows the diagrams of an acceptance run, and the scripts that build the gallery of all runs.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 32,
+    "y": 48
+   },
+   "hiddenCompartments": [
+    "parts",
+    "ports"
+   ],
+   "id": "n10",
+   "keyword": "«part»",
+   "label": "webViewer : WebViewer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "documentation": "The gallery viewer: a read-only page for a browser that shows the diagrams of an acceptance run, and the scripts that build the gallery of all runs.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "webViewer",
+    "qualifiedName": "SystemStructure::SysMLEditor::webViewer",
+    "type": "WebViewer"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "ports"
+   ],
+   "doc": "The agent server: it offers the model tools to AI agents over MCP, through a bridge or over HTTP (see AgentToolBridge and AgentToolHttp in Context), registers its tools with VS Code's own agent features, and also holds the tools that drive the editor's own pages for tests and the tutor. The extension host creates this server, and the commands of the whole extension register through its file src/command-events.ts.",
+   "geometry": {
+    "h": 100,
+    "w": 255,
+    "x": 32,
+    "y": 648
+   },
+   "hiddenCompartments": [
+    "parts",
+    "ports"
+   ],
+   "id": "n11",
+   "keyword": "«part»",
+   "label": "mcpServer : McpServer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "documentation": "The agent server: it offers the model tools to AI agents over MCP, through a bridge or over HTTP (see AgentToolBridge and AgentToolHttp in Context), registers its tools with VS Code's own agent features, and also holds the tools that drive the editor's own pages for tests and the tutor. The extension host creates this server, and the commands of the whole extension register through its file src/command-events.ts.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "mcpServer",
+    "qualifiedName": "SystemStructure::SysMLEditor::mcpServer",
+    "type": "McpServer"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "ports"
+   ],
+   "doc": "The build and release tooling: the bundler, the packaging, the install script, the parser parity gate and the workflows that run on GitHub.",
+   "geometry": {
+    "h": 100,
+    "w": 249,
+    "x": 354,
+    "y": 48
+   },
+   "hiddenCompartments": [
+    "parts",
+    "ports"
+   ],
+   "id": "n12",
+   "keyword": "«part»",
+   "label": "buildRelease : BuildRelease",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "documentation": "The build and release tooling: the bundler, the packaging, the install script, the parser parity gate and the workflows that run on GitHub.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "buildRelease",
+    "qualifiedName": "SystemStructure::SysMLEditor::buildRelease",
+    "type": "BuildRelease"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "ports"
+   ],
+   "doc": "The extension side of the preview: the plugin that marks diagram links and the code that resolves them against the model.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 327,
+    "y": 648
+   },
+   "hiddenCompartments": [
+    "parts",
+    "ports"
+   ],
+   "id": "n13",
+   "keyword": "«part def»",
+   "label": "PreviewExtensionSide",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension side of the preview: the plugin that marks diagram links and the code that resolves them against the model.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "PreviewExtensionSide",
+    "qualifiedName": "MarkdownPreviewStructure::PreviewExtensionSide"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The Node program an agent starts (dist/mcp-bridge.js): it forwards the MCP messages on standard input to the server hosted by the extension over HTTP, finds that server from its discovery record and keeps running when the server goes away.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 667,
+    "y": 48
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n14",
+   "keyword": "«part def»",
+   "label": "NodeBridge",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The Node program an agent starts (dist/mcp-bridge.js): it forwards the MCP messages on standard input to the server hosted by the extension over HTTP, finds that server from its discovery record and keeps running when the server goes away.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "NodeBridge",
+    "qualifiedName": "McpServerStructure::NodeBridge"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The sysml mcp command, written in Rust: it answers an agent on standard input as an MCP server, sends tool calls to the live language server over its socket or runs them on the files, writes the entry for itself into the agent configuration and shows whether a server is live. The command line verbs use its socket calls to reach a running server.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 1275,
+    "y": 328
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n15",
+   "keyword": "«part def»",
+   "label": "SysmlMcpCommand",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The sysml mcp command, written in Rust: it answers an agent on standard input as an MCP server, sends tool calls to the live language server over its socket or runs them on the files, writes the entry for itself into the agent configuration and shows whether a server is live. The command line verbs use its socket calls to reach a running server.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "SysmlMcpCommand",
+    "qualifiedName": "McpServerStructure::SysmlMcpCommand"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "ports",
+    "performs"
+   ],
+   "doc": "The scripts that export a model's diagrams and details as viewer data and build and extend the gallery.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 354,
+    "y": 188
+   },
+   "hiddenCompartments": [
+    "ports",
+    "performs"
+   ],
+   "id": "n16",
+   "keyword": "«part def»",
+   "label": "GalleryBuild",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The scripts that export a model's diagrams and details as viewer data and build and extend the gallery.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "GalleryBuild",
+    "qualifiedName": "WebViewerStructure::GalleryBuild"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "ports"
+   ],
+   "doc": "The core: the Rust library that reads SysML text, holds the model, checks it, plans edits and runs the agent tools. It has no user interface.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 984,
+    "y": 48
+   },
+   "hiddenCompartments": [
+    "parts",
+    "ports"
+   ],
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "rustCore : RustCore",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "documentation": "The core: the Rust library that reads SysML text, holds the model, checks it, plans edits and runs the agent tools. It has no user interface.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "rustCore",
+    "qualifiedName": "SystemStructure::SysMLEditor::rustCore",
+    "type": "RustCore"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "ports"
+   ],
+   "doc": "The language server: one program for each VS Code window (several can serve one folder), which the extension host starts and which answers the editor about the files that are open, including text not yet saved. It is the binary sysml run as sysml server.",
+   "geometry": {
+    "h": 100,
+    "w": 254,
+    "x": 984,
+    "y": 188
+   },
+   "hiddenCompartments": [
+    "parts",
+    "ports"
+   ],
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "languageServer : LanguageServer",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "documentation": "The language server: one program for each VS Code window (several can serve one folder), which the extension host starts and which answers the editor about the files that are open, including text not yet saved. It is the binary sysml run as sysml server.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "languageServer",
+    "qualifiedName": "SystemStructure::SysMLEditor::languageServer",
+    "type": "LanguageServer"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "ports"
+   ],
+   "doc": "The command line: the same model operations as the editor, as the program sysml, for people, scripts, pipelines and agents.",
+   "geometry": {
+    "h": 100,
+    "w": 242,
+    "x": 1278,
+    "y": 188
+   },
+   "hiddenCompartments": [
+    "parts",
+    "ports"
+   ],
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "cli : Cli",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "documentation": "The command line: the same model operations as the editor, as the program sysml, for people, scripts, pipelines and agents.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "cli",
+    "qualifiedName": "SystemStructure::SysMLEditor::cli",
+    "type": "Cli"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "ports"
+   ],
+   "doc": "The physical tool: it reads the source code into a physical model, that is a model of the code as modules and dependencies, and links the logical model to it.",
+   "geometry": {
+    "h": 100,
+    "w": 251,
+    "x": 984,
+    "y": 328
+   },
+   "hiddenCompartments": [
+    "parts",
+    "ports"
+   ],
+   "id": "n5",
+   "keyword": "«part»",
+   "label": "sysmlPhysical : SysmlPhysical",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "documentation": "The physical tool: it reads the source code into a physical model, that is a model of the code as modules and dependencies, and links the logical model to it.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "sysmlPhysical",
+    "qualifiedName": "SystemStructure::SysMLEditor::sysmlPhysical",
+    "type": "SysmlPhysical"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "ports"
+   ],
+   "doc": "The extension host: the part of the VS Code extension that runs as a Node.js program inside VS Code. It owns the commands, the model tree and the editors, and it opens the pages. It also creates the agent server when it activates, and every command of the extension registers through src/command-events.ts, which the agent server's UI driver owns.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 32,
+    "y": 508
+   },
+   "hiddenCompartments": [
+    "parts",
+    "ports"
+   ],
+   "id": "n6",
+   "keyword": "«part»",
+   "label": "extensionHost : ExtensionHost",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "documentation": "The extension host: the part of the VS Code extension that runs as a Node.js program inside VS Code. It owns the commands, the model tree and the editors, and it opens the pages. It also creates the agent server when it activates, and every command of the extension registers through src/command-events.ts, which the agent server's UI driver owns.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "extensionHost",
+    "qualifiedName": "SystemStructure::SysMLEditor::extensionHost",
+    "type": "ExtensionHost"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "ports"
+   ],
+   "doc": "The diagram page: a page, that is a web program in a sandboxed window with no access to the model, which draws a diagram and sends what the user does to the extension host.",
+   "geometry": {
+    "h": 100,
+    "w": 259,
+    "x": 649,
+    "y": 508
+   },
+   "hiddenCompartments": [
+    "parts",
+    "ports"
+   ],
+   "id": "n7",
+   "keyword": "«part»",
+   "label": "diagramWebview : DiagramWebview",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "documentation": "The diagram page: a page, that is a web program in a sandboxed window with no access to the model, which draws a diagram and sends what the user does to the extension host.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "diagramWebview",
+    "qualifiedName": "SystemStructure::SysMLEditor::diagramWebview",
+    "type": "DiagramWebview"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "ports"
+   ],
+   "doc": "The requirements page: a page that draws the requirements document and tables and sends what the user does to the extension host.",
+   "geometry": {
+    "h": 100,
+    "w": 289,
+    "x": 649,
+    "y": 648
+   },
+   "hiddenCompartments": [
+    "parts",
+    "ports"
+   ],
+   "id": "n8",
+   "keyword": "«part»",
+   "label": "requirementsWebview : RequirementsWebview",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "documentation": "The requirements page: a page that draws the requirements document and tables and sends what the user does to the extension host.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "requirementsWebview",
+    "qualifiedName": "SystemStructure::SysMLEditor::requirementsWebview",
+    "type": "RequirementsWebview"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "compartmentTitles": [
+    "doc",
+    "parts",
+    "ports"
+   ],
+   "doc": "The Markdown preview support: it draws diagrams that a Markdown file links, inside the Markdown preview of VS Code.",
+   "geometry": {
+    "h": 100,
+    "w": 246,
+    "x": 978,
+    "y": 648
+   },
+   "hiddenCompartments": [
+    "parts",
+    "ports"
+   ],
+   "id": "n9",
+   "keyword": "«part»",
+   "label": "markdownPreview : MarkdownPreview",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "props": {
+    "documentation": "The Markdown preview support: it draws diagrams that a Markdown file links, inside the Markdown preview of VS Code.",
+    "isUsage": true,
+    "kind": "part",
+    "name": "markdownPreview",
+    "qualifiedName": "SystemStructure::SysMLEditor::markdownPreview",
+    "type": "MarkdownPreview"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "SystemStructure::SysMLEditor"
+}

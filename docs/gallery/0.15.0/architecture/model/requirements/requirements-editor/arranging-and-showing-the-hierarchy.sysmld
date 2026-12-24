@@ -1,0 +1,304 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqRequirementsEditor::RequirementsEditorCapability",
+  "sources": [
+    "logical/requirements/requirements-editor.sysml",
+    "logical/structure/extension-host.sysml",
+    "logical/structure/requirements-webview.sysml",
+    "logical/structure/rust-core-edit.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::RequirementHierarchy",
+      "x": 472,
+      "y": 457,
+      "w": 245,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::ReorderAndNestByDragging",
+      "x": 472,
+      "y": 37,
+      "w": 259,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::HideAndShowChildren",
+      "x": 472,
+      "y": 177,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::TreeLinesAndSpacing",
+      "x": 472,
+      "y": 317,
+      "w": 249,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqRequirementsEditor::RequirementsEditorCapability::StatusTintAndLegend",
+      "x": 472,
+      "y": 597,
+      "w": 260,
+      "h": 100
+    },
+    {
+      "id": "n7",
+      "ref": "ExtensionHostStructure::RequirementsModel",
+      "x": 23,
+      "y": 597,
+      "w": 257,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "RequirementsWebviewStructure::RequirementsPage",
+      "x": 28,
+      "y": 409,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "RustCoreEditStructure::RenameMove",
+      "x": 20,
+      "y": 20,
+      "w": 260,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::RequirementHierarchy",
+          "ExtensionHostStructure::RequirementsModel"
+        ]
+      },
+      "source": "n7",
+      "target": "n2",
+      "points": [
+        {
+          "x": 152,
+          "y": 597
+        },
+        {
+          "x": 152,
+          "y": 541
+        },
+        {
+          "x": 472,
+          "y": 541
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::RequirementHierarchy",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n8",
+      "target": "n2",
+      "points": [
+        {
+          "x": 280,
+          "y": 476.33
+        },
+        {
+          "x": 472,
+          "y": 476.33
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::ReorderAndNestByDragging",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n8",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 425
+        },
+        {
+          "x": 296,
+          "y": 425
+        },
+        {
+          "x": 296,
+          "y": 103
+        },
+        {
+          "x": 472,
+          "y": 103
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::ReorderAndNestByDragging",
+          "RustCoreEditStructure::RenameMove"
+        ]
+      },
+      "source": "n9",
+      "target": "n3",
+      "points": [
+        {
+          "x": 280,
+          "y": 70
+        },
+        {
+          "x": 472,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e32",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::HideAndShowChildren",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n8",
+      "target": "n4",
+      "points": [
+        {
+          "x": 280,
+          "y": 441.67
+        },
+        {
+          "x": 308,
+          "y": 441.67
+        },
+        {
+          "x": 308,
+          "y": 227
+        },
+        {
+          "x": 472,
+          "y": 227
+        }
+      ]
+    },
+    {
+      "id": "e33",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::TreeLinesAndSpacing",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 280,
+          "y": 458.33
+        },
+        {
+          "x": 320,
+          "y": 458.33
+        },
+        {
+          "x": 320,
+          "y": 367
+        },
+        {
+          "x": 472,
+          "y": 367
+        }
+      ]
+    },
+    {
+      "id": "e34",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::StatusTintAndLegend",
+          "RequirementsWebviewStructure::RequirementsPage"
+        ]
+      },
+      "source": "n8",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 493
+        },
+        {
+          "x": 310,
+          "y": 493
+        },
+        {
+          "x": 310,
+          "y": 630
+        },
+        {
+          "x": 472,
+          "y": 630
+        }
+      ]
+    },
+    {
+      "id": "e35",
+      "locator": {
+        "owner": "ReqRequirementsEditor",
+        "kind": "satisfy",
+        "ends": [
+          "RequirementsEditorCapability::StatusTintAndLegend",
+          "ExtensionHostStructure::RequirementsModel"
+        ]
+      },
+      "source": "n7",
+      "target": "n6",
+      "points": [
+        {
+          "x": 280,
+          "y": 663
+        },
+        {
+          "x": 472,
+          "y": 663
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about arranging and showing the hierarchy (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor.",
+    "title": "Requirements editor: arranging and showing the hierarchy"
+  }
+}

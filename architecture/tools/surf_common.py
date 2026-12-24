@@ -171,7 +171,7 @@ def union(src,name,disc):
             p=p.strip()
             fm=re.match(r'(\w+)(\?)?\s*:',p)
             if fm and fm.group(1)!=disc: fl.append(fm.group(1)+('?' if fm.group(2) else ''))
-        extra=re.findall(r'&\s*(\w+)',it)
+        extra=re.findall(r'&\s*(?:Partial<)?(\w+)',it)
         out.append((d.group(1),fl,extra))
     return out
 

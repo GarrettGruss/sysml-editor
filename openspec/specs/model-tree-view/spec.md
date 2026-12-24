@@ -242,11 +242,15 @@ The tree view and Command Palette SHALL offer "Find and Replace in Model..." tha
 - **THEN** it asks for find and replace text and shows the preview list
 
 ### Requirement: Selection follows into open diagrams
-Selecting a tree item SHALL select its node in each open diagram that shows it, without saving layout, while `sysml.tree.selectInDiagrams` is on (the default).
+Selecting a tree item SHALL select its node in each open diagram that shows it, without saving layout, while `sysml.tree.selectInDiagrams` is on (the default). A selection that the tree restores after a refresh, or that a slow reveal makes, SHALL NOT replace a newer selection of the user in a diagram or in the tree.
 
 #### Scenario: Follow selection
 - **WHEN** the user selects `engine` in the tree and a diagram shows it
 - **THEN** its node is selected in that diagram
+
+#### Scenario: A newer selection stays
+- **WHEN** the tree refreshes after a file change while the user selects three nodes in a diagram with Shift
+- **THEN** the three nodes stay selected, and the tree shows the last of them
 
 ### Requirement: Tree filters and Libraries
 The `sysml.tree.*` settings SHALL turn on and off in the tree the standard libraries, user libraries, root namespaces, memberships and expression internals, and the tree SHALL have a Libraries category whose elements are read-only.

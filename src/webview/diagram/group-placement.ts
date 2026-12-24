@@ -8,6 +8,7 @@ import type { EdgePoints, NodeBox } from "../../diagram/protocol.js";
 import type { ViewModel, VmNode } from "../../diagram/view-model.js";
 import { resolveGroups, type DiagramGroup } from "../../shared/diagram-groups.js";
 import { PAD, absoluteBoxes, describeBox, type Box, type Measure, type Pt } from "./geometry.js";
+import { isByHand, keepRoutes } from "./keep-routes.js";
 import { outlineBoxes } from "./layout-groups.js";
 import { layoutDiagram, type ElkLike } from "./layout.js";
 import { routeHitsBox } from "./selection-layout.js";
@@ -53,6 +54,9 @@ export interface GroupPlacement {
   edges: EdgePoints[];
   /** Members laid out anew: they lose the mark of a node placed by hand. */
   replaced: string[];
+  /** The lines routed by hand that keep their route (#1073), and how many have to be drawn again. */
+  keptRoutes: string[];
+  redrawnRoutes: number;
 }
 
 /** The groups of `next` that are to be laid out: the outermost one round each group whose members, arrangement or outline changed. */
@@ -65,7 +69,7 @@ export function changedRoots(before: readonly DiagramGroup[], next: readonly Dia
 
 /** `next` is the diagram with the new groups, `rel` the boxes as drawn now (relative to the parent). */
 export async function placeGroups(before: readonly DiagramGroup[] | undefined, next: ViewModel, rel0: ReadonlyMap<string, Box>, elk: ElkLike, measure: Measure): Promise<GroupPlacement> {
-  const none: GroupPlacement = { boxes: [], edges: [], replaced: [] };
+  const none: GroupPlacement = { boxes: [], edges: [], replaced: [], keptRoutes: [], redrawnRoutes: 0 };
   if (next.kind === "sequence" || next.swimlanes) return none;
   const byId = new Map(next.nodes.map((n) => [n.id, n] as const));
   const up = (id: string): string | undefined => { const n = byId.get(id), p = n?.attachedTo ?? n?.parent; return p !== undefined && byId.has(p) ? p : undefined; };
@@ -98,7 +102,7 @@ export async function placeGroups(before: readonly DiagramGroup[] | undefined, n
     const stage: ViewModel = {
       ...next,
       nodes: next.nodes.map((n) => { const b = rel.get(n.id); const { geometry: _g, ...rest } = n; return !b || (isFree(n) && n.attachedTo !== undefined) ? rest : { ...rest, geometry: isFree(n) ? { w: b.w, h: b.h } : { ...b } }; }),
-      edges: next.edges.map(({ points: _p, ...e }) => e),
+      edges: next.edges.map(({ points: _p, byHand: _h, ...e }) => e),
     };
     const lay = await layoutDiagram(stage, elk, measure);
     const was = new Map(rel);
@@ -162,7 +166,7 @@ export async function placeGroups(before: readonly DiagramGroup[] | undefined, n
   const moved = next.nodes.flatMap((n) => { const d = delta(n.id), b = abs1.get(n.id); return b && n.attachedTo === undefined && (!d || d.x || d.y || inLoose(n.id)) ? [{ id: n.id, box: b }] : []; });
   const stays = new Map<string, Pt[]>();
   for (const e of next.edges) {
-    if (!e.points?.length) continue;
+    if (!e.points?.length || isByHand(e)) continue;
     const a = delta(e.source), b = delta(e.target);
     if (!a || !b || a.x !== b.x || a.y !== b.y || ((a.x || a.y) && (inLoose(e.source) || inLoose(e.target)))) continue;
     const pts = e.points.map((p) => ({ x: p.x + a.x, y: p.y + a.y }));
@@ -170,10 +174,12 @@ export async function placeGroups(before: readonly DiagramGroup[] | undefined, n
     if (moved.some((m) => !ends.has(m.id) && routeHitsBox(pts, m.box))) continue;
     stays.set(e.id, pts);
   }
+  const { kept, redrawn } = keepRoutes(next, abs0, abs1, stays);
+  for (const [id, r] of kept) stays.set(id, r);
   const placed: ViewModel = {
     ...next,
     nodes: next.nodes.map((n) => { const b = rel.get(n.id); return b ? { ...n, geometry: { ...b } } : n; }),
-    edges: next.edges.map(({ points: _p, ...e }) => { const p = stays.get(e.id); return p ? { ...e, points: p } : e; }),
+    edges: next.edges.map(({ points: _p, byHand: _h, ...e }) => { const p = stays.get(e.id); return p ? { ...e, points: p, ...(kept.has(e.id) ? { byHand: true } : {}) } : e; }),
   };
   const lay = await layoutDiagram(placed, elk, measure);
   const svg = buildSvg(placed, lay.boxes, measure, {}, { routes: lay.routes });
@@ -183,5 +189,6 @@ export async function placeGroups(before: readonly DiagramGroup[] | undefined, n
     boxes: next.nodes.flatMap((n) => { const b = lay.boxes.get(n.id); return b && !same(rel0.get(n.id), b) ? [{ id: n.id, x: b.x, y: b.y, w: b.w, h: b.h }] : []; }),
     edges: next.edges.flatMap((e) => { const p = stays.get(e.id) ?? (merged.has(e.id) ? undefined : svg.routes.get(e.id)); return p && p.length >= 2 ? [{ id: e.id, points: p.map((q) => ({ x: q.x, y: q.y })) }] : []; }),
     replaced: next.nodes.filter((n) => n.placed && loose.has(n.id)).map((n) => n.id),
+    keptRoutes: [...kept.keys()], redrawnRoutes: redrawn.length,
   };
 }

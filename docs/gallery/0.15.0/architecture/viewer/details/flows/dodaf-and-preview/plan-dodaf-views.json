@@ -1,0 +1,383 @@
+{
+ "e1": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "askPlan"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "succession flow",
+  "name": "toolCall : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "askPlan"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "routeCall : RouteToolCall"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "succession flow",
+  "name": "routedCall : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "routeCall : RouteToolCall"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "serveTool : ServeDodafGenerateTool"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "succession flow",
+  "name": "tagQuery : DodafRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "serveTool : ServeDodafGenerateTool"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "resolveTags : ResolveDodafTags"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "resolveTags : ResolveDodafTags"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planViews : PlanDodafViews"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "planViews : PlanDodafViews"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "checkGaps : CheckDodafGaps"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "succession flow",
+  "name": "viewPlan : DodafViewPlan",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "checkGaps : CheckDodafGaps"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "report : ServeDodafGenerateTool"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "succession flow",
+  "name": "toolResult : ToolResult",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "report : ServeDodafGenerateTool"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "readPlan"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "succession",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "readPlan"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": ""
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The tool call is routed to the editor, where the plan reads the tags, says which views can be made and reports the gaps; nothing is written.",
+  "kind": "action def",
+  "name": "PlanDodafViewsFlow",
+  "owner": "FlowDodafAndPreview",
+  "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow"
+ },
+ "n10": {
+  "kind": "start",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "askPlan"
+   }
+  ]
+ },
+ "n11": {
+  "kind": "done",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "readPlan"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The agent calls sysml_dodaf_generate with plan: true (or runs sysml check --dodaf for the gaps only).",
+  "kind": "perform",
+  "name": "askPlan",
+  "owner": "FlowDodafAndPreview::PlanDodafViewsFlow::agent",
+  "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::agent::askPlan",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "routeCall : RouteToolCall"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The agent reads the views, the gaps and what to add, and tags more elements.",
+  "kind": "perform",
+  "name": "readPlan",
+  "owner": "FlowDodafAndPreview::PlanDodafViewsFlow::agent",
+  "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::agent::readPlan",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": ""
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "report : ServeDodafGenerateTool"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The call is a live-session tool, so it stays in the extension.",
+  "kind": "perform",
+  "name": "routeCall",
+  "owner": "FlowDodafAndPreview::PlanDodafViewsFlow::router",
+  "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::router::routeCall",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "askPlan"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "serveTool : ServeDodafGenerateTool"
+   }
+  ],
+  "type": "FnMcpServer::AgentHosting::RouteToolCall"
+ },
+ "n5": {
+  "documentation": "The extension runs the tool in plan-only mode.",
+  "kind": "perform",
+  "name": "serveTool",
+  "owner": "FlowDodafAndPreview::PlanDodafViewsFlow::generate",
+  "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::generate::serveTool",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "resolveTags : ResolveDodafTags"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "routeCall : RouteToolCall"
+   }
+  ],
+  "type": "FnExtensionHost::Generation::ServeDodafGenerateTool"
+ },
+ "n6": {
+  "documentation": "The extension returns the plan as JSON.",
+  "kind": "perform",
+  "name": "report",
+  "owner": "FlowDodafAndPreview::PlanDodafViewsFlow::generate",
+  "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::generate::report",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "checkGaps : CheckDodafGaps"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "readPlan"
+   }
+  ],
+  "type": "FnExtensionHost::Generation::ServeDodafGenerateTool"
+ },
+ "n7": {
+  "documentation": "The plan finds the elements that carry a DoDAF annotation.",
+  "kind": "perform",
+  "name": "resolveTags",
+  "owner": "FlowDodafAndPreview::PlanDodafViewsFlow::plan",
+  "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::plan::resolveTags",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "planViews : PlanDodafViews"
+   },
+   {
+    "direction": "in",
+    "kind": "succession flow",
+    "other": "serveTool : ServeDodafGenerateTool"
+   }
+  ],
+  "type": "FnExtensionHost::Planning::ResolveDodafTags"
+ },
+ "n8": {
+  "documentation": "The plan says which of the 17 views the tags fill.",
+  "kind": "perform",
+  "name": "planViews",
+  "owner": "FlowDodafAndPreview::PlanDodafViewsFlow::plan",
+  "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::plan::planViews",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "succession",
+    "other": "checkGaps : CheckDodafGaps"
+   },
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "resolveTags : ResolveDodafTags"
+   }
+  ],
+  "type": "FnExtensionHost::Planning::PlanDodafViews"
+ },
+ "n9": {
+  "documentation": "The plan reports missing documentation, measurable requirements and standards, empty views and weak flows.",
+  "kind": "perform",
+  "name": "checkGaps",
+  "owner": "FlowDodafAndPreview::PlanDodafViewsFlow::plan",
+  "qualifiedName": "FlowDodafAndPreview::PlanDodafViewsFlow::plan::checkGaps",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "succession",
+    "other": "planViews : PlanDodafViews"
+   },
+   {
+    "direction": "out",
+    "kind": "succession flow",
+    "other": "report : ServeDodafGenerateTool"
+   }
+  ],
+  "type": "FnExtensionHost::Planning::CheckDodafGaps"
+ },
+ "pin:n4:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnMcpServer::AgentHosting::RouteToolCall",
+  "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n4:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnMcpServer::AgentHosting::RouteToolCall",
+  "qualifiedName": "FnMcpServer::AgentHosting::RouteToolCall::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n5:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnExtensionHost::Generation::ServeDodafGenerateTool",
+  "qualifiedName": "FnExtensionHost::Generation::ServeDodafGenerateTool::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n5:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnExtensionHost::Generation::ServeDodafGenerateTool",
+  "qualifiedName": "FnExtensionHost::Generation::ServeDodafGenerateTool::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n6:toolCall": {
+  "kind": "item",
+  "name": "toolCall",
+  "owner": "FnExtensionHost::Generation::ServeDodafGenerateTool",
+  "qualifiedName": "FnExtensionHost::Generation::ServeDodafGenerateTool::toolCall",
+  "type": "ToolCall"
+ },
+ "pin:n6:toolResult": {
+  "kind": "item",
+  "name": "toolResult",
+  "owner": "FnExtensionHost::Generation::ServeDodafGenerateTool",
+  "qualifiedName": "FnExtensionHost::Generation::ServeDodafGenerateTool::toolResult",
+  "type": "ToolResult"
+ },
+ "pin:n7:dodafTags": {
+  "kind": "item",
+  "name": "dodafTags",
+  "owner": "FnExtensionHost::Planning::ResolveDodafTags",
+  "qualifiedName": "FnExtensionHost::Planning::ResolveDodafTags::dodafTags",
+  "type": "DodafTags"
+ },
+ "pin:n8:dodafViewPlan": {
+  "kind": "item",
+  "name": "dodafViewPlan",
+  "owner": "FnExtensionHost::Planning::PlanDodafViews",
+  "qualifiedName": "FnExtensionHost::Planning::PlanDodafViews::dodafViewPlan",
+  "type": "DodafViewPlan"
+ }
+}

@@ -1,0 +1,193 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "kparManifestCalls",
+   "points": [
+    {
+     "x": 131,
+     "y": 172
+    },
+    {
+     "x": 131,
+     "y": 188
+    },
+    {
+     "x": 162,
+     "y": 188
+    },
+    {
+     "x": 162,
+     "y": 276
+    },
+    {
+     "x": 144,
+     "y": 276
+    },
+    {
+     "x": 144,
+     "y": 314
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "scopeManifestCalls",
+   "points": [
+    {
+     "x": 101,
+     "y": 266
+    },
+    {
+     "x": 101,
+     "y": 314
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e3",
+   "label": "kparScopeCalls",
+   "points": [
+    {
+     "x": 101,
+     "y": 172
+    },
+    {
+     "x": 101,
+     "y": 220
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "interface",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the parts of Project work together?\nThe code of the leaves is in: Code ownership: Project.",
+  "title": "Project: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Reads the project manifest, finds the project's files, resolves dependencies and writes archives.",
+   "geometry": {
+    "h": 350,
+    "w": 242,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "Project",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Reads the project manifest, finds the project's files, resolves dependencies and writes archives.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Project",
+    "qualifiedName": "RustCoreStructure::Project"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 129,
+    "x": 38,
+    "y": 294
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "manifest : Manifest",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "manifest",
+    "qualifiedName": "RustCoreStructure::Project::manifest",
+    "type": "Manifest"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 102,
+    "x": 30,
+    "y": 200
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "scope : Scope",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "scope",
+    "qualifiedName": "RustCoreStructure::Project::scope",
+    "type": "Scope"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 90,
+    "x": 51,
+    "y": 106
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "kpar : Kpar",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "kpar",
+    "qualifiedName": "RustCoreStructure::Project::kpar",
+    "type": "Kpar"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "RustCoreStructure::Project"
+}

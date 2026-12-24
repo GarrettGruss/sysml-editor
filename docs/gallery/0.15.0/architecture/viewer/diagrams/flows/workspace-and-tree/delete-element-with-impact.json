@@ -1,0 +1,1190 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 246
+    },
+    {
+     "x": 155,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n15",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e10",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 261,
+     "y": 606
+    },
+    {
+     "x": 53,
+     "y": 606
+    },
+    {
+     "x": 53,
+     "y": 765
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e12",
+   "label": "editIntent : LspMessage",
+   "points": [
+    {
+     "x": 795,
+     "y": 606
+    },
+    {
+     "x": 967,
+     "y": 606
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession-flow",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e13",
+   "label": "operation : CoreRequest",
+   "points": [
+    {
+     "x": 1176,
+     "y": 596
+    },
+    {
+     "x": 1321,
+     "y": 596
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n14"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e14",
+   "label": "plan : CoreResult",
+   "points": [
+    {
+     "x": 1441,
+     "y": 680
+    },
+    {
+     "x": 1441,
+     "y": 778
+    },
+    {
+     "x": 1176,
+     "y": 778
+    }
+   ],
+   "resolved": true,
+   "source": "n14",
+   "style": "succession-flow",
+   "target": "n12"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e15",
+   "label": "planAnswer : LspReply",
+   "points": [
+    {
+     "x": 967,
+     "y": 778
+    },
+    {
+     "x": 800,
+     "y": 778
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession-flow",
+   "target": "n8"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e16",
+   "points": [
+    {
+     "x": 548,
+     "y": 778
+    },
+    {
+     "x": 66,
+     "y": 778
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession",
+   "target": "n16"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "deleteCommand : UserAction",
+   "points": [
+    {
+     "x": 408,
+     "y": 246
+    },
+    {
+     "x": 546,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "previewRequest : LspMessage",
+   "points": [
+    {
+     "x": 803,
+     "y": 246
+    },
+    {
+     "x": 956,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e4",
+   "label": "impactRequest : CoreRequest",
+   "points": [
+    {
+     "x": 1187,
+     "y": 236
+    },
+    {
+     "x": 1311,
+     "y": 236
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e5",
+   "label": "impact : CoreResult",
+   "points": [
+    {
+     "x": 1441,
+     "y": 309
+    },
+    {
+     "x": 1441,
+     "y": 426
+    },
+    {
+     "x": 1176,
+     "y": 426
+    }
+   ],
+   "resolved": true,
+   "source": "n13",
+   "style": "succession-flow",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e6",
+   "label": "impactReport : LspReply",
+   "points": [
+    {
+     "x": 967,
+     "y": 426
+    },
+    {
+     "x": 796,
+     "y": 426
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e7",
+   "label": "impactQuestion : ScreenUpdate",
+   "points": [
+    {
+     "x": 553,
+     "y": 426
+    },
+    {
+     "x": 410,
+     "y": 426
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e8",
+   "points": [
+    {
+     "x": 281,
+     "y": 460
+    },
+    {
+     "x": 281,
+     "y": 586
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e9",
+   "label": "[deleteConfirmed]",
+   "points": [
+    {
+     "x": 301,
+     "y": 606
+    },
+    {
+     "x": 554,
+     "y": 606
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n7"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler deletes an element in the Model view.  Before anything changes, the editor shows what depends on it and asks for confirmation; Cancel changes nothing.",
+  "title": "Flow: Delete element with impact"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension asks the server what a delete would remove or break, shows it and asks; only after the modeler agrees it asks for the plan, and the text is saved at once and the diagrams that show the element follow.",
+   "geometry": {
+    "h": 860,
+    "w": 1620,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "DeleteElementWithImpactFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The extension asks the server what a delete would remove or break, shows it and asks; only after the modeler agrees it asks for the plan, and the text is saved at once and the diagrams that show the element follow.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "DeleteElementWithImpactFlow",
+    "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server answers with the report.",
+   "geometry": {
+    "h": 116,
+    "w": 209,
+    "x": 947,
+    "y": 348
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "sendPreview : PreviewEditIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server answers with the report.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendPreview",
+    "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::server::sendPreview",
+    "type": "FnLanguageServer::Planning::PreviewEditIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server takes the edit intent.",
+   "geometry": {
+    "h": 116,
+    "w": 209,
+    "x": 947,
+    "y": 528
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "takePlan : PlanEditIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server takes the edit intent.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takePlan",
+    "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::server::takePlan",
+    "type": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server answers with the plan.",
+   "geometry": {
+    "h": 116,
+    "w": 209,
+    "x": 947,
+    "y": 700
+   },
+   "id": "n12",
+   "keyword": "«perform»",
+   "label": "sendPlan : PlanEditIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server answers with the plan.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "sendPlan",
+    "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::server::sendPlan",
+    "type": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core lists the elements that go with the element, the references that would break and the diagram nodes that would lose their element.",
+   "geometry": {
+    "h": 126,
+    "w": 259,
+    "x": 1291,
+    "y": 163
+   },
+   "id": "n13",
+   "keyword": "«perform»",
+   "label": "listImpact : ListDeleteImpact",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core lists the elements that go with the element, the references that would break and the diagram nodes that would lose their element.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "listImpact",
+    "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::core::listImpact",
+    "type": "FnRustCoreEdit::Refactoring::ListDeleteImpact"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core removes the declaration with its attached comments and the imports and statements that point at it.",
+   "geometry": {
+    "h": 148,
+    "w": 239,
+    "x": 1301,
+    "y": 512
+   },
+   "id": "n14",
+   "keyword": "«perform»",
+   "label": "planDelete : PlanDelete",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core removes the declaration with its attached comments and the imports and statements that point at it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "planDelete",
+    "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::core::planDelete",
+    "type": "FnRustCoreEdit::Refactoring::PlanDelete"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 216
+   },
+   "id": "n15",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 745
+   },
+   "id": "n16",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 241,
+    "y": 566
+   },
+   "id": "n2",
+   "label": "confirmed",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "confirmed",
+    "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::confirmed"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler chooses Delete on an element in the Model view.",
+   "geometry": {
+    "h": 84,
+    "w": 253,
+    "x": 135,
+    "y": 184
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "pressDelete",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler chooses Delete on an element in the Model view.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "pressDelete",
+    "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::modeler::pressDelete"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler confirms the delete, or cancels.",
+   "geometry": {
+    "h": 68,
+    "w": 257,
+    "x": 133,
+    "y": 372
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "answerConfirm",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler confirms the delete, or cancels.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "answerConfirm",
+    "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::modeler::answerConfirm"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension asks the server for the impact of deleting the element: what goes with it, which references break, which diagrams show it.",
+   "geometry": {
+    "h": 148,
+    "w": 257,
+    "x": 526,
+    "y": 152
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "askImpact : DeleteElementCommand",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension asks the server for the impact of deleting the element: what goes with it, which references break, which diagrams show it.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askImpact",
+    "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::host::askImpact",
+    "type": "FnExtensionHost::Applying::DeleteElementCommand"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension shows the impact and asks the modeler to confirm.",
+   "geometry": {
+    "h": 132,
+    "w": 243,
+    "x": 533,
+    "y": 340
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "askConfirm : AskEditQuestion",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension shows the impact and asks the modeler to confirm.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askConfirm",
+    "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::host::askConfirm",
+    "type": "FnExtensionHost::Applying::AskEditQuestion"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The model service asks the server for the plan of the delete.",
+   "geometry": {
+    "h": 132,
+    "w": 241,
+    "x": 534,
+    "y": 520
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "deleteElement : DeleteModelElement",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The model service asks the server for the plan of the delete.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "deleteElement",
+    "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::host::deleteElement",
+    "type": "FnExtensionHost::Editing::DeleteModelElement"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The extension saves the text and drops the entries of open diagrams that showed the element, as one undo step; the Model view then no longer lists the element and the modeler sees the result there, with no message of its own.",
+   "geometry": {
+    "h": 100,
+    "w": 252,
+    "x": 528,
+    "y": 708
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "saveText : SaveEditAndFollowDetail",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The extension saves the text and drops the entries of open diagrams that showed the element, as one undo step; the Model view then no longer lists the element and the modeler sees the result there, with no message of its own.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "saveText",
+    "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::host::saveText",
+    "type": "FnCompositeDiagramAuthoring::SaveEditAndFollowDetail"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server takes the preview request; it plans nothing that the client applies.",
+   "geometry": {
+    "h": 132,
+    "w": 231,
+    "x": 936,
+    "y": 160
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "takePreview : PreviewEditIntent",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server takes the preview request; it plans nothing that the client applies.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "takePreview",
+    "qualifiedName": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow::server::takePreview",
+    "type": "FnLanguageServer::Planning::PreviewEditIntent"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:serverPlanRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PreviewEditIntent"
+   },
+   "label": "serverPlanRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Planning::PreviewEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlanRequest",
+    "qualifiedName": "FnLanguageServer::Planning::PreviewEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverPlanRequest : ServerPlanRequest (inherited from PreviewEditIntent)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:serverPlan",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PreviewEditIntent"
+   },
+   "label": "serverPlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Planning::PreviewEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlan",
+    "qualifiedName": "FnLanguageServer::Planning::PreviewEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverPlan : ServerPlanAnswer (inherited from PreviewEditIntent)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:serverPlanRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlanRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlanRequest",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverPlanRequest : ServerPlanRequest (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:serverPlan",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlan",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverPlan : ServerPlanAnswer (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:serverPlanRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlanRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlanRequest",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverPlanRequest : ServerPlanRequest (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n12",
+   "id": "pin:n12:serverPlan",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PlanEditIntent"
+   },
+   "label": "serverPlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlan",
+    "qualifiedName": "FnLanguageServer::Planning::PlanEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverPlan : ServerPlanAnswer (inherited from PlanEditIntent)"
+  },
+  {
+   "attachedTo": "n13",
+   "id": "pin:n13:refactoringRequest",
+   "inherited": {
+    "from": "FnRustCoreEdit::Refactoring::ListDeleteImpact"
+   },
+   "label": "refactoringRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::ListDeleteImpact::refactoringRequest",
+    "type": "RefactoringRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "refactoringRequest",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::ListDeleteImpact::refactoringRequest",
+    "type": "RefactoringRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in refactoringRequest : RefactoringRequest (inherited from ListDeleteImpact)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:operation",
+   "inherited": {
+    "from": "FnRustCoreEdit::Refactoring::PlanDelete"
+   },
+   "label": "operation",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::PlanDelete::operation",
+    "type": "EditOperation"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "operation",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::PlanDelete::operation",
+    "type": "EditOperation"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in operation : EditOperation (inherited from PlanDelete)"
+  },
+  {
+   "attachedTo": "n14",
+   "id": "pin:n14:plan",
+   "inherited": {
+    "from": "FnRustCoreEdit::Refactoring::PlanDelete"
+   },
+   "label": "plan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::PlanDelete::plan",
+    "type": "EditPlan"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "plan",
+    "qualifiedName": "FnRustCoreEdit::Refactoring::PlanDelete::plan",
+    "type": "EditPlan"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out plan : EditPlan (inherited from PlanDelete)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:node",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::DeleteElementCommand"
+   },
+   "label": "node",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Applying::DeleteElementCommand::node",
+    "type": "TreeNodeHandle"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "node",
+    "qualifiedName": "FnExtensionHost::Applying::DeleteElementCommand::node",
+    "type": "TreeNodeHandle"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in node : TreeNodeHandle (inherited from DeleteElementCommand)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:modelEditRequest",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::DeleteElementCommand"
+   },
+   "label": "modelEditRequest",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Applying::DeleteElementCommand::modelEditRequest",
+    "type": "ModelEditRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelEditRequest",
+    "qualifiedName": "FnExtensionHost::Applying::DeleteElementCommand::modelEditRequest",
+    "type": "ModelEditRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out modelEditRequest : ModelEditRequest (inherited from DeleteElementCommand)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:userQuestion",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::AskEditQuestion"
+   },
+   "label": "userQuestion",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Applying::AskEditQuestion::userQuestion",
+    "type": "UserQuestion"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "userQuestion",
+    "qualifiedName": "FnExtensionHost::Applying::AskEditQuestion::userQuestion",
+    "type": "UserQuestion"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out userQuestion : UserQuestion (inherited from AskEditQuestion)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:userAnswer",
+   "inherited": {
+    "from": "FnExtensionHost::Applying::AskEditQuestion"
+   },
+   "label": "userAnswer",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Applying::AskEditQuestion::userAnswer",
+    "type": "UserAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "userAnswer",
+    "qualifiedName": "FnExtensionHost::Applying::AskEditQuestion::userAnswer",
+    "type": "UserAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in userAnswer : UserAnswer (inherited from AskEditQuestion)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:modelEditRequest",
+   "inherited": {
+    "from": "FnExtensionHost::Editing::DeleteModelElement"
+   },
+   "label": "modelEditRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Editing::DeleteModelElement::modelEditRequest",
+    "type": "ModelEditRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "modelEditRequest",
+    "qualifiedName": "FnExtensionHost::Editing::DeleteModelElement::modelEditRequest",
+    "type": "ModelEditRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in modelEditRequest : ModelEditRequest (inherited from DeleteModelElement)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:editOutcome",
+   "inherited": {
+    "from": "FnExtensionHost::Editing::DeleteModelElement"
+   },
+   "label": "editOutcome",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Editing::DeleteModelElement::editOutcome",
+    "type": "EditOutcome"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "editOutcome",
+    "qualifiedName": "FnExtensionHost::Editing::DeleteModelElement::editOutcome",
+    "type": "EditOutcome"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out editOutcome : EditOutcome (inherited from DeleteModelElement)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:serverPlanRequest",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PreviewEditIntent"
+   },
+   "label": "serverPlanRequest",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Planning::PreviewEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlanRequest",
+    "qualifiedName": "FnLanguageServer::Planning::PreviewEditIntent::serverPlanRequest",
+    "type": "ServerPlanRequest"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in serverPlanRequest : ServerPlanRequest (inherited from PreviewEditIntent)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:serverPlan",
+   "inherited": {
+    "from": "FnLanguageServer::Planning::PreviewEditIntent"
+   },
+   "label": "serverPlan",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Planning::PreviewEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "serverPlan",
+    "qualifiedName": "FnLanguageServer::Planning::PreviewEditIntent::serverPlan",
+    "type": "ServerPlanAnswer"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out serverPlan : ServerPlanAnswer (inherited from PreviewEditIntent)"
+  }
+ ],
+ "root": "FlowWorkspaceAndTree::DeleteElementWithImpactFlow",
+ "swimlanes": true
+}

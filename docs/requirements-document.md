@@ -47,6 +47,7 @@ The document is a projection of SysML text; no second file exists.
 | nested package | a section; heading = package name (quoted in SysML when needed), heading level = nesting depth |
 | `doc` / `comment` owned by a package | its paragraphs, in source order |
 | requirement definitions and usages | requirement items: id (short name), name, text, relationship summary |
+| a `verification` inside a requirement (a scenario, D274) | a scenario row below the requirement: number, name, text, method and the test that its `@CodeRef` names |
 | other owned elements | a compact "model elements" listing |
 | packages of the root annotated `@Appendix` | appendices after all sections, lettered A, B, ... |
 
@@ -60,6 +61,55 @@ appendix / paragraph / requirement**; **Delete** of a section asks first and sta
 else a `comment`. Moving a declaration cuts it with its attached leading comments and reinserts it re-indented; a move that would change what any
 name refers to is refused. (Moving into another parent is available in the edit planner, which does not rewrite references or diagram files; the
 view only offers reordering within a parent.)
+
+### Scenarios
+
+A verification case that stands inside a requirement is a scenario. The document, its Markdown export and `sysml_read_requirements_document` show it
+below the requirement, after the relationship lines:
+
+```
+Scenarios:
+
+- **CLI-04.1 UnknownOption** <!-- qn: Cli::ExitCodes::UnknownOption -->
+  WHEN an unknown option is given THEN the exit code is 2
+  Method: test; test: crates/sysml-cli/tests/exit.rs unknown_option_exits_2
+```
+
+`Method:` is the `VerificationMethod` of the case or of its definition (`none` when it names no method); the test is the `path` and `symbol` of a
+`@CodeRef` on the case, read as text (the core does not depend on the physical library). A case inside the requirement is not named again under
+"Verified by"; a case that stands elsewhere is only named there. In the editor the text of a scenario is edited like other documentation; its row is
+announced as a scenario, and moving or nesting it by the palette, Alt+Arrow keys or the menu key is refused with the reason (it stays where it is
+written).
+
+The matrix status **no method** is a satisfied and verified requirement for which a method is missing: a verification case that stands inside it
+names no `VerificationMethod`, neither on itself nor on its definition, or none of its cases names one. A scenario has to hold, so each one needs a
+method; of the cases that stand elsewhere one with a method is enough. A child that counts the verification of its parent also counts what is missing
+there. A usage counts the verification of its definition in the same way, unless it redefines or subsets another requirement or adds a constraint, a concern, a nested requirement, an attribute value or a
+`doc` of its own (a different claim). It is a gap, has its own filter and legend entry, and is counted as `noMethod` in the summary.
+
+### Planned work in the document and the matrix
+
+A requirement or scenario can say how the work on it stands with the standard metadata `StatusInfo` (`status`), `Rationale` and `Issue` (`text`), written
+inside it or as `metadata Rationale about R { text = "..."; }`. The core reads them as text, without the planning library:
+
+- **Heading:** the status follows the kind, `**CLI-04 ExitCodes** (requirement, open)`, in words: `open`, `waits for approval` (`tbc`), `closed`. A
+  requirement without a status has that of the nearest owner that has one, as in the matrix, so a child of an open requirement says `open` too. `done` is
+  the normal case and is said only below an owner that is not done. A scenario says its status only when it differs from its requirement's. In the editor
+  the word stands beside the kind, and an open requirement has a neutral tint.
+- **Below the text:** one line each for `Rationale:` and `Issue:`, then the values that the requirement itself gives to attributes its types declare (a
+  default of the definition stands only at the definition). In the editor many values are one line that unfolds. An element that has none of them looks
+  as before.
+- **Files:** an item linked from the requirement by `dependency from R to f;` is listed under "Artifacts:" with role, status and path when its type
+  has the attributes `path` (a text) and `role` (the rule needs no library; `Planning::Artifact` is one such type). In the editor the path opens the file: text in
+  the editor, an HTML page in the browser, never inside a page of the extension (in a remote window, such as WSL, SSH or a container, the page is served from loopback on the remote machine under a random address, and VS Code forwards the port. It shows the file as it was at the click, for five minutes; after a change or after that time, click the path again. There it must be one self-contained file of at most 8 MB: it loads no other file, nothing from the network, and has no `localStorage` or cookies. If the browser cannot open it, its text opens). A path that is not relative to the SysML file, leaves the workspace folders (also through a link), names no file, or belongs to an
+  untrusted workspace is refused with the reason.
+- **Filter:** "Show open requirements only" (shown when the document has one) keeps open requirements and the ones that own them.
+- **Matrix:** the status **open** (the requirement's own `StatusInfo`, else the nearest owner's) is counted neither as covered nor as a gap (so is a requirement definition without a status, own or an owner's, of which every usage is open, with what it owns; with some usages open, the open ones do not count; a definition without usages is unchanged), and its owner and definition
+  are not "partly satisfied" because of it; the summary
+  counts it as `open`, and `percentCovered` leaves it out. Heading, trace line, tint and export say the same: the trace line of an open requirement names no gaps. It has its own filter and legend entry, and "Gaps" does not include it.
+- **Agents:** `sysml_get_element` returns `annotations` (name and values, `about: true` for the `about` form) and `attributes`; values are text without
+  quotation marks and escapes, an enumeration literal by its last name (`StatusKind::open` is `open`). `inheritedStatus` is the status of the nearest owner, for an element
+  without one (for a definition that is open because every usage is, `from` is that definition and `reason` says so), and `artifacts` lists its files.
 
 ### The metadata library
 

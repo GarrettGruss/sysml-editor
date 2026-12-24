@@ -39,11 +39,13 @@ export interface MetricsNode extends NodeBox {
 /** What the user changed on a line: its whole route, and/or its label layout (`null`: back to the default placement). */
 export interface EdgePatch {
   id: string;
-  /** `null`: back to the automatic route (Reset Position). */
+  /** `null`: back to the automatic route (Reset Route). */
   points?: { x: number; y: number }[] | null;
   label?: LabelLayout | null;
   /** The snap points the ends are on (D145); `null`: back to automatic. */
   snap?: EdgeSnaps | null;
+  /** `true`: the route is the user's (a hand edit); `false` or `points: null`: automatic again (#1073). */
+  byHand?: boolean;
 }
 
 export interface EdgePoints {
@@ -55,7 +57,7 @@ export interface EdgePoints {
 export type DiagramEdit =
   /** `routes` and `drop`: the stored routes of lines at the moved or resized nodes, adjusted by the webview (or to be removed), in the same edit. */
   | { kind: "layout"; label: "Move" | "Resize" | "Nudge" | "Align"; boxes: BoxPatch[]; routes?: EdgePoints[]; drop?: string[]; /** Nodes pinned in the same edit (a Ctrl drag, D144). */ pin?: string[]; /** Of `boxes`, the nodes the user placed (D217); the others only followed (a container that grew). */ placed?: string[] }
-  | { kind: "autoLayout"; boxes: NodeBox[]; edges: EdgePoints[]; /** The bar of the layout as drawn (D217). */ bar?: BarSummary; /** The direction the layout runs in, when it is not the one the diagram had: stored with it (D216). */ direction?: "down" | "right" | "left" | "up"; /** Nodes placed by hand that this layout placed anew: they lose their mark (D217). */ replaced?: string[] }
+  | { kind: "autoLayout"; boxes: NodeBox[]; edges: EdgePoints[]; /** The bar of the layout as drawn (D217). */ bar?: BarSummary; /** The direction the layout runs in, when it is not the one the diagram had: stored with it (D216). */ direction?: "down" | "right" | "left" | "up"; /** Nodes placed by hand that this layout placed anew: they lose their mark (D217). */ replaced?: string[]; /** Lines the user routed by hand whose route this layout kept (#1073): they keep their mark; the other marked lines lose it. */ keptRoutes?: string[]; /** For the layout of a part (no `bar`): how many of them had to be drawn again. */ redrawnRoutes?: number }
   /** The per-diagram style (D35): show or hide the descriptions (first `doc`) on the nodes. Layout only; the `.sysml` text is untouched. */
   | { kind: "style"; descriptions?: boolean; /** The legend of the kinds drawn (D49). */ legend?: boolean; containment?: boolean; /** Layout direction (D71). */ layoutDirection?: "down" | "right" | "left" | "up"; /** Quick handles on or off (#680). */ quickHandles?: boolean; /** Draw the owner of a Sequence View as its context (#788). */ sequenceContext?: boolean; /** Draw an Action Flow view with one lane per performer (D226); the host lays the diagram out. */ swimlanes?: boolean }
   /** Show or hide compartments of one node (D49); `hidden` lists the titles that are hidden. Diagram style only. */
@@ -66,7 +68,7 @@ export type DiagramEdit =
   /** The frame title, kind or legend, or the banner, edited on the canvas or in Properties (#790); empty text removes the part (`frame`: the whole frame). Layout only. */
   | { kind: "frameText"; part: "frame" | "title" | "kind" | "legend" | "banner"; text: string }
   /** A change of the layout groups (add-layout-groups D217) with the layout it caused, as one undo step. No `boxes`: nothing moved (a title, a group dissolved). `groups` null: none left; `strategy` null: automatic; absent: unchanged. Layout only. */
-  | { kind: "groups"; label: "Group for Layout" | "Add to Group" | "Remove from Group" | "Ungroup" | "Rename Group" | "Set Group Layout" | "Set Layout Strategy"; groups: DiagramGroup[] | null; strategy?: string | null; boxes: NodeBox[]; edges: EdgePoints[]; replaced?: string[]; /** As in `autoLayout`. */ direction?: "down" | "right" | "left" | "up" };
+  | { kind: "groups"; label: "Group for Layout" | "Add to Group" | "Remove from Group" | "Ungroup" | "Rename Group" | "Set Group Layout" | "Set Layout Strategy"; groups: DiagramGroup[] | null; strategy?: string | null; boxes: NodeBox[]; edges: EdgePoints[]; replaced?: string[]; keptRoutes?: string[]; redrawnRoutes?: number; /** As in `autoLayout`. */ direction?: "down" | "right" | "left" | "up" };
 
 /** What the properties panel edits; `null` removes a value. */
 export interface PropertyChanges {
@@ -125,7 +127,7 @@ export type AlignCommand = "alignLeft" | "alignRight" | "alignTop" | "alignBotto
 /** The bar problems of a drawn diagram (webview `bar.ts`), and the area it covers. */
 /** One layout the automatic layout tried (D217). */
 export interface LayoutCandidateReport { strategy: string; crossings: number; problems: number; width: number; height: number }
-export interface BarSummary { meetsBar: boolean; crossings: number; /** The first 10 crossings, also when there are few enough. */ crossingItems?: string[]; problems: { code: string; /** How many there are; `items` names the first 10. */ count: number; items: string[]; message: string }[]; width: number; height: number; /** The strategy of the layout that was drawn (`layered` is the layout without one) and every layout that was tried (D216, D217). Not stored. */ strategy?: string; candidates?: LayoutCandidateReport[] }
+export interface BarSummary { meetsBar: boolean; crossings: number; /** The turns of all lines as drawn (issue 1037). */ turns?: number; /** The first 10 crossings, also when there are few enough. */ crossingItems?: string[]; problems: { code: string; /** How many there are; `items` names the first 10. */ count: number; items: string[]; message: string }[]; width: number; height: number; /** Lines routed by hand that the layout kept, and those it had to draw again (#1073). Not stored. */ routesKept?: number; routesRedrawn?: number; /** The crossings and other problems that the kept ones bring: more than the layout has without them. */ routesCrossings?: number; routesProblems?: number; /** The strategy of the layout that was drawn (`layered` is the layout without one) and every layout that was tried (D216, D217). Not stored. */ strategy?: string; candidates?: LayoutCandidateReport[] }
 
 export type DiagramCommand = "autoLayout" | "fit" | "zoomIn" | "zoomOut" | "selectAll" | "toggleSnap" | "toggleHelperLines" | "togglePalette" | "toggleProperties" | "toggleFocus" | "toggleZoomDetail" | "showShortcuts" | AlignCommand;
 
@@ -134,6 +136,14 @@ export type TestGesture = DiagramGesture | { kind: "relationRow"; text: string }
 
 /** The choices about the palette and the Properties panel (D199). A panel hidden for lack of room is not a choice. */
 export interface PanelView { paletteHidden?: boolean; propsHidden?: boolean; paletteW?: number; propsW?: number }
+
+/** How many selections each side had made when a message was sent, so that crossing messages have an order (`selection-turns.ts`). */
+export interface Turns {
+  /** Selections the user made in the page. */
+  chosen: number;
+  /** Selections the extension asked the page for. */
+  asked: number;
+}
 
 export type HostToWebview =
   /** The defaults of the view settings `sysml.diagram.zoomDetail` and `sysml.diagram.focusSelected`: sent on `ready` and when a setting changes. A choice made in the view wins. */
@@ -155,8 +165,9 @@ export type HostToWebview =
   /**
    * Select nodes. `reveal`: scroll them into view with the smallest pan (no edit, nothing becomes dirty); with no `ids` the whole drawing is
    * fitted instead (Go Up when the node is no longer shown, D186). `focus`: the canvas gets keyboard focus afterwards.
+   * The numbers say what the extension had seen: a page where the user selected something since keeps that (#1075).
    */
-  | { type: "select"; ids: string[]; reveal?: boolean; focus?: boolean }
+  | ({ type: "select"; ids: string[]; reveal?: boolean; focus?: boolean } & Partial<Turns>)
   /**
    * Drill-down state of this panel (D185, D187), sent after the first drawing and whenever diagram files, open diagrams or the model change.
    * Not part of `render`: finding it reads every diagram file once and the drawing must not wait for that.
@@ -392,7 +403,7 @@ export type WebviewToHost =
   | { type: "crossings"; edgeCrossings: number; pairs: CrossingPair[]; intents?: IntentFailureReport[]; /** The bar of the drawing (D217). */ bar?: BarSummary }
   /** `generation` is that of the last render the edit was made on. */
   | { type: "edit"; edit: DiagramEdit; generation?: number }
-  | { type: "selection"; ids: string[]; /** A selected row of a compartment (the qualified name of its element), or the description of the node (#1034). */ row?: string; doc?: true }
+  | ({ type: "selection"; ids: string[]; /** A selected row of a compartment (the qualified name of its element), or the description of the node (#1034). */ row?: string; doc?: true } & Partial<Turns>)
   /** The live region said this (D195); the host keeps the last one for `sysml_ui_state`. */
   | { type: "announced"; text: string }
   /** The node or edge id under the pointer; `id` absent when the pointer left the diagram. Throttled by the webview. */
@@ -401,6 +412,8 @@ export type WebviewToHost =
   /** `id`: the node the command was chosen on (absent: the selection). */
   | { type: "nodeCommand"; command: NodeCommand; id?: string; /** The ids selected, for copy. */ ids?: string[]; /** A value from the Properties view (a change of a group's arrangement or title). */ arg?: unknown }
   | { type: "model"; intent: ModelIntent; generation?: number }
+  /** What an open name or description field would save if it were left now; without `intent`: nothing. The host saves it when the tab is closed (#1059). */
+  | { type: "draft"; intent?: ModelIntent }
   /**
    * Is `name` free? For a new element of `kind` in the element of node `ownerId` (the diagram's root when absent), or, with `siblingOf`,
    * in the owner of that node's element (`rename`: that element itself is renamed). The answer also carries the default name of `kind`.

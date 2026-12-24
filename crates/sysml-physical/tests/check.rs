@@ -200,9 +200,10 @@ fn infrastructure_globs_exempt_elements() {
 }
 
 #[test]
-fn removed_symbol_is_an_error_naming_symbol_and_path() {
+fn removed_symbol_is_an_error_naming_its_id() {
     let p = Project::new("", LOGICAL);
     full(&p);
+    let helper = p.id("physical/model.sysml", "action", "helper");
     // Remove util.rs and regenerate: helper disappears.
     std::fs::remove_file(p.root().join("src/util.rs")).unwrap();
     std::fs::write(
@@ -221,7 +222,8 @@ fn removed_symbol_is_an_error_naming_symbol_and_path() {
         .unwrap_or_else(|| panic!("{:?}", r.findings));
     assert_eq!(f.severity, Severity::Error);
     assert_eq!(f.file, "allocations.sysml");
-    assert!(f.message.contains("helper"), "{}", f.message);
+    // An allocation with no recorded name is reported by the ID (`hints_name_a_removed_target`).
+    assert!(f.message.contains(&helper), "{}", f.message);
     assert!(f.line > 0);
 }
 
@@ -761,4 +763,114 @@ fn gitignored_files_are_not_extracted() {
         !m.contains("path = \"src/lib.rs\"") && m.contains("src/util.rs"),
         "{m}"
     );
+}
+
+const PLANNED: &str = "package Logical {\n    part engine { action compute; }\n    action def Plan { @StatusInfo { status = StatusKind::open; } }\n    action def Keep;\n}\n";
+
+#[test]
+fn planned_function_without_code_is_not_reported() {
+    let p = Project::new("", PLANNED);
+    let r = p.check();
+    let un: Vec<_> = r
+        .findings
+        .iter()
+        .filter(|f| f.code == CODE_UNALLOCATED)
+        .collect();
+    // `compute` and `Keep` are reported; `Plan` is not.
+    assert_eq!(un.len(), 2, "{:?}", r.findings);
+    assert!(!un.iter().any(|f| f.message.contains("Plan")));
+}
+
+#[test]
+fn planned_function_with_code_is_a_warning() {
+    let p = Project::new("", PLANNED);
+    let run = p.id("physical/model.sysml", "action", "run");
+    p.allocate(&[(&p.id("logical.sysml", "action def", "Plan"), &run)]);
+    let r = p.check();
+    let w: Vec<_> = r
+        .findings
+        .iter()
+        .filter(|f| f.code == sysml_physical::check::CODE_PLANNED_BUILT)
+        .collect();
+    assert_eq!(w.len(), 1, "{:?}", r.findings);
+    assert_eq!(w[0].severity, Severity::Warning);
+    assert!(w[0].message.contains("Logical::Plan"), "{}", w[0].message);
+}
+
+#[test]
+fn function_without_status_stays_an_error() {
+    let p = Project::new("", PLANNED);
+    let r = p.check();
+    let f = r
+        .findings
+        .iter()
+        .find(|f| f.code == CODE_UNALLOCATED && f.message.contains("Logical::Keep"))
+        .unwrap();
+    assert_eq!(f.severity, Severity::Error);
+}
+
+#[test]
+fn an_open_status_is_read_in_each_form_and_not_from_other_text() {
+    let p = Project::new(
+        "",
+        "package Logical {
+    action def A { @ModelingMetadata::StatusInfo /* planned */ { originator = \"status = none\"; :>> status = StatusKind::open; } }
+    action def B;
+    metadata StatusInfo about B { status = StatusKind::open; }
+    action def 'C d';
+    package Inner { metadata s : StatusInfo about 'C d' { status = open; } }
+    action def Done { @StatusInfo { status = StatusKind::done; } }
+    action def Text { @StatusInfo { originator = \"status = StatusKind::open\"; } }
+    action def Comment { @StatusInfo { /* status = StatusKind::open; */ status = StatusKind::closed; } }
+    action def Other { @MyStatusInfo { status = StatusKind::open; } }
+}
+",
+    );
+    let r = p.check();
+    let un: Vec<&str> = r
+        .findings
+        .iter()
+        .filter(|f| f.code == CODE_UNALLOCATED)
+        .map(|f| f.message.split('`').nth(1).unwrap())
+        .collect();
+    assert_eq!(
+        un,
+        [
+            "Logical::Done",
+            "Logical::Text",
+            "Logical::Comment",
+            "Logical::Other"
+        ]
+    );
+}
+
+#[test]
+fn planned_function_that_satisfies_a_requirement_or_points_to_removed_code_is_not_built() {
+    let p = Project::new(
+        "",
+        "package Logical {
+    requirement def R;
+    requirement r : R;
+    action def Plan { @StatusInfo { status = StatusKind::open; } }
+    action plan : Plan { @StatusInfo { status = StatusKind::open; } }
+    satisfy r by plan;
+}
+",
+    );
+    let about_plan = |r: &CheckReport| -> Vec<String> {
+        r.findings
+            .iter()
+            .filter(|f| f.message.contains("Logical::"))
+            .map(|f| f.code.clone())
+            .collect()
+    };
+    assert!(about_plan(&p.check()).is_empty());
+    // The code it is allocated to is gone: that is reported, and nothing says that it is built.
+    p.allocate(&[(
+        &p.id("logical.sysml", "action def", "Plan"),
+        "e_000000000000",
+    )]);
+    let r = p.check();
+    assert!(about_plan(&r).is_empty(), "{:?}", r.findings);
+    assert!(codes(&r).contains(&CODE_REMOVED), "{:?}", r.findings);
 }

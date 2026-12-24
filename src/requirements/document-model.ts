@@ -10,6 +10,11 @@ import { unescapeTerminator } from "../shared/terminator.js";
 import { buildRelations, describeRequirement, type Relations, type RequirementInfo } from "./queries.js";
 import { derivationOf } from "./relations.js";
 import { isRequirement } from "../shared/requirement-kind.js";
+import { codeRefField } from "../shared/code-ref.js";
+import { verificationMethodsOf } from "./matrix.js";
+import { artifactsOf, effectiveStatus, ownAttributeValues, planned, planIndex, shownStatus, type ArtifactInfo, type Planned } from "./planning.js";
+import { declaredAttributes, requirementDefinitionChain } from "./matrix-attributes.js";
+import type { VerificationMethod } from "./matrix-shape.js";
 
 const isPackage = (e: Element) => e.kind === "package" || e.kind === "library package";
 
@@ -20,9 +25,33 @@ export interface Paragraph {
   text: string;
   element: Element;
 }
+/** A verification case that stands inside a requirement (D274): shown below it, not named under "Verified by". */
+export interface Scenario {
+  element: Element;
+  qualifiedName: string;
+  shortName?: string;
+  name?: string;
+  text: string;
+  methods: VerificationMethod[];
+  /** The test its `@CodeRef` names (read as text; the core does not know the physical library). */
+  test?: { path: string; symbol?: string };
+  /** The word shown for its status: only when it differs from its requirement's (D260). */
+  status?: string;
+  /** Its own reasons. */
+  planned: Planned;
+}
 export interface RequirementItem {
   kind: "item";
   info: RequirementInfo;
+  /** The word shown for its status, its own or the nearest owner's (as in the matrix). */
+  status?: string;
+  /** Its own rationale and issue (D260). */
+  planned: Planned;
+  /** The values that it gives itself to the attributes its types declare, in column order. */
+  attributes: [string, string][];
+  /** The items that a `dependency` links to it and that have a `path` and a `role` (D273). */
+  artifacts: ArtifactInfo[];
+  scenarios: Scenario[];
   /** Computed from nesting and order (`2`, `2.1`), never stored. */
   number: string;
   /** The requirements this one owns, in order (any depth). */
@@ -114,22 +143,61 @@ export function numbered(index: ModelReader, owner: Element, prefix: string, roo
   return nums;
 }
 
+/** The verification cases a requirement owns, in order. */
+export function scenariosOf(index: ModelReader, req: Element): Scenario[] {
+  const ofReq = effectiveStatus(index, req);
+  return req.members
+    .filter((m) => m.kind === "verification")
+    .map((m) => {
+      let test: Scenario["test"];
+      for (const x of m.members) {
+        if (x.kind !== "metadata") continue;
+        const t = index.getDocument(x.uri)?.text.slice(x.range.start.offset, x.range.end.offset) ?? "";
+        const path = codeRefField(t, "path");
+        if (path === undefined) continue;
+        const symbol = codeRefField(t, "symbol");
+        test = { path, ...(symbol !== undefined ? { symbol } : {}) };
+        break;
+      }
+      return {
+        element: m,
+        qualifiedName: m.qualifiedName ?? m.name ?? "",
+        ...(m.shortName !== undefined ? { shortName: m.shortName } : {}),
+        ...(m.name !== undefined ? { name: m.name } : {}),
+        text: unescapeTerminator(m.documentation ?? ""),
+        methods: verificationMethodsOf(index, m),
+        ...(test ? { test } : {}),
+        ...word(shownStatus(effectiveStatus(index, m), ofReq, false)),
+        planned: planned(index, m),
+      };
+    });
+}
+
 /** The requirement items owned by `owner`, with the numbers from `nums`; they own requirements in turn. */
+const word = (status: string | undefined): { status?: string } => (status === undefined ? {} : { status });
+
 function itemsOf(index: ModelReader, owner: Element, rel: Relations, nums: Map<Element, string>): RequirementItem[] {
   const out: RequirementItem[] = [];
   for (const m of owner.members) {
     if (!isRequirement(m)) continue;
     const number = nums.get(m) ?? "";
     const info = describeRequirement(m, rel);
+    const own = ownAttributeValues(index, m);
     const label = (e: Element | undefined, fallback: string) => (e ? [e.shortName, e.name].filter(Boolean).join(" ") || fallback : fallback);
     out.push({
       kind: "item",
       info,
       number,
+      ...word(shownStatus(effectiveStatus(index, m), m.owner && effectiveStatus(index, m.owner), true)),
+      planned: planned(index, m),
+      attributes: declaredAttributes(requirementDefinitionChain(index, m), m).flatMap((a) => own.filter(([k]) => k === a).slice(0, 1)),
+      artifacts: artifactsOf(index, m, planIndex(index)),
+      scenarios: scenariosOf(index, m),
       children: itemsOf(index, m, rel, numbered(index, m, number, false)),
       summary: {
         satisfiedBy: info.satisfiedBy.map((x) => label(x.byElement, x.by)),
-        verifiedBy: info.verifiedBy.map((v) => v.verifier.name ?? "verification"),
+        // A case inside the requirement is shown as a scenario, not named again.
+        verifiedBy: info.verifiedBy.filter((v) => v.verifier.owner !== m).map((v) => v.verifier.name ?? "verification"),
         derivedFrom: info.derivedFrom.map((d) => label(d.other, d.otherRef)),
         derives: info.derives.map((d) => label(d.other, d.otherRef)),
       },

@@ -4,6 +4,8 @@
 //!
 //! Rules (diagnostic codes):
 //! 1. `physical-unallocated-function` (error): a logical function has no allocation.
+//!    A function with `StatusInfo` `status = StatusKind::open` needs no allocation; when allocated
+//!    to code that exists, `physical-planned-function-built` (warning) says its status is out of date.
 //! 2. `physical-untraced-element` (warning, error with `untraced = "error"`): a physical part or
 //!    action is the target of no allocation (directly or through its module) and is not
 //!    infrastructure.
@@ -32,6 +34,7 @@ use sysml_core::workspace::{Eid, Workspace};
 use sysml_core::Severity;
 
 pub const CODE_UNALLOCATED: &str = "physical-unallocated-function";
+pub const CODE_PLANNED_BUILT: &str = "physical-planned-function-built";
 pub const CODE_UNTRACED: &str = "physical-untraced-element";
 pub const CODE_REMOVED: &str = "physical-allocation-removed";
 pub const CODE_SOURCE_MISSING: &str = "physical-allocation-source-missing";
@@ -107,6 +110,78 @@ struct Logical {
     qn: String,
     file: usize,
     span: Span,
+    /// `StatusInfo` metadata says `status = StatusKind::open` (a planned function, D267).
+    open: bool,
+}
+
+/// The words and signs of an annotation; comments are left out, a string is one `"`, and a quoted
+/// name is the name in it.
+fn words(text: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut rest = text;
+    while let Some(c) = rest.chars().next() {
+        let end = if rest.starts_with("//") {
+            rest.find('\n').unwrap_or(rest.len())
+        } else if rest.starts_with("/*") {
+            rest.find("*/").map_or(rest.len(), |i| i + 2)
+        } else if c == '"' || c == '\'' {
+            let mut escaped = false;
+            let close = rest[1..].find(|x: char| {
+                let hit = x == c && !escaped;
+                escaped = x == '\\' && !escaped;
+                hit
+            });
+            let end = close.map_or(rest.len(), |i| i + 2);
+            out.push(if c == '"' {
+                "\"".to_string()
+            } else {
+                rest[1..end].trim_end_matches('\'').to_string()
+            });
+            end
+        } else if c.is_alphanumeric() || c == '_' {
+            let end = rest
+                .find(|x: char| !(x.is_alphanumeric() || x == '_'))
+                .unwrap_or(rest.len());
+            out.push(rest[..end].to_string());
+            end
+        } else {
+            if !c.is_whitespace() {
+                out.push(c.to_string());
+            }
+            c.len_utf8()
+        };
+        rest = &rest[end..];
+    }
+    out
+}
+
+/// For a `StatusInfo` annotation whose `status` is `open`: the names after `about` (none when it
+/// stands inside its element). `None` for any other annotation.
+fn open_status(text: &str) -> Option<Vec<String>> {
+    let w = words(text);
+    let body = w.iter().position(|x| x == "{")?;
+    let about = w[..body].iter().position(|x| x == "about").unwrap_or(body);
+    if w[..about].last().map(String::as_str) != Some("StatusInfo") {
+        return None;
+    }
+    let at =
+        (body..w.len()).find(|&i| w[i] == "status" && w.get(i + 1).is_some_and(|x| x == "="))?;
+    let value: Vec<&str> = w[at + 2..]
+        .iter()
+        .map(String::as_str)
+        .take_while(|x| *x != ";" && *x != "}")
+        .collect();
+    if value != ["open"] && !value.ends_with(&[":", "open"]) {
+        return None;
+    }
+    let names = w[(about + 1).min(body)..body].concat();
+    Some(
+        names
+            .split(',')
+            .filter(|n| !n.is_empty())
+            .map(String::from)
+            .collect(),
+    )
 }
 
 pub(crate) fn field(text: &str, key: &str) -> String {
@@ -201,9 +276,25 @@ pub fn check(files: &[(String, String)], sidecar: &Sidecar, cfg: &PhysicalConfig
     let mut logical: Vec<Logical> = Vec::new();
     let mut components: Vec<Component> = Vec::new();
     let mut all_ids: BTreeMap<String, (usize, usize)> = BTreeMap::new();
+    // Functions that `metadata StatusInfo about F { status = StatusKind::open; }` calls open: each
+    // name as it is, and below every package around the annotation.
+    let mut open_about: BTreeSet<String> = BTreeSet::new();
     for (fi, tree) in trees.iter().enumerate() {
         for (ei, e) in tree.elements.iter().enumerate() {
             all_ids.insert(ids[fi][ei].clone(), (fi, ei));
+            if e.kind == "metadata" && !phys_file[fi] {
+                let text = files[fi].1.get(e.span.start..e.span.end).unwrap_or("");
+                for name in open_status(text).unwrap_or_default() {
+                    let mut owner = e.owner;
+                    while let Some(o) = owner {
+                        if let Some(q) = &tree.get(o).qualified_name {
+                            open_about.insert(format!("{q}::{name}").replace('\'', ""));
+                        }
+                        owner = tree.get(o).owner;
+                    }
+                    open_about.insert(name);
+                }
+            }
             if phys_file[fi] {
                 if e.kind != "part" && e.kind != "action" {
                     continue;
@@ -253,7 +344,17 @@ pub fn check(files: &[(String, String)], sidecar: &Sidecar, cfg: &PhysicalConfig
             } else if !alloc_file[fi] && is_action(&e.kind) {
                 let nested = e.owner.is_some_and(|o| is_action(&tree.get(o).kind));
                 if let (false, Some(qn)) = (nested, &e.qualified_name) {
+                    let open = e.children.iter().any(|c| {
+                        let ch = tree.get(*c);
+                        ch.kind == "metadata"
+                            && files[fi]
+                                .1
+                                .get(ch.span.start..ch.span.end)
+                                .and_then(open_status)
+                                .is_some_and(|about| about.is_empty())
+                    });
                     logical.push(Logical {
+                        open,
                         id: ids[fi][ei].clone(),
                         qn: qn.clone(),
                         file: fi,
@@ -271,9 +372,34 @@ pub fn check(files: &[(String, String)], sidecar: &Sidecar, cfg: &PhysicalConfig
         .collect();
     let in_glob = |path: &str| globs.iter().any(|g| spec_match(g, path));
 
+    // What an allocation must reach before a function counts as built: code that is there.
+    let built: BTreeSet<&str> = allocs
+        .iter()
+        .filter(|(_, a)| match &a.target_glob {
+            Some(g) => phys.iter().any(|p| spec_match(g, &p.path)),
+            None => all_ids.contains_key(&a.target),
+        })
+        .map(|(_, a)| a.source.as_str())
+        .collect();
+
     // Rule 1.
     for l in &logical {
-        if !sources.contains(l.id.as_str()) {
+        let allocated = sources.contains(l.id.as_str());
+        let open = l.open || open_about.contains(&l.qn.replace('\'', ""));
+        if open && built.contains(l.id.as_str()) {
+            out.push(mk(
+                files,
+                l.file,
+                l.span,
+                Severity::Warning,
+                CODE_PLANNED_BUILT,
+                format!(
+                    "Logical function `{}` ({}) is built (allocated to code) and its status is out of date: it is still `open`. Remove its `StatusInfo`, or remove the allocation if the code is not there yet.",
+                    l.qn, l.id
+                ),
+            ));
+        }
+        if !allocated && !open {
             out.push(mk(
                 files,
                 l.file,
@@ -341,27 +467,25 @@ pub fn check(files: &[(String, String)], sidecar: &Sidecar, cfg: &PhysicalConfig
                 });
             }
         } else if !all_ids.contains_key(&a.target) {
-            let old = rec
-                .sidecar
-                .tombstones
-                .get(&a.target)
-                .or_else(|| sidecar.tombstones.get(&a.target))
-                .map(|t| &t.entry)
-                .or_else(|| sidecar.elements.get(&a.target));
+            // Removed since the ID file was written; after that only the allocation names it.
+            let old = sidecar.elements.get(&a.target);
             let symbol = a
                 .target_symbol
                 .clone()
-                .or_else(|| old.map(|e| e.name().to_string()))
-                .unwrap_or_else(|| "(unknown)".into());
+                .or_else(|| old.map(|e| e.name().to_string()));
             let path = a
                 .target_path
                 .clone()
-                .or_else(|| old.map(|e| e.file.clone()))
-                .unwrap_or_else(|| "(unknown)".into());
+                .or_else(|| old.map(|e| e.file.clone()));
+            let what = match (symbol, path) {
+                (Some(s), Some(p)) => format!("removed symbol `{s}` in `{p}` ({})", a.target),
+                (Some(n), None) | (None, Some(n)) => format!("removed symbol `{n}` ({})", a.target),
+                (None, None) => format!("{}, which no longer exists", a.target),
+            };
             out.push(at(
                 format!(
-                    "Allocation targets removed symbol `{symbol}` in `{path}` ({}); remove or retarget the allocation (`sysml physical allocate --remove {} {}` removes it).",
-                    a.target, a.source, a.target
+                    "Allocation targets {what}; remove or retarget the allocation (`sysml physical allocate --remove {} {}` removes it).",
+                    a.source, a.target
                 ),
                 CODE_REMOVED,
             ));

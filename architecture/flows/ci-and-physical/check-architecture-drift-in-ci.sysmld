@@ -11,14 +11,14 @@
       "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow",
       "x": 20,
       "y": 20,
-      "w": 1718,
-      "h": 1306
+      "w": 1422,
+      "h": 1016
     },
     {
       "id": "n10",
       "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli::compareStructure",
-      "x": 590,
-      "y": 152,
+      "x": 589,
+      "y": 168,
       "w": 283,
       "h": 148,
       "parent": "n1"
@@ -27,34 +27,25 @@
       "id": "n11",
       "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli::checkLogicalModel",
       "x": 601,
-      "y": 340,
+      "y": 356,
       "w": 260,
-      "h": 132,
+      "h": 148,
       "parent": "n1"
     },
     {
       "id": "n12",
       "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli::checkDrift",
       "x": 608,
-      "y": 802,
+      "y": 684,
       "w": 246,
-      "h": 148,
-      "parent": "n1"
-    },
-    {
-      "id": "n13",
-      "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::cli::checkDiagrams",
-      "x": 589,
-      "y": 990,
-      "w": 284,
       "h": 148,
       "parent": "n1"
     },
     {
       "id": "n14",
       "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::sysmlPhysical::regenerateInMemory",
-      "x": 1031,
-      "y": 160,
+      "x": 1030,
+      "y": 176,
       "w": 312,
       "h": 132,
       "parent": "n1"
@@ -62,19 +53,10 @@
     {
       "id": "n15",
       "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::sysmlPhysical::findDrift",
-      "x": 1062,
-      "y": 826,
-      "w": 251,
+      "x": 1060,
+      "y": 708,
+      "w": 253,
       "h": 100,
-      "parent": "n1"
-    },
-    {
-      "id": "n16",
-      "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::rustCore::listLogicalProblems",
-      "x": 1433,
-      "y": 512,
-      "w": 235,
-      "h": 110,
       "parent": "n1"
     },
     {
@@ -85,7 +67,7 @@
         "ends": []
       },
       "x": 23,
-      "y": 216,
+      "y": 232,
       "w": 20,
       "h": 20,
       "parent": "n1"
@@ -98,7 +80,7 @@
         "ends": []
       },
       "x": 20,
-      "y": 1207,
+      "y": 909,
       "w": 26,
       "h": 26,
       "parent": "n1"
@@ -106,8 +88,8 @@
     {
       "id": "n2",
       "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::structureVerdict",
-      "x": 1167,
-      "y": 386,
+      "x": 1166,
+      "y": 410,
       "w": 40,
       "h": 40,
       "parent": "n1"
@@ -115,8 +97,8 @@
     {
       "id": "n3",
       "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::modelVerdict",
-      "x": 1531,
-      "y": 692,
+      "x": 711,
+      "y": 574,
       "w": 40,
       "h": 40,
       "parent": "n1"
@@ -125,7 +107,7 @@
       "id": "n4",
       "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::fileVerdict",
       "x": 264,
-      "y": 856,
+      "y": 738,
       "w": 40,
       "h": 40,
       "parent": "n1"
@@ -133,17 +115,8 @@
     {
       "id": "n5",
       "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::driftVerdict",
-      "x": 1167,
-      "y": 1044,
-      "w": 40,
-      "h": 40,
-      "parent": "n1"
-    },
-    {
-      "id": "n6",
-      "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::diagramVerdict",
-      "x": 711,
-      "y": 1200,
+      "x": 1166,
+      "y": 902,
       "w": 40,
       "h": 40,
       "parent": "n1"
@@ -152,7 +125,7 @@
       "id": "n7",
       "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::buildRelease::startArchitectureJob",
       "x": 144,
-      "y": 176,
+      "y": 192,
       "w": 279,
       "h": 100,
       "parent": "n1"
@@ -161,7 +134,7 @@
       "id": "n8",
       "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::buildRelease::testNoFileChanged",
       "x": 149,
-      "y": 662,
+      "y": 544,
       "w": 270,
       "h": 100,
       "parent": "n1"
@@ -169,10 +142,10 @@
     {
       "id": "n9",
       "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::buildRelease::failTheChange",
-      "x": 156,
-      "y": 1178,
-      "w": 255,
-      "h": 84,
+      "x": 160,
+      "y": 872,
+      "w": 248,
+      "h": 100,
       "parent": "n1"
     }
   ],
@@ -192,11 +165,11 @@
       "points": [
         {
           "x": 63,
-          "y": 246
+          "y": 262
         },
         {
           "x": 164,
-          "y": 246
+          "y": 262
         }
       ]
     },
@@ -214,28 +187,28 @@
       "target": "n9",
       "points": [
         {
-          "x": 1591,
-          "y": 732
+          "x": 771,
+          "y": 614
         },
         {
-          "x": 1612,
-          "y": 732
+          "x": 788,
+          "y": 614
         },
         {
-          "x": 1612,
-          "y": 996
+          "x": 788,
+          "y": 684
         },
         {
-          "x": 468,
-          "y": 996
+          "x": 524,
+          "y": 684
         },
         {
-          "x": 468,
-          "y": 1220
+          "x": 524,
+          "y": 908
         },
         {
-          "x": 431,
-          "y": 1220
+          "x": 428,
+          "y": 908
         }
       ]
     },
@@ -253,12 +226,12 @@
       "target": "n8",
       "points": [
         {
-          "x": 1551,
-          "y": 732
+          "x": 731,
+          "y": 614
         },
         {
           "x": 439,
-          "y": 732
+          "y": 614
         }
       ]
     },
@@ -277,11 +250,11 @@
       "points": [
         {
           "x": 303.5,
-          "y": 782
+          "y": 664
         },
         {
           "x": 303.5,
-          "y": 876
+          "y": 758
         }
       ]
     },
@@ -300,15 +273,15 @@
       "points": [
         {
           "x": 284,
-          "y": 896
+          "y": 778
         },
         {
           "x": 268,
-          "y": 896
+          "y": 778
         },
         {
           "x": 268,
-          "y": 1198
+          "y": 892
         }
       ]
     },
@@ -327,11 +300,11 @@
       "points": [
         {
           "x": 324,
-          "y": 896
+          "y": 778
         },
         {
           "x": 628,
-          "y": 896
+          "y": 778
         }
       ]
     },
@@ -343,11 +316,11 @@
       "points": [
         {
           "x": 874,
-          "y": 896
+          "y": 778
         },
         {
-          "x": 1082,
-          "y": 896
+          "x": 1080,
+          "y": 778
         }
       ]
     },
@@ -365,12 +338,12 @@
       "target": "n5",
       "points": [
         {
-          "x": 1207,
-          "y": 946
+          "x": 1206,
+          "y": 828
         },
         {
-          "x": 1207,
-          "y": 1064
+          "x": 1206,
+          "y": 922
         }
       ]
     },
@@ -388,32 +361,20 @@
       "target": "n9",
       "points": [
         {
-          "x": 1227,
-          "y": 1084
+          "x": 1226,
+          "y": 942
         },
         {
           "x": 1244,
-          "y": 1084
+          "y": 942
         },
         {
           "x": 1244,
-          "y": 1292
+          "y": 972
         },
         {
-          "x": 420,
-          "y": 1292
-        },
-        {
-          "x": 420,
-          "y": 1316
-        },
-        {
-          "x": 412,
-          "y": 1316
-        },
-        {
-          "x": 412,
-          "y": 1282
+          "x": 428,
+          "y": 972
         }
       ]
     },
@@ -425,131 +386,11 @@
       "points": [
         {
           "x": 443,
-          "y": 246
+          "y": 262
         },
         {
-          "x": 610,
-          "y": 246
-        }
-      ]
-    },
-    {
-      "id": "e20",
-      "locator": {
-        "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow",
-        "kind": "succession",
-        "ends": [
-          "driftVerdict",
-          "cli.checkDiagrams"
-        ]
-      },
-      "source": "n5",
-      "target": "n13",
-      "points": [
-        {
-          "x": 1187,
-          "y": 1084
-        },
-        {
-          "x": 893,
-          "y": 1084
-        }
-      ]
-    },
-    {
-      "id": "e22",
-      "locator": {
-        "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow",
-        "kind": "succession",
-        "ends": [
-          "cli.checkDiagrams",
-          "diagramVerdict"
-        ]
-      },
-      "source": "n13",
-      "target": "n6",
-      "points": [
-        {
-          "x": 751,
-          "y": 1158
-        },
-        {
-          "x": 751,
-          "y": 1220
-        }
-      ]
-    },
-    {
-      "id": "e23",
-      "locator": {
-        "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow",
-        "kind": "succession",
-        "ends": [
-          "diagramVerdict",
-          "buildRelease.failTheChange"
-        ]
-      },
-      "source": "n6",
-      "target": "n9",
-      "points": [
-        {
-          "x": 771,
-          "y": 1240
-        },
-        {
-          "x": 788,
-          "y": 1240
-        },
-        {
-          "x": 788,
-          "y": 1276
-        },
-        {
-          "x": 452,
-          "y": 1276
-        },
-        {
-          "x": 452,
-          "y": 1260
-        },
-        {
-          "x": 431,
-          "y": 1260
-        }
-      ]
-    },
-    {
-      "id": "e24",
-      "locator": {
-        "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow",
-        "kind": "succession",
-        "ends": [
-          "diagramVerdict",
-          "done"
-        ]
-      },
-      "source": "n6",
-      "target": "n18",
-      "points": [
-        {
-          "x": 731,
-          "y": 1240
-        },
-        {
-          "x": 452,
-          "y": 1240
-        },
-        {
-          "x": 452,
-          "y": 1180
-        },
-        {
-          "x": 53,
-          "y": 1180
-        },
-        {
-          "x": 53,
-          "y": 1227
+          "x": 609,
+          "y": 262
         }
       ]
     },
@@ -567,12 +408,78 @@
       "target": "n18",
       "points": [
         {
-          "x": 176,
-          "y": 1240
+          "x": 180,
+          "y": 908
+        },
+        {
+          "x": 53,
+          "y": 908
+        },
+        {
+          "x": 53,
+          "y": 929
+        }
+      ]
+    },
+    {
+      "id": "e27",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "cli.checkLogicalModel",
+          "modelVerdict"
+        ]
+      },
+      "source": "n11",
+      "target": "n3",
+      "points": [
+        {
+          "x": 750.5,
+          "y": 524
+        },
+        {
+          "x": 750.5,
+          "y": 594
+        }
+      ]
+    },
+    {
+      "id": "e28",
+      "locator": {
+        "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow",
+        "kind": "succession",
+        "ends": [
+          "driftVerdict",
+          "done"
+        ]
+      },
+      "source": "n5",
+      "target": "n18",
+      "points": [
+        {
+          "x": 1186,
+          "y": 942
+        },
+        {
+          "x": 540,
+          "y": 942
+        },
+        {
+          "x": 540,
+          "y": 1004
+        },
+        {
+          "x": 84,
+          "y": 1004
+        },
+        {
+          "x": 84,
+          "y": 942
         },
         {
           "x": 66,
-          "y": 1240
+          "y": 942
         }
       ]
     },
@@ -583,12 +490,12 @@
       "target": "n14",
       "points": [
         {
-          "x": 893,
-          "y": 246
+          "x": 892,
+          "y": 262
         },
         {
-          "x": 1051,
-          "y": 246
+          "x": 1050,
+          "y": 262
         }
       ]
     },
@@ -606,12 +513,12 @@
       "target": "n2",
       "points": [
         {
-          "x": 1207,
-          "y": 312
+          "x": 1206,
+          "y": 328
         },
         {
-          "x": 1207,
-          "y": 406
+          "x": 1206,
+          "y": 430
         }
       ]
     },
@@ -629,28 +536,36 @@
       "target": "n9",
       "points": [
         {
-          "x": 1227,
-          "y": 426
+          "x": 1226,
+          "y": 450
         },
         {
           "x": 1244,
-          "y": 426
+          "y": 450
         },
         {
           "x": 1244,
-          "y": 668
+          "y": 708
         },
         {
-          "x": 148,
-          "y": 668
+          "x": 900,
+          "y": 708
         },
         {
-          "x": 148,
-          "y": 1220
+          "x": 900,
+          "y": 916
         },
         {
-          "x": 176,
-          "y": 1220
+          "x": 532,
+          "y": 916
+        },
+        {
+          "x": 532,
+          "y": 924
+        },
+        {
+          "x": 428,
+          "y": 924
         }
       ]
     },
@@ -668,59 +583,12 @@
       "target": "n11",
       "points": [
         {
-          "x": 1187,
-          "y": 426
+          "x": 1186,
+          "y": 450
         },
         {
           "x": 881,
-          "y": 426
-        }
-      ]
-    },
-    {
-      "id": "e8",
-      "ref": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow::askLogicalProblems",
-      "source": "n11",
-      "target": "n16",
-      "points": [
-        {
-          "x": 881,
-          "y": 444
-        },
-        {
-          "x": 1172,
-          "y": 444
-        },
-        {
-          "x": 1172,
-          "y": 548
-        },
-        {
-          "x": 1453,
-          "y": 548
-        }
-      ]
-    },
-    {
-      "id": "e9",
-      "locator": {
-        "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiFlow",
-        "kind": "succession",
-        "ends": [
-          "rustCore.listLogicalProblems",
-          "modelVerdict"
-        ]
-      },
-      "source": "n16",
-      "target": "n3",
-      "points": [
-        {
-          "x": 1570.5,
-          "y": 642
-        },
-        {
-          "x": 1570.5,
-          "y": 712
+          "y": 450
         }
       ]
     }

@@ -100,7 +100,6 @@ package CliStructure {
         doc /* Reads arguments, prints help with examples, wraps every result in the text or JSON envelope with fixed exit codes, sends the commands that name files to the project of each file, and runs the commands that need no file edits (parse, validate, diagram migrate, model documents). */
         @Owns { glob = "crates/sysml-cli/src/{main,args,help,envelope,commands}.rs"; }
         @Owns { glob = "crates/sysml-cli/Cargo.toml"; }
-        @Owns { glob = "schemas/cli.schema.json"; }
         port commandLineInvocation : ~CommandLineInvocationPort;
         port bridgeCommandHosting : BridgeCommandHostingPort;
         port binaryBuild : ~BinaryBuildPort;
@@ -163,6 +162,7 @@ package CliStructure {
         bind cliPhysicalCalls = modelVerbs.cliPhysicalCalls;
         bind cliCoreCalls = modelVerbs.cliCoreCalls;
         bind cliCoreCalls = checkAndFormat.cliCoreCalls;
+        bind cliPhysicalCalls = checkAndFormat.cliPhysicalCalls;
         interface checkReuse : CliCheckReuse connect modelVerbs.checkReuse to checkAndFormat.checkReuse;
     }
 
@@ -192,17 +192,19 @@ package CliStructure {
         port toolingErrorOutcomes : ~CliErrorOutcomesPort;
         port commandRuns : ~CliCommandRunsPort;
         port cliCoreCalls : CliCoreCallsPort;
+        port cliPhysicalCalls : CliPhysicalCallsPort;
         perform action runCheckCommand : Checking::RunCheckCommand;
         perform action runFormatCommand : Checking::RunFormatCommand;
     }
 
     #Leaf part def ManifestCommands {
-        doc /* init, add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project. */
-        @Owns { glob = "crates/sysml-cli/src/project_cmd.rs"; }
+        doc /* init (of a project and of an extension), add, remove, lock, sync, tree, project check, export (project archive and requirements document) and import of the project. */
+        @Owns { glob = "crates/sysml-cli/src/{project_cmd,extension_init}.rs"; }
         port commandRuns : ~CliCommandRunsPort;
         port errorOutcomes : CliErrorOutcomesPort;
         port cliCoreCalls : CliCoreCallsPort;
         perform action initProjectCommand : Manifests::InitProjectCommand;
+        perform action initExtensionCommand : Manifests::InitExtensionCommand;
         perform action changeDependencyCommand : Manifests::ChangeDependencyCommand;
         perform action lockDependenciesCommand : Manifests::LockDependenciesCommand;
         perform action printDependencyTree : Manifests::PrintDependencyTree;
@@ -245,6 +247,7 @@ package CliStructure {
         bind commandRuns = serverCommands.commandRuns;
         bind commandRuns = skillsInstall.commandRuns;
         bind cliCoreCalls = physicalCommands.cliCoreCalls;
+        bind cliCoreCalls = skillsInstall.cliCoreCalls;
     }
 
     #Leaf part def PhysicalCommands {
@@ -270,10 +273,13 @@ package CliStructure {
     }
 
     #Leaf part def SkillsInstall {
-        doc /* Installs the agent skills embedded in the binary. */
+        doc /* Installs the agent skills embedded in the binary into the user or project skills folder (sysml skills), and plans the write of the skill sysml-planning to the repository of the project, which is the init of the extension planning (crate sysml-planning). */
         @Owns { glob = "crates/sysml-cli/src/skills_cmd.rs"; }
+        @Owns { glob = "crates/sysml-planning/{Cargo.toml,src/*.rs}"; }
         port agentGuideEmbedding : AgentGuideEmbeddingPort;
         port commandRuns : ~CliCommandRunsPort;
+        port cliCoreCalls : CliCoreCallsPort;
         perform action installSkillsCommand : Skills::InstallSkillsCommand;
+        perform action planPlanningInit : Skills::PlanPlanningInit;
     }
 }

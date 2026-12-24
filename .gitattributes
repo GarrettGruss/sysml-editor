@@ -4,3 +4,7 @@
 /crates/*/resources/** text eol=lf
 /src/skills/**/*.md text eol=lf
 /schemas/*.json text eol=lf
+/architecture/logical/requirements/cli/*.json text eol=lf
+
+# The ID file is written by sysml; GitHub folds it in a pull request
+**/.sysml/ids.json linguist-generated=true

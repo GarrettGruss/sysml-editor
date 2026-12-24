@@ -1,0 +1,279 @@
+{
+ "e1": {
+  "kind": "message",
+  "name": "runExtractCheck : CommandArguments",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildRelease : BuildRelease"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "cli : Cli"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "message",
+  "name": "askRegeneration : PhysicalRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sysmlPhysical : SysmlPhysical"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "message",
+  "name": "structureReport : PhysicalReport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sysmlPhysical : SysmlPhysical"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "cli : Cli"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "message",
+  "name": "askLogicalProblems : CoreRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "rustCore : RustCore"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "message",
+  "name": "modelChecked : Envelope",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "buildRelease : BuildRelease"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "message",
+  "name": "runDriftCheck : CommandArguments",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "buildRelease : BuildRelease"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "cli : Cli"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "message",
+  "name": "askDriftCheck : PhysicalRequest",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "sysmlPhysical : SysmlPhysical"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "message",
+  "name": "driftReport : PhysicalReport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "sysmlPhysical : SysmlPhysical"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "cli : Cli"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "message",
+  "name": "exitCodeOne : Envelope",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "buildRelease : BuildRelease"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The order of the calls between the pipeline, the command line, the physical tool and the core when the drift check runs.",
+  "kind": "part def",
+  "name": "CheckArchitectureDriftInCiSequence",
+  "owner": "FlowCiAndPhysical",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "buildRelease",
+  "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::buildRelease",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "cli : Cli"
+   }
+  ],
+  "type": "BuildRelease"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "cli",
+  "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::cli",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "buildRelease : BuildRelease"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "buildRelease : BuildRelease"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "buildRelease : BuildRelease"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "buildRelease : BuildRelease"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "rustCore : RustCore"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "sysmlPhysical : SysmlPhysical"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "sysmlPhysical : SysmlPhysical"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "sysmlPhysical : SysmlPhysical"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "sysmlPhysical : SysmlPhysical"
+   }
+  ],
+  "type": "Cli"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "sysmlPhysical",
+  "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::sysmlPhysical",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "cli : Cli"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "cli : Cli"
+   }
+  ],
+  "type": "SysmlPhysical"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "rustCore",
+  "owner": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence",
+  "qualifiedName": "FlowCiAndPhysical::CheckArchitectureDriftInCiSequence::rustCore",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "cli : Cli"
+   }
+  ],
+  "type": "RustCore"
+ }
+}

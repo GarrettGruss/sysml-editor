@@ -1,0 +1,161 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e1",
+   "label": "pipelineBuildSteps",
+   "points": [
+    {
+     "x": 117,
+     "y": 172
+    },
+    {
+     "x": 117,
+     "y": 220
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "interface",
+   "id": "e2",
+   "label": "pipelineParityRuns",
+   "points": [
+    {
+     "x": 196,
+     "y": 149
+    },
+    {
+     "x": 304,
+     "y": 149
+    },
+    {
+     "x": 304,
+     "y": 220
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "interface",
+   "target": "n4"
+  }
+ ],
+ "frame": {
+  "kind": "ibd",
+  "legend": "How do the parts of Build release work together?\nThe code of the leaves is in: Code ownership: Build release.",
+  "title": "Build release: structure"
+ },
+ "kind": "interconnection",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Builds, checks and releases the product: bundling the extension, the web pages and the bridge, packaging a build for each platform, the installer, the parser parity gate, and the CI, release and deploy-branch workflows on GitHub.",
+   "geometry": {
+    "h": 256,
+    "w": 393,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«part def»",
+   "label": "BuildRelease",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Builds, checks and releases the product: bundling the extension, the web pages and the bridge, packaging a build for each platform, the installer, the parser parity gate, and the CI, release and deploy-branch workflows on GitHub.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "BuildRelease",
+    "qualifiedName": "BuildReleaseStructure::BuildRelease"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 134,
+    "x": 30,
+    "y": 200
+   },
+   "id": "n2",
+   "keyword": "«part»",
+   "label": "bundling : Bundling",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "bundling",
+    "qualifiedName": "BuildReleaseStructure::BuildRelease::bundling",
+    "type": "Bundling"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 118,
+    "x": 58,
+    "y": 106
+   },
+   "id": "n3",
+   "keyword": "«part»",
+   "label": "release : Release",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "release",
+    "qualifiedName": "BuildReleaseStructure::BuildRelease::release",
+    "type": "Release"
+   },
+   "resolved": true,
+   "shape": "usage"
+  },
+  {
+   "geometry": {
+    "h": 46,
+    "w": 159,
+    "x": 204,
+    "y": 200
+   },
+   "id": "n4",
+   "keyword": "«part»",
+   "label": "parserGate : ParserGate",
+   "nest": {
+    "family": "part",
+    "movable": true
+   },
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "part",
+    "name": "parserGate",
+    "qualifiedName": "BuildReleaseStructure::BuildRelease::parserGate",
+    "type": "ParserGate"
+   },
+   "resolved": true,
+   "shape": "usage"
+  }
+ ],
+ "root": "BuildReleaseStructure::BuildRelease"
+}

@@ -1,6 +1,8 @@
 //! End to end (design D128, D137): a real `sysml server --stdio` driven by a fake editor on stdio
 //! that answers the reverse requests, and `sysml mcp` reaching it over the discovery socket.
 
+mod schema;
+
 use serde_json::{json, Value};
 use std::io::{BufRead, BufReader, Write};
 use std::path::{Path, PathBuf};
@@ -760,6 +762,7 @@ fn diagrams_build_goes_to_the_editor_that_is_open_on_the_project() {
     // The editor's answer is printed as it is, and the exit code says the bar was missed.
     assert_eq!(c, 1, "{v}");
     assert_eq!(v["data"]["lines"].as_array().unwrap().len(), 2, "{v}");
+    schema::assert_answer("diagrams build", &v, Some("DiagramsResult"));
     let seen = ed.reverse_seen.lock().unwrap().clone();
     let call = seen
         .iter()
@@ -881,6 +884,32 @@ fn found(ws: &Ws, name: &str) -> Vec<(String, String)> {
         .collect()
 }
 
+/// CLI-07.2 with an editor: both read its unsaved text, so the lines are those of the editor.
+#[test]
+fn query_and_get_element_report_the_same_facts_of_unsaved_text() {
+    let ws = Ws::new("samefacts");
+    let unsaved =
+        "\n\npackage P {\n    part def A;\n    part def Unsaved {\n        part q;\n    }\n}\n";
+    let ed = Editor::start(&ws, true, Some(unsaved));
+    wait_record(&ws.0, ed.pid());
+    let mut m = Mcp::start(&ws);
+    let r = m.tool(
+        "sysml_get_element",
+        json!({ "qualifiedName": "P::Unsaved" }),
+    );
+    let e = &r["structuredContent"]["elements"][0];
+    let (c, v) = cli_read(&ws, &["query", "--qualified-name", "P::Unsaved"]);
+    assert_eq!(c, 0, "{v}");
+    let f = &v["data"]["matches"][0];
+    assert_eq!((&f["startLine"], &f["endLine"]), (&json!(5), &json!(7)));
+    assert_eq!(f["keyword"], e["kind"]);
+    for k in ["qualifiedName", "file", "startLine", "endLine"] {
+        assert_eq!(f[k], e[k], "{k}: {f} {e}");
+    }
+    drop(m);
+    ed.stop();
+}
+
 #[test]
 fn reads_with_an_editor_take_only_its_unsaved_text() {
     let ws = Ws::new("readmix");
@@ -965,4 +994,245 @@ fn a_folder_below_the_workspace_has_the_ids_of_the_workspace() {
     assert_eq!(whole[0].0, part[0].0);
     assert!(!sub.join(".sysml").exists());
     ed.stop();
+}
+
+/// #1071: a record of a running process whose socket takes no connection is not "no server". The
+/// command and `sysml mcp` stop with a message that says what to do and write nothing; a record of
+/// a dead process is ignored and the work goes on disk.
+#[cfg(target_os = "linux")]
+#[test]
+fn a_server_that_does_not_answer_is_not_the_same_as_no_server() {
+    use std::os::unix::net::UnixListener;
+    let ws = Ws::new("no-answer");
+    let sock = ws.0.join("stale.sock");
+    drop(UnixListener::bind(&sock).unwrap());
+    let mut alive = Command::new("sleep").arg("120").spawn().unwrap();
+    let ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as u64;
+    let write = |pid: u32| {
+        let rec = json!({
+            "pid": pid, "extension": "t", "serverVersion": "0", "startedAt": "x",
+            "startedMs": ms, "devHost": false, "socket": sock.to_str().unwrap(),
+            "workspace": ws.path(), "transport": "stdio",
+        });
+        std::fs::create_dir_all(ws.0.join(".sysml")).unwrap();
+        std::fs::write(ws.0.join(".sysml/server.json"), rec.to_string()).unwrap();
+    };
+    write(alive.id());
+    let create = || {
+        let out = Command::new(env!("CARGO_BIN_EXE_sysml"))
+            .args(["create", "part", "wheel", "--in", "P", "--format", "json"])
+            .args(["--workspace", ws.path()])
+            .env_remove("SYSML_SERVER_PID")
+            .env_remove("SYSML_WORKSPACE_TRUSTED")
+            .output()
+            .unwrap();
+        (
+            out.status.code().unwrap(),
+            serde_json::from_slice::<Value>(&out.stdout).unwrap_or(Value::Null),
+        )
+    };
+    let (code, v) = create();
+    assert_eq!(code, 4, "{v}");
+    assert!(v.to_string().contains("does not answer"), "{v}");
+    let mut m = Mcp::start(&ws);
+    let r = m.tool(
+        "sysml_create_element",
+        json!({ "owner": "P", "kind": "part def", "name": "Wheel" }),
+    );
+    assert_eq!(r["isError"], true, "{r}");
+    assert!(text(&r).contains("does not answer"), "{r}");
+    drop(m);
+    assert_eq!(std::fs::read_to_string(ws.0.join("a.sysml")).unwrap(), SRC);
+    assert!(
+        ws.0.join(".sysml/server.json").exists(),
+        "the record of a running server stays"
+    );
+    // The process dies: its record is ignored and removed, and the edit goes to the file.
+    alive.kill().unwrap();
+    alive.wait().unwrap();
+    let (code, v) = create();
+    assert_eq!(code, 0, "{v}");
+    assert!(std::fs::read_to_string(ws.0.join("a.sysml"))
+        .unwrap()
+        .contains("wheel"));
+    assert!(!ws.0.join(".sysml/server.json").exists());
+}
+
+/// CLI-14.1: `sysml mcp` started in a project whose own record is not there (yet) uses the server
+/// of the folder above, as the commands do; before, it wrote the files behind the open editor.
+#[test]
+fn mcp_in_a_folder_without_a_record_uses_the_server_above() {
+    let (ws, ed, model) = two_projects("mcp-above");
+    let in_a = Ws(ws.0.join("a"));
+    ed_wait_all(&ws, ed.pid());
+    std::fs::remove_dir_all(in_a.0.join(".sysml")).unwrap();
+    let mut m = Mcp::start(&in_a);
+    // Only a server knows the other project.
+    let r = m.tool(
+        "sysml_create_element",
+        json!({ "owner": "Same", "kind": "part def", "name": "ToB", "project": "pb" }),
+    );
+    assert!(text(&r).contains("Project: pb"), "{r}");
+    assert!(model("b").contains("ToB") && !model("a").contains("ToB"));
+    drop(m);
+    ed.stop();
+    std::mem::forget(in_a);
+}
+
+/// The records of the projects `a` and `b` are there too: they come after the one of the folder.
+fn ed_wait_all(ws: &Ws, pid: u32) {
+    for n in ["a", "b"] {
+        wait_record(&ws.0.join(n), pid);
+    }
+}
+
+/// CLI-14.2: a server that could not open a socket still has its editor.
+#[test]
+fn a_server_without_a_socket_is_not_worked_around() {
+    let ws = Ws::new("no-socket");
+    let ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as u64;
+    let rec = json!({
+        "pid": std::process::id(), "extension": "t", "serverVersion": "0", "startedAt": "x",
+        "startedMs": ms, "devHost": false, "workspace": ws.path(), "transport": "stdio",
+    });
+    std::fs::create_dir_all(ws.0.join(".sysml")).unwrap();
+    std::fs::write(ws.0.join(".sysml/server.json"), rec.to_string()).unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_sysml"))
+        .args(["create", "part", "wheel", "--in", "P"])
+        .args(["--workspace", ws.path()])
+        .env_remove("SYSML_SERVER_PID")
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(4));
+    let mut m = Mcp::start(&ws);
+    let r = m.tool(
+        "sysml_create_element",
+        json!({ "owner": "P", "kind": "part def", "name": "Wheel" }),
+    );
+    assert_eq!(r["isError"], true, "{r}");
+    assert!(text(&r).contains("has no socket"), "{r}");
+    assert_eq!(std::fs::read_to_string(ws.0.join("a.sysml")).unwrap(), SRC);
+}
+
+/// CLI-15.1 and CLI-15.2: a record of a server on the other side of a border does not lock the
+/// files, and the answer of the command and of the tool says so.
+#[test]
+fn the_answer_says_that_a_server_on_the_other_side_was_not_asked() {
+    let ws = Ws::new("other-side");
+    let ms = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as u64;
+    let rec = json!({
+        "pid": 4_000_000, "extension": "t", "serverVersion": "0", "startedAt": "x",
+        "startedMs": ms, "devHost": false, "workspace": ws.path(), "transport": "stdio",
+        "host": "another-machine", "processStart": 1,
+    });
+    std::fs::create_dir_all(ws.0.join(".sysml")).unwrap();
+    std::fs::write(ws.0.join(".sysml/server.json"), rec.to_string()).unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_sysml"))
+        .args(["create", "part", "wheel", "--in", "P", "--format", "json"])
+        .args(["--workspace", ws.path()])
+        .env_remove("SYSML_SERVER_PID")
+        .output()
+        .unwrap();
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    let v: Value = serde_json::from_slice(&out.stdout).unwrap();
+    let note = v["note"].as_str().unwrap_or_default();
+    assert!(
+        note.contains("server.json") && note.contains("behind it"),
+        "{v}"
+    );
+    assert!(std::fs::read_to_string(ws.0.join("a.sysml"))
+        .unwrap()
+        .contains("wheel"));
+    // Also from a folder below the one with the record.
+    std::fs::create_dir_all(ws.0.join("sub")).unwrap();
+    std::fs::write(ws.0.join("sub/b.sysml"), "package Q {\n}\n").unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_sysml"))
+        .args(["create", "part", "hub", "--in", "Q", "--format", "json"])
+        .args(["--workspace", ws.0.join("sub").to_str().unwrap()])
+        .env_remove("SYSML_SERVER_PID")
+        .output()
+        .unwrap();
+    let v: Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert!(v["note"].is_string(), "{v}");
+    let mut m = Mcp::start(&ws);
+    let mut add = |name: &str| {
+        m.tool(
+            "sysml_create_element",
+            json!({ "owner": "P", "kind": "part def", "name": name }),
+        )
+    };
+    let r = add("Wheel");
+    let items = r["content"].as_array().unwrap();
+    assert!(
+        !text(&r).contains("Note:"),
+        "the answer stays as it is: {r}"
+    );
+    assert_eq!(items.len(), 2, "{r}");
+    let note = items[1]["text"].as_str().unwrap();
+    assert!(
+        note.starts_with("Note: a SysML server in a container"),
+        "{r}"
+    );
+    // Once, not with each call.
+    let r = add("Tyre");
+    assert_eq!(r["content"].as_array().unwrap().len(), 1, "{r}");
+}
+
+/// CLI-16.3: servers that start at the same moment are all found, also when a record of a dead
+/// server lies there, and none leaves a file behind.
+#[test]
+fn servers_that_start_together_are_all_found_and_leave_nothing() {
+    let ws = Ws::new("together");
+    std::fs::create_dir_all(ws.0.join(".sysml")).unwrap();
+    let dead = json!({
+        "pid": 4_000_000, "extension": "t", "serverVersion": "0", "startedAt": "x",
+        "startedMs": 1, "devHost": false, "workspace": ws.path(), "transport": "stdio",
+    });
+    std::fs::write(ws.0.join(".sysml/server.json"), dead.to_string()).unwrap();
+    let editors: Vec<Editor> = std::thread::scope(|s| {
+        let all: Vec<_> = (0..4)
+            .map(|_| s.spawn(|| Editor::start(&ws, true, None)))
+            .collect();
+        all.into_iter().map(|t| t.join().unwrap()).collect()
+    });
+    for e in &editors {
+        wait_record(&ws.0, e.pid());
+    }
+    let out = Command::new(env!("CARGO_BIN_EXE_sysml"))
+        .args(["server", "status", "--format", "json", "--workspace"])
+        .arg(ws.path())
+        .output()
+        .unwrap();
+    let v: Value = serde_json::from_slice(&out.stdout).unwrap();
+    let mut found: Vec<u64> = v["data"]["servers"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|s| s["pid"].as_u64().unwrap())
+        .collect();
+    let mut started: Vec<u64> = editors.iter().map(|e| u64::from(e.pid())).collect();
+    found.sort_unstable();
+    started.sort_unstable();
+    assert_eq!(found, started, "{v}");
+    std::thread::scope(|s| {
+        for e in editors {
+            s.spawn(|| e.stop());
+        }
+    });
+    let left: Vec<String> = std::fs::read_dir(ws.0.join(".sysml"))
+        .unwrap()
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().to_string())
+        .filter(|n| n.starts_with("server"))
+        .collect();
+    assert!(left.is_empty(), "{left:?}");
 }

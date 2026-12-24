@@ -1,0 +1,343 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafGenerate"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DDC-01> GenerateADocument"
+   }
+  ]
+ },
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentGuides"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DDC-05> AgentSkill"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DDC-01> GenerateADocument"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DDC-02> DiagramsAreCreatedOnDemand"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafGenerate"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DDC-02> DiagramsAreCreatedOnDemand"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafGenerate"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DDC-03> RefreshOfExistingDiagrams"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DDC-03> RefreshOfExistingDiagrams"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafGenerate"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DDC-04> NeverWritesTheModel"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DodafTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DDC-04> NeverWritesTheModel"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SkillsInstall"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DDC-05> AgentSkill"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The DoDAF tool: the library copy, the plan with its checks and the generation of views, tables and the document.",
+  "kind": "part def",
+  "name": "DodafTools",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::DodafTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DDC-01> GenerateADocument"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DDC-02> DiagramsAreCreatedOnDemand"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DDC-03> RefreshOfExistingDiagrams"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DDC-04> NeverWritesTheModel"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The command `SysML: Generate DoDAF Document` and the tool `sysml_dodaf_generate` SHALL take an architecture root package and an output folder (default `docs/dodaf/`) and produce `<folder>/<Name>.md` plus `<folder>/images/`. The document has one section per view in the scope, in DoDAF order, each with a title, the model number and an SVG or PNG image or a Markdown table. The tool SHALL accept `views` to narrow the set, `format` (`svg` or `png`) and `plan` to report without writing.",
+  "kind": "requirement",
+  "name": "GenerateADocument",
+  "owner": "ReqDodafDocument::DodafDocumentCapability",
+  "qualifiedName": "ReqDodafDocument::DodafDocumentCapability::GenerateADocument",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DodafGenerate"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DodafTools"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "For each diagram view whose `.sysmld` file is missing the generator SHALL create it through the diagram tools; an existing diagram SHALL be reused and not overwritten, so the user's layout is kept, unless `refresh` is given. New diagrams are auto-laid-out. Images come from the diagram view; with no diagram editor available the generator SHALL write the table views, list the diagram views as skipped and say why.",
+  "kind": "requirement",
+  "name": "DiagramsAreCreatedOnDemand",
+  "owner": "ReqDodafDocument::DodafDocumentCapability",
+  "qualifiedName": "ReqDodafDocument::DodafDocumentCapability::DiagramsAreCreatedOnDemand",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DodafGenerate"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DodafTools"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "With `refresh`, the generator SHALL make the planned diagram files again from the current model. It SHALL keep a diagram that is open with unsaved changes and report it as a gap.",
+  "kind": "requirement",
+  "name": "RefreshOfExistingDiagrams",
+  "owner": "ReqDodafDocument::DodafDocumentCapability",
+  "qualifiedName": "ReqDodafDocument::DodafDocumentCapability::RefreshOfExistingDiagrams",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DodafGenerate"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DodafTools"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Generation SHALL write only `.sysmld` files and the output folder. With `addLibrary` the tool SHALL only copy `DoDAF.sysml` into the workspace. A view with no matching elements SHALL be written as a section stating that no elements are tagged, not omitted.",
+  "kind": "requirement",
+  "name": "NeverWritesTheModel",
+  "owner": "ReqDodafDocument::DodafDocumentCapability",
+  "qualifiedName": "ReqDodafDocument::DodafDocumentCapability::NeverWritesTheModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DodafGenerate"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DodafTools"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The extension SHALL ship the `sysml-dodaf` skill, installed like the other skills, describing the workflow: tag, plan, fix gaps, generate, review.",
+  "kind": "requirement",
+  "name": "AgentSkill",
+  "owner": "ReqDodafDocument::DodafDocumentCapability",
+  "qualifiedName": "ReqDodafDocument::DodafDocumentCapability::AgentSkill",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentGuides"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SkillsInstall"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "Installs the agent skills embedded in the binary into the user or project skills folder (sysml skills), and plans the write of the skill sysml-planning to the repository of the project, which is the init of the extension planning (crate sysml-planning).",
+  "kind": "part def",
+  "name": "SkillsInstall",
+  "owner": "CliStructure",
+  "qualifiedName": "CliStructure::SkillsInstall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DDC-05> AgentSkill"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "Generates the document: diagrams and their images, tables as Markdown and CSV, the document file and the library copies, and runs the commands and the agent tool that start it.",
+  "kind": "part def",
+  "name": "DodafGenerate",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::DodafGenerate",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DDC-01> GenerateADocument"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DDC-02> DiagramsAreCreatedOnDemand"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DDC-03> RefreshOfExistingDiagrams"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DDC-04> NeverWritesTheModel"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The guides that agents read: one SKILL.md for each topic (modeling, DoDAF, the DoDAF reference, the tutor, UI testing, and planning, which holds the rules for proposing, building, finishing and dropping a change of a requirement), the bundle generated from them and the short instructions the MCP server sends to every client (one text, instructions.md, which the command sysml mcp also compiles in). The Rust core embeds the same files for the sysml_guide tool and the sysml skills command installs them.",
+  "kind": "part def",
+  "name": "AgentGuides",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::AgentGuides",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DDC-05> AgentSkill"
+   }
+  ]
+ }
+}

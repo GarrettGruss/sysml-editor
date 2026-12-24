@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "FlowRequirementsAndBehaviour",
+  "sources": [
+    "logical/flows/behaviour-and-requirements.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "FlowRequirementsAndBehaviour::OpenFileOfRequirementFlow",
+      "x": 20,
+      "y": 20,
+      "w": 259,
+      "h": 278
+    },
+    {
+      "id": "n2",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentFlow",
+      "x": 319,
+      "y": 20,
+      "w": 254,
+      "h": 278
+    },
+    {
+      "id": "n3",
+      "ref": "FlowRequirementsAndBehaviour::CreateRequirementInDocumentSequence",
+      "x": 613,
+      "y": 20,
+      "w": 257,
+      "h": 186
+    },
+    {
+      "id": "n4",
+      "ref": "FlowRequirementsAndBehaviour::TraceRequirementFlow",
+      "x": 910,
+      "y": 20,
+      "w": 243,
+      "h": 310
+    },
+    {
+      "id": "n5",
+      "ref": "FlowRequirementsAndBehaviour::ReadVerificationMatrixFlow",
+      "x": 1193,
+      "y": 20,
+      "w": 243,
+      "h": 170
+    },
+    {
+      "id": "n6",
+      "ref": "FlowRequirementsAndBehaviour::ExportRequirementsMarkdownFlow",
+      "x": 20,
+      "y": 370,
+      "w": 251,
+      "h": 278
+    },
+    {
+      "id": "n7",
+      "ref": "FlowRequirementsAndBehaviour::EditStateMachineFromDiagramFlow",
+      "x": 311,
+      "y": 370,
+      "w": 239,
+      "h": 202
+    },
+    {
+      "id": "n8",
+      "ref": "FlowRequirementsAndBehaviour::EditActionFlowWithSwimlanesFlow",
+      "x": 590,
+      "y": 370,
+      "w": 257,
+      "h": 202
+    },
+    {
+      "id": "n9",
+      "ref": "FlowRequirementsAndBehaviour::EditSequenceDiagramFlow",
+      "x": 887,
+      "y": 370,
+      "w": 259,
+      "h": 278
+    }
+  ],
+  "edges": [],
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which flows are there for requirements and behaviour?\nThe flows of the requirements editor (create, trace, matrix, Markdown export, opening a linked file) and of the behaviour diagrams (state machine, action flow, sequence).",
+    "title": "Requirements and behaviour: flows"
+  }
+}

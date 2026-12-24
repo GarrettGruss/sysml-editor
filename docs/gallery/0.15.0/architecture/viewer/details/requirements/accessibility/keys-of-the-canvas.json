@@ -1,0 +1,273 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-03> KeyboardOperationOfTheDiagram"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-03> KeyboardOperationOfTheDiagram"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-04> KeysBelongToTheCanvas"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-04> KeysBelongToTheCanvas"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-05> NoKeyboardTrap"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-05> NoKeyboardTrap"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-06> ZoomAndFitKeys"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-06> ZoomAndFitKeys"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Every action on a diagram that is available by pointer SHALL be available by keyboard (2.1.1), except those that `docs/accessibility.md` lists as an exception.",
+  "kind": "requirement",
+  "name": "KeyboardOperationOfTheDiagram",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::KeyboardOperationOfTheDiagram",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Keys of the diagram that use no Ctrl, Cmd or Alt SHALL act only while the canvas has focus (2.1.4). A key that acts on the canvas SHALL NOT also run a VS Code command.",
+  "kind": "requirement",
+  "name": "KeysBelongToTheCanvas",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::KeysBelongToTheCanvas",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The user SHALL be able to leave the canvas with Tab and Shift+Tab (2.1.2).",
+  "kind": "requirement",
+  "name": "NoKeyboardTrap",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::NoKeyboardTrap",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Gestures"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "With the canvas focused, `+` SHALL zoom in, `-` SHALL zoom out, `0` SHALL fit the diagram and `1` SHALL show it at 100%.",
+  "kind": "requirement",
+  "name": "ZoomAndFitKeys",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::ZoomAndFitKeys",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Selection, move, resize, rubber band, lasso, connecting, aligning, arranging and helper lines: the pointer logic, without a DOM.",
+  "kind": "part def",
+  "name": "Gestures",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Gestures",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-05> NoKeyboardTrap"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+  "kind": "part def",
+  "name": "Keyboard",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Keyboard",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-03> KeyboardOperationOfTheDiagram"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-04> KeysBelongToTheCanvas"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-06> ZoomAndFitKeys"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-03> KeyboardOperationOfTheDiagram"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-04> KeysBelongToTheCanvas"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-05> NoKeyboardTrap"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-06> ZoomAndFitKeys"
+   }
+  ]
+ }
+}

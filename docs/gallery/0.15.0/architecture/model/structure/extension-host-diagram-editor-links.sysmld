@@ -1,0 +1,215 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "ExtensionHostStructure::ExtensionHost",
+  "sources": [
+    "logical/structure/extension-host.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ExtensionHostStructure::ExtensionHost",
+      "x": 20,
+      "y": 20,
+      "w": 827,
+      "h": 420
+    },
+    {
+      "id": "n2",
+      "ref": "ExtensionHostStructure::ExtensionHost::runtime",
+      "x": 602,
+      "y": 106,
+      "w": 123,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "ExtensionHostStructure::ExtensionHost::modelEditing",
+      "x": 105,
+      "y": 278,
+      "w": 182,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "ExtensionHostStructure::ExtensionHost::modelTree",
+      "x": 136,
+      "y": 192,
+      "w": 151,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "ExtensionHostStructure::ExtensionHost::requirementsEditor",
+      "x": 30,
+      "y": 364,
+      "w": 257,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "ExtensionHostStructure::ExtensionHost::dodafGenerator",
+      "x": 74,
+      "y": 106,
+      "w": 213,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "ExtensionHostStructure::ExtensionHost::diagramEditor",
+      "x": 602,
+      "y": 206,
+      "w": 195,
+      "h": 80,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e15",
+      "ref": "ExtensionHostStructure::ExtensionHost::diagramChangeForcing",
+      "source": "n3",
+      "target": "n7",
+      "points": [
+        {
+          "x": 307,
+          "y": 327
+        },
+        {
+          "x": 638,
+          "y": 327
+        },
+        {
+          "x": 638,
+          "y": 306
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "ref": "ExtensionHostStructure::ExtensionHost::treeDiagramExchange",
+      "source": "n4",
+      "target": "n7",
+      "points": [
+        {
+          "x": 307,
+          "y": 244
+        },
+        {
+          "x": 622,
+          "y": 244
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "ref": "ExtensionHostStructure::ExtensionHost::userQuestionsRequirementsEditor",
+      "source": "n5",
+      "target": "n7",
+      "points": [
+        {
+          "x": 307,
+          "y": 407
+        },
+        {
+          "x": 644,
+          "y": 407
+        },
+        {
+          "x": 644,
+          "y": 306
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "ref": "ExtensionHostStructure::ExtensionHost::userQuestionsModelEditing",
+      "source": "n3",
+      "target": "n7",
+      "points": [
+        {
+          "x": 216,
+          "y": 298
+        },
+        {
+          "x": 216,
+          "y": 266
+        },
+        {
+          "x": 622,
+          "y": 266
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "ref": "ExtensionHostStructure::ExtensionHost::dodafDiagramBuilding",
+      "source": "n6",
+      "target": "n7",
+      "points": [
+        {
+          "x": 284,
+          "y": 126
+        },
+        {
+          "x": 284,
+          "y": 110
+        },
+        {
+          "x": 764,
+          "y": 110
+        },
+        {
+          "x": 764,
+          "y": 226
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "ExtensionHostStructure::ExtensionHost::modelMirrorReadingModelTree",
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 307,
+          "y": 214
+        },
+        {
+          "x": 684,
+          "y": 214
+        },
+        {
+          "x": 684,
+          "y": 172
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "ExtensionHostStructure::ExtensionHost::modelMirrorReadingDodafGenerator",
+      "source": "n6",
+      "target": "n2",
+      "points": [
+        {
+          "x": 307,
+          "y": 141
+        },
+        {
+          "x": 622,
+          "y": 141
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How does the diagram editor work together with the tree, the editing operations and the generators?\n12 more interfaces between these parts are drawn in: Extension host: Start-up and the shared model; Extension host: Editing the model from the host.",
+    "title": "Extension host: The diagram editor and the other components"
+  }
+}

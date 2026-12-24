@@ -1,0 +1,488 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow",
+  "sources": [
+    "logical/flows/release-and-gallery.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1318,
+      "h": 1342
+    },
+    {
+      "id": "n10",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer::selectElement",
+      "x": 560,
+      "y": 678,
+      "w": 243,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer::workOutLevels",
+      "x": 555,
+      "y": 802,
+      "w": 253,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer::openInside",
+      "x": 551,
+      "y": 1048,
+      "w": 260,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::diagramWebview::drawDiagram",
+      "x": 991,
+      "y": 498,
+      "w": 239,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::diagramWebview::drawInsideDiagram",
+      "x": 982,
+      "y": 1053,
+      "w": 256,
+      "h": 116,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 197,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1243,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::insideCheck",
+      "x": 661,
+      "y": 968,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler::openLink",
+      "x": 140,
+      "y": 165,
+      "w": 236,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler::seeAndClickNode",
+      "x": 138,
+      "y": 678,
+      "w": 241,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler::openMark",
+      "x": 128,
+      "y": 815,
+      "w": 260,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::modeler::readInsideDiagram",
+      "x": 144,
+      "y": 1214,
+      "w": 229,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer::readAddress",
+      "x": 558,
+      "y": 152,
+      "w": 247,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer::loadCase",
+      "x": 557,
+      "y": 302,
+      "w": 248,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::webViewer::showDiagram",
+      "x": 554,
+      "y": 490,
+      "w": 255,
+      "h": 148,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.openLink"
+        ]
+      },
+      "source": "n15",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 227
+        },
+        {
+          "x": 160,
+          "y": 227
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow",
+        "kind": "succession",
+        "ends": [
+          "webViewer.workOutLevels",
+          "insideCheck"
+        ]
+      },
+      "source": "n11",
+      "target": "n2",
+      "points": [
+        {
+          "x": 701,
+          "y": 948
+        },
+        {
+          "x": 701,
+          "y": 988
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow",
+        "kind": "succession",
+        "ends": [
+          "insideCheck",
+          "webViewer.openInside"
+        ]
+      },
+      "source": "n2",
+      "target": "n12",
+      "points": [
+        {
+          "x": 721,
+          "y": 1008
+        },
+        {
+          "x": 740,
+          "y": 1008
+        },
+        {
+          "x": 740,
+          "y": 1068
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow",
+        "kind": "succession",
+        "ends": [
+          "insideCheck",
+          "done"
+        ]
+      },
+      "source": "n2",
+      "target": "n16",
+      "points": [
+        {
+          "x": 681,
+          "y": 1008
+        },
+        {
+          "x": 53,
+          "y": 1008
+        },
+        {
+          "x": 53,
+          "y": 1263
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::drawInsideRequest",
+      "source": "n12",
+      "target": "n14",
+      "points": [
+        {
+          "x": 831,
+          "y": 1131
+        },
+        {
+          "x": 1002,
+          "y": 1131
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::screenInside",
+      "source": "n14",
+      "target": "n6",
+      "points": [
+        {
+          "x": 1020,
+          "y": 1189
+        },
+        {
+          "x": 1020,
+          "y": 1252
+        },
+        {
+          "x": 393,
+          "y": 1252
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.readInsideDiagram",
+          "done"
+        ]
+      },
+      "source": "n6",
+      "target": "n16",
+      "points": [
+        {
+          "x": 164,
+          "y": 1276
+        },
+        {
+          "x": 66,
+          "y": 1276
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::openedLink",
+      "source": "n3",
+      "target": "n7",
+      "points": [
+        {
+          "x": 396,
+          "y": 227
+        },
+        {
+          "x": 578,
+          "y": 227
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow",
+        "kind": "succession",
+        "ends": [
+          "webViewer.readAddress",
+          "webViewer.loadCase"
+        ]
+      },
+      "source": "n7",
+      "target": "n8",
+      "points": [
+        {
+          "x": 701,
+          "y": 282
+        },
+        {
+          "x": 701,
+          "y": 322
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow",
+        "kind": "succession",
+        "ends": [
+          "webViewer.loadCase",
+          "webViewer.showDiagram"
+        ]
+      },
+      "source": "n8",
+      "target": "n9",
+      "points": [
+        {
+          "x": 701,
+          "y": 470
+        },
+        {
+          "x": 701,
+          "y": 510
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::drawRequest",
+      "source": "n9",
+      "target": "n13",
+      "points": [
+        {
+          "x": 829,
+          "y": 580
+        },
+        {
+          "x": 1011,
+          "y": 580
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::screenDiagram",
+      "source": "n13",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1131,
+          "y": 650
+        },
+        {
+          "x": 1131,
+          "y": 674
+        },
+        {
+          "x": 279,
+          "y": 674
+        },
+        {
+          "x": 279,
+          "y": 698
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::clickedNode",
+      "source": "n4",
+      "target": "n10",
+      "points": [
+        {
+          "x": 399,
+          "y": 740
+        },
+        {
+          "x": 580,
+          "y": 740
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::detailsShown",
+      "source": "n10",
+      "target": "n5",
+      "points": [
+        {
+          "x": 580,
+          "y": 764
+        },
+        {
+          "x": 428,
+          "y": 764
+        },
+        {
+          "x": 428,
+          "y": 852
+        },
+        {
+          "x": 408,
+          "y": 852
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowReleaseAndGallery::BrowseCaseInWebViewerFlow::markClicked",
+      "source": "n5",
+      "target": "n11",
+      "points": [
+        {
+          "x": 408,
+          "y": 885
+        },
+        {
+          "x": 575,
+          "y": 885
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "A reader opens a case of the gallery in the browser, looks at its diagrams, selects an element and opens the diagram inside it, without VS Code.",
+    "title": "Flow: Browse case in web viewer"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

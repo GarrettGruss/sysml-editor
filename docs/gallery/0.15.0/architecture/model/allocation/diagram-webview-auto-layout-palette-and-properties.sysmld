@@ -1,0 +1,347 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "DiagramWebviewStructure::DiagramWebview",
+  "sources": [
+    "logical/structure/diagram-webview.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "PhysicalModel::src_webview_diagram_marker",
+      "x": 468,
+      "y": 820,
+      "w": 195,
+      "h": 46
+    },
+    {
+      "id": "n11",
+      "ref": "PhysicalModel::src_webview_diagram_panels",
+      "x": 475,
+      "y": 496,
+      "w": 193,
+      "h": 46
+    },
+    {
+      "id": "n12",
+      "ref": "PhysicalModel::src_webview_diagram_path_strip",
+      "x": 475,
+      "y": 582,
+      "w": 213,
+      "h": 46
+    },
+    {
+      "id": "n13",
+      "ref": "PhysicalModel::src_webview_diagram_relations",
+      "x": 475,
+      "y": 668,
+      "w": 205,
+      "h": 46
+    },
+    {
+      "id": "n14",
+      "ref": "PhysicalModel::src_webview_diagram_route_edit",
+      "x": 474,
+      "y": 258,
+      "w": 213,
+      "h": 46
+    },
+    {
+      "id": "n15",
+      "ref": "PhysicalModel::src_webview_diagram_routing",
+      "x": 474,
+      "y": 344,
+      "w": 196,
+      "h": 46
+    },
+    {
+      "id": "n16",
+      "ref": "PhysicalModel::src_webview_diagram_svg",
+      "x": 468,
+      "y": 906,
+      "w": 175,
+      "h": 46
+    },
+    {
+      "id": "n17",
+      "ref": "PhysicalModel::src_webview_diagram_zoom_detail",
+      "x": 468,
+      "y": 734,
+      "w": 224,
+      "h": 46
+    },
+    {
+      "id": "n18",
+      "ref": "PhysicalModel::src_webview_diagram_keep_routes",
+      "x": 447,
+      "y": 106,
+      "w": 225,
+      "h": 46
+    },
+    {
+      "id": "n2",
+      "ref": "DiagramWebviewStructure::AutoLayout",
+      "x": 20,
+      "y": 79,
+      "w": 229,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "DiagramWebviewStructure::EdgeRouting",
+      "x": 20,
+      "y": 317,
+      "w": 256,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n4",
+      "ref": "DiagramWebviewStructure::PaletteAndProperties",
+      "x": 20,
+      "y": 555,
+      "w": 257,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n5",
+      "ref": "DiagramWebviewStructure::Renderer",
+      "x": 20,
+      "y": 793,
+      "w": 250,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n6",
+      "ref": "PhysicalModel::src_webview_diagram_geometry",
+      "x": 474,
+      "y": 430,
+      "w": 209,
+      "h": 46
+    },
+    {
+      "id": "n7",
+      "ref": "PhysicalModel::src_webview_diagram_layout_groups",
+      "x": 447,
+      "y": 20,
+      "w": 237,
+      "h": 46
+    },
+    {
+      "id": "n8",
+      "ref": "PhysicalModel::src_webview_diagram_layout_lines",
+      "x": 447,
+      "y": 192,
+      "w": 224,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n2:n18": {
+      "points": [
+        {
+          "x": 249,
+          "y": 129
+        },
+        {
+          "x": 447,
+          "y": 129
+        }
+      ]
+    },
+    "d:allocation:n2:n7": {
+      "points": [
+        {
+          "x": 135,
+          "y": 79
+        },
+        {
+          "x": 135,
+          "y": 43
+        },
+        {
+          "x": 447,
+          "y": 43
+        }
+      ]
+    },
+    "d:allocation:n2:n8": {
+      "points": [
+        {
+          "x": 135,
+          "y": 179
+        },
+        {
+          "x": 135,
+          "y": 215
+        },
+        {
+          "x": 447,
+          "y": 215
+        }
+      ]
+    },
+    "d:allocation:n3:n14": {
+      "points": [
+        {
+          "x": 148,
+          "y": 317
+        },
+        {
+          "x": 148,
+          "y": 281
+        },
+        {
+          "x": 474,
+          "y": 281
+        }
+      ]
+    },
+    "d:allocation:n3:n15": {
+      "points": [
+        {
+          "x": 276,
+          "y": 367
+        },
+        {
+          "x": 474,
+          "y": 367
+        }
+      ]
+    },
+    "d:allocation:n3:n6": {
+      "points": [
+        {
+          "x": 148,
+          "y": 417
+        },
+        {
+          "x": 148,
+          "y": 453
+        },
+        {
+          "x": 474,
+          "y": 453
+        }
+      ]
+    },
+    "d:allocation:n4:n11": {
+      "points": [
+        {
+          "x": 149,
+          "y": 555
+        },
+        {
+          "x": 149,
+          "y": 519
+        },
+        {
+          "x": 475,
+          "y": 519
+        }
+      ]
+    },
+    "d:allocation:n4:n12": {
+      "points": [
+        {
+          "x": 277,
+          "y": 605
+        },
+        {
+          "x": 475,
+          "y": 605
+        }
+      ]
+    },
+    "d:allocation:n4:n13": {
+      "points": [
+        {
+          "x": 149,
+          "y": 655
+        },
+        {
+          "x": 149,
+          "y": 691
+        },
+        {
+          "x": 475,
+          "y": 691
+        }
+      ]
+    },
+    "d:allocation:n5:n10": {
+      "points": [
+        {
+          "x": 270,
+          "y": 843
+        },
+        {
+          "x": 468,
+          "y": 843
+        }
+      ]
+    },
+    "d:allocation:n5:n16": {
+      "points": [
+        {
+          "x": 145,
+          "y": 893
+        },
+        {
+          "x": 145,
+          "y": 929
+        },
+        {
+          "x": 468,
+          "y": 929
+        }
+      ]
+    },
+    "d:allocation:n5:n17": {
+      "points": [
+        {
+          "x": 145,
+          "y": 793
+        },
+        {
+          "x": 145,
+          "y": 757
+        },
+        {
+          "x": 468,
+          "y": 757
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Diagram webview own?\nAuto layout owns 12 modules; the 3 with most entry points are shown, 9 more are in src/webview/diagram (9).\nEdge routing owns 14 modules; the 3 with most entry points are shown, 11 more are in src/webview/diagram (11).\nRenderer owns 14 modules; the 3 with most entry points are shown, 11 more are in src/webview/diagram (11).\nPalette and properties owns 4 modules; the 3 with most entry points are shown, 1 more are in src/webview/diagram (1).",
+    "title": "Code ownership: Diagram webview: Auto layout, Edge routing, Renderer and Palette and properties"
+  }
+}

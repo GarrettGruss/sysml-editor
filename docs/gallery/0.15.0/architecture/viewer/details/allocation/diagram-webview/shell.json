@@ -1,0 +1,156 @@
+{
+ "d:allocation:n2:n5": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PageEntry"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_diagram_main"
+   }
+  ]
+ },
+ "d:allocation:n3:n4": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "WebviewSupport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_ui_gestures"
+   }
+  ]
+ },
+ "d:allocation:n3:n6": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "WebviewSupport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_shared_announce"
+   }
+  ]
+ },
+ "d:allocation:n3:n7": {
+  "kind": "allocation",
+  "name": "«allocate»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "WebviewSupport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "src_webview_shared_highlight"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The entry point of the diagram bundle: receives messages from the host, owns the page state, lays out on request, shows the toolbar and posts intents back.",
+  "kind": "part def",
+  "name": "PageEntry",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::PageEntry",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_diagram_main"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "Helpers shared by the web pages: the screen-reader live region, the tutor highlight overlay and the test gesture types.",
+  "kind": "part def",
+  "name": "WebviewSupport",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::WebviewSupport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_ui_gestures"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_shared_announce"
+   },
+   {
+    "direction": "out",
+    "kind": "allocation",
+    "other": "src_webview_shared_highlight"
+   }
+  ]
+ },
+ "n4": {
+  "kind": "part",
+  "name": "src_ui_gestures",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_ui_gestures",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "WebviewSupport"
+   }
+  ]
+ },
+ "n5": {
+  "kind": "part",
+  "name": "src_webview_diagram_main",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_diagram_main",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "PageEntry"
+   }
+  ]
+ },
+ "n6": {
+  "kind": "part",
+  "name": "src_webview_shared_announce",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_shared_announce",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "WebviewSupport"
+   }
+  ]
+ },
+ "n7": {
+  "kind": "part",
+  "name": "src_webview_shared_highlight",
+  "owner": "PhysicalModel",
+  "qualifiedName": "PhysicalModel::src_webview_shared_highlight",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "allocation",
+    "other": "WebviewSupport"
+   }
+  ]
+ }
+}

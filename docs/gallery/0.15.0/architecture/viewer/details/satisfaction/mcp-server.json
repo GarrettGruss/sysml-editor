@@ -1,0 +1,247 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "McpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<AGI> AgentIntegrationCapability"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "McpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC> ArchitectureConstraintsCapability"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "McpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ARC> ArchitectureConstraintsCapability"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "McpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DED> DiagramEditorCapability"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "McpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<DDC> DodafDocumentCapability"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "McpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<TFA> TextFirstAuthoringCapability"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "McpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<PLN> PlanningCapability"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Gives AI agents and other clients the model tools: the MCP server hosted in the extension, the Node bridge and the sysml mcp command an agent starts, the TypeScript tool layer for the editor's UI, the guides agents read and the integration with VS Code's agent features.",
+  "kind": "part def",
+  "name": "McpServer",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::McpServer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<AGI> AgentIntegrationCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC> ArchitectureConstraintsCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ARC> ArchitectureConstraintsCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DDC> DodafDocumentCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<DED> DiagramEditorCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<PLN> PlanningCapability"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<TFA> TextFirstAuthoringCapability"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI.",
+  "kind": "requirement",
+  "name": "AgentIntegrationCapability",
+  "owner": "ReqAgentIntegration",
+  "qualifiedName": "ReqAgentIntegration::AgentIntegrationCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "McpServer"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.",
+  "kind": "requirement",
+  "name": "ArchitectureConstraintsCapability",
+  "owner": "ReqArchitectureConstraints",
+  "qualifiedName": "ReqArchitectureConstraints::ArchitectureConstraintsCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "McpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "McpServer"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.",
+  "kind": "requirement",
+  "name": "DiagramEditorCapability",
+  "owner": "ReqDiagramEditor",
+  "qualifiedName": "ReqDiagramEditor::DiagramEditorCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "McpServer"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Generation of the DoDAF 2.02 architecture description document from the model.",
+  "kind": "requirement",
+  "name": "DodafDocumentCapability",
+  "owner": "ReqDodafDocument",
+  "qualifiedName": "ReqDodafDocument::DodafDocumentCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "McpServer"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "How agents write new model content as SysML text and verify it with `sysml check` and `sysml apply`, with the tools kept for refactors.",
+  "kind": "requirement",
+  "name": "TextFirstAuthoringCapability",
+  "owner": "ReqTextFirstAuthoring",
+  "qualifiedName": "ReqTextFirstAuthoring::TextFirstAuthoringCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "McpServer"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.",
+  "kind": "requirement",
+  "name": "PlanningCapability",
+  "owner": "ReqPlanning",
+  "qualifiedName": "ReqPlanning::PlanningCapability",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "McpServer"
+   }
+  ]
+ }
+}

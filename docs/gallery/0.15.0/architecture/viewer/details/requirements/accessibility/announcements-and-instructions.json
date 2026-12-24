@@ -1,0 +1,484 @@
+{
+ "e23": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-17> AnnounceTheSelection"
+   }
+  ]
+ },
+ "e24": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "WebviewSupport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-17> AnnounceTheSelection"
+   }
+  ]
+ },
+ "e25": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "WebviewSupport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-18> AnnounceResultsAndRefusals"
+   }
+  ]
+ },
+ "e26": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-18> AnnounceResultsAndRefusals"
+   }
+  ]
+ },
+ "e27": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Renderer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-19> InstructionsOnTheCanvas"
+   }
+  ]
+ },
+ "e28": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-19> InstructionsOnTheCanvas"
+   }
+  ]
+ },
+ "e29": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "WebviewSupport"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-20> TutorCallout"
+   }
+  ]
+ },
+ "e30": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "EditorUiDriver"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-21> LastAnnouncementForAgents"
+   }
+  ]
+ },
+ "e31": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-21> LastAnnouncementForAgents"
+   }
+  ]
+ },
+ "e38": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PageEntry"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-36> LoadingMessage"
+   }
+  ]
+ },
+ "e39": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PageEntry"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-37> EmptyMessage"
+   }
+  ]
+ },
+ "e40": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-38> KeyboardShortcutList"
+   }
+  ]
+ },
+ "e41": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "Activation"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-38> KeyboardShortcutList"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The key map, the keyboard modes that replace dragging, find in diagram, the context menu, the list of shortcuts, the inline name input and the announcements of the selection.",
+  "kind": "part def",
+  "name": "Keyboard",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Keyboard",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-17> AnnounceTheSelection"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-19> InstructionsOnTheCanvas"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-38> KeyboardShortcutList"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "The entry point of the diagram bundle: receives messages from the host, owns the page state, lays out on request, shows the toolbar and posts intents back.",
+  "kind": "part def",
+  "name": "PageEntry",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::PageEntry",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-36> LoadingMessage"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-37> EmptyMessage"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+  "kind": "part def",
+  "name": "Renderer",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::Renderer",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-19> InstructionsOnTheCanvas"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "Helpers shared by the web pages: the screen-reader live region, the tutor highlight overlay and the test gesture types.",
+  "kind": "part def",
+  "name": "WebviewSupport",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::WebviewSupport",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-17> AnnounceTheSelection"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-18> AnnounceResultsAndRefusals"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-20> TutorCallout"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+  "kind": "part def",
+  "name": "DiagramViewModel",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-18> AnnounceResultsAndRefusals"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "The entry point: creates every service, registers commands, views, editors and walkthroughs, wires the views to each other, runs the commands of the Model view and carries the manifest of contributions (commands, settings, views, menus, keybindings) with the TextMate grammars and the language configuration for .sysml and .kerml.",
+  "kind": "part def",
+  "name": "Activation",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::Activation",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-38> KeyboardShortcutList"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "The tool layer in TypeScript: the tool list built from the contract file, the check of every input against its schema, the UI-control tools (run a command, answer prompts, read the UI state, screenshots, highlights) and the reader of what the user selected.",
+  "kind": "part def",
+  "name": "AgentTools",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::AgentTools",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-21> LastAnnouncementForAgents"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "Runs the commands and gestures of the UI tools in the editor behind the gate and writes the audit line. It also owns command-events.ts, through which the commands of eight leaves of the extension are registered so that wait-for-user can see what the user did; a command registered with VS Code directly would be invisible to the tutor.",
+  "kind": "part def",
+  "name": "EditorUiDriver",
+  "owner": "McpServerStructure",
+  "qualifiedName": "McpServerStructure::EditorUiDriver",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-21> LastAnnouncementForAgents"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "When the selection changes in a webview that has focus, the webview SHALL announce the kind and name of the item, its position in the order and, for a node, its number of lines, without moving focus (4.1.3).",
+  "kind": "requirement",
+  "name": "AnnounceTheSelection",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::AnnounceTheSelection",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "WebviewSupport"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The result of an edit, a refusal with its reason and every notice shown in a webview SHALL be announced without moving focus (4.1.3).",
+  "kind": "requirement",
+  "name": "AnnounceResultsAndRefusals",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::AnnounceResultsAndRefusals",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "WebviewSupport"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The accessible description of the canvas SHALL name the main keys and how to open the full list.",
+  "kind": "requirement",
+  "name": "InstructionsOnTheCanvas",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::InstructionsOnTheCanvas",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Keyboard"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Renderer"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The tutor callout SHALL have an accessible name and its text SHALL be announced when it appears.",
+  "kind": "requirement",
+  "name": "TutorCallout",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::TutorCallout",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "WebviewSupport"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "`sysml_ui_state` SHALL report the last announcement of each open webview.",
+  "kind": "requirement",
+  "name": "LastAnnouncementForAgents",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::LastAnnouncementForAgents",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "AgentTools"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "EditorUiDriver"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "A diagram whose first drawing takes longer than 160 ms (TBR) SHALL show \"Laying out…\" until it is drawn.",
+  "kind": "requirement",
+  "name": "LoadingMessage",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::LoadingMessage",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PageEntry"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "A diagram without nodes SHALL say how to add elements.",
+  "kind": "requirement",
+  "name": "EmptyMessage",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::EmptyMessage",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PageEntry"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The command \"Diagram: Keyboard Shortcuts\" and the key `?` SHALL show the keys of the diagram editor. A page in `docs/`, linked from the walkthrough, SHALL list the same keys.",
+  "kind": "requirement",
+  "name": "KeyboardShortcutList",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::KeyboardShortcutList",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Activation"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "Keyboard"
+   }
+  ]
+ }
+}

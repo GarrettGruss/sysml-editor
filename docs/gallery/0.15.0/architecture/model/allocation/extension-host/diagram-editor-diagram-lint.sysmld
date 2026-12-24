@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "kind": "general",
+  "root": "ExtensionHostDiagramStructure::DiagramEditor",
+  "sources": [
+    "logical/structure/extension-host-diagram.sysml",
+    "physical/model.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n2",
+      "ref": "ExtensionHostDiagramStructure::DiagramLint",
+      "x": 20,
+      "y": 79,
+      "w": 238,
+      "h": 100,
+      "style": {
+        "hiddenCompartments": [
+          "performs",
+          "ports"
+        ]
+      }
+    },
+    {
+      "id": "n3",
+      "ref": "PhysicalModel::src_diagnostics_diagram_publisher",
+      "x": 456,
+      "y": 106,
+      "w": 226,
+      "h": 46
+    },
+    {
+      "id": "n4",
+      "ref": "PhysicalModel::src_diagnostics_lint_plan",
+      "x": 456,
+      "y": 192,
+      "w": 168,
+      "h": 46
+    },
+    {
+      "id": "n5",
+      "ref": "PhysicalModel::src_diagram_lint",
+      "x": 456,
+      "y": 20,
+      "w": 117,
+      "h": 46
+    }
+  ],
+  "edges": [],
+  "derivedEdges": {
+    "d:allocation:n2:n3": {
+      "points": [
+        {
+          "x": 258,
+          "y": 129
+        },
+        {
+          "x": 456,
+          "y": 129
+        }
+      ]
+    },
+    "d:allocation:n2:n4": {
+      "points": [
+        {
+          "x": 139,
+          "y": 179
+        },
+        {
+          "x": 139,
+          "y": 215
+        },
+        {
+          "x": 456,
+          "y": 215
+        }
+      ]
+    },
+    "d:allocation:n2:n5": {
+      "points": [
+        {
+          "x": 139,
+          "y": 79
+        },
+        {
+          "x": 139,
+          "y": 43
+        },
+        {
+          "x": 456,
+          "y": 43
+        }
+      ]
+    }
+  },
+  "frame": {
+    "kind": "bdd",
+    "legend": "Which code does each leaf of Diagram editor own?",
+    "title": "Code ownership: Diagram editor: Diagram lint"
+  }
+}

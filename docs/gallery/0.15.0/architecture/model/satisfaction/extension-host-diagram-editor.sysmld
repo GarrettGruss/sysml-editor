@@ -1,0 +1,209 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ExtensionHostStructure::ExtensionHost",
+  "sources": [
+    "logical/requirements/accessibility.sysml",
+    "logical/requirements/diagram-editor.sysml",
+    "logical/requirements/diagram-files.sysml",
+    "logical/requirements/diagram-layout.sysml",
+    "logical/requirements/diagram-swimlanes.sysml",
+    "logical/structure/extension-host.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "ExtensionHostStructure::ExtensionHost",
+      "x": 20,
+      "y": 45,
+      "w": 256,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqAccessibility::AccessibilityCapability",
+      "x": 468,
+      "y": 424,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability",
+      "x": 468,
+      "y": 564,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqDiagramFiles::DiagramFilesCapability",
+      "x": 468,
+      "y": 20,
+      "w": 254,
+      "h": 84
+    },
+    {
+      "id": "n5",
+      "ref": "ReqDiagramLayout::DiagramLayoutCapability",
+      "x": 468,
+      "y": 144,
+      "w": 250,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqDiagramSwimlanes::DiagramSwimlanesCapability",
+      "x": 468,
+      "y": 284,
+      "w": 254,
+      "h": 100
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "ReqAccessibility",
+        "kind": "satisfy",
+        "ends": [
+          "AccessibilityCapability",
+          "ExtensionHostStructure::ExtensionHost"
+        ]
+      },
+      "source": "n1",
+      "target": "n2",
+      "points": [
+        {
+          "x": 260,
+          "y": 145
+        },
+        {
+          "x": 260,
+          "y": 474
+        },
+        {
+          "x": 468,
+          "y": 474
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability",
+          "ExtensionHostStructure::ExtensionHost"
+        ]
+      },
+      "source": "n1",
+      "target": "n3",
+      "points": [
+        {
+          "x": 148,
+          "y": 145
+        },
+        {
+          "x": 148,
+          "y": 614
+        },
+        {
+          "x": 468,
+          "y": 614
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "ReqDiagramFiles",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramFilesCapability",
+          "ExtensionHostStructure::ExtensionHost"
+        ]
+      },
+      "source": "n1",
+      "target": "n4",
+      "points": [
+        {
+          "x": 276,
+          "y": 70
+        },
+        {
+          "x": 468,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "ReqDiagramLayout",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramLayoutCapability",
+          "ExtensionHostStructure::ExtensionHost"
+        ]
+      },
+      "source": "n1",
+      "target": "n5",
+      "points": [
+        {
+          "x": 276,
+          "y": 104
+        },
+        {
+          "x": 322,
+          "y": 104
+        },
+        {
+          "x": 322,
+          "y": 194
+        },
+        {
+          "x": 468,
+          "y": 194
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "ReqDiagramSwimlanes",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramSwimlanesCapability",
+          "ExtensionHostStructure::ExtensionHost"
+        ]
+      },
+      "source": "n1",
+      "target": "n6",
+      "points": [
+        {
+          "x": 276,
+          "y": 129
+        },
+        {
+          "x": 312,
+          "y": 129
+        },
+        {
+          "x": 312,
+          "y": 334
+        },
+        {
+          "x": 468,
+          "y": 334
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "Which capabilities does Extension host serve in the area diagram editor?\nExtension host also helps to satisfy Planning, Project manifest through its leaves (see their requirement views).",
+    "title": "Extension host: the capabilities it serves (diagram editor)"
+  }
+}

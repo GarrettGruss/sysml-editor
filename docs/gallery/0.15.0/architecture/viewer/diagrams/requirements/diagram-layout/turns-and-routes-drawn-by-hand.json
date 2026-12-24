@@ -1,0 +1,288 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e12",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 367
+    },
+    {
+     "x": 468,
+     "y": 367
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e13",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 490
+    },
+    {
+     "x": 597,
+     "y": 490
+    },
+    {
+     "x": 597,
+     "y": 433
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "satisfy",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e14",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 316
+    },
+    {
+     "x": 597,
+     "y": 316
+    },
+    {
+     "x": 597,
+     "y": 260
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e15",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 70
+    },
+    {
+     "x": 597,
+     "y": 70
+    },
+    {
+     "x": 597,
+     "y": 160
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "satisfy",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "satisfy",
+   "id": "e16",
+   "label": "«satisfy»",
+   "points": [
+    {
+     "x": 276,
+     "y": 210
+    },
+    {
+     "x": 468,
+     "y": 210
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "satisfy",
+   "target": "n3"
+  }
+ ],
+ "frame": {
+  "kind": "req",
+  "legend": "What is required about turns and routes drawn by hand (diagram layout), and which parts do it?\nDLY: The goal is 80% less agent effort on layout.  The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.",
+  "title": "Diagram layout: turns and routes drawn by hand"
+ },
+ "kind": "requirements",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "After a layout, each line that the layout engine drew SHALL be compared with routes of fewer turns, with every side of its two nodes and several places along each side. The route with fewer turns SHALL replace it when it is no worse in the router's first six goals, adds no crossing, does not run through the space inside a self loop, ends at least 18 px from another end on the same side of a node (the distance below which the drawing spreads ends), runs no nearer than 8 px beside another line (16 px beside a line between the same two nodes, TBR), and keeps its 16 px at both ends. Labels are placed after the lines: no more labels than before SHALL touch another line, the label of a self loop SHALL stay beside its loop, and a route that breaks this SHALL be given up. A tree of lines that share a stem, a self loop and an end that is fixed (a port, a pin, a lifeline, a row of the parts compartment) SHALL stay as they are. A diagram of more than 120 lines (TBR) SHALL keep the lines of the layout engine. Of two layouts that meet the bar with about the same crossings, the one with clearly fewer turns SHALL win (4 turns and a fifth, TBR), and fewer crossings SHALL win unless they cost more than 4 turns each (TBR). The router SHALL also compare a first route that has no fault with routes of fewer bends.",
+   "geometry": {
+    "h": 100,
+    "w": 257,
+    "x": 468,
+    "y": 333
+   },
+   "id": "n2",
+   "keyword": "«requirement»",
+   "label": "<DLY-21> FewerTurnsInLaidOutLines",
+   "props": {
+    "documentation": "After a layout, each line that the layout engine drew SHALL be compared with routes of fewer turns, with every side of its two nodes and several places along each side. The route with fewer turns SHALL replace it when it is no worse in the router's first six goals, adds no crossing, does not run through the space inside a self loop, ends at least 18 px from another end on the same side of a node (the distance below which the drawing spreads ends), runs no nearer than 8 px beside another line (16 px beside a line between the same two nodes, TBR), and keeps its 16 px at both ends. Labels are placed after the lines: no more labels than before SHALL touch another line, the label of a self loop SHALL stay beside its loop, and a route that breaks this SHALL be given up. A tree of lines that share a stem, a self loop and an end that is fixed (a port, a pin, a lifeline, a row of the parts compartment) SHALL stay as they are. A diagram of more than 120 lines (TBR) SHALL keep the lines of the layout engine. Of two layouts that meet the bar with about the same crossings, the one with clearly fewer turns SHALL win (4 turns and a fifth, TBR), and fewer crossings SHALL win unless they cost more than 4 turns each (TBR). The router SHALL also compare a first route that has no fault with routes of fewer bends.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "FewerTurnsInLaidOutLines",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::FewerTurnsInLaidOutLines",
+    "shortName": "DLY-21"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "A line whose route the user drew by hand (a dragged segment, an added or moved bend, an end point moved to another place, or the same by a gesture of an agent) SHALL carry a mark in the diagram file, optional, so that older files stay valid and the released v0.14.0 opens a file with it. Auto layout, the layout and build tools, the line that follows a moved node, commands that only align or size nodes, and a drag that is cancelled or changes nothing SHALL NOT set the mark. Auto layout SHALL place the nodes as if no line were marked and SHALL take each marked route along to the new places of its two nodes: it leaves and enters on the same sides, with as many bends in the same order, and its legs keep their relation to the nodes. The line SHALL keep its route and its mark when the result meets the rules of the router (ends on the borders, through no node, setback, distance to nodes and parallel lines, no loop over itself), no worse than the user drew it; otherwise the layout SHALL draw the line again and take the mark away. Automatic lines SHALL keep their rules beside the kept lines, which they may cross. The same SHALL hold for the layout of a selection or a group, also for marked lines that join it to the rest. The message after a layout, the answer of `sysml_layout_diagram` and the note of `sysml_build_diagrams` SHALL say how many lines were kept and how many were drawn again, and when the kept lines bring more crossings or other problems, how many. Reset Route on a line SHALL remove its route and its mark; Undo SHALL give both back.",
+   "geometry": {
+    "h": 100,
+    "w": 258,
+    "x": 468,
+    "y": 160
+   },
+   "id": "n3",
+   "keyword": "«requirement»",
+   "label": "<DLY-22> RoutesDrawnByHandStay",
+   "props": {
+    "documentation": "A line whose route the user drew by hand (a dragged segment, an added or moved bend, an end point moved to another place, or the same by a gesture of an agent) SHALL carry a mark in the diagram file, optional, so that older files stay valid and the released v0.14.0 opens a file with it. Auto layout, the layout and build tools, the line that follows a moved node, commands that only align or size nodes, and a drag that is cancelled or changes nothing SHALL NOT set the mark. Auto layout SHALL place the nodes as if no line were marked and SHALL take each marked route along to the new places of its two nodes: it leaves and enters on the same sides, with as many bends in the same order, and its legs keep their relation to the nodes. The line SHALL keep its route and its mark when the result meets the rules of the router (ends on the borders, through no node, setback, distance to nodes and parallel lines, no loop over itself), no worse than the user drew it; otherwise the layout SHALL draw the line again and take the mark away. Automatic lines SHALL keep their rules beside the kept lines, which they may cross. The same SHALL hold for the layout of a selection or a group, also for marked lines that join it to the rest. The message after a layout, the answer of `sysml_layout_diagram` and the note of `sysml_build_diagrams` SHALL say how many lines were kept and how many were drawn again, and when the kept lines bring more crossings or other problems, how many. Reset Route on a line SHALL remove its route and its mark; Undo SHALL give both back.",
+    "isUsage": true,
+    "kind": "requirement",
+    "name": "RoutesDrawnByHandStay",
+    "qualifiedName": "ReqDiagramLayout::DiagramLayoutCapability::RoutesDrawnByHandStay",
+    "shortName": "DLY-22"
+   },
+   "resolved": true,
+   "shape": "requirement"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+   "geometry": {
+    "h": 100,
+    "w": 229,
+    "x": 47,
+    "y": 300
+   },
+   "id": "n4",
+   "keyword": "«part def»",
+   "label": "AutoLayout",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Lays nodes out level by level with ELK, keeps stored positions, arranges layout groups by strategy, chooses among candidate layouts by the readability bar, arranges only a selection, and places sequence views.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "AutoLayout",
+    "qualifiedName": "DiagramWebviewStructure::AutoLayout"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+   "geometry": {
+    "h": 100,
+    "w": 256,
+    "x": 20,
+    "y": 440
+   },
+   "id": "n5",
+   "keyword": "«part def»",
+   "label": "EdgeRouting",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "Computes orthogonal routes, the places where lines may end, label positions, self-loops and line crossings, edits a route by hand, and measures the readability of the drawn lines.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "EdgeRouting",
+    "qualifiedName": "DiagramWebviewStructure::EdgeRouting"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+   "geometry": {
+    "h": 100,
+    "w": 250,
+    "x": 26,
+    "y": 20
+   },
+   "id": "n6",
+   "keyword": "«part def»",
+   "label": "Renderer",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The canvas class and the drawing code: draws the diagram as SVG for the live view and for export (node shapes, lines, swimlanes, group outlines, legend, markers), wires pointer, key and menu events to the logic of the other leaves, and pans, zooms, focuses and shows less detail when zoomed out.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "Renderer",
+    "qualifiedName": "DiagramWebviewStructure::Renderer"
+   },
+   "resolved": true,
+   "shape": "definition"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The diagram service for the agent tools in the open editor: the diagram tools that need the open editor (writes, images, the editor context), the render queue, the image size cap, the descriptions of diagrams and the build steps.",
+   "geometry": {
+    "h": 100,
+    "w": 253,
+    "x": 23,
+    "y": 160
+   },
+   "id": "n7",
+   "keyword": "«part def»",
+   "label": "DiagramAgentService",
+   "nest": {
+    "family": "part",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The diagram service for the agent tools in the open editor: the diagram tools that need the open editor (writes, images, the editor context), the render queue, the image size cap, the descriptions of diagrams and the build steps.",
+    "isUsage": false,
+    "kind": "part def",
+    "name": "DiagramAgentService",
+    "qualifiedName": "ExtensionHostDiagramStructure::DiagramAgentService"
+   },
+   "resolved": true,
+   "shape": "definition"
+  }
+ ],
+ "root": "ReqDiagramLayout::DiagramLayoutCapability"
+}

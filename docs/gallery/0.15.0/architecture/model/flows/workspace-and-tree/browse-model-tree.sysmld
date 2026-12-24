@@ -1,0 +1,365 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowWorkspaceAndTree::BrowseModelTreeFlow",
+  "sources": [
+    "logical/flows/workspace-and-tree.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1769,
+      "h": 688
+    },
+    {
+      "id": "n10",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow::core::readFiles",
+      "x": 1431,
+      "y": 163,
+      "w": 248,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow::core::describeElements",
+      "x": 1416,
+      "y": 356,
+      "w": 277,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::BrowseModelTreeFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 216,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::BrowseModelTreeFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 565,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow::modeler::openFolder",
+      "x": 137,
+      "y": 192,
+      "w": 235,
+      "h": 68,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow::modeler::seeTree",
+      "x": 132,
+      "y": 528,
+      "w": 245,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow::host::startServer",
+      "x": 520,
+      "y": 152,
+      "w": 255,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow::host::copyModel",
+      "x": 521,
+      "y": 343,
+      "w": 253,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow::host::drawTree",
+      "x": 518,
+      "y": 515,
+      "w": 259,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow::server::indexFolders",
+      "x": 982,
+      "y": 152,
+      "w": 260,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow::server::takeDocumentsRequest",
+      "x": 950,
+      "y": 340,
+      "w": 324,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow::server::sendDocuments",
+      "x": 971,
+      "y": 512,
+      "w": 281,
+      "h": 132,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.openFolder"
+        ]
+      },
+      "source": "n12",
+      "target": "n2",
+      "points": [
+        {
+          "x": 63,
+          "y": 246
+        },
+        {
+          "x": 157,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow::documents",
+      "source": "n9",
+      "target": "n6",
+      "points": [
+        {
+          "x": 991,
+          "y": 598
+        },
+        {
+          "x": 797,
+          "y": 598
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow::modelView",
+      "source": "n6",
+      "target": "n3",
+      "points": [
+        {
+          "x": 538,
+          "y": 598
+        },
+        {
+          "x": 397,
+          "y": 598
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeTree",
+          "done"
+        ]
+      },
+      "source": "n3",
+      "target": "n13",
+      "points": [
+        {
+          "x": 152,
+          "y": 598
+        },
+        {
+          "x": 66,
+          "y": 598
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow::workspaceFolder",
+      "source": "n2",
+      "target": "n4",
+      "points": [
+        {
+          "x": 392,
+          "y": 246
+        },
+        {
+          "x": 540,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow::initialize",
+      "source": "n4",
+      "target": "n7",
+      "points": [
+        {
+          "x": 795,
+          "y": 246
+        },
+        {
+          "x": 1002,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow::filesToRead",
+      "source": "n7",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1262,
+          "y": 246
+        },
+        {
+          "x": 1451,
+          "y": 246
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowWorkspaceAndTree::BrowseModelTreeFlow",
+        "kind": "succession",
+        "ends": [
+          "host.startServer",
+          "host.copyModel"
+        ]
+      },
+      "source": "n4",
+      "target": "n5",
+      "points": [
+        {
+          "x": 667.5,
+          "y": 320
+        },
+        {
+          "x": 667.5,
+          "y": 363
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow::documentsRequest",
+      "source": "n5",
+      "target": "n8",
+      "points": [
+        {
+          "x": 794,
+          "y": 426
+        },
+        {
+          "x": 970,
+          "y": 426
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow::indexedFiles",
+      "source": "n10",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1451,
+          "y": 293
+        },
+        {
+          "x": 1278,
+          "y": 293
+        },
+        {
+          "x": 1278,
+          "y": 360
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow::elementsRequest",
+      "source": "n8",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1294,
+          "y": 426
+        },
+        {
+          "x": 1436,
+          "y": 426
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "ref": "FlowWorkspaceAndTree::BrowseModelTreeFlow::elements",
+      "source": "n11",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1575,
+          "y": 476
+        },
+        {
+          "x": 1575,
+          "y": 598
+        },
+        {
+          "x": 1272,
+          "y": 598
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler opens a folder with SysML files and sees its model as a tree in the Model view, ready to open, search and edit.",
+    "title": "Flow: Browse model tree"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

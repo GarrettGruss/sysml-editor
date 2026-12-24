@@ -1,0 +1,977 @@
+{
+ "descriptions": true,
+ "edges": [
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e1",
+   "points": [
+    {
+     "x": 63,
+     "y": 246
+    },
+    {
+     "x": 148,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n12",
+   "style": "succession",
+   "target": "n3"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e10",
+   "label": "candidates : CoreResult",
+   "points": [
+    {
+     "x": 1450,
+     "y": 688
+    },
+    {
+     "x": 1450,
+     "y": 802
+    },
+    {
+     "x": 1198,
+     "y": 802
+    }
+   ],
+   "resolved": true,
+   "source": "n11",
+   "style": "succession-flow",
+   "target": "n9"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e11",
+   "label": "hoverAnswer : LspReply",
+   "points": [
+    {
+     "x": 950,
+     "y": 622
+    },
+    {
+     "x": 663,
+     "y": 622
+    },
+    {
+     "x": 663,
+     "y": 736
+    }
+   ],
+   "resolved": true,
+   "source": "n8",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e12",
+   "label": "completionAnswer : LspReply",
+   "points": [
+    {
+     "x": 950,
+     "y": 802
+    },
+    {
+     "x": 791,
+     "y": 802
+    }
+   ],
+   "resolved": true,
+   "source": "n9",
+   "style": "succession-flow",
+   "target": "n6"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e13",
+   "label": "hoverOrList : ScreenUpdate",
+   "points": [
+    {
+     "x": 535,
+     "y": 802
+    },
+    {
+     "x": 403,
+     "y": 802
+    }
+   ],
+   "resolved": true,
+   "source": "n6",
+   "style": "succession-flow",
+   "target": "n4"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e14",
+   "points": [
+    {
+     "x": 148,
+     "y": 802
+    },
+    {
+     "x": 66,
+     "y": 802
+    }
+   ],
+   "resolved": true,
+   "source": "n4",
+   "style": "succession",
+   "target": "n13"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e2",
+   "label": "position : UserAction",
+   "points": [
+    {
+     "x": 403,
+     "y": 246
+    },
+    {
+     "x": 549,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n3",
+   "style": "succession-flow",
+   "target": "n5"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e3",
+   "label": "request : LspMessage",
+   "points": [
+    {
+     "x": 777,
+     "y": 246
+    },
+    {
+     "x": 947,
+     "y": 246
+    }
+   ],
+   "resolved": true,
+   "source": "n5",
+   "style": "succession-flow",
+   "target": "n7"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e4",
+   "points": [
+    {
+     "x": 1074,
+     "y": 320
+    },
+    {
+     "x": 1074,
+     "y": 414
+    }
+   ],
+   "resolved": true,
+   "source": "n7",
+   "style": "succession",
+   "target": "n2"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e5",
+   "label": "[isHover]",
+   "points": [
+    {
+     "x": 1094,
+     "y": 434
+    },
+    {
+     "x": 1327,
+     "y": 434
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n10"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession",
+   "id": "e6",
+   "label": "[else]",
+   "points": [
+    {
+     "x": 1054,
+     "y": 434
+    },
+    {
+     "x": 1038,
+     "y": 434
+    },
+    {
+     "x": 1038,
+     "y": 540
+    },
+    {
+     "x": 1450,
+     "y": 540
+    },
+    {
+     "x": 1450,
+     "y": 556
+    }
+   ],
+   "resolved": true,
+   "source": "n2",
+   "style": "succession",
+   "target": "n11"
+  },
+  {
+   "derived": false,
+   "elementKind": "succession flow",
+   "id": "e9",
+   "label": "elementFacts : CoreResult",
+   "points": [
+    {
+     "x": 1327,
+     "y": 492
+    },
+    {
+     "x": 1075,
+     "y": 492
+    },
+    {
+     "x": 1075,
+     "y": 548
+    }
+   ],
+   "resolved": true,
+   "source": "n10",
+   "style": "succession-flow",
+   "target": "n8"
+  }
+ ],
+ "frame": {
+  "kind": "act",
+  "legend": "The modeler rests the pointer on a name to see what it is, or types where a name or keyword is expected and picks from a list.  Go to Definition and Find References take the same route.",
+  "title": "Flow: Hover and complete"
+ },
+ "kind": "actionFlow",
+ "nodes": [
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server turns the editor position into a text position and asks the core, which looks the element up or lists what fits; VS Code shows the answer.",
+   "geometry": {
+    "h": 892,
+    "w": 1621,
+    "x": 20,
+    "y": 20
+   },
+   "id": "n1",
+   "keyword": "«action def»",
+   "label": "HoverAndCompleteFlow",
+   "nest": {
+    "family": "action",
+    "movable": false
+   },
+   "props": {
+    "documentation": "The server turns the editor position into a text position and asks the core, which looks the element up or lists what fits; VS Code shows the answer.",
+    "isUsage": false,
+    "kind": "action def",
+    "name": "HoverAndCompleteFlow",
+    "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core says what the element under the cursor is: kind, qualified name, type and documentation.",
+   "geometry": {
+    "h": 148,
+    "w": 245,
+    "x": 1307,
+    "y": 340
+   },
+   "id": "n10",
+   "keyword": "«perform»",
+   "label": "readElement : ProvideHover",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::HoverAndCompleteFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core says what the element under the cursor is: kind, qualified name, type and documentation.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "readElement",
+    "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::core::readElement",
+    "type": "FnRustCore::Assistance::ProvideHover"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The core offers the names, keywords and members that fit at the cursor, at most 200.",
+   "geometry": {
+    "h": 132,
+    "w": 249,
+    "x": 1305,
+    "y": 536
+   },
+   "id": "n11",
+   "keyword": "«perform»",
+   "label": "listNames : ProvideCompletion",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::HoverAndCompleteFlow::core",
+    "path": "core",
+    "type": "RustCore"
+   },
+   "props": {
+    "documentation": "The core offers the names, keywords and members that fit at the cursor, at most 200.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "listNames",
+    "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::core::listNames",
+    "type": "FnRustCore::Assistance::ProvideCompletion"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "geometry": {
+    "h": 20,
+    "w": 20,
+    "x": 23,
+    "y": 216
+   },
+   "id": "n12",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "start",
+    "locked": "readonly",
+    "lockedReason": "The start node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "start",
+   "variant": "start"
+  },
+  {
+   "geometry": {
+    "h": 26,
+    "w": 26,
+    "x": 20,
+    "y": 769
+   },
+   "id": "n13",
+   "label": "",
+   "parent": "n1",
+   "props": {
+    "isUsage": false,
+    "kind": "done",
+    "locked": "readonly",
+    "lockedReason": "The done node is implied by the language and has no declaration of its own."
+   },
+   "resolved": true,
+   "shape": "done",
+   "variant": "done"
+  },
+  {
+   "geometry": {
+    "h": 40,
+    "w": 40,
+    "x": 1034,
+    "y": 394
+   },
+   "id": "n2",
+   "label": "requestKind",
+   "parent": "n1",
+   "props": {
+    "isUsage": true,
+    "kind": "decide",
+    "name": "requestKind",
+    "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::requestKind"
+   },
+   "resolved": true,
+   "shape": "decision",
+   "variant": "decide"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler rests the pointer on a name, or types in a place where a name is expected.",
+   "geometry": {
+    "h": 84,
+    "w": 255,
+    "x": 128,
+    "y": 184
+   },
+   "id": "n3",
+   "keyword": "«perform»",
+   "label": "pointOrType",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::HoverAndCompleteFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler rests the pointer on a name, or types in a place where a name is expected.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "pointOrType",
+    "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::modeler::pointOrType"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The modeler reads the hover text, or picks a name from the list.",
+   "geometry": {
+    "h": 84,
+    "w": 255,
+    "x": 128,
+    "y": 740
+   },
+   "id": "n4",
+   "keyword": "«perform»",
+   "label": "seeAnswer",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::HoverAndCompleteFlow::modeler",
+    "path": "modeler",
+    "type": "Modeler"
+   },
+   "props": {
+    "documentation": "The modeler reads the hover text, or picks a name from the list.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "seeAnswer",
+    "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::modeler::seeAnswer"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The language client sends the hover or completion request with the position.",
+   "geometry": {
+    "h": 132,
+    "w": 228,
+    "x": 529,
+    "y": 160
+   },
+   "id": "n5",
+   "keyword": "«perform»",
+   "label": "askServer : ForwardEditorRequests",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::HoverAndCompleteFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The language client sends the hover or completion request with the position.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "askServer",
+    "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::host::askServer",
+    "type": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The language client hands the answer to VS Code.",
+   "geometry": {
+    "h": 132,
+    "w": 256,
+    "x": 515,
+    "y": 716
+   },
+   "id": "n6",
+   "keyword": "«perform»",
+   "label": "bringBack : ForwardEditorRequests",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::HoverAndCompleteFlow::host",
+    "path": "host",
+    "type": "ExtensionHost"
+   },
+   "props": {
+    "documentation": "The language client hands the answer to VS Code.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "bringBack",
+    "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::host::bringBack",
+    "type": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server finds the project of the file and turns the editor position into a position in the text.",
+   "geometry": {
+    "h": 148,
+    "w": 255,
+    "x": 927,
+    "y": 152
+   },
+   "id": "n7",
+   "keyword": "«perform»",
+   "label": "routeQuery : AnswerLanguageQuery",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::HoverAndCompleteFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server finds the project of the file and turns the editor position into a position in the text.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "routeQuery",
+    "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::server::routeQuery",
+    "type": "FnLanguageServer::Serving::AnswerLanguageQuery"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server lays out what the core found (kind, relations, multiplicity, documentation) as Markdown and answers the hover.",
+   "geometry": {
+    "h": 148,
+    "w": 249,
+    "x": 930,
+    "y": 528
+   },
+   "id": "n8",
+   "keyword": "«perform»",
+   "label": "answerHover : AnswerHover",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::HoverAndCompleteFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server lays out what the core found (kind, relations, multiplicity, documentation) as Markdown and answers the hover.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "answerHover",
+    "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::server::answerHover",
+    "type": "FnLanguageServer::Serving::AnswerHover"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "compartmentTitles": [
+    "doc"
+   ],
+   "doc": "The server turns the offered names into completion items and answers.",
+   "geometry": {
+    "h": 132,
+    "w": 248,
+    "x": 930,
+    "y": 716
+   },
+   "id": "n9",
+   "keyword": "«perform»",
+   "label": "answerCompletion : AnswerCompletion",
+   "parent": "n1",
+   "performer": {
+    "id": "FlowTextEditing::HoverAndCompleteFlow::server",
+    "path": "server",
+    "type": "LanguageServer"
+   },
+   "props": {
+    "documentation": "The server turns the offered names into completion items and answers.",
+    "isUsage": true,
+    "kind": "perform",
+    "name": "answerCompletion",
+    "qualifiedName": "FlowTextEditing::HoverAndCompleteFlow::server::answerCompletion",
+    "type": "FnLanguageServer::Serving::AnswerCompletion"
+   },
+   "resolved": true,
+   "shape": "action"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:textPosition",
+   "inherited": {
+    "from": "FnRustCore::Assistance::ProvideHover"
+   },
+   "label": "textPosition",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Assistance::ProvideHover::textPosition",
+    "type": "TextPosition"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "textPosition",
+    "qualifiedName": "FnRustCore::Assistance::ProvideHover::textPosition",
+    "type": "TextPosition"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in textPosition : TextPosition (inherited from ProvideHover)"
+  },
+  {
+   "attachedTo": "n10",
+   "id": "pin:n10:hoverText",
+   "inherited": {
+    "from": "FnRustCore::Assistance::ProvideHover"
+   },
+   "label": "hoverText",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Assistance::ProvideHover::hoverText",
+    "type": "HoverText"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "hoverText",
+    "qualifiedName": "FnRustCore::Assistance::ProvideHover::hoverText",
+    "type": "HoverText"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out hoverText : HoverText (inherited from ProvideHover)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:textPosition",
+   "inherited": {
+    "from": "FnRustCore::Assistance::ProvideCompletion"
+   },
+   "label": "textPosition",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnRustCore::Assistance::ProvideCompletion::textPosition",
+    "type": "TextPosition"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "textPosition",
+    "qualifiedName": "FnRustCore::Assistance::ProvideCompletion::textPosition",
+    "type": "TextPosition"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in textPosition : TextPosition (inherited from ProvideCompletion)"
+  },
+  {
+   "attachedTo": "n11",
+   "id": "pin:n11:completionList",
+   "inherited": {
+    "from": "FnRustCore::Assistance::ProvideCompletion"
+   },
+   "label": "completionList",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnRustCore::Assistance::ProvideCompletion::completionList",
+    "type": "CompletionList"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "completionList",
+    "qualifiedName": "FnRustCore::Assistance::ProvideCompletion::completionList",
+    "type": "CompletionList"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out completionList : CompletionList (inherited from ProvideCompletion)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:lspMessage",
+   "inherited": {
+    "from": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspMessage : LspMessage (inherited from ForwardEditorRequests)"
+  },
+  {
+   "attachedTo": "n5",
+   "id": "pin:n5:lspReply",
+   "inherited": {
+    "from": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspReply : LspReply (inherited from ForwardEditorRequests)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:lspMessage",
+   "inherited": {
+    "from": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspMessage : LspMessage (inherited from ForwardEditorRequests)"
+  },
+  {
+   "attachedTo": "n6",
+   "id": "pin:n6:lspReply",
+   "inherited": {
+    "from": "FnExtensionHost::Server::ForwardEditorRequests"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnExtensionHost::Server::ForwardEditorRequests::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspReply : LspReply (inherited from ForwardEditorRequests)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:lspMessage",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::AnswerLanguageQuery"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerLanguageQuery::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerLanguageQuery::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspMessage : LspMessage (inherited from AnswerLanguageQuery)"
+  },
+  {
+   "attachedTo": "n7",
+   "id": "pin:n7:lspReply",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::AnswerLanguageQuery"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerLanguageQuery::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerLanguageQuery::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspReply : LspReply (inherited from AnswerLanguageQuery)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:lspMessage",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::AnswerHover"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerHover::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerHover::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspMessage : LspMessage (inherited from AnswerHover)"
+  },
+  {
+   "attachedTo": "n8",
+   "id": "pin:n8:lspReply",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::AnswerHover"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerHover::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerHover::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspReply : LspReply (inherited from AnswerHover)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:lspMessage",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::AnswerCompletion"
+   },
+   "label": "lspMessage",
+   "pin": {
+    "direction": "in",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerCompletion::lspMessage",
+    "type": "LspMessage"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspMessage",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerCompletion::lspMessage",
+    "type": "LspMessage"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "in lspMessage : LspMessage (inherited from AnswerCompletion)"
+  },
+  {
+   "attachedTo": "n9",
+   "id": "pin:n9:lspReply",
+   "inherited": {
+    "from": "FnLanguageServer::Serving::AnswerCompletion"
+   },
+   "label": "lspReply",
+   "pin": {
+    "direction": "out",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerCompletion::lspReply",
+    "type": "LspReply"
+   },
+   "props": {
+    "isUsage": true,
+    "kind": "item",
+    "locked": "inherited",
+    "name": "lspReply",
+    "qualifiedName": "FnLanguageServer::Serving::AnswerCompletion::lspReply",
+    "type": "LspReply"
+   },
+   "resolved": true,
+   "shape": "port",
+   "tooltip": "out lspReply : LspReply (inherited from AnswerCompletion)"
+  }
+ ],
+ "root": "FlowTextEditing::HoverAndCompleteFlow",
+ "swimlanes": true
+}

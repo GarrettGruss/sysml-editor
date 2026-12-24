@@ -1,0 +1,104 @@
+{
+ "n10": {
+  "documentation": "The flows of editing SysML text: problems while typing, hover and completion, rename, formatting a file and a project, and a file that changes on disk.",
+  "kind": "package",
+  "name": "FlowTextEditing",
+  "qualifiedName": "FlowTextEditing"
+ },
+ "n11": {
+  "documentation": "How a modeler opens a folder and gets the Model tree, and how the model is changed from the tree and the Properties panel: delete with impact, change a property, find and replace.",
+  "kind": "package",
+  "name": "FlowWorkspaceAndTree",
+  "qualifiedName": "FlowWorkspaceAndTree"
+ },
+ "n12": {
+  "documentation": "The life of one open diagram document. Layout and style changes are held in memory and reach the file only on a save; a model edit made from the diagram never saves them. A model edit never makes a deleted diagram file again: it waits in memory and is written when the file comes back as it was. A change of the file on disk never overwrites unsaved changes: the document then waits in the state changedOnDisk (the stale state of the case; in the code it is the flag conflicted of a dirty document) until the user decides.",
+  "kind": "state def",
+  "name": "DiagramDocumentLifecycle",
+  "owner": "StateDiagramDocument",
+  "qualifiedName": "StateDiagramDocument::DiagramDocumentLifecycle"
+ },
+ "n13": {
+  "documentation": "The life of the language server in a window: the extension looks for the program and checks its version, starts the server, the server loads the workspace and answers, a crash starts it again with growing delays up to three times in 60 seconds, and the fourth crash leaves plain text editing until the user chooses Restart. Two things hold in every state of the supervision, so they are written once on the state supervising: closing the window ends it, and a change of a setting that the server reads once starts a new server, without the version check, and forgets the counted crashes, as Restart does. An inner transition goes first: running leaves for stopping on windowClosed, where the server saves its ID files, and every other state of supervising leaves for stopped. A changed setting is not heard when no program was found: the extension then stops its start-up before it listens for settings, so the failed state of that case does not start a server.",
+  "kind": "state def",
+  "name": "LanguageServerLifecycle",
+  "owner": "StateServerAndBridge",
+  "qualifiedName": "StateServerAndBridge::LanguageServerLifecycle"
+ },
+ "n14": {
+  "documentation": "The connection of the Node bridge to the MCP server that the editor hosts: it must find the server at its start, stays up when the server goes away, and finds the live server again, at once when a send fails and otherwise on the next message of the agent, replaying the agent's start-up messages to it.",
+  "kind": "state def",
+  "name": "McpBridgeConnection",
+  "owner": "StateServerAndBridge",
+  "qualifiedName": "StateServerAndBridge::McpBridgeConnection"
+ },
+ "n15": {
+  "documentation": "sysml init chooses the extensions with --with and --without, or those that fit; each plans, the core resolves the plans without writing, and a refusal writes nothing. With --dry-run the plans are only printed. An extension that does not fit is skipped.",
+  "kind": "action def",
+  "name": "InitExtensionsFlow",
+  "owner": "FlowInitExtensions",
+  "qualifiedName": "FlowInitExtensions::InitExtensionsFlow"
+ },
+ "n16": {
+  "documentation": "The agent writes code and tests, then in the pull request that makes a requirement true changes its status to done, removes its issue, links the part that satisfies it and names the method of each scenario with the test. The physical check proves that the part has code and the planning check proves the evidence. Work that is dropped before the merge ends with its pull request closed. After the merge it can still be dropped: one pull request reverts it with git, the decision record gets the status dropped and the planning check passes on the earlier text.",
+  "kind": "action def",
+  "name": "FinishOrDropChangeFlow",
+  "owner": "FlowPlanning",
+  "qualifiedName": "FlowPlanning::FinishOrDropChangeFlow"
+ },
+ "n17": {
+  "documentation": "The agent reads the skill sysml-planning, the related requirements, the open work and the decision records, writes the new or changed requirement at its final place with the status open, its issue and its reason, and checks it with sysml and with the planning script. A draft pull request shows the old and the new text as a diff, the continuous integration runs the planning check on the released sysml against the base of the pull request, and the maintainer approves or declines.",
+  "kind": "action def",
+  "name": "ProposeChangeFlow",
+  "owner": "FlowPlanning",
+  "qualifiedName": "FlowPlanning::ProposeChangeFlow"
+ },
+ "n2": {
+  "documentation": "The flows that start the parts of the editor: the language server under the supervision of the extension, and the hosted MCP server that an agent's bridge finds.",
+  "kind": "package",
+  "name": "FlowActivation",
+  "qualifiedName": "FlowActivation"
+ },
+ "n3": {
+  "documentation": "The flows of an AI agent that works on a model through the tools of the editor: a refactor and how the editor applies it, reading what the user looks at, reading unsaved text from the command line, the editor following the agent's text, driving the editor, and teaching the user. An agent writes SysML text itself and runs sysml check, which reads only the files on disk (see CheckModelInCi); the tools are for refactors, diagrams and what only the editor knows.",
+  "kind": "package",
+  "name": "FlowAgentSessions",
+  "qualifiedName": "FlowAgentSessions"
+ },
+ "n4": {
+  "documentation": "The flows of the build pipeline and of the physical model: the check that runs without an editor, the update of the physical model, the record of an allocation, and the checks of this repository that fail a change: drift first, then diagrams, requirement texts and planned work.",
+  "kind": "package",
+  "name": "FlowCiAndPhysical",
+  "qualifiedName": "FlowCiAndPhysical"
+ },
+ "n5": {
+  "documentation": "The flows of creating and editing diagrams: create, save, move, edit the model from a diagram, undo, arrange, groups, drill-down, build the list, keyboard and a file that changes on disk.",
+  "kind": "package",
+  "name": "FlowDiagramAuthoring",
+  "qualifiedName": "FlowDiagramAuthoring"
+ },
+ "n6": {
+  "documentation": "The flows of DoDAF (add the library, tag, plan, generate) and of the Markdown preview of a diagram.",
+  "kind": "package",
+  "name": "FlowDodafAndPreview",
+  "qualifiedName": "FlowDodafAndPreview"
+ },
+ "n7": {
+  "documentation": "How a project is set up, locked, shared as an archive, opened next to other projects and renamed across a dependency: the flows of the project manifest sysml.toml.",
+  "kind": "package",
+  "name": "FlowProjectManifest",
+  "qualifiedName": "FlowProjectManifest"
+ },
+ "n8": {
+  "documentation": "The flows of the release and of the gallery: the rule for the deploy pull request, a version going from tag to published release, the gallery site built on the same tag, a curated case added to the gallery, and a reader browsing a case in the web viewer.",
+  "kind": "package",
+  "name": "FlowReleaseAndGallery",
+  "qualifiedName": "FlowReleaseAndGallery"
+ },
+ "n9": {
+  "documentation": "The flows of the requirements editor (create, trace, matrix, Markdown export, opening a linked file) and of the behaviour diagrams (state machine, action flow, sequence).",
+  "kind": "package",
+  "name": "FlowRequirementsAndBehaviour",
+  "qualifiedName": "FlowRequirementsAndBehaviour"
+ }
+}

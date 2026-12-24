@@ -1,0 +1,301 @@
+{
+  "version": 1,
+  "kind": "requirements",
+  "root": "ReqFormatter::FormatterCapability",
+  "sources": [
+    "logical/requirements/formatter.sysml",
+    "logical/structure/cli.sysml",
+    "logical/structure/language-server.sysml",
+    "logical/structure/rust-core-edit.sysml",
+    "logical/structure/rust-core.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n10",
+      "ref": "RustCoreEditStructure::PlanCore",
+      "x": 20,
+      "y": 20,
+      "w": 252,
+      "h": 100
+    },
+    {
+      "id": "n11",
+      "ref": "RustCoreStructure::Formatter",
+      "x": 20,
+      "y": 404,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n2",
+      "ref": "ReqFormatter::FormatterCapability::SameLayoutAsTheEditPlanner",
+      "x": 464,
+      "y": 20,
+      "w": 254,
+      "h": 100
+    },
+    {
+      "id": "n3",
+      "ref": "ReqFormatter::FormatterCapability::CommentsAndBodiesPreserved",
+      "x": 470,
+      "y": 577,
+      "w": 263,
+      "h": 100
+    },
+    {
+      "id": "n4",
+      "ref": "ReqFormatter::FormatterCapability::SameModel",
+      "x": 470,
+      "y": 437,
+      "w": 258,
+      "h": 100
+    },
+    {
+      "id": "n5",
+      "ref": "ReqFormatter::FormatterCapability::SameElementIDs",
+      "x": 470,
+      "y": 149,
+      "w": 239,
+      "h": 100
+    },
+    {
+      "id": "n6",
+      "ref": "ReqFormatter::FormatterCapability::Idempotent",
+      "x": 470,
+      "y": 717,
+      "w": 239,
+      "h": 84
+    },
+    {
+      "id": "n7",
+      "ref": "ReqFormatter::FormatterCapability::FilesWithSyntaxErrorsAreNotFormatted",
+      "x": 470,
+      "y": 297,
+      "w": 306,
+      "h": 100
+    },
+    {
+      "id": "n8",
+      "ref": "CliStructure::CheckAndFormat",
+      "x": 23,
+      "y": 264,
+      "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n9",
+      "ref": "LanguageServerStructure::FormatService",
+      "x": 25,
+      "y": 140,
+      "w": 253,
+      "h": 84
+    }
+  ],
+  "edges": [
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::SameElementIDs",
+          "CliStructure::CheckAndFormat"
+        ]
+      },
+      "source": "n8",
+      "target": "n5",
+      "points": [
+        {
+          "x": 278,
+          "y": 280
+        },
+        {
+          "x": 590,
+          "y": 280
+        },
+        {
+          "x": 590,
+          "y": 249
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::SameElementIDs",
+          "LanguageServerStructure::FormatService"
+        ]
+      },
+      "source": "n9",
+      "target": "n5",
+      "points": [
+        {
+          "x": 278,
+          "y": 169
+        },
+        {
+          "x": 470,
+          "y": 169
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::Idempotent",
+          "RustCoreStructure::Formatter"
+        ]
+      },
+      "source": "n11",
+      "target": "n6",
+      "points": [
+        {
+          "x": 149,
+          "y": 504
+        },
+        {
+          "x": 149,
+          "y": 738
+        },
+        {
+          "x": 470,
+          "y": 738
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::FilesWithSyntaxErrorsAreNotFormatted",
+          "RustCoreStructure::Formatter"
+        ]
+      },
+      "source": "n11",
+      "target": "n7",
+      "points": [
+        {
+          "x": 149,
+          "y": 404
+        },
+        {
+          "x": 149,
+          "y": 381
+        },
+        {
+          "x": 470,
+          "y": 381
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::FilesWithSyntaxErrorsAreNotFormatted",
+          "CliStructure::CheckAndFormat"
+        ]
+      },
+      "source": "n8",
+      "target": "n7",
+      "points": [
+        {
+          "x": 278,
+          "y": 331
+        },
+        {
+          "x": 470,
+          "y": 331
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::SameLayoutAsTheEditPlanner",
+          "RustCoreEditStructure::PlanCore"
+        ]
+      },
+      "source": "n10",
+      "target": "n2",
+      "points": [
+        {
+          "x": 272,
+          "y": 70
+        },
+        {
+          "x": 464,
+          "y": 70
+        }
+      ]
+    },
+    {
+      "id": "e8",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::CommentsAndBodiesPreserved",
+          "RustCoreStructure::Formatter"
+        ]
+      },
+      "source": "n11",
+      "target": "n3",
+      "points": [
+        {
+          "x": 262,
+          "y": 504
+        },
+        {
+          "x": 262,
+          "y": 627
+        },
+        {
+          "x": 470,
+          "y": 627
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "ReqFormatter",
+        "kind": "satisfy",
+        "ends": [
+          "FormatterCapability::SameModel",
+          "RustCoreStructure::Formatter"
+        ]
+      },
+      "source": "n11",
+      "target": "n4",
+      "points": [
+        {
+          "x": 278,
+          "y": 454
+        },
+        {
+          "x": 470,
+          "y": 454
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "req",
+    "legend": "What is required about safety guarantees (formatter), and which parts do it?\nFMT: The SysML formatter: a stable layout for SysML text (indentation, braces, spacing) that never changes meaning.",
+    "title": "Formatter: safety guarantees"
+  }
+}

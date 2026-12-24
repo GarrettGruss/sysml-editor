@@ -1,0 +1,203 @@
+{
+ "e10": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerData"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-09> LinksThatDoNotMatch"
+   }
+  ]
+ },
+ "e11": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-09> LinksThatDoNotMatch"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerData"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-12> SeveralDiagramsOrNone"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-12> SeveralDiagramsOrNone"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerData"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-07> Links"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ViewerPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<WVW-07> Links"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "Each diagram, and each node and line in it, SHALL have an address. Opening the address SHALL show the diagram with the item selected and in view.",
+  "kind": "requirement",
+  "name": "Links",
+  "owner": "ReqWebViewer::WebViewerCapability",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability::Links",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerData"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerPage"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "An address that does not match the release SHALL show a message and a way to the diagrams that exist.",
+  "kind": "requirement",
+  "name": "LinksThatDoNotMatch",
+  "owner": "ReqWebViewer::WebViewerCapability",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability::LinksThatDoNotMatch",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerData"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerPage"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "When an element has several diagrams the viewer SHALL let the reader choose, with the kind of each. When it has none, the viewer SHALL show its details and create nothing.",
+  "kind": "requirement",
+  "name": "SeveralDiagramsOrNone",
+  "owner": "ReqWebViewer::WebViewerCapability",
+  "qualifiedName": "ReqWebViewer::WebViewerCapability::SeveralDiagramsOrNone",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerData"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ViewerPage"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The data the page reads and where it lives, the addresses and history, what Open Inside, Go Up and the path do, and the format of the data files.",
+  "kind": "part def",
+  "name": "ViewerData",
+  "owner": "WebViewerStructure",
+  "qualifiedName": "WebViewerStructure::ViewerData",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-07> Links"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-09> LinksThatDoNotMatch"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-12> SeveralDiagramsOrNone"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "The page: the drawing with pan and zoom, the details panel, the outline beside the drawing, the list of diagrams, search, and the choice of a level to open.",
+  "kind": "part def",
+  "name": "ViewerPage",
+  "owner": "WebViewerStructure",
+  "qualifiedName": "WebViewerStructure::ViewerPage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-07> Links"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-09> LinksThatDoNotMatch"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<WVW-12> SeveralDiagramsOrNone"
+   }
+  ]
+ }
+}

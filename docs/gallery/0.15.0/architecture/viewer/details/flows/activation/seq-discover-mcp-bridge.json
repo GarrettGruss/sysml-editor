@@ -1,0 +1,114 @@
+{
+ "e1": {
+  "kind": "message",
+  "name": "hostOptions : McpHostOptions",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "integration : Integration"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "httpServer : HttpServer"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "message",
+  "name": "discoveryRecord : McpDiscoveryRecord",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "httpServer : HttpServer"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "nodeBridge : NodeBridge"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "message",
+  "name": "openConnection : ToolCall",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "nodeBridge : NodeBridge"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "httpServer : HttpServer"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The order of the steps: the editor publishes the record before the bridge looks for it, and the bridge connects only to a record that is alive.",
+  "kind": "part def",
+  "name": "DiscoverMcpBridgeSequence",
+  "owner": "FlowActivation",
+  "qualifiedName": "FlowActivation::DiscoverMcpBridgeSequence"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "integration",
+  "owner": "FlowActivation::DiscoverMcpBridgeSequence",
+  "qualifiedName": "FlowActivation::DiscoverMcpBridgeSequence::integration",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "httpServer : HttpServer"
+   }
+  ],
+  "type": "Integration"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "httpServer",
+  "owner": "FlowActivation::DiscoverMcpBridgeSequence",
+  "qualifiedName": "FlowActivation::DiscoverMcpBridgeSequence::httpServer",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "integration : Integration"
+   },
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "nodeBridge : NodeBridge"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "nodeBridge : NodeBridge"
+   }
+  ],
+  "type": "HttpServer"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "nodeBridge",
+  "owner": "FlowActivation::DiscoverMcpBridgeSequence",
+  "qualifiedName": "FlowActivation::DiscoverMcpBridgeSequence::nodeBridge",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "message",
+    "other": "httpServer : HttpServer"
+   },
+   {
+    "direction": "out",
+    "kind": "message",
+    "other": "httpServer : HttpServer"
+   }
+  ],
+  "type": "NodeBridge"
+ }
+}

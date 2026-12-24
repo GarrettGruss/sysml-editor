@@ -2,7 +2,7 @@
 export type VerificationMethod = "inspect" | "analyze" | "demo" | "test";
 export const VERIFICATION_METHODS: readonly VerificationMethod[] = ["inspect", "analyze", "demo", "test"];
 
-export type MatrixStatus = "not satisfied" | "partly satisfied" | "no verification" | "covered";
+export type MatrixStatus = "not satisfied" | "partly satisfied" | "no verification" | "no method" | "covered" | "open";
 
 /** An element named in a cell. `qn` navigates to its declaration; `statementKey` removes the statement that links it. */
 export interface MatrixLink {
@@ -12,6 +12,8 @@ export interface MatrixLink {
   statementKey?: string;
   /** Satisfaction counted from a parent requirement (or a usage of the definition): the parent's label. */
   via?: string;
+  /** The verification case stands inside this row's requirement: the document shows it as a scenario (D274). */
+  inside?: true;
 }
 
 export interface MatrixRow {
@@ -40,9 +42,13 @@ export interface MatrixSummary {
   total: number;
   covered: number;
   noVerification: number;
+  /** Satisfied and verified, but a case inside the requirement, or every case, names no `VerificationMethod`: a gap. */
+  noMethod: number;
   notSatisfied: number;
   partlySatisfied: number;
-  /** Whole percent of requirements that are covered (0 when there are none). */
+  /** Requirements whose `StatusInfo` (own, or the nearest owner's) says `open`: counted neither as covered nor as a gap. */
+  open: number;
+  /** Whole percent of the requirements that are not open and are covered (0 when there are none). */
   percentCovered: number;
 }
 
@@ -58,7 +64,7 @@ export type MatrixFilter = "all" | "gaps" | MatrixStatus;
 /** The rows to show for a filter. A filter other than "all" shows requirement rows only. */
 export function filterRows(rows: readonly MatrixRow[], filter: MatrixFilter): MatrixRow[] {
   if (filter === "all") return [...rows];
-  return rows.filter((r) => r.kind === "requirement" && (filter === "gaps" ? r.status !== "covered" : r.status === filter));
+  return rows.filter((r) => r.kind === "requirement" && (filter === "gaps" ? r.status !== "covered" && r.status !== "open" : r.status === filter));
 }
 
 

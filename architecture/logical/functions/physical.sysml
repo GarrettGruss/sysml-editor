@@ -50,7 +50,7 @@ package FnSysmlPhysical {
     package Drift {
         doc /* Functions of DriftCheck about drift. */
         #SystemFunction action def CheckPhysicalDrift {
-            doc /* Report logical functions without allocation, code that traces to no logical element, allocations to removed symbols and globs that match nothing, and parts with more than one owner when asked. */
+            doc /* Report logical functions without allocation, code that traces to no logical element, allocations to removed symbols and globs that match nothing, a planned function (status open) as no finding and a still open function that is allocated to code that exists as a warning, and parts with more than one owner when asked. */
             @Code { glob = "crates/sysml-physical/src/check.rs"; symbol = "check"; }
             in item physicalFileTexts : PhysicalFileTexts;
             out item physicalFindingList : PhysicalFindingList;
@@ -82,6 +82,11 @@ package FnSysmlPhysical {
             @Code { glob = "crates/sysml-physical/src/run.rs"; symbol = "extract_to_disk"; }
             in item physicalExtractOptions : PhysicalExtractOptions;
             out item physicalReport : PhysicalReport;
+        }
+        #SystemFunction action def PlanPhysicalInit {
+            doc /* Find the languages and source folders of the repository and plan the physical table of sysml.toml; without source code a table with comments that a person completes (sysml physical init, sysml init). */
+            @Code { glob = "crates/sysml-physical/src/init.rs"; symbol = "find"; }
+            @Code { glob = "crates/sysml-physical/src/init.rs"; symbol = "table_text"; }
         }
         #SystemFunction action def CheckPhysicalProject {
             doc /* Read the files of a project folder and report the drift of the logical model, the allocations and the physical model as a list of findings. */

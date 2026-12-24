@@ -1505,6 +1505,13 @@ export function editingTests(c: Ctx): Test[] {
       await clean(model);
     })],
 
+    ["Inline rename: closing the tab with a changed name in the open field saves it", scenario("EdRen3", { "tmp-edren3.sysmld": gen("EdRen3") }, async ({ model, diagram }) => {
+      await gesture(diagram, { kind: "dblclick", id: "n3" });
+      await gesture(diagram, { kind: "inline", text: "Motor" });
+      await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+      await c.eventually(async () => { const t = onDisk(model); assert.ok(t.includes("part def Motor;") && t.includes("part engine : Motor;"), t); }, "the new name and the reference are saved");
+    })],
+
     ["Inline rename: an inherited feature shows no input and has a tooltip", scenario("EdInh2", { "tmp-edinh2.sysmld": ic("EdInh2") }, async ({ model, diagram }) => {
       const original = MODEL("EdInh2");
       const m = await metrics(diagram);

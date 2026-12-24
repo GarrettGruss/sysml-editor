@@ -1,0 +1,265 @@
+{
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-20> FindAndReplaceInModel"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-20> FindAndReplaceInModel"
+   }
+  ]
+ },
+ "e23": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-27> ScopedSearchAndShownIn"
+   }
+  ]
+ },
+ "e24": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-27> ScopedSearchAndShownIn"
+   }
+  ]
+ },
+ "e25": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-27> ScopedSearchAndShownIn"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SidebarViews"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-08> SearchAboveTheTree"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<MTV-08> SearchAboveTheTree"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "The VS Code commands of diagrams: New Diagram, Build Diagrams, Open Inside and Go Up, Show in Diagram and Shown In, Add to Diagram, and the commands that pass an action on to the page (auto-layout, align, arrange, view toggles); also the watcher of the diagram files of the workspace.",
+  "kind": "part def",
+  "name": "DiagramCommands",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-27> ScopedSearchAndShownIn"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The view container SHALL show a single-line search box above the tree. Typing SHALL filter the active view to the nodes whose name matches the text, case-insensitively, plus the path leading to each match, expanded, including folders never expanded before. Clearing the box SHALL restore the unfiltered tree.",
+  "kind": "requirement",
+  "name": "SearchAboveTheTree",
+  "owner": "ReqModelTreeView::ModelTreeViewCapability",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::SearchAboveTheTree",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelTreeView"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SidebarViews"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The tree view and Command Palette SHALL offer \"Find and Replace in Model...\" that shows a preview before applying.",
+  "kind": "requirement",
+  "name": "FindAndReplaceInModel",
+  "owner": "ReqModelTreeView::ModelTreeViewCapability",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::FindAndReplaceInModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelEditHost"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RenameMove"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "Search SHALL accept an `under:` scope, and a Shown In list SHALL list the diagrams and tables showing the selected element and open or delete one with confirmation, removing only the diagram file.",
+  "kind": "requirement",
+  "name": "ScopedSearchAndShownIn",
+  "owner": "ReqModelTreeView::ModelTreeViewCapability",
+  "qualifiedName": "ReqModelTreeView::ModelTreeViewCapability::ScopedSearchAndShownIn",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramState"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "ModelTreeView"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "The state behind one open diagram: parsed content, edit history and dirty flag, reconciling with the model, the pure edits of layout, style, visibility, groups and related elements, creation from the model and the lookup of what is inside an element or shown where.",
+  "kind": "part def",
+  "name": "DiagramState",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramState",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-27> ScopedSearchAndShownIn"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Applies plans as one workspace edit and saves at once, forces the diagram changes an edit causes, asks the user the questions around edits and runs the edit commands of the Model view and the diagram.",
+  "kind": "part def",
+  "name": "ModelEditHost",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelEditHost",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-20> FindAndReplaceInModel"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The Model view: maps the model to tree nodes, filters and sorts them, shows inheritance, structure and related branches and project roots, searches, moves by drop, offers dragged elements to diagrams and keeps the selection across refreshes.",
+  "kind": "part def",
+  "name": "ModelTreeView",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::ModelTreeView",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-08> SearchAboveTheTree"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-27> ScopedSearchAndShownIn"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The Diagram Outline view, the Properties view and the search box above the tree, with their small web pages.",
+  "kind": "part def",
+  "name": "SidebarViews",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::SidebarViews",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-08> SearchAboveTheTree"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "Refactoring plans: rename, move, nest by drop, duplicate, export a package, find and replace, delete with its impact, and following a change into dependent projects.",
+  "kind": "part def",
+  "name": "RenameMove",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::RenameMove",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<MTV-20> FindAndReplaceInModel"
+   }
+  ]
+ }
+}

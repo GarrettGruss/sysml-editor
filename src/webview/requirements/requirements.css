@@ -36,6 +36,8 @@ button.icon { padding: 1px 6px; }
 input[type=text], textarea, select { width: 100%; background: var(--input-bg); color: var(--input-fg); border: 1px solid transparent; border-radius: 2px; padding: 3px 5px; font: inherit; }
 input[type=text]:hover, textarea:hover { border-color: var(--border); }
 textarea { resize: vertical; min-height: 2.4em; max-height: 22em; }
+/* As high as its text, at every width, up to the maximum; then it scrolls. The containment keeps a long text from widening the page. */
+textarea.cell-edit { display: block; field-sizing: content; contain: inline-size; }
 .toolbar { display: flex; gap: 8px; align-items: center; padding: 10px 0; flex-wrap: wrap; }
 .toolbar input { flex: 1 1 8em; min-width: 0; max-width: 220px; width: auto; } .toolbar select { width: auto; flex: 0 0 auto; max-width: 100%; }
 #app { min-width: 0; }
@@ -232,12 +234,13 @@ table.matrix td[data-cell=requirement] .num { margin-right: 2px; }
 .req-block .item-head .drag-handle { opacity: 0; margin-right: 0; }
 .req-block:hover .item-head .drag-handle, .req-block:focus-within .item-head .drag-handle { opacity: 1; }
 .req-block .item-head { padding-left: 0; }
-.req-block > .req-col > textarea.cell-edit { margin: 0 0 2px 0; width: 100%; font-size: 12px; line-height: 17px; padding-left: 4px; background: transparent; color: var(--muted); }
+.req-block > .req-col > textarea.cell-edit { margin: 0 0 2px 0; width: 100%; font-size: 12px; line-height: 17px; padding-left: 4px; min-height: 24px; background: transparent; color: var(--muted); }
 .req-block .trace-row { margin: 0 0 0 4px; }
 .req-block .chips, .req-block .req-parts { margin-left: 4px; }
 .req-block { padding-left: 8px; }
 .req-block.st-red { background: rgba(248, 81, 73, 0.12); box-shadow: inset 3px 0 0 #f85149; }
 .req-block.st-amber { background: rgba(210, 153, 34, 0.12); box-shadow: inset 3px 0 0 #d29922; }
+.req-block.st-violet { background: rgba(163, 113, 247, 0.14); box-shadow: inset 3px 0 0 #a371f7; }
 .req-block.st-blue { background: rgba(56, 139, 253, 0.12); box-shadow: inset 3px 0 0 #388bfd; }
 .req-block > .g { flex: 0 0 16px; align-self: stretch; position: relative; }
 .req-block > .g.g-v::before, .req-block > .g.g-t::before, .req-block > .g.g-l::before { content: ""; position: absolute; left: 6px; top: 0; bottom: 0; border-left: 1px solid var(--muted); }
@@ -262,3 +265,31 @@ table.matrix td[data-cell=requirement] .num { margin-right: 2px; }
 /* Secondary text is as strong as the rest on the selection colour. */
 .item.selected > .req-block, tr.selected { --muted: var(--fg); }
 body.vscode-high-contrast:not(.vscode-high-contrast-light) :is(.tabs, .matrix-filters) button.active { color: #000; }
+
+.scenarios { margin: 6px 0 4px 4px; display: flex; flex-direction: column; gap: 6px; }
+.scenario { border-left: 2px solid var(--muted); padding: 2px 0 2px 8px; }
+.scenario:focus-visible { outline: 2px solid var(--vscode-focusBorder, #388bfd); outline-offset: 1px; }
+.scenario.no-method { border-left-color: #a371f7; }
+.scenario-head { display: flex; gap: 8px; align-items: baseline; font-size: 12px; }
+.scenario-head .kind { color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; font-size: 11px; }
+.scenario-head .id { font-weight: 600; }
+.scenario textarea.cell-edit { width: 100%; min-height: 24px; padding-left: 0; font-size: 12px; line-height: 17px; background: transparent; color: var(--fg); }
+.scenario-evidence { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.item-menu .mi[aria-disabled=true] { opacity: 0.55; cursor: default; }
+
+/* Planned work (D260, D267): a quiet word beside the kind and a neutral tint; the word is there without the colour. */
+.req-block.st-open { background: rgba(110, 118, 129, 0.10); box-shadow: inset 3px 0 0 #6e7681; }
+.plan-status { padding: 0 5px; border: 1px solid var(--border); border-radius: 3px; color: var(--muted); font-size: 11px; line-height: 15px; white-space: nowrap; }
+.plan-reasons, .plan-attrs, .artifacts { margin: 0 0 2px 0; padding: 0; font-size: 12px; line-height: 17px; overflow-wrap: anywhere; }
+.plan-attrs { color: var(--muted); }
+.plan-attrs summary { cursor: pointer; list-style-position: inside; }
+.plan-label { font-weight: 600; }
+.artifacts { list-style: none; }
+.artifact { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }
+.artifact-open { background: none; border: 0; padding: 0; min-height: 0; color: var(--vscode-textLink-foreground); text-decoration: underline; cursor: pointer; font: inherit; text-align: left; overflow-wrap: anywhere; }
+.artifact-open:hover:not(:disabled) { background: none; }
+/* Everything below the head of a requirement starts where its text starts (the field has 1px border and 4px padding); in a scenario the field starts with the rest. */
+.req-col > :is(.plan-reasons, .plan-attrs, .artifacts, .scenarios, .trace-row, .chips, .req-parts) { margin-left: 5px; }
+.scenario textarea.cell-edit { margin-left: -1px; width: calc(100% + 1px); }
+.doc-filter { margin: 4px 0; }
+.item[hidden] { display: none; }

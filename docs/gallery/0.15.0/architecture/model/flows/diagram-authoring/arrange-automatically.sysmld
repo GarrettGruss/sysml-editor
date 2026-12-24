@@ -1,0 +1,537 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
+  "sources": [
+    "logical/flows/diagram-authoring.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1961,
+      "h": 1074
+    },
+    {
+      "id": "n10",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::pickLayout",
+      "x": 929,
+      "y": 544,
+      "w": 259,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::routing::routeTheLines",
+      "x": 1323,
+      "y": 168,
+      "w": 259,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::routing::measureBar",
+      "x": 1326,
+      "y": 356,
+      "w": 254,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::diagramState::keepLayout",
+      "x": 1668,
+      "y": 882,
+      "w": 243,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 232,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 943,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::isItGoodEnough",
+      "x": 1433,
+      "y": 598,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n17",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::takeTurns",
+      "x": 936,
+      "y": 380,
+      "w": 245,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n18",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::carryHandRoutes",
+      "x": 933,
+      "y": 737,
+      "w": 251,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::modeler::pressAutoLayout",
+      "x": 131,
+      "y": 192,
+      "w": 253,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::modeler::seeDiagram",
+      "x": 128,
+      "y": 745,
+      "w": 258,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::shell::askLayout",
+      "x": 514,
+      "y": 168,
+      "w": 260,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::shell::sendResult",
+      "x": 515,
+      "y": 732,
+      "w": 258,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::chooseStrategy",
+      "x": 932,
+      "y": 893,
+      "w": 253,
+      "h": 126,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layout::placeNodes",
+      "x": 929,
+      "y": 168,
+      "w": 258,
+      "h": 148,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.pressAutoLayout"
+        ]
+      },
+      "source": "n14",
+      "target": "n3",
+      "points": [
+        {
+          "x": 63,
+          "y": 262
+        },
+        {
+          "x": 151,
+          "y": 262
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layoutResult",
+      "source": "n10",
+      "target": "n6",
+      "points": [
+        {
+          "x": 953,
+          "y": 807
+        },
+        {
+          "x": 793,
+          "y": 807
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layoutEdit",
+      "source": "n6",
+      "target": "n13",
+      "points": [
+        {
+          "x": 793,
+          "y": 828
+        },
+        {
+          "x": 908,
+          "y": 828
+        },
+        {
+          "x": 908,
+          "y": 1060
+        },
+        {
+          "x": 1644,
+          "y": 1060
+        },
+        {
+          "x": 1644,
+          "y": 996
+        },
+        {
+          "x": 1688,
+          "y": 996
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::arranged",
+      "source": "n6",
+      "target": "n4",
+      "points": [
+        {
+          "x": 535,
+          "y": 807
+        },
+        {
+          "x": 406,
+          "y": 807
+        }
+      ]
+    },
+    {
+      "id": "e16",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.seeDiagram",
+          "done"
+        ]
+      },
+      "source": "n4",
+      "target": "n15",
+      "points": [
+        {
+          "x": 148,
+          "y": 828
+        },
+        {
+          "x": 53,
+          "y": 828
+        },
+        {
+          "x": 53,
+          "y": 963
+        }
+      ]
+    },
+    {
+      "id": "e17",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
+        "kind": "succession",
+        "ends": [
+          "diagramState.keepLayout",
+          "done"
+        ]
+      },
+      "source": "n13",
+      "target": "n15",
+      "points": [
+        {
+          "x": 1708,
+          "y": 1050
+        },
+        {
+          "x": 1708,
+          "y": 1084
+        },
+        {
+          "x": 892,
+          "y": 1084
+        },
+        {
+          "x": 892,
+          "y": 976
+        },
+        {
+          "x": 66,
+          "y": 976
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
+        "kind": "succession",
+        "ends": [
+          "layout.chooseStrategy",
+          "layout.placeNodes"
+        ]
+      },
+      "source": "n7",
+      "target": "n9",
+      "points": [
+        {
+          "x": 952,
+          "y": 932
+        },
+        {
+          "x": 924,
+          "y": 932
+        },
+        {
+          "x": 924,
+          "y": 284
+        },
+        {
+          "x": 949,
+          "y": 284
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
+        "kind": "succession",
+        "ends": [
+          "routing.measureBar",
+          "isItGoodEnough"
+        ]
+      },
+      "source": "n12",
+      "target": "n16",
+      "points": [
+        {
+          "x": 1472.5,
+          "y": 524
+        },
+        {
+          "x": 1472.5,
+          "y": 618
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::autoLayout",
+      "source": "n3",
+      "target": "n5",
+      "points": [
+        {
+          "x": 404,
+          "y": 262
+        },
+        {
+          "x": 534,
+          "y": 262
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
+        "kind": "succession",
+        "ends": [
+          "layout.pickLayout"
+        ]
+      },
+      "source": "n16",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1453,
+          "y": 638
+        },
+        {
+          "x": 1208,
+          "y": 638
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
+        "kind": "succession",
+        "ends": [
+          "layout.chooseStrategy"
+        ]
+      },
+      "source": "n16",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1493,
+          "y": 638
+        },
+        {
+          "x": 1516,
+          "y": 638
+        },
+        {
+          "x": 1516,
+          "y": 932
+        },
+        {
+          "x": 1205,
+          "y": 932
+        }
+      ]
+    },
+    {
+      "id": "e22",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::routedLines",
+      "source": "n11",
+      "target": "n17",
+      "points": [
+        {
+          "x": 1343,
+          "y": 284
+        },
+        {
+          "x": 1228,
+          "y": 284
+        },
+        {
+          "x": 1228,
+          "y": 420
+        },
+        {
+          "x": 1201,
+          "y": 420
+        }
+      ]
+    },
+    {
+      "id": "e23",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::simplerLines",
+      "source": "n17",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1201,
+          "y": 450
+        },
+        {
+          "x": 1346,
+          "y": 450
+        }
+      ]
+    },
+    {
+      "id": "e24",
+      "locator": {
+        "owner": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow",
+        "kind": "succession",
+        "ends": [
+          "layout.pickLayout",
+          "layout.carryHandRoutes"
+        ]
+      },
+      "source": "n10",
+      "target": "n18",
+      "points": [
+        {
+          "x": 1078,
+          "y": 712
+        },
+        {
+          "x": 1078,
+          "y": 757
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::layoutRequest",
+      "source": "n5",
+      "target": "n7",
+      "points": [
+        {
+          "x": 794,
+          "y": 262
+        },
+        {
+          "x": 949,
+          "y": 262
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "ref": "FlowDiagramAuthoring::ArrangeAutomaticallyFlow::routingRequest",
+      "source": "n9",
+      "target": "n11",
+      "points": [
+        {
+          "x": 1207,
+          "y": 252
+        },
+        {
+          "x": 1343,
+          "y": 252
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler presses Auto-layout, or an agent asks for it, and the nodes and lines are arranged so that the diagram meets the readability bar.",
+    "title": "Flow: Arrange automatically"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

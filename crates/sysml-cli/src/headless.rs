@@ -59,7 +59,6 @@ pub struct Headless {
     pub sidecar: Sidecar,
     /// IDs of the sidecar as it was on disk before this load.
     pub prev_ids: BTreeSet<String>,
-    pub prev_tombstones: BTreeSet<String>,
     pub ambiguities: Vec<Ambiguity>,
     /// Files with syntax errors: their ID entries were left as they are.
     pub broken: Vec<String>,
@@ -162,7 +161,6 @@ fn ids_from_above(ws: &Path, ids_root: &Path) -> Option<Sidecar> {
         return None;
     }
     let (mut sc, _) = Sidecar::load(&Sidecar::path_for(&above), &above).ok()?;
-    sc.tombstones.clear();
     sc.elements.retain(|_, e| {
         match e
             .file
@@ -207,23 +205,7 @@ pub fn canon(p: &Path) -> std::io::Result<PathBuf> {
     Ok(PathBuf::from(plain_path(&c.to_string_lossy())))
 }
 
-/// `\\?\c:\x` becomes `C:\x` (drive letter upper-cased, so VS Code's `c%3A` compares equal) and
-/// `\\?\UNC\srv\share\x` becomes `\\srv\share\x`; other paths are unchanged.
-pub fn plain_path(s: &str) -> String {
-    let rest = if let Some(u) = s.strip_prefix(r"\\?\UNC\") {
-        return format!(r"\\{u}");
-    } else if let Some(r) = s.strip_prefix(r"\\?\") {
-        r
-    } else {
-        s
-    };
-    let b = rest.as_bytes();
-    if b.len() >= 2 && b[0].is_ascii_alphabetic() && b[1] == b':' {
-        format!("{}{}", rest[..1].to_ascii_uppercase(), &rest[1..])
-    } else {
-        rest.to_string()
-    }
-}
+pub use sysml_core::project::plain_path;
 
 pub fn rel(root: &Path, p: &Path) -> String {
     p.strip_prefix(root)
@@ -286,11 +268,8 @@ fn now() -> u64 {
 /// IDs yet gets no empty ID file.
 pub fn save_sidecar(root: &Path, sc: &Sidecar, broken: &[String]) -> Result<(), String> {
     let path = Sidecar::path_for(root);
-    let same = match std::fs::read_to_string(&path) {
-        Ok(t) => t == sc.to_text(),
-        Err(_) => !path.exists() && !broken.is_empty() && sc.elements.is_empty(),
-    };
-    if same {
+    // `save` writes only what differs (the ID file and the local hash file).
+    if !path.exists() && !broken.is_empty() && sc.elements.is_empty() {
         return Ok(());
     }
     sc.save(&path)
@@ -403,7 +382,6 @@ fn load_texts(
         root,
         project,
         prev_ids: prev.elements.keys().cloned().collect(),
-        prev_tombstones: prev.tombstones.keys().cloned().collect(),
         sidecar: r.sidecar,
         ambiguities: r.ambiguities,
         broken,

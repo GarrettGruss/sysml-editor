@@ -1,0 +1,245 @@
+{
+ "e12": {
+  "kind": "interface",
+  "name": "commandsNavigationCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramCommands : DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramNavigation : DiagramNavigation"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "commandsPanelCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramCommands : DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramEditorPanel : DiagramEditorPanel"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "interface",
+  "name": "commandsStateCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramCommands : DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramState : DiagramState"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "interface",
+  "name": "commandsViewModelCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramCommands : DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramViewModel : DiagramViewModel"
+   }
+  ]
+ },
+ "e7": {
+  "kind": "interface",
+  "name": "layoutCommandStateCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramLayoutCommands : DiagramLayoutCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramState : DiagramState"
+   }
+  ]
+ },
+ "e8": {
+  "kind": "interface",
+  "name": "panelLayoutCommandCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramEditorPanel : DiagramEditorPanel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramLayoutCommands : DiagramLayoutCommands"
+   }
+  ]
+ },
+ "e9": {
+  "kind": "interface",
+  "name": "layoutCommandViewModelCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramLayoutCommands : DiagramLayoutCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramViewModel : DiagramViewModel"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "The host side of the diagram editor: the custom editor for diagram files and its commands, the state of each open diagram, the view model sent to the page, the tools for agents and the diagram lint.",
+  "kind": "part def",
+  "name": "DiagramEditor",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "diagramEditorPanel",
+  "owner": "ExtensionHostDiagramStructure::DiagramEditor",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramEditorPanel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramCommands : DiagramCommands"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramLayoutCommands : DiagramLayoutCommands"
+   }
+  ],
+  "type": "DiagramEditorPanel"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "diagramLayoutCommands",
+  "owner": "ExtensionHostDiagramStructure::DiagramEditor",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramLayoutCommands",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramEditorPanel : DiagramEditorPanel"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramState : DiagramState"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramViewModel : DiagramViewModel"
+   }
+  ],
+  "type": "DiagramLayoutCommands"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "diagramNavigation",
+  "owner": "ExtensionHostDiagramStructure::DiagramEditor",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramNavigation",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramCommands : DiagramCommands"
+   }
+  ],
+  "type": "DiagramNavigation"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "diagramCommands",
+  "owner": "ExtensionHostDiagramStructure::DiagramEditor",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramCommands",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramEditorPanel : DiagramEditorPanel"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramNavigation : DiagramNavigation"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramState : DiagramState"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramViewModel : DiagramViewModel"
+   }
+  ],
+  "type": "DiagramCommands"
+ },
+ "n6": {
+  "kind": "part",
+  "name": "diagramState",
+  "owner": "ExtensionHostDiagramStructure::DiagramEditor",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramState",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramCommands : DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramLayoutCommands : DiagramLayoutCommands"
+   }
+  ],
+  "type": "DiagramState"
+ },
+ "n7": {
+  "kind": "part",
+  "name": "diagramViewModel",
+  "owner": "ExtensionHostDiagramStructure::DiagramEditor",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditor::diagramViewModel",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramCommands : DiagramCommands"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramLayoutCommands : DiagramLayoutCommands"
+   }
+  ],
+  "type": "DiagramViewModel"
+ }
+}

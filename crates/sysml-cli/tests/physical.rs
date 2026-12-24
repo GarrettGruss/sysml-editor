@@ -172,7 +172,7 @@ fn check_reports_each_rule_with_codes_and_exit_codes() {
     let run_id = id_of(&t.0, "physical/model.sysml", "action", "run");
     let helper_id = id_of(&t.0, "physical/model.sysml", "action", "helper");
     let alloc = format!(
-        "package Allocations {{\n    allocation a1 {{\n        @Allocation {{ source = \"{}\"; target = \"{run_id}\"; }}\n    }}\n    allocation a2 {{\n        @Allocation {{ source = \"{}\"; target = \"{helper_id}\"; }}\n    }}\n}}\n",
+        "package Allocations {{\n    allocation a1 {{\n        @Allocation {{ source = \"{}\"; target = \"{run_id}\"; }}\n    }}\n    allocation a2 {{\n        @Allocation {{ source = \"{}\"; target = \"{helper_id}\"; targetPath = \"src/util.rs\"; targetSymbol = \"crate::util::helper\"; }}\n    }}\n}}\n",
         id_of(&t.0, "logical.sysml", "action", "compute"),
         id_of(&t.0, "logical.sysml", "action", "keep"),
     );
@@ -522,5 +522,35 @@ fn extract_check_lists_a_rename() {
     assert_eq!(
         id_of(&t.0, "physical/model.sysml", "action", "assist"),
         helper
+    );
+}
+
+#[test]
+fn validate_skips_open_functions_and_warns_when_built() {
+    let t = project("planned");
+    fs::write(
+        t.0.join("logical.sysml"),
+        "package L {\n    action def Plan { @StatusInfo { status = StatusKind::open; } }\n}\n",
+    )
+    .unwrap();
+    run(&t.0, &["physical", "extract"]);
+    let (_, v) = run(&t.0, &["validate"]);
+    assert!(
+        !codes(&v).contains(&"physical-unallocated-function".to_string()),
+        "{v}"
+    );
+    run(&t.0, &["index"]);
+    let run_id = id_of(&t.0, "physical/model.sysml", "action", "run");
+    let plan_id = id_of(&t.0, "logical.sysml", "action def", "Plan");
+    fs::write(
+        t.0.join("allocations.sysml"),
+        format!("package Allocations {{\n    allocation a1 {{\n        @Allocation {{ source = \"{plan_id}\"; target = \"{run_id}\"; }}\n    }}\n}}\n"),
+    )
+    .unwrap();
+    run(&t.0, &["index"]);
+    let (_, v) = run(&t.0, &["validate"]);
+    assert!(
+        codes(&v).contains(&"physical-planned-function-built".to_string()),
+        "{v}"
     );
 }

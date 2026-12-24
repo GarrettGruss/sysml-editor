@@ -1,0 +1,600 @@
+{
+  "version": 1,
+  "kind": "actionFlow",
+  "root": "FlowProjectManifest::LockDependenciesFlow",
+  "sources": [
+    "logical/flows/project-manifest.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "FlowProjectManifest::LockDependenciesFlow",
+      "x": 20,
+      "y": 20,
+      "w": 1419,
+      "h": 1638
+    },
+    {
+      "id": "n10",
+      "ref": "FlowProjectManifest::LockDependenciesFlow::cli::reportStaleLock",
+      "x": 597,
+      "y": 1462,
+      "w": 253,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "FlowProjectManifest::LockDependenciesFlow::rustCore::readManifest",
+      "x": 1072,
+      "y": 187,
+      "w": 237,
+      "h": 94,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "FlowProjectManifest::LockDependenciesFlow::rustCore::readLock",
+      "x": 1077,
+      "y": 340,
+      "w": 226,
+      "h": 110,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "FlowProjectManifest::LockDependenciesFlow::rustCore::resolveDependencies",
+      "x": 1049,
+      "y": 490,
+      "w": 282,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "FlowProjectManifest::LockDependenciesFlow::rustCore::writeLock",
+      "x": 1069,
+      "y": 930,
+      "w": 242,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "ref": "FlowProjectManifest::LockDependenciesFlow::rustCore::compareLock",
+      "x": 1067,
+      "y": 1102,
+      "w": 247,
+      "h": 148,
+      "parent": "n1"
+    },
+    {
+      "id": "n16",
+      "locator": {
+        "owner": "FlowProjectManifest::LockDependenciesFlow",
+        "kind": "start",
+        "ends": []
+      },
+      "x": 23,
+      "y": 224,
+      "w": 20,
+      "h": 20,
+      "parent": "n1"
+    },
+    {
+      "id": "n17",
+      "locator": {
+        "owner": "FlowProjectManifest::LockDependenciesFlow",
+        "kind": "done",
+        "ends": []
+      },
+      "x": 20,
+      "y": 1515,
+      "w": 26,
+      "h": 26,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "FlowProjectManifest::LockDependenciesFlow::canResolve",
+      "x": 1170,
+      "y": 716,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "FlowProjectManifest::LockDependenciesFlow::verifyOnly",
+      "x": 1170,
+      "y": 850,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "FlowProjectManifest::LockDependenciesFlow::lockCheck",
+      "x": 1170,
+      "y": 1336,
+      "w": 40,
+      "h": 40,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "FlowProjectManifest::LockDependenciesFlow::modeler::typeLockCommand",
+      "x": 151,
+      "y": 184,
+      "w": 240,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "FlowProjectManifest::LockDependenciesFlow::modeler::readOutcome",
+      "x": 144,
+      "y": 1486,
+      "w": 254,
+      "h": 84,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "FlowProjectManifest::LockDependenciesFlow::cli::lockDependencies",
+      "x": 571,
+      "y": 168,
+      "w": 305,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "FlowProjectManifest::LockDependenciesFlow::cli::printLockResult",
+      "x": 607,
+      "y": 1290,
+      "w": 232,
+      "h": 132,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "FlowProjectManifest::LockDependenciesFlow::cli::reportProblems",
+      "x": 595,
+      "y": 662,
+      "w": 257,
+      "h": 148,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "FlowProjectManifest::LockDependenciesFlow",
+        "kind": "succession",
+        "ends": [
+          "start",
+          "modeler.typeLockCommand"
+        ]
+      },
+      "source": "n16",
+      "target": "n5",
+      "points": [
+        {
+          "x": 63,
+          "y": 254
+        },
+        {
+          "x": 171,
+          "y": 254
+        }
+      ]
+    },
+    {
+      "id": "e10",
+      "locator": {
+        "owner": "FlowProjectManifest::LockDependenciesFlow",
+        "kind": "succession",
+        "ends": [
+          "verifyOnly",
+          "rustCore.writeLock"
+        ]
+      },
+      "source": "n3",
+      "target": "n14",
+      "points": [
+        {
+          "x": 1190,
+          "y": 890
+        },
+        {
+          "x": 1172,
+          "y": 890
+        },
+        {
+          "x": 1172,
+          "y": 950
+        }
+      ]
+    },
+    {
+      "id": "e11",
+      "locator": {
+        "owner": "FlowProjectManifest::LockDependenciesFlow",
+        "kind": "succession",
+        "ends": [
+          "verifyOnly",
+          "rustCore.compareLock"
+        ]
+      },
+      "source": "n3",
+      "target": "n15",
+      "points": [
+        {
+          "x": 1230,
+          "y": 890
+        },
+        {
+          "x": 1356,
+          "y": 890
+        },
+        {
+          "x": 1356,
+          "y": 1140
+        },
+        {
+          "x": 1334,
+          "y": 1140
+        }
+      ]
+    },
+    {
+      "id": "e12",
+      "locator": {
+        "owner": "FlowProjectManifest::LockDependenciesFlow",
+        "kind": "succession",
+        "ends": [
+          "rustCore.compareLock",
+          "lockCheck"
+        ]
+      },
+      "source": "n15",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1210,
+          "y": 1270
+        },
+        {
+          "x": 1210,
+          "y": 1356
+        }
+      ]
+    },
+    {
+      "id": "e13",
+      "locator": {
+        "owner": "FlowProjectManifest::LockDependenciesFlow",
+        "kind": "succession",
+        "ends": [
+          "lockCheck",
+          "cli.printLockResult"
+        ]
+      },
+      "source": "n4",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1190,
+          "y": 1376
+        },
+        {
+          "x": 859,
+          "y": 1376
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "FlowProjectManifest::LockDependenciesFlow",
+        "kind": "succession",
+        "ends": [
+          "lockCheck",
+          "cli.reportStaleLock"
+        ]
+      },
+      "source": "n4",
+      "target": "n10",
+      "points": [
+        {
+          "x": 1230,
+          "y": 1376
+        },
+        {
+          "x": 1252,
+          "y": 1376
+        },
+        {
+          "x": 1252,
+          "y": 1500
+        },
+        {
+          "x": 870,
+          "y": 1500
+        }
+      ]
+    },
+    {
+      "id": "e15",
+      "ref": "FlowProjectManifest::LockDependenciesFlow::lockWritten",
+      "source": "n14",
+      "target": "n8",
+      "points": [
+        {
+          "x": 1089,
+          "y": 1016
+        },
+        {
+          "x": 743,
+          "y": 1016
+        },
+        {
+          "x": 743,
+          "y": 1310
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "ref": "FlowProjectManifest::LockDependenciesFlow::lockOutput",
+      "source": "n8",
+      "target": "n6",
+      "points": [
+        {
+          "x": 627,
+          "y": 1388
+        },
+        {
+          "x": 436,
+          "y": 1388
+        },
+        {
+          "x": 436,
+          "y": 1524
+        },
+        {
+          "x": 418,
+          "y": 1524
+        }
+      ]
+    },
+    {
+      "id": "e19",
+      "ref": "FlowProjectManifest::LockDependenciesFlow::problemOutput",
+      "source": "n9",
+      "target": "n6",
+      "points": [
+        {
+          "x": 615,
+          "y": 780
+        },
+        {
+          "x": 396,
+          "y": 780
+        },
+        {
+          "x": 396,
+          "y": 1506
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "FlowProjectManifest::LockDependenciesFlow::typedLock",
+      "source": "n5",
+      "target": "n7",
+      "points": [
+        {
+          "x": 411,
+          "y": 254
+        },
+        {
+          "x": 591,
+          "y": 254
+        }
+      ]
+    },
+    {
+      "id": "e20",
+      "ref": "FlowProjectManifest::LockDependenciesFlow::staleOutput",
+      "source": "n10",
+      "target": "n6",
+      "points": [
+        {
+          "x": 617,
+          "y": 1548
+        },
+        {
+          "x": 418,
+          "y": 1548
+        }
+      ]
+    },
+    {
+      "id": "e21",
+      "locator": {
+        "owner": "FlowProjectManifest::LockDependenciesFlow",
+        "kind": "succession",
+        "ends": [
+          "modeler.readOutcome",
+          "done"
+        ]
+      },
+      "source": "n6",
+      "target": "n17",
+      "points": [
+        {
+          "x": 164,
+          "y": 1548
+        },
+        {
+          "x": 66,
+          "y": 1548
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "ref": "FlowProjectManifest::LockDependenciesFlow::askManifest",
+      "source": "n7",
+      "target": "n11",
+      "points": [
+        {
+          "x": 896,
+          "y": 254
+        },
+        {
+          "x": 1092,
+          "y": 254
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "FlowProjectManifest::LockDependenciesFlow",
+        "kind": "succession",
+        "ends": [
+          "rustCore.readManifest",
+          "rustCore.readLock"
+        ]
+      },
+      "source": "n11",
+      "target": "n12",
+      "points": [
+        {
+          "x": 1210,
+          "y": 301
+        },
+        {
+          "x": 1210,
+          "y": 360
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "FlowProjectManifest::LockDependenciesFlow",
+        "kind": "succession",
+        "ends": [
+          "rustCore.readLock",
+          "rustCore.resolveDependencies"
+        ]
+      },
+      "source": "n12",
+      "target": "n13",
+      "points": [
+        {
+          "x": 1210,
+          "y": 470
+        },
+        {
+          "x": 1210,
+          "y": 510
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "FlowProjectManifest::LockDependenciesFlow",
+        "kind": "succession",
+        "ends": [
+          "rustCore.resolveDependencies",
+          "canResolve"
+        ]
+      },
+      "source": "n13",
+      "target": "n2",
+      "points": [
+        {
+          "x": 1210,
+          "y": 642
+        },
+        {
+          "x": 1210,
+          "y": 736
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "FlowProjectManifest::LockDependenciesFlow",
+        "kind": "succession",
+        "ends": [
+          "canResolve",
+          "cli.reportProblems"
+        ]
+      },
+      "source": "n2",
+      "target": "n9",
+      "points": [
+        {
+          "x": 1190,
+          "y": 756
+        },
+        {
+          "x": 872,
+          "y": 756
+        }
+      ]
+    },
+    {
+      "id": "e9",
+      "locator": {
+        "owner": "FlowProjectManifest::LockDependenciesFlow",
+        "kind": "succession",
+        "ends": [
+          "canResolve",
+          "verifyOnly"
+        ]
+      },
+      "source": "n2",
+      "target": "n3",
+      "points": [
+        {
+          "x": 1230,
+          "y": 756
+        },
+        {
+          "x": 1252,
+          "y": 756
+        },
+        {
+          "x": 1252,
+          "y": 852
+        },
+        {
+          "x": 1210,
+          "y": 852
+        },
+        {
+          "x": 1210,
+          "y": 870
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "act",
+    "legend": "The modeler or the build pipeline brings sysml.lock in step with the manifest (sysml lock, sysml sync), or only verifies it (--locked, --frozen).",
+    "title": "Flow: Lock dependencies"
+  },
+  "style": {
+    "swimlanes": true
+  }
+}

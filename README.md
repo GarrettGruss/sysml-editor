@@ -35,7 +35,7 @@ sysml -h              # help; also: sysml skills -h, man sysml
 
 ### Projects: `sysml.toml` and `sysml.lock`
 
-A folder with a `sysml.toml` is a project. The editor, language server and CLI find the nearest `sysml.toml` at or above the opened folder (or the CLI's current directory) and load the `.sysml` and `.kerml` files under it, filtered by `[scope]`, plus the files of its dependencies. With no manifest nothing changes. The command **SysML: Initialise Project** (or `sysml init`) creates one.
+A folder with a `sysml.toml` is a project. The editor, language server and CLI find the nearest `sysml.toml` at or above the opened folder (or the CLI's current directory) and load the `.sysml` and `.kerml` files under it, filtered by `[scope]`, plus the files of its dependencies. With no manifest nothing changes. The command **SysML: Initialise Project** (or `sysml init`) creates one, and then runs the `init` of each extension that fits the project: `physical` when the repository has Rust, TypeScript or Python code writes the `[physical]` table. The editor command shows what they added. `sysml init --dry-run` shows it without writing; `--without NAME` leaves one out and `--with NAME` takes one that does not fit by itself (`--with physical` before there is code writes a table with comments that say how to complete it); `sysml <extension> init` does the same alone in a project that exists.
 
 ```toml
 [project]
@@ -56,7 +56,12 @@ vehicle-lib = { path = "../vehicle-lib" }        # path dependency
 A dependency is resolved from its `path`, then from library folders (`--library-path DIR` or the `sysml.libraryPaths` setting; each subfolder with a `sysml.toml` is a library), then from the bundled projects `dodaf` and `nasa-se`. The standard library is implicit and never listed. One version per name; dependency elements are read-only. Git, URL and registry sources are not supported; share models with git. `sysml.lock` records the resolved packages with SHA-256 hashes (commit it).
 
 ```bash
-sysml init [DIR] [--name N] [--lib] [--from-folder]   # create sysml.toml (and a starter model.sysml)
+sysml init [DIR] [--name N] [--lib] [--from-folder] [--with X] [--without X] [--dry-run]
+                                      # create sysml.toml (and a starter model.sysml), then the init of every extension that fits
+sysml physical init [--force] [--dry-run]   # write [physical] (languages, source folders) and the library physical/Physical.sysml in a project that exists;
+                                      # without source code: a table to complete. --force keeps a table you edited
+sysml planning init [--force] [--dry-run]   # write the skill sysml-planning to .claude/skills/ at the root of the git repository
+                                      # (the project folder without one); `sysml init` does it for every project. --force replaces a skill that differs
 sysml add dodaf                                       # add a dependency, update sysml.lock
 sysml add vehicle-lib --path ../vehicle-lib [--version '^1']
 sysml remove dodaf
@@ -83,6 +88,8 @@ When two or more projects are open (workspace folders with a `sysml.toml`, or pr
 A call of an agent tool (and a `sysml` CLI verb) says which project it means with `project` (the root folder, or the name when only one project has it). Without it, the project is the only one, or the one that the files and elements it names belong to. Otherwise the call is refused as `project-ambiguous` with the names and roots of the projects; the active editor never decides for an agent. Tools that list answer for every project, each result tagged with its project; the paths they show are below that project's root, and a call that names the project accepts them as they are.
 
 **`ids.json` and repositories that several people share.** The file `.sysml/ids.json` now lives at each project root, with paths relative to it. Before, one file at the first workspace folder could hold the entries of every project. When v0.14.0 opens such a repository, it moves the entries of each file into the ID file of the project the file belongs to, after copying the old file to `.sysml/ids.json.bak` (once; an existing copy is kept). If a project already has an ID file with entries for the same file, those win, which is the file git holds and the one `@Allocation` records use; the dropped ones are kept in a numbered backup (`ids.json.bak.2`), except for elements that only the old file knows, whose IDs are taken over. The backups are listed in `.sysml/.gitignore`; delete them when you no longer need them. Entries of folders that are not open stay where they are. Commit the changed ID files together, and every collaborator who opens the repository gets the same IDs. Both directions are safe: with `sysml.project.separateModels` off the server reads the ID files of every project (the first folder's file first), so no element loses its ID and switching on again finds the same ones, those of elements added or renamed meanwhile included; it writes nothing into the other projects' files. A collaborator who still opens the repository with v0.13.0 reads only the ID file of the first folder: elements of the other projects are missing there and get new IDs on that machine, which then show up as changes in `ids.json` when committed. Update everyone to v0.14.0 before sharing the moved files, and review the `ids.json` changes of a pull request that comes from v0.13.0.
+
+**Merging branches, and the local hash file.** `.sysml/ids.json` holds only the ID, file, kind, ordinal and path of each element, so an edit of text does not change it. Its lines stand in the order of the model text, so elements that two branches add in different places of the text merge too; additions at the same place conflict in the text and in this file. After such a merge, resolve the text and run `sysml check`, which repairs the file. The line of a deleted element leaves the file, so branches that delete different elements merge as well (before 0.15.0 the file kept a list of deleted elements, `tombstones`, which is dropped at the next save); an element that is written again later gets a new ID, unless git brings its line back. The hashes of the element texts, which keep an ID across a rename or move made while no server ran, are in `.sysml/ids.local.json`, which git ignores: `sysml` writes `.sysml/.gitignore`, which lists the local files and itself, so a fresh clone followed by `sysml check` leaves `git status` empty. If your project has committed a `.sysml/.gitignore` that does not cover `ids.local.json` (v0.14.0 wrote one without it), `sysml` adds the missing lines once: commit that change, or remove the file from git. A missing or damaged local file is no error. Known limit: a rename or move made in a fresh clone before the model was loaded there once gives the element a new ID; load the model (open it or run `sysml check`) first. Old files with `contentHash` are read once and written in the new form at the next save. `sysml` 0.14.0 reads the new file too (each entry keeps `"contentHash": ""`) but matches by name only.
 
 ### Logical–physical mapping
 
@@ -145,7 +152,8 @@ package Allocations {
 
 | Code | Severity | Meaning |
 |---|---|---|
-| `physical-unallocated-function` | error | a logical function has no allocation |
+| `physical-unallocated-function` | error | a logical function has no allocation (none for a function whose `StatusInfo` is `open`) |
+| `physical-planned-function-built` | warning | a function whose `StatusInfo` is `open` is allocated to code that exists: it is built and its status is out of date |
 | `physical-untraced-element` | warning (error with `untraced = "error"`) | a physical part or action is allocated to by nothing and is not infrastructure; a module counts as traced when it or one of its entry points is allocated |
 | `physical-allocation-removed` | error | an allocation targets a symbol that no longer exists (names the symbol and path) |
 | `physical-allocation-source-missing` | error | an allocation's source element no longer exists |

@@ -2,9 +2,10 @@
 //!
 //! * [`mint_id`]: `e_` plus 12 lowercase Crockford base32 characters (60 random bits).
 //! * [`library_id`]: deterministic `lib_` IDs for library elements (never stored in the sidecar).
-//! * [`sidecar`]: the committed `.sysml/ids.json` file (sorted, one element per line).
+//! * [`sidecar`]: the committed `.sysml/ids.json` file (one element per line, in the order of the text).
 //! * [`reconcile`]: keeps IDs across edits by matching new elements to the previous sidecar.
 
+pub mod ignore;
 pub mod live;
 pub mod migrate;
 pub mod reconcile;
@@ -13,7 +14,7 @@ pub mod sidecar;
 pub use live::{reconcile_broken, IdTable, Input};
 pub use migrate::{complete, Names};
 pub use reconcile::{reconcile, Ambiguity, FileInput, Reconciled};
-pub use sidecar::{Entry, Sidecar, Tombstone};
+pub use sidecar::{Entry, Place, Sidecar, Tombstone};
 
 /// Lowercase Crockford base32 alphabet (no `i`, `l`, `o`, `u`); matches `^(e|lib)_[0-9a-hjkmnp-tv-z]{12}$`.
 const ALPHABET: &[u8; 32] = b"0123456789abcdefghjkmnpqrstvwxyz";
@@ -43,7 +44,7 @@ pub fn library_id(library_version: &str, qualified_name: &str) -> String {
     format!("lib_{}", encode60(h))
 }
 
-/// True when `s` matches the ElementId pattern of `schemas/cli.schema.json`.
+/// True when `s` matches the ElementId pattern of `architecture/logical/requirements/cli/cli.schema.json`.
 pub fn is_valid_id(s: &str) -> bool {
     let body = match s.strip_prefix("e_").or_else(|| s.strip_prefix("lib_")) {
         Some(b) => b,

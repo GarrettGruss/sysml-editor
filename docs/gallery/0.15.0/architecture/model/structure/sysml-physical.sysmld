@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SysmlPhysicalStructure::SysmlPhysical",
+  "sources": [
+    "logical/structure/physical.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SysmlPhysicalStructure::SysmlPhysical",
+      "x": 20,
+      "y": 20,
+      "w": 377,
+      "h": 256
+    },
+    {
+      "id": "n2",
+      "ref": "SysmlPhysicalStructure::SysmlPhysical::extraction",
+      "x": 30,
+      "y": 200,
+      "w": 147,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SysmlPhysicalStructure::SysmlPhysical::mapping",
+      "x": 217,
+      "y": 200,
+      "w": 130,
+      "h": 46,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SysmlPhysicalStructure::SysmlPhysical::operations",
+      "x": 52,
+      "y": 106,
+      "w": 156,
+      "h": 46,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "ref": "SysmlPhysicalStructure::SysmlPhysical::physicalExtractionCalls",
+      "source": "n4",
+      "target": "n2",
+      "points": [
+        {
+          "x": 124,
+          "y": 172
+        },
+        {
+          "x": 124,
+          "y": 220
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "ref": "SysmlPhysicalStructure::SysmlPhysical::physicalMappingCalls",
+      "source": "n4",
+      "target": "n3",
+      "points": [
+        {
+          "x": 228,
+          "y": 149
+        },
+        {
+          "x": 302,
+          "y": 149
+        },
+        {
+          "x": 302,
+          "y": 220
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "How do the parts of SysML physical work together?",
+    "title": "SysML physical: structure"
+  }
+}

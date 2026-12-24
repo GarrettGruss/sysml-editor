@@ -83,12 +83,14 @@ package FnCli {
             in item fileWrite : FileWrite;
         }
         #SystemFunction action def RouteToLiveServer {
-            doc /* Read the discovery records of the language servers of a workspace, drop the dead ones and choose the one a command should use (by --pid or --prefer-dev), so that the command sees unsaved text; none means the command runs on the files. */
-            @Code { glob = "crates/sysml-cli/src/discovery.rs"; }
+            doc /* Read the discovery records of the language servers of a workspace (.sysml/server.json, and .sysml/server.PID.json for a further server), remove those of dead processes and choose the server a command should use (by --pid or --prefer-dev), so that the command sees unsaved text. A server that runs but does not answer yet is waited for a few seconds; when it stays silent the command stops with a message and does not work on the files behind an open editor. Without a record the command runs on the files, and a record from the other side of a container or WSL border is named in the answer. */
+            @Code { glob = "crates/sysml-cli/src/discovery.rs"; symbol = "find"; }
+            @Code { glob = "crates/sysml-cli/src/discovery.rs"; symbol = "scan"; }
+            @Code { glob = "crates/sysml-cli/src/discovery.rs"; symbol = "elsewhere_note"; }
         }
         #SystemFunction action def WriteServerRecord {
-            doc /* Write the discovery record of a running language server (process, socket, version, workspace) and remove it when the server leaves. */
-            @Code { glob = "crates/sysml-cli/src/discovery.rs"; }
+            doc /* Write the discovery record of a running language server (process, socket, version, workspace) to .sysml/server.json, or to .sysml/server.PID.json when another live server has that file. The record appears in one piece and never replaces that of a live server, and a stale one is cleared away. The records are removed when the server leaves. */
+            @Code { glob = "crates/sysml-cli/src/discovery.rs"; symbol = "write_record"; }
         }
     }
     package Verbs {
@@ -107,7 +109,7 @@ package FnCli {
             out item cliCommandOutcome : CliCommandOutcome;
         }
         #SystemFunction action def QueryElements {
-            doc /* Find elements by name pattern, kind, ID or qualified name (sysml query). */
+            doc /* Find elements by name pattern, kind, ID or qualified name, and report for each its kind as SysML writes it and its lines counted from 1 (sysml query). */
             @Code { glob = "crates/sysml-cli/src/query_cmd.rs"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
@@ -150,8 +152,14 @@ package FnCli {
     package Manifests {
         doc /* Functions of ManifestCommands about manifests. */
         #SystemFunction action def InitProjectCommand {
-            doc /* Create sysml.toml and a starter model, or a manifest for an existing folder (sysml init). */
+            doc /* Create sysml.toml and a starter model, or a manifest for an existing folder, and run the init of every registered extension that fits or is asked for (sysml init). Everything is planned before anything is written, and sysml.toml is written last. */
             @Code { glob = "crates/sysml-cli/src/project_cmd.rs"; symbol = "init"; }
+            in item commandArguments : CommandArguments;
+            out item cliCommandOutcome : CliCommandOutcome;
+        }
+        #SystemFunction action def InitExtensionCommand {
+            doc /* Run the init of one registered extension in a project that has a sysml.toml (sysml NAME init: today sysml physical init, which writes the [physical] table, and sysml planning init, which writes the skill sysml-planning). What is done is skipped, and what a person wrote stays. */
+            @Code { glob = "crates/sysml-cli/src/extension_init.rs"; symbol = "run_extension"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
         }
@@ -274,9 +282,14 @@ package FnCli {
     package Skills {
         doc /* Functions of SkillsInstall about skills. */
         #SystemFunction action def InstallSkillsCommand {
-            doc /* Copy the agent skills bundled in the binary into the user or project skills folder, keep changed ones unless forced, or only show what would be written (sysml skills). */
+            doc /* Copy the agent skills bundled in the binary into the user or project skills folder, keep changed ones unless forced, or only show what would be written (sysml skills). The skill sysml-planning is written by PlanPlanningInit, not by this command. */
+            @Code { glob = "crates/sysml-cli/src/skills_cmd.rs"; symbol = "run"; }
             in item commandArguments : CommandArguments;
             out item cliCommandOutcome : CliCommandOutcome;
+        }
+        #SystemFunction action def PlanPlanningInit {
+            doc /* Plan the write of the skill sysml-planning to .claude/skills/ at the root of the git repository of the project, and name a copy of the user that differs (sysml planning init, sysml init). */
+            @Code { glob = "crates/sysml-planning/src/*.rs"; }
         }
     }
 }

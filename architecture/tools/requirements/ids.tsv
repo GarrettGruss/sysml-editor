@@ -265,6 +265,9 @@ AGI-47.1	agent-integration	Text-first server instructions :: Instructions read
 AGI-48	agent-integration	A deleted diagram file is not reported as existing	
 AGI-48.1	agent-integration	A deleted diagram file is not reported as existing :: Deleted while open	
 AGI-48.2	agent-integration	A deleted diagram file is not reported as existing :: Deleted while open with changes	
+AGI-49	agent-integration	Metadata and attribute values in element details	
+AGI-49.1	agent-integration	Metadata and attribute values in element details :: Why is this required	
+AGI-49.2	agent-integration	Metadata and attribute values in element details :: Annotation without values	
 ARC-01	architecture-constraints	Node toolchain	
 ARC-02	architecture-constraints	No Bun	
 ARC-03	architecture-constraints	Package manager	
@@ -288,45 +291,6 @@ ARC-20	architecture-constraints	Inherited features are not changed
 ARC-21	architecture-constraints	Merge only through deploy branches	
 ARC-22	architecture-constraints	Cheapest agents	
 ARC-23	architecture-constraints	Order of changes	
-CLI-01	cli	CLI commands	
-CLI-01.1	cli	CLI commands :: Validate in CI	
-CLI-01.2	cli	CLI commands :: Create	
-CLI-02	cli	Machine-readable output	
-CLI-02.1	cli	Machine-readable output :: Envelope	
-CLI-02.2	cli	Machine-readable output :: CI schema check	
-CLI-03	cli	Diagnostic object	
-CLI-03.1	cli	Diagnostic object :: Syntax error	
-CLI-04	cli	Exit codes	
-CLI-04.1	cli	Exit codes :: Usage error	
-CLI-04.2	cli	Exit codes :: Warnings only	
-CLI-05	cli	MCP and skills commands	
-CLI-05.1	cli	MCP and skills commands :: Skills install	
-CLI-06	cli	CLI as the agent interface for model work	
-CLI-06.1	cli	CLI as the agent interface for model work :: Same result as MCP	
-CLI-06.2	cli	CLI as the agent interface for model work :: Unsaved buffer	
-CLI-06.3	cli	CLI as the agent interface for model work :: Nothing unsaved	
-CLI-06.4	cli	CLI as the agent interface for model work :: Server does not answer	
-CLI-06.5	cli	CLI as the agent interface for model work :: No server	
-CLI-06.6	cli	CLI as the agent interface for model work :: Refusal	
-CLI-06.7	cli	CLI as the agent interface for model work :: Generic verb	
-CLI-06.8	cli	CLI as the agent interface for model work :: Contract test	
-CLI-07	cli	CLI output equals MCP output	
-CLI-07.1	cli	CLI output equals MCP output :: Equal data	
-CLI-07.2	cli	CLI output equals MCP output :: Same facts	
-CLI-08	cli	Explicit server selection	
-CLI-08.1	cli	Explicit server selection :: Ambiguous	
-CLI-08.2	cli	Explicit server selection :: Chosen by pid	
-CLI-08.3	cli	Explicit server selection :: Prefer dev	
-CLI-09	cli	Server status listing	
-CLI-09.1	cli	Server status listing :: Status	
-CLI-10	cli	Help with examples	
-CLI-10.1	cli	Help with examples :: Help shows examples	
-CLI-10.2	cli	Help with examples :: Examples stay valid	
-CLI-11	cli	Check command	
-CLI-11.1	cli	Check command :: Inherited feature changed	
-CLI-11.2	cli	Check command :: DoDAF gaps	
-CLI-12	cli	Apply command	
-CLI-12.1	cli	Apply command :: Stdin	
 DED-01	diagram-editor	Diagram editor opens diagram files	
 DED-01.1	diagram-editor	Diagram editor opens diagram files :: Open diagram	
 DED-02	diagram-editor	Supported diagram kinds	
@@ -806,6 +770,13 @@ DLY-19	diagram-layout	Node size follows its lines
 DLY-19.1	diagram-layout	Node size follows its lines :: Many lines	
 DLY-20	diagram-layout	Layout benchmark	
 DLY-20.1	diagram-layout	Layout benchmark :: Compare two versions	
+DLY-21	diagram-layout	Fewer turns in laid-out lines	
+DLY-21.1	diagram-layout	Fewer turns in laid-out lines :: A line with needless turns	
+DLY-21.2	diagram-layout	Fewer turns in laid-out lines :: The simpler route would cross another line	
+DLY-22	diagram-layout	Routes drawn by hand stay	
+DLY-22.1	diagram-layout	Routes drawn by hand stay :: A layout keeps a route	
+DLY-22.2	diagram-layout	Routes drawn by hand stay :: A layout draws a route again	
+DLY-22.3	diagram-layout	Routes drawn by hand stay :: Reset Route	
 DSW-01	diagram-swimlanes	One lane per performer	
 DSW-01.1	diagram-swimlanes	One lane per performer :: Three performers	
 DSW-01.2	diagram-swimlanes	One lane per performer :: Performer inside a performer	
@@ -937,6 +908,8 @@ LSP-05	language-server	Stable element IDs
 LSP-05.1	language-server	Stable element IDs :: Rename keeps ID	
 LSP-05.2	language-server	Stable element IDs :: Outside edit	
 LSP-05.3	language-server	Stable element IDs :: Missing sidecar	
+LSP-05.4	language-server	Stable element IDs :: Branches that edit one package	
+LSP-05.5	language-server	Stable element IDs :: Local hash file	
 LSP-06	language-server	Parser conformance	
 LSP-06.1	language-server	Parser conformance :: Gate	
 LSP-07	language-server	Performance budget	
@@ -1090,6 +1063,7 @@ MTV-20	model-tree-view	Find and Replace in Model
 MTV-20.1	model-tree-view	Find and Replace in Model :: Open from the tree	
 MTV-21	model-tree-view	Selection follows into open diagrams	
 MTV-21.1	model-tree-view	Selection follows into open diagrams :: Follow selection	
+MTV-21.2	model-tree-view	Selection follows into open diagrams :: A newer selection stays	
 MTV-22	model-tree-view	Tree filters and Libraries	
 MTV-22.1	model-tree-view	Tree filters and Libraries :: Edit in library refused	
 MTV-23	model-tree-view	Drag and drop move	
@@ -1120,6 +1094,83 @@ PHM-05.3	physical-model	Drift checks :: Infrastructure element
 PHM-05.4	physical-model	Drift checks :: Hierarchical architecture check	
 PHM-06	physical-model	Rust implementation only	
 PHM-06.1	physical-model	Rust implementation only :: Agent tool	
+PHM-07	physical-model	Planned functions	
+PHM-07.1	physical-model	Planned functions :: Function before its code	
+PHM-07.2	physical-model	Planned functions :: Forgotten status	
+PHM-07.3	physical-model	Planned functions :: No status	
+PHM-08	physical-model	Physical init	
+PHM-08.1	physical-model	Physical init :: Project in a subfolder	
+PHM-08.2	physical-model	Physical init :: No code	
+PHM-08.3	physical-model	Physical init :: Folders left out	
+PHM-08.4	physical-model	Physical init :: Library before the first extract	
+PHM-09	physical-model	Physical table to complete	
+PHM-09.1	physical-model	Physical table to complete :: Empty folder	
+PHM-09.2	physical-model	Physical table to complete :: Code comes later	
+PLN-01	planning	Planning library	
+PLN-01.1	planning	Planning library :: Own requirement type	
+PLN-02	planning	Status of the work on an element	
+PLN-02.1	planning	Status of the work on an element :: Planned requirement	
+PLN-02.2	planning	Status of the work on an element :: New scenario of a requirement in force	
+PLN-02.3	planning	Status of the work on an element :: Requirement from before	
+PLN-03	planning	A proposal edits the model itself	
+PLN-03.1	planning	A proposal edits the model itself :: Changed text	
+PLN-03.2	planning	A proposal edits the model itself :: It becomes true	
+PLN-03.3	planning	A proposal edits the model itself :: Removed requirement	
+PLN-03.4	planning	A proposal edits the model itself :: What changed in a version	
+PLN-04	planning	Change in one pull request	
+PLN-04.1	planning	Change in one pull request :: Small change	
+PLN-04.2	planning	Change in one pull request :: Approval first	
+PLN-05	planning	Change in several pull requests	
+PLN-05.1	planning	Change in several pull requests :: Accepted proposal	
+PLN-05.2	planning	Change in several pull requests :: Not wanted	
+PLN-05.3	planning	Change in several pull requests :: Dropped after acceptance	
+PLN-06	planning	Open requirements name their issue	
+PLN-06.1	planning	Open requirements name their issue :: Nobody delivers it	
+PLN-06.2	planning	Open requirements name their issue :: One step is left	
+PLN-06.3	planning	Open requirements name their issue :: One requirement lacks its test	
+PLN-06.4	planning	Open requirements name their issue :: Release with open work	
+PLN-07	planning	Architecture decision records	
+PLN-07.1	planning	Architecture decision records :: Original intent of a change	
+PLN-07.2	planning	Architecture decision records :: Decision replaced	
+PLN-07.3	planning	Architecture decision records :: Small change	
+PLN-07.4	planning	Architecture decision records :: Decided by an agent	
+PLN-08	planning	Errors in decision records	
+PLN-08.1	planning	Errors in decision records :: Two branches take the same number	
+PLN-08.2	planning	Errors in decision records :: Wrong number	
+PLN-09	planning	Scenarios are verification cases	
+PLN-09.1	planning	Scenarios are verification cases :: Planned scenario	
+PLN-09.2	planning	Scenarios are verification cases :: Not an automatic test	
+PLN-10	planning	Evidence for done	
+PLN-10.1	planning	Evidence for done :: Done without a test	
+PLN-10.2	planning	Evidence for done :: Test does not exist	
+PLN-10.3	planning	Evidence for done :: Status left out	
+PLN-11	planning	Errors in the words of planning	
+PLN-11.1	planning	Errors in the words of planning :: Misspelled word	
+PLN-12	planning	Open work	
+PLN-12.1	planning	Open work :: What is not built yet	
+PLN-13	planning	Released tool for planning	
+PLN-13.1	planning	Released tool for planning :: Bug in the version being built	
+PLN-13.2	planning	Released tool for planning :: Nothing written	
+PLN-14	planning	One skill for changes in the model	
+PLN-14.1	planning	One skill for changes in the model :: Agent plans a change	
+PLN-15	planning	Artifacts that are not SysML	
+PLN-15.1	planning	Artifacts that are not SysML :: JSON schema of an answer	
+PLN-15.2	planning	Artifacts that are not SysML :: Mockup for approval	
+PLN-15.3	planning	Artifacts that are not SysML :: Mockup and requirement differ	
+PLN-15.4	planning	Artifacts that are not SysML :: Schema in force changes	
+PLN-15.5	planning	Artifacts that are not SysML :: Nothing points to it any more	
+PLN-16	planning	Artifacts stand beside the SysML that uses them	
+PLN-16.1	planning	Artifacts stand beside the SysML that uses them :: Place of a file	
+PLN-16.2	planning	Artifacts stand beside the SysML that uses them :: Schema that code reads	
+PLN-17	planning	Errors in artifacts	
+PLN-17.1	planning	Errors in artifacts :: Renamed file	
+PLN-17.2	planning	Errors in artifacts :: Approved design changed	
+PLN-17.3	planning	Errors in artifacts :: Approved again	
+PLN-18	planning	Planning init installs the skill	
+PLN-18.1	planning	Planning init installs the skill :: Empty repository	
+PLN-18.2	planning	Planning init installs the skill :: Skill edited by hand	
+PLN-18.3	planning	Planning init installs the skill :: Project in a folder of a repository	
+PLN-18.4	planning	Planning init installs the skill :: Personal copy of the skill	
 PMF-01	project-manifest	Project manifest and discovery	
 PMF-01.1	project-manifest	Project manifest and discovery :: Opened subfolder	
 PMF-01.2	project-manifest	Project manifest and discovery :: Nested project	
@@ -1161,6 +1212,20 @@ PMF-14.1	project-manifest	KerML project interchange import :: Import
 PMF-14.2	project-manifest	KerML project interchange import :: Unsupported model format	
 PMF-15	project-manifest	Files named on the command line	
 PMF-15.1	project-manifest	Files named on the command line :: Project in a subfolder	
+PMF-16	project-manifest	Extensions set up a project at init	
+PMF-16.1	project-manifest	Extensions set up a project at init :: Repository with code	
+PMF-16.2	project-manifest	Extensions set up a project at init :: Unknown extension	
+PMF-17	project-manifest	An init writes nothing until every plan is made	
+PMF-17.1	project-manifest	An init writes nothing until every plan is made :: Error in one plan	
+PMF-17.2	project-manifest	An init writes nothing until every plan is made :: Write fails halfway	
+PMF-18	project-manifest	An extension is set up in a project that exists	
+PMF-18.1	project-manifest	An extension is set up in a project that exists :: Run again	
+PMF-18.2	project-manifest	An extension is set up in a project that exists :: Manifest exists	
+PMF-19	project-manifest	Forced init keeps what a person wrote	
+PMF-19.1	project-manifest	Forced init keeps what a person wrote :: Edited table	
+PMF-19.2	project-manifest	Forced init keeps what a person wrote :: Table nobody edited	
+PMF-20	project-manifest	Commands of the extensions come from the registry	
+PMF-20.1	project-manifest	Commands of the extensions come from the registry :: Second extension	
 PSV-01	project-servers	One model per project	
 PSV-01.1	project-servers	One model per project :: Same package name in two projects	
 PSV-02	project-servers	Folders without a manifest	
@@ -1286,6 +1351,10 @@ RQE-23.2	requirements-editor	Matrix cells :: Add satisfy from a row
 RQE-24	requirements-editor	Matrix status and coverage	
 RQE-24.1	requirements-editor	Matrix status and coverage :: Inherited satisfy	
 RQE-24.2	requirements-editor	Matrix status and coverage :: Filter gaps	
+RQE-24.3	requirements-editor	Matrix status and coverage :: Case without a method	
+RQE-24.4	requirements-editor	Matrix status and coverage :: Open requirement	
+RQE-24.5	requirements-editor	Matrix status and coverage :: One scenario without a method	
+RQE-24.6	requirements-editor	Matrix status and coverage :: Verification of the definition	
 RQE-25	requirements-editor	Matrix export	
 RQE-25.1	requirements-editor	Matrix export :: Export CSV	
 RQE-26	requirements-editor	Trace line	
@@ -1310,6 +1379,12 @@ RQE-33.1	requirements-editor	Tree lines and spacing :: Nested requirements
 RQE-34	requirements-editor	Status tint and legend	
 RQE-34.1	requirements-editor	Status tint and legend :: Not satisfied	
 RQE-34.2	requirements-editor	Status tint and legend :: Covered	
+RQE-35	requirements-editor	Scenarios in the document	
+RQE-35.1	requirements-editor	Scenarios in the document :: Read a scenario	
+RQE-35.2	requirements-editor	Scenarios in the document :: Case in another package	
+RQE-36	requirements-editor	Status and reason in the document	
+RQE-36.1	requirements-editor	Status and reason in the document :: Planned requirement	
+RQE-36.2	requirements-editor	Status and reason in the document :: Reason of a decision	
 TFA-01	text-first-authoring	Text first for new content	
 TFA-01.1	text-first-authoring	Text first for new content :: New package	
 TFA-02	text-first-authoring	Transactional apply	

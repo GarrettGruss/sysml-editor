@@ -1,4 +1,6 @@
 /** The requirements editor: a webview panel with a Table and a Document view of a package or file. */
+import { leavesByLink, readInside, resolveArtifactPath } from "./artifact-path.js";
+import { ArtifactServer, ARTIFACT_MAX_BYTES } from "./artifact-server.js";
 import { randomBytes } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import * as vscode from "vscode";
@@ -82,6 +84,7 @@ export class RequirementsEditor implements vscode.Disposable {
   private readonly errorLog: string[] = [];
   private readonly navLog: string[] = [];
   private uiOverride: Partial<RequirementsUi> = {};
+  private readonly artifactServer = new ArtifactServer();
   revealInTree?: (el: Element, cause?: string) => void;
   /** Passive selection following: selects in the tree only while it is visible, never opens it (#170). */
   followInTree?: (el: Element, cause?: string) => void;
@@ -181,6 +184,53 @@ export class RequirementsEditor implements vscode.Disposable {
       this.logger.debug(`open ${el.uri.split("/").pop()} (goToText from requirements editor, ${el.qualifiedName})`);
       const range = el.nameRange ?? el.range;
       void vscode.window.showTextDocument(vscode.Uri.parse(el.uri), { selection: new vscode.Range(range.start.line, range.start.column, range.end.line, range.end.column), viewColumn: vscode.ViewColumn.Beside });
+    },
+    openArtifact: async (a) => {
+      // Text goes to the editor, a page to the browser, never inside a page of the extension; nothing outside the workspace.
+      if (!vscode.workspace.isTrusted) return "Files of a requirement are not opened in an untrusted workspace.";
+      const r = resolveArtifactPath(a.uri, a.path, (vscode.workspace.workspaceFolders ?? []).map((f) => f.uri.toString()));
+      if ("error" in r) return r.error;
+      const uri = vscode.Uri.parse(r.uri);
+      try {
+        const stat = await vscode.workspace.fs.stat(uri).then((s) => s, () => undefined);
+        if (!stat) return `The file ${a.path} does not exist. The path starts at the folder of the SysML file.`;
+        if (stat.type & vscode.FileType.Directory) return `${a.path} is a folder, not a file.`;
+        const roots = (vscode.workspace.workspaceFolders ?? []).filter((f) => f.uri.scheme === "file").map((f) => f.uri.fsPath);
+        const leaves = `The path "${a.path}" is a link that leaves the workspace. Only files of the workspace are opened.`;
+        if (uri.scheme === "file" && (await leavesByLink(uri.fsPath, roots))) return leaves;
+        this.navLog.push(`artifact ${r.uri}`);
+        if (r.html) {
+          // A browser on this computer cannot read a file of a remote machine (WSL, SSH, container, Codespaces): there the page is served
+          // from loopback on the remote machine and VS Code forwards the port.
+          const remote = vscode.env.remoteName !== undefined;
+          let opened: boolean;
+          if (this.uiOverride.openExternal) opened = await this.uiOverride.openExternal(r.uri);
+          else if (!remote) opened = await vscode.env.openExternal(uri);
+          else {
+            if (stat.size > ARTIFACT_MAX_BYTES) return `The file ${a.path} is larger than ${ARTIFACT_MAX_BYTES / 1024 / 1024} MB and is not opened in the browser from a remote window.`;
+            const html = uri.scheme === "file" ? await readInside(uri.fsPath, roots) : await vscode.workspace.fs.readFile(uri);
+            if (!html) return leaves;
+            const served = await this.artifactServer.serve(html, a.path.split("/").pop() ?? "page.html");
+            const local = vscode.Uri.parse(served.url);
+            opened = false;
+            try {
+              this.artifactServer.allowHost((await vscode.env.asExternalUri(local)).authority);
+              // The local address, not the external one: openExternal forwards the port of what it is given itself. When the port on the
+              // user's computer is another one, the external address would be forwarded a second time, to a port where nothing answers.
+              opened = await vscode.env.openExternal(local);
+            } finally {
+              if (!opened) served.close();
+            }
+          }
+          if (opened) return undefined;
+          await vscode.window.showTextDocument(uri, { viewColumn: vscode.ViewColumn.Beside });
+          return `The browser could not open ${a.path}${vscode.env.remoteName !== undefined ? ` from the remote machine (${vscode.env.remoteName})` : ""}. Its text is in the editor.`;
+        }
+        await vscode.commands.executeCommand("vscode.open", uri, { viewColumn: vscode.ViewColumn.Beside });
+      } catch (e) {
+        return `The file ${a.path} could not be opened: ${e instanceof Error ? e.message : String(e)}`;
+      }
+      return undefined;
     },
     showInDiagram: (el) => {
       this.navLog.push(`diagram ${el.qualifiedName}`);
@@ -527,6 +577,7 @@ export class RequirementsEditor implements vscode.Disposable {
   }
 
   dispose(): void {
+    this.artifactServer.dispose();
     clearTimeout(this.timer);
     for (const p of this.panels.values()) p.panel.dispose();
     this.panels.clear();

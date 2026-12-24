@@ -153,7 +153,7 @@ describe("the direction (D216)", () => {
 });
 
 describe("choosing between two layouts (D216)", () => {
-  const bar = (over: Partial<BarResult>): BarResult => ({ meetsBar: true, problems: [], crossings: 0, crossingItems: [], width: 1000, height: 1000, ...over });
+  const bar = (over: Partial<BarResult>): BarResult => ({ meetsBar: true, problems: [], crossings: 0, turns: 0, crossingItems: [], width: 1000, height: 1000, ...over });
   const overlap = { code: "node-overlap" as const, count: 1, items: ["a / b"], message: "" };
   it("takes the one with fewer problems other than crossings, then fewer crossings, then the smaller area", () => {
     expect(isBetter(bar({}), bar({ meetsBar: false, problems: [overlap] }))).toBe(true);

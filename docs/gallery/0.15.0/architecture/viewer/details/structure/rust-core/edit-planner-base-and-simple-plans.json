@@ -1,0 +1,210 @@
+{
+ "e1": {
+  "kind": "interface",
+  "name": "renameMovePlanningToolkit",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "renameMove : RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planCore : PlanCore"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "interface",
+  "name": "propertyEditsPlanningToolkit",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "propertyEdits : PropertyEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planCore : PlanCore"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "interface",
+  "name": "relationEditsPlanningToolkit",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "relationEdits : RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planCore : PlanCore"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "interface",
+  "name": "diagramSyncModelAccess",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "diagramSync : DiagramSync"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "planCore : PlanCore"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "interface",
+  "name": "relationRefactoringCalls",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "relationEdits : RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "renameMove : RenameMove"
+   }
+  ]
+ },
+ "e6": {
+  "kind": "interface",
+  "name": "renameMoveDiagramUpdates",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "renameMove : RenameMove"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "diagramSync : DiagramSync"
+   }
+  ]
+ },
+ "n1": {
+  "documentation": "Turns an operation on elements into a plan of text edits per file, without touching any file.",
+  "kind": "part def",
+  "name": "EditPlanner",
+  "owner": "RustCoreEditStructure",
+  "qualifiedName": "RustCoreEditStructure::EditPlanner"
+ },
+ "n2": {
+  "kind": "part",
+  "name": "planCore",
+  "owner": "RustCoreEditStructure::EditPlanner",
+  "qualifiedName": "RustCoreEditStructure::EditPlanner::planCore",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "diagramSync : DiagramSync"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "propertyEdits : PropertyEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "relationEdits : RelationEdits"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "renameMove : RenameMove"
+   }
+  ],
+  "type": "PlanCore"
+ },
+ "n3": {
+  "kind": "part",
+  "name": "propertyEdits",
+  "owner": "RustCoreEditStructure::EditPlanner",
+  "qualifiedName": "RustCoreEditStructure::EditPlanner::propertyEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "planCore : PlanCore"
+   }
+  ],
+  "type": "PropertyEdits"
+ },
+ "n4": {
+  "kind": "part",
+  "name": "renameMove",
+  "owner": "RustCoreEditStructure::EditPlanner",
+  "qualifiedName": "RustCoreEditStructure::EditPlanner::renameMove",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "diagramSync : DiagramSync"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "planCore : PlanCore"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "relationEdits : RelationEdits"
+   }
+  ],
+  "type": "RenameMove"
+ },
+ "n5": {
+  "kind": "part",
+  "name": "relationEdits",
+  "owner": "RustCoreEditStructure::EditPlanner",
+  "qualifiedName": "RustCoreEditStructure::EditPlanner::relationEdits",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "planCore : PlanCore"
+   },
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "renameMove : RenameMove"
+   }
+  ],
+  "type": "RelationEdits"
+ },
+ "n6": {
+  "kind": "part",
+  "name": "diagramSync",
+  "owner": "RustCoreEditStructure::EditPlanner",
+  "qualifiedName": "RustCoreEditStructure::EditPlanner::diagramSync",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "interface",
+    "other": "planCore : PlanCore"
+   },
+   {
+    "direction": "in",
+    "kind": "interface",
+    "other": "renameMove : RenameMove"
+   }
+  ],
+  "type": "DiagramSync"
+ }
+}

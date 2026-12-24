@@ -1,0 +1,348 @@
+{
+  "version": 1,
+  "kind": "interconnection",
+  "root": "SystemStructure::SysMLEditor",
+  "sources": [
+    "logical/structure/system.sysml"
+  ],
+  "nodes": [
+    {
+      "id": "n1",
+      "ref": "SystemStructure::SysMLEditor",
+      "x": 20,
+      "y": 20,
+      "w": 1157,
+      "h": 776
+    },
+    {
+      "id": "n10",
+      "ref": "SystemStructure::SysMLEditor::fileAccessLanguageServer",
+      "x": -7,
+      "y": 202,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n11",
+      "ref": "SystemStructure::SysMLEditor::fileAccessCli",
+      "x": 1150,
+      "y": 316,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n12",
+      "ref": "SystemStructure::SysMLEditor::fileAccessRustCore",
+      "x": -7,
+      "y": 316,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n13",
+      "ref": "SystemStructure::SysMLEditor::fileAccessSysmlPhysical",
+      "x": -7,
+      "y": 429,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n14",
+      "ref": "SystemStructure::SysMLEditor::fileAccessMcpServer",
+      "x": -7,
+      "y": 542,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n15",
+      "ref": "SystemStructure::SysMLEditor::fileReadingMarkdownPreview",
+      "x": 1150,
+      "y": 542,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    },
+    {
+      "id": "n2",
+      "ref": "SystemStructure::SysMLEditor::rustCore",
+      "x": 306,
+      "y": 106,
+      "w": 252,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n3",
+      "ref": "SystemStructure::SysMLEditor::languageServer",
+      "x": 306,
+      "y": 246,
+      "w": 254,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n4",
+      "ref": "SystemStructure::SysMLEditor::cli",
+      "x": 600,
+      "y": 246,
+      "w": 242,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n5",
+      "ref": "SystemStructure::SysMLEditor::sysmlPhysical",
+      "x": 306,
+      "y": 386,
+      "w": 251,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n6",
+      "ref": "SystemStructure::SysMLEditor::extensionHost",
+      "x": 306,
+      "y": 526,
+      "w": 259,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n7",
+      "ref": "SystemStructure::SysMLEditor::markdownPreview",
+      "x": 605,
+      "y": 526,
+      "w": 246,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n8",
+      "ref": "SystemStructure::SysMLEditor::mcpServer",
+      "x": 306,
+      "y": 666,
+      "w": 255,
+      "h": 100,
+      "parent": "n1"
+    },
+    {
+      "id": "n9",
+      "ref": "SystemStructure::SysMLEditor::fileAccessExtensionHost",
+      "x": -7,
+      "y": 656,
+      "w": 14,
+      "h": 14,
+      "parent": "n1"
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "locator": {
+        "owner": "SystemStructure::SysMLEditor",
+        "kind": "bind",
+        "ends": [
+          "fileAccessExtensionHost",
+          "extensionHost.fileAccessExtensionHost"
+        ]
+      },
+      "source": "n9",
+      "target": "n6",
+      "points": [
+        {
+          "x": 27,
+          "y": 683
+        },
+        {
+          "x": 176.5,
+          "y": 683
+        },
+        {
+          "x": 176.5,
+          "y": 596
+        },
+        {
+          "x": 326,
+          "y": 596
+        }
+      ]
+    },
+    {
+      "id": "e2",
+      "locator": {
+        "owner": "SystemStructure::SysMLEditor",
+        "kind": "bind",
+        "ends": [
+          "fileAccessLanguageServer",
+          "languageServer.fileAccessLanguageServer"
+        ]
+      },
+      "source": "n10",
+      "target": "n3",
+      "points": [
+        {
+          "x": 27,
+          "y": 229
+        },
+        {
+          "x": 176.5,
+          "y": 229
+        },
+        {
+          "x": 176.5,
+          "y": 316
+        },
+        {
+          "x": 326,
+          "y": 316
+        }
+      ]
+    },
+    {
+      "id": "e3",
+      "locator": {
+        "owner": "SystemStructure::SysMLEditor",
+        "kind": "bind",
+        "ends": [
+          "fileAccessCli",
+          "cli.fileAccessCli"
+        ]
+      },
+      "source": "n11",
+      "target": "n4",
+      "points": [
+        {
+          "x": 1170,
+          "y": 343
+        },
+        {
+          "x": 862,
+          "y": 343
+        }
+      ]
+    },
+    {
+      "id": "e4",
+      "locator": {
+        "owner": "SystemStructure::SysMLEditor",
+        "kind": "bind",
+        "ends": [
+          "fileAccessRustCore",
+          "rustCore.fileAccessRustCore"
+        ]
+      },
+      "source": "n12",
+      "target": "n2",
+      "points": [
+        {
+          "x": 27,
+          "y": 343
+        },
+        {
+          "x": 122,
+          "y": 343
+        },
+        {
+          "x": 122,
+          "y": 176
+        },
+        {
+          "x": 326,
+          "y": 176
+        }
+      ]
+    },
+    {
+      "id": "e5",
+      "locator": {
+        "owner": "SystemStructure::SysMLEditor",
+        "kind": "bind",
+        "ends": [
+          "fileAccessSysmlPhysical",
+          "sysmlPhysical.fileAccessSysmlPhysical"
+        ]
+      },
+      "source": "n13",
+      "target": "n5",
+      "points": [
+        {
+          "x": 27,
+          "y": 456
+        },
+        {
+          "x": 326,
+          "y": 456
+        }
+      ]
+    },
+    {
+      "id": "e6",
+      "locator": {
+        "owner": "SystemStructure::SysMLEditor",
+        "kind": "bind",
+        "ends": [
+          "fileAccessMcpServer",
+          "mcpServer.fileAccessMcpServer"
+        ]
+      },
+      "source": "n14",
+      "target": "n8",
+      "points": [
+        {
+          "x": 27,
+          "y": 569
+        },
+        {
+          "x": 314,
+          "y": 569
+        },
+        {
+          "x": 314,
+          "y": 670
+        },
+        {
+          "x": 453.5,
+          "y": 670
+        },
+        {
+          "x": 453.5,
+          "y": 686
+        }
+      ]
+    },
+    {
+      "id": "e7",
+      "locator": {
+        "owner": "SystemStructure::SysMLEditor",
+        "kind": "bind",
+        "ends": [
+          "fileReadingMarkdownPreview",
+          "markdownPreview.fileReadingMarkdownPreview"
+        ]
+      },
+      "source": "n15",
+      "target": "n7",
+      "points": [
+        {
+          "x": 1170,
+          "y": 569
+        },
+        {
+          "x": 871,
+          "y": 569
+        }
+      ]
+    }
+  ],
+  "frame": {
+    "kind": "ibd",
+    "legend": "Which parts of the SysML Editor read and write the user's files?\nThe extension host applies text edits to open documents; writes other model files, diagram files, exports and the DoDAF library; creates folders and deletes files (to the trash); and reads files for its views.\nThe language server reads and watches the files of every open project; for an agent without an editor it also writes model and diagram files, and it removes its own discovery record when it stops.\nThe command line reads files and rewrites them in place (edits, formatting, migration); it writes the diagram list, the files that init, add, lock, export and import create, the discovery record of a running server, and the agent skills it installs.\nThe core library reads source files; it writes the lock file, the ID file, migrated diagram files with their backups, and a parse cache outside the workspace.\nThe physical tool reads the source code and writes the physical model, the allocation records and the ID file.\nThe command sysml mcp, when no server is live, changes model and diagram files itself and writes the agent's MCP configuration (.mcp.json).\nThe Markdown preview reads diagram files and never writes.",
+    "title": "Who touches the user's files"
+  }
+}

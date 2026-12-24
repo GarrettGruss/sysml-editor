@@ -1,0 +1,606 @@
+{
+ "e1": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsWebview"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-01> ConformanceTarget"
+   }
+  ]
+ },
+ "e15": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-26> NoMeaningByColourAlone"
+   }
+  ]
+ },
+ "e16": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PageEntry"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-27> Contrast"
+   }
+  ]
+ },
+ "e17": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-27> Contrast"
+   }
+  ]
+ },
+ "e18": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PageEntry"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-28> TargetSize"
+   }
+  ]
+ },
+ "e19": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-28> TargetSize"
+   }
+  ]
+ },
+ "e2": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "MarkdownPreview"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-01> ConformanceTarget"
+   }
+  ]
+ },
+ "e20": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "RequirementsPage"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-28> TargetSize"
+   }
+  ]
+ },
+ "e23": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-31> HideThePanels"
+   }
+  ]
+ },
+ "e24": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-32> ResizeThePanels"
+   }
+  ]
+ },
+ "e25": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-33> PanelStateIsViewState"
+   }
+  ]
+ },
+ "e26": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramEditorPanel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-33> PanelStateIsViewState"
+   }
+  ]
+ },
+ "e27": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-34> UsableAt200Zoom"
+   }
+  ]
+ },
+ "e28": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PageEntry"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-35> ReducedMotion"
+   }
+  ]
+ },
+ "e3": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "SidebarViews"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-01> ConformanceTarget"
+   }
+  ]
+ },
+ "e4": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-02> DrawnCanvasAndReflow"
+   }
+  ]
+ },
+ "e5": {
+  "kind": "satisfy",
+  "name": "«satisfy»",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "from",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "to",
+    "other": "<ACC-02> DrawnCanvasAndReflow"
+   }
+  ]
+ },
+ "n10": {
+  "documentation": "At 200% window zoom in a window 1280 px wide, at least 400 CSS px (TBR) of the canvas width SHALL be free of panels when a diagram is opened (1.4.4).",
+  "kind": "requirement",
+  "name": "UsableAt200Zoom",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::UsableAt200Zoom",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PaletteAndProperties"
+   }
+  ]
+ },
+ "n11": {
+  "documentation": "When the user asks for reduced motion, the editors SHALL NOT animate, at every window size.",
+  "kind": "requirement",
+  "name": "ReducedMotion",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::ReducedMotion",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PageEntry"
+   }
+  ]
+ },
+ "n12": {
+  "documentation": "The entry point of the diagram bundle: receives messages from the host, owns the page state, lays out on request, shows the toolbar and posts intents back.",
+  "kind": "part def",
+  "name": "PageEntry",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::PageEntry",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-27> Contrast"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-28> TargetSize"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-35> ReducedMotion"
+   }
+  ]
+ },
+ "n13": {
+  "documentation": "The palette of element kinds, the Properties panel with the rows of what is inside, connected and shown elsewhere, the strip with the path, Go Up and Open Inside, and the sizes and hiding of the panels.",
+  "kind": "part def",
+  "name": "PaletteAndProperties",
+  "owner": "DiagramWebviewStructure",
+  "qualifiedName": "DiagramWebviewStructure::PaletteAndProperties",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-02> DrawnCanvasAndReflow"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-28> TargetSize"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-31> HideThePanels"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-32> ResizeThePanels"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-33> PanelStateIsViewState"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-34> UsableAt200Zoom"
+   }
+  ]
+ },
+ "n14": {
+  "documentation": "The custom editor for diagram files: owns the open documents and the messages with the page, applies the edits the page makes (to the model at once, to the layout in memory), keeps undo, backup and revert, and sends the page its view model. Most of its code is one class in diagram-editor.ts that cannot be cut by file; the other leaves hold what has a file of its own.",
+  "kind": "part def",
+  "name": "DiagramEditorPanel",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramEditorPanel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-33> PanelStateIsViewState"
+   }
+  ]
+ },
+ "n15": {
+  "documentation": "Computes the plain-JSON view model the page draws, and defines the messages between host and page, the lane plan, the spoken text, the outline and the palette.",
+  "kind": "part def",
+  "name": "DiagramViewModel",
+  "owner": "ExtensionHostDiagramStructure",
+  "qualifiedName": "ExtensionHostDiagramStructure::DiagramViewModel",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-02> DrawnCanvasAndReflow"
+   }
+  ]
+ },
+ "n16": {
+  "documentation": "The Diagram Outline view, the Properties view and the search box above the tree, with their small web pages.",
+  "kind": "part def",
+  "name": "SidebarViews",
+  "owner": "ExtensionHostStructure",
+  "qualifiedName": "ExtensionHostStructure::SidebarViews",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-01> ConformanceTarget"
+   }
+  ]
+ },
+ "n17": {
+  "documentation": "The Markdown preview support: a markdown-it plugin turns links to .sysmld diagrams into read-only drawings in the VS Code Markdown preview, laid out and drawn with the same code as the diagram page.",
+  "kind": "part def",
+  "name": "MarkdownPreview",
+  "owner": "MarkdownPreviewStructure",
+  "qualifiedName": "MarkdownPreviewStructure::MarkdownPreview",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-01> ConformanceTarget"
+   }
+  ]
+ },
+ "n18": {
+  "documentation": "The page itself: the document with numbering, the contents list and the action menu, editing in place, drop places for new and moved requirements, focus kept across redraws, the small Markdown subset of paragraphs, and the answers to the agent UI tools.",
+  "kind": "part def",
+  "name": "RequirementsPage",
+  "owner": "RequirementsWebviewStructure",
+  "qualifiedName": "RequirementsWebviewStructure::RequirementsPage",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-26> NoMeaningByColourAlone"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-27> Contrast"
+   },
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-28> TargetSize"
+   }
+  ]
+ },
+ "n19": {
+  "documentation": "The browser page of the requirements editor: a Document view of a package, the verification matrix, the configurations table of a usage and an older table. It posts intents to the extension host and draws what the host sends.",
+  "kind": "part def",
+  "name": "RequirementsWebview",
+  "owner": "RequirementsWebviewStructure",
+  "qualifiedName": "RequirementsWebviewStructure::RequirementsWebview",
+  "relationships": [
+   {
+    "direction": "out",
+    "kind": "satisfy",
+    "other": "<ACC-01> ConformanceTarget"
+   }
+  ]
+ },
+ "n2": {
+  "documentation": "The diagram editor, the requirements editor, the Properties view in the sidebar and the Markdown preview SHALL meet WCAG 2.2 level A and AA for desktop use in VS Code, except where `docs/accessibility.md` lists an exception with the criterion, the reason and the alternative.",
+  "kind": "requirement",
+  "name": "ConformanceTarget",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::ConformanceTarget",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "MarkdownPreview"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsWebview"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "SidebarViews"
+   }
+  ]
+ },
+ "n3": {
+  "documentation": "The drawn canvas SHALL be exempt from reflow (1.4.10). Every fact it draws SHALL also be available as text in the diagram outline or the Properties panel.",
+  "kind": "requirement",
+  "name": "DrawnCanvasAndReflow",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::DrawnCanvasAndReflow",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramViewModel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PaletteAndProperties"
+   }
+  ]
+ },
+ "n4": {
+  "documentation": "The editors SHALL NOT convey meaning by colour alone (1.4.1).",
+  "kind": "requirement",
+  "name": "NoMeaningByColourAlone",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::NoMeaningByColourAlone",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsPage"
+   }
+  ]
+ },
+ "n5": {
+  "documentation": "Text SHALL have a contrast of at least 4.5:1, and controls and drawn shapes at least 3:1, in the dark, light, high contrast dark and high contrast light theme kinds (1.4.3, 1.4.11). Items that the user has faded are exempt.",
+  "kind": "requirement",
+  "name": "Contrast",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::Contrast",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PageEntry"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsPage"
+   }
+  ]
+ },
+ "n6": {
+  "documentation": "Every pointer target SHALL be at least 24 by 24 CSS px at 100% zoom, or have an equivalent control of that size (2.5.8).",
+  "kind": "requirement",
+  "name": "TargetSize",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::TargetSize",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PageEntry"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PaletteAndProperties"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "RequirementsPage"
+   }
+  ]
+ },
+ "n7": {
+  "documentation": "The palette and the Properties panel of the diagram editor SHALL each be hidden and shown by a toggle button and by a command.",
+  "kind": "requirement",
+  "name": "HideThePanels",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::HideThePanels",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PaletteAndProperties"
+   }
+  ]
+ },
+ "n8": {
+  "documentation": "The palette and the Properties panel SHALL each be resized by dragging their edge and by the arrow keys on that edge.",
+  "kind": "requirement",
+  "name": "ResizeThePanels",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::ResizeThePanels",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PaletteAndProperties"
+   }
+  ]
+ },
+ "n9": {
+  "documentation": "The visibility and width of the panels SHALL NOT be written to the diagram file and SHALL NOT mark the diagram changed.",
+  "kind": "requirement",
+  "name": "PanelStateIsViewState",
+  "owner": "ReqAccessibility::AccessibilityCapability",
+  "qualifiedName": "ReqAccessibility::AccessibilityCapability::PanelStateIsViewState",
+  "relationships": [
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "DiagramEditorPanel"
+   },
+   {
+    "direction": "in",
+    "kind": "satisfy",
+    "other": "PaletteAndProperties"
+   }
+  ]
+ }
+}
