@@ -67,7 +67,7 @@ describe("verification matrix", () => {
 
   test("the summary counts each status and filters show only those rows", async () => {
     const m = matrix(await setup());
-    expect(m.summary).toEqual({ total: 9, covered: 4, noVerification: 4, noMethod: 0, notSatisfied: 1, partlySatisfied: 0, percentCovered: 44 });
+    expect(m.summary).toEqual({ total: 9, covered: 4, noVerification: 4, noMethod: 0, open: 0, notSatisfied: 1, partlySatisfied: 0, percentCovered: 44 });
     expect(filterRows(m.rows, "no verification").map((r) => r.id)).toEqual(["MFRD", "MFRQ03", "SYS1", "S1"]);
     expect(filterRows(m.rows, "not satisfied").map((r) => r.id)).toEqual(["S2"]);
     expect(filterRows(m.rows, "gaps").every((r) => r.kind === "requirement" && r.status !== "covered")).toBe(true);

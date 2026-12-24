@@ -38,7 +38,7 @@ Touches: `architecture/logical/requirements/cli.sysml`, `openspec/specs/cli/` (d
 - [x] 3.3 Draw again the two `satisfaction/` diagrams that showed the generated links; `gen_diagram_list.py` leaves out open elements. Verify: `sysml diagrams check --project architecture` has no `FAIL`
 - [x] 3.4 The skill in `src/skills/sysml-planning/`, general, and the crate `sysml-planning` with `init`, registered as in 2a (D270, D275); this repository gets its copy by `sysml planning init`. Verify: `sysml init` in an empty git repository writes the skill at its root; an agent that has only the skill proposes, finishes and drops one invented change of each kind (new, changed, removed) in a scratch clone, and the drop gives back the exact earlier model; `plan.py check` passes after each step
 - [ ] 3.5 `CLAUDE.md` (planning paragraph) and `CONTRIBUTING.md` ("Planning", checks before merging, who may merge a proposal, `docs/adr`): `cli` is planned in the model, everything else in OpenSpec. Verify: the maintainer reviews the wording
-- [ ] 3.6 `schemas/cli.schema.json` moves to `architecture/logical/requirements/cli/` with an `Artifact` in `cli.sysml`, and every code, test, script and text that names the old path follows (D273, OQ7). Verify: `git grep "schemas/cli.schema.json"` finds only the archive, the galleries and the `$id`; cargo and unit tests, `h_verify.py` and `verify_surfaces.py` pass
+- [x] 3.6 `schemas/cli.schema.json` moves to `architecture/logical/requirements/cli/` with an `Artifact` in `cli.sysml`, and every code, test, script and text that names the old path follows (D273, OQ7). Verify: `git grep "schemas/cli.schema.json"` finds only the archive, the galleries and the `$id`; cargo and unit tests, `h_verify.py` and `verify_surfaces.py` pass
 
 ## 4. Pilot on `cli`
 No pull request of its own. Every change of a `cli` requirement goes through the skill, at least two in several pull requests with an ADR, three small changes and one drop (OQ5). At least one changes the text of a requirement in force, one change has a JSON schema and one a mockup (D273).
@@ -47,15 +47,15 @@ No pull request of its own. Every change of a `cli` requirement goes through the
 
 ## 5. Status, reason and values in document, matrix and tools (Rust)
 Touches: `crates/sysml-core/src/tools/requirements_model.rs`, the element tools, `schemas/mcp-tools.schema.json`, goldens, the TypeScript reader of the same data, `docs/requirements-document.md`.
-- [ ] 5.1 Read the values of `StatusInfo`, `Rationale`, `Issue` and of declared attributes; `sysml_get_element` returns them. Verify: unit tests, among them quotation marks and an annotation without values; contract test
-- [ ] 5.2 Document and Markdown export show them. Verify: golden of a requirement with all of them, and an unchanged golden of one without
-- [ ] 5.3 Matrix status "open", not counted. Verify: unit test with 12 satisfied requirements and one open
-- [ ] 5.4 Document, export and element details list the artifacts of an element with role, status and path. Verify: golden with one contract and one design
+- [x] 5.1 Read the values of `StatusInfo`, `Rationale`, `Issue` and of declared attributes; `sysml_get_element` returns them. Verify: unit tests, among them quotation marks and an annotation without values; contract test
+- [x] 5.2 Document and Markdown export show them. Verify: golden of a requirement with all of them, and an unchanged golden of one without
+- [x] 5.3 Matrix status "open", not counted. Verify: unit test with 12 satisfied requirements and one open
+- [x] 5.4 Document, export and element details list the artifacts of an element with role, status and path. Verify: golden with one contract and one design
 
 ## 6. Requirements editor
 Touches: `src/requirements/`, `src/webview/requirements/`.
-- [ ] 6.1 Mark for open requirements, reason below the text, filter for open ones. Verify: view tests and a screenshot in the pull request
-- [ ] 6.2 An artifact opens from the requirement: text files in the editor, HTML in the browser, never inside a page of the extension. Verify: integration test for a schema and a mockup
+- [x] 6.1 Mark for open requirements, reason below the text, filter for open ones. Verify: view tests and a screenshot in the pull request
+- [x] 6.2 An artifact opens from the requirement: text files in the editor, HTML in the browser, never inside a page of the extension. Verify: integration test for a schema and a mockup
 
 ## 7. Planned functions in the physical check
 Touches: `crates/sysml-physical/src/check.rs`, `docs/`.

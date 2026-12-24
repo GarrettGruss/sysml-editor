@@ -406,6 +406,10 @@ describe("the layout edit saves every drawn route (D214)", () => {
     const out = applyAutoLayout(base, [], [{ id: "e1", points: [{ x: 0, y: 5 }, { x: 40, y: 5 }] }, { id: alloc, points: [{ x: 20, y: 0 }, { x: 20, y: 40 }] }])!;
     expect(out.derivedEdges).toEqual({ [alloc]: { points: [{ x: 20, y: 0 }, { x: 20, y: 40 }] } });
     expect(savedCrossings(out).count).toBe(1);
+    // A straight line has no turn; one with two bends has two (issue 1037).
+    expect(savedCrossings(out).turns).toBe(0);
+    const bent = { ...out, edges: [{ id: "e1", source: "a", target: "b", points: [{ x: 0, y: 0 }, { x: 0, y: 5 }, { x: 9, y: 5 }, { x: 9, y: 10 }] }] } as unknown as DiagramDocument;
+    expect(savedCrossings(bent).turns).toBe(2);
   });
 });
 

@@ -37,7 +37,7 @@ async function setup(script: Partial<{ confirm: boolean; one: string; many: stri
     inputName: async () => script.name,
     report: (r) => { if (!r.ok) reports.push(`refused: ${r.reason}`); },
   };
-  const ctl = new RequirementsController(service, host.index, ui, { revealInTree: (e) => nav.push("tree " + e.qualifiedName), goToText: (e) => nav.push("text " + e.qualifiedName), showInDiagram: (e) => nav.push("diagram " + e.qualifiedName) }, () => "VehicleSpec::'Performance Requirements'");
+  const ctl = new RequirementsController(service, host.index, ui, { revealInTree: (e) => nav.push("tree " + e.qualifiedName), goToText: (e) => nav.push("text " + e.qualifiedName), showInDiagram: (e) => nav.push("diagram " + e.qualifiedName), openArtifact: async (a) => (nav.push("artifact " + a.path), a.path.startsWith("..") ? "refused" : undefined) }, () => "VehicleSpec::'Performance Requirements'");
   const state = () => buildState(host.index, { kind: "package", qualifiedName: "VehicleSpec" });
   return { host, ctl, reports, nav, state };
 }
@@ -208,7 +208,7 @@ describe("requirements authoring: add and move", () => {
     await host.addDocument(URI, MF);
     const service = new ModelService(host);
     const ui: RequirementsUi = { confirm: async () => true, pickOne: async () => undefined, pickMany: async () => undefined, pickVerification: async () => undefined, inputName: async () => undefined, report: () => undefined };
-    const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => undefined, goToText: () => undefined, showInDiagram: () => undefined }, () => "MF::Owner");
+    const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => undefined, goToText: () => undefined, showInDiagram: () => undefined, openArtifact: async () => undefined }, () => "MF::Owner");
     return { host, ctl, text: () => host.buffers.get(URI)!, order: () => [...host.buffers.get(URI)!.matchAll(/<'(MFRQ\d+)'>/g)].map((m) => m[1]) };
   }
   test("add above a requirement, at the end, and as a child inside a requirement body", async () => {
@@ -253,7 +253,7 @@ describe("requirements authoring: add and move", () => {
     await host.addDocument(URI, text);
     const service = new ModelService(host);
     const ui: RequirementsUi = { confirm: async () => true, pickOne: async () => undefined, pickMany: async () => undefined, pickVerification: async () => undefined, inputName: async () => undefined, report: () => undefined };
-    const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => undefined, goToText: () => undefined, showInDiagram: () => undefined }, () => "D");
+    const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => undefined, goToText: () => undefined, showInDiagram: () => undefined, openArtifact: async () => undefined }, () => "D");
     const r = await ctl.handle({ type: "moveRequirement", qn: "D::B::X", how: { ownerQn: "D::C" } });
     expect(r.ok).toBe(false);
     expect(r.message).toMatch(/refer to|resolve/i);
@@ -275,7 +275,7 @@ describe("requirements authoring: add and move", () => {
     await host.addDocument(URI, "package MF {\n    requirement def D1 {\n        requirement <'A'> a;\n    }\n    requirement def D2 {\n        requirement <'B'> b;\n    }\n}\n");
     const service = new ModelService(host);
     const ui: RequirementsUi = { confirm: async () => true, pickOne: async () => undefined, pickMany: async () => undefined, pickVerification: async () => undefined, inputName: async () => undefined, report: () => undefined };
-    const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => undefined, goToText: () => undefined, showInDiagram: () => undefined }, () => "MF::D1");
+    const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => undefined, goToText: () => undefined, showInDiagram: () => undefined, openArtifact: async () => undefined }, () => "MF::D1");
     const t0 = host.buffers.get(URI)!;
     const out = await ctl.handle({ type: "moveRequirement", qn: "MF::D1::a", how: { ownerQn: "MF::D2" } });
     expect(out.ok).toBe(false);
@@ -289,7 +289,7 @@ describe("requirements authoring: add and move", () => {
     await host.addDocument(URI, "package MF {\n    requirement def D1;\n    requirement def D2;\n    requirement r;\n}\n");
     const service = new ModelService(host);
     const ui: RequirementsUi = { confirm: async () => true, pickOne: async () => undefined, pickMany: async () => undefined, pickVerification: async () => undefined, inputName: async () => undefined, report: () => undefined };
-    const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => undefined, goToText: () => undefined, showInDiagram: () => undefined }, () => "MF");
+    const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => undefined, goToText: () => undefined, showInDiagram: () => undefined, openArtifact: async () => undefined }, () => "MF");
     const r = await ctl.handle({ type: "moveRequirement", qn: "MF::D1", how: { ownerQn: "MF::r" } });
     expect(r.ok).toBe(false);
     expect(r.message).toMatch(/cannot be moved into/);
@@ -299,7 +299,7 @@ describe("requirements authoring: add and move", () => {
     await host.addDocument(URI, "package MF {\n    requirement def Owner {\n        requirement <'A'> a;\n    }\n    part def H {\n        ref requirement x : Owner;\n    }\n}\n");
     const service = new ModelService(host);
     const ui: RequirementsUi = { confirm: async () => true, pickOne: async () => undefined, pickMany: async () => undefined, pickVerification: async () => undefined, inputName: async () => undefined, report: () => undefined };
-    const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => undefined, goToText: () => undefined, showInDiagram: () => undefined }, () => "MF::Owner");
+    const ctl = new RequirementsController(service, host.index, ui, { revealInTree: () => undefined, goToText: () => undefined, showInDiagram: () => undefined, openArtifact: async () => undefined }, () => "MF::Owner");
     const stale = await ctl.handle({ type: "setHeading", qn: "MF::Owner", value: "Boss", expected: "Old" });
     expect(stale.conflict).toEqual({ fieldKey: "MF::Owner|heading", current: "Owner" });
     expect((await ctl.handle({ type: "setHeading", qn: "MF::Owner", value: "Boss", expected: "Owner" })).ok).toBe(true);

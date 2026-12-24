@@ -1,4 +1,4 @@
-//! Argument definitions, matching `Commands` in schemas/cli.schema.json.
+//! Argument definitions, matching `Commands` in architecture/logical/requirements/cli/cli.schema.json.
 
 use clap::{Arg, ArgAction, ArgGroup, ArgMatches, Args, CommandFactory, FromArgMatches};
 use clap::{Parser, Subcommand, ValueEnum};

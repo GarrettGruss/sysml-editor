@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""logical/surfaces/cli.sysml from `sysml -h` (recursive) and schemas/cli.schema.json. Usage: gen_surface_cli.py [--stdout]"""
+"""logical/surfaces/cli.sysml from `sysml -h` (recursive) and architecture/logical/requirements/cli/cli.schema.json. Usage: gen_surface_cli.py [--stdout]"""
 import json,re,subprocess,sys,os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from surf_common import *
 data=cli_tree()
-schema=json.load(open(W+'/schemas/cli.schema.json'))['$defs']
+schema=json.load(open(W+'/architecture/logical/requirements/cli/cli.schema.json'))['$defs']
 # global options of the root command (read from `sysml -h`)
 root=subprocess.run([SYSML,'-h'],capture_output=True,text=True).stdout
 glob=[]

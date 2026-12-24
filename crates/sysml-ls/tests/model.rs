@@ -413,6 +413,35 @@ fn documents_resolve_the_head_of_chained_ends() {
     c.stop();
 }
 
+/// The requirements page finds `metadata Rationale about R` only through this table (#1042).
+#[test]
+fn documents_resolve_what_metadata_is_about() {
+    let dir = tmp("mabout");
+    std::fs::write(
+        dir.join("a.sysml"),
+        "package P {\n  requirement r;\n  part 'a b' { part inner; }\n  metadata Rationale about r, 'a b'::inner { text = \"q\"; }\n}\n",
+    )
+    .unwrap();
+    let mut c = Client::start(&dir);
+    let all = c.request("model/documents", json!({}));
+    let a = doc_of(&all, "a.sysml");
+    let note = a["elements"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|e| e["kind"] == "metadata")
+        .unwrap();
+    for (name, target) in [("r", "r"), ("'a b'::inner", "inner")] {
+        let hit = &note["resolved"][name];
+        assert!(!hit.is_null(), "{name}: {}", note["resolved"]);
+        assert_eq!(
+            a["elements"][hit[1].as_u64().unwrap() as usize]["name"],
+            target
+        );
+    }
+    c.stop();
+}
+
 fn el_named<'a>(d: &'a Value, name: &str) -> (usize, &'a Value) {
     d["elements"]
         .as_array()
