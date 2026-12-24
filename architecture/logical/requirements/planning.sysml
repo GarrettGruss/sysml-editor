@@ -257,5 +257,18 @@ package ReqPlanning {
                 @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Errors in artifacts: Approved design changed"; }
             }
         }
+        requirement <'PLN-18'> PlanningInitInstallsTheSkill {
+            doc /* `sysml planning init` SHALL write the skill `sysml-planning` to `.claude/skills/` at the root of the git repository that holds the project, or in the project folder when there is none, and `sysml init` SHALL run it for every project. A skill file that differs is kept and reported unless `--force` is given. */
+            @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Planning init installs the skill"; }
+            @Status { value = "proposed"; change = "add-sysml-planning"; }
+            requirement <'PLN-18.1'> EmptyRepository {
+                doc /* WHEN `sysml init` runs in an empty git repository THEN `.claude/skills/sysml-planning/SKILL.md` exists at its root */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Planning init installs the skill: Empty repository"; }
+            }
+            requirement <'PLN-18.2'> SkillEditedByHand {
+                doc /* WHEN the skill file differs and `sysml planning init` runs without `--force` THEN the file is unchanged and the answer says it differs */
+                @SpecRef { spec = "openspec/changes/add-sysml-planning/specs/planning/spec.md"; title = "Planning init installs the skill: Skill edited by hand"; }
+            }
+        }
     }
 }

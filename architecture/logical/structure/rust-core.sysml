@@ -427,7 +427,7 @@ package RustCoreStructure {
     }
 
     #Leaf part def Manifest {
-        doc /* Parses and checks sysml.toml and reads and writes sysml.lock with content hashes. */
+        doc /* Parses and checks sysml.toml, reads and writes sysml.lock with content hashes, and checks and writes what the init of an extension plans. */
         port projectApiCalls : ProjectApiCallsPort;
         port kparManifestCalls : ~KparManifestCallsPort;
         port scopeManifestCalls : ~ScopeManifestCallsPort;
@@ -435,13 +435,15 @@ package RustCoreStructure {
         port cliCoreCalls : ~CliCoreCallsPort;
         port serverCoreCalls : ~ServerCoreCallsPort;
         port physicalCoreCalls : ~PhysicalCoreCallsPort;
-        @Owns { glob = "crates/sysml-core/src/{manifest,lock}.rs"; }
+        @Owns { glob = "crates/sysml-core/src/{manifest,lock,init}.rs"; }
         perform action parseManifest : Manifests::ParseManifest;
         perform action listBundledLibraries : Manifests::ListBundledLibraries;
         perform action hashPackageContent : Manifests::HashPackageContent;
         perform action writeLockFile : Manifests::WriteLockFile;
         perform action readLockFile : Manifests::ReadLockFile;
         perform action checkLockFresh : Manifests::CheckLockFresh;
+        perform action resolveInitPlans : Manifests::ResolveInitPlans;
+        perform action writeInitFiles : Manifests::WriteInitFiles;
     }
 
     #Leaf part def Scope {

@@ -10,3 +10,7 @@ L PHM-05 | Dispatch | crates/sysml-cli/src/commands.rs | validate | sysml valida
 L PHM-01 | PhysicalRun | crates/sysml-physical/src/run.rs | extract_to_disk | writes the generated file @@ Generated physical model
 L PHM-05 | PhysicalConfig | crates/sysml-physical/src/config.rs | infrastructure | the infrastructure list that exempts code @@ Drift checks
 S PHM-07 | proposed | add-sysml-planning @@ Planned functions
+L REQ:Physical table to complete | PhysicalRun | crates/sysml-physical/src/init.rs | table_text | the table with comments when there is no source code
+L REQ:Physical table to complete | PhysicalConfig | crates/sysml-physical/src/config.rs | CODE_PHYSICAL_NO_LANGUAGE | the hint of sysml check
+L PHM-08 | PhysicalRun | crates/sysml-physical/src/init.rs | find | the languages and source folders of the repository @@ Physical init
+L PHM-08 | ManifestCommands | crates/sysml-cli/src/extension_init.rs | run_extension | sysml physical init @@ Physical init
