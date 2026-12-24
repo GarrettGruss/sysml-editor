@@ -245,22 +245,11 @@ fn back_up(src: &Path, dropped: &BTreeSet<String>) -> Result<PathBuf, String> {
     Ok(to)
 }
 
-/// Keep the backups out of git: they are of use on this machine only. The folder's `.gitignore` is
-/// the one that lists the discovery records; a line is added once. Failing to is no error.
+/// Keep the backups out of git: they are of use on this machine only.
 fn ignore_backups(src: &Path) {
-    const LINE: &str = "ids.json.bak*";
-    let p = src.with_file_name(".gitignore");
-    let text =
-        std::fs::read_to_string(&p).unwrap_or_else(|_| "server.json\nserver.*.json\n".into());
-    if text.lines().any(|l| l.trim() == LINE) {
-        return;
+    if let Some(dir) = src.parent() {
+        super::ignore::ensure_ignored(dir, "ids.json.bak");
     }
-    let nl = if text.ends_with('\n') || text.is_empty() {
-        ""
-    } else {
-        "\n"
-    };
-    let _ = std::fs::write(&p, format!("{text}{nl}{LINE}\n"));
 }
 
 /// Make the renames in the folder of `path` durable, so a power failure cannot keep the trimmed
@@ -392,6 +381,7 @@ mod tests {
             kind: "package".into(),
             ordinal: 0,
             content_hash: "h".into(),
+            place: Default::default(),
         }
     }
 
@@ -492,9 +482,12 @@ mod tests {
         let bak = Sidecar::path_for(&fx.a()).with_file_name("ids.json.bak");
         let ignored = std::fs::read_to_string(bak.with_file_name(".gitignore"));
         assert!(ignored.is_ok_and(|t| t.contains("server.json\n") && t.contains("ids.json.bak*")));
+        // the backup is the ID file as it was: no hashes in it
         assert_eq!(
-            Sidecar::from_text(&std::fs::read_to_string(bak).unwrap()).unwrap(),
-            old
+            Sidecar::from_text(&std::fs::read_to_string(bak).unwrap())
+                .unwrap()
+                .to_text(),
+            old.to_text()
         );
     }
 

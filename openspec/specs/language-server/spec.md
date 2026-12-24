@@ -62,7 +62,7 @@ The server SHALL provide the requests `model/tree`, `model/element`, `model/diag
 - **THEN** the server returns a refusal and nothing changes
 
 ### Requirement: Stable element IDs
-The server SHALL give every element a stable ID kept in `.sysml/ids.json`, and SHALL keep the ID across rename, move and edits made outside the editor when the match is unambiguous.
+The server SHALL give every element a stable ID kept in `.sysml/ids.json`, and SHALL keep the ID across rename, move and edits made outside the editor when the match is unambiguous. `.sysml/ids.json` SHALL hold, for each element, the ID, file, kind, ordinal and path and nothing that depends on the element's text, so an edit of text alone does not change it. Its elements SHALL stand in the order of the files and of the text in each file, so branches that add elements in different places of the text merge without a conflict in it. The hashes of the element texts, used to keep an ID across a rename or move made while no server ran, SHALL be kept in the local file `.sysml/ids.local.json`, which git ignores. A hash SHALL be used only for the entry it was recorded for; a missing, old or damaged local file SHALL cause no error and only a new ID for an element renamed or moved while no server ran. A copy of an element SHALL get a new ID while the original is still in its place.
 
 #### Scenario: Rename keeps ID
 - **WHEN** an element is renamed
@@ -75,6 +75,14 @@ The server SHALL give every element a stable ID kept in `.sysml/ids.json`, and S
 #### Scenario: Missing sidecar
 - **WHEN** `.sysml/ids.json` is absent
 - **THEN** IDs are minted again and diagram nodes still resolve, because diagram files refer to elements by qualified name
+
+#### Scenario: Branches that edit one package
+- **WHEN** two branches edit different requirements of one package, or each adds one in a different place of it, and are merged
+- **THEN** `.sysml/ids.json` merges without a conflict
+
+#### Scenario: Local hash file
+- **WHEN** an element is renamed while no server runs, and `.sysml/ids.local.json` is present for the state of the ID file, or absent
+- **THEN** the element keeps its ID in the first case and gets a new ID in the second, and nothing else changes
 
 ### Requirement: Parser conformance
 The Rust parser SHALL accept every file the reference ANTLR grammar accepts, reject every file in the negative corpus, and produce the same element tree, as measured by `npm run gate:parser:rust`.

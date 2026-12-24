@@ -270,11 +270,8 @@ fn now() -> u64 {
 /// IDs yet gets no empty ID file.
 pub fn save_sidecar(root: &Path, sc: &Sidecar, broken: &[String]) -> Result<(), String> {
     let path = Sidecar::path_for(root);
-    let same = match std::fs::read_to_string(&path) {
-        Ok(t) => t == sc.to_text(),
-        Err(_) => !path.exists() && !broken.is_empty() && sc.elements.is_empty(),
-    };
-    if same {
+    // `save` writes only what differs (the ID file and the local hash file).
+    if !path.exists() && !broken.is_empty() && sc.elements.is_empty() {
         return Ok(());
     }
     sc.save(&path)

@@ -13,13 +13,16 @@
 //!    reconcile (it needs edit ranges); the server may add it later in front of rule 1.
 //! 5. unmatched old entries become tombstones (kept 30 days); unmatched new elements are minted.
 //!
+//! An entry that rule 1 finds an element for, at any level, is no candidate of rules 2 and 3: a copy
+//! nearer to the root than its original does not take the original's ID.
+//!
 //! Ambiguity (rules 2 and 3 with several candidates on either side) matches none and mints,
 //! and is reported. Tombstones are never matched, so delete and re-create gets a new ID (OQ2).
 
-use super::sidecar::{Entry, Sidecar, Tombstone, TOMBSTONE_TTL_SECS};
+use super::sidecar::{Entry, Place, Sidecar, Tombstone, TOMBSTONE_TTL_SECS};
 use super::{hash64, mint_id};
 use crate::model::{Element, ElementTree};
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
 pub struct FileInput<'a> {
     /// Workspace-relative file path stored in the sidecar.
@@ -92,6 +95,60 @@ fn key(
     }
 }
 
+/// Old entries by their [`key`].
+type Olds<'a> = HashMap<Vec<String>, Vec<&'a String>>;
+
+/// The first of `ids` for each ordinal, so a group of n duplicates costs O(n log n), not O(n^2).
+fn by_ordinal<'a>(prev: &Sidecar, ids: &[&'a String]) -> BTreeMap<u32, &'a String> {
+    let mut out = BTreeMap::new();
+    for id in ids {
+        out.entry(prev.elements[*id].ordinal).or_insert(*id);
+    }
+    out
+}
+
+/// The old entries that rule 1 alone, from the roots down, finds an element for.
+fn kept_by_name(
+    prev: &Sidecar,
+    olds: &Olds,
+    files: &[FileInput],
+    news: &[New],
+    depths: &[usize],
+    max_depth: usize,
+) -> HashSet<String> {
+    let mut by_level: Vec<Vec<usize>> = vec![Vec::new(); max_depth + 1];
+    for (i, d) in depths.iter().enumerate() {
+        by_level[*d].push(i);
+    }
+    let mut found: Vec<Option<&String>> = vec![None; news.len()];
+    let mut kept = HashSet::new();
+    for level in by_level {
+        let mut groups: HashMap<Vec<String>, Vec<usize>> = HashMap::new();
+        for i in level {
+            let n = &news[i];
+            let owner = match n.owner.map(|o| found[o]) {
+                Some(None) => continue,
+                o => o.flatten().map(String::as_str),
+            };
+            let k = key(1, files[n.file].file, owner, &n.kind, &n.name, "");
+            groups.entry(k).or_default().push(i);
+        }
+        for (k, group) in groups {
+            let Some(old) = olds.get(&k) else { continue };
+            if group.len() == 1 && old.len() == 1 {
+                found[group[0]] = Some(old[0]);
+            } else {
+                let by_ord = by_ordinal(prev, old);
+                for &i in &group {
+                    found[i] = by_ord.get(&news[i].ordinal).copied();
+                }
+            }
+            kept.extend(group.iter().filter_map(|&i| found[i].cloned()));
+        }
+    }
+    kept
+}
+
 /// Reconcile `files` against the previous sidecar `prev`; `now` is seconds since the Unix epoch.
 pub fn reconcile(prev: &Sidecar, files: &[FileInput], now: u64) -> Result<Reconciled, String> {
     reconcile_live(prev, files, now, &HashSet::new())
@@ -141,6 +198,12 @@ pub(super) fn reconcile_live(
         .collect();
     let max_depth = depths.iter().copied().max().unwrap_or(0);
 
+    let mut by_name: Olds = HashMap::new();
+    for (id, e) in &prev.elements {
+        let k = key(1, &e.file, e.owner(), &e.kind, e.name(), "");
+        by_name.entry(k).or_default().push(id);
+    }
+    let kept = kept_by_name(prev, &by_name, files, &news, &depths, max_depth);
     let mut assigned: Vec<Option<String>> = vec![None; news.len()];
     let mut used: BTreeSet<String> = BTreeSet::new();
     let mut ambiguities = Vec::new();
@@ -163,35 +226,39 @@ pub(super) fn reconcile_live(
                 .or_default()
                 .push(i);
             }
-            let mut og: BTreeMap<Vec<String>, Vec<&String>> = BTreeMap::new();
-            for (id, e) in prev
-                .elements
-                .iter()
-                .filter(|(id, _)| !used.contains(*id) && !(rule == 2 && no_rename.contains(*id)))
-            {
-                og.entry(key(
-                    rule,
-                    &e.file,
-                    e.owner(),
-                    &e.kind,
-                    e.name(),
-                    &e.content_hash,
-                ))
-                .or_default()
-                .push(id);
+            if ng.is_empty() {
+                continue;
+            }
+            let mut by_hash: Olds = HashMap::new();
+            for (id, e) in prev.elements.iter().filter(|(id, _)| {
+                rule > 1 && !kept.contains(*id) && !(rule == 2 && no_rename.contains(*id))
+            }) {
+                by_hash
+                    .entry(key(
+                        rule,
+                        &e.file,
+                        e.owner(),
+                        &e.kind,
+                        e.name(),
+                        &e.content_hash,
+                    ))
+                    .or_default()
+                    .push(id);
             }
             for (k, nlist) in &ng {
-                let Some(olist) = og.get(k) else { continue };
+                let Some(olist) = (if rule == 1 { &by_name } else { &by_hash }).get(k) else {
+                    continue;
+                };
+                let free = olist.iter().filter(|id| !used.contains(**id));
+                let olist: Vec<&String> = free.copied().collect();
+                if olist.is_empty() {
+                    continue;
+                }
                 let mut pairs: Vec<(usize, String)> = Vec::new();
                 if nlist.len() == 1 && olist.len() == 1 {
                     pairs.push((nlist[0], olist[0].clone()));
                 } else if rule == 1 {
-                    // First old entry per ordinal (keeps the earlier `find` behaviour) in a map,
-                    // so a group of n duplicates costs O(n log n), not O(n^2).
-                    let mut by_ord: BTreeMap<u32, &String> = BTreeMap::new();
-                    for id in olist {
-                        by_ord.entry(prev.elements[*id].ordinal).or_insert(*id);
-                    }
+                    let by_ord = by_ordinal(prev, &olist);
                     for &i in nlist {
                         if let Some(id) = by_ord.get(&news[i].ordinal) {
                             pairs.push((i, (*id).clone()));
@@ -252,6 +319,7 @@ pub(super) fn reconcile_live(
                 kind: n.kind.clone(),
                 ordinal: n.ordinal,
                 content_hash: n.hash.clone(),
+                place: Place(n.el as u32),
             },
         );
     }
