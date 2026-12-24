@@ -11,7 +11,7 @@
       "id": "n10",
       "ref": "RustCoreStructure::Scope",
       "x": 20,
-      "y": 356,
+      "y": 437,
       "w": 259,
       "h": 100,
       "style": {
@@ -22,10 +22,18 @@
       }
     },
     {
+      "id": "n11",
+      "ref": "PhysicalModel::crates__sysml_core__init",
+      "x": 465,
+      "y": 140,
+      "w": 167,
+      "h": 46
+    },
+    {
       "id": "n2",
       "ref": "PhysicalModel::crates__sysml_core__dependencies",
       "x": 477,
-      "y": 383,
+      "y": 464,
       "w": 229,
       "h": 46
     },
@@ -33,7 +41,7 @@
       "id": "n3",
       "ref": "PhysicalModel::crates__sysml_core__glob",
       "x": 477,
-      "y": 469,
+      "y": 550,
       "w": 174,
       "h": 46
     },
@@ -49,7 +57,7 @@
       "id": "n5",
       "ref": "PhysicalModel::crates__sysml_core__lock",
       "x": 465,
-      "y": 145,
+      "y": 226,
       "w": 173,
       "h": 46
     },
@@ -57,7 +65,7 @@
       "id": "n6",
       "ref": "PhysicalModel::crates__sysml_core__manifest",
       "x": 465,
-      "y": 231,
+      "y": 312,
       "w": 198,
       "h": 46
     },
@@ -65,7 +73,7 @@
       "id": "n7",
       "ref": "PhysicalModel::crates__sysml_core__project",
       "x": 477,
-      "y": 297,
+      "y": 378,
       "w": 189,
       "h": 46
     },
@@ -87,9 +95,9 @@
       "id": "n9",
       "ref": "RustCoreStructure::Manifest",
       "x": 20,
-      "y": 140,
+      "y": 199,
       "w": 247,
-      "h": 84,
+      "h": 100,
       "style": {
         "hiddenCompartments": [
           "performs",
@@ -104,51 +112,43 @@
       "points": [
         {
           "x": 279,
-          "y": 406
+          "y": 487
         },
         {
           "x": 477,
-          "y": 406
+          "y": 487
         }
       ]
     },
     "d:allocation:n10:n3": {
       "points": [
         {
-          "x": 279,
-          "y": 431
+          "x": 150,
+          "y": 537
         },
         {
-          "x": 295,
-          "y": 431
-        },
-        {
-          "x": 295,
-          "y": 492
+          "x": 150,
+          "y": 573
         },
         {
           "x": 477,
-          "y": 492
+          "y": 573
         }
       ]
     },
     "d:allocation:n10:n7": {
       "points": [
         {
-          "x": 279,
-          "y": 381
+          "x": 150,
+          "y": 437
         },
         {
-          "x": 295,
-          "y": 381
-        },
-        {
-          "x": 295,
-          "y": 320
+          "x": 150,
+          "y": 401
         },
         {
           "x": 477,
-          "y": 320
+          "y": 401
         }
       ]
     },
@@ -164,35 +164,47 @@
         }
       ]
     },
+    "d:allocation:n9:n11": {
+      "points": [
+        {
+          "x": 144,
+          "y": 199
+        },
+        {
+          "x": 144,
+          "y": 163
+        },
+        {
+          "x": 465,
+          "y": 163
+        }
+      ]
+    },
     "d:allocation:n9:n5": {
       "points": [
         {
           "x": 267,
-          "y": 168
+          "y": 249
         },
         {
           "x": 465,
-          "y": 168
+          "y": 249
         }
       ]
     },
     "d:allocation:n9:n6": {
       "points": [
         {
-          "x": 267,
-          "y": 196
+          "x": 144,
+          "y": 299
         },
         {
-          "x": 283,
-          "y": 196
-        },
-        {
-          "x": 283,
-          "y": 254
+          "x": 144,
+          "y": 335
         },
         {
           "x": 465,
-          "y": 254
+          "y": 335
         }
       ]
     }

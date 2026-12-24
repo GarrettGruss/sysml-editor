@@ -953,7 +953,7 @@
  "allocation/rust-core/model.sysmld": {
   "title": "Code ownership: Model",
   "kind": "bdd",
-  "legend": "Which code does each leaf of Model own?\nElement IDs owns 5 modules; the 3 with most entry points are shown, 2 more are in crates/sysml-core/src/ids (2).",
+  "legend": "Which code does each leaf of Model own?\nElement IDs owns 6 modules; the 3 with most entry points are shown, 3 more are in crates/sysml-core/src/ids (3).",
   "hide": {
    "RustCoreStructure::ElementModel": [
     "ports",
@@ -1232,10 +1232,10 @@
    ]
   }
  },
- "allocation/sysml-physical.sysmld": {
-  "title": "Code ownership: SysML physical",
+ "allocation/sysml-physical/extraction.sysmld": {
+  "title": "Code ownership: Extraction",
   "kind": "bdd",
-  "legend": "Which code does each leaf of SysML physical own?\nSource extraction owns 5 modules; the 3 with most entry points are shown, 2 more are in crates/sysml-physical/src/extract (2).",
+  "legend": "Which code does each leaf of Extraction own?\nSource extraction owns 5 modules; the 3 with most entry points are shown, 2 more are in crates/sysml-physical/src/extract (2).",
   "hide": {
    "SysmlPhysicalStructure::SourceExtraction": [
     "ports",
@@ -1244,7 +1244,14 @@
    "SysmlPhysicalStructure::PhysicalIds": [
     "ports",
     "performs"
-   ],
+   ]
+  }
+ },
+ "allocation/sysml-physical/mapping.sysmld": {
+  "title": "Code ownership: Mapping",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Mapping own?",
+  "hide": {
    "SysmlPhysicalStructure::AllocationRecords": [
     "ports",
     "performs"
@@ -1252,7 +1259,14 @@
    "SysmlPhysicalStructure::DriftCheck": [
     "ports",
     "performs"
-   ],
+   ]
+  }
+ },
+ "allocation/sysml-physical/operations.sysmld": {
+  "title": "Code ownership: Operations",
+  "kind": "bdd",
+  "legend": "Which code does each leaf of Operations own?",
+  "hide": {
    "SysmlPhysicalStructure::PhysicalConfig": [
     "ports",
     "performs"
@@ -1327,7 +1341,7 @@
  "allocation/extension-host/requirements-editor.sysmld": {
   "title": "Code ownership: Requirements editor",
   "kind": "bdd",
-  "legend": "Which code does each leaf of Requirements editor own?\nRequirements host owns 5 modules; the 3 with most entry points are shown, 2 more are in src/requirements (2).\nRequirements model owns 7 modules; the 3 with most entry points are shown, 4 more are in src/requirements (4).",
+  "legend": "Which code does each leaf of Requirements editor own?\nRequirements host owns 7 modules; the 3 with most entry points are shown, 4 more are in src/requirements (4).\nRequirements model owns 9 modules; the 3 with most entry points are shown, 6 more are in src/requirements (5), src/shared (1).",
   "hide": {
    "ExtensionHostStructure::RequirementsHost": [
     "ports",
@@ -1399,7 +1413,7 @@
  "allocation/extension-host/diagram-editor-diagram-commands-diagram-agent-service.sysmld": {
   "title": "Code ownership: Diagram editor: Diagram commands, Diagram state, Diagram view model and Diagram agent service",
   "kind": "bdd",
-  "legend": "Which code does each leaf of Diagram editor own?\nDiagram state owns 17 modules; the 3 with most entry points are shown, 14 more are in src/diagram (14).\nDiagram view model owns 9 modules; the 3 with most entry points are shown, 6 more are in src/diagram (6).\nDiagram agent service owns 6 modules; the 3 with most entry points are shown, 3 more are in src/diagram (3).",
+  "legend": "Which code does each leaf of Diagram editor own?\nDiagram state owns 17 modules; the 3 with most entry points are shown, 14 more are in src/diagram (14).\nDiagram view model owns 12 modules; the 3 with most entry points are shown, 9 more are in src/diagram (9).\nDiagram agent service owns 6 modules; the 3 with most entry points are shown, 3 more are in src/diagram (3).",
   "hide": {
    "ExtensionHostDiagramStructure::DiagramCommands": [
     "ports",
@@ -1463,7 +1477,7 @@
  "allocation/diagram-webview-auto-layout-palette-and-properties.sysmld": {
   "title": "Code ownership: Diagram webview: Auto layout, Edge routing, Renderer and Palette and properties",
   "kind": "bdd",
-  "legend": "Which code does each leaf of Diagram webview own?\nAuto layout owns 10 modules; the 3 with most entry points are shown, 7 more are in src/webview/diagram (7).\nEdge routing owns 14 modules; the 3 with most entry points are shown, 11 more are in src/webview/diagram (11).\nRenderer owns 14 modules; the 3 with most entry points are shown, 11 more are in src/webview/diagram (11).\nPalette and properties owns 4 modules; the 3 with most entry points are shown, 1 more are in src/webview/diagram (1).",
+  "legend": "Which code does each leaf of Diagram webview own?\nAuto layout owns 12 modules; the 3 with most entry points are shown, 9 more are in src/webview/diagram (9).\nEdge routing owns 14 modules; the 3 with most entry points are shown, 11 more are in src/webview/diagram (11).\nRenderer owns 14 modules; the 3 with most entry points are shown, 11 more are in src/webview/diagram (11).\nPalette and properties owns 4 modules; the 3 with most entry points are shown, 1 more are in src/webview/diagram (1).",
   "hide": {
    "DiagramWebviewStructure::AutoLayout": [
     "ports",
@@ -1652,7 +1666,7 @@
  "requirements/agent-integration/index.sysmld": {
   "title": "Agent integration: the themes",
   "kind": "req",
-  "legend": "Which themes does agent integration have?\nEach box stands for the theme named on its outline; open it to see the theme. The same list by number:\nAGI-01: Server and tool contract\nAGI-03: Reading the model\nAGI-06: Reading and generating diagrams\nAGI-09: Editing diagrams\nAGI-12: What the user is looking at\nAGI-14: Editing elements\nAGI-16: Requirements, behaviour and use cases\nAGI-22: The gate and the allowed commands\nAGI-24: Actions in the pages and the tree\nAGI-30: Tutor",
+  "legend": "Which themes does agent integration have?\nEach box stands for the theme named on its outline; open it to see the theme. The same list by number:\nAGI-01: Server and tool contract\nAGI-03: Reading the model\nAGI-04: Validation and relationships\nAGI-06: Reading and generating diagrams\nAGI-09: Editing diagrams\nAGI-12: What the user is looking at\nAGI-14: Editing elements\nAGI-16: Requirements, behaviour and use cases\nAGI-22: The gate and the allowed commands\nAGI-24: Actions in the pages and the tree\nAGI-30: Tutor",
   "groups": [
    {
     "title": "Server and tool contract",
@@ -1664,6 +1678,12 @@
     "title": "Reading the model",
     "members": [
      "ReqAgentIntegration::AgentIntegrationCapability::ReadModelStructure"
+    ]
+   },
+   {
+    "title": "Validation and relationships",
+    "members": [
+     "ReqAgentIntegration::AgentIntegrationCapability::ValidateModel"
     ]
    },
    {
@@ -1726,6 +1746,11 @@
   "kind": "req",
   "legend": "What is required about reading the model (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI."
  },
+ "requirements/agent-integration/validation-and-relationships.sysmld": {
+  "title": "Agent integration: validation and relationships",
+  "kind": "req",
+  "legend": "What is required about validation and relationships (agent integration), and which parts do it?\nAGI: The MCP server, tools, and guides through which agents read, edit, test, and are taught the model, diagrams, and UI."
+ },
  "requirements/agent-integration/editing-elements.sysmld": {
   "title": "Agent integration: editing elements",
   "kind": "req",
@@ -1781,10 +1806,15 @@
   "kind": "req",
   "legend": "What is required about model and agent rules (architecture constraints), and which parts do it?\nARC: The constraints that CLAUDE.md puts on the architecture and the way of working of the SysML Editor.\nARC-15 Planning in openspec: not satisfied by a part (out of scope: Process rule: where planning documents live; no shipped code.).\nARC-22 Cheapest agents: not satisfied by a part (out of scope: Process rule: how agents and models are chosen; no shipped code.).\nARC-23 Order of changes: not satisfied by a part (out of scope: Process rule: the order in which planned changes are started; no shipped code.)."
  },
- "requirements/cli.sysmld": {
-  "title": "CLI",
+ "requirements/cli/output-and-exit-codes.sysmld": {
+  "title": "CLI: output and exit codes",
   "kind": "req",
-  "legend": "What is required about cli, and which parts do it?\nCLI: The `sysml` command line: parse, validate, edit, query and tool commands that work with or without a running server.\nLeft out because they only share the work: Check and format, CLI, Server commands, Skills install, Batch apply, Facade, Tool dispatch"
+  "legend": "What is required about output and exit codes (cli), and which parts do it?\nCLI: The `sysml` command line: parse, validate, edit, query and tool commands that work with or without a running server."
+ },
+ "requirements/cli/the-agent-interface-and-servers.sysmld": {
+  "title": "CLI: the agent interface and servers",
+  "kind": "req",
+  "legend": "What is required about the agent interface and servers (cli), and which parts do it?\nCLI: The `sysml` command line: parse, validate, edit, query and tool commands that work with or without a running server."
  },
  "requirements/dodaf-document.sysmld": {
   "title": "DoDAF document",
@@ -1953,7 +1983,7 @@
  "requirements/diagram-editor/nesting-aligning-and-selecting.sysmld": {
   "title": "Diagram editor: nesting, aligning and selecting",
   "kind": "req",
-  "legend": "What is required about nesting, aligning and selecting (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model."
+  "legend": "What is required about nesting, aligning and selecting (diagram editor), and which parts do it?\nDED: The webview diagram editor: viewing, laying out, authoring, and editing diagrams of the model.\nLeft out because they only share the work: Diagram state"
  },
  "requirements/diagram-editor/keys-zoom-and-navigation.sysmld": {
   "title": "Diagram editor: keys, zoom and navigation",
@@ -2010,6 +2040,11 @@
   "kind": "req",
   "legend": "What is required about layout quality (diagram layout), and which parts do it?\nDLY: The goal is 80% less agent effort on layout.  The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark.\nDLY-20 Layout benchmark: not satisfied by a part (out of scope: Test tooling: the benchmark of 30 diagrams is test/benchmark/layout, outside the shipped code.).\nLeft out because they only share the work: Diagram editor panel, Diagram layout commands, Diagram lint"
  },
+ "requirements/diagram-layout/turns-and-routes-drawn-by-hand.sysmld": {
+  "title": "Diagram layout: turns and routes drawn by hand",
+  "kind": "req",
+  "legend": "What is required about turns and routes drawn by hand (diagram layout), and which parts do it?\nDLY: The goal is 80% less agent effort on layout.  The capability covers automatic layout, groups, answers, diagram list, size limit, node size, benchmark."
+ },
  "requirements/diagram-layout/diagram-list-build-and-groups.sysmld": {
   "title": "Diagram layout: diagram list, build and groups",
   "kind": "req",
@@ -2050,10 +2085,20 @@
   "kind": "req",
   "legend": "What is required about markdown preview, and which parts do it?\nMDP: Diagrams in the Markdown preview: linked diagram blocks and inline error display."
  },
- "requirements/model-editing.sysmld": {
-  "title": "Model editing",
+ "requirements/model-editing/relationships-and-redefinition.sysmld": {
+  "title": "Model editing: relationships and redefinition",
   "kind": "req",
-  "legend": "What is required about model editing, and which parts do it?\nMED: Productivity editing operations on the model, such as redefining features and find and replace.\nLeft out because they only share the work: Properties state, Shared format, Sidebar views, Tree actions"
+  "legend": "What is required about relationships and redefinition (model editing), and which parts do it?\nMED: Productivity editing operations on the model, such as redefining features and find and replace."
+ },
+ "requirements/model-editing/refactoring-find-and-replace-duplicate-export.sysmld": {
+  "title": "Model editing: refactoring: find and replace, duplicate, export",
+  "kind": "req",
+  "legend": "What is required about refactoring: find and replace, duplicate, export (model editing), and which parts do it?\nMED: Productivity editing operations on the model, such as redefining features and find and replace."
+ },
+ "requirements/model-editing/properties-labels-expressions-and-variability.sysmld": {
+  "title": "Model editing: properties, labels, expressions and variability",
+  "kind": "req",
+  "legend": "What is required about properties, labels, expressions and variability (model editing), and which parts do it?\nMED: Productivity editing operations on the model, such as redefining features and find and replace."
  },
  "requirements/model-synchronization/text-as-the-source-of-truth.sysmld": {
   "title": "Model synchronization: text as the source of truth",
@@ -2085,15 +2130,50 @@
   "kind": "req",
   "legend": "What is required about actions on files and diagrams (model tree view), and which parts do it?\nMTV: The Model tree view of the workspace: browsing, selecting, and acting on elements and files."
  },
- "requirements/physical-model.sysmld": {
-  "title": "Physical model",
+ "requirements/physical-model/extraction-and-stable-identifiers.sysmld": {
+  "title": "Physical model: extraction and stable identifiers",
   "kind": "req",
-  "legend": "What is required about physical model, and which parts do it?\nPHM: The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model."
+  "legend": "What is required about extraction and stable identifiers (physical model), and which parts do it?\nPHM: The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model."
+ },
+ "requirements/physical-model/allocation-and-drift-checks.sysmld": {
+  "title": "Physical model: allocation and drift checks",
+  "kind": "req",
+  "legend": "What is required about allocation and drift checks (physical model), and which parts do it?\nPHM: The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model."
+ },
+ "requirements/physical-model/init-and-commands.sysmld": {
+  "title": "Physical model: init and commands",
+  "kind": "req",
+  "legend": "What is required about init and commands (physical model), and which parts do it?\nPHM: The physical model generated from a codebase (modules, entry points and code references), with stable IDs and a drift check against the logical model."
+ },
+ "requirements/planning/library-status-and-proposals.sysmld": {
+  "title": "Planning: library, status and proposals",
+  "kind": "req",
+  "legend": "What is required about library, status and proposals (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-01 Planning library: not satisfied by a part (proposed: add-sysml-planning).\nPLN-02 Status of the work on an element: not satisfied by a part (proposed: add-sysml-planning).\nPLN-03 A proposal edits the model itself: not satisfied by a part (proposed: add-sysml-planning)."
+ },
+ "requirements/planning/changes-and-pull-requests.sysmld": {
+  "title": "Planning: changes and pull requests",
+  "kind": "req",
+  "legend": "What is required about changes and pull requests (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-04 Change in one pull request: not satisfied by a part (proposed: add-sysml-planning).\nPLN-05 Change in several pull requests: not satisfied by a part (proposed: add-sysml-planning)."
+ },
+ "requirements/planning/decision-records-and-evidence.sysmld": {
+  "title": "Planning: decision records and evidence",
+  "kind": "req",
+  "legend": "What is required about decision records and evidence (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-07 Architecture decision records: not satisfied by a part (proposed: add-sysml-planning).\nPLN-09 Scenarios are verification cases: not satisfied by a part (proposed: add-sysml-planning)."
+ },
+ "requirements/planning/artifacts-and-the-skill.sysmld": {
+  "title": "Planning: artifacts and the skill",
+  "kind": "req",
+  "legend": "What is required about artifacts and the skill (planning), and which parts do it?\nPLN: How a project plans and records changes of its requirements in its SysML model: what is planned, what is built, why, and which issue delivers it.\nPLN-14 One skill for changes in the model: not satisfied by a part (proposed: add-sysml-planning).\nPLN-15 Artifacts that are not sys ML: not satisfied by a part (proposed: add-sysml-planning).\nPLN-16 Artifacts stand beside the sys ML that uses them: not satisfied by a part (proposed: add-sysml-planning)."
  },
  "requirements/project-manifest/manifest-settings-and-dependencies.sysmld": {
   "title": "Project manifest: manifest, settings and dependencies",
   "kind": "req",
   "legend": "What is required about manifest, settings and dependencies (project manifest), and which parts do it?\nPMF: The `sysml.toml` project manifest: project root discovery, scope, dependencies and library resolution for the editor, language server and CLI."
+ },
+ "requirements/project-manifest/extensions-and-init.sysmld": {
+  "title": "Project manifest: extensions and init",
+  "kind": "req",
+  "legend": "What is required about extensions and init (project manifest), and which parts do it?\nPMF: The `sysml.toml` project manifest: project root discovery, scope, dependencies and library resolution for the editor, language server and CLI."
  },
  "requirements/project-manifest/lock-file-runs-and-interchange.sysmld": {
   "title": "Project manifest: lock file, runs and interchange",
@@ -2124,6 +2204,11 @@
   "title": "Requirements editor: the Document view",
   "kind": "req",
   "legend": "What is required about the Document view (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor."
+ },
+ "requirements/requirements-editor/scenarios-and-status-in-the-document.sysmld": {
+  "title": "Requirements editor: scenarios and status in the document",
+  "kind": "req",
+  "legend": "What is required about scenarios and status in the document (requirements editor), and which parts do it?\nRQE: The requirements document and verification matrix editor."
  },
  "requirements/requirements-editor/adding-requirements-in-the-document.sysmld": {
   "title": "Requirements editor: adding requirements in the document",
@@ -2178,17 +2263,17 @@
  "satisfaction/rust-core-requirements-dodaf-and-physical-model.sysmld": {
   "title": "Rust core: the capabilities it serves (requirements, dodaf and physical model)",
   "kind": "req",
-  "legend": "Which capabilities does Rust core serve in the area requirements, dodaf and physical model?\nRust core also helps to satisfy Accessibility through its leaves (see their requirement views)."
+  "legend": "Which capabilities does Rust core serve in the area requirements, dodaf and physical model?\nRust core also helps to satisfy Accessibility, CLI through its leaves (see their requirement views)."
  },
  "satisfaction/rust-core-diagram-editor.sysmld": {
   "title": "Rust core: the capabilities it serves (diagram editor)",
   "kind": "req",
-  "legend": "Which capabilities does Rust core serve in the area diagram editor?\nRust core also helps to satisfy Accessibility through its leaves (see their requirement views)."
+  "legend": "Which capabilities does Rust core serve in the area diagram editor?\nRust core also helps to satisfy Accessibility, CLI through its leaves (see their requirement views)."
  },
  "satisfaction/rust-core-text-model-and-project.sysmld": {
   "title": "Rust core: the capabilities it serves (text, model and project)",
   "kind": "req",
-  "legend": "Which capabilities does Rust core serve in the area text, model and project?\nRust core also helps to satisfy Accessibility through its leaves (see their requirement views)."
+  "legend": "Which capabilities does Rust core serve in the area text, model and project?\nRust core also helps to satisfy Accessibility, CLI through its leaves (see their requirement views)."
  },
  "satisfaction/language-server.sysmld": {
   "title": "Language server: the capabilities it serves",
@@ -2198,7 +2283,7 @@
  "satisfaction/cli.sysmld": {
   "title": "CLI: the capabilities it serves",
   "kind": "req",
-  "legend": "Which capabilities does CLI serve?\nCLI also helps to satisfy Agent integration, CLI, Project servers through its leaves (see their requirement views)."
+  "legend": "Which capabilities does CLI serve?\nCLI also helps to satisfy Agent integration, CLI, Planning, Project servers through its leaves (see their requirement views)."
  },
  "satisfaction/sysml-physical.sysmld": {
   "title": "SysML physical: the capabilities it serves",

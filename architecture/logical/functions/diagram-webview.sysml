@@ -14,6 +14,16 @@ package FnDiagramWebview {
             in item layoutRequest : LayoutRequest;
             out item layoutResult : LayoutResult;
         }
+        #SystemFunction action def TakeTurnsOutOfLines {
+            doc /* After a layout compare each line that the user has not routed with routes of fewer turns and take the simpler one when it breaks no goal of the router, adds no crossing, keeps its distance from other lines and leaves room for its label. */
+            @Code { glob = "src/webview/diagram/route-simplify.ts"; symbol = "simplifyRoutes"; }
+        }
+        #SystemFunction action def KeepHandRoutes {
+            doc /* In Auto Layout carry each line that the user routed by hand along with its two nodes: it keeps the sides it leaves and enters on and the number and order of its bends, and where the plain transfer breaks the rules of the router its legs are moved until it meets them; a route that cannot be kept is drawn again and the layout counts it. */
+            @Code { glob = "src/webview/diagram/keep-routes.ts"; symbol = "keepRoutes"; }
+            @Code { glob = "src/webview/diagram/keep-routes.ts"; symbol = "carryRoute"; }
+            @Code { glob = "src/webview/diagram/auto-layout.ts"; place = "async function withHandRoutes("; }
+        }
         #SystemFunction action def LayoutSelection {
             doc /* Lay out again only the selected nodes, what is nested in them and the lines among them, and put the result where it overlaps no other node. */
             @Code { glob = "src/webview/diagram/selection-layout.ts"; }
@@ -165,6 +175,10 @@ package FnDiagramWebview {
             @Code { glob = "src/webview/diagram/renderer.ts"; place = "openFrameEditor(part: FramePart)"; }
             @Code { glob = "src/webview/diagram/renderer.ts"; place = "private removeFramePart(part: FramePart)"; }
         }
+        #SystemFunction action def ResetHandRoute {
+            doc /* Give a line that the user routed by hand back to the automatic routing and take its mark away (Reset Route in the line menu and in Properties). */
+            @Code { glob = "src/webview/diagram/renderer.ts"; place = "private resetRoute("; }
+        }
         #SystemFunction action def ExportDiagramImage {
             doc /* Produce the SVG for save and copy as image, in a fixed light palette, with its title and description. */
             @Code { glob = "src/webview/diagram/renderer.ts"; place = "toSvgString(theme: PngTheme, o"; }
@@ -246,7 +260,7 @@ package FnDiagramWebview {
             @Code { glob = "src/webview/diagram/find.ts"; }
         }
         #SystemFunction action def EditLabelInline {
-            doc /* Name, rename or describe an element in a field over the canvas; Enter saves, Escape cancels and a check shows a problem under the field. */
+            doc /* Name, rename or describe an element in a field over the canvas; Enter saves, Escape cancels and a check shows a problem under the field. The text stays while the window or another view takes the focus; when another field opens in its place the text is saved, and when its element leaves the diagram the user is told what was not saved. */
             @Code { glob = "src/webview/diagram/inline-input.ts"; }
         }
         #SystemFunction action def ShowContextMenu {

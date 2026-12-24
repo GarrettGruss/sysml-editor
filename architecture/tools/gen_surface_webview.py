@@ -13,7 +13,8 @@ GLOSS={'requestId':'pairs an answer with its request','generation':'the number o
  'whole':'lay out every node, not only the ones without a stored position','keepPlaced':'nodes placed by hand keep their box','turn':'the layout may run in another direction',
  'reveal':'scroll the selection into view','focus':'put the keyboard focus on it','quiet':'show the text but do not speak it','expected':'the text the page last saw; a different one means a conflict',
  'theme':'the colours of the image','svg':'answer with the SVG text instead of a PNG','label':'the name of the edit as it appears in undo','strategy':'the layout strategy, or none for automatic'}
-EXTRA={'InsideState':'InsideState: markers (nodes that have a diagram of their own), path (the levels above the canvas), canGoUp, unsaved',
+EXTRA={'Turns':'Turns: chosen?, asked? (how many selections of the page and of the extension the sender has counted or seen, so that the newest wins)',
+ 'InsideState':'InsideState: markers (nodes that have a diagram of their own), path (the levels above the canvas), canGoUp, unsaved',
  'RelationsState':'RelationsState: node, inside (what Open Inside would do), groups (rows of Connected to, Flows and Shown in)',
  'DiagramMetrics':'DiagramMetrics: the measures of the drawn diagram (nodes, edges, overlaps, overflows, diagonal segments and other counts the tests and the agent read)'}
 def pay(fl,extra):
@@ -57,7 +58,7 @@ dhost={'ready':(['OpenDiagramEditor'],[DE]),'panels':(['RememberPanelChoices'],[
  'layoutChanged':(['TrackDiagramDirtyState'],['src/diagram/session.ts']),'crossings':(['StoreDrawnCrossings'],['src/diagram/crossing-store.ts']),
  'edit':(['RejectStaleEdit','EditDiagramLayout'],[DE,'src/diagram/edits.ts']),'selection':(['FollowSelectionIntoTree'],['src/diagram/selection-follow.ts']),
  'model':(['CheckPageIntent','EditModelFromDiagram'],['src/diagram/intent-check.ts',DE]),'nameCheck':(['NameNewElement'],['src/diagram/naming.ts']),
- 'nodeCommand':(['ApplyNodeCommand'],[DE]),'relink':(['RelinkUnresolvedEntry'],[DE]),'dropElements':(['AddElementsToDiagram'],[DC]),
+ 'draft':(['KeepOpenFieldDraft'],[DE]),'nodeCommand':(['ApplyNodeCommand'],[DE]),'relink':(['RelinkUnresolvedEntry'],[DE]),'dropElements':(['AddElementsToDiagram'],[DC]),
  'pngResult':(['SaveDiagramAsImage','RenderDiagramImage'],[DE,'src/diagram/agent-service.ts']),'copyResult':(['SaveDiagramAsImage'],[DE]),
  'metricsResult':(['ServeAgentDiagramCall'],['src/diagram/agent-service.ts']),'gestureResult':(['RunGestureForAgent'],['src/diagram/gesture-drop.ts'])}
 HD=(['HandleWebviewIntent'],[DE])
@@ -98,7 +99,7 @@ rhost={'ready':(['PublishRequirementsState'],[RE]),
 add('RequirementsHostToPageMessages','Messages the extension sends to the requirements page.',mk('requirements','hostToPage',r_h2p,rpage,(['DrawRequirementsDocument'],[RM]),recv=RM))
 add('RequirementsPageToHostMessages','Messages the requirements page sends to the extension.',mk('requirements','pageToHost',r_p2h,rhost,(['OpenRequirementsEditor'],[RE]),recv=RE))
 R_DOC=['setHeading','setParagraph','addSection','addParagraph','moveSection','deleteSection','exportDocument']
-rint={'exportMatrix':(['ExportVerificationMatrix'],[RE]),'exportDocument':(['ExportRequirementsMarkdown'],[RE]),'navigate':(['OpenElementSource','ShowInDiagram'],['src/extension.ts','src/diagram/commands.ts'])}
+rint={'exportMatrix':(['ExportVerificationMatrix'],[RE]),'exportDocument':(['ExportRequirementsMarkdown'],[RE]),'navigate':(['OpenElementSource','ShowInDiagram'],['src/extension.ts','src/diagram/commands.ts']),'openArtifact':(['OpenRequirementArtifact'],[RC])}
 RI=(['ApplyRequirementIntent'],[RC])
 add('RequirementsDocumentIntentKinds','The kinds of intent a requirements page sends to edit the sections and paragraphs of the document view.',mk('requirements','pageToHost',part(r_int,R_DOC),rint,RI,prefix='intent.',recv=RC))
 add('RequirementsTableIntentKinds','The kinds of intent a requirements page sends to edit requirements, their relations and parts, and to export the matrix; the host checks each one and changes the model through the model service.',mk('requirements','pageToHost',part(r_int,R_DOC,False),rint,RI,prefix='intent.',recv=RC))

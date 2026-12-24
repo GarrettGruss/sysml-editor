@@ -98,7 +98,7 @@ package FnRustCoreEdit {
             out item plan : EditPlan;
         }
         #SystemFunction action def PlanMove {
-            doc /* Cut a declaration with the comments attached to it and put it back at the start or end of its owner or next to a sibling; the requirements editor uses it to reorder requirements, sections and paragraphs. Into another owner it changes the qualified name, so the open projects that depend on this one are told which of their references no longer resolve, and none of their files is changed. */
+            doc /* Cut a declaration with the comments attached to it and put it back at the start or end of its owner or next to a sibling; the requirements editor uses it to reorder requirements, sections and paragraphs. Into another owner it changes the qualified name, so the open projects that depend on this one are told which of their references no longer resolve, and none of their files is changed. A step that starts with then is refused, because moving it would change the order of the steps. */
             @Code { glob = "crates/sysml-core/src/edit/move_member.rs"; }
             in item operation : EditOperation;
             out item plan : EditPlan;
@@ -603,7 +603,7 @@ package FnRustCoreEdit {
     package RequirementToolCalls {
         doc /* Functions of RequirementsTools about requirement tool calls and the requirements model they read. */
         #SystemFunction action def ReadRequirementsDocument {
-            doc /* Answer sysml_read_requirements_document: a package as a specification document in Markdown. */
+            doc /* Answer sysml_read_requirements_document: a package as a specification document in Markdown, with scenarios, status, reasons and artifacts. */
             @Code { glob = "crates/sysml-core/src/tools/requirements_tools.rs"; place = "sysml_read_requirements_document"; }
             @Code { glob = "crates/sysml-core/src/tools/requirements_model.rs"; symbol = "document_markdown"; }
             in item toolCall : ToolCall;
@@ -616,7 +616,7 @@ package FnRustCoreEdit {
             out item toolResult : ToolResult;
         }
         #SystemFunction action def ReadVerificationMatrix {
-            doc /* Answer sysml_read_verification_matrix: one row for each requirement with its verification status. */
+            doc /* Answer sysml_read_verification_matrix: one row for each requirement with its verification status, where a verification without a method is a gap and an open requirement is not counted. */
             @Code { glob = "crates/sysml-core/src/tools/requirements_tools.rs"; place = "sysml_read_verification_matrix"; }
             @Code { glob = "crates/sysml-core/src/tools/requirements_model.rs"; symbol = "matrix_text"; }
             in item toolCall : ToolCall;
@@ -626,6 +626,12 @@ package FnRustCoreEdit {
             doc /* Write a requirements package as one Markdown document, with its verification matrix when asked; the export command and the editor's Export Document use it. */
             @Code { glob = "crates/sysml-core/src/tools/requirements_tools.rs"; symbol = "export_requirements"; }
             @Code { glob = "crates/sysml-core/src/tools/requirements_model.rs"; symbol = "export_markdown"; }
+        }
+        #SystemFunction action def ReadPlanningValues {
+            doc /* Read the annotations of an element with their values, its status (its own or that of the nearest owner) and the artifacts linked to it, as the document, the matrix and sysml_get_element report them. */
+            @Code { glob = "crates/sysml-core/src/tools/planning_values.rs"; place = "fn planned("; }
+            @Code { glob = "crates/sysml-core/src/tools/planning_values.rs"; place = "fn effective_status("; }
+            @Code { glob = "crates/sysml-core/src/tools/planning_values.rs"; place = "fn artifacts_of("; }
         }
         #SystemFunction action def ReadRequirementRelations {
             doc /* Find which requirements are satisfied, verified or derived, by what and with which verification method, from the statements of the model. */

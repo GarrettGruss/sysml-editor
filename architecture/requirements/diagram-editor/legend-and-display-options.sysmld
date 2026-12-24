@@ -11,23 +11,23 @@
     {
       "id": "n1",
       "ref": "ReqDiagramEditor::DiagramEditorCapability::CompartmentVisibility",
-      "x": 400,
-      "y": 196,
+      "x": 479,
+      "y": 852,
       "w": 253,
       "h": 100
     },
     {
       "id": "n10",
       "ref": "ReqDiagramEditor::DiagramEditorCapability::DisplayPathsAndSelectionModes",
-      "x": 391,
-      "y": 524,
+      "x": 470,
+      "y": 1016,
       "w": 271,
       "h": 100
     },
     {
       "id": "n11",
       "ref": "ReqDiagramEditor::DiagramEditorCapability::FindInDiagram",
-      "x": 398,
+      "x": 477,
       "y": 32,
       "w": 257,
       "h": 100
@@ -35,31 +35,39 @@
     {
       "id": "n12",
       "ref": "ReqDiagramEditor::DiagramEditorCapability::LayoutDirection",
-      "x": 397,
-      "y": 360,
+      "x": 475,
+      "y": 524,
       "w": 260,
       "h": 100
     },
     {
       "id": "n13",
       "ref": "ReqDiagramEditor::DiagramEditorCapability::Legend",
-      "x": 399,
-      "y": 1016,
+      "x": 477,
+      "y": 360,
       "w": 256,
       "h": 100
     },
     {
       "id": "n14",
       "ref": "ReqDiagramEditor::DiagramEditorCapability::VisibilityControls",
-      "x": 399,
-      "y": 688,
+      "x": 478,
+      "y": 1180,
       "w": 255,
+      "h": 100
+    },
+    {
+      "id": "n15",
+      "ref": "ReqDiagramEditor::DiagramEditorCapability::TheFrameTextStandsAtTheTopOfTheFrame",
+      "x": 438,
+      "y": 196,
+      "w": 334,
       "h": 100
     },
     {
       "id": "n2",
       "ref": "DiagramWebviewStructure::AutoLayout",
-      "x": 47,
+      "x": 48,
       "y": 442,
       "w": 229,
       "h": 100
@@ -67,8 +75,8 @@
     {
       "id": "n3",
       "ref": "DiagramWebviewStructure::Keyboard",
-      "x": 32,
-      "y": 278,
+      "x": 33,
+      "y": 114,
       "w": 259,
       "h": 100
     },
@@ -76,47 +84,47 @@
       "id": "n4",
       "ref": "DiagramWebviewStructure::Renderer",
       "x": 37,
-      "y": 770,
+      "y": 278,
       "w": 250,
       "h": 100
     },
     {
       "id": "n5",
       "ref": "ExtensionHostDiagramStructure::DiagramCommands",
-      "x": 764,
-      "y": 688,
+      "x": 34,
+      "y": 606,
       "w": 257,
       "h": 100
     },
     {
       "id": "n6",
       "ref": "ExtensionHostDiagramStructure::DiagramEditorPanel",
-      "x": 762,
-      "y": 360,
+      "x": 32,
+      "y": 770,
       "w": 260,
       "h": 100
     },
     {
       "id": "n7",
       "ref": "ExtensionHostDiagramStructure::DiagramLayoutCommands",
-      "x": 34,
-      "y": 606,
+      "x": 35,
+      "y": 1098,
       "w": 255,
       "h": 100
     },
     {
       "id": "n8",
       "ref": "ExtensionHostDiagramStructure::DiagramState",
-      "x": 762,
-      "y": 524,
+      "x": 32,
+      "y": 934,
       "w": 260,
       "h": 100
     },
     {
       "id": "n9",
       "ref": "ReqDiagramEditor::DiagramEditorCapability::Aspects",
-      "x": 398,
-      "y": 852,
+      "x": 477,
+      "y": 688,
       "w": 257,
       "h": 100
     }
@@ -136,24 +144,16 @@
       "target": "n1",
       "points": [
         {
-          "x": 784,
-          "y": 524
+          "x": 162,
+          "y": 934
         },
         {
-          "x": 784,
-          "y": 480
+          "x": 162,
+          "y": 902
         },
         {
-          "x": 744,
-          "y": 480
-        },
-        {
-          "x": 744,
-          "y": 264
-        },
-        {
-          "x": 653,
-          "y": 264
+          "x": 479,
+          "y": 902
         }
       ]
     },
@@ -171,20 +171,16 @@
       "target": "n13",
       "points": [
         {
-          "x": 287,
-          "y": 848
+          "x": 162,
+          "y": 378
         },
         {
-          "x": 376,
-          "y": 848
+          "x": 162,
+          "y": 410
         },
         {
-          "x": 376,
-          "y": 1032
-        },
-        {
-          "x": 399,
-          "y": 1032
+          "x": 477,
+          "y": 410
         }
       ]
     },
@@ -202,16 +198,20 @@
       "target": "n13",
       "points": [
         {
-          "x": 784,
-          "y": 788
+          "x": 291,
+          "y": 640
         },
         {
-          "x": 784,
-          "y": 1032
+          "x": 752,
+          "y": 640
         },
         {
-          "x": 655,
-          "y": 1032
+          "x": 752,
+          "y": 440
+        },
+        {
+          "x": 733,
+          "y": 440
         }
       ]
     },
@@ -229,20 +229,20 @@
       "target": "n14",
       "points": [
         {
-          "x": 762,
-          "y": 608
+          "x": 292,
+          "y": 1009
         },
         {
-          "x": 680,
-          "y": 608
+          "x": 749,
+          "y": 1009
         },
         {
-          "x": 680,
-          "y": 704
+          "x": 749,
+          "y": 1230
         },
         {
-          "x": 654,
-          "y": 704
+          "x": 733,
+          "y": 1230
         }
       ]
     },
@@ -260,20 +260,43 @@
       "target": "n14",
       "points": [
         {
-          "x": 289,
-          "y": 688
+          "x": 163,
+          "y": 1198
         },
         {
-          "x": 376,
-          "y": 688
+          "x": 163,
+          "y": 1230
         },
         {
-          "x": 376,
-          "y": 704
+          "x": 478,
+          "y": 1230
+        }
+      ]
+    },
+    {
+      "id": "e14",
+      "locator": {
+        "owner": "ReqDiagramEditor",
+        "kind": "satisfy",
+        "ends": [
+          "DiagramEditorCapability::TheFrameTextStandsAtTheTopOfTheFrame",
+          "DiagramWebviewStructure::Renderer"
+        ]
+      },
+      "source": "n4",
+      "target": "n15",
+      "points": [
+        {
+          "x": 162,
+          "y": 278
         },
         {
-          "x": 399,
-          "y": 704
+          "x": 162,
+          "y": 246
+        },
+        {
+          "x": 438,
+          "y": 246
         }
       ]
     },
@@ -291,16 +314,16 @@
       "target": "n1",
       "points": [
         {
-          "x": 784,
-          "y": 360
+          "x": 292,
+          "y": 820
         },
         {
-          "x": 784,
-          "y": 246
+          "x": 606,
+          "y": 820
         },
         {
-          "x": 653,
-          "y": 246
+          "x": 606,
+          "y": 852
         }
       ]
     },
@@ -318,36 +341,20 @@
       "target": "n9",
       "points": [
         {
-          "x": 784,
-          "y": 624
+          "x": 292,
+          "y": 968
         },
         {
-          "x": 784,
-          "y": 672
+          "x": 752,
+          "y": 968
         },
         {
-          "x": 696,
-          "y": 672
+          "x": 752,
+          "y": 768
         },
         {
-          "x": 696,
-          "y": 752
-        },
-        {
-          "x": 664,
-          "y": 752
-        },
-        {
-          "x": 664,
-          "y": 800
-        },
-        {
-          "x": 632,
-          "y": 800
-        },
-        {
-          "x": 632,
-          "y": 852
+          "x": 734,
+          "y": 768
         }
       ]
     },
@@ -365,20 +372,16 @@
       "target": "n9",
       "points": [
         {
-          "x": 764,
-          "y": 768
+          "x": 163,
+          "y": 706
         },
         {
-          "x": 680,
-          "y": 768
+          "x": 163,
+          "y": 738
         },
         {
-          "x": 680,
-          "y": 872
-        },
-        {
-          "x": 655,
-          "y": 872
+          "x": 477,
+          "y": 738
         }
       ]
     },
@@ -396,20 +399,16 @@
       "target": "n10",
       "points": [
         {
-          "x": 289,
-          "y": 624
+          "x": 290,
+          "y": 1148
         },
         {
-          "x": 368,
-          "y": 624
+          "x": 606,
+          "y": 1148
         },
         {
-          "x": 368,
-          "y": 608
-        },
-        {
-          "x": 391,
-          "y": 608
+          "x": 606,
+          "y": 1116
         }
       ]
     },
@@ -427,12 +426,16 @@
       "target": "n10",
       "points": [
         {
-          "x": 762,
-          "y": 574
+          "x": 162,
+          "y": 1034
         },
         {
-          "x": 662,
-          "y": 574
+          "x": 162,
+          "y": 1066
+        },
+        {
+          "x": 470,
+          "y": 1066
         }
       ]
     },
@@ -450,20 +453,16 @@
       "target": "n11",
       "points": [
         {
-          "x": 291,
-          "y": 296
+          "x": 292,
+          "y": 164
         },
         {
-          "x": 376,
-          "y": 296
+          "x": 606,
+          "y": 164
         },
         {
-          "x": 376,
-          "y": 112
-        },
-        {
-          "x": 398,
-          "y": 112
+          "x": 606,
+          "y": 132
         }
       ]
     },
@@ -481,20 +480,16 @@
       "target": "n12",
       "points": [
         {
-          "x": 276,
-          "y": 464
+          "x": 163,
+          "y": 542
         },
         {
-          "x": 376,
-          "y": 464
+          "x": 163,
+          "y": 574
         },
         {
-          "x": 376,
-          "y": 440
-        },
-        {
-          "x": 397,
-          "y": 440
+          "x": 475,
+          "y": 574
         }
       ]
     },
@@ -512,20 +507,20 @@
       "target": "n12",
       "points": [
         {
-          "x": 762,
-          "y": 544
+          "x": 32,
+          "y": 984
         },
         {
-          "x": 680,
-          "y": 544
+          "x": 16,
+          "y": 984
         },
         {
-          "x": 680,
-          "y": 440
+          "x": 16,
+          "y": 599
         },
         {
-          "x": 657,
-          "y": 440
+          "x": 475,
+          "y": 599
         }
       ]
     }

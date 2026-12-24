@@ -51,7 +51,7 @@ package SurfaceWebview {
             doc /* The select message of the diagram page (host to page). */
             :>> page = "diagram";
             :>> direction = "hostToPage";
-            :>> payload = "ids, reveal?, focus? (reveal = scroll the selection into view; focus = put the keyboard focus on it)";
+            :>> payload = "ids, reveal?, focus?, Turns: chosen?, asked? (how many selections of the page and of the extension the sender has counted or seen, so that the newest wins) (reveal = scroll the selection into view; focus = put the keyboard focus on it)";
         }
         item 'diagram inside' : WebviewMessage {
             doc /* The inside message of the diagram page (host to page). */
@@ -240,7 +240,7 @@ package SurfaceWebview {
             doc /* The selection message of the diagram page (page to host). */
             :>> page = "diagram";
             :>> direction = "pageToHost";
-            :>> payload = "ids, row?, doc?";
+            :>> payload = "ids, row?, doc?, Turns: chosen?, asked? (how many selections of the page and of the extension the sender has counted or seen, so that the newest wins)";
         }
         item 'diagram announced' : WebviewMessage {
             doc /* The announced message of the diagram page (page to host). */
@@ -310,6 +310,12 @@ package SurfaceWebview {
             :>> direction = "pageToHost";
             :>> payload = "intent, generation? (generation = the number of the render the page worked on; a stale one is dropped)";
         }
+        item 'diagram draft' : WebviewMessage {
+            doc /* The draft message of the diagram page (page to host). */
+            :>> page = "diagram";
+            :>> direction = "pageToHost";
+            :>> payload = "intent?";
+        }
         item 'diagram nameCheck' : WebviewMessage {
             doc /* The nameCheck message of the diagram page (page to host). The host answers whether a name is free and suggests one. */
             :>> page = "diagram";
@@ -364,6 +370,7 @@ package SurfaceWebview {
         dependency from 'diagram nodeCommand' to FnExtensionHostDiagram::DiagramEditing::ApplyNodeCommand;
         dependency from 'diagram model' to FnExtensionHostDiagram::DiagramEditing::CheckPageIntent;
         dependency from 'diagram model' to FnExtensionHostDiagram::DiagramEditing::EditModelFromDiagram;
+        dependency from 'diagram draft' to FnExtensionHostDiagram::DiagramEditing::KeepOpenFieldDraft;
         dependency from 'diagram nameCheck' to FnExtensionHostDiagram::DiagramEditing::NameNewElement;
         dependency from 'diagram typeSuggestions' to FnExtensionHostDiagram::DiagramEditing::HandleWebviewIntent;
         dependency from 'diagram dropElements' to FnExtensionHostDiagram::DiagramEditing::AddElementsToDiagram;
@@ -387,7 +394,7 @@ package SurfaceWebview {
             doc /* The edit.autoLayout message of the diagram page (page to host). */
             :>> page = "diagram";
             :>> direction = "pageToHost";
-            :>> payload = "boxes, edges, bar?, direction?, replaced?";
+            :>> payload = "boxes, edges, bar?, direction?, replaced?, keptRoutes?, redrawnRoutes?";
         }
         item 'diagram edit.style' : WebviewMessage {
             doc /* The edit.style message of the diagram page (page to host). */
@@ -423,7 +430,7 @@ package SurfaceWebview {
             doc /* The edit.groups message of the diagram page (page to host). */
             :>> page = "diagram";
             :>> direction = "pageToHost";
-            :>> payload = "label, groups, strategy?, boxes, edges, replaced?, direction? (label = the name of the edit as it appears in undo; strategy = the layout strategy, or none for automatic)";
+            :>> payload = "label, groups, strategy?, boxes, edges, replaced?, keptRoutes?, redrawnRoutes?, direction? (label = the name of the edit as it appears in undo; strategy = the layout strategy, or none for automatic)";
         }
         dependency from 'diagram edit.layout' to FnExtensionHostDiagram::State::EditDiagramLayout;
         dependency from 'diagram edit.autoLayout' to FnExtensionHostDiagram::State::EditDiagramLayout;
@@ -865,6 +872,12 @@ package SurfaceWebview {
             :>> direction = "pageToHost";
             :>> payload = "qn, to";
         }
+        item 'requirements intent.openArtifact' : WebviewMessage {
+            doc /* The intent.openArtifact message of the requirements page (page to host). */
+            :>> page = "requirements";
+            :>> direction = "pageToHost";
+            :>> payload = "qn, artifact";
+        }
         item 'requirements intent.addRequirementPart' : WebviewMessage {
             doc /* The intent.addRequirementPart message of the requirements page (page to host). */
             :>> page = "requirements";
@@ -908,6 +921,7 @@ package SurfaceWebview {
         dependency from 'requirements intent.removeDerivation' to FnExtensionHost::Editor::ApplyRequirementIntent;
         dependency from 'requirements intent.navigate' to FnExtensionHost::ViewCommands::OpenElementSource;
         dependency from 'requirements intent.navigate' to FnExtensionHostDiagram::DiagramEditing::ShowInDiagram;
+        dependency from 'requirements intent.openArtifact' to FnExtensionHost::Editor::OpenRequirementArtifact;
         dependency from 'requirements intent.addRequirementPart' to FnExtensionHost::Editor::ApplyRequirementIntent;
         dependency from 'requirements intent.addRequirementMember' to FnExtensionHost::Editor::ApplyRequirementIntent;
         dependency from 'requirements intent.removeRequirementPart' to FnExtensionHost::Editor::ApplyRequirementIntent;

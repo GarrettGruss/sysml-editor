@@ -4,13 +4,14 @@
   "root": "ReqModelTreeView::ModelTreeViewCapability",
   "sources": [
     "logical/requirements/model-tree-view.sysml",
+    "logical/structure/extension-host-diagram.sysml",
     "logical/structure/extension-host.sysml"
   ],
   "nodes": [
     {
       "id": "n10",
       "ref": "ReqModelTreeView::ModelTreeViewCapability::TreeFiltersAndLibraries",
-      "x": 1260,
+      "x": 1264,
       "y": 844,
       "w": 259,
       "h": 100
@@ -18,7 +19,7 @@
     {
       "id": "n11",
       "ref": "ReqModelTreeView::ModelTreeViewCapability::InheritanceAndStructureTrees",
-      "x": 1260,
+      "x": 1264,
       "y": 564,
       "w": 260,
       "h": 100
@@ -26,7 +27,7 @@
     {
       "id": "n12",
       "ref": "ReqModelTreeView::ModelTreeViewCapability::TreeOptions",
-      "x": 1260,
+      "x": 1264,
       "y": 424,
       "w": 247,
       "h": 100
@@ -34,7 +35,7 @@
     {
       "id": "n13",
       "ref": "ReqModelTreeView::ModelTreeViewCapability::ExpressionsInTheTree",
-      "x": 1260,
+      "x": 1264,
       "y": 1124,
       "w": 260,
       "h": 100
@@ -42,15 +43,15 @@
     {
       "id": "n14",
       "ref": "ExtensionHostStructure::Activation",
-      "x": 20,
-      "y": 20,
+      "x": 24,
+      "y": 160,
       "w": 254,
       "h": 100
     },
     {
       "id": "n15",
       "ref": "ExtensionHostStructure::ModelMirror",
-      "x": 771,
+      "x": 775,
       "y": 1281,
       "w": 257,
       "h": 100
@@ -58,15 +59,23 @@
     {
       "id": "n16",
       "ref": "ExtensionHostStructure::ModelTreeView",
-      "x": 773,
+      "x": 777,
       "y": 62,
       "w": 255,
       "h": 100
     },
     {
+      "id": "n17",
+      "ref": "ExtensionHostDiagramStructure::DiagramNavigation",
+      "x": 20,
+      "y": 20,
+      "w": 258,
+      "h": 100
+    },
+    {
       "id": "n2",
       "ref": "ReqModelTreeView::ModelTreeViewCapability::NativeTreeViewOfModelHierarchy",
-      "x": 1260,
+      "x": 1264,
       "y": 1404,
       "w": 271,
       "h": 100
@@ -74,7 +83,7 @@
     {
       "id": "n3",
       "ref": "ReqModelTreeView::ModelTreeViewCapability::FoldersWithoutSysMLFiles",
-      "x": 1260,
+      "x": 1264,
       "y": 704,
       "w": 255,
       "h": 100
@@ -82,7 +91,7 @@
     {
       "id": "n4",
       "ref": "ReqModelTreeView::ModelTreeViewCapability::ElementPresentation",
-      "x": 1260,
+      "x": 1264,
       "y": 284,
       "w": 245,
       "h": 100
@@ -90,7 +99,7 @@
     {
       "id": "n5",
       "ref": "ReqModelTreeView::ModelTreeViewCapability::NavigationFromTree",
-      "x": 1260,
+      "x": 1264,
       "y": 160,
       "w": 258,
       "h": 84
@@ -98,7 +107,7 @@
     {
       "id": "n6",
       "ref": "ReqModelTreeView::ModelTreeViewCapability::TreeReflectsModelChanges",
-      "x": 1260,
+      "x": 1264,
       "y": 1264,
       "w": 257,
       "h": 100
@@ -106,7 +115,7 @@
     {
       "id": "n7",
       "ref": "ReqModelTreeView::ModelTreeViewCapability::TreeAndTextSelectionSync",
-      "x": 1260,
+      "x": 1264,
       "y": 984,
       "w": 257,
       "h": 100
@@ -114,7 +123,7 @@
     {
       "id": "n8",
       "ref": "ReqModelTreeView::ModelTreeViewCapability::DiagramListKeptCurrentWithoutPollingTheWorkspace",
-      "x": 1260,
+      "x": 1264,
       "y": 20,
       "w": 389,
       "h": 100
@@ -122,8 +131,8 @@
     {
       "id": "n9",
       "ref": "ReqModelTreeView::ModelTreeViewCapability::SelectionFollowsIntoOpenDiagrams",
-      "x": 466,
-      "y": 20,
+      "x": 470,
+      "y": 37,
       "w": 285,
       "h": 100
     }
@@ -143,19 +152,19 @@
       "target": "n2",
       "points": [
         {
-          "x": 1028,
+          "x": 1032,
           "y": 160
         },
         {
-          "x": 1044,
+          "x": 1048,
           "y": 160
         },
         {
-          "x": 1044,
+          "x": 1048,
           "y": 1454
         },
         {
-          "x": 1260,
+          "x": 1264,
           "y": 1454
         }
       ]
@@ -174,12 +183,16 @@
       "target": "n9",
       "points": [
         {
-          "x": 274,
-          "y": 70
+          "x": 278,
+          "y": 210
         },
         {
-          "x": 466,
-          "y": 70
+          "x": 613,
+          "y": 210
+        },
+        {
+          "x": 613,
+          "y": 137
         }
       ]
     },
@@ -197,19 +210,19 @@
       "target": "n10",
       "points": [
         {
-          "x": 1028,
-          "y": 121.6
+          "x": 1032,
+          "y": 117.33
         },
         {
-          "x": 1084,
-          "y": 121.6
+          "x": 1088,
+          "y": 117.33
         },
         {
-          "x": 1084,
+          "x": 1088,
           "y": 894
         },
         {
-          "x": 1260,
+          "x": 1264,
           "y": 894
         }
       ]
@@ -228,19 +241,19 @@
       "target": "n11",
       "points": [
         {
-          "x": 1028,
-          "y": 102.4
+          "x": 1032,
+          "y": 96
         },
         {
-          "x": 1104,
-          "y": 102.4
+          "x": 1108,
+          "y": 96
         },
         {
-          "x": 1104,
+          "x": 1108,
           "y": 614
         },
         {
-          "x": 1260,
+          "x": 1264,
           "y": 614
         }
       ]
@@ -259,19 +272,19 @@
       "target": "n12",
       "points": [
         {
-          "x": 1028,
-          "y": 92.8
+          "x": 1032,
+          "y": 85.33
         },
         {
-          "x": 1114,
-          "y": 92.8
+          "x": 1118,
+          "y": 85.33
         },
         {
-          "x": 1114,
+          "x": 1118,
           "y": 474
         },
         {
-          "x": 1260,
+          "x": 1264,
           "y": 474
         }
       ]
@@ -290,20 +303,43 @@
       "target": "n13",
       "points": [
         {
-          "x": 1028,
-          "y": 140.8
+          "x": 1032,
+          "y": 138.67
         },
         {
-          "x": 1064,
-          "y": 140.8
+          "x": 1068,
+          "y": 138.67
         },
         {
-          "x": 1064,
+          "x": 1068,
           "y": 1174
         },
         {
-          "x": 1260,
+          "x": 1264,
           "y": 1174
+        }
+      ]
+    },
+    {
+      "id": "e18",
+      "locator": {
+        "owner": "ReqModelTreeView",
+        "kind": "satisfy",
+        "ends": [
+          "ModelTreeViewCapability::SelectionFollowsIntoOpenDiagrams",
+          "ExtensionHostDiagramStructure::DiagramNavigation"
+        ]
+      },
+      "source": "n17",
+      "target": "n9",
+      "points": [
+        {
+          "x": 278,
+          "y": 70
+        },
+        {
+          "x": 470,
+          "y": 70
         }
       ]
     },
@@ -321,19 +357,19 @@
       "target": "n3",
       "points": [
         {
-          "x": 1028,
-          "y": 112
+          "x": 1032,
+          "y": 106.67
         },
         {
-          "x": 1094,
-          "y": 112
+          "x": 1098,
+          "y": 106.67
         },
         {
-          "x": 1094,
+          "x": 1098,
           "y": 754
         },
         {
-          "x": 1260,
+          "x": 1264,
           "y": 754
         }
       ]
@@ -352,19 +388,19 @@
       "target": "n4",
       "points": [
         {
-          "x": 1028,
-          "y": 83.2
+          "x": 1032,
+          "y": 74.67
         },
         {
-          "x": 1124,
-          "y": 83.2
+          "x": 1128,
+          "y": 74.67
         },
         {
-          "x": 1124,
+          "x": 1128,
           "y": 334
         },
         {
-          "x": 1260,
+          "x": 1264,
           "y": 334
         }
       ]
@@ -383,19 +419,19 @@
       "target": "n5",
       "points": [
         {
-          "x": 1028,
-          "y": 73.6
+          "x": 1032,
+          "y": 64
         },
         {
-          "x": 1134,
-          "y": 73.6
+          "x": 1138,
+          "y": 64
         },
         {
-          "x": 1134,
+          "x": 1138,
           "y": 181
         },
         {
-          "x": 1260,
+          "x": 1264,
           "y": 181
         }
       ]
@@ -414,19 +450,19 @@
       "target": "n6",
       "points": [
         {
-          "x": 1028,
-          "y": 150.4
+          "x": 1032,
+          "y": 149.33
         },
         {
-          "x": 1054,
-          "y": 150.4
+          "x": 1058,
+          "y": 149.33
         },
         {
-          "x": 1054,
+          "x": 1058,
           "y": 1297
         },
         {
-          "x": 1260,
+          "x": 1264,
           "y": 1297
         }
       ]
@@ -445,11 +481,11 @@
       "target": "n6",
       "points": [
         {
-          "x": 1028,
+          "x": 1032,
           "y": 1331
         },
         {
-          "x": 1260,
+          "x": 1264,
           "y": 1331
         }
       ]
@@ -468,19 +504,19 @@
       "target": "n7",
       "points": [
         {
-          "x": 1028,
-          "y": 131.2
+          "x": 1032,
+          "y": 128
         },
         {
-          "x": 1074,
-          "y": 131.2
+          "x": 1078,
+          "y": 128
         },
         {
-          "x": 1074,
+          "x": 1078,
           "y": 1034
         },
         {
-          "x": 1260,
+          "x": 1264,
           "y": 1034
         }
       ]
@@ -499,20 +535,16 @@
       "target": "n8",
       "points": [
         {
-          "x": 1028,
-          "y": 64
+          "x": 905,
+          "y": 62
         },
         {
-          "x": 1144,
-          "y": 64
+          "x": 905,
+          "y": 45
         },
         {
-          "x": 1144,
-          "y": 41
-        },
-        {
-          "x": 1260,
-          "y": 41
+          "x": 1264,
+          "y": 45
         }
       ]
     }

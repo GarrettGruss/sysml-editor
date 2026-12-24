@@ -11,7 +11,7 @@
       "id": "n10",
       "ref": "PhysicalModel::crates__sysml_core__tools__requirements_model",
       "x": 478,
-      "y": 30,
+      "y": 820,
       "w": 309,
       "h": 46
     },
@@ -19,7 +19,7 @@
       "id": "n11",
       "ref": "PhysicalModel::crates__sysml_core__tools__requirements_tools",
       "x": 478,
-      "y": 116,
+      "y": 906,
       "w": 302,
       "h": 46
     },
@@ -27,7 +27,7 @@
       "id": "n12",
       "ref": "PhysicalModel::crates__sysml_core__tools__service",
       "x": 475,
-      "y": 182,
+      "y": 20,
       "w": 232,
       "h": 46
     },
@@ -35,7 +35,7 @@
       "id": "n13",
       "ref": "RustCoreEditStructure::DiagramTools",
       "x": 20,
-      "y": 717,
+      "y": 555,
       "w": 259,
       "h": 100,
       "style": {
@@ -49,7 +49,7 @@
       "id": "n14",
       "ref": "RustCoreEditStructure::ModelEditTools",
       "x": 20,
-      "y": 479,
+      "y": 317,
       "w": 250,
       "h": 100,
       "style": {
@@ -63,7 +63,7 @@
       "id": "n15",
       "ref": "RustCoreEditStructure::RequirementsTools",
       "x": 20,
-      "y": 20,
+      "y": 793,
       "w": 260,
       "h": 100,
       "style": {
@@ -77,7 +77,7 @@
       "id": "n16",
       "ref": "RustCoreEditStructure::ToolDispatch",
       "x": 20,
-      "y": 241,
+      "y": 79,
       "w": 257,
       "h": 100,
       "style": {
@@ -88,10 +88,18 @@
       }
     },
     {
+      "id": "n17",
+      "ref": "PhysicalModel::crates__sysml_core__tools__planning_values",
+      "x": 478,
+      "y": 734,
+      "w": 285,
+      "h": 46
+    },
+    {
       "id": "n2",
       "ref": "PhysicalModel::crates__sysml_core__tools",
       "x": 475,
-      "y": 268,
+      "y": 106,
       "w": 177,
       "h": 46
     },
@@ -99,7 +107,7 @@
       "id": "n3",
       "ref": "PhysicalModel::crates__sysml_core__tools__behavior_tools",
       "x": 468,
-      "y": 592,
+      "y": 344,
       "w": 276,
       "h": 46
     },
@@ -107,7 +115,7 @@
       "id": "n4",
       "ref": "PhysicalModel::crates__sysml_core__tools__diagram_model",
       "x": 477,
-      "y": 744,
+      "y": 668,
       "w": 279,
       "h": 46
     },
@@ -115,7 +123,7 @@
       "id": "n5",
       "ref": "PhysicalModel::crates__sysml_core__tools__diagram_tools",
       "x": 477,
-      "y": 830,
+      "y": 582,
       "w": 273,
       "h": 46
     },
@@ -123,7 +131,7 @@
       "id": "n6",
       "ref": "PhysicalModel::crates__sysml_core__tools__diagram_tools__list",
       "x": 477,
-      "y": 658,
+      "y": 496,
       "w": 303,
       "h": 46
     },
@@ -131,7 +139,7 @@
       "id": "n7",
       "ref": "PhysicalModel::crates__sysml_core__tools__edit_tools",
       "x": 468,
-      "y": 506,
+      "y": 258,
       "w": 247,
       "h": 46
     },
@@ -139,7 +147,7 @@
       "id": "n8",
       "ref": "PhysicalModel::crates__sysml_core__tools__package_tools",
       "x": 468,
-      "y": 420,
+      "y": 430,
       "w": 274,
       "h": 46
     },
@@ -147,7 +155,7 @@
       "id": "n9",
       "ref": "PhysicalModel::crates__sysml_core__tools__read",
       "x": 475,
-      "y": 354,
+      "y": 192,
       "w": 216,
       "h": 46
     }
@@ -157,12 +165,16 @@
     "d:allocation:n13:n4": {
       "points": [
         {
-          "x": 279,
-          "y": 767
+          "x": 150,
+          "y": 655
+        },
+        {
+          "x": 150,
+          "y": 691
         },
         {
           "x": 477,
-          "y": 767
+          "y": 691
         }
       ]
     },
@@ -170,39 +182,27 @@
       "points": [
         {
           "x": 279,
-          "y": 792
-        },
-        {
-          "x": 295,
-          "y": 792
-        },
-        {
-          "x": 295,
-          "y": 853
+          "y": 605
         },
         {
           "x": 477,
-          "y": 853
+          "y": 605
         }
       ]
     },
     "d:allocation:n13:n6": {
       "points": [
         {
-          "x": 279,
-          "y": 742
+          "x": 150,
+          "y": 555
         },
         {
-          "x": 295,
-          "y": 742
-        },
-        {
-          "x": 295,
-          "y": 681
+          "x": 150,
+          "y": 519
         },
         {
           "x": 477,
-          "y": 681
+          "y": 519
         }
       ]
     },
@@ -210,51 +210,43 @@
       "points": [
         {
           "x": 270,
-          "y": 554
-        },
-        {
-          "x": 286,
-          "y": 554
-        },
-        {
-          "x": 286,
-          "y": 615
+          "y": 367
         },
         {
           "x": 468,
-          "y": 615
+          "y": 367
         }
       ]
     },
     "d:allocation:n14:n7": {
       "points": [
         {
-          "x": 270,
-          "y": 529
+          "x": 145,
+          "y": 317
+        },
+        {
+          "x": 145,
+          "y": 281
         },
         {
           "x": 468,
-          "y": 529
+          "y": 281
         }
       ]
     },
     "d:allocation:n14:n8": {
       "points": [
         {
-          "x": 270,
-          "y": 504
+          "x": 145,
+          "y": 417
         },
         {
-          "x": 286,
-          "y": 504
-        },
-        {
-          "x": 286,
-          "y": 443
+          "x": 145,
+          "y": 453
         },
         {
           "x": 468,
-          "y": 443
+          "y": 453
         }
       ]
     },
@@ -262,51 +254,59 @@
       "points": [
         {
           "x": 280,
-          "y": 53
+          "y": 843
         },
         {
           "x": 478,
-          "y": 53
+          "y": 843
         }
       ]
     },
     "d:allocation:n15:n11": {
       "points": [
         {
-          "x": 280,
-          "y": 87
+          "x": 150,
+          "y": 893
         },
         {
-          "x": 296,
-          "y": 87
-        },
-        {
-          "x": 296,
-          "y": 139
+          "x": 150,
+          "y": 929
         },
         {
           "x": 478,
-          "y": 139
+          "y": 929
+        }
+      ]
+    },
+    "d:allocation:n15:n17": {
+      "points": [
+        {
+          "x": 150,
+          "y": 793
+        },
+        {
+          "x": 150,
+          "y": 757
+        },
+        {
+          "x": 478,
+          "y": 757
         }
       ]
     },
     "d:allocation:n16:n12": {
       "points": [
         {
-          "x": 277,
-          "y": 266
+          "x": 149,
+          "y": 79
         },
         {
-          "x": 293,
-          "y": 266
-        },
-        {
-          "x": 293,
-          "y": 205
+          "x": 149,
+          "y": 43
         },
         {
           "x": 475,
-          "y": 205
+          "y": 43
         }
       ]
     },
@@ -314,31 +314,27 @@
       "points": [
         {
           "x": 277,
-          "y": 291
+          "y": 129
         },
         {
           "x": 475,
-          "y": 291
+          "y": 129
         }
       ]
     },
     "d:allocation:n16:n9": {
       "points": [
         {
-          "x": 277,
-          "y": 316
+          "x": 149,
+          "y": 179
         },
         {
-          "x": 293,
-          "y": 316
-        },
-        {
-          "x": 293,
-          "y": 377
+          "x": 149,
+          "y": 215
         },
         {
           "x": 475,
-          "y": 377
+          "y": 215
         }
       ]
     }
